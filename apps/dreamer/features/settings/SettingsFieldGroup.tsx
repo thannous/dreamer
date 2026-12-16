@@ -455,7 +455,7 @@ export function SettingsFieldGroup({
             {onRateApp ? <PreferenceRow
               icon="star.fill"
               isLast
-              label={t('settings.rate_app')}
+              label={t(Platform.OS === 'android' ? 'settings.feedback.play' : 'settings.rate_app')}
               noctalia={noctalia}
               onPress={onRateApp}
               testID="settings-rate-app"

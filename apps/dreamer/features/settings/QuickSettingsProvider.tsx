@@ -19,6 +19,7 @@ import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { FeedbackModal } from './FeedbackModal';
 import {
   useJournalLayoutSettingsPreference,
   useLanguageSettingsPreference,
@@ -89,11 +90,12 @@ function getProfileName(user: ReturnType<typeof useAuth>['user']): string | unde
   return user?.email?.split('@')[0] || undefined;
 }
 
-export function QuickSettingsContent({ onClose, onSettings, onAccount, onPlus }: {
+export function QuickSettingsContent({ onClose, onSettings, onAccount, onPlus, onFeedback }: {
   onClose: () => void;
   onSettings: () => void;
   onAccount: () => void;
   onPlus: () => void;
+  onFeedback?: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useThemeSettingsPreference();
@@ -170,6 +172,15 @@ export function QuickSettingsContent({ onClose, onSettings, onAccount, onPlus }:
         </Pressable>
       </View>
       <View className="h-px bg-line" />
+      {onFeedback ? (
+        <Pressable onPress={onFeedback} testID="quick-settings.feedback" accessibilityRole="button"
+          hitSlop={ROW_HIT_SLOP} pressRetentionOffset={PRESS_RETENTION}
+          className="min-h-12 flex-row items-center gap-3">
+          <IconSymbol name="bubble.left.and.bubble.right" size={20} color={tokens.text.secondary} />
+          <Text className="min-w-0 flex-1 font-sans-medium text-body text-ivory">{t('settings.feedback.open')}</Text>
+          <IconSymbol name="chevron.right" size={18} color={tokens.text.secondary} />
+        </Pressable>
+      ) : null}
       <View className="gap-3">
         <Pressable onPress={() => setShowLanguage((current) => !current)} accessibilityRole="button"
           hitSlop={ROW_HIT_SLOP} pressRetentionOffset={PRESS_RETENTION}
@@ -201,6 +212,7 @@ export function QuickSettingsContent({ onClose, onSettings, onAccount, onPlus }:
 /** An overlay, not a second navigator: tab/search state stays mounted beneath it. */
 export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
   const [open, setOpen] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   // Each opening mounts a new drawer: the native drawer keeps its content while closed, and
   // reopened where it was scrolled it hid its close button under the iOS status bar.
   const [opening, setOpening] = useState(0);
@@ -217,6 +229,7 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
   const { right: rightInset } = useSafeAreaInsets();
   const drawerWidth = Math.min(380 + rightInset, Math.max(280, width - 24));
   const visible = open && origin === pathname && !drawerDisabled;
+  if (feedback && origin !== pathname) setFeedback(false);
   const close = useCallback(() => setOpen(false), []);
   // `show` is the context value: read the route when the drawer opens, so a navigation
   // does not hand every screen that offers the drawer a new function to render again.
@@ -255,7 +268,12 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
     };
   }, [visible, close]);
 
-  const content = () => <QuickSettingsContent key={opening} onClose={close} onSettings={showSettings} onAccount={showAccount} onPlus={showPlus} />;
+  const showFeedback = useCallback(() => {
+    setOpen(false);
+    setFeedback(true);
+  }, []);
+  const content = () => <QuickSettingsContent key={opening} onClose={close} onSettings={showSettings}
+    onAccount={showAccount} onPlus={showPlus} onFeedback={Platform.OS === 'android' ? showFeedback : undefined} />;
   return (
     <QuickSettingsContext.Provider value={show}>
       <View className="flex-1">
@@ -291,6 +309,7 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
           </View>
         ) : null}
       </View>
+      {feedback && origin === pathname ? <FeedbackModal onClose={() => setFeedback(false)} /> : null}
     </QuickSettingsContext.Provider>
   );
 }

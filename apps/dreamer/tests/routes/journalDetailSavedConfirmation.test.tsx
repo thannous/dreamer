@@ -8,10 +8,12 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { trackInitialDreamCategorization } from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { TID } from '@/shared/platform/testIDs';
+import { requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
 
 // Static hook fixtures need an actual context notification across a memo boundary.
 const mockMarkPerformance = jest.fn();
 jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
+  STORE_REVIEW_RULES: { minJournalNights: 3 },
   canOpenStoreReviewPage: () => false,
   markStoreReviewPaywallSeen: jest.fn(),
   openStoreReviewPage: jest.fn(),
@@ -144,6 +146,7 @@ jest.mock('react-native', () => {
   return {
     __esModule: true,
     AccessibilityInfo: { announceForAccessibility: mockAnnounceForAccessibility },
+    AppState: { currentState: 'active', addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
     ActivityIndicator: () => <div role="progressbar" />,
     Alert: { alert: jest.fn() },
     Keyboard: {
@@ -1953,6 +1956,58 @@ describe('native share card', () => {
     fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
     expect(screen.queryByTestId(TID.Sheet.DreamShare)).toBeNull();
     expect(screen.queryByTestId('share-composite')).toBeNull();
+  });
+});
+
+describe('asking for a review on leaving the journal', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(requestStoreReviewIfDue).mockClear();
+    require('react-native').Platform.OS = 'android';
+    mockSearchParams = { id: '42' };
+    mockDreams = [buildDream(), buildDream({ id: 43, clientRequestId: 'second' }),
+      buildDream({ id: 86400042, clientRequestId: 'another-night' }),
+      buildDream({ id: 172800042, clientRequestId: 'memory', memory: { origin: 'remembered' } })];
+  });
+  afterEach(() => {
+    cleanup();
+    jest.useRealTimers();
+    require('react-native').Platform.OS = 'web';
+    mockSearchParams = { id: '42' };
+  });
+
+  it('counts distinct recorded nights after a reread, once on exit even across page turns', () => {
+    const view = render(<JournalDetailScreen />);
+    act(() => { jest.advanceTimersByTime(8100); });
+    mockSearchParams = { id: '43' };
+    view.rerender(<JournalDetailScreen />);
+    expect(requestStoreReviewIfDue).not.toHaveBeenCalled();
+    view.unmount();
+    expect(requestStoreReviewIfDue).toHaveBeenCalledTimes(1);
+    expect(requestStoreReviewIfDue).toHaveBeenCalledWith({ kind: 'journal_read', nights: 2, readAnalysis: false });
+  });
+
+  it.each([{ saved: '1' }, { edit: '1' }, { share: '1' }])('skips action arrivals such as %o', (params: Partial<typeof mockSearchParams>) => {
+    mockSearchParams = { id: '42', ...params };
+    const view = render(<JournalDetailScreen />);
+    act(() => { jest.advanceTimersByTime(8100); });
+    view.unmount();
+    expect(requestStoreReviewIfDue).not.toHaveBeenCalled();
+  });
+
+  it('skips quick visits', () => {
+    const view = render(<JournalDetailScreen />);
+    view.unmount();
+    expect(requestStoreReviewIfDue).not.toHaveBeenCalled();
+  });
+
+  it('does not count the time spent outside the app', () => {
+    const view = render(<JournalDetailScreen />);
+    const { AppState } = require('react-native');
+    const change = AppState.addEventListener.mock.calls.at(-1)[1];
+    act(() => { change('background'); jest.advanceTimersByTime(9000); change('active'); });
+    view.unmount();
+    expect(requestStoreReviewIfDue).not.toHaveBeenCalled();
   });
 });
 

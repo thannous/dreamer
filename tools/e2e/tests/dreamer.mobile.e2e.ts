@@ -123,7 +123,7 @@ test('Dreamer release opens the language choices from the Quick Settings row', a
   await app.screenshot('release-language-choices-open');
 });
 
-test('Dreamer release drawer layout, backdrop and full settings actions remain usable', async ({ app, screen }) => {
+test('Dreamer release drawer layout, backdrop and full settings actions remain usable', async ({ app, screen, platform }) => {
   await openApp(app);
   await app.clearState();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
@@ -146,6 +146,20 @@ test('Dreamer release drawer layout, backdrop and full settings actions remain u
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await settings.tap();
   const all = screen.getByTestId('quick-settings.all', { visible: true });
+  if (platform === 'android') {
+    const feedback = screen.getByTestId('quick-settings.feedback', { visible: true });
+    await screen.scrollUntilVisible(feedback);
+    await tapWhenStill(feedback);
+    // Both destinations are available on first open. Stay inside the app during QA.
+    await expect(screen.getByTestId('settings.feedback.play', { visible: true })).toBeEnabled();
+    await expect(screen.getByTestId('settings.feedback.mail', { visible: true })).toBeEnabled();
+    await app.screenshot('release-feedback-options');
+    await screen.getByTestId('settings.feedback.close', { visible: true }).tap();
+    await waitForNativeDismissal(screen.getByTestId('settings.feedback'));
+    await settings.tap();
+  } else {
+    await expect(screen.getByTestId('quick-settings.feedback')).toHaveCount(0);
+  }
   await drawer.scrollTo('bottom');
   await tapWhenStill(all);
   await expect(screen.getByTestId('screen.settings', { visible: true })).toBeVisible();

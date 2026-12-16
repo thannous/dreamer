@@ -1,8 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
+import { openBrowserAsync } from 'expo-web-browser';
 import { Linking, Platform } from 'react-native';
 
 import { logger } from '@/shared/platform/logger';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 /**
  * In-app store review requests. The native sheet is shown by Apple or Google,
@@ -17,11 +19,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const IOS_APP_STORE_ID = '6805876363';
 const ANDROID_PACKAGE = 'com.tanuki75.noctalia';
 const IOS_WRITE_REVIEW_URL = `https://apps.apple.com/app/id${IOS_APP_STORE_ID}?action=write-review`;
-const ANDROID_MARKET_URL = `market://details?id=${ANDROID_PACKAGE}`;
 const ANDROID_WEB_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
 
 export const STORE_REVIEW_RULES = {
   minAnalysesRead: 3,
+  minJournalNights: 3,
   minWeeklyRecapDreams: 3,
   minDaysSinceFirstSeen: 2,
   minDaysBetweenRequests: 30,
@@ -36,6 +38,7 @@ export type StoreReviewState = {
 
 export type StoreReviewTrigger =
   | { kind: 'analysis_read' }
+  | { kind: 'journal_read'; nights: number; readAnalysis: boolean }
   | { kind: 'weekly_recap'; dreamCount: number };
 
 let lastPaywallAt: number | null = null;
@@ -61,9 +64,13 @@ export function isStoreReviewDue(
   if (paywallSeenAt !== null && now - paywallSeenAt < STORE_REVIEW_RULES.quietAfterPaywallMs) {
     return false;
   }
-  return trigger.kind === 'analysis_read'
-    ? state.analysesRead >= STORE_REVIEW_RULES.minAnalysesRead
-    : trigger.dreamCount >= STORE_REVIEW_RULES.minWeeklyRecapDreams;
+  if (trigger.kind === 'weekly_recap') return trigger.dreamCount >= STORE_REVIEW_RULES.minWeeklyRecapDreams;
+  if (trigger.kind === 'journal_read') {
+    if (Platform.OS !== 'android') return false;
+    if (trigger.nights >= STORE_REVIEW_RULES.minJournalNights) return true;
+    if (!trigger.readAnalysis) return false;
+  }
+  return state.analysesRead >= STORE_REVIEW_RULES.minAnalysesRead;
 }
 
 function parseState(raw: string | null, now: number): StoreReviewState {
@@ -116,7 +123,7 @@ export async function recordStoreReviewAnalysisRead(): Promise<void> {
 
 /** Shows the native review sheet when the trigger and the pacing rules allow it. */
 export async function requestStoreReviewIfDue(trigger: StoreReviewTrigger): Promise<boolean> {
-  if (Platform.OS === 'web') return false;
+  if (Platform.OS === 'web' || isMockModeEnabled()) return false;
   try {
     return await updateState(async (state, now) => {
       if (!isStoreReviewDue(state, trigger, now) || !(await StoreReview.isAvailableAsync())) {
@@ -146,21 +153,30 @@ export function canOpenStoreReviewPage(): boolean {
   return Platform.OS === 'android' || (Platform.OS === 'ios' && IOS_APP_STORE_PAGE_LIVE);
 }
 
-/** Manual entry from settings: opens the store page where a review can be written. */
-export async function openStoreReviewPage(): Promise<void> {
+/** A voluntary visit opens the listing directly. We never know whether anyone rated. */
+export async function openStoreReviewPage(): Promise<boolean> {
+  if (!canOpenStoreReviewPage()) return false;
   try {
     if (Platform.OS === 'ios') {
       await Linking.openURL(IOS_WRITE_REVIEW_URL);
-      return;
-    }
-    if (Platform.OS === 'android') {
+    } else {
       try {
-        await Linking.openURL(ANDROID_MARKET_URL);
+        // Expo sets the package on ACTION_VIEW. A bare market: link can open
+        // a competing store on phones with several marketplaces installed.
+        await openBrowserAsync(ANDROID_WEB_URL, { browserPackage: 'com.android.vending', createTask: false });
       } catch {
         await Linking.openURL(ANDROID_WEB_URL);
       }
     }
   } catch (error) {
     logger.warn('[storeReview] Failed to open store page', error);
+    return false;
   }
+  // Give a manual visit the same quiet period as a native request.
+  try {
+    await updateState(async (state, now) => ({ state: { ...state, lastRequestedAt: now }, result: undefined }));
+  } catch (error) {
+    logger.warn('[storeReview] Failed to remember store visit', error);
+  }
+  return true;
 }
