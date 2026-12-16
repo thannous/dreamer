@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
+import { openBrowserAsync } from 'expo-web-browser';
 import { Linking, Platform } from 'react-native';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import {
@@ -11,6 +12,7 @@ import {
 } from '@/apps/dreamer/core/lib/storeReview';
 
 jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: jest.fn(() => false) }));
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'opened' })) }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -107,11 +109,12 @@ describe('store review pacing', () => {
 
   it('falls back to the Play website and gives a successful visit the shared cooldown', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
-    const openURL = jest.spyOn(Linking, 'openURL').mockRejectedValueOnce(new Error('no market')).mockResolvedValue(undefined);
+    jest.mocked(openBrowserAsync).mockRejectedValueOnce(new Error('no market'));
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await readAnalyses(3);
     now += 3 * DAY_MS;
     await expect(openStoreReviewPage()).resolves.toBe(true);
-    expect(openURL).toHaveBeenNthCalledWith(2, 'https://play.google.com/store/apps/details?id=com.tanuki75.noctalia');
+    expect(openURL).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=com.tanuki75.noctalia');
     now += 29 * DAY_MS;
     await expect(requestStoreReviewIfDue({ kind: 'analysis_read' })).resolves.toBe(false);
     expect(StoreReview.requestReview).not.toHaveBeenCalled();
@@ -122,7 +125,8 @@ describe('store review pacing', () => {
   it('allows another attempt when neither Play nor a browser is available', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     jest.replaceProperty(Platform, 'OS', 'android');
-    jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no handler'));
+    jest.mocked(openBrowserAsync).mockRejectedValueOnce(new Error('no market'));
+    jest.spyOn(Linking, 'openURL').mockRejectedValueOnce(new Error('no handler'));
     await readAnalyses(3);
     now += 3 * DAY_MS;
     await expect(openStoreReviewPage()).resolves.toBe(false);
@@ -158,8 +162,9 @@ describe('store review page from Settings', () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     jest.replaceProperty(Platform, 'OS', 'android');
     expect(canOpenStoreReviewPage()).toBe(true);
-    await openStoreReviewPage();
-    expect(openURL).toHaveBeenCalledWith('market://details?id=com.tanuki75.noctalia');
+    await expect(openStoreReviewPage()).resolves.toBe(true);
+    expect(openBrowserAsync).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=com.tanuki75.noctalia',
+      { browserPackage: 'com.android.vending', createTask: false });
 
     jest.replaceProperty(Platform, 'OS', 'ios');
     expect(canOpenStoreReviewPage()).toBe(false);
@@ -167,6 +172,7 @@ describe('store review page from Settings', () => {
     jest.replaceProperty(Platform, 'OS', 'web');
     expect(canOpenStoreReviewPage()).toBe(false);
     await expect(openStoreReviewPage()).resolves.toBe(false);
-    expect(openURL).toHaveBeenCalledTimes(1);
+    expect(openBrowserAsync).toHaveBeenCalledTimes(1);
+    expect(openURL).not.toHaveBeenCalled();
   });
 });

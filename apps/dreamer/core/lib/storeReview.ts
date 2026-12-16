@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
+import { openBrowserAsync } from 'expo-web-browser';
 import { Linking, Platform } from 'react-native';
 
 import { logger } from '@/shared/platform/logger';
@@ -18,7 +19,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const IOS_APP_STORE_ID = '6805876363';
 const ANDROID_PACKAGE = 'com.tanuki75.noctalia';
 const IOS_WRITE_REVIEW_URL = `https://apps.apple.com/app/id${IOS_APP_STORE_ID}?action=write-review`;
-const ANDROID_MARKET_URL = `market://details?id=${ANDROID_PACKAGE}`;
 const ANDROID_WEB_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
 
 export const STORE_REVIEW_RULES = {
@@ -161,7 +161,9 @@ export async function openStoreReviewPage(): Promise<boolean> {
       await Linking.openURL(IOS_WRITE_REVIEW_URL);
     } else {
       try {
-        await Linking.openURL(ANDROID_MARKET_URL);
+        // Expo sets the package on ACTION_VIEW. A bare market: link can open
+        // a competing store on phones with several marketplaces installed.
+        await openBrowserAsync(ANDROID_WEB_URL, { browserPackage: 'com.android.vending', createTask: false });
       } catch {
         await Linking.openURL(ANDROID_WEB_URL);
       }
