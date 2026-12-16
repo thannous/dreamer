@@ -29,6 +29,9 @@ export const RELEASES: readonly ReleaseNotes[] = [
       { key: 'release_notes.conversation', icon: 'bubble.left.and.bubble.right' },
       { key: 'release_notes.access', icon: 'person.fill' },
       { key: 'release_notes.reading', icon: 'book.fill' },
+      { key: 'release_notes.dream_pages', icon: 'rectangle.stack.fill' },
+      { key: 'release_notes.memories', icon: 'book.closed.fill' },
+      { key: 'release_notes.keyboard', icon: 'keyboard', platforms: ['android'] },
     ],
   },
   {
@@ -80,5 +83,10 @@ export function releaseNotesFor(version: string | null, platform: string): Relea
 }
 
 export function installedReleaseNotes() {
-  return releaseNotesFor(getAppVersion(), Platform.OS);
+  const installed = getAppVersion();
+  const releases = releaseNotesFor(installed, Platform.OS);
+  const latest = releases[0]?.version;
+  // Keep the archive available even if a new series ships without an introduction.
+  const series = installed?.slice(0, installed.lastIndexOf('.') + 1);
+  return { releases, version: series && latest?.startsWith(series) ? latest : null };
 }

@@ -214,6 +214,9 @@ describe('WhatsNewModal', () => {
     const view = render(<WhatsNewModalHost ready />);
     fireEvent.press(await view.findByTestId(TID.Button.WhatsNewHistory));
     expect(view.getByText('Une réponse à la pleine lune')).toBeTruthy();
+    expect(view.getByText('Des nuits bien comptées')).toBeTruthy();
+    expect(view.getByText('Des étoiles au journal')).toBeTruthy();
+    expect(Boolean(view.queryByText('Écrire sur un petit écran'))).toBe(os === 'android');
     fireEvent.press(view.getByText('4.1.0'));
     expect(view.getByText('Atlas des constellations')).toBeTruthy();
     expect(Boolean(view.queryByText('Plus sans inscription'))).toBe(os !== 'web');
@@ -250,6 +253,14 @@ describe('WhatsNewModal', () => {
     await act(async () => { await Promise.resolve(); });
     expect(view.queryByTestId(TID.Modal.WhatsNew)).toBeNull();
     expect(mockSaveLastSeenReleaseNotesVersion).not.toHaveBeenCalled();
+  });
+
+  it('keeps older releases in history without introducing them on a newer series', () => {
+    mockVersion = '99.0.0';
+    const view = render(<WhatsNewModalHost ready />);
+    expect(mockGetLastSeenReleaseNotesVersion).not.toHaveBeenCalled();
+    expect(view.queryByTestId(TID.Modal.WhatsNew)).toBeNull();
+    expect(releaseNotesFor(mockVersion, 'ios').map(({ version }) => version)).toContain('4.2.0');
   });
 
   it('shows once after onboarding and persists the version before opening the journal', async () => {

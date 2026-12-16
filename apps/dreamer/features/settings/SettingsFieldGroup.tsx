@@ -339,7 +339,7 @@ export function SettingsFieldGroup({
   const { theme, language } = useSettingsPreferences();
   const notifications = useNotificationSettingsController();
   const sounds = useSignatureSoundsPreference();
-  const releases = installedReleaseNotes();
+  const { releases } = installedReleaseNotes();
   const [showHistory, setShowHistory] = useState(false);
   const [themeSheetVisible, setThemeSheetVisible] = useState(false);
   const [languageSheetVisible, setLanguageSheetVisible] = useState(false);

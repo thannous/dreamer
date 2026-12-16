@@ -338,8 +338,7 @@ export function WhatsNewModal({ releases, onClose, onPrimary }: WhatsNewModalPro
 export function WhatsNewModalHost({ ready }: { ready: boolean }) {
   const { state, loading, scope } = useOnboarding();
   const [mode, setMode] = useState<'automatic' | 'preview' | null>(null);
-  const releases = installedReleaseNotes();
-  const version = releases[0]?.version;
+  const { releases, version } = installedReleaseNotes();
   const nonTerminalScopesRef = useRef(new Set<string>());
   const scopeKey = scope ?? 'default';
   const eligible = ready && !loading && isOnboardingTerminal(state) && !isMockDogfoodPersistenceEnabled();
