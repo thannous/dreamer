@@ -1430,10 +1430,6 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     const nextHeight = Math.ceil(event.nativeEvent.layout.height);
     setDraftProgressHeight((current) => current === nextHeight ? current : nextHeight);
   }, []);
-  const handleBottomNavMeasure = useCallback((event: LayoutChangeEvent) => {
-    const nextHeight = Math.ceil(viewportHeight - event.nativeEvent.layout.y);
-    setBottomNavHeight((current) => current === nextHeight ? current : nextHeight);
-  }, [viewportHeight]);
 
   // A scroll run as the keyboard starts to show can stop short of the end, or not move at all: on
   // iOS the view is still animating its padding above the keyboard. So once the keyboard has
@@ -2175,7 +2171,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
             addDreamIcon={inputMode === 'voice' ? 'mic' : 'pencil'}
             onCapturePress={handleCaptureNavPress}
             capturePressHint={capturePressHint}
-            onBarLayout={handleBottomNavMeasure}
+            onBarHeightChange={setBottomNavHeight}
           />
         ) : null}
       </View>
