@@ -192,11 +192,13 @@ function LetterScreen() {
                   <LetterContents key={letter.fullMoonAt} letter={letter} owner={user.id}
                     lastReply={result?.previous[0]?.reply} />
                 ) : null}
-                <Reveal index={closingIndex}>
-                  <Text className="font-sans text-caption text-ivory-muted">
-                    {t('moon_letter.footer', { count: letter.dreamCount })}
-                  </Text>
-                </Reveal>
+                {letter.locked || !opened || !user ? (
+                  <Reveal index={closingIndex}>
+                    <Text className="font-sans text-caption text-ivory-muted">
+                      {t('moon_letter.footer', { count: letter.dreamCount })}
+                    </Text>
+                  </Reveal>
+                ) : null}
                 <Reveal index={closingIndex}>
                   <Pressable onPress={report} accessibilityRole="link" testID={TID.Button.MoonLetterReport}
                     hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}

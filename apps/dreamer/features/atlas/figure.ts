@@ -6,6 +6,20 @@
 
 export type FigureStar = { dreamId: number; x: number; y: number };
 
+/** Give each star a finger-sized target. In a crowded sky, prefer the nearest centre. */
+export function starAt(points: readonly FigureStar[], x: number, y: number): number | undefined {
+  let distance = 28;
+  let nearest: number | undefined;
+  points.forEach((point, index) => {
+    const gap = Math.hypot(x - point.x, y - point.y);
+    if (gap <= distance) {
+      nearest = index;
+      distance = gap;
+    }
+  });
+  return nearest;
+}
+
 export type FigureFrame = {
   width: number;
   height: number;

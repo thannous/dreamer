@@ -283,7 +283,8 @@ export function TrendsSky({
   if (pairPoints && arrival === pairPoints[1]) pairPoints.reverse();
   const told = symbolsLens ? { story, idle: !linked && constellations.length === 0 ? t('trends.sky.waiting') : null, link: symbolLink } : explore;
   const hintAbove = !page && (firstNights || focusIndex >= 0);
-  const subtitle = page && pageTitle ? pageTitle : hintAbove ? t('trends.sky.hint') : basis;
+  const subtitle = page && pageTitle ? pageTitle
+    : hintAbove ? t(firstDream ? 'trends.sky.first_hint' : 'trends.sky.hint') : basis;
 
   return (
     <View className="gap-5" testID="trends.sky.timeline" accessible={false} accessibilityRole="none">

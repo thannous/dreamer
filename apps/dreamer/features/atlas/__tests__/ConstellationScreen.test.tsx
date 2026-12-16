@@ -10,7 +10,7 @@ const mockDismissTo = jest.fn();
 const mockNavigate = jest.fn();
 const mockUpdateDream = jest.fn((_dream: unknown) => Promise.resolve());
 let mockCanGoBack = true;
-let mockParams: { key?: string | string[] } = {};
+let mockParams: { key?: string | string[]; star?: string } = {};
 let mockDreams: any[] = [];
 let mockLoaded = true;
 
@@ -151,6 +151,34 @@ describe('ConstellationScreen', () => {
 
     fireEvent.click(screen.getByTestId(`dreamSymbol.appearance.${START}`));
     expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: '/journal/[id]' }));
+  });
+
+  it('turns the pages of the constellation, checks quotes against edits and opens the selected dream', () => {
+    mockParams = { key: 'd.water' };
+    mockDreams[0] = { ...mockDreams[0], remoteId: 42, transcript: 'The river at dawn.',
+      symbols: [{ ...water, sourceExcerpt: 'river' }] };
+    const { rerender } = render(<ConstellationScreen />);
+    const preview = () => screen.getByTestId('atlas.dreams.open');
+    expect(preview().textContent).toContain('Dream 1');
+    fireEvent.click(screen.getByTestId('atlas.dreams.previous'));
+    expect(screen.getByTestId('atlas.dreams.excerpt').textContent).toBe('river');
+    fireEvent.click(preview());
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: String(START), remoteId: '42' } });
+    mockDreams = [{ ...mockDreams[0], transcript: 'The sea.' }, mockDreams[1], analyzed(2, [water])];
+    rerender(<ConstellationScreen />);
+    expect(screen.getByTestId('atlas.dreams.excerpt').textContent).toBe('The sea.');
+    mockDreams = mockDreams.slice(1);
+    rerender(<ConstellationScreen />);
+    expect(preview().textContent).toContain('Dream 2');
+  });
+
+  it('starts on the selected dream of the sky even when another dream has the same date', () => {
+    mockParams = { key: 'd.water', star: 'remote:12' };
+    mockDreams = [12, 13].map(remoteId => ({ ...analyzed(0, [water]), remoteId, title: `Wave ${remoteId}` }));
+    render(<ConstellationScreen />);
+    expect(screen.getByTestId('atlas.dreams.open').textContent).toContain('Wave 12');
+    fireEvent.click(screen.getByTestId('atlas.dreams.next'));
+    expect(screen.getByTestId('atlas.dreams.open').textContent).toContain('Wave 13');
   });
 
   // The dreamer's own symbol has a page too, made theirs on opening; a companion opens its own page.

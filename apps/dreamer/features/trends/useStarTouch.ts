@@ -17,16 +17,8 @@ type Press = { x: number; y: number; slid: boolean };
 const strayed = (press: Press, { nativeEvent }: GestureResponderEvent) =>
   press.slid || Math.hypot(nativeEvent.pageX - press.x, nativeEvent.pageY - press.y) > TAP_SLOP;
 
-/**
- * A finger on the sky: the sky stays pressed while it slides, and only a tap opens the
- * dream of the nearest star, whatever its light, or starts tonight's from today's place.
- * `onTouch` runs on every tap first: a replay stops then.
- */
-export function useStarTouch(placed: readonly Placed[], next: { x: number; y: number } | null, { onOpenDream, onCaptureDream, onTouch }: {
-  onOpenDream: (dream: DreamAnalysis) => void;
-  onCaptureDream: () => void;
-  onTouch: () => void;
-}) {
+/** Both sky maps accept a finger or mouse tap, ignoring scrolls across the stars. */
+export function useSkyTap(onTap: (x: number, y: number) => void) {
   const pressedAt = useRef<Press | null>(null);
   const pressIn = useCallback(({ nativeEvent }: GestureResponderEvent) => {
     pressedAt.current = { x: nativeEvent.pageX, y: nativeEvent.pageY, slid: false };
@@ -39,11 +31,22 @@ export function useStarTouch(placed: readonly Placed[], next: { x: number; y: nu
     const press = pressedAt.current;
     pressedAt.current = null;
     if (press && strayed(press, event)) return;
-    onTouch();
     // A mouse click on the web carries its point as an offset in the element instead.
     const native = event.nativeEvent as GestureResponderEvent['nativeEvent'] & { offsetX?: number; offsetY?: number };
     const touchX = Number.isFinite(native.locationX) ? native.locationX : native.offsetX ?? Number.NaN;
     const touchY = Number.isFinite(native.locationY) ? native.locationY : native.offsetY ?? Number.NaN;
+    onTap(touchX, touchY);
+  }, [onTap]);
+  return { onPressIn: pressIn, onPressMove: pressMove, onPress: pick };
+}
+
+export function useStarTouch(placed: readonly Placed[], next: { x: number; y: number } | null, { onOpenDream, onCaptureDream, onTouch }: {
+  onOpenDream: (dream: DreamAnalysis) => void;
+  onCaptureDream: () => void;
+  onTouch: () => void;
+}) {
+  const tap = useCallback((touchX: number, touchY: number) => {
+    onTouch();
     let nearest: Placed | undefined;
     let distance = REACH;
     for (const star of placed) {
@@ -57,5 +60,6 @@ export function useStarTouch(placed: readonly Placed[], next: { x: number; y: nu
     if (next && Math.hypot(next.x - touchX, next.y - touchY) < distance) onCaptureDream();
     else if (nearest) onOpenDream(nearest.dream);
   }, [next, onCaptureDream, onOpenDream, onTouch, placed]);
-  return { pressIn, pressMove, pick };
+  const { onPressIn, onPressMove, onPress } = useSkyTap(tap);
+  return { pressIn: onPressIn, pressMove: onPressMove, pick: onPress };
 }

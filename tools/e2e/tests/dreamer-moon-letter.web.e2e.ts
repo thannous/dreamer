@@ -46,7 +46,7 @@ async function openLetterFromToday(page: Page) {
   await expect(letterScreen(page).getByTestId('text.moonLetter.opening')).toHaveText(OPENING);
 }
 
-test('a Plus account opens the whole full moon letter from Today, then an earlier letter, and returns', async ({ page }) => {
+test('a Plus account opens the whole full moon letter from Today, then an earlier letter, and returns', async ({ page }, info) => {
   await selectProfile(page, 'plus', MORNING_AFTER);
   await openLetterFromToday(page);
   const letter = letterScreen(page);
@@ -55,7 +55,24 @@ test('a Plus account opens the whole full moon letter from Today, then an earlie
   await letter.getByTestId('moon.letter.seal').click();
   await expect(letter).toContainText(BODY);
   await expect(letter.getByTestId('moon.letter.print')).toBeVisible();
+  await expect(letter).toContainText('Your reply will be saved with this letter in your account. It won’t be sent to AI.');
+  await expect(letter).toContainText('In your journal this cycle');
+  await letter.getByTestId('moon.reply.input').fill('x'.repeat(1200));
+  await expect(letter.getByTestId('moon.reply.length')).toContainText('1,200');
   await letter.getByTestId('moon.reply.input').fill('I will remember the light.');
+  await expect(letter.getByTestId('moon.reply.length')).toHaveCount(0);
+  const pages = letter.getByTestId('moon.dreams');
+  await pages.scrollIntoViewIfNeeded();
+  // The mock journal varies the dates of the stories. Follow the actual last entry.
+  const entry = pages.getByTestId('moon.dreams.open');
+  const last = await entry.textContent();
+  if (!last) throw new Error('The cycle is missing its last dream');
+  await pages.getByTestId('moon.dreams.previous').click();
+  await expect(entry).not.toHaveText(last);
+  await info.attach('cycle-dreams', { body: await page.screenshot(), contentType: 'image/png' });
+  await pages.getByTestId('moon.dreams.next').click();
+  await expect(entry).toHaveText(last);
+  await expect(letter.getByTestId('moon.reply.input')).toHaveValue('I will remember the light.');
   await letter.getByTestId('moon.reply.save').click();
   await expect(letter.getByTestId('moon.reply.save')).toHaveText('Reply saved');
   await expect(letter).toContainText('Written from 5 dreams noted between two full moons.');
@@ -90,6 +107,7 @@ test('a free account reads the first sentence of its letter and opens Plus for t
   await expect(letter).not.toContainText(BODY);
   await expect(letter.getByTestId('moon.letter.seal')).toHaveCount(0);
   await expect(letter.getByTestId('moon.reply.input')).toHaveCount(0);
+  await expect(letter.getByTestId('moon.dreams')).toHaveCount(0);
   await letter.getByTestId('btn.moonLetter.plus').click();
   const offer = page.getByTestId('screen.paywall');
   await expect(offer).toBeVisible();

@@ -305,7 +305,7 @@ describe('the first lights and a visit from the journal', () => {
     const view = renderView({ sky: lone, firstDream: true, firstNights: true, focusIndex: 0, onOpenDream, reduced });
     layout(view);
     expect(view.getByText('trends.sky.first')).toBeTruthy();
-    expect(view.getByText('trends.sky.hint')).toBeTruthy();
+    expect(view.getByText('trends.sky.first_hint')).toBeTruthy();
     expect(view.getByTestId('trends.sky.arrival', hidden)).toBeTruthy();
     expect(view.getByTestId('trends.sky.ring', hidden)).toBeTruthy();
     expect(view.queryByTestId('trends.sky.axis', hidden)).toBeNull();
