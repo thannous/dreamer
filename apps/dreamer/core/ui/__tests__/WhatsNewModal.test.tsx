@@ -194,8 +194,8 @@ describe('WhatsNewModal', () => {
       expect(new Set(release.features.map(({ key }) => key)).size).toBe(release.features.length);
       for (const pack of [de, en, es, fr, italian, pt]) {
         for (const { key } of release.features) {
-          expect(pack[`release_notes.${key}.title`]?.trim()).toBeTruthy();
-          expect(pack[`release_notes.${key}.body`]?.trim()).toBeTruthy();
+          expect(pack[`${key}.title`]?.trim()).toBeTruthy();
+          expect(pack[`${key}.body`]?.trim()).toBeTruthy();
         }
       }
     }

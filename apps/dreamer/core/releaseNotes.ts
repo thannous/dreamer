@@ -3,7 +3,7 @@ import { getAppVersion } from '@/shared/platform/appVersion';
 import type { IconSymbol } from '@/shared/ui/icon-symbol';
 
 type Feature = {
-  key: string;
+  key: `release_notes.${string}`;
   icon: Parameters<typeof IconSymbol>[0]['name'];
   platforms?: readonly ('ios' | 'android' | 'web')[];
 };
@@ -19,45 +19,45 @@ export const RELEASES: readonly ReleaseNotes[] = [
   {
     version: '4.2.0',
     features: [
-      { key: 'first_star', icon: 'star.fill' },
-      { key: 'links', icon: 'sparkles' },
-      { key: 'prints', icon: 'paintbrush.pointed.fill' },
-      { key: 'nights', icon: 'moon.stars.fill' },
-      { key: 'letter', icon: 'envelope' },
-      { key: 'question', icon: 'lightbulb.fill' },
-      { key: 'writing', icon: 'pencil' },
-      { key: 'conversation', icon: 'bubble.left.and.bubble.right' },
-      { key: 'access', icon: 'person.fill' },
-      { key: 'reading', icon: 'book.fill' },
+      { key: 'release_notes.first_star', icon: 'star.fill' },
+      { key: 'release_notes.links', icon: 'sparkles' },
+      { key: 'release_notes.prints', icon: 'paintbrush.pointed.fill' },
+      { key: 'release_notes.nights', icon: 'moon.stars.fill' },
+      { key: 'release_notes.letter', icon: 'envelope' },
+      { key: 'release_notes.question', icon: 'lightbulb.fill' },
+      { key: 'release_notes.writing', icon: 'pencil' },
+      { key: 'release_notes.conversation', icon: 'bubble.left.and.bubble.right' },
+      { key: 'release_notes.access', icon: 'person.fill' },
+      { key: 'release_notes.reading', icon: 'book.fill' },
     ],
   },
   {
     version: '4.1.0',
     features: [
-      { key: 'atlas', icon: 'sparkles' },
-      { key: 'editing', icon: 'pencil' },
-      { key: 'seals', icon: 'paintbrush.pointed.fill' },
-      { key: 'replay', icon: 'play.fill' },
-      { key: 'personal', icon: 'star.fill' },
-      { key: 'illustration', icon: 'photo.on.rectangle' },
-      { key: 'discussion', icon: 'bubble.left.and.bubble.right' },
-      { key: 'welcome', icon: 'book.fill' },
-      { key: 'guest', icon: 'calendar', platforms: ['ios', 'android'] },
-      { key: 'plus', icon: 'person.fill', platforms: ['ios', 'android'] },
-      { key: 'tablet', icon: 'doc.on.doc', platforms: ['ios', 'android'] },
-      { key: 'widget_colors', icon: 'iphone', platforms: ['ios'] },
+      { key: 'release_notes.atlas', icon: 'sparkles' },
+      { key: 'release_notes.editing', icon: 'pencil' },
+      { key: 'release_notes.seals', icon: 'paintbrush.pointed.fill' },
+      { key: 'release_notes.replay', icon: 'play.fill' },
+      { key: 'release_notes.personal', icon: 'star.fill' },
+      { key: 'release_notes.illustration', icon: 'photo.on.rectangle' },
+      { key: 'release_notes.discussion', icon: 'bubble.left.and.bubble.right' },
+      { key: 'release_notes.welcome', icon: 'book.fill' },
+      { key: 'release_notes.guest', icon: 'calendar', platforms: ['ios', 'android'] },
+      { key: 'release_notes.plus', icon: 'person.fill', platforms: ['ios', 'android'] },
+      { key: 'release_notes.tablet', icon: 'doc.on.doc', platforms: ['ios', 'android'] },
+      { key: 'release_notes.widget_colors', icon: 'iphone', platforms: ['ios'] },
     ],
   },
   {
     version: '4.0.0',
     features: [
-      { key: 'journal', icon: 'photo.on.rectangle' },
-      { key: 'widgets', icon: 'iphone', platforms: ['ios'] },
-      { key: 'today', icon: 'sun.max.fill' },
-      { key: 'full_moon', icon: 'moon.stars.fill' },
-      { key: 'sky', icon: 'sparkles' },
-      { key: 'symbols', icon: 'book.fill' },
-      { key: 'collection', icon: 'star.fill' },
+      { key: 'release_notes.journal', icon: 'photo.on.rectangle' },
+      { key: 'release_notes.widgets', icon: 'iphone', platforms: ['ios'] },
+      { key: 'release_notes.today', icon: 'sun.max.fill' },
+      { key: 'release_notes.full_moon', icon: 'moon.stars.fill' },
+      { key: 'release_notes.sky', icon: 'sparkles' },
+      { key: 'release_notes.symbols', icon: 'book.fill' },
+      { key: 'release_notes.collection', icon: 'star.fill' },
     ],
   },
 ];

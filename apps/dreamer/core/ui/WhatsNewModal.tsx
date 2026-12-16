@@ -275,10 +275,10 @@ export function WhatsNewModal({ releases, onClose, onPrimary }: WhatsNewModalPro
                   </View>
                   <View style={styles.featureCopy}>
                     <Text style={[styles.featureTitle, { color: noctalia.text.primary }]}>
-                      {t(`release_notes.${feature.key}.title`)}
+                      {t(`${feature.key}.title`)}
                     </Text>
                     <Text style={[styles.featureBody, { color: noctalia.text.secondary }]}>
-                      {t(`release_notes.${feature.key}.body`)}
+                      {t(`${feature.key}.body`)}
                     </Text>
                   </View>
                 </View>
