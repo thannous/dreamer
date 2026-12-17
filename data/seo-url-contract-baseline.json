@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "d4064217534048d994655526e6093682ad4de324",
+  "sourceRevision": "f4d3a06d74ddb028f0d478258f67723f97a5941a",
   "counts": {
     "logicalPages": 332,
-    "manifestPaths": 1919,
-    "uniqueManifestPaths": 1919,
-    "canonicalPages": 1919,
-    "sitemapEntries": 1919,
-    "allHtmlOutputPaths": 1924
+    "manifestPaths": 1924,
+    "uniqueManifestPaths": 1924,
+    "canonicalPages": 1924,
+    "sitemapEntries": 1924,
+    "allHtmlOutputPaths": 1929
   },
   "manifestRoutes": [
     {
@@ -3702,6 +3702,16 @@
     },
     {
       "collection": "pages",
+      "pageId": "page.alternatives",
+      "type": "content",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dream-journal-apps",
+      "lang": "pt-br",
+      "slug": "apps-diario-de-sonhos",
+      "path": "/pt-br/apps-diario-de-sonhos"
+    },
+    {
+      "collection": "pages",
       "pageId": "page.android-dream-analysis-app",
       "type": "content",
       "canonicalLanguage": "en",
@@ -3922,6 +3932,16 @@
     },
     {
       "collection": "pages",
+      "pageId": "page.dream-journal-ultimate-alternative",
+      "type": "content",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dream-journal-ultimate-alternative",
+      "lang": "pt-br",
+      "slug": "alternativa-ao-dream-journal-ultimate",
+      "path": "/pt-br/alternativa-ao-dream-journal-ultimate"
+    },
+    {
+      "collection": "pages",
       "pageId": "page.dreamapp-alternative",
       "type": "content",
       "canonicalLanguage": "en",
@@ -3972,6 +3992,16 @@
     },
     {
       "collection": "pages",
+      "pageId": "page.dreamapp-alternative",
+      "type": "content",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dreamapp-alternative",
+      "lang": "pt-br",
+      "slug": "alternativa-ao-dreamapp",
+      "path": "/pt-br/alternativa-ao-dreamapp"
+    },
+    {
+      "collection": "pages",
       "pageId": "page.dreamkit-alternative",
       "type": "content",
       "canonicalLanguage": "en",
@@ -4019,6 +4049,16 @@
       "lang": "it",
       "slug": "alternativa-dreamkit",
       "path": "/it/alternativa-dreamkit"
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.dreamkit-alternative",
+      "type": "content",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dreamkit-alternative",
+      "lang": "pt-br",
+      "slug": "alternativa-ao-dreamkit",
+      "path": "/pt-br/alternativa-ao-dreamkit"
     },
     {
       "collection": "pages",
@@ -4149,6 +4189,16 @@
       "lang": "it",
       "slug": "alternativa-oniri",
       "path": "/it/alternativa-oniri"
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.oniri-alternative",
+      "type": "content",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "oniri-alternative",
+      "lang": "pt-br",
+      "slug": "alternativa-ao-oniri",
+      "path": "/pt-br/alternativa-ao-oniri"
     },
     {
       "collection": "pages",
@@ -20857,9 +20907,14 @@
     "docs/it/simboli/zombie.html",
     "docs/it/stampa.html",
     "docs/it/termini.html",
+    "docs/pt-br/alternativa-ao-dream-journal-ultimate.html",
+    "docs/pt-br/alternativa-ao-dreamapp.html",
+    "docs/pt-br/alternativa-ao-dreamkit.html",
+    "docs/pt-br/alternativa-ao-oniri.html",
     "docs/pt-br/app-android-analise-de-sonhos.html",
     "docs/pt-br/app-dicionario-de-sonhos.html",
     "docs/pt-br/app-interpretacao-de-sonhos-ia.html",
+    "docs/pt-br/apps-diario-de-sonhos.html",
     "docs/pt-br/diario-de-sonhos-por-voz.html",
     "docs/pt-br/exclusao-de-conta.html",
     "docs/pt-br/funcionalidades.html",
@@ -45553,6 +45608,10 @@
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-apps"
         }
@@ -45606,6 +45665,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
         },
         {
           "hreflang": "x-default",
@@ -45663,6 +45726,10 @@
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-apps"
         }
@@ -45716,6 +45783,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
         },
         {
           "hreflang": "x-default",
@@ -45773,6 +45844,10 @@
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-apps"
         }
@@ -45795,6 +45870,65 @@
           {
             "position": "2",
             "item": "https://noctalia.app/it/app-diario-dei-sogni"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": []
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.alternatives",
+      "lang": "pt-br",
+      "outputPath": "docs/pt-br/apps-diario-de-sonhos.html",
+      "canonical": "https://noctalia.app/pt-br/apps-diario-de-sonhos",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/traumtagebuch-apps"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dream-journal-apps"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/apps-diario-de-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/applications-journal-de-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/app-diario-dei-sogni"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dream-journal-apps"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/pt-br/apps-diario-de-sonhos",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": "https://noctalia.app/pt-br/apps-diario-de-sonhos",
+          "id": null,
+          "mainEntityOfPageId": null
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/pt-br/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
           }
         ]
       ],
@@ -46811,6 +46945,10 @@
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
         }
@@ -46864,6 +47002,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
         },
         {
           "hreflang": "x-default",
@@ -46921,6 +47063,10 @@
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
         }
@@ -46974,6 +47120,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
         },
         {
           "hreflang": "x-default",
@@ -47031,6 +47181,10 @@
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
         }
@@ -47053,6 +47207,65 @@
           {
             "position": "2",
             "item": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": []
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.dream-journal-ultimate-alternative",
+      "lang": "pt-br",
+      "outputPath": "docs/pt-br/alternativa-ao-dream-journal-ultimate.html",
+      "canonical": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/dream-journal-ultimate-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate",
+          "id": null,
+          "mainEntityOfPageId": null
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/pt-br/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
           }
         ]
       ],
@@ -47084,6 +47297,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
         },
         {
           "hreflang": "x-default",
@@ -47141,6 +47358,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamapp"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamapp-alternative"
         }
@@ -47194,6 +47415,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
         },
         {
           "hreflang": "x-default",
@@ -47251,6 +47476,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamapp"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamapp-alternative"
         }
@@ -47306,6 +47535,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamapp"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamapp-alternative"
         }
@@ -47328,6 +47561,65 @@
           {
             "position": "2",
             "item": "https://noctalia.app/it/alternativa-dreamapp"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": []
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.dreamapp-alternative",
+      "lang": "pt-br",
+      "outputPath": "docs/pt-br/alternativa-ao-dreamapp.html",
+      "canonical": "https://noctalia.app/pt-br/alternativa-ao-dreamapp",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/dreamapp-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dreamapp-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-dreamapp"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dreamapp-alternative"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/pt-br/alternativa-ao-dreamapp",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": "https://noctalia.app/pt-br/alternativa-ao-dreamapp",
+          "id": null,
+          "mainEntityOfPageId": null
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/pt-br/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
           }
         ]
       ],
@@ -47359,6 +47651,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
         },
         {
           "hreflang": "x-default",
@@ -47416,6 +47712,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamkit"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamkit-alternative"
         }
@@ -47469,6 +47769,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
         },
         {
           "hreflang": "x-default",
@@ -47526,6 +47830,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamkit"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamkit-alternative"
         }
@@ -47581,6 +47889,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamkit"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamkit-alternative"
         }
@@ -47603,6 +47915,65 @@
           {
             "position": "2",
             "item": "https://noctalia.app/it/alternativa-dreamkit"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": []
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.dreamkit-alternative",
+      "lang": "pt-br",
+      "outputPath": "docs/pt-br/alternativa-ao-dreamkit.html",
+      "canonical": "https://noctalia.app/pt-br/alternativa-ao-dreamkit",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/dreamkit-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dreamkit-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-dreamkit"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dreamkit-alternative"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/pt-br/alternativa-ao-dreamkit",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": "https://noctalia.app/pt-br/alternativa-ao-dreamkit",
+          "id": null,
+          "mainEntityOfPageId": null
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/pt-br/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
           }
         ]
       ],
@@ -47952,6 +48323,10 @@
           "href": "https://noctalia.app/it/alternativa-oniri"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/oniri-alternative"
         }
@@ -48005,6 +48380,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-oniri"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
         },
         {
           "hreflang": "x-default",
@@ -48062,6 +48441,10 @@
           "href": "https://noctalia.app/it/alternativa-oniri"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/oniri-alternative"
         }
@@ -48115,6 +48498,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-oniri"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
         },
         {
           "hreflang": "x-default",
@@ -48172,6 +48559,10 @@
           "href": "https://noctalia.app/it/alternativa-oniri"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/oniri-alternative"
         }
@@ -48194,6 +48585,65 @@
           {
             "position": "2",
             "item": "https://noctalia.app/it/alternativa-oniri"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": []
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.oniri-alternative",
+      "lang": "pt-br",
+      "outputPath": "docs/pt-br/alternativa-ao-oniri.html",
+      "canonical": "https://noctalia.app/pt-br/alternativa-ao-oniri",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/oniri-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/oniri-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-oniri"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-oniri"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-oniri"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/oniri-alternative"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/pt-br/alternativa-ao-oniri",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": "https://noctalia.app/pt-br/alternativa-ao-oniri",
+          "id": null,
+          "mainEntityOfPageId": null
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/pt-br/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/pt-br/alternativa-ao-oniri"
           }
         ]
       ],
@@ -154895,6 +155345,10 @@
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-apps"
         }
@@ -154925,6 +155379,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
         },
         {
           "hreflang": "x-default",
@@ -154959,6 +155417,10 @@
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-apps"
         }
@@ -154991,6 +155453,10 @@
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-apps"
         }
@@ -155021,6 +155487,46 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/app-diario-dei-sogni"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dream-journal-apps"
+        }
+      ]
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.alternatives",
+      "lang": "pt-br",
+      "loc": "https://noctalia.app/pt-br/apps-diario-de-sonhos",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/traumtagebuch-apps"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dream-journal-apps"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/apps-diario-de-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/applications-journal-de-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/app-diario-dei-sogni"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/apps-diario-de-sonhos"
         },
         {
           "hreflang": "x-default",
@@ -155647,6 +156153,10 @@
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
         }
@@ -155677,6 +156187,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
         },
         {
           "hreflang": "x-default",
@@ -155711,6 +156225,10 @@
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
         }
@@ -155741,6 +156259,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
         },
         {
           "hreflang": "x-default",
@@ -155775,6 +156297,46 @@
           "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
+        }
+      ]
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.dream-journal-ultimate-alternative",
+      "lang": "pt-br",
+      "loc": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/dream-journal-ultimate-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-dream-journal-ultimate"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dream-journal-ultimate"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dream-journal-ultimate-alternative"
         }
@@ -155805,6 +156367,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
         },
         {
           "hreflang": "x-default",
@@ -155839,6 +156405,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamapp"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamapp-alternative"
         }
@@ -155869,6 +156439,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
         },
         {
           "hreflang": "x-default",
@@ -155903,6 +156477,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamapp"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamapp-alternative"
         }
@@ -155933,6 +156511,46 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dreamapp-alternative"
+        }
+      ]
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.dreamapp-alternative",
+      "lang": "pt-br",
+      "loc": "https://noctalia.app/pt-br/alternativa-ao-dreamapp",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/dreamapp-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dreamapp-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-dreamapp"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-dreamapp"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamapp"
         },
         {
           "hreflang": "x-default",
@@ -155967,6 +156585,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamkit"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamkit-alternative"
         }
@@ -155997,6 +156619,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
         },
         {
           "hreflang": "x-default",
@@ -156031,6 +156657,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamkit"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamkit-alternative"
         }
@@ -156063,6 +156693,10 @@
           "href": "https://noctalia.app/it/alternativa-dreamkit"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/dreamkit-alternative"
         }
@@ -156093,6 +156727,46 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/dreamkit-alternative"
+        }
+      ]
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.dreamkit-alternative",
+      "lang": "pt-br",
+      "loc": "https://noctalia.app/pt-br/alternativa-ao-dreamkit",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/dreamkit-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/dreamkit-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-dreamkit"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-dreamkit"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-dreamkit"
         },
         {
           "hreflang": "x-default",
@@ -156367,6 +157041,10 @@
           "href": "https://noctalia.app/it/alternativa-oniri"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/oniri-alternative"
         }
@@ -156397,6 +157075,10 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-oniri"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
         },
         {
           "hreflang": "x-default",
@@ -156431,6 +157113,10 @@
           "href": "https://noctalia.app/it/alternativa-oniri"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/oniri-alternative"
         }
@@ -156463,6 +157149,10 @@
           "href": "https://noctalia.app/it/alternativa-oniri"
         },
         {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/oniri-alternative"
         }
@@ -156493,6 +157183,46 @@
         {
           "hreflang": "it",
           "href": "https://noctalia.app/it/alternativa-oniri"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/oniri-alternative"
+        }
+      ]
+    },
+    {
+      "collection": "pages",
+      "pageId": "page.oniri-alternative",
+      "lang": "pt-br",
+      "loc": "https://noctalia.app/pt-br/alternativa-ao-oniri",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/oniri-alternative"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/oniri-alternative"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/alternativa-oniri"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/alternative-oniri"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/alternativa-oniri"
+        },
+        {
+          "hreflang": "pt-BR",
+          "href": "https://noctalia.app/pt-br/alternativa-ao-oniri"
         },
         {
           "hreflang": "x-default",
