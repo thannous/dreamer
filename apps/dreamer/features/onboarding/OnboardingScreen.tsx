@@ -875,14 +875,14 @@ export function OnboardingScreen() {
                   accessibilityRole="header"
                   accessibilityLabel={`${t('onboarding.intro.title_lead')} ${t('onboarding.intro.title_accent')}`}
                   onLayout={() => handleTitleLayout('intro')}
-                  style={[styles.title, webTitleFocusResetStyle, { color: noctalia.text.primary }]}
+                  style={[styles.title, narrowTopBar && styles.shortHeading, webTitleFocusResetStyle, { color: noctalia.text.primary }]}
                 >
                   {t('onboarding.intro.title_lead')}
                 </Text>
               </Animated.View>
               {/* The header's label already says this line: hidden from assistive technology on every platform (the web reads only aria-hidden). */}
               <Animated.View style={introEnter(STORY.titleAccent)} accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Text style={[styles.title, styles.titleAccent, { color: titleAccent }]}>
+                <Text style={[styles.title, narrowTopBar && styles.shortHeading, styles.titleAccent, { color: titleAccent }]}>
                   {t('onboarding.intro.title_accent')}
                 </Text>
               </Animated.View>
