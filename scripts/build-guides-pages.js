@@ -23,7 +23,7 @@ const {
   prepareDictionarySymbols,
   renderDictionarySearchScript,
 } = require('./lib/guide-dictionary-model');
-const { inlineLucideIcons } = require('./lib/lucide-inline');
+const { finalizeSiteHtml } = require('./lib/docs-components/finalize-site-html');
 const { createBlogTitleLookup } = require('./lib/blog-title-lookup');
 const {
   getPageImageSet,
@@ -1941,7 +1941,7 @@ function main() {
     const hubResult = materializeGeneratedPage({
       filePath: hubPath,
       renderedHtml: generateHubPage(lang, i18n[lang], pages, version),
-      finalizeHtml: inlineLucideIcons,
+      finalizeHtml: finalizeSiteHtml,
       dryRun: DRY_RUN,
     });
     if (hubResult.changed) {
@@ -1952,7 +1952,7 @@ function main() {
     const dictionaryResult = materializeGeneratedPage({
       filePath: dictPath,
       renderedHtml: generateDictionaryPage(lang, i18n[lang]),
-      finalizeHtml: inlineLucideIcons,
+      finalizeHtml: finalizeSiteHtml,
       dryRun: DRY_RUN,
     });
     if (dictionaryResult.changed) {

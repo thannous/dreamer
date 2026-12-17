@@ -30,8 +30,9 @@ function pressKitLabel(lang) {
 }
 
 function alternativesLabel(lang) {
-  if (lang === 'fr') return 'Applications de reves';
-  if (lang === 'es') return 'Apps de suenos';
+  if (lang === 'fr') return 'Comparatif des journaux de rêves';
+  if (lang === 'es') return 'Comparativa de diarios de sueños';
+  if (lang === 'pt-br') return 'Comparativo de diários de sonhos';
   if (lang === 'de') return 'Traumtagebuch-Apps';
   if (lang === 'it') return 'App diario dei sogni';
   return 'Dream journal apps';
@@ -57,7 +58,8 @@ function faqLabel(lang) {
 }
 
 function dreamAppAlternativeLabel(lang) {
-  if (lang === 'fr') return 'Alternative DreamApp';
+  if (lang === 'fr') return 'Alternative à DreamApp';
+  if (lang === 'pt-br') return 'Alternativa ao DreamApp';
   if (lang === 'es') return 'Alternativa DreamApp';
   if (lang === 'de') return 'DreamApp Alternative';
   if (lang === 'it') return 'Alternativa DreamApp';
@@ -65,7 +67,8 @@ function dreamAppAlternativeLabel(lang) {
 }
 
 function oniriAlternativeLabel(lang) {
-  if (lang === 'fr') return 'Alternative Oniri';
+  if (lang === 'fr') return 'Alternative à Oniri';
+  if (lang === 'pt-br') return 'Alternativa ao Oniri';
   if (lang === 'es') return 'Alternativa Oniri';
   if (lang === 'de') return 'Oniri Alternative';
   if (lang === 'it') return 'Alternativa Oniri';
@@ -73,8 +76,8 @@ function oniriAlternativeLabel(lang) {
 }
 
 function aiDreamAppLabel(lang) {
-  if (lang === 'fr') return 'Application reves IA';
-  if (lang === 'es') return 'App suenos IA';
+  if (lang === 'fr') return 'Interprétation des rêves par IA';
+  if (lang === 'es') return 'Interpretación de sueños con IA';
   if (lang === 'de') return 'KI-Traumdeutung-App';
   if (lang === 'it') return 'App sogni IA';
   if (lang === 'pt-br') return 'App de sonhos com IA';
@@ -82,8 +85,8 @@ function aiDreamAppLabel(lang) {
 }
 
 function dreamDictionaryAppLabel(lang) {
-  if (lang === 'fr') return 'Dictionnaire de reves app';
-  if (lang === 'es') return 'Diccionario de suenos app';
+  if (lang === 'fr') return 'Dictionnaire des rêves';
+  if (lang === 'es') return 'Diccionario de sueños';
   if (lang === 'de') return 'Traumlexikon App';
   if (lang === 'it') return 'Dizionario sogni app';
   if (lang === 'pt-br') return 'App dicionário de sonhos';
@@ -91,8 +94,8 @@ function dreamDictionaryAppLabel(lang) {
 }
 
 function androidDreamAnalysisAppLabel(lang) {
-  if (lang === 'fr') return 'Analyse de reve Android';
-  if (lang === 'es') return 'Analisis suenos Android';
+  if (lang === 'fr') return 'Analyse des rêves sur Android';
+  if (lang === 'es') return 'Análisis de sueños en Android';
   if (lang === 'de') return 'Android Traumanalyse';
   if (lang === 'it') return 'Analisi sogni Android';
   if (lang === 'pt-br') return 'Análise de sonhos Android';
@@ -100,8 +103,8 @@ function androidDreamAnalysisAppLabel(lang) {
 }
 
 function voiceDreamJournalLabel(lang) {
-  if (lang === 'fr') return 'Journal de reves vocal';
-  if (lang === 'es') return 'Diario suenos por voz';
+  if (lang === 'fr') return 'Journal de rêves vocal';
+  if (lang === 'es') return 'Diario de sueños por voz';
   if (lang === 'de') return 'Traumtagebuch Sprache';
   if (lang === 'it') return 'Diario sogni vocale';
   if (lang === 'pt-br') return 'Diário de sonhos por voz';

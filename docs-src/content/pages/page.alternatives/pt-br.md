@@ -1,0 +1,172 @@
+---
+{
+  "pageId": "page.alternatives",
+  "layout": "content",
+  "lang": "pt-br",
+  "slug": "apps-diario-de-sonhos",
+  "title": "11 apps de diário de sonhos em 2026 | Noctalia",
+  "description": "Compare 11 diários de sonhos para iPhone e Android por registro de voz, imagens com IA, sonhos lúcidos e privacidade. Confira fontes, preços e disponibilidade.",
+  "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+  "themeColor": "#0a0514",
+  "htmlClass": "",
+  "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
+  "bodyStyle": "",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
+  "ogType": "article",
+  "ogTitle": "11 apps de diário de sonhos em 2026",
+  "ogDescription": "Compare 11 diários de sonhos para iPhone e Android por registro de voz, imagens com IA, sonhos lúcidos e privacidade. Confira fontes, preços e disponibilidade.",
+  "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
+  "ogImageAlt": "Diário de sonhos Noctalia",
+  "twitterCard": "summary_large_image",
+  "twitterTitle": "11 apps de diário de sonhos em 2026",
+  "twitterDescription": "Compare 11 diários de sonhos para iPhone e Android por registro de voz, imagens com IA, sonhos lúcidos e privacidade. Confira fontes, preços e disponibilidade.",
+  "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
+  "twitterImageAlt": "Diário de sonhos Noctalia",
+  "publishedTime": "2026-12-17T00:00:00+01:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
+  "author": "Thanh Chau",
+  "prevPath": "",
+  "nextPath": "",
+  "preloadImage": "",
+  "jsonLd": [
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"11 apps de diário de sonhos em 2026\",\"description\":\"Compare 11 diários de sonhos para iPhone e Android por registro de voz, imagens com IA, sonhos lúcidos e privacidade. Confira fontes, preços e disponibilidade.\",\"url\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos\",\"inLanguage\":\"pt-BR\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"datePublished\":\"2026-12-17T00:00:00+01:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Início\",\"item\":\"https://noctalia.app/pt-br/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"11 apps de diário de sonhos em 2026\",\"item\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos\"}]}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"ItemList\",\"name\":\"Comparativo dos 11 apps\",\"itemListOrder\":\"https://schema.org/ItemListUnordered\",\"numberOfItems\":11,\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Noctalia\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"DreamApp\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Oniri\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Dreamiary\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Dreamlab\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"DreamKit\"},{\"@type\":\"ListItem\",\"position\":7,\"name\":\"Rosebud\"},{\"@type\":\"ListItem\",\"position\":8,\"name\":\"Dreamz Journal\"},{\"@type\":\"ListItem\",\"position\":9,\"name\":\"DreamMirror\"},{\"@type\":\"ListItem\",\"position\":10,\"name\":\"DreamStream\"},{\"@type\":\"ListItem\",\"position\":11,\"name\":\"DreamNotes\"}]}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"Dataset\",\"@id\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos#dataset\",\"identifier\":\"noctalia-dream-journal-apps-comparison-2026\",\"name\":\"Conjunto de dados sobre apps de diário de sonhos em 2026\",\"description\":\"Comparativo de 11 diários de sonhos a partir de páginas públicas, com a fonte de cada app e a data da consulta.\",\"url\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos#dataset\",\"creator\":{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\"},\"publisher\":{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\"},\"license\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos#dataset-license-v1\",\"dateCreated\":\"2026-07-12\",\"dateModified\":\"2026-12-17\",\"version\":\"2026-12-17\",\"temporalCoverage\":\"2026-07-12/2026-12-17\",\"isAccessibleForFree\":true,\"inLanguage\":\"en\",\"keywords\":[\"diário de sonhos\",\"registro por voz\",\"interpretação com IA\",\"sonhos lúcidos\"],\"variableMeasured\":[\"plataformas\",\"preço\",\"voz\",\"interpretação com IA\",\"imagens geradas\",\"privacidade ou exportação\",\"sonhos lúcidos\",\"uso recomendado\",\"limitações\"],\"measurementTechnique\":\"Revisão das páginas oficiais e das lojas, sem criar contas nem comprar assinaturas.\",\"distribution\":{\"@type\":\"DataDownload\",\"encodingFormat\":\"text/csv\",\"inLanguage\":\"en\",\"contentUrl\":\"https://noctalia.app/data/dream-journal-apps-comparison-2026.csv\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"ImageObject\",\"@id\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos#feature-snapshot-image\",\"name\":\"Gráfico dos recursos anunciados\",\"caption\":\"Os números resumem informações fornecidas pelos desenvolvedores e incluem os antigos recursos do DreamKit. Não medem qualidade nem participação de mercado.\",\"contentUrl\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos-2026.svg\",\"encodingFormat\":\"image/svg+xml\",\"width\":1200,\"height\":675,\"dateCreated\":\"2026-12-17\",\"creditText\":\"Noctalia\",\"creator\":{\"@id\":\"https://noctalia.app/#organization\"},\"copyrightNotice\":\"© 2026 Noctalia\",\"license\":\"https://noctalia.app/en/press#media-license\",\"acquireLicensePage\":\"https://noctalia.app/en/press#media-contact\",\"isPartOf\":{\"@id\":\"https://noctalia.app/pt-br/apps-diario-de-sonhos#dataset\"}}"
+  ],
+  "activeNav": "resources"
+}
+---
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">11 apps de diário de sonhos em 2026</h1>
+<p class="text-sm text-purple-300/70 mb-6">17 de dezembro de 2026 · Fontes públicas</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">O que ajuda você ao acordar? Ditar algumas palavras, guardar uma imagem ou anotar um sonho lúcido? Veja o que cada app oferece e o que vale conferir antes de assinar.</p>
+
+<div class="space-y-8 text-gray-300 leading-relaxed">
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Que diário combina com sua rotina?</h2>
+    <ul class="comparison-intro list-disc pl-5">
+      <li>Para guardar uma lembrança antes que ela suma, dite o sonho no <strong>Noctalia</strong> pelo iPhone ou Android e reveja os símbolos no seu diário.</li>
+      <li>Para praticar sonhos lúcidos com exercícios e lembretes, explore o <strong><a href="/pt-br/alternativa-ao-oniri" class="text-dream-salmon hover:underline">Oniri</a></strong>.</li>
+      <li>Para interpretar sonhos a partir de temas e de um dicionário de símbolos, conheça o <strong><a href="/pt-br/alternativa-ao-dreamapp" class="text-dream-salmon hover:underline">DreamApp</a></strong>.</li>
+      <li>No Dream Wall do <strong><a href="/pt-br/alternativa-ao-dream-journal-ultimate" class="text-dream-salmon hover:underline">Dream Journal Ultimate</a></strong>, você pode ler sonhos de outras pessoas e escolher quais compartilhar.</li>
+      <li>Se seus sonhos estão no <strong><a href="/pt-br/alternativa-ao-dreamkit" class="text-dream-salmon hover:underline">DreamKit</a></strong>, confira se consegue salvar uma cópia antes de trocar de app.</li>
+    </ul>
+    <p class="mt-4 text-sm text-purple-100">O Noctalia publica este comparativo e também faz parte dele. Cada linha traz sua fonte e a data de revisão.</p>
+    <div class="guide-links mt-4">
+      <a href="#comparison" class="text-dream-salmon hover:underline">Ir para a tabela</a>
+      <a href="#methodology" class="text-dream-salmon hover:underline">Conheça o método</a>
+      <a href="/pt-br/precos" class="text-dream-salmon hover:underline">Ver os preços do Noctalia</a>
+    </div>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=pt-BR" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
+    </div>
+    <p class="text-sm">A IA oferece ideias para refletir. Ela não faz diagnósticos nem prevê o futuro.</p>
+  </section>
+
+  <section id="comparison" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 overflow-x-auto">
+    <h2 class="text-2xl font-serif text-white mb-4">Comparativo dos 11 apps</h2>
+    <table class="w-full text-left text-sm min-w-[1100px]">
+      <thead class="text-purple-200"><tr><th class="py-3 pr-4">App</th><th class="py-3 pr-4">Plataformas</th><th class="py-3 pr-4">Preço</th><th class="py-3 pr-4">Voz</th><th class="py-3 pr-4">Análise com IA</th><th class="py-3 pr-4">Imagens</th><th class="py-3 pr-4">Símbolos</th><th class="py-3 pr-4">Exportação e privacidade</th><th class="py-3 pr-4">Sonhos lúcidos</th><th class="py-3 pr-4">Pontos fortes</th><th class="py-3 pr-4">O que conferir</th></tr></thead>
+      <tbody class="divide-y divide-white/10">
+        <tr><td class="py-4 pr-4 text-white font-medium">Noctalia</td><td class="py-4 pr-4">iPhone, Android e diário no navegador</td><td class="py-4 pr-4">Grátis. Preço do Plus na App Store ou no Google Play</td><td class="py-4 pr-4">Ditado</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Dicionário e temas recorrentes</td><td class="py-4 pr-4">Diário hospedado na UE e opções de exclusão</td><td class="py-4 pr-4">Recursos básicos</td><td class="py-4 pr-4">Ditar ao acordar e lembrar com imagens</td><td class="py-4 pr-4">Treino avançado de sonhos lúcidos limitado</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">DreamApp</td><td class="py-4 pr-4">iPhone e Android</td><td class="py-4 pr-4">Grátis com compras no app</td><td class="py-4 pr-4">Pouco destaque na página da loja</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Algumas menções a recursos visuais</td><td class="py-4 pr-4">Dicionário de sonhos</td><td class="py-4 pr-4">Informações de privacidade nas lojas</td><td class="py-4 pr-4">Algumas menções a acompanhamento</td><td class="py-4 pr-4">Dicionário e temas dos sonhos</td><td class="py-4 pr-4">Confira o ditado e o tipo de orientação incluída</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">Oniri</td><td class="py-4 pr-4">iPhone e Android</td><td class="py-4 pr-4">Grátis com opções pagas</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Diário e análise</td><td class="py-4 pr-4">Exportação em PDF, TXT e CSV</td><td class="py-4 pr-4">Exercícios e lembretes</td><td class="py-4 pr-4">Registro por voz, imagens, exercícios de sonhos lúcidos e exportação em PDF</td><td class="py-4 pr-4">Um diário simples pode bastar se você dispensar os exercícios</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">Dreamiary</td><td class="py-4 pr-4">iPhone e Android</td><td class="py-4 pr-4">Grátis com opções pagas</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Pouco destaque</td><td class="py-4 pr-4">Biblioteca pessoal</td><td class="py-4 pr-4">O site destaca privacidade e armazenamento local</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Diário com humor e símbolos</td><td class="py-4 pr-4">Confira se há imagens geradas e reflexão guiada</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">Dreamlab</td><td class="py-4 pr-4">iPhone e Android</td><td class="py-4 pr-4">Grátis com planos mensais ou anuais</td><td class="py-4 pr-4">Texto e voz</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Dicionário pessoal e padrões</td><td class="py-4 pr-4">Diário privado anunciado</td><td class="py-4 pr-4">Limitado</td><td class="py-4 pr-4">Registro de emoções e padrões</td><td class="py-4 pr-4">As perguntas frequentes e a página no Google Play divergem. Confira a disponibilidade no seu país.</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">DreamKit</td><td class="py-4 pr-4">Antiga página do Android indisponível. O identificador anterior do iOS agora é do Arcana.</td><td class="py-4 pr-4">Preço atual sem confirmação</td><td class="py-4 pr-4">Principalmente texto na página antiga</td><td class="py-4 pr-4">Página antiga</td><td class="py-4 pr-4">Página antiga</td><td class="py-4 pr-4">Artigos e etiquetas na versão antiga</td><td class="py-4 pr-4">A página antiga anunciava PDF, biometria e backup na nuvem</td><td class="py-4 pr-4">Testes de realidade na versão antiga</td><td class="py-4 pr-4">Guardar ou exportar um arquivo existente</td><td class="py-4 pr-4">Nenhum download atual do DreamKit confirmado</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">Rosebud</td><td class="py-4 pr-4">Web e apps</td><td class="py-4 pr-4">Assinatura</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Pouco destaque para sonhos ilustrados</td><td class="py-4 pr-4">Etiquetas e temas</td><td class="py-4 pr-4">O site anuncia criptografia, exportação e exclusão</td><td class="py-4 pr-4">Não</td><td class="py-4 pr-4">Escrita e reflexão pessoal sobre o dia a dia</td><td class="py-4 pr-4">Diário de uso geral</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">Dreamz Journal</td><td class="py-4 pr-4">iPhone, Android anunciado</td><td class="py-4 pr-4">Grátis com plano pago</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Dicionário de símbolos</td><td class="py-4 pr-4">O site anuncia diário privado, exportação e exclusão</td><td class="py-4 pr-4">Ritual e reflexão</td><td class="py-4 pr-4">Leituras místicas e símbolos</td><td class="py-4 pr-4">Confira o estilo das leituras e a disponibilidade para Android</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">DreamMirror</td><td class="py-4 pr-4">Distribuição direta para Android</td><td class="py-4 pr-4">Fora das lojas</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">IA para reflexão</td><td class="py-4 pr-4">Não</td><td class="py-4 pr-4">Pouco destaque</td><td class="py-4 pr-4">O site destacava privacidade</td><td class="py-4 pr-4">Não</td><td class="py-4 pr-4">Reflexão pessoal</td><td class="py-4 pr-4">Fonte indisponível na última revisão</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">DreamStream</td><td class="py-4 pr-4">iOS e iPadOS</td><td class="py-4 pr-4">Grátis com assinaturas e pacotes de créditos</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Arquétipos e mapas</td><td class="py-4 pr-4">Biometria e exportação anunciadas</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Representação visual dos sonhos</td><td class="py-4 pr-4">Confira quais recursos usam créditos</td></tr>
+        <tr><td class="py-4 pr-4 text-white font-medium">DreamNotes</td><td class="py-4 pr-4">iOS</td><td class="py-4 pr-4">Grátis com compras no app</td><td class="py-4 pr-4">Texto ou conversa</td><td class="py-4 pr-4">Sim</td><td class="py-4 pr-4">Pouco destaque</td><td class="py-4 pr-4">Biblioteca de símbolos</td><td class="py-4 pr-4">Importação e exportação anunciadas</td><td class="py-4 pr-4">Não</td><td class="py-4 pr-4">Análise rápida no iPhone</td><td class="py-4 pr-4">Sem versão para Android na fonte consultada</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Mais comparativos</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><a href="/pt-br/alternativa-ao-dreamapp" class="text-dream-salmon hover:underline">DreamApp / Noctalia</a></li>
+      <li><a href="/pt-br/alternativa-ao-oniri" class="text-dream-salmon hover:underline">Oniri / Noctalia</a></li>
+      <li><a href="/pt-br/alternativa-ao-dream-journal-ultimate" class="text-dream-salmon hover:underline">Dream Journal Ultimate / Noctalia</a></li>
+      <li><a href="/pt-br/alternativa-ao-dreamkit" class="text-dream-salmon hover:underline">DreamKit / Noctalia</a></li>
+      <li><a href="/pt-br/app-interpretacao-de-sonhos-ia" class="text-dream-salmon hover:underline">App de interpretação de sonhos com IA</a></li>
+    </ul>
+  </section>
+
+  <section id="findings" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Recursos anunciados pelos apps</h2>
+    <p>Os números resumem informações fornecidas pelos desenvolvedores e incluem os antigos recursos do DreamKit. Não medem qualidade nem participação de mercado.</p>
+    <div class="feature-counts">
+      <div><p class="text-3xl font-serif text-dream-cream">10 de 11</p><p class="mt-2 text-sm">Interpretação com IA, incluindo a antiga página do DreamKit</p></div>
+      <div><p class="text-3xl font-serif text-dream-cream">8 de 11</p><p class="mt-2 text-sm">Registro por voz anunciado</p></div>
+      <div><p class="text-3xl font-serif text-dream-cream">6 de 11</p><p class="mt-2 text-sm">Imagens geradas, incluindo a antiga página do DreamKit</p></div>
+      <div><p class="text-3xl font-serif text-dream-cream">4 de 11</p><p class="mt-2 text-sm">Ferramentas de sonhos lúcidos, incluindo os antigos lembretes do DreamKit</p></div>
+    </div>
+  </section>
+
+  <section id="feature-snapshot" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Gráfico dos recursos anunciados</h2>
+    <figure>
+      <a href="/pt-br/apps-diario-de-sonhos-2026.svg" download><img src="/pt-br/apps-diario-de-sonhos-2026.svg" width="1200" height="675" loading="lazy" alt="Interpretação com IA 10/11, Registro por voz 8/11, Imagens geradas 6/11, Sonhos lúcidos 4/11"></a>
+      <figcaption class="mt-4 text-sm">17 de dezembro de 2026 · Ao citar o gráfico, inclua o nome Noctalia, a data de revisão e o link deste comparativo.</figcaption>
+    </figure>
+    <p class="mt-4"><a href="/pt-br/apps-diario-de-sonhos-2026.svg" class="text-dream-salmon hover:underline" download>Baixar o gráfico em SVG</a> · <a href="#dataset" class="text-dream-salmon hover:underline">CSV</a> · <a href="#methodology" class="text-dream-salmon hover:underline">Conheça o método</a></p>
+  </section>
+
+  <section id="review-changelog" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">O que mudou · 17 de dezembro de 2026</h2>
+    <p>Revisamos novamente Noctalia, DreamApp, Oniri, Dreamlab e DreamKit. O Noctalia está disponível no iPhone e no Android. O Dreamlab está nas duas lojas, embora as perguntas frequentes ainda indiquem que a versão para Android está por vir.</p>
+    <p class="mt-4">As outras seis linhas mantêm as datas anteriores. A fonte do DreamMirror continua inacessível. Os recursos do DreamKit se referem à antiga página do app.</p>
+  </section>
+
+  <section id="methodology" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Como fizemos a comparação</h2>
+    <p>Consultamos as páginas oficiais e as fichas das lojas na data que aparece em cada linha. Incluímos diários de sonhos e diários de uso geral com um recurso específico para registrar sonhos. Preços e disponibilidade podem mudar conforme o país.</p>
+    <p class="mt-4">A revisão se baseia nas informações públicas dos fornecedores. Não criamos contas nem pagamos assinaturas para testar os apps. “Sim” indica que a fonte anuncia o recurso. “Limitado” indica informação parcial ou uma função mais restrita.</p>
+    <p class="mt-4">O Noctalia publica o comparativo e aparece na tabela. Nenhum concorrente pagou para participar. Os links não geram comissão e a ordem não indica uma classificação. Para sugerir uma correção, envie a fonte oficial com a data para <a href="mailto:contact@noctalia.app" class="text-dream-salmon hover:underline">contact@noctalia.app</a>.</p>
+  </section>
+
+  <section id="dataset" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Baixar os dados do comparativo</h2>
+    <p>O arquivo em inglês contém a fonte e a data de revisão de cada app. Você pode filtrar as 11 linhas ou conferir os números do gráfico.</p>
+    <p class="mt-4"><a href="/data/dream-journal-apps-comparison-2026.csv" class="text-dream-salmon hover:underline" download>Baixar o comparativo em CSV</a></p>
+    <p class="mt-4">Consulte a <a href="#dataset-license-v1" class="text-dream-salmon hover:underline">licença de reutilização dos dados</a> e confira as fontes antes de publicar.</p>
+  </section>
+
+  <section id="dataset-license-v1" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Licença de reutilização dos dados do Noctalia 1.0</h2>
+    <p>Você pode copiar, citar, compartilhar e adaptar o CSV e suas contagens normalizadas desde que dê o crédito a “Noctalia — Conjunto de dados sobre apps de diário de sonhos em 2026”, inclua um link para esta página, mantenha a data de revisão e indique claramente qualquer mudança relevante.</p>
+    <p class="mt-4">A permissão se aplica apenas ao CSV e às contagens normalizadas. Ela não abrange o nome ou o logotipo do Noctalia como marcas, o código e o design do app ou do site, as ilustrações editoriais nem o material de terceiros. Os dados são fornecidos no estado em que se encontram, sem garantia. Os fatos e materiais de terceiros permanecem sujeitos aos respectivos direitos.</p>
+    <p class="mt-4 text-sm text-purple-200/70">Versão 1.0 · Em vigor desde 11 de agosto de 2026</p>
+  </section>
+
+  <section id="citation" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Como citar os dados</h2>
+    <p>Noctalia. (17 de dezembro de 2026). <cite><a href="https://noctalia.app/pt-br/apps-diario-de-sonhos#dataset" class="text-dream-salmon hover:underline">Conjunto de dados sobre apps de diário de sonhos em 2026</a></cite>.</p>
+  </section>
+
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Outras fontes</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=pt-BR" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=io.oniri.oniriapp&amp;hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri · Google Play</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.dreamlab.dreamai" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dreamlab · Google Play</a></li>
+      <li><a href="https://apps.apple.com/us/app/dreamlab-unveil-your-dreams/id6749831956" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dreamlab · App Store</a></li>
+      <li><a href="https://apps.apple.com/us/app/arcana-astrology-tarot-chat/id1572753006" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Arcana · App Store</a></li>
+      <li><a href="https://dreamjournal.co/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate</a></li>
+    </ul>
+  </section>
+
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Experimente o Noctalia grátis</h2>
+    <div class="guide-links"><a href="/pt-br/precos" class="text-dream-salmon hover:underline">Planos e preços</a> <a href="/pt-br/politica-de-privacidade" class="text-dream-salmon hover:underline">Política de privacidade</a></div>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=pt-BR" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
+    </div>
+  </section>
+</div>

@@ -23,20 +23,20 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-es-1200x630.jpg",
   "twitterImageAlt": "App de diario de sueños con IA Noctalia",
   "publishedTime": "2026-05-09T00:00:00+02:00",
-  "modifiedTime": "2026-10-10T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n      \"@context\": \"https://schema.org\",\n      \"@type\": \"WebPage\",\n      \"name\": \"Kit de prensa de Noctalia\",\n      \"url\": \"https://noctalia.app/es/prensa\",\n      \"inLanguage\": \"es\",\n      \"about\": { \"@id\": \"https://noctalia.app/#software\" },\n      \"publisher\": { \"@id\": \"https://noctalia.app/#organization\" }\n    }"
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebPage\",\n    \"name\": \"Kit de prensa de Noctalia\",\n    \"url\": \"https://noctalia.app/es/prensa\",\n    \"inLanguage\": \"es\",\n    \"about\": {\n        \"@id\": \"https://noctalia.app/#software\"\n    },\n    \"publisher\": {\n        \"@id\": \"https://noctalia.app/#organization\"\n    },\n    \"dateModified\": \"2026-12-17T00:00:00+01:00\"\n}"
   ],
   "activeNav": null
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-6 text-dream-cream">Kit de prensa de Noctalia</h1>
-<p class="text-sm text-purple-300/70 mb-6">Actualizado el 10 de octubre de 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia es un diario de sueños para Android. La persona cuenta su sueño en voz alta, la app lo convierte en una entrada estructurada y después puede explorar símbolos, imágenes, patrones y preguntas de seguimiento guiadas.</p>
+<p class="text-sm text-purple-300/70 mb-6">Actualizado el 17 de diciembre de 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia es un diario de sueños para iPhone y Android. La persona cuenta su sueño en voz alta, la app lo convierte en una entrada estructurada y después puede explorar símbolos, imágenes, patrones y preguntas de seguimiento guiadas.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -44,8 +44,8 @@
     <dl class="grid gap-4 md:grid-cols-2">
       <div><dt class="text-sm text-purple-200/70">Producto</dt><dd class="text-white">Noctalia</dd></div>
       <div><dt class="text-sm text-purple-200/70">Categoría</dt><dd class="text-white">Diario de sueños con IA, bienestar del sueño, lifestyle</dd></div>
-      <div><dt class="text-sm text-purple-200/70">Plataforma</dt><dd class="text-white">Android</dd></div>
-      <div><dt class="text-sm text-purple-200/70">Precio</dt><dd class="text-white">Freemium; Google Play muestra el precio aplicable de Noctalia Plus antes de comprar</dd></div>
+      <div><dt class="text-sm text-purple-200/70">Plataforma</dt><dd class="text-white">iPhone y Android</dd></div>
+      <div><dt class="text-sm text-purple-200/70">Precio</dt><dd class="text-white">Cuenta Soñador gratis. Suscripción Plus opcional al precio que muestra el App Store o Google Play.</dd></div>
       <div><dt class="text-sm text-purple-200/70">Idiomas</dt><dd class="text-white">Español, inglés, francés, alemán, italiano</dd></div>
       <div><dt class="text-sm text-purple-200/70">Fundador</dt><dd class="text-white">Thanh Chau</dd></div>
     </dl>
@@ -54,14 +54,14 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Descripciones</h2>
     <h3 class="text-white font-medium mb-2">Descripción corta</h3>
-    <p>Diario de sueños Android con captura de voz, reflexión con IA, símbolos, imágenes generadas y preguntas de seguimiento guiadas.</p>
+    <p>Diario de sueños para iPhone y Android con captura de voz, reflexión con IA, símbolos, imágenes generadas y preguntas de seguimiento guiadas.</p>
     <h3 class="text-white font-medium mt-6 mb-2">Descripción larga</h3>
     <p>Con Noctalia, un sueño queda anotado antes de que se pierdan los detalles. La persona puede grabar por voz o texto, recibir una reflexión estructurada, revisar símbolos y emociones recurrentes, generar una imagen del sueño y continuar con reflexión guiada.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Biografía del fundador</h2>
-    <p>Thanh Chau es ingeniero de software y lleva mucho tiempo escribiendo un diario de sueños. Creó Noctalia para hacer accesibles en Android la captura de sueños por voz y la reflexión estructurada.</p>
+    <p>Thanh Chau es ingeniero de software y lleva mucho tiempo escribiendo un diario de sueños. Creó Noctalia para hacer accesibles la captura de sueños por voz y la reflexión estructurada.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -82,7 +82,8 @@
     <h2 class="text-2xl font-serif text-white mb-4">Enlaces útiles</h2>
     <ul class="list-disc pl-5 space-y-2">
       <li><a href="https://noctalia.app" class="text-dream-salmon hover:underline">Sitio oficial</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Ficha en Google Play</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
       <li><a href="/es/precios" class="text-dream-salmon hover:underline">Planes y precios</a></li>
       <li><a href="/logo512.png" class="text-dream-salmon hover:underline">Icono de la app</a></li>
       <li><a href="/es/sobre" class="text-dream-salmon hover:underline">Sobre Noctalia</a></li>
@@ -96,7 +97,7 @@
     <p>Para un artículo, informe o comparativa de apps, utiliza la página estable del dataset y conserva la fecha. La revisión es una comparación documental con fuentes enlazadas, no un estudio clínico, una clasificación ni una estimación de cuota de mercado.</p>
     <p class="mt-4"><a href="/es/apps-diario-de-suenos#dataset" class="text-dream-salmon hover:underline">Página del dataset y metodología</a> · <a href="/data/dream-journal-apps-comparison-2026.csv" class="text-dream-salmon hover:underline" download>Descargar el CSV</a></p>
     <p class="mt-4 text-sm text-purple-200/70">Cita sugerida:</p>
-    <pre class="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-dream-dark/60 p-4 text-sm text-purple-100 whitespace-pre-wrap">Noctalia. (9 de agosto de 2026). Datos comparativos de apps de diario de sueños 2026.</pre>
+    <pre class="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-dream-dark/60 p-4 text-sm text-purple-100 whitespace-pre-wrap">Noctalia. (17 de diciembre de 2026). Datos comparativos de apps de diario de sueños 2026.</pre>
     <p class="mt-3"><a href="/es/apps-diario-de-suenos#dataset" class="text-dream-salmon hover:underline">Fuente estable del dataset</a></p>
     <p class="mt-3 text-sm text-purple-200/70">Conserva la atribución y el enlace a la página estable al reutilizar el CSV o sus datos normalizados. Verifica los datos que puedan cambiar en las fuentes oficiales enlazadas.</p>
   </section>

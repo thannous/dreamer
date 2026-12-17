@@ -33,6 +33,12 @@
   "alternativesTableHint": "On smaller screens, each app is presented as a card with the comparison labels repeated.",
   "alternativesTableSource": "Official source",
   "alternativesTableReviewed": "Reviewed",
+  "alternativesTableJump": "Jump to an app",
+  "alternativesChart": {
+    "title": "11 dream journal apps",
+    "scope": "Features advertised in public sources, including the former DreamKit listing.",
+    "labels": ["AI interpretation", "Voice entry", "Generated images", "Lucid dreaming"]
+  },
   "navHowItWorks": "How it works",
   "navHowItWorksAnchor": "how-it-works",
   "navFeatures": "Features",

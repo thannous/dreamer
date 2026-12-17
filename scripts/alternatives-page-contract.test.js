@@ -47,12 +47,12 @@ describe('dream journal app comparison contract', () => {
   const page = getStaticPageConfig(PAGE_ID);
   const languages = siteConfig.languages.filter((lang) => page.slugs?.[lang] != null);
 
-  it('keeps the evidence-rich page limited to the five demand-backed locales', () => {
-    expect(languages).toEqual(['en', 'fr', 'es', 'de', 'it']);
-    expect(page.slugs['pt-br']).toBeUndefined();
+  it('publishes the comparison in every site language including Brazilian Portuguese', () => {
+    expect(languages).toEqual(['en', 'fr', 'es', 'de', 'it', 'pt-br']);
+    expect(page.slugs['pt-br']).toBe('apps-diario-de-sonhos');
   });
 
-  it.each(['en', 'fr', 'es', 'de', 'it'])(
+  it.each(languages)(
     'keeps %s content, conversion and evidence modules in parity',
     (lang) => {
       const { meta, body } = sourceFor(lang);
@@ -62,7 +62,8 @@ describe('dream journal app comparison contract', () => {
       expect(meta.description.length).toBeGreaterThanOrEqual(110);
       expect(meta.description.length).toBeLessThanOrEqual(160);
       expect(quickAnswer).toContain('href="#methodology"');
-      expect(quickAnswer).toContain(`href="${getAndroidStoreUrl(lang)}"`);
+      expect(quickAnswer.replaceAll('&amp;', '&')).toContain(`href="${getAndroidStoreUrl(lang)}"`);
+      expect(quickAnswer).toContain(`href="${siteConfig.storeLinks.iphoneBase}"`);
       expect(body).toContain('id="findings"');
       expect(body).toContain('id="feature-snapshot"');
       expect(body).toContain('id="methodology"');
@@ -75,7 +76,7 @@ describe('dream journal app comparison contract', () => {
     }
   );
 
-  it.each(['en', 'fr', 'es', 'de', 'it'])(
+  it.each(languages)(
     'keeps %s comparison schema aligned with the visible page',
     (lang) => {
       const { meta } = sourceFor(lang);
@@ -106,6 +107,8 @@ describe('dream journal app comparison contract', () => {
         encodingFormat: 'image/svg+xml',
         width: 1200,
         height: 675,
+        contentUrl: siteConfig.domain + comparisonChartPath(lang),
+        dateCreated: datasetVersion,
         creditText: 'Noctalia',
         copyrightNotice: '© 2026 Noctalia',
       });

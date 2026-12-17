@@ -4,126 +4,103 @@
   "layout": "content",
   "lang": "fr",
   "slug": "alternative-oniri",
-  "title": "Alternative à Oniri pour journal de rêves | Noctalia",
-  "description": "Comparez Oniri et Noctalia pour votre journal de rêves : rêve lucide, analyse IA, voix, images et confidentialité. Repérez les différences sur Android.",
+  "title": "Alternative à Oniri | Noctalia sur iPhone et Android",
+  "description": "Comparez Oniri et Noctalia sur iPhone et Android pour le rêve lucide, la saisie vocale, les images, les rappels et l’export de votre journal.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
-  "ogTitle": "Alternative à Oniri pour journal de rêves",
-  "ogDescription": "Comparez Oniri et Noctalia: rêve lucide, analyse IA, voix, images, Android et confidentialité.",
+  "ogTitle": "Oniri ou Noctalia ?",
+  "ogDescription": "Comparez Oniri et Noctalia sur iPhone et Android pour le rêve lucide, la saisie vocale, les images, les rappels et l’export de votre journal.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream journal app",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Alternative à Oniri pour journal de rêves",
-  "twitterDescription": "Comparez Oniri et Noctalia: rêve lucide, analyse IA, voix, images, Android et confidentialité.",
+  "twitterTitle": "Oniri ou Noctalia ?",
+  "twitterDescription": "Comparez Oniri et Noctalia sur iPhone et Android pour le rêve lucide, la saisie vocale, les images, les rappels et l’export de votre journal.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream journal app",
   "publishedTime": "2026-05-20T00:00:00+02:00",
-  "modifiedTime": "2026-10-10T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\",\n  \"name\": \"Alternative à Oniri pour journal de rêves\",\n  \"description\": \"Comparez Oniri et Noctalia: rêve lucide, analyse IA, voix, images, Android et confidentialité.\",\n  \"url\": \"https://noctalia.app/fr/alternative-oniri\",\n  \"inLanguage\": \"fr\",\n  \"dateModified\": \"2026-10-10T00:00:00+02:00\",\n  \"publisher\": {\n    \"@id\": \"https://noctalia.app/#organization\"\n  }\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"BreadcrumbList\",\n  \"itemListElement\": [\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 1,\n      \"name\": \"Accueil\",\n      \"item\": \"https://noctalia.app/fr/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 2,\n      \"name\": \"Alternative à Oniri pour journal de rêves\",\n      \"item\": \"https://noctalia.app/fr/alternative-oniri\"\n    }\n  ]\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Choisissez Oniri si\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Choisissez Oniri si le rêve lucide, l’export PDF, les statistiques et une app iOS éprouvée sont prioritaires.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Choisissez Noctalia si\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Choisissez Noctalia si vous voulez surtout noter vite vos rêves sur Android, en faire des cartes visuelles, suivre leurs symboles et parler d’un rêve précis.\"\n      }\n    }\n  ]\n}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Oniri ou Noctalia ?\",\"description\":\"Comparez Oniri et Noctalia sur iPhone et Android pour le rêve lucide, la saisie vocale, les images, les rappels et l’export de votre journal.\",\"url\":\"https://noctalia.app/fr/alternative-oniri\",\"inLanguage\":\"fr\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"datePublished\":\"2026-05-20T00:00:00+02:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Accueil\",\"item\":\"https://noctalia.app/fr/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Alternative à Oniri\",\"item\":\"https://noctalia.app/fr/alternative-oniri\"}]}",
+    "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Puis-je poursuivre mes exercices de rêve lucide ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Si vous suivez un programme avec des alarmes ou des pistes audio, gardez Oniri pour cette routine. Les outils de rêve lucide de Noctalia restent élémentaires.\"}},{\"@type\":\"Question\",\"name\":\"Comment comparer les deux journaux sur un même rêve ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Notez le moment où vous avez reconnu le rêve. Vérifiez le lendemain si vous retrouvez facilement l’émotion, l’image et les mots exacts que vous aviez employés.\"}},{\"@type\":\"Question\",\"name\":\"Puis-je essayer Noctalia sans abonnement ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Oui. Avec un compte gratuit, vous pouvez enregistrer vos rêves sans limite, en analyser trois par mois et envoyer jusqu’à 10 messages de suivi par rêve analysé. Vérifiez le montant et la période de renouvellement avant de choisir Plus.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Alternative à Oniri pour journal de rêves</h1>
-<p class="text-sm text-purple-300/70 mb-6">Mis à jour le 10 octobre 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Oniri est une app mature pour journal de rêves et rêve lucide. Noctalia est une alternative si vous n’avez pas besoin d’un programme complet de rêve lucide et voulez surtout noter vite vos rêves sur Android, les faire analyser par l’IA, les illustrer, suivre leurs symboles et poursuivre par une exploration guidée.</p>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Oniri ou Noctalia ?</h1>
+<p class="text-sm text-purple-300/70 mb-6">Mis à jour le 17 décembre 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Vous réalisez en plein rêve que vous rêvez. Pour travailler ce moment avec des exercices et des rappels, regardez Oniri. Pour retrouver ce que vous avez ressenti et garder une image du rêve au réveil, essayez Noctalia.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Version courte</h2>
-    <p>Sur le rêve lucide, Oniri va plus loin : tests de réalité, techniques WILD/MILD/SSILD, signaux audio, statistiques, export PDF, notes vocales et une bonne réputation sur iOS. Noctalia ne cherche pas à rivaliser sur ce terrain. C’est une app Android plus resserrée : garder le rêve, l’illustrer, l’interpréter et en parler.</p>
-    <p class="mt-4 text-sm text-purple-200/70">Noctalia est un outil de réflexion. Il ne fournit pas d’avis médical, psychologique, juridique, financier ou prédictif.</p>
+  <section id="comparison" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 plan-sheet">
+    <h2 class="text-2xl font-serif text-white mb-4">Comparer les deux journaux</h2>
+    <table class="plan-table">
+      <caption class="sr-only">Oniri ou Noctalia ?</caption>
+      <thead><tr><th scope="col">Critère</th><th scope="col">Oniri</th><th scope="col">Noctalia</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Disponibilité</th><td data-label="Oniri">iPhone et Android</td><td data-label="Noctalia">iPhone, Android et journal dans le navigateur</td></tr>
+        <tr><th scope="row">Au réveil</th><td data-label="Oniri">Notes écrites ou vocales, transcription et suivi des émotions.</td><td data-label="Noctalia">Dictez le souvenir ou tapez quelques mots, puis revenez compléter le récit.</td></tr>
+        <tr><th scope="row">Pour aller plus loin</th><td data-label="Oniri">Tests de réalité, signaux sonores et exercices guidés de rêve lucide, dont les techniques MILD et WILD.</td><td data-label="Noctalia">Retrouvez vos symboles, demandez une image et poursuivez la réflexion avec des questions sur ce rêve.</td></tr>
+        <tr><th scope="row">Vie privée</th><td data-label="Oniri">Oniri annonce une protection par mot de passe et des exports PDF, TXT et CSV.</td><td data-label="Noctalia">Journal hébergé dans l’UE. L’audio sert à la transcription et Noctalia ne le conserve pas durablement.</td></tr>
+        <tr><th scope="row">Prix</th><td data-label="Oniri">Téléchargement gratuit avec achats intégrés. Consultez les conditions du forfait sur votre appareil.</td><td data-label="Noctalia">Compte Rêveur gratuit. Abonnement Plus facultatif au prix indiqué par l’App Store ou Google Play.</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-links mt-4"><a href="/fr/tarifs" class="text-dream-salmon hover:underline">Offres et tarifs</a> <a href="/fr/politique-confidentialite" class="text-dream-salmon hover:underline">Politique de confidentialité</a></div>
+  </section>
+
+  <section id="faq" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Questions avant de choisir</h2>
+    <div class="guide-answer"><h3>Puis-je poursuivre mes exercices de rêve lucide ?</h3><p>Si vous suivez un programme avec des alarmes ou des pistes audio, gardez Oniri pour cette routine. Les outils de rêve lucide de Noctalia restent élémentaires.</p></div>
+    <div class="guide-answer"><h3>Comment comparer les deux journaux sur un même rêve ?</h3><p>Notez le moment où vous avez reconnu le rêve. Vérifiez le lendemain si vous retrouvez facilement l’émotion, l’image et les mots exacts que vous aviez employés.</p></div>
+    <div class="guide-answer"><h3>Puis-je essayer Noctalia sans abonnement ?</h3><p>Oui. Avec un compte gratuit, vous pouvez enregistrer vos rêves sans limite, en analyser trois par mois et envoyer jusqu’à 10 messages de suivi par rêve analysé. Vérifiez le montant et la période de renouvellement avant de choisir Plus.</p></div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Comparaison par catégorie</h2>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm min-w-[900px]">
-        <thead class="text-purple-200"><tr><th class="py-3 pr-4">Critère</th><th class="py-3 pr-4">Oniri</th><th class="py-3 pr-4">Noctalia</th><th class="py-3 pr-4">À retenir</th></tr></thead>
-        <tbody class="divide-y divide-white/10">
-          <tr><td class="py-4 pr-4 text-white font-medium">Rêve lucide</td><td class="py-4 pr-4 ">Tests de réalité, rappels, signaux audio et techniques WILD/MILD/SSILD sont au cœur du positionnement.</td><td class="py-4 pr-4 ">Outils de base et réflexion sur le rêve, sans programme avancé de rêve lucide.</td><td class="py-4 pr-4 ">Oniri reste le choix si le rêve lucide est prioritaire.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Capture au réveil</td><td class="py-4 pr-4 ">Notes orales disponibles, dans une app plus large.</td><td class="py-4 pr-4 ">La voix passe en premier, et vous pouvez aussi écrire.</td><td class="py-4 pr-4 ">Noctalia, si vous voulez tout noter avant que le rêve s’efface.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Interprétation</td><td class="py-4 pr-4 ">Interprétation IA, questions et centaines de significations annoncées.</td><td class="py-4 pr-4 ">Carte de rêve IA, symboles récurrents et exploration guidée.</td><td class="py-4 pr-4 ">Les deux interprètent ; Noctalia est plus ciblée et passe par la conversation.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Images</td><td class="py-4 pr-4 ">Images générées et jusqu’à 5 images par rêve dans l’offre premium.</td><td class="py-4 pr-4 ">Une image générée à la demande sert de souvenir visuel du rêve.</td><td class="py-4 pr-4 ">Choisissez sur le reste de l’app.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Export et stats</td><td class="py-4 pr-4 ">Export PDF, filtres et statistiques avancées font partie de ses points forts affichés.</td><td class="py-4 pr-4 ">Statistiques et symboles, mais l’export n’est pas mis en avant.</td><td class="py-4 pr-4 ">Oniri, si vous exportez souvent votre journal.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Prix</td><td class="py-4 pr-4 ">L’App Store américain liste plusieurs achats intégrés Oniri ; les prix varient selon la zone.</td><td class="py-4 pr-4 ">Offre gratuite plus Noctalia Plus ; Google Play affiche le tarif applicable avant l’achat.</td><td class="py-4 pr-4 ">Un prix ne vaut que pour un pays et une date.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="grid md:grid-cols-2 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Prix et sources</h2>
-      <p><strong>Note prix :</strong> la fiche App Store américaine d’Oniri liste publiquement plusieurs achats intégrés et précise que les prix peuvent varier selon la localisation. Noctalia propose une offre gratuite et Noctalia Plus ; Google Play affiche le tarif, la période de facturation et l’éligibilité applicables avant l’achat. Cette page ne désigne donc pas d’app moins chère : comparez les prix affichés dans votre pays.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Notes publiques et contexte</h2>
-      <p><strong>Chiffres publics :</strong> le 20 mai 2026, Oniri affichait 4,6 étoiles pour environ 3,6K notes sur l’App Store; Google Play affichait 10K+ téléchargements et environ 269 avis. Noctalia est plus récente, disponible sur Android, et se concentre sur le passage de la capture à la réflexion.</p>
-    </div>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Plan de migration</h2>
-    <ol class="list-decimal pl-5 space-y-2">
-      <li>Avant de changer, exportez vos rêves en PDF ou copiez ceux qui comptent.</li>
-      <li>Gardez Oniri si ses alarmes et ses techniques de rêve lucide structurent votre pratique.</li>
-      <li>Notez vos nouveaux rêves dans Noctalia, sur Android, si la vitesse, l’image et les questions de suivi comptent le plus.</li>
-      <li>Repartez de vos rêves récents pour retrouver vos symboles.</li>
+    <h2 class="text-2xl font-serif text-white mb-4">Essayer sans perdre vos anciens rêves</h2>
+    <ol class="list-decimal pl-5 space-y-3">
+      <li>Conservez une copie des récits importants avant de changer de journal. Vérifiez que vous pouvez la relire hors de l’application.</li>
+      <li>Pendant trois matins, notez un détail au réveil, même si ce n’est qu’une couleur ou un lieu. Le soir, essayez de retrouver le rêve sans connaître son titre.</li>
+      <li>Gardez votre ancien journal le temps de vérifier les souvenirs et les images que vous souhaitez conserver.</li>
     </ol>
   </section>
 
-  <section class="grid md:grid-cols-3 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Choisissez Oniri si</h2>
-      <p>Choisissez Oniri si le rêve lucide, l’export PDF, les statistiques et une app iOS éprouvée sont prioritaires.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Choisissez Noctalia si</h2>
-      <p>Choisissez Noctalia si vous voulez surtout noter vite vos rêves sur Android, en faire des cartes visuelles, suivre leurs symboles et parler d’un rêve précis.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Ne changez pas si</h2>
-      <p>Ne changez pas si l’entraînement au rêve lucide est l’habitude que vous voulez garder. Noctalia ne remplace bien Oniri que si la capture et la réflexion comptent davantage pour vous.</p>
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Essayer Noctalia gratuitement</h2>
+    <p>L’IA vous aide à explorer vos propres associations. Elle ne pose pas de diagnostic.</p>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
     </div>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Continuer la comparaison</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="/fr/applications-journal-de-reves" class="text-dream-salmon hover:underline">Meilleures applications de journal de rêves 2026</a></li>
-      <li><a href="/fr/alternative-dreamapp" class="text-dream-salmon hover:underline">Alternative à DreamApp</a></li>
-      <li><a href="/fr/application-interpretation-reves-ia" class="text-dream-salmon hover:underline">Application IA d’interprétation des rêves</a></li>
-      <li><a href="/fr/politique-confidentialite" class="text-dream-salmon hover:underline">Politique de confidentialité</a></li>
+  <section id="sources" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Sources et méthode</h2>
+    <p>Noctalia publie cette comparaison à partir des fiches des boutiques et des pages officielles. Nous n’avons pas testé les abonnements concurrents. Les fonctions et les prix peuvent varier selon le pays.</p>
+    <ul class="list-disc pl-5 space-y-2 mt-4">
+      <li><a href="https://www.oniri.io/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri</a></li>
+      <li><a href="https://apps.apple.com/us/app/oniri-your-dream-journal/id968737914" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=io.oniri.oniriapp&amp;hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri · Google Play</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
     </ul>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Sources vérifiées</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="https://www.oniri.io/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Site officiel d'Oniri</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=io.oniri.oniriapp&hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri sur Google Play</a></li>
-      <li><a href="https://apps.apple.com/us/app/oniri-your-dream-journal/id968737914" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri sur l'App Store</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia sur Google Play</a></li>
-      <li><span class="text-purple-200/80">data/competitive-dream-apps.json</span></li>
-    </ul>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Essayer Noctalia</h2>
-    <p>Sur Android, Noctalia vous permet de dicter un rêve dès le réveil, d’en demander une image, de retrouver ses symboles et de poursuivre par une exploration guidée.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Ouvrir Noctalia sur Google Play</a></p>
+    <h2 class="text-2xl font-serif text-white mb-4">Pour continuer</h2>
+    <div class="guide-links">
+      <a href="/fr/applications-journal-de-reves" class="text-dream-salmon hover:underline">Comparer les 11 applications</a>
+      <a href="/fr/alternative-dreamapp" class="text-dream-salmon hover:underline">Alternative à DreamApp</a>
+      <a href="/fr/alternative-dream-journal-ultimate" class="text-dream-salmon hover:underline">Alternative à Dream Journal Ultimate</a>
+      <a href="/fr/alternative-dreamkit" class="text-dream-salmon hover:underline">Alternative à DreamKit</a>
+    </div>
   </section>
 </div>

@@ -5,39 +5,39 @@
   "lang": "it",
   "slug": "app-interpretazione-sogni-ai",
   "title": "App interpretazione sogni con IA | Noctalia",
-  "description": "Noctalia cattura sogni a voce, esplora simboli, genera immagini e approfondisce con riflessione guidata.",
+  "description": "Registra un sogno a voce su iPhone o Android. Esplora i simboli, crea un’immagine e torna al diario Noctalia per riflettere con domande guidate.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
   "ogTitle": "App interpretazione sogni con IA",
-  "ogDescription": "Noctalia cattura sogni a voce, esplora simboli, genera immagini e approfondisce con riflessione guidata.",
+  "ogDescription": "Registra un sogno a voce su iPhone o Android. Esplora i simboli, crea un’immagine e torna al diario Noctalia per riflettere con domande guidate.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream journal app",
   "twitterCard": "summary_large_image",
   "twitterTitle": "App interpretazione sogni con IA",
-  "twitterDescription": "Noctalia cattura sogni a voce, esplora simboli, genera immagini e approfondisce con riflessione guidata.",
+  "twitterDescription": "Registra un sogno a voce su iPhone o Android. Esplora i simboli, crea un’immagine e torna al diario Noctalia per riflettere con domande guidate.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream journal app",
   "publishedTime": "2026-05-20T00:00:00+02:00",
-  "modifiedTime": "2026-10-15T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\",\n  \"name\": \"App interpretazione sogni con IA\",\n  \"description\": \"Noctalia cattura sogni a voce, esplora simboli, genera immagini e approfondisce con riflessione guidata.\",\n  \"url\": \"https://noctalia.app/it/app-interpretazione-sogni-ai\",\n  \"inLanguage\": \"it\",\n  \"dateModified\": \"2026-10-15T00:00:00+02:00\",\n  \"publisher\": {\n    \"@id\": \"https://noctalia.app/#organization\"\n  }\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"BreadcrumbList\",\n  \"itemListElement\": [\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 1,\n      \"name\": \"Home\",\n      \"item\": \"https://noctalia.app/it/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 2,\n      \"name\": \"App interpretazione sogni con IA\",\n      \"item\": \"https://noctalia.app/it/app-interpretazione-sogni-ai\"\n    }\n  ]\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Cosa cercare\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"L’app deve salvare il sogno in pochi secondi, spiegare la privacy con chiarezza e permettere di eliminare o esportare i racconti. Dovrebbe leggere i simboli nel contesto, farti domande e dire cosa non può fare.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Perché Noctalia funziona\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Noctalia gira su Android, si usa con la voce, crea immagini, è multilingue ed è collegata a un dizionario pubblico di simboli che continua a crescere.\"\n      }\n    }\n  ]\n}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"App interpretazione sogni con IA\",\"description\":\"Registra un sogno a voce su iPhone o Android. Esplora i simboli, crea un’immagine e torna al diario Noctalia per riflettere con domande guidate.\",\"url\":\"https://noctalia.app/it/app-interpretazione-sogni-ai\",\"inLanguage\":\"it\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/it/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"App interpretazione sogni con IA\",\"item\":\"https://noctalia.app/it/app-interpretazione-sogni-ai\"}]}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Cosa cercare\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"L’app deve salvare il sogno in pochi secondi, spiegare la privacy con chiarezza e permettere di eliminare o esportare i racconti. Dovrebbe leggere i simboli nel contesto, farti domande e dire cosa non può fare.\"}},{\"@type\":\"Question\",\"name\":\"Perché Noctalia funziona\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia funziona su iPhone e Android, si usa con la voce, crea immagini, è multilingue ed è collegata a un dizionario pubblico di simboli che continua a crescere.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">App interpretazione sogni con IA</h1>
-<p class="text-sm text-purple-300/70 mb-6">Aggiornato il 15 ottobre 2026</p>
+<p class="text-sm text-purple-300/70 mb-6">Aggiornato il 17 dicembre 2026</p>
 <p class="text-lg text-purple-200/80 leading-relaxed mb-10">Al risveglio spesso resta solo una scena. Una buona app di interpretazione dei sogni con IA ti permette di fermarla subito e poi ti propone spunti e domande, senza diagnosi né previsioni.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
@@ -53,7 +53,7 @@
     </div>
     <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
       <h2 class="text-2xl font-serif text-white mb-4">Perché Noctalia funziona</h2>
-      <p>Noctalia gira su Android, si usa con la voce, crea immagini, è multilingue ed è collegata a un dizionario pubblico di simboli che continua a crescere.</p>
+      <p>Noctalia funziona su iPhone e Android, si usa con la voce, crea immagini, è multilingue ed è collegata a un dizionario pubblico di simboli che continua a crescere.</p>
     </div>
   </section>
 
@@ -62,10 +62,10 @@
     <div class="grid md:grid-cols-3 gap-4 text-sm">
       <article class="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2">
         <h3 class="text-white font-medium">Noctalia</h3>
-        <p><span class="text-purple-200">Ideale per:</span> cattura vocale Android, riflessione IA, simboli e immagini generate.</p>
-        <p><span class="text-purple-200">Prezzo:</span> freemium; Google Play mostra il prezzo attuale di Noctalia Plus prima dell’acquisto.</p>
-        <p><span class="text-purple-200">Riscontri:</span> app recente, pubblicata su Google Play, con risorse sul web.</p>
-        <p><span class="text-purple-200">Migrazione:</span> ha senso se fermare il sogno in fretta ti importa più di avere iOS oggi.</p>
+        <p>Dettatura, riflessione con IA, simboli e immagini.</p>
+        <p>Account gratuito. L’App Store o Google Play mostra il prezzo di Plus prima dell’acquisto.</p>
+        <p>Per iPhone e Android, con diario nel browser.</p>
+        <p>Prova la dettatura appena ti svegli.</p>
       </article>
       <article class="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2">
         <h3 class="text-white font-medium">DreamApp</h3>
@@ -87,11 +87,11 @@
   <section class="grid md:grid-cols-2 gap-6">
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
       <h2 class="text-2xl font-serif text-white mb-4">Chi dovrebbe passare</h2>
-      <p>Scegli Noctalia se usi Android, dimentichi presto i sogni, vuoi cattura vocale e preferisci domande su cui riflettere, con simboli e immagini.</p>
+      <p>Scegli Noctalia se dimentichi presto i sogni, vuoi cattura vocale e preferisci domande su cui riflettere, con simboli e immagini.</p>
     </div>
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
       <h2 class="text-2xl font-serif text-white mb-4">Chi non dovrebbe passare</h2>
-      <p>Non passare se ti serve iOS oggi, allarmi avanzati per sogni lucidi, IA completamente offline o uno strumento medico o terapeutico.</p>
+      <p>Tieni il tuo strumento attuale se ti servono sveglie avanzate per i sogni lucidi, IA offline o supporto terapeutico.</p>
     </div>
   </section>
 
@@ -100,7 +100,7 @@
     <ul class="list-disc pl-5 space-y-2">
       <li>Esporta o copia i sogni recenti dall’app attuale prima di cambiare.</li>
       <li>Sposta prima i simboli ricorrenti: ricostruiscono in fretta il contesto utile.</li>
-      <li>Mantieni la vecchia app se copre un bisogno che Noctalia non promette, come iOS o gli allarmi per sogni lucidi.</li>
+      <li>Verifica quali promemoria e sveglie usi ogni giorno.</li>
     </ul>
   </section>
 
@@ -173,7 +173,8 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Fonti</h2>
     <ul class="list-disc pl-5 space-y-2">
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia Google Play</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
       <li><a href="https://play.google.com/store/apps/details?id=com.dreamapp.app&hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamApp Google Play</a></li>
       <li><a href="https://www.oniri.io/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri sito ufficiale</a></li>
       <li><a href="https://www.dreamiary.com/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dreamiary sito ufficiale</a></li>
@@ -183,7 +184,11 @@
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Ferma il prossimo sogno</h2>
-    <p>Su Android, registra il sogno prima che i dettagli svaniscano. Poi, con calma, rivedi i simboli, crea un’immagine ricordo e continua con domande guidate.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=it" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Registra il prossimo sogno con Noctalia</a></p>
+    <p>Su iPhone e Android, registra il sogno prima che i dettagli svaniscano. Poi, con calma, rivedi i simboli, crea un’immagine ricordo e continua con domande guidate.</p>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
+    </div>
+    <div class="guide-links"><a href="/it/prezzi" class="text-dream-salmon hover:underline">Piani e prezzi</a></div>
   </section>
 </div>

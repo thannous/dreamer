@@ -2,8 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { comparisonChartPath, comparisonFeatureCounts, loadComparisonData } = require('./lib/alternatives-table');
-const { publicUrl, readMedia } = require('./lib/site-media');
-const media = readMedia(path.resolve(__dirname, '..'));
+const { getStaticPageConfig, siteConfig } = require('./lib/docs-site-config');
 const {
   collectSchemaImageObjects,
   collectSchemaImageUrls,
@@ -21,9 +20,10 @@ describe('image SEO contract helpers', () => {
       const rows = [...loadComparisonData().values()];
       const labels = comparisonFeatureCounts(rows).map((count) => `${count} / ${rows.length}`);
       const svg = `<svg>${labels.map((label) => `<text>${label}</text>`).join('')}</svg>`;
-      fs.mkdirSync(path.join(docsDir, 'img/research'), { recursive: true });
-      for (const lang of ['en', 'fr', 'es', 'de', 'it']) {
-        fs.writeFileSync(path.join(docsDir, comparisonChartPath(lang)), svg);
+      for (const lang of Object.keys(getStaticPageConfig('page.alternatives').slugs)) {
+        const file = path.join(docsDir, comparisonChartPath(lang));
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, svg);
       }
       const errors = [];
       validateComparisonCharts(docsDir, errors);
@@ -94,7 +94,7 @@ describe('image SEO contract helpers', () => {
     const image = {
       '@context': 'https://schema.org',
       '@type': 'ImageObject',
-      contentUrl: publicUrl(media, 'img/research/dream-journal-apps-feature-snapshot-2026.svg'),
+      contentUrl: siteConfig.domain + comparisonChartPath('en'),
       copyrightNotice: '© 2026 Noctalia',
       license: 'https://noctalia.app/en/press#media-license',
       acquireLicensePage: 'https://noctalia.app/en/press#media-contact',

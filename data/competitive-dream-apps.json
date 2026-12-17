@@ -11,16 +11,17 @@
   "apps": {
     "noctalia": {
       "name": "Noctalia",
-      "positioning": "Android-first AI dream journal for fast voice capture, structured reflection, generated dream images, symbols, and guided reflection.",
-      "platforms": ["Android", "Web resources"],
+      "checkedAt": "2026-12-17",
+      "positioning": "Dream journal for voice capture, AI reflection, generated images, recurring symbols and guided questions.",
+      "platforms": ["Android", "iOS", "Browser journal"],
       "pricing": {
-        "model": "Freemium with premium plan advertised on Noctalia owned pages",
+        "model": "Free Dreamer account with an optional Noctalia Plus subscription",
         "publicPriceSignals": [
           "Free Dreamer tier",
-          "Onironaut premium advertised at EUR 2.99/month or EUR 19/year on Noctalia owned pricing copy",
-          "Google Play lists in-app purchases but does not expose the full purchase catalog publicly"
+          "The App Store and Google Play list in-app purchases",
+          "The purchase screen shows the applicable local price and billing period"
         ],
-        "comparisonRule": "Use exact owned-site price where shown. Avoid broad 'cheaper than competitors' claims unless all compared store prices were rechecked in the same market."
+        "comparisonRule": "Compare the same market, store, date and renewal period. Check the purchase screen for current local prices."
       },
       "strengths": [
         "Voice-first morning capture",
@@ -30,7 +31,7 @@
         "EU-hosted journal data disclosed in privacy copy"
       ],
       "limitations": [
-        "Android-first; no iOS App Store listing yet",
+        "Offline voice transcription requires a compatible Android device running Android 13 or later",
         "Not an advanced lucid dreaming training product",
         "Public social proof is early compared with established competitors"
       ],
@@ -41,20 +42,24 @@
         "Disclose AI, speech, infrastructure, and subscription providers when discussing privacy."
       ],
       "bestFor": [
-        "Android users who forget dream details if they have to type",
+        "People who forget dream details if they have to type",
         "Users who want reflective AI questions rather than a deterministic meaning oracle",
         "Users who value visual dream memory and recurring symbol tracking"
       ],
       "notIdealFor": [
-        "Users who need iOS today",
         "Users seeking deep lucid dreaming alarms, audio cues, and technique coaching",
         "Users who want offline-only or fully local AI processing"
       ],
       "sources": [
         {
-          "label": "Noctalia homepage and pricing",
-          "url": "https://noctalia.app/",
-          "observedFacts": ["free tier", "EUR 2.99/month", "EUR 19/year", "Android Google Play CTA"]
+          "label": "Noctalia pricing",
+          "url": "https://noctalia.app/en/pricing",
+          "observedFacts": ["free tier", "optional Noctalia Plus", "price at checkout"]
+        },
+        {
+          "label": "Noctalia App Store",
+          "url": "https://apps.apple.com/app/id6805876363",
+          "observedFacts": ["iPhone", "free download", "in-app purchases"]
         },
         {
           "label": "Noctalia Google Play",
@@ -154,7 +159,7 @@
         "Strong App Store reputation and mature iOS presence"
       ],
       "limitations": [
-        "Less focused than Noctalia on Android-first quick voice capture as the primary use case",
+        "Emphasizes lucid dreaming alongside voice capture",
         "Premium gates several features including lucid tools, interpretation panel, vocal notes, statistics, images, and filtered PDF export",
         "Users who do not want lucid dreaming training may find the product broader than necessary"
       ],

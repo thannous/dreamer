@@ -186,6 +186,10 @@
             "it": {
               "slug": "app-diario-dei-sogni",
               "path": "/it/app-diario-dei-sogni"
+            },
+            "pt-br": {
+              "slug": "apps-diario-de-sonhos",
+              "path": "/pt-br/apps-diario-de-sonhos"
             }
           }
         },
@@ -214,6 +218,10 @@
             "it": {
               "slug": "alternativa-dreamapp",
               "path": "/it/alternativa-dreamapp"
+            },
+            "pt-br": {
+              "slug": "alternativa-ao-dreamapp",
+              "path": "/pt-br/alternativa-ao-dreamapp"
             }
           }
         },
@@ -242,6 +250,10 @@
             "it": {
               "slug": "alternativa-oniri",
               "path": "/it/alternativa-oniri"
+            },
+            "pt-br": {
+              "slug": "alternativa-ao-oniri",
+              "path": "/pt-br/alternativa-ao-oniri"
             }
           }
         },
@@ -270,6 +282,10 @@
             "it": {
               "slug": "alternativa-dream-journal-ultimate",
               "path": "/it/alternativa-dream-journal-ultimate"
+            },
+            "pt-br": {
+              "slug": "alternativa-ao-dream-journal-ultimate",
+              "path": "/pt-br/alternativa-ao-dream-journal-ultimate"
             }
           }
         },
@@ -298,6 +314,10 @@
             "it": {
               "slug": "alternativa-dreamkit",
               "path": "/it/alternativa-dreamkit"
+            },
+            "pt-br": {
+              "slug": "alternativa-ao-dreamkit",
+              "path": "/pt-br/alternativa-ao-dreamkit"
             }
           }
         },

@@ -1101,6 +1101,58 @@ test('the French homepage offers iPhone and Android downloads at both ends of th
   })).toBe(true);
 });
 
+test('the mobile journal comparison leads to Brazilian pricing and both stores', async ({ app, browser }) => {
+  await serveCleanUrls(browser);
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport(phone);
+  await app.open('/pt-br/apps-diario-de-sonhos.html');
+  await browser.locator('[data-consent="denied"]').tap();
+  await browser.locator('.alternatives-jumps summary').tap();
+  await browser.locator('.alternatives-jumps a[href="#compare-dreamkit"]').tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const row = document.querySelector('#compare-dreamkit')!.getBoundingClientRect();
+    const nav = document.querySelector('#navbar')!.getBoundingClientRect();
+    return location.hash === '#compare-dreamkit' && row.top >= nav.bottom && row.top < innerHeight;
+  })).toBe(true);
+  await browser.locator('.comparison-intro a[href="/pt-br/alternativa-ao-dreamkit"]').tap();
+  await expect(browser.locator('main h1')).toContainText('DreamKit');
+  await browser.locator('#comparison a[href="/pt-br/precos"]').tap();
+  await expect(browser.locator('main h1')).toContainText('Planos e preços');
+  const stores = await browser.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLAnchorElement>('main .store-pair a'), link => link.href));
+  expect(stores).toEqual([
+    'https://apps.apple.com/app/id6805876363',
+    'https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=pt-BR',
+  ]);
+  await browser.locator('.plan-price a').tap();
+  await expect.poll(() => browser.evaluate(() => location.hash)).toBe('#price');
+  await browser.locator('#faq details:last-child summary').tap();
+  await expect(browser.locator('#faq details:last-child p')).toContainText('Apple');
+  await expect(browser.locator('#faq details:last-child p')).toContainText('Google Play');
+  expect(await browser.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('French pricing keeps the footer colon on the same line at 360px', async ({ app, browser }) => {
+  await browser.setViewport({ width: 360, height: 800 });
+  await app.open('/fr/tarifs.html');
+  const result = await browser.evaluate(async () => {
+    await document.fonts.ready;
+    const label = document.querySelector('footer a[href="/fr/blog/comment-se-souvenir-de-ses-reves"]')!.firstChild!;
+    const index = label.textContent!.indexOf(':');
+    const topAt = (offset: number) => {
+      const range = document.createRange();
+      range.setStart(label, offset);
+      range.setEnd(label, offset + 1);
+      return range.getBoundingClientRect().top;
+    };
+    return {
+      together: index > 1 && topAt(index - 2) === topAt(index),
+      fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    };
+  });
+  expect(result).toEqual({ together: true, fits: true });
+});
+
 test('Brazilian iPhone users can contact support directly without opening an FAQ', async ({ app, browser }) => {
   await browser.setViewport(phone);
   await app.open('/pt-br/perguntas-frequentes');

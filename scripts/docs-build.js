@@ -11,11 +11,14 @@ const {
   DOCS_DIR,
   DOCS_SRC_DIR,
   ROOT_DIR,
+  getStaticPageConfig,
+  loadLocales,
   siteConfig,
   staticPagesConfig,
 } = require('./lib/docs-site-config');
 const { connectAtlasCovers } = require('./lib/docs-components/atlas-covers');
 const { renderManagedPage } = require('./lib/docs-renderer');
+const { comparisonChartPath, renderComparisonChart } = require('./lib/alternatives-table');
 const { buildFirstStar, firstStarInputs } = require('./lib/docs-components/first-star');
 const { writeLandingStylesheet } = require('./lib/landing-stylesheet');
 const { buildObservatory, observatoryInputs } = require('./lib/docs-components/observatory-assets');
@@ -292,6 +295,10 @@ async function main() {
 
   const manifest = readJson(path.join(DATA_DIR, 'site-manifest.json'));
   writeManagedPages(manifest);
+  const locales = loadLocales();
+  for (const lang of Object.keys(getStaticPageConfig('page.alternatives').slugs)) {
+    fs.writeFileSync(path.join(DOCS_DIR, comparisonChartPath(lang)), renderComparisonChart(lang, locales[lang]));
+  }
 
   runNodeScript(path.join('docs', 'scripts', 'generate-symbol-pages.js'));
   runNodeScript(path.join('scripts', 'build-guides-pages.js'));
