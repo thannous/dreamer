@@ -28,8 +28,11 @@ test('welcome sign-in next to privacy leads to signup and back to the introducti
   await expect(signIn).toBeInViewport({ ratio: 0.99 });
   await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
   await expect.poll(() => signIn.evaluate(el => el.checkVisibility({ checkOpacity: true }))).toBe(true);
-  const left = (await privacy.boundingBox())!;
-  const right = (await signIn.boundingBox())!;
+  await expect(privacy).toBeInViewport({ ratio: 0.99 });
+  const left = (await signIn.boundingBox())!;
+  const right = (await privacy.boundingBox())!;
+  const demo = (await page.getByTestId('btn.onboarding.intro.next').boundingBox())!;
+  expect(Math.min(left.y, right.y)).toBeGreaterThanOrEqual(demo.y + demo.height);
   expect(Math.abs(left.y - right.y)).toBeLessThan(2);
   expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
   await page.screenshot({ path: testInfo.outputPath('welcome-fr.png'), animations: 'disabled' });
