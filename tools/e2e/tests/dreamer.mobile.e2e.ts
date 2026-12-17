@@ -485,15 +485,18 @@ test('Dreamer release guest reads its first dream and asks one question that sur
   await billingTap(screen, 'btn.saveDream');
   // A guest's first dream is read at once, unasked; iOS first asks to share it with the AI.
   await acceptAiConsent(screen, platform);
-  const reading = screen.getByTestId('component.dreamDetail.interpretation', { visible: true });
-  await expect(reading).toBeVisible();
-  // The reading moves the page as it arrives.
-  await waitUntilStill(reading);
-  // The full transcript follows the analysis and symbols in the journal detail.
+  // The first guest reading keeps the story first. Its interpretation can briefly
+  // enter the viewport during layout, then settle below the symbols (#990).
+  await expect(screen.getByTestId('text.dreamDetail.actionTitle', { visible: true }))
+    .toHaveText(/^(Discuss this dream|Discuter de ce rêve)$/);
   const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
-  await screen.scrollUntilVisible(transcript, { direction: 'down' });
-  // iOS exposes a separate drop cap and an object-replacement marker in the transcript.
-  await expect(transcript).toContainText(story.slice(1));
+  await screen.scrollUntilVisible(transcript);
+  // Native accessibility can insert an object-replacement marker after the drop cap.
+  expect((await transcript.textContent())?.replace(/\uFFFC/g, '')).toBe(story);
+  const reading = screen.getByTestId('component.dreamDetail.interpretation', { visible: true });
+  await screen.scrollUntilVisible(reading, { direction: 'down' });
+  await expect(reading).toBeVisible();
+  await waitUntilStill(reading);
   await app.screenshot('release-core-loop-reading');
   await billingTap(screen, 'component.dreamDetail.actionCard');
   await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
