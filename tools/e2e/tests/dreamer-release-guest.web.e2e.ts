@@ -215,7 +215,11 @@ test('the onboarding story bridges capture to understanding and exploration', {
 }, async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await app.open();
-  await screen.getByTestId('btn.onboarding.feature.capture', { visible: true }).tap();
+  await expect(screen.getByTestId('btn.onboarding.intro.next', { visible: true })).toContainText('Watch the demo');
+  await expect(screen.getByTestId('btn.onboarding.feature.capture')).toHaveCount(0);
+  await screen.getByTestId('btn.onboarding.intro.next', { visible: true }).tap();
+  await expect(screen.getByTestId('component.onboarding.story.capture.0', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('btn.onboarding.feature.capture', { visible: true })).toBeVisible();
   // In the default motion setting, each narrated chapter advances to its example.
   await expect(screen.getByTestId('component.onboarding.story.capture.3', { visible: true })).toBeVisible();
   await screen.getByTestId('btn.onboarding.globeCard.1', { visible: true }).tap();

@@ -1,6 +1,6 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
 import { createParityTest, expect } from '../web-parity-fixtures';
-import { answerExample, footerOffset, leaveStories, openDemo, openOnboarding, reply } from '../onboarding-fixtures';
+import { answerExample, footerOffset, leaveStories, openDemo, openOnboarding, reply, startStory } from '../onboarding-fixtures';
 const test = createParityTest();
 
 test.use({ timezoneId: 'Europe/Paris' });
@@ -14,7 +14,7 @@ test.describe('feature sheet previews', () => {
   // it at once, one page at a time. An example has nothing to skip, except Explorer's
   // unanswered one, where skipping ends the stories through the door.
   test('skipping turns one told page without waiting, and the unanswered Explorer example ends on the path', async ({ page }) => {
-    await page.getByTestId('btn.onboarding.feature.capture').click();
+    await startStory(page);
     const continueButton = page.getByTestId('btn.onboarding.story.continue');
     const skip = page.getByTestId('btn.onboarding.story.skip');
     await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
@@ -93,7 +93,7 @@ test.describe('feature sheet previews', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
-    await page.getByTestId('btn.onboarding.feature.explore').click();
+    await startStory(page, 'explore');
     const next = page.getByTestId('btn.onboarding.story.next');
     await next.click();
     await expect(page.getByTestId('component.onboarding.story.explore.1')).toBeVisible();

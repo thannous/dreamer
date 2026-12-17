@@ -11,36 +11,28 @@ import { StorySwap } from './story/StorySwap';
 export const STORY_DEMO_STEP = 3;
 const SEGMENTS = STORY_DEMO_STEP + 1;
 
-/**
- * The reader turns the pages. Nothing advances on a timer: readers found the
- * timed scenes too fast, and a story read at one's own pace is the point.
- * The chapter and its page change together, and a chapter opens on its first page.
- * Pages turn both ways: going back from a chapter's first page reopens the
- * previous chapter's example, the page read just before it.
- */
+/** Back follows the pages actually visited, even when the reader jumps between chapters. */
 export function useFeatureStory<Chapter extends string>(chapters: readonly Chapter[], first: Chapter) {
-  const [page, setPage] = useState({ chapter: first, step: 0 });
+  const [history, setHistory] = useState([{ chapter: first, step: 0 }]);
+  const page = history[history.length - 1];
   const index = chapters.indexOf(page.chapter);
-  // Back never goes before the earliest chapter the reader entered: opened on Explorer,
-  // the stories do not lead back into a chapter they did not choose.
-  const [earliest, setEarliest] = useState(chapters.indexOf(first));
-  const turn = (chapter: Chapter, step: number) => {
+  const turn = (pages: typeof history) => {
     // One soft tick per page turn, in the same frame as the new slide.
     if (process.env.EXPO_OS !== 'web') void Haptics.selectionAsync();
-    setPage({ chapter, step });
+    setHistory(pages);
   };
   return {
     chapter: page.chapter, step: page.step,
     nextChapter: chapters[index + 1] as Chapter | undefined,
-    canGoBack: page.step > 0 || index > earliest,
-    next: () => { if (page.step < STORY_DEMO_STEP) turn(page.chapter, page.step + 1); },
+    canGoBack: history.length > 1,
+    next: () => {
+      if (page.step < STORY_DEMO_STEP) turn([...history, { ...page, step: page.step + 1 }]);
+    },
     back: () => {
-      if (page.step > 0) turn(page.chapter, page.step - 1);
-      else if (index > earliest) turn(chapters[index - 1], STORY_DEMO_STEP);
+      if (history.length > 1) turn(history.slice(0, -1));
     },
     open: (chapter: Chapter) => {
-      setEarliest((current) => Math.min(current, chapters.indexOf(chapter)));
-      setPage({ chapter, step: 0 });
+      if (chapter !== page.chapter) turn([...history, { chapter, step: 0 }]);
     },
   };
 }
@@ -100,9 +92,9 @@ export function Headline({ text, pageKey, direction = 1, style, lineHeight }: {
 
 /** Quiet progress: one small dot per page, the current one a little brighter. */
 export function StoryProgress({ step, tokens }: { step: number; tokens: NoctaliaDesignTokens }) {
-  return <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.progress}>
+  return <View accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.progress}>
     {Array.from({ length: SEGMENTS }, (_, index) => <Animated.View key={index} style={[styles.dot, {
-      backgroundColor: index === step ? tokens.text.secondary : tokens.surface.border,
+      backgroundColor: index === step ? tokens.accent.text : tokens.text.tertiary,
       // The page being read stands out a little: it grows as the light moves to it.
       transform: [{ scale: index === step ? 1.35 : 1 }],
       transitionProperty: ['backgroundColor', 'transform'],
@@ -116,6 +108,6 @@ const styles = StyleSheet.create({
   // Clips the rising word so it appears out of a line, not out of thin air.
   // As wide as its room allows, whatever the word: the one leaving keeps its line.
   mask: { overflow: 'hidden', width: '100%', maxWidth: 340 },
-  progress: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  progress: { position: 'absolute', bottom: 5, flexDirection: 'row', gap: 4, alignItems: 'center' },
+  dot: { width: 3, height: 3, borderRadius: 2 },
 });
