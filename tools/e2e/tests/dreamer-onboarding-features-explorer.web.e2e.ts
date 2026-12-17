@@ -173,7 +173,7 @@ test.describe('feature sheet previews', () => {
   });
 
   // The Explorer example waits for an answer: its button keeps its place before the answer
-  // and once it has arrived, so "Step through the door" does not move under the thumb.
+  // and once it has arrived, so "Choose an activity" does not move under the thumb.
   test('the Explorer example keeps its button in place, before and after the answer', async ({ page }) => {
     const offset = (id: string) => footerOffset(page, id);
     await openDemo(page, 'explore');

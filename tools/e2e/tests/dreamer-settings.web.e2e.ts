@@ -259,11 +259,16 @@ test('Settings replays the introduction without reopening a finished onboarding'
   await leaveOnboarding(page);
   await expect(page.getByTestId('screen.recording').filter({ visible: true })).toHaveCount(1);
   await openSettings(page);
-  await page.getByTestId('settings-onboarding-replay').click();
+  const replay = page.getByTestId('settings-onboarding-replay');
+  const demoEnabled = process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'false';
+  await expect(replay).toContainText(demoEnabled ? 'Revoir la démo' : 'Revoir la présentation');
+  await replay.click();
   await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
   await page.getByTestId('btn.onboarding.intro.next').click();
-  // With feature sheets, "Commencer" first tells the three stories; the cross moves on.
-  if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
+  // A fresh demo starts at the first scene, even after a completed onboarding.
+  if (demoEnabled) {
+    await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.story.back')).toHaveCount(0);
     await withDialog(page, 'accept', () => page.getByTestId('btn.onboarding.feature.close').click());
   }
   await expect(page.getByTestId('component.onboarding.path')).toBeVisible();

@@ -113,7 +113,7 @@ function FeatureNarrative({ feature, step, resumed, reduced, tokens, stageHeight
   const actKey = feature === 'explore' && step === STORY_DEMO_STEP
     ? `explore-example-${turn.visit}`
     : `${feature}-${step === STORY_DEMO_STEP ? 'example' : 'story'}`;
-  return <StorySwap swapKey={actKey} value={act}
+  return <StorySwap swapKey={actKey} value={act} style={styles.fill}
     // The room around an act is its own, so the one leaving keeps its place to the point.
     // The told dream recedes further: the camera pulls back from its door to the example.
     itemStyle={styles.narrative} leave={{ scale: feature === 'capture' && step === STORY_DEMO_STEP ? 0.9 : 0.98 }}
@@ -135,6 +135,7 @@ function NarrativeAct({ act: { feature, step, resumed }, direction, reduced, tok
   const readingEntry = demo && feature === 'capture' && interactions.globe.selected !== null;
   const { fontScale } = useWindowDimensions();
   const compact = dialogueExample && compactDialogue(stageHeight, fontScale);
+  const titleStyle = demo && feature === 'connect' ? styles.mapTitle : styles.title;
   const sceneHeight = demo ? stageHeight : frameHeight - SUBTITLE_SPACE;
   const visual = feature === 'capture'
     ? <CaptureStory step={step} reduced={reduced || resumed} tokens={tokens} stageHeight={sceneHeight} globe={interactions.globe} />
@@ -143,19 +144,19 @@ function NarrativeAct({ act: { feature, step, resumed }, direction, reduced, tok
           inspection={interactions.inspections[step]} onInspect={(symbol) => interactions.onInspect(step, symbol)} />
       : <DialogueStory step={step} tokens={tokens} stageHeight={sceneHeight} controls={interactions.dialogue} resumed={resumed} />;
   return <>
-    {!compact ? <View style={[styles.copy, (!demo || dialogueExample || readingEntry) && styles.storyCopy]}>
+    {!compact ? <View style={[styles.copy, (!demo || dialogueExample || readingEntry || inspecting) && styles.storyCopy]}>
       <Headline text={t(`onboarding.narrative.${feature}.${scene}.title`)} pageKey={`${feature}-${step}`} direction={direction}
-        lineHeight={styles.title.lineHeight} style={[styles.title, { color: tokens.text.primary }]} />
+        lineHeight={titleStyle.lineHeight} style={[styles.title, titleStyle, { color: tokens.text.primary }]} />
       {demo && !dialogueExample && !readingEntry && !inspecting ? <StoryScene delay={resumed ? 0 : HEADLINE_SETTLE}>
-        <Text style={[styles.body, { color: tokens.text.secondary, textShadowColor: tokens.illustration.scrim }]}>{body}</Text>
+        <Text style={[styles.body, { color: tokens.text.primary, textShadowColor: tokens.illustration.scrim }]}>{body}</Text>
       </StoryScene> : null}
     </View> : null}
-    <View testID={`component.onboarding.preview.${feature}`}>
-      <View testID={`component.onboarding.story.${feature}.${step}`}>
+    <View style={inspecting && styles.fill} testID={`component.onboarding.preview.${feature}`}>
+      <View style={inspecting && styles.fill} testID={`component.onboarding.story.${feature}.${step}`}>
         {/* Each slide is a scene played in the same night; its sentence is the subtitle. */}
         {demo ? visual : <StoryFrame height={frameHeight} expand={inspecting} tokens={tokens} subtitle={body}
           subtitleDelay={resumed ? 0 : SUBTITLE_DELAYS[feature][step]} sceneKey={step}>
-          <View style={styles.sceneSlot}>{visual}</View>
+          <View style={[styles.sceneSlot, inspecting && styles.fill]}>{visual}</View>
         </StoryFrame>}
       </View>
     </View>
@@ -407,13 +408,15 @@ const styles = StyleSheet.create({
   chapter: { flexGrow: 1, flexShrink: 1, minWidth: 44, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingBottom: 5 },
   chapterLabel: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: TypeScale.bodySm.lineHeight },
   // Air between the scene and the footer, so captions never touch the button.
-  narrative: { paddingTop: 4, paddingBottom: 20 },
+  fill: { flexGrow: 1 },
+  narrative: { flexGrow: 1, paddingTop: 4, paddingBottom: 20 },
   // Room for the word and a two-line sentence, so the image never jumps between slides.
   copy: { alignItems: 'center', gap: 10, paddingHorizontal: 8, paddingTop: 6, paddingBottom: 18, minHeight: 132 },
   // Above a scene, the word stands alone; the sentence plays as the scene's subtitle.
   storyCopy: { minHeight: 0, paddingBottom: 14 },
   sceneSlot: { width: '100%', alignItems: 'center', paddingHorizontal: 12 },
   title: { fontFamily: Fonts.fraunces.semiBold, fontSize: 44, lineHeight: 52, textAlign: 'center' },
+  mapTitle: TypeScale.display,
   // Shaded like the subtitles, so it stays legible over the moon.
   body: { fontFamily: Fonts.outfit.regular, fontSize: TypeScale.body.fontSize, lineHeight: TypeScale.body.lineHeight, textAlign: 'center', maxWidth: 300, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 12 },
   // Fills the button's place: the whole slot takes the tap, the words sit where the label will.

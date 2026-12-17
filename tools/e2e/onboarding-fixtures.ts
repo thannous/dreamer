@@ -73,15 +73,18 @@ export async function leaveStories(page: Page) {
   let question = '';
   await withDialog(page, async (dialog) => { question = dialog.message; await dialog.accept(); },
     () => page.getByTestId('btn.onboarding.feature.close').click());
-  expect(question).toContain('Leave the introduction?');
+  expect(question).toContain('Leave the demo?');
   await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
   await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
 }
 
 // Declining the question keeps the reader in the story.
 export async function keepReading(page: Page) {
-  await withDialog(page, 'dismiss', () => page.getByTestId('btn.onboarding.feature.close').click());
+  let question = '';
+  await withDialog(page, async (dialog) => { question = dialog.message; await dialog.dismiss(); },
+    () => page.getByTestId('btn.onboarding.feature.close').click());
   await expect(page.getByTestId('sheet.onboarding.feature')).toBeVisible();
+  return question;
 }
 
 export async function expectCloseButton(page: Page) {
@@ -109,9 +112,13 @@ export async function expectCloseButton(page: Page) {
 }
 
 export async function openOnboarding({ page }: { page: Page }) {
+  await openOnboardingAt(page, { width: 390, height: 844 });
+}
+
+export async function openOnboardingAt(page: Page, viewport: { width: number; height: number }) {
   // The default dynamic theme follows local time; fix it for repeatable captures.
   await page.clock.setFixedTime(new Date('2026-10-02T12:00:00+02:00'));
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(viewport);
   await page.goto('/');
   await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
   // The startup overlay ignores pointer events; wait until it leaves before captures or taps.

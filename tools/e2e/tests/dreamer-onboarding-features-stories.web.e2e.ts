@@ -1,11 +1,111 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
+import type { Locator } from 'playwright/test';
 import { createParityTest, expect } from '../web-parity-fixtures';
-import { answerExample, expectCloseButton, footerOffset, keepReading, leaveStories, openOnboarding, readToExample, startStory, turnPage, visitEachStory } from '../onboarding-fixtures';
+import { answerExample, expectCloseButton, footerOffset, keepReading, leaveStories, openOnboarding, openOnboardingAt, readToExample, reply, startStory, turnPage, visitEachStory } from '../onboarding-fixtures';
 const test = createParityTest();
 
 test.use({ timezoneId: 'Europe/Paris' });
 
 test.beforeEach(openOnboarding);
+
+// Visibility alone permits clipping by the sheet's scroll view. Measure the
+// whole selection, its caption when present, and the footer in reading order.
+async function expectClearAboveButton(detail: Locator, lines: string[], button: Locator, caption?: Locator) {
+  await expect(button).toBeEnabled();
+  for (const text of lines) await expect(detail.getByText(text, { exact: true })).toBeInViewport({ ratio: 0.999 });
+  if (caption) await caption.evaluate(async (node) => {
+    await Promise.allSettled(node.getAnimations({ subtree: true }).map(animation => animation.finished));
+  });
+  const blocks = caption ? [detail, caption, button] : [detail, button];
+  for (const block of blocks) await expect(block).toBeInViewport({ ratio: 0.999 });
+  const boxes = await Promise.all(blocks.map(block => block.boundingBox()));
+  for (let i = 1; i < boxes.length; i++) {
+    const above = boxes[i - 1]!;
+    expect(boxes[i]!.y).toBeGreaterThan(above.y + above.height);
+  }
+  // Catch automatic scrolling as well as content cut off below the fold.
+  expect(await detail.evaluate((node) => {
+    const sheet = node.closest('[data-testid="sheet.onboarding.feature"]');
+    let distance = 0;
+    for (let parent = node.parentElement; parent && parent !== sheet; parent = parent.parentElement) {
+      distance += Math.abs(parent.scrollTop);
+    }
+    return distance;
+  })).toBe(0);
+}
+
+const pocoViewport = { width: 400, height: 869 };
+for (const locale of ['fr-FR', 'en-US'] as const) {
+  const french = locale === 'fr-FR';
+  const poco = createParityTest({ locale, viewport: pocoViewport, timezoneId: 'Europe/Paris' });
+  poco.skip(process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'true', 'Feature sheets are switched off for this bundle.');
+  poco.beforeEach(({ page }) => openOnboardingAt(page, pocoViewport));
+  poco(`Poco 400×869 keeps Thursday and all three nights above the button without scrolling (${locale})`, async ({ page }, info) => {
+    const detail = page.getByTestId('component.onboarding.constellation.selection');
+    const skip = page.getByTestId('btn.onboarding.story.skip');
+    const next = page.getByTestId('btn.onboarding.story.next');
+    const proceed = page.getByTestId('btn.onboarding.story.continue');
+    const skipToExample = async (feature: 'capture' | 'explore') => {
+      for (const step of [1, 2, 3]) {
+        await skip.click();
+        await expect(page.getByTestId(`component.onboarding.story.${feature}.${step}`)).toBeVisible();
+      }
+    };
+    const revisit = async () => {
+      await page.getByTestId('btn.onboarding.feature.capture').click();
+      await expect(detail).toHaveCount(0);
+      await page.getByTestId('btn.onboarding.feature.connect').click();
+      await expect(page.getByTestId('component.onboarding.preview.capture')).toHaveCount(0);
+    };
+    await startStory(page);
+    await skipToExample('capture');
+    await expect(proceed).toHaveAccessibleName(french ? 'Relier les rêves' : 'Connect the dreams');
+    await proceed.click();
+    await skip.click();
+    const thursday = page.getByTestId('component.onboarding.story.connect.1');
+    await thursday.getByTestId('btn.onboarding.constellation.symbol.water').click();
+    const caption = reply(thursday, french ? 'La maison revient, au bord de l’eau.' : 'The house returns, by the water.');
+    const water = french
+      ? ['Eau · Première apparition', 'Jeudi · L’eau monte jusqu’à la maison.']
+      : ['Water · First appearance', 'Thursday · The water rises up to the house.'];
+    for (const returning of [false, true]) {
+      if (returning) await revisit();
+      await expectClearAboveButton(detail, water, next, caption);
+    }
+    await page.screenshot({ path: info.outputPath('thursday-water.png') });
+    await next.click();
+    await skip.click();
+    await page.getByTestId('component.onboarding.story.connect.3').getByTestId('btn.onboarding.constellation.symbol.house').click();
+    const house = french ? [
+      'Maison · Revient chaque nuit',
+      'Lundi · Derrière la porte, une maison inconnue.',
+      'Jeudi · Elle revient, au bord de l’eau.',
+      'Samedi · Encore elle. Un chat garde le seuil.',
+    ] : [
+      'House · Returns every night',
+      'Monday · Behind the door, an unknown house.',
+      'Thursday · It returns, by the water.',
+      'Saturday · Back again. A cat guards the doorstep.',
+    ];
+    for (const returning of [false, true]) {
+      if (returning) await revisit();
+      await expectClearAboveButton(detail, house, proceed);
+    }
+    await page.screenshot({ path: info.outputPath('house-nights.png') });
+    await expect(page.getByTestId('btn.onboarding.story.leave')).toHaveAccessibleName(french ? 'Passer la démo' : 'Skip the demo');
+    expect(await keepReading(page)).toBe(french
+      ? 'Quitter la démo ?\n\nTu pourras revoir la démo dans Paramètres → Mon expérience.'
+      : 'Leave the demo?\n\nYou can replay the demo in Settings → My experience.');
+    await expect(proceed).toHaveAccessibleName(french ? 'Explorer la porte bleue' : 'Explore the blue door');
+    await proceed.click();
+    await skipToExample('explore');
+    await expect(skip).toHaveAccessibleName(french ? 'Continuer sans répondre' : 'Continue without answering');
+    await page.getByTestId('btn.onboarding.dialogue.home').click();
+    await expect(proceed).toHaveAccessibleName(french ? 'Choisir une activité' : 'Choose an activity');
+    await proceed.click();
+    await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
+  });
+}
 
 test.describe('feature sheet previews', () => {
   test.skip(process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'true', 'Feature sheets are switched off for this bundle.');
@@ -42,7 +142,7 @@ test.describe('feature sheet previews', () => {
       await page.getByTestId('btn.onboarding.story.continue').scrollIntoViewIfNeeded();
       await page.screenshot({ path: testInfo.outputPath(`chapter-${feature}.png`) });
       if (feature === 'explore') {
-        await expect(page.getByTestId('btn.onboarding.story.continue')).toContainText('Step through the door');
+        await expect(page.getByTestId('btn.onboarding.story.continue')).toContainText('Choose an activity');
       }
       await page.getByTestId('btn.onboarding.story.continue').click();
     }
@@ -58,7 +158,7 @@ test.describe('feature sheet previews', () => {
       await readToExample(page, feature);
       if (feature === 'explore') {
         await answerExample(page);
-        await expect(page.getByTestId('btn.onboarding.story.continue')).toContainText('Step through the door');
+        await expect(page.getByTestId('btn.onboarding.story.continue')).toContainText('Choose an activity');
       }
       await page.getByTestId('btn.onboarding.story.continue').click();
     }

@@ -16,6 +16,7 @@ import { QAMasterStatus } from '@/apps/dreamer/core/qa/QAMasterStatus';
 import { installedReleaseNotes } from '@/apps/dreamer/core/releaseNotes';
 import { WhatsNewModal } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { getQaRevision } from '@/shared/platform/appVersion';
+import { isOnboardingFeatureSheetsEnabled } from '@/shared/platform/env';
 import { PressableScale } from '@/shared/ui/motion';
 import { DateTimePicker } from '@/shared/ui/DateTimePicker';
 import {
@@ -461,7 +462,7 @@ export function SettingsFieldGroup({
             {onReplayOnboarding ? <PreferenceRow
               icon="arrow.clockwise"
               isLast={!onRateApp}
-              label={t('settings.onboarding_replay')}
+              label={t(isOnboardingFeatureSheetsEnabled() ? 'settings.onboarding_replay' : 'settings.intro_replay')}
               noctalia={noctalia}
               onPress={onReplayOnboarding}
               testID="settings-onboarding-replay"
