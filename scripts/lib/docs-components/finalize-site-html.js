@@ -1,5 +1,5 @@
-const { parse } = require('../../apps/site/dependencies')('parse5');
-const { inlineLucideIcons } = require('./lucide-inline');
+const { parse } = require('../../../apps/site/dependencies')('parse5');
+const { inlineLucideIcons } = require('../lucide-inline');
 
 const SKIP = new Set([
   'head', 'script', 'style', 'svg', 'template', 'pre', 'code', 'kbd', 'samp', 'textarea', 'noscript',

@@ -1,6 +1,6 @@
 const { keepColonsWithWords } = require('./finalize-site-html');
 
-describe('published typography', () => {
+describe('shared page typography', () => {
   it('keeps French colons with the preceding word, including inline links and line breaks', () => {
     const page = '<html lang="fr"><body><a>Un rêve : le noter</a><p><strong>Journal</strong> \n: au réveil</p><p>Tarif :</p></body></html>';
     const result = keepColonsWithWords(page);

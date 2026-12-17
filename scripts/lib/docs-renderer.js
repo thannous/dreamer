@@ -23,7 +23,7 @@ const { observatoryEdition, observatoryHeader, renderObservatory } = require('./
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
 const { loadContentHubRegistry } = require('./content-hub-registry');
-const { finalizeSiteHtml } = require('./finalize-site-html');
+const { finalizeSiteHtml } = require('./docs-components/finalize-site-html');
 const {
   synchronizeJsonLdDates,
   synchronizeVisibleArticleDate,

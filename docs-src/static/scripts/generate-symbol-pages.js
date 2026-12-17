@@ -28,7 +28,7 @@ const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-com
 const { renderReverie } = require('../../scripts/lib/docs-components/reverie');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
 const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
-const { finalizeSiteHtml } = require('../../scripts/lib/finalize-site-html');
+const { finalizeSiteHtml } = require('../../scripts/lib/docs-components/finalize-site-html');
 const { canonicalOrganization } = require('../../scripts/lib/canonical-organization');
 // Texture boxes and sizes, shared with the app's copy of the atlas.
 const { ATLAS_SIX_IMAGES, atlasSixBox, atlasSixLayerSrc } = require('../../scripts/lib/atlas-motion');

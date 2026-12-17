@@ -23,7 +23,7 @@ const {
   prepareDictionarySymbols,
   renderDictionarySearchScript,
 } = require('./lib/guide-dictionary-model');
-const { finalizeSiteHtml } = require('./lib/finalize-site-html');
+const { finalizeSiteHtml } = require('./lib/docs-components/finalize-site-html');
 const { createBlogTitleLookup } = require('./lib/blog-title-lookup');
 const {
   getPageImageSet,
