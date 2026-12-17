@@ -260,7 +260,7 @@ test('Settings replays the introduction without reopening a finished onboarding'
   await expect(page.getByTestId('screen.recording').filter({ visible: true })).toHaveCount(1);
   await openSettings(page);
   const replay = page.getByTestId('settings-onboarding-replay');
-  const demoEnabled = process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'false';
+  const demoEnabled = process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true';
   await expect(replay).toContainText(demoEnabled ? 'Revoir la démo' : 'Revoir la présentation');
   await replay.click();
   await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
