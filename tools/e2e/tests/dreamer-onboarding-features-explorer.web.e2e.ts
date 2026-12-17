@@ -18,6 +18,7 @@ test.describe('feature sheet previews', () => {
     const continueButton = page.getByTestId('btn.onboarding.story.continue');
     const skip = page.getByTestId('btn.onboarding.story.skip');
     await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    await expect(skip).toHaveAccessibleName('Skip this step');
     await skip.click();
     await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
     await expect(page.getByTestId('component.onboarding.story.connect.0')).toHaveCount(0);
@@ -38,13 +39,14 @@ test.describe('feature sheet previews', () => {
     }
     // Unanswered, Explorer's example waits for the reader; skipping goes on without an answer.
     await expect(continueButton).toBeDisabled();
+    await expect(skip).toHaveAccessibleName('Continue without answering');
     await skip.click();
     await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
   });
 
   // Product change (owner, 2026-10-24): "À toi" chooses nothing in advance. The story waits
-  // for the reader's answer and Noctalia's reply, and returning to the page asks again.
+  // for the reader's answer and Noctalia's reply. Back within Explorer starts the choice over.
   test('the Explorer example waits for an answer, then forgets it when the page is turned back', async ({ page }) => {
     await openDemo(page, 'explore');
     const continueButton = page.getByTestId('btn.onboarding.story.continue');
@@ -132,6 +134,14 @@ test.describe('feature sheet previews', () => {
     await expect(keep).toHaveRole('checkbox');
     await expect(keep).toHaveAttribute('aria-checked', 'false');
     await keep.click();
+    await expect(keep).toHaveAttribute('aria-checked', 'true');
+    // Visiting another chapter preserves both the answer and the separate opt-in.
+    await page.getByTestId('btn.onboarding.feature.capture').click();
+    await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    await expect(keep).toHaveCount(0);
+    await page.getByTestId('btn.onboarding.feature.explore').click();
+    await expect(page.getByTestId('component.onboarding.story.explore.3')).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.dialogue.home')).toHaveAttribute('aria-checked', 'true');
     await expect(keep).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('btn.onboarding.story.continue').click();
     await page.getByTestId('btn.onboarding.path.memory').click();

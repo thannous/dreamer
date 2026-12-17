@@ -123,13 +123,27 @@ test.describe('feature sheet previews', () => {
     const entry = page.getByTestId('component.onboarding.dreamEntry');
     await expect(entry).toBeVisible();
     await expect(entry).toContainText('Flying over the harbour');
+    await expect(page.getByText('Tap a picture to read the dream.')).toHaveCount(0);
     await expect(page.getByTestId('component.onboarding.dreamGlobe')).toHaveCount(0);
     await expect(page.getByTestId('btn.onboarding.feature.close')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: testInfo.outputPath('capture-illustrated-entry.png') });
+    // Both ways into Connect, its chapter button and the footer, share one reading position.
+    const thursday = page.getByTestId('component.onboarding.story.connect.1');
+    await page.getByTestId('btn.onboarding.feature.connect').click();
+    await expect(page.getByTestId('component.onboarding.story.connect.0')).toBeVisible();
+    await page.getByTestId('btn.onboarding.story.skip').click();
+    await expect(thursday).toBeVisible();
+    await expect(entry).toHaveCount(0);
+    await page.getByTestId('btn.onboarding.feature.capture').click();
+    await expect(entry).toContainText('Flying over the harbour');
+    await expect(thursday).toHaveCount(0);
     await page.getByTestId('btn.onboarding.dreamEntry.back').click();
     await expect(entry).toHaveCount(0);
     await expect(page.getByTestId('component.onboarding.dreamGlobe')).toBeVisible();
     await expect(page.getByTestId('btn.onboarding.globeCard.1')).toBeFocused();
+    await page.getByTestId('btn.onboarding.story.continue').click();
+    await expect(thursday).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.story.next')).toBeEnabled();
     await leaveStories(page);
   });
 
@@ -164,6 +178,27 @@ test.describe('feature sheet previews', () => {
       await expectCloseButton(page);
       await page.screenshot({ path: testInfo.outputPath(`small-reduced-${feature}.png`) });
     });
+  });
+
+  test('a short screen restores the visible part of the selected nights on return', async ({ page }) => {
+    // Let Date.now advance between scroll events. The fixture fixes the date for
+    // screenshots, but React Native Web throttles scroll events using that clock.
+    await page.clock.install({ time: new Date('2026-10-02T12:00:00+02:00') });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.reload();
+    await openDemo(page, 'connect');
+    await page.getByTestId('btn.onboarding.constellation.symbol.house').click();
+    const detail = page.getByTestId('component.onboarding.constellation.selection');
+    await detail.scrollIntoViewIfNeeded();
+    await expect(detail).toBeInViewport({ ratio: 0.9 });
+    const y = (await detail.boundingBox())!.y;
+    await page.getByTestId('btn.onboarding.feature.explore').click();
+    await expect(detail).toHaveCount(0);
+    await page.getByTestId('btn.onboarding.feature.connect').click();
+    await expect(detail).toContainText('Returns every night');
+    await expect.poll(async () => Math.abs((await detail.boundingBox())!.y - y)).toBeLessThan(2);
+    await expect(detail).toBeInViewport({ ratio: 0.9 });
   });
 
   test('the constellation example hands the three nights to the reader, one symbol at a time', async ({ page }, testInfo) => {
@@ -282,6 +317,25 @@ test.describe('feature sheet previews', () => {
     const selection = page.getByTestId('component.onboarding.constellation.selection');
     await expect(selection).toContainText('Water');
     await expect(selection).toContainText('First appearance');
+    const explorer = page.getByTestId('component.onboarding.story.explore.0');
+    await page.getByTestId('btn.onboarding.feature.explore').click();
+    await advanceUntil(explorer, 5_000);
+    await advance(500);
+    await expect(thursday).toHaveCount(0);
+    await page.getByTestId('btn.onboarding.feature.connect').click();
+    await advanceUntil(thursday, 5_000);
+    await advance(500);
+    await expect(selection).toContainText('Water');
+    await expect(selection).toContainText('Thursday · The water rises up to the house.');
+    const water = await page.getByTestId('btn.onboarding.constellation.symbol.water').boundingBox();
+    expect((await selection.boundingBox())!.y).toBeGreaterThan(water!.y + water!.height);
+    await expect(page.getByTestId('btn.onboarding.story.next')).toBeEnabled();
+    // Even an untouched scene waits for a gesture when resumed.
+    await page.getByTestId('btn.onboarding.feature.explore').click();
+    await advanceUntil(explorer, 5_000);
+    await advance(10_000);
+    await expect(explorer).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.story.next')).toBeEnabled();
   });
 });
 

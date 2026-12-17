@@ -13,12 +13,13 @@ import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/des
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { CAPTURE_BEATS, CAPTURE_SCENE_END, CaptureStory } from './CaptureStory';
-import { compactDialogue, DialogueStory, EXPLORE_BEATS, EXPLORE_FOLLOWUP, exploreSceneEnd, type QuestionChoice } from './DialogueStory';
+import { compactDialogue, DialogueStory, EXPLORE_BEATS, EXPLORE_FOLLOWUP, exploreSceneEnd, type DialogueControls, type DialogueReply } from './DialogueStory';
+import { useDreamGlobePosition, type GlobePosition } from './DreamGlobe';
 import type { DoorAssociation } from './doorQuestion';
 import {
   HEADLINE_SETTLE, Headline, STORY_DEMO_STEP, StoryProgress, StoryScene, useFeatureStory,
 } from './FeatureStory';
-import { CONNECT_SCENE_END, SymbolConstellation } from './SymbolConstellation';
+import { CONNECT_SCENE_END, SymbolConstellation, type SymbolName } from './SymbolConstellation';
 import { StoryButton } from './story/StoryButton';
 import { StoryFrame, SUBTITLE_SPACE, SUBTITLE_STAGGER } from './story/StoryFrame';
 import { StoryNight } from './story/StoryNight';
@@ -33,8 +34,9 @@ const CHAPTER_ICONS = { capture: 'quote.opening', connect: 'sparkles', explore: 
 /** The story is told at night in either theme, like the onboarding it opens from. */
 const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
 
-function StoryChapters({ feature, step, disabled, onSelect }: {
-  feature: OnboardingFeature; step: number; disabled: boolean; onSelect: (chapter: OnboardingFeature) => void;
+function StoryChapters({ feature, positions, disabled, onSelect }: {
+  feature: OnboardingFeature; positions: ReadonlyMap<OnboardingFeature, number>;
+  disabled: boolean; onSelect: (chapter: OnboardingFeature) => void;
 }) {
   const { t } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
@@ -47,15 +49,17 @@ function StoryChapters({ feature, step, disabled, onSelect }: {
   return <View style={styles.chapters}>
     {chapters.map(({ id, label }) => {
       const selected = id === feature;
+      const step = positions.get(id);
       const color = selected ? NIGHT.accent.text : NIGHT.text.secondary;
       return <PressableScale key={id} testID={`btn.onboarding.feature.${id}`}
         accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} aria-pressed={selected}
+        accessibilityValue={step === undefined ? undefined : { text: t('onboarding.progress', { current: step + 1, total: STORY_DEMO_STEP + 1 }) }}
         disabled={disabled} hitSlop={0} onPress={() => { if (!selected) onSelect(id); }}
         transitionProperties={['backgroundColor']}
         style={[styles.chapter, { backgroundColor: selected ? NIGHT.surface.active : 'transparent' }]}>
         {showLabels ? <Text numberOfLines={1} style={[styles.chapterLabel, { color }]}>{label}</Text>
           : <IconSymbol name={CHAPTER_ICONS[id]} size={20} color={color} />}
-        {selected ? <StoryProgress step={step} tokens={NIGHT} /> : null}
+        {step !== undefined ? <StoryProgress step={step} active={selected} tokens={NIGHT} /> : null}
       </PressableScale>;
     })}
   </View>;
@@ -80,7 +84,13 @@ function sceneEnd(feature: OnboardingFeature, step: number, t: (key: string) => 
 }
 
 /** One act of a chapter: its three told scenes, or the example they lead to. */
-type Act = { feature: OnboardingFeature; step: number };
+type Act = { feature: OnboardingFeature; step: number; resumed: boolean };
+type Interactions = {
+  globe: GlobePosition;
+  inspections: Partial<Record<number, SymbolName>>;
+  onInspect: (step: number, symbol: SymbolName) => void;
+  dialogue: DialogueControls;
+};
 
 /**
  * A chapter is told in two acts: three scenes, then an example to touch. Within an act
@@ -88,15 +98,11 @@ type Act = { feature: OnboardingFeature; step: number };
  * subtitle hands over. Between acts, and between chapters, the act that was there fades
  * as a whole while the next plays its entrance over it.
  */
-function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch, questionChoice }: {
-  questionChoice?: QuestionChoice;
-  feature: OnboardingFeature; step: number; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; frameHeight: number;
-  /** Called when the reader answers the dialogue example, with how long Noctalia's reply takes. */
-  onAnswer: (replyDuration: number) => void;
-  /** Called when the reader touches something in a told scene. */
-  onTouch: () => void;
+function FeatureNarrative({ feature, step, resumed, reduced, tokens, stageHeight, frameHeight, interactions }: Act & {
+  reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; frameHeight: number;
+  interactions: Interactions;
 }) {
-  const act = useMemo<Act>(() => ({ feature, step }), [feature, step]);
+  const act = useMemo<Act>(() => ({ feature, step, resumed }), [feature, step, resumed]);
   // Where the page sits in the whole story, to know which way it was turned.
   const order = CHAPTERS.indexOf(feature) * (STORY_DEMO_STEP + 1) + step;
   const [turn, setTurn] = useState<{ order: number; direction: 1 | -1; visit: number }>({ order, direction: 1, visit: 0 });
@@ -111,17 +117,13 @@ function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHe
     // The room around an act is its own, so the one leaving keeps its place to the point.
     // The told dream recedes further: the camera pulls back from its door to the example.
     itemStyle={styles.narrative} leave={{ scale: feature === 'capture' && step === STORY_DEMO_STEP ? 0.9 : 0.98 }}
-    render={(shown, leaving) => <NarrativeAct act={shown} direction={direction} reduced={reduced} tokens={tokens}
-      questionChoice={questionChoice}
-      stageHeight={stageHeight} frameHeight={frameHeight} onAnswer={leaving ? undefined : onAnswer}
-      onTouch={leaving ? undefined : onTouch} />} />;
+    render={(shown) => <NarrativeAct act={shown} direction={direction} reduced={reduced} tokens={tokens}
+      interactions={interactions} stageHeight={stageHeight} frameHeight={frameHeight} />} />;
 }
 
-function NarrativeAct({ act: { feature, step }, direction, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch, questionChoice }: {
-  questionChoice?: QuestionChoice;
+function NarrativeAct({ act: { feature, step, resumed }, direction, reduced, tokens, stageHeight, frameHeight, interactions }: {
   act: Act; direction: 1 | -1; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; frameHeight: number;
-  onAnswer?: (replyDuration: number) => void;
-  onTouch?: () => void;
+  interactions: Interactions;
 }) {
   const { t } = useTranslation();
   const demo = step === STORY_DEMO_STEP;
@@ -129,25 +131,30 @@ function NarrativeAct({ act: { feature, step }, direction, reduced, tokens, stag
   const body = isSilent(feature, step) ? '' : t(`onboarding.narrative.${feature}.${scene}.body`);
   // The dialogue example sets its own question, large, beside the door it is about.
   const dialogueExample = demo && feature === 'explore';
+  const inspecting = feature === 'connect' && interactions.inspections[step] !== undefined;
+  const readingEntry = demo && feature === 'capture' && interactions.globe.selected !== null;
   const { fontScale } = useWindowDimensions();
   const compact = dialogueExample && compactDialogue(stageHeight, fontScale);
   const sceneHeight = demo ? stageHeight : frameHeight - SUBTITLE_SPACE;
-  const visual = feature === 'capture' ? <CaptureStory step={step} reduced={reduced} tokens={tokens} stageHeight={sceneHeight} /> :
-    feature === 'connect' ? <SymbolConstellation tokens={tokens} storyStep={demo ? undefined : step} stageHeight={sceneHeight} onInteraction={demo ? undefined : onTouch} /> :
-      <DialogueStory step={step} tokens={tokens} stageHeight={sceneHeight} onAnswer={onAnswer} questionChoice={questionChoice} />;
+  const visual = feature === 'capture'
+    ? <CaptureStory step={step} reduced={reduced || resumed} tokens={tokens} stageHeight={sceneHeight} globe={interactions.globe} />
+    : feature === 'connect'
+      ? <SymbolConstellation tokens={tokens} storyStep={demo ? undefined : step} stageHeight={sceneHeight}
+          inspection={interactions.inspections[step]} onInspect={(symbol) => interactions.onInspect(step, symbol)} />
+      : <DialogueStory step={step} tokens={tokens} stageHeight={sceneHeight} controls={interactions.dialogue} resumed={resumed} />;
   return <>
-    {!compact ? <View style={[styles.copy, (!demo || dialogueExample) && styles.storyCopy]}>
+    {!compact ? <View style={[styles.copy, (!demo || dialogueExample || readingEntry) && styles.storyCopy]}>
       <Headline text={t(`onboarding.narrative.${feature}.${scene}.title`)} pageKey={`${feature}-${step}`} direction={direction}
         lineHeight={styles.title.lineHeight} style={[styles.title, { color: tokens.text.primary }]} />
-      {demo && !dialogueExample ? <StoryScene delay={HEADLINE_SETTLE}>
+      {demo && !dialogueExample && !readingEntry && !inspecting ? <StoryScene delay={resumed ? 0 : HEADLINE_SETTLE}>
         <Text style={[styles.body, { color: tokens.text.secondary, textShadowColor: tokens.illustration.scrim }]}>{body}</Text>
       </StoryScene> : null}
     </View> : null}
     <View testID={`component.onboarding.preview.${feature}`}>
       <View testID={`component.onboarding.story.${feature}.${step}`}>
         {/* Each slide is a scene played in the same night; its sentence is the subtitle. */}
-        {demo ? visual : <StoryFrame height={frameHeight} tokens={tokens} subtitle={body}
-          subtitleDelay={SUBTITLE_DELAYS[feature][step]} sceneKey={step}>
+        {demo ? visual : <StoryFrame height={frameHeight} expand={inspecting} tokens={tokens} subtitle={body}
+          subtitleDelay={resumed ? 0 : SUBTITLE_DELAYS[feature][step]} sceneKey={step}>
           <View style={styles.sceneSlot}>{visual}</View>
         </StoryFrame>}
       </View>
@@ -194,12 +201,16 @@ function StoryFooter({ page, label, testID, readyAt, readyKey, tokens, onNext, s
 }) {
   const startsReady = readyAt !== null && readyAt <= 0;
   // A page's skip ignores the first moments after the turn (`armed`), so a double tap cannot skip two pages.
-  const [wait, setWait] = useState({ page, ready: startsReady, armed: false });
-  if (wait.page !== page) setWait({ page, ready: startsReady, armed: false });
-  const { ready, armed: skipArmed } = wait.page === page ? wait : { ready: startsReady, armed: false };
+  const [wait, setWait] = useState({ page, readyKey, ready: startsReady, armed: false });
+  if (wait.page !== page || wait.readyKey !== readyKey) {
+    setWait({ page, readyKey, ready: startsReady, armed: wait.page === page && wait.armed });
+  }
+  const { ready, armed: skipArmed } = wait;
   useEffect(() => {
     if (ready || readyAt === null) return;
-    const timer = setTimeout(() => setWait((current) => (current.page === page ? { ...current, ready: true } : current)), readyAt);
+    const timer = setTimeout(() => setWait((current) => (
+      current.page === page && current.readyKey === readyKey ? { ...current, ready: true } : current
+    )), readyAt);
     return () => clearTimeout(timer);
   }, [page, ready, readyAt, readyKey]);
   useEffect(() => {
@@ -298,34 +309,34 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
   const nextChapter = story.nextChapter;
   const demo = step === STORY_DEMO_STEP;
   const page = `${feature}-${step}`;
-  // Noctalia's reply once the dialogue example is answered, null until then. Each answer is
-  // a new object, so a second answer restarts the wait even when it takes as long as the first.
-  // Every page turn starts it over: the example opens unanswered each time.
-  const [reply, setReply] = useState<{ duration: number } | null>(null);
+  // The sheet owns each chapter's place and choices. Off-screen scenes unmount,
+  // and closing the demo discards the whole session.
+  const globe = useDreamGlobePosition();
+  const [inspections, setInspections] = useState<Interactions['inspections']>({});
+  const [reply, setReply] = useState<DialogueReply | null>(null);
   const [keptQuestion, setKeptQuestion] = useState<DoorAssociation>();
-  const [replyPage, setReplyPage] = useState(page);
-  if (replyPage !== page) {
-    setReplyPage(page);
+  // Backing up within Explorer starts a new choice. Visiting another tab does not.
+  if (feature === 'explore' && !demo && reply) {
     setReply(null);
     setKeptQuestion(undefined);
   }
-  const replyDuration = reply?.duration ?? null;
   // Pages already read keep their button ready when the reader comes back to them.
   const [readPages, setReadPages] = useState<ReadonlySet<string>>(() => new Set());
   const turn = (go: () => void) => {
     if (!readPages.has(page)) setReadPages(new Set(readPages).add(page));
+    if (feature === 'explore' && demo && reply?.duration) setReply({ ...reply, duration: 0 });
     go();
   };
-  // The told page the reader touched something on (a symbol of the constellation), if any.
-  const [touchedPage, setTouchedPage] = useState<string | null>(null);
+  const resumed = readPages.has(page);
+  const inspecting = feature === 'connect' && inspections[step] !== undefined;
   const awaitsAnswer = demo && feature === 'explore';
   const silent = isSilent(feature, step);
   const subtitle = silent ? '' : t(`onboarding.narrative.${feature}.${demo ? 'demo' : step}.body`);
   // Wait for the scene to finish moving and its subtitle to land, whichever comes last; the
   // example only needs its headline, and the dialogue example waits for the reader's answer
   // and Noctalia's reply.
-  const readyAt = awaitsAnswer ? (replyDuration === null ? null : reduced ? 0 : replyDuration)
-    : reduced || readPages.has(page) ? 0 : demo ? HEADLINE_SETTLE + DURATION.normal
+  const readyAt = awaitsAnswer ? (reply === null ? null : reduced ? 0 : reply.duration)
+    : reduced || resumed ? 0 : demo ? HEADLINE_SETTLE + DURATION.normal
       : silent ? sceneEnd(feature, step, t)
         : Math.max(SUBTITLE_DELAYS[feature][step] + wordRevealDuration(subtitle, SUBTITLE_STAGGER), sceneEnd(feature, step, t));
   const finish = !nextChapter && demo;
@@ -333,7 +344,7 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
   // with Back, or read at the reader's own pace, keeps its button.
   // It stays long enough after its subtitle for that sentence to be read.
   // And never under the reader's finger: a page they touched waits for them, with its button.
-  const autoTurn = !reduced && !screenReader && !readPages.has(page) && touchedPage !== page && AUTO_TURN_PAGES[feature].includes(step)
+  const autoTurn = !reduced && !screenReader && !resumed && !inspecting && AUTO_TURN_PAGES[feature].includes(step)
     ? (silent ? lingerHold(t(EXPLORE_FOLLOWUP.key)) : readingHold(subtitle)) : undefined;
   // The skip turns the page at once, without waiting for the scene; on the unanswered
   // example it goes on without an answer.
@@ -342,23 +353,23 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
     label: t('onboarding.story.leave'), testID: 'btn.onboarding.story.leave',
     onPress: () => turn(ending.onFinish),
   };
-  const skip = !demo || (awaitsAnswer && replyDuration === null) ? {
-    label: t('onboarding.story.skip'), testID: 'btn.onboarding.story.skip',
+  const skip = !demo || (awaitsAnswer && !reply) ? {
+    label: t(awaitsAnswer ? 'onboarding.story.skip_answer' : 'onboarding.story.skip'), testID: 'btn.onboarding.story.skip',
     onPress: () => turn(() => (demo ? ending.onFinish() : story.next())),
   } : undefined;
 
   // The cross and Android Back ask first. A swipe cannot end the stories.
-  return <StandardBottomSheet visible={visible} onClose={onClose} dismissBehavior="confirm-back" title={t(`onboarding.feature.${feature}.title`)} focusKey={page}
+  return <StandardBottomSheet visible={visible} onClose={onClose} dismissBehavior="confirm-back" title={t(`onboarding.feature.${feature}.title`)} focusKey={page} rememberScroll
     testID="sheet.onboarding.feature" style={{ height: sheetHeight, ...(Platform.OS === 'web' ? WEB_SHEET_STYLE(width) : {}) }}
     surfaceColor={tokens.screen.background} transparentContent
     // The whole sheet is the night: sky, stars, and a shooting star at each page.
     background={<StoryNight tokens={tokens} page={{ key: `${feature}-${step}`, index: CHAPTERS.indexOf(feature) * 4 + step }} />}
     closeIconColor={tokens.text.primary}
-    dragIndicatorColor={tokens.text.secondary} showsVerticalScrollIndicator={awaitsAnswer && (height < 780 || fontScale > 1.2)}
-    headerContent={<StoryChapters feature={feature} step={step} disabled={held || !visible}
+    dragIndicatorColor={tokens.text.secondary} showsVerticalScrollIndicator={inspecting || (awaitsAnswer && (height < 780 || fontScale > 1.2))}
+    headerContent={<StoryChapters feature={feature} positions={story.positions} disabled={held || !visible}
       onSelect={(chapter) => turn(() => story.open(chapter))} />}
     backButton={story.canGoBack ? { label: t('onboarding.back'), onPress: () => turn(story.back), testID: 'btn.onboarding.story.back' } : undefined}
-    footer={<StoryFooter page={page} tokens={tokens} readyAt={readyAt} readyKey={reply} autoTurn={autoTurn} held={held || !visible}
+    footer={<StoryFooter page={page} tokens={tokens} readyAt={readyAt} readyKey={awaitsAnswer ? reply : null} autoTurn={autoTurn} held={held || !visible}
       label={finish ? ending.label
         : t(demo ? `onboarding.narrative.continue.${nextChapter}` : `onboarding.narrative.${feature}.${step}.next`)}
       skip={skip} leave={leave}
@@ -371,13 +382,19 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
     />}
     closeButton={{ label: t('journal.detail.share_modal.close'), testID: 'btn.onboarding.feature.close' }}>
     {/* Only the narrative resets. The sheet host and its close control stay in place. */}
-    <FeatureNarrative feature={feature} step={step} reduced={reduced} tokens={tokens}
-      questionChoice={ending.canKeepQuestion ? { kept: keptQuestion, onChange: setKeptQuestion } : undefined}
-      onAnswer={(duration) => {
-        setKeptQuestion(undefined);
-        setReply({ duration });
+    <FeatureNarrative feature={feature} step={step} reduced={reduced} resumed={resumed} tokens={tokens}
+      interactions={{
+        globe, inspections,
+        onInspect: (night, symbol) => setInspections((current) => ({ ...current, [night]: symbol })),
+        dialogue: {
+          answer: reply?.association,
+          questionChoice: ending.canKeepQuestion ? { kept: keptQuestion, onChange: setKeptQuestion } : undefined,
+          onAnswer: (answer) => {
+            setKeptQuestion(undefined);
+            setReply(answer);
+          },
+        },
       }}
-      onTouch={() => setTouchedPage(page)}
       // The example's globe takes the room the copy and the button leave it.
       stageHeight={Math.max(200, Math.min(420, sheetHeight - 350))}
       // Leaves room under the scene for the button's glow.
