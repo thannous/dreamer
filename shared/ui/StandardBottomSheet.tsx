@@ -77,6 +77,8 @@ export type StandardBottomSheetProps = {
   title: string;
   /** Re-focus the heading, and return to the top, when an in-sheet chapter changes. */
   focusKey?: string;
+  /** While open, restore the body's scroll offset on each return to a focusKey. */
+  rememberScroll?: boolean;
   /** Optional decorative icon above the title */
   headerIcon?: BottomSheetActionIcon;
   /** Optional subtitle text below title */
@@ -157,6 +159,7 @@ export function StandardBottomSheet({
   onClose,
   title,
   focusKey,
+  rememberScroll = false,
   headerIcon,
   subtitle,
   children,
@@ -184,6 +187,7 @@ export function StandardBottomSheet({
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const titleRef = useRef<ViewInstance | null>(null);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const offsets = useRef(new Map<string, number>());
   const { height: viewportHeight } = useWindowDimensions();
   // Safe-area inset and the theme shadow are runtime values, not classes. On iOS the platform
   // sheet already holds its content above the home indicator and draws its own edge: there the
@@ -201,9 +205,10 @@ export function StandardBottomSheet({
   }, [bodyRoom, onBodyRoom]);
 
   useEffect(() => {
+    if (!visible || !rememberScroll) offsets.current.clear();
     if (!visible) return;
-    // A new chapter starts at its top, not where the reader left the previous one.
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    const y = rememberScroll && focusKey ? offsets.current.get(focusKey) ?? 0 : 0;
+    scrollRef.current?.scrollTo({ y, animated: false });
     const timer = setTimeout(() => {
       if (process.env.EXPO_OS === 'web') {
         titleRef.current?.focus();
@@ -214,7 +219,7 @@ export function StandardBottomSheet({
       if (titleNode) AccessibilityInfo.setAccessibilityFocus(titleNode);
     }, 120);
     return () => clearTimeout(timer);
-  }, [visible, focusKey]);
+  }, [visible, focusKey, rememberScroll]);
 
   const backdropColor = noctalia.surface.overlay;
 
@@ -375,7 +380,11 @@ export function StandardBottomSheet({
         </View>
       ) : null}
       {bodyScrollEnabled ? (
-        <ScrollView ref={scrollRef} showsVerticalScrollIndicator={showsVerticalScrollIndicator} style={{ flexShrink: 1 }} nestedScrollEnabled keyboardShouldPersistTaps="handled" onLayout={measureBodyTop}>
+        <ScrollView ref={scrollRef} showsVerticalScrollIndicator={showsVerticalScrollIndicator} style={{ flexShrink: 1 }} nestedScrollEnabled keyboardShouldPersistTaps="handled" onLayout={measureBodyTop}
+          onScroll={visible && rememberScroll && focusKey ? ({ nativeEvent }) => {
+            offsets.current.set(focusKey, Math.max(0, nativeEvent.contentOffset.y));
+          } : undefined}
+          scrollEventThrottle={rememberScroll ? 1 : undefined}>
           {body}
         </ScrollView>
       ) : (

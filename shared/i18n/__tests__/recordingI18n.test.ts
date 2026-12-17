@@ -96,6 +96,7 @@ const firstRunOnboardingKeys = [
   'onboarding.intro.cta',
   'onboarding.intro.example',
   'onboarding.story.explore.observation',
+  'onboarding.story.skip_answer',
   'recording.button.save_and_analyze',
   'recording.button.first_reading',
   'onboarding.feature.capture.title',

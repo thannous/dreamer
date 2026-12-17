@@ -11,18 +11,22 @@ import { StorySwap } from './story/StorySwap';
 export const STORY_DEMO_STEP = 3;
 const SEGMENTS = STORY_DEMO_STEP + 1;
 
-/** Back follows the pages actually visited, even when the reader jumps between chapters. */
+/** Back follows visits. Each tab also remembers its own page, even after Back pops a visit. */
 export function useFeatureStory<Chapter extends string>(chapters: readonly Chapter[], first: Chapter) {
-  const [history, setHistory] = useState([{ chapter: first, step: 0 }]);
+  const [{ history, positions }, setReading] = useState(() => ({
+    history: [{ chapter: first, step: 0 }],
+    positions: new Map<Chapter, number>([[first, 0]]),
+  }));
   const page = history[history.length - 1];
   const index = chapters.indexOf(page.chapter);
   const turn = (pages: typeof history) => {
     // One soft tick per page turn, in the same frame as the new slide.
     if (process.env.EXPO_OS !== 'web') void Haptics.selectionAsync();
-    setHistory(pages);
+    const current = pages[pages.length - 1];
+    setReading({ history: pages, positions: new Map(positions).set(current.chapter, current.step) });
   };
   return {
-    chapter: page.chapter, step: page.step,
+    chapter: page.chapter, step: page.step, positions,
     nextChapter: chapters[index + 1] as Chapter | undefined,
     canGoBack: history.length > 1,
     next: () => {
@@ -32,7 +36,7 @@ export function useFeatureStory<Chapter extends string>(chapters: readonly Chapt
       if (history.length > 1) turn(history.slice(0, -1));
     },
     open: (chapter: Chapter) => {
-      if (chapter !== page.chapter) turn([...history, { chapter, step: 0 }]);
+      if (chapter !== page.chapter) turn([...history, { chapter, step: positions.get(chapter) ?? 0 }]);
     },
   };
 }
@@ -91,10 +95,11 @@ export function Headline({ text, pageKey, direction = 1, style, lineHeight }: {
 }
 
 /** Quiet progress: one small dot per page, the current one a little brighter. */
-export function StoryProgress({ step, tokens }: { step: number; tokens: NoctaliaDesignTokens }) {
+export function StoryProgress({ step, active, tokens }: { step: number; active: boolean; tokens: NoctaliaDesignTokens }) {
   return <View accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.progress}>
     {Array.from({ length: SEGMENTS }, (_, index) => <Animated.View key={index} style={[styles.dot, {
       backgroundColor: index === step ? tokens.accent.text : tokens.text.tertiary,
+      opacity: active || index === step ? 1 : 0.4,
       // The page being read stands out a little: it grows as the light moves to it.
       transform: [{ scale: index === step ? 1.35 : 1 }],
       transitionProperty: ['backgroundColor', 'transform'],

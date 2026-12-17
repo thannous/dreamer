@@ -13,7 +13,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { StoryScene } from './FeatureStory';
 import { TypeScale } from '@/shared/design/typeScale';
 
-type SymbolName = 'house' | 'door' | 'water' | 'cat';
+export type SymbolName = 'house' | 'door' | 'water' | 'cat';
 const SYMBOLS: { id: SymbolName; x: number; y: number; image: number }[] = [
   { id: 'house', x: 150, y: 105, image: require('../../../../docs-src/static/img/starmap/house-160w.webp') },
   { id: 'door', x: 245, y: 48, image: require('../../../../docs-src/static/img/starmap/door-160w.webp') },
@@ -67,26 +67,17 @@ function Arriving({ delay, ...props }: React.ComponentProps<typeof StoryScene>) 
   return <StoryScene {...props} delay={first} />;
 }
 
-export function SymbolConstellation({ tokens, storyStep, onInteraction, stageHeight }: {
-  tokens: NoctaliaDesignTokens; storyStep?: number; onInteraction?: () => void; stageHeight?: number;
+export function SymbolConstellation({ tokens, storyStep, inspection, onInspect, stageHeight }: {
+  tokens: NoctaliaDesignTokens; storyStep?: number; stageHeight?: number;
+  inspection?: SymbolName; onInspect: (id: SymbolName) => void;
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   // A story slide mounts on its own night; the interactive example holds all three.
-  const [current, setCurrent] = useState(storyStep ?? DREAMS.length - 1);
-  const [selected, setSelected] = useState<SymbolName>('house');
-  const [inspecting, setInspecting] = useState(false);
+  const current = storyStep ?? DREAMS.length - 1;
+  const selected = inspection ?? 'house';
+  const inspecting = inspection !== undefined;
   const [width, setWidth] = useState(300);
-  const [previousStoryStep, setPreviousStoryStep] = useState(storyStep);
-  // Synchronize a new scene before rendering children; manual choices otherwise persist.
-  if (previousStoryStep !== storyStep) {
-    setPreviousStoryStep(storyStep);
-    if (storyStep !== undefined) {
-      setCurrent(storyStep);
-      setSelected('house');
-      setInspecting(false);
-    }
-  }
   // One light tap when the thread reaches a symbol that was already there: "it is back".
   const lastNight = useRef(storyStep);
   useEffect(() => {
@@ -112,7 +103,6 @@ export function SymbolConstellation({ tokens, storyStep, onInteraction, stageHei
   const related = seen.flatMap((dream, index) => dream.symbols.includes(selected) ? [index] : []);
   // The example waits for a first touch before marking a symbol as chosen.
   const chosen = storyStep !== undefined || inspecting ? selected : null;
-  const select = (id: SymbolName) => { onInteraction?.(); setSelected(id); setInspecting(true); };
   // What a symbol has done so far: born tonight, returned every night, some nights, or passed once.
   const status = (id: SymbolName) => {
     const nights = seen.flatMap((dream, index) => dream.symbols.includes(id) ? [index] : []);
@@ -158,7 +148,7 @@ export function SymbolConstellation({ tokens, storyStep, onInteraction, stageHei
               accessibilityLabel={`${t(`onboarding.feature.constellation.symbol.${symbol.id}`)}, ${status(symbol.id)}`}
               accessibilityHint={t('onboarding.feature.constellation.select_hint')}
               accessibilityState={{ selected: selected === symbol.id }}
-              onPress={() => select(symbol.id)}
+              onPress={() => onInspect(symbol.id)}
               style={styles.nodeButton}
               testID={`btn.onboarding.constellation.symbol.${symbol.id}`}
             >
@@ -212,7 +202,7 @@ export function SymbolConstellation({ tokens, storyStep, onInteraction, stageHei
           ) : null;
         })}
       </View>
-      {inspecting ? <View style={[styles.selection, storyStep !== undefined && styles.selectionOverlay, { backgroundColor: storyStep !== undefined ? tokens.surface.raised : tokens.surface.soft, borderColor: tokens.surface.border }]} accessibilityLiveRegion={storyStep === undefined ? 'polite' : 'none'} testID="component.onboarding.constellation.selection">
+      {inspecting ? <View style={[styles.selection, { backgroundColor: told ? tokens.surface.raised : tokens.surface.soft, borderColor: tokens.surface.border }]} accessibilityLiveRegion="polite" testID="component.onboarding.constellation.selection">
         <Text style={[styles.selectionTitle, { color: tokens.text.primary }]}>
           {t(`onboarding.feature.constellation.symbol.${selected}`)}{' · '}{status(selected)}
         </Text>
@@ -232,9 +222,7 @@ const styles = StyleSheet.create({
   nodeLabel: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.caption.fontSize, lineHeight: 16, textAlign: 'center' },
   count: { position: 'absolute', right: -6, top: -6, width: 22, height: 22, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   countText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.caption.fontSize, lineHeight: 16 },
-  selection: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 5 },
-  // Over a story scene the detail floats on it instead of pushing the frame open.
-  selectionOverlay: { position: 'absolute', left: 12, right: 12, bottom: 12 },
+  selection: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 5, marginTop: 10 },
   halo: { position: 'absolute', top: 0 },
   ripple: { borderWidth: 1.5 },
   spark: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: '#FFF9EF' },

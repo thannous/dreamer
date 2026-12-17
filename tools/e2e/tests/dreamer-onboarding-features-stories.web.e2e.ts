@@ -66,7 +66,7 @@ test.describe('feature sheet previews', () => {
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
   });
 
-  test('Back follows the pages actually read when jumping between chapters', async ({ page }) => {
+  test('chapter buttons resume the last page and Back retraces each visit', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
     await startStory(page);
@@ -74,22 +74,25 @@ test.describe('feature sheet previews', () => {
     const tell = page.getByTestId('btn.onboarding.feature.capture');
     const explore = page.getByTestId('btn.onboarding.feature.explore');
     const back = page.getByTestId('btn.onboarding.story.back');
+    const scene = (step: string) => page.getByTestId(`component.onboarding.story.${step}`);
     // Tapping the current chapter keeps the reader's place.
     await tell.click();
-    await expect(page.getByTestId('component.onboarding.story.capture.0')).toHaveCount(0);
-    await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
+    await expect(scene('capture.0')).toHaveCount(0);
+    await expect(scene('capture.1')).toBeVisible();
     await explore.click();
-    await expect(page.getByTestId('component.onboarding.story.explore.0')).toBeVisible();
-    await back.click();
-    await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
-
-    await explore.click();
-    await expect(page.getByTestId('component.onboarding.story.explore.0')).toBeVisible();
+    await expect(scene('explore.0')).toBeVisible();
+    await turnPage(page, 'explore', 1);
+    // Let the outgoing scene unmount before checking what a new visit restores.
+    await expect(scene('capture.1')).toHaveCount(0);
     await tell.click();
-    await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
-    for (const step of ['explore.0', 'capture.1', 'capture.0']) {
+    await expect(scene('capture.1')).toBeVisible();
+    await expect(scene('explore.1')).toHaveCount(0);
+    await explore.click();
+    await expect(scene('explore.1')).toBeVisible();
+    for (const step of ['capture.1', 'explore.1', 'explore.0', 'capture.1', 'capture.0']) {
+      await expect(scene(step)).toHaveCount(0);
       await back.click();
-      await expect(page.getByTestId(`component.onboarding.story.${step}`)).toBeVisible();
+      await expect(scene(step)).toBeVisible();
     }
     await expect(back).toHaveCount(0);
     await leaveStories(page);
