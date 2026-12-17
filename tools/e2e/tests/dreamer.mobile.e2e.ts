@@ -201,7 +201,12 @@ test('Dreamer release opt-in feature story bridges capture to exploration', {
 }, async ({ app, screen }) => {
   await openApp(app);
   await app.clearState();
-  await screen.getByTestId('btn.onboarding.feature.capture', { visible: true }).tap();
+  const demo = screen.getByTestId('btn.onboarding.intro.next', { visible: true });
+  await expect(demo).toBeVisible();
+  await expect(screen.getByTestId('btn.onboarding.feature.capture')).toHaveCount(0);
+  await tapWhenStill(demo);
+  await expect(screen.getByTestId('component.onboarding.story.capture.0', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('btn.onboarding.feature.capture', { visible: true })).toBeVisible();
   // The narration pages turn automatically in the default motion setting.
   await expect(screen.getByTestId('component.onboarding.story.capture.3', { visible: true })).toBeVisible();
   await screen.getByTestId('btn.onboarding.globeCard.1', { visible: true }).tap();
@@ -354,7 +359,7 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   const second = 'J’avais la clé dans ma poche.';
   const story = [first, second].join('\n\n');
   const pass = screen.getByTestId('btn.onboarding.skip', { visible: true });
-  await expect(screen.getByText('Passer l’introduction', { visible: true, exact: true })).toBeVisible();
+  await expect(screen.getByText('Passer', { visible: true, exact: true })).toBeVisible();
   await pass.tap();
   // Skipping the introduction opens the journal; this journey starts from capture.
   await screen.getByTestId('tab.addDream', { visible: true }).tap();

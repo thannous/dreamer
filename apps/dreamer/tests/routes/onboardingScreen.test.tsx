@@ -518,18 +518,23 @@ describe('Onboarding screen', () => {
     ).toBe('false');
   });
 
-  it('shows the step counter beside the wordmark on a phone', () => {
-    renderOnboarding();
-
-    expect(screen.getByText('01 / 02')).toBeTruthy();
-  });
-
-  it('keeps the step marks clear of the wordmark in Split View on the open iPhone Duo', () => {
-    mockWindowWidth = 330;
+  it('keeps only the short skip action beside the wordmark on a phone', () => {
     renderOnboarding();
 
     expect(screen.queryByText('01 / 02')).toBeNull();
-    expect(screen.getByLabelText('onboarding.progress')).toBeTruthy();
+    expect(screen.getByTestId(TID.Button.OnboardingSkip).textContent).toBe('onboarding.skip');
+    expect(screen.queryByTestId(/^btn\.onboarding\.feature\./)).toBeNull();
+    expect(screen.getByTestId('btn.onboarding.intro.write')).toBeTruthy();
+    expect(screen.getByTestId(TID.Button.OnboardingIntroNext)).toBeTruthy();
+  });
+
+  it('keeps the supporting sentence and both links in Split View on the open iPhone Duo', () => {
+    mockWindowWidth = 330;
+    renderOnboarding();
+
+    expect(screen.getByText('onboarding.intro.subtitle')).toBeTruthy();
+    expect(screen.getByTestId('btn.onboarding.signIn')).toBeTruthy();
+    expect(screen.getByTestId(TID.Button.OnboardingPrivacy)).toBeTruthy();
   });
 
   it('lets the user continue this session when persisting a skip fails', async () => {

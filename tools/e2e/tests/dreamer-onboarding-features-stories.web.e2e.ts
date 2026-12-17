@@ -1,6 +1,6 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
 import { createParityTest, expect } from '../web-parity-fixtures';
-import { answerExample, expectCloseButton, footerOffset, keepReading, leaveStories, openOnboarding, readToExample, turnPage } from '../onboarding-fixtures';
+import { answerExample, expectCloseButton, footerOffset, keepReading, leaveStories, openOnboarding, readToExample, startStory, turnPage, visitEachStory } from '../onboarding-fixtures';
 const test = createParityTest();
 
 test.use({ timezoneId: 'Europe/Paris' });
@@ -13,9 +13,7 @@ test.describe('feature sheet previews', () => {
   // Product change (owner, 2026-11-30): the told pages turn by themselves, once their scene has
   // played and their sentence has had time to be read. Only an example waits for the reader.
   test('the three stories play by themselves into their interactive examples, which wait for the reader', async ({ page }, testInfo) => {
-    for (const feature of ['capture', 'connect', 'explore']) {
-      await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
-      await expect(page.getByTestId(`component.onboarding.story.${feature}.0`)).toBeVisible();
+    await visitEachStory(page, async feature => {
       // No button is offered on a told page: the story carries on.
       await expect(page.getByTestId('btn.onboarding.story.next')).toBeDisabled();
       await readToExample(page, feature);
@@ -28,16 +26,13 @@ test.describe('feature sheet previews', () => {
       }
       if (feature === 'explore') await expect(page.getByTestId('btn.onboarding.dialogue.home')).toBeVisible();
       await expectCloseButton(page);
-      await leaveStories(page);
-      await page.getByTestId('btn.onboarding.back').click();
-      await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
-    }
+    });
   });
 
   // Product change (owner, 2026-10-10): the last story ends at the blue door, which opens
   // on the path. Product change (owner, 2026-10-24): the "Start over" link under it is gone.
   test('the three chapters continue in order within the feature sheet and end through the door', async ({ page }, testInfo) => {
-    await page.getByTestId('btn.onboarding.feature.capture').click();
+    await startStory(page);
     for (const feature of ['capture', 'connect', 'explore']) {
       await expect(page.getByTestId(`component.onboarding.story.${feature}.0`)).toBeVisible();
       await expectCloseButton(page);
@@ -55,7 +50,8 @@ test.describe('feature sheet previews', () => {
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
   });
 
-  test('Commencer tells the three stories in order, then continues to the path', async ({ page }) => {
+  test('the demo presents each chapter in order before the path', async ({ page }) => {
+    await expect(page.getByTestId('btn.onboarding.intro.next')).toContainText('Watch the demo');
     await page.getByTestId('btn.onboarding.intro.next').click();
     for (const feature of ['capture', 'connect', 'explore']) {
       await expect(page.getByTestId(`component.onboarding.story.${feature}.0`)).toBeVisible();
@@ -70,7 +66,36 @@ test.describe('feature sheet previews', () => {
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
   });
 
-  test('closing the stories started by Commencer asks first, moves on, and they are not told twice', async ({ page }) => {
+  test('Back follows the pages actually read when jumping between chapters', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await startStory(page);
+    await turnPage(page, 'capture', 1);
+    const tell = page.getByTestId('btn.onboarding.feature.capture');
+    const explore = page.getByTestId('btn.onboarding.feature.explore');
+    const back = page.getByTestId('btn.onboarding.story.back');
+    // Tapping the current chapter keeps the reader's place.
+    await tell.click();
+    await expect(page.getByTestId('component.onboarding.story.capture.0')).toHaveCount(0);
+    await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
+    await explore.click();
+    await expect(page.getByTestId('component.onboarding.story.explore.0')).toBeVisible();
+    await back.click();
+    await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
+
+    await explore.click();
+    await expect(page.getByTestId('component.onboarding.story.explore.0')).toBeVisible();
+    await tell.click();
+    await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    for (const step of ['explore.0', 'capture.1', 'capture.0']) {
+      await back.click();
+      await expect(page.getByTestId(`component.onboarding.story.${step}`)).toBeVisible();
+    }
+    await expect(back).toHaveCount(0);
+    await leaveStories(page);
+  });
+
+  test('closing the demo asks first, moves on, and the stories are not told twice', async ({ page }) => {
     await page.getByTestId('btn.onboarding.intro.next').click();
     await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
     await keepReading(page);
@@ -78,6 +103,7 @@ test.describe('feature sheet previews', () => {
     await leaveStories(page);
     await page.getByTestId('btn.onboarding.back').click();
     await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.intro.next')).toContainText('Choose an activity');
     await page.getByTestId('btn.onboarding.intro.next').click();
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
     await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
@@ -85,7 +111,7 @@ test.describe('feature sheet previews', () => {
 
   test('turning a page never moves the button under the thumb', async ({ page }) => {
     const offset = (id: string) => footerOffset(page, id);
-    await page.getByTestId('btn.onboarding.feature.capture').click();
+    await startStory(page);
     await expectCloseButton(page);
     await turnPage(page, 'capture', 1);
     await turnPage(page, 'capture', 2);

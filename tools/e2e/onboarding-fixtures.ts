@@ -21,9 +21,40 @@ export async function turnPage(page: Page, feature: string, step: number) {
   await expect(page.getByTestId(`component.onboarding.preview.${feature}`)).toHaveCount(1);
 }
 
-export async function openDemo(page: Page, feature: string) {
-  await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
+const chapters = ['capture', 'connect', 'explore'] as const;
+type Chapter = typeof chapters[number];
+
+// The introduction offers a single demo. Its chapter choices live inside the sheet.
+export async function startStory(page: Page, feature: Chapter = 'capture') {
+  await page.getByTestId('btn.onboarding.intro.next').click();
+  await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+  if (feature !== 'capture') {
+    await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
+    await expect(page.getByTestId(`component.onboarding.story.${feature}.0`)).toBeVisible();
+  }
+}
+
+export async function openDemo(page: Page, feature: Chapter) {
+  await startStory(page, feature);
   await readToExample(page, feature);
+}
+
+// Closing any chapter takes the reader to the path. Back keeps that choice on this
+// visit, so start a fresh visit from the intro before testing the next chapter.
+export async function visitEachStory(page: Page, visit: (feature: Chapter) => Promise<void>) {
+  for (const feature of chapters) {
+    if (feature !== 'capture') {
+      await page.reload();
+      await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
+      await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
+    }
+    await startStory(page, feature);
+    await visit(feature);
+    await leaveStories(page);
+    await page.getByTestId('btn.onboarding.back').click();
+    await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.intro.next')).toBeEnabled();
+  }
 }
 
 // Noctalia's reply arrives word by word, spaced by a gap rather than space characters, so
@@ -51,11 +82,6 @@ export async function leaveStories(page: Page) {
 export async function keepReading(page: Page) {
   await withDialog(page, 'dismiss', () => page.getByTestId('btn.onboarding.feature.close').click());
   await expect(page.getByTestId('sheet.onboarding.feature')).toBeVisible();
-}
-
-export async function backToIntroduction(page: Page) {
-  await page.getByTestId('btn.onboarding.back').click();
-  await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
 }
 
 export async function expectCloseButton(page: Page) {

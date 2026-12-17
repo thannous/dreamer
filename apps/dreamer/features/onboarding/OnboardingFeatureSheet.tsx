@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
 import { BottomSheetActions } from '@/shared/ui/BottomSheetActions';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -28,8 +29,38 @@ import { TypeScale } from '@/shared/design/typeScale';
 
 export type OnboardingFeature = 'capture' | 'connect' | 'explore';
 const CHAPTERS: OnboardingFeature[] = ['capture', 'connect', 'explore'];
+const CHAPTER_ICONS = { capture: 'quote.opening', connect: 'sparkles', explore: 'bubble.left.and.bubble.right' } as const;
 /** The story is told at night in either theme, like the onboarding it opens from. */
 const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
+
+function StoryChapters({ feature, step, disabled, onSelect }: {
+  feature: OnboardingFeature; step: number; disabled: boolean; onSelect: (chapter: OnboardingFeature) => void;
+}) {
+  const { t } = useTranslation();
+  const { width, fontScale } = useWindowDimensions();
+  const chapters = CHAPTERS.map((id) => ({ id, label: t(`onboarding.feature.${id}.title`) }));
+  // Allow for both 48 pt controls and the sheet's 24 pt side padding. Shorter
+  // translations leave the longer chapters room to keep their label.
+  const labelWidth = chapters.reduce((total, { label }) =>
+    total + Math.max(44, label.length * TypeScale.bodySm.fontSize * fontScale * 0.57 + 12), 0);
+  const showLabels = fontScale <= 1.4 && labelWidth <= Math.min(width - 144, styles.chapters.maxWidth);
+  return <View style={styles.chapters}>
+    {chapters.map(({ id, label }) => {
+      const selected = id === feature;
+      const color = selected ? NIGHT.accent.text : NIGHT.text.secondary;
+      return <PressableScale key={id} testID={`btn.onboarding.feature.${id}`}
+        accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} aria-pressed={selected}
+        disabled={disabled} hitSlop={0} onPress={() => { if (!selected) onSelect(id); }}
+        transitionProperties={['backgroundColor']}
+        style={[styles.chapter, { backgroundColor: selected ? NIGHT.surface.active : 'transparent' }]}>
+        {showLabels ? <Text numberOfLines={1} style={[styles.chapterLabel, { color }]}>{label}</Text>
+          : <IconSymbol name={CHAPTER_ICONS[id]} size={20} color={color} />}
+        {selected ? <StoryProgress step={step} tokens={NIGHT} /> : null}
+      </PressableScale>;
+    })}
+  </View>;
+}
+
 /** When each scene has played its part and its subtitle may follow. */
 const SUBTITLE_DELAYS: Record<OnboardingFeature, readonly number[]> = {
   capture: [CAPTURE_BEATS.dream, CAPTURE_BEATS.forget, CAPTURE_BEATS.tell],
@@ -177,10 +208,12 @@ function StoryFooter({ page, label, testID, readyAt, readyKey, tokens, onNext, s
   }, [page]);
   // A page that turns by itself keeps its skip and never shows the button.
   const offered = ready && autoTurn === undefined;
-  const turnNow = useEffectEvent(onNext);
+  const turnNow = useEffectEvent((from: string) => {
+    if (page === from && !held && autoTurn !== undefined) onNext();
+  });
   useEffect(() => {
     if (autoTurn === undefined || !ready || held) return;
-    const timer = setTimeout(() => turnNow(), autoTurn);
+    const timer = setTimeout(() => turnNow(page), autoTurn);
     return () => clearTimeout(timer);
   }, [autoTurn, held, page, ready]);
   // The button leaves with the words it had: the next page's only show once it is offered again.
@@ -322,7 +355,8 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
     background={<StoryNight tokens={tokens} page={{ key: `${feature}-${step}`, index: CHAPTERS.indexOf(feature) * 4 + step }} />}
     closeIconColor={tokens.text.primary}
     dragIndicatorColor={tokens.text.secondary} showsVerticalScrollIndicator={awaitsAnswer && (height < 780 || fontScale > 1.2)}
-    headerContent={<StoryProgress step={step} tokens={tokens} />}
+    headerContent={<StoryChapters feature={feature} step={step} disabled={held || !visible}
+      onSelect={(chapter) => turn(() => story.open(chapter))} />}
     backButton={story.canGoBack ? { label: t('onboarding.back'), onPress: () => turn(story.back), testID: 'btn.onboarding.story.back' } : undefined}
     footer={<StoryFooter page={page} tokens={tokens} readyAt={readyAt} readyKey={reply} autoTurn={autoTurn} held={held || !visible}
       label={finish ? ending.label
@@ -352,6 +386,9 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
 }
 
 const styles = StyleSheet.create({
+  chapters: { width: '100%', maxWidth: 344, flexDirection: 'row', borderRadius: 16, backgroundColor: 'rgba(3,4,13,0.52)' },
+  chapter: { flexGrow: 1, flexShrink: 1, minWidth: 44, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingBottom: 5 },
+  chapterLabel: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: TypeScale.bodySm.lineHeight },
   // Air between the scene and the footer, so captions never touch the button.
   narrative: { paddingTop: 4, paddingBottom: 20 },
   // Room for the word and a two-line sentence, so the image never jumps between slides.

@@ -53,8 +53,9 @@ async function doubleWebText(browser: Browser, testID: string) {
 
 async function firstEditor({ app, browser, screen }: Fixtures) {
   await app.open();
-  // The intro's "Passer l'introduction" opens the journal; capture is one tab away.
-  const skip = screen.getByRole('button', 'Passer l’introduction', { exact: true, visible: true });
+  // Skipping from the welcome screen opens the journal. Capture is one tab away.
+  const skip = screen.getByRole('button', 'Passer', { exact: true, visible: true });
+  await expect(screen.getByTestId('component.onboarding.intro')).toContainText('Quelques mots suffisent pour commencer.');
   await expect(skip).toBeVisible();
   expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBeNull();
   await markObservation(browser, 'before-skip');

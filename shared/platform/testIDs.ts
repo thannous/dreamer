@@ -309,7 +309,6 @@ export const TID = {
     RecordingOnboardingTour: 'component.recording.onboardingTour',
     RecordingVoiceHint: 'component.recording.voiceHint',
     OnboardingIntro: 'component.onboarding.intro',
-    OnboardingIntroSignals: 'component.onboarding.introSignals',
     OnboardingPath: 'component.onboarding.path',
     OnboardingError: 'component.onboarding.error',
     UnforgettableDreamPrompt: 'component.recording.unforgettableDreamPrompt',

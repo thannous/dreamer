@@ -1,7 +1,7 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
 import type { Locator } from 'playwright/test';
 import { createParityTest, expect } from '../web-parity-fixtures';
-import { backToIntroduction, expectCloseButton, keepReading, leaveStories, openDemo, openOnboarding, turnPage } from '../onboarding-fixtures';
+import { expectCloseButton, keepReading, leaveStories, openDemo, openOnboarding, readToExample, startStory, turnPage, visitEachStory } from '../onboarding-fixtures';
 const test = createParityTest();
 const defaultFeatureTest = createParityTest();
 
@@ -12,6 +12,11 @@ test.beforeEach(openOnboarding);
 defaultFeatureTest.beforeEach(openOnboarding);
 
 test('the opening screen leads directly to writing without a story or path selection', async ({ page }) => {
+  await expect(page.getByTestId('component.onboarding.intro')).toContainText('A few words are enough to start.');
+  await expect(page.getByTestId('btn.onboarding.skip')).toHaveAccessibleName('Skip');
+  await expect(page.getByText(/^01\s*\/\s*02$/)).toHaveCount(0);
+  await expect(page.getByTestId('component.onboarding.introSignals')).toHaveCount(0);
+  await expect(page.getByTestId(/^btn\.onboarding\.feature\./)).toHaveCount(0);
   const write = page.getByTestId('btn.onboarding.intro.write');
   await expect(write).toContainText('Write my dream');
   await write.click();
@@ -21,27 +26,22 @@ test('the opening screen leads directly to writing without a story or path selec
 // This OFF-only case is excluded during collection before an ON bundle opens.
 defaultFeatureTest.skip(process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true', 'The feature flag is enabled for this bundle.');
 defaultFeatureTest('feature sheets stay disabled when switched off while onboarding and privacy remain usable', async ({ page }, testInfo) => {
-  for (const feature of ['capture', 'connect', 'explore']) {
-    const signal = page.getByTestId(`btn.onboarding.feature.${feature}`);
-    await expect(signal).toBeVisible();
-    await expect(signal).not.toHaveRole('button');
-    await signal.click();
-    await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
-  }
+  await expect(page.getByTestId('btn.onboarding.intro.next')).toContainText('Choose an activity');
+  await expect(page.getByTestId(/^btn\.onboarding\.feature\./)).toHaveCount(0);
+  await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('feature-sheets-disabled.png') });
   await page.getByTestId('btn.onboarding.privacy').click();
   await expect(page.getByTestId('sheet.onboarding.privacy')).toBeVisible();
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByTestId('sheet.onboarding.privacy')).toHaveCount(0);
   await page.getByTestId('btn.onboarding.intro.next').click();
-  // With feature sheets, "Commencer" first tells the three stories; leaving them by the cross is confirmed.
-  if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') await leaveStories(page);
   await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
+  await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
 });
 
 test('the chosen path is announced as selected and survives a return to the introduction', async ({ page }) => {
   await page.getByTestId('btn.onboarding.intro.next').click();
-  // With feature sheets, "Commencer" first tells the three stories; leaving them by the cross is confirmed.
+  // The demo opens on the first visit when enabled.
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') await leaveStories(page);
   const memory = page.getByTestId('btn.onboarding.path.memory');
   await memory.click();
@@ -58,7 +58,7 @@ test('the welcome and path remain inside the viewport without off-canvas horizon
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   await expect.poll(overflow).toBeLessThanOrEqual(1);
   await page.getByTestId('btn.onboarding.intro.next').click();
-  // With feature sheets, "Commencer" first tells the three stories; leaving them by the cross is confirmed.
+  // The demo opens on the first visit when enabled.
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') await leaveStories(page);
   await page.getByTestId('btn.onboarding.path.memory').click();
   await expect(page.getByTestId('btn.onboarding.path.memory')).toHaveAttribute('aria-checked', 'true');
@@ -79,17 +79,14 @@ test.describe('feature sheet previews', () => {
         await page.clock.setFixedTime(new Date('2026-10-02T23:00:00+02:00'));
         await page.reload();
       }
-      for (const feature of ['capture', 'connect', 'explore']) {
-        await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
+      await visitEachStory(page, async feature => {
         await expect(page.getByTestId(`component.onboarding.preview.${feature}`)).toBeVisible();
         await expectCloseButton(page);
         await page.screenshot({ path: testInfo.outputPath(`${theme}-${feature}.png`) });
         await keepReading(page);
         await expect(page.getByTestId(`component.onboarding.preview.${feature}`)).toBeVisible();
-        await leaveStories(page);
-        await backToIntroduction(page);
-      }
-      // Once left, the stories are not told again: Commencer goes straight to the path.
+      });
+      // On the return visit the same control goes straight to the path.
       await page.getByTestId('btn.onboarding.intro.next').click();
       await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
     });
@@ -98,15 +95,12 @@ test.describe('feature sheet previews', () => {
   // Product change (owner, 2026-10-10): only the cross ends a story, so no stray key or
   // swipe can close it by accident.
   test('Escape keeps a story open; only the cross leaves it', async ({ page }) => {
-    for (const feature of ['capture', 'connect', 'explore']) {
-      await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
+    await visitEachStory(page, async feature => {
       await expect(page.getByTestId('sheet.onboarding.feature')).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.getByTestId('sheet.onboarding.feature')).toBeVisible();
       await expect(page.getByTestId(`component.onboarding.preview.${feature}`)).toBeVisible();
-      await leaveStories(page);
-      await backToIntroduction(page);
-    }
+    });
   });
 
   test('the illustrated dream globe responds to rotation and keeps the sheet open', async ({ page }, testInfo) => {
@@ -157,8 +151,8 @@ test.describe('feature sheet previews', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 320, height: 568 });
     await page.reload();
-    for (const feature of ['capture', 'connect', 'explore']) {
-      await openDemo(page, feature);
+    await visitEachStory(page, async feature => {
+      await readToExample(page, feature);
       await expect(page.getByTestId(`component.onboarding.preview.${feature}`)).toBeVisible();
       await expectCloseButton(page);
       if (feature === 'capture') {
@@ -169,9 +163,7 @@ test.describe('feature sheet previews', () => {
       await page.mouse.wheel(0, 600);
       await expectCloseButton(page);
       await page.screenshot({ path: testInfo.outputPath(`small-reduced-${feature}.png`) });
-      await leaveStories(page);
-      await backToIntroduction(page);
-    }
+    });
   });
 
   test('the constellation example hands the three nights to the reader, one symbol at a time', async ({ page }, testInfo) => {
@@ -204,8 +196,7 @@ test.describe('feature sheet previews', () => {
   // from a chapter's first page it reopens the previous chapter's example; the stories' very
   // first page has nothing behind it. A page come back to waits for the reader, with its button.
   test('a story turns back page by page and across chapters, and a page come back to offers its button', async ({ page }) => {
-    await page.getByTestId('btn.onboarding.feature.capture').click();
-    await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    await startStory(page);
     const next = page.getByTestId('btn.onboarding.story.next');
     const back = page.getByTestId('btn.onboarding.story.back');
     // Read for the first time, a told page offers no button: it turns by itself.
@@ -244,8 +235,17 @@ test.describe('feature sheet previews', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 320, height: 568 });
     await page.reload();
-    for (const feature of ['capture', 'connect', 'explore']) {
-      await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
+    await visitEachStory(page, async feature => {
+      const names = { capture: 'Tell', connect: 'Connect', explore: 'Explore' };
+      for (const [chapter, name] of Object.entries(names)) {
+        const button = page.getByTestId(`btn.onboarding.feature.${chapter}`);
+        await expect(button).toHaveRole('button');
+        await expect(button).toHaveAccessibleName(name);
+        await expect(button).toBeInViewport({ ratio: 0.99 });
+      }
+      const selected = page.getByTestId(/^btn\.onboarding\.feature\./)
+        .and(page.locator('[aria-selected="true"], [aria-pressed="true"]'));
+      await expect(selected).toHaveAccessibleName(names[feature]);
       for (const step of [0, 1, 2]) {
         await expect(page.getByTestId(`component.onboarding.story.${feature}.${step}`)).toBeVisible();
         await expectCloseButton(page);
@@ -253,9 +253,7 @@ test.describe('feature sheet previews', () => {
       }
       await expect(page.getByTestId(`component.onboarding.story.${feature}.3`)).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath(`manual-${feature}.png`) });
-      await leaveStories(page);
-      await backToIntroduction(page);
-    }
+    });
   });
 
   // A told page turns by itself, but never under the reader's finger: touching a symbol holds it.
@@ -268,6 +266,8 @@ test.describe('feature sheet previews', () => {
       for (let ran = 0; ran < budget && !await shown.isVisible(); ran += 500) await page.clock.runFor(500);
       await expect(shown).toBeVisible();
     };
+    await page.getByTestId('btn.onboarding.intro.next').click();
+    await advanceUntil(page.getByTestId('component.onboarding.story.capture.0'), 5_000);
     await page.getByTestId('btn.onboarding.feature.connect').click();
     await advanceUntil(page.getByTestId('component.onboarding.story.connect.0'), 5_000);
     // Untouched, Monday turns to Thursday by itself, its button never offered.
@@ -285,12 +285,12 @@ test.describe('feature sheet previews', () => {
   });
 });
 
-// The call to action has its own area. Even the shortest window must keep the last
-// element above it, without having to scroll at the default text size.
+// The welcome screen keeps the copy above Write and the secondary links below it.
+// At default text size, neither step should require scrolling to reach its actions.
 const shortWindowTest = createParityTest({ timezoneId: 'Europe/Paris' });
 for (const viewport of [{ width: 382, height: 678 }, { width: 375, height: 667 }, { width: 320, height: 568 }]) {
   shortWindowTest.use({ viewport });
-  shortWindowTest(`at ${viewport.width}x${viewport.height} the call to action covers neither the privacy link nor the last path`, async ({ page }, testInfo) => {
+  shortWindowTest(`at ${viewport.width}x${viewport.height} the welcome copy, actions, links and last path stay clear of each other`, async ({ page }, testInfo) => {
     const gap = (above: string, below: string) => page.evaluate(([aboveId, belowId]) => {
       const rect = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
       const [upper, lower] = [rect(aboveId), rect(belowId)];
@@ -301,13 +301,37 @@ for (const viewport of [{ width: 382, height: 678 }, { width: 375, height: 667 }
     await page.goto('/');
     await expect(page.getByTestId('btn.onboarding.privacy')).toBeVisible();
     await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
-    await expect.poll(() => gap('btn.onboarding.privacy', 'btn.onboarding.intro.write')).toBeGreaterThanOrEqual(16);
+    const intro = page.getByTestId('component.onboarding.intro');
+    // Measure the settled copy, including the subtitle that arrives last.
+    await intro.evaluate(async (node) => {
+      await Promise.allSettled(node.getAnimations({ subtree: true }).map(animation => animation.finished));
+    });
+    await expect(page.getByTestId('btn.onboarding.skip')).toBeInViewport({ ratio: 0.99 });
+    await expect.poll(() => gap('component.onboarding.intro', 'btn.onboarding.intro.write')).toBeGreaterThanOrEqual(16);
+    for (const text of ['Your dreams have', 'a story', 'A few words are enough to start.']) {
+      await expect(intro.getByText(text, { exact: true })).toBeInViewport({ ratio: 0.99 });
+    }
+    const nextLabel = process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true' ? 'Watch the demo' : 'Choose an activity';
+    for (const [id, label, role] of [
+      ['intro.write', 'Write my dream', 'button'], ['intro.next', nextLabel, 'button'],
+      ['signIn', 'Sign in', 'link'], ['privacy', 'Privacy', 'button'],
+    ] as const) {
+      const control = page.getByTestId(`btn.onboarding.${id}`);
+      await expect(control).toHaveRole(role);
+      await expect(control).toBeInViewport({ ratio: 0.99 });
+      await expect(control.getByText(label, { exact: true })).toBeInViewport({ ratio: 0.99 });
+    }
+    await expect.poll(() => gap('btn.onboarding.intro.write', 'btn.onboarding.intro.next')).toBeGreaterThanOrEqual(0);
+    for (const link of ['signIn', 'privacy']) {
+      await expect.poll(() => gap('btn.onboarding.intro.next', `btn.onboarding.${link}`)).toBeGreaterThanOrEqual(0);
+    }
     await page.screenshot({ path: testInfo.outputPath('short-window-welcome.png') });
     await page.getByTestId('btn.onboarding.intro.next').click();
-    // With feature sheets, "Commencer" first tells the three stories; leaving them by the cross is confirmed.
+    // The demo opens on the first visit when enabled.
     if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') await leaveStories(page);
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
     await expect.poll(() => gap('btn.onboarding.path.dictionary', 'btn.onboarding.primary')).toBeGreaterThanOrEqual(16);
+    await expect(page.getByTestId('btn.onboarding.primary')).toBeInViewport({ ratio: 0.99 });
     for (const path of ['analyze', 'memory', 'dictionary']) {
       const option = page.getByTestId(`btn.onboarding.path.${path}`);
       await expect(option).toBeInViewport({ ratio: 0.99 });
