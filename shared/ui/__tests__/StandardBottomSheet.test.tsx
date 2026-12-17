@@ -2,10 +2,12 @@
 
 import { act, cleanup, render } from '@testing-library/react';
 import React from 'react';
+import { Platform } from 'react-native';
 
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 
 let mockScrollProps: any;
+const mockScrollTo = jest.fn();
 let mockFooterLayout: ((event: unknown) => void) | undefined;
 let mockSheetStyle: any;
 let mockViewStyles: any[] = [];
@@ -16,6 +18,7 @@ jest.mock('react-native', () => {
     ...stub,
     ScrollView: (props: any) => {
       mockScrollProps = props;
+      require('react').useImperativeHandle(props.ref, () => ({ scrollTo: mockScrollTo }));
       return stub.ScrollView(props);
     },
     // The only view measured here is the footer's.
@@ -65,6 +68,42 @@ beforeEach(() => {
 });
 
 describe('StandardBottomSheet', () => {
+  it('restores a long Android page after layout, but respects a new drag back to zero', () => {
+    const platform = Platform.OS;
+    jest.useFakeTimers();
+    try {
+      Platform.OS = 'android';
+      const page = (focusKey: string) => sheet({ rememberScroll: true, focusKey });
+      const scroll = (y: number) => mockScrollProps.onScroll({ nativeEvent: { contentOffset: { y } } });
+      const { rerender } = render(page('house'));
+      scroll(88);
+      rerender(page('question'));
+      expect(mockScrollTo).toHaveBeenLastCalledWith({ y: 0, animated: false });
+      rerender(page('house'));
+      // The previous page is still too short to honor the first scroll request.
+      scroll(0);
+      mockScrollTo.mockClear();
+      mockScrollProps.onContentSizeChange(400, 610);
+      act(() => jest.advanceTimersByTime(32));
+      expect(mockScrollTo).toHaveBeenCalledWith({ y: 88, animated: false });
+      scroll(88);
+      rerender(page('question'));
+      rerender(page('house'));
+      mockScrollTo.mockClear();
+      mockScrollProps.onContentSizeChange(400, 610);
+      mockScrollProps.onScrollBeginDrag();
+      scroll(0);
+      act(() => jest.advanceTimersByTime(32));
+      expect(mockScrollTo).not.toHaveBeenCalled();
+      rerender(page('question'));
+      rerender(page('house'));
+      expect(mockScrollTo).toHaveBeenLastCalledWith({ y: 0, animated: false });
+    } finally {
+      Platform.OS = platform;
+      jest.useRealTimers();
+    }
+  });
+
   // The test window is 812 points tall with insets 16 and 34: the sheet's content may take
   // 812 - 16 - 34 - 72 = 690 points, less its 16 point bottom margin on iOS.
   it('tells its body the room left between its header and its footer', () => {

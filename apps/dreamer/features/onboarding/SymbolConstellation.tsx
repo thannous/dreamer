@@ -18,7 +18,8 @@ const SYMBOLS: { id: SymbolName; x: number; y: number; image: number }[] = [
   { id: 'house', x: 150, y: 105, image: require('../../../../docs-src/static/img/starmap/house-160w.webp') },
   { id: 'door', x: 245, y: 48, image: require('../../../../docs-src/static/img/starmap/door-160w.webp') },
   { id: 'water', x: 55, y: 154, image: require('../../../../docs-src/static/img/starmap/water-160w.webp') },
-  { id: 'cat', x: 178, y: 205, image: require('../../../../docs-src/static/img/starmap/cat-160w.webp') },
+  // Approach from the right so the thread and its spark clear the house's label.
+  { id: 'cat', x: 231, y: 188, image: require('../../../../docs-src/static/img/starmap/cat-160w.webp') },
 ];
 // The three nights of the story (Monday, Thursday, Saturday) and the symbols each one shows.
 const DREAMS: { symbols: SymbolName[] }[] = [
@@ -77,7 +78,7 @@ export function SymbolConstellation({ tokens, storyStep, inspection, onInspect, 
   const current = storyStep ?? DREAMS.length - 1;
   const selected = inspection ?? 'house';
   const inspecting = inspection !== undefined;
-  const [width, setWidth] = useState(300);
+  const [{ width, height: mapHeight }, setMapSize] = useState({ width: 300, height: MAP_HEIGHT });
   // One light tap when the thread reaches a symbol that was already there: "it is back".
   const lastNight = useRef(storyStep);
   useEffect(() => {
@@ -87,9 +88,8 @@ export function SymbolConstellation({ tokens, storyStep, inspection, onInspect, 
     const timer = setTimeout(() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }, NIGHT.arrival);
     return () => clearTimeout(timer);
   }, [reduced, storyStep]);
-  // The map fits the stage it is given: full size on a tall phone, smaller on a short one,
-  // so no symbol of the example hides under the button.
-  const mapHeight = stageHeight ? Math.min(MAP_HEIGHT, stageHeight) : MAP_HEIGHT;
+  // On inspection the labels and excerpts keep their natural height. Only the
+  // map flexes, down to a size at which the symbols remain separate tap targets.
   const mapScale = mapHeight / MAP_HEIGHT;
   // On a short stage the symbols shrink a little with the map, so the cat never covers the house.
   const node = Math.round(NODE * Math.min(1, Math.max(0.7, mapScale)));
@@ -112,9 +112,10 @@ export function SymbolConstellation({ tokens, storyStep, inspection, onInspect, 
   };
 
   return (
-    <View style={styles.root}>
-      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ height: mapHeight }}>
-        <Svg aria-hidden focusable={false} width="100%" height={mapHeight} viewBox={`0 0 300 ${MAP_HEIGHT}`} preserveAspectRatio="none">
+    <View style={[styles.root, inspecting && styles.inspected]}>
+      <View onLayout={({ nativeEvent: { layout: { width, height } } }) => setMapSize({ width, height })}
+        style={inspecting ? styles.flexibleMap : { height: Math.min(MAP_HEIGHT, stageHeight ?? MAP_HEIGHT) }}>
+        <Svg aria-hidden focusable={false} style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox={`0 0 300 ${MAP_HEIGHT}`} preserveAspectRatio="none">
           {seen.map((dream, index) => {
             const from = SYMBOLS.find((symbol) => symbol.id === dream.symbols[0])!;
             const to = SYMBOLS.find((symbol) => symbol.id === dream.symbols[1])!;
@@ -215,6 +216,8 @@ export function SymbolConstellation({ tokens, storyStep, inspection, onInspect, 
 const styles = StyleSheet.create({
   // Full width in a story frame too: node positions are fractions of the measured width.
   root: { width: '100%', paddingTop: 4 },
+  inspected: { flexGrow: 1, justifyContent: 'center' },
+  flexibleMap: { flexGrow: 1, minHeight: 180, maxHeight: MAP_HEIGHT },
   node: { position: 'absolute', alignItems: 'center', gap: 5 },
   nodeButton: { alignItems: 'center', gap: 5 },
   nodeImageBorder: { padding: 3 },

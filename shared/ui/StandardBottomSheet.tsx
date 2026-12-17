@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -188,6 +189,7 @@ export function StandardBottomSheet({
   const titleRef = useRef<ViewInstance | null>(null);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const offsets = useRef(new Map<string, number>());
+  const pendingScroll = useRef<{ key: string; y: number } | null>(null);
   const { height: viewportHeight } = useWindowDimensions();
   // Safe-area inset and the theme shadow are runtime values, not classes. On iOS the platform
   // sheet already holds its content above the home indicator and draws its own edge: there the
@@ -204,11 +206,26 @@ export function StandardBottomSheet({
     if (bodyRoom !== null) onBodyRoom?.(bodyRoom);
   }, [bodyRoom, onBodyRoom]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    pendingScroll.current = null;
     if (!visible || !rememberScroll) offsets.current.clear();
     if (!visible) return;
     const y = rememberScroll && focusKey ? offsets.current.get(focusKey) ?? 0 : 0;
+    // Android may run scrollTo against the previous, shorter page before it
+    // mounts the new content. Keep the requested offset through that clamp.
+    if (Platform.OS === 'android' && focusKey && y > 0) pendingScroll.current = { key: focusKey, y };
     scrollRef.current?.scrollTo({ y, animated: false });
+  }, [visible, focusKey, rememberScroll]);
+
+  const retryScrollAfterLayout = () => {
+    const target = pendingScroll.current;
+    if (!target || target.key !== focusKey) return;
+    requestAnimationFrame(() => {
+      if (pendingScroll.current === target) scrollRef.current?.scrollTo({ y: target.y, animated: false });
+    });
+  };
+  useEffect(() => {
+    if (!visible) return;
     const timer = setTimeout(() => {
       if (process.env.EXPO_OS === 'web') {
         titleRef.current?.focus();
@@ -219,7 +236,7 @@ export function StandardBottomSheet({
       if (titleNode) AccessibilityInfo.setAccessibilityFocus(titleNode);
     }, 120);
     return () => clearTimeout(timer);
-  }, [visible, focusKey, rememberScroll]);
+  }, [visible, focusKey]);
 
   const backdropColor = noctalia.surface.overlay;
 
@@ -381,8 +398,17 @@ export function StandardBottomSheet({
       ) : null}
       {bodyScrollEnabled ? (
         <ScrollView ref={scrollRef} showsVerticalScrollIndicator={showsVerticalScrollIndicator} style={{ flexShrink: 1 }} nestedScrollEnabled keyboardShouldPersistTaps="handled" onLayout={measureBodyTop}
+          contentContainerStyle={rememberScroll ? { flexGrow: 1 } : undefined}
+          onContentSizeChange={rememberScroll ? retryScrollAfterLayout : undefined}
+          onScrollBeginDrag={rememberScroll ? () => { pendingScroll.current = null; } : undefined}
           onScroll={visible && rememberScroll && focusKey ? ({ nativeEvent }) => {
-            offsets.current.set(focusKey, Math.max(0, nativeEvent.contentOffset.y));
+            const y = Math.max(0, nativeEvent.contentOffset.y);
+            const target = pendingScroll.current;
+            if (target?.key === focusKey) {
+              if (Math.abs(y - target.y) > 1) return;
+              pendingScroll.current = null;
+            }
+            offsets.current.set(focusKey, y);
           } : undefined}
           scrollEventThrottle={rememberScroll ? 1 : undefined}>
           {body}
