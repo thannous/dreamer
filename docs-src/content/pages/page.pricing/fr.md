@@ -104,7 +104,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Gérer ou résilier Plus</h2>
     <ul class="billing-help">
       <li><p>Pour un achat sur iPhone, ouvrez Réglages, touchez votre nom, puis Abonnements.</p><a href="https://support.apple.com/fr-fr/118428" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Consultez la procédure Apple</a></li>
-      <li><p>Pour un achat sur Android, ouvrez Google Play, touchez votre profil, puis Paiements et abonnements et enfin Abonnements.</p><a href="https://support.google.com/googleplay/answer/7018481?hl=fr" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Consultez la procédure Google Play</a></li>
+      <li><p>Pour un achat sur Android, ouvrez Google Play, touchez votre profil, puis Paiements et abonnements et enfin Abonnements.</p><a href="https://play.google.com/store/account/subscriptions?hl=fr" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Gérer mes abonnements Google Play</a></li>
     </ul>
     <p class="mt-4">Utilisez le compte qui a servi à l’achat. Supprimer l’application ou votre compte Noctalia ne résilie pas l’abonnement. Résiliez-le auprès de la boutique avant de <a href="/fr/suppression-compte" class="text-dream-salmon hover:underline">supprimer votre compte Noctalia</a>.</p>
   </section>

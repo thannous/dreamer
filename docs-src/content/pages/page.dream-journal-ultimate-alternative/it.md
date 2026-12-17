@@ -4,7 +4,7 @@
   "layout": "content",
   "lang": "it",
   "slug": "alternativa-dream-journal-ultimate",
-  "title": "Alternativa a Dream Journal Ultimate | Noctalia",
+  "title": "Noctalia, un’alternativa a Dream Journal Ultimate",
   "description": "Confronta Dream Journal Ultimate e Noctalia su iPhone e Android per Dream Wall, dettatura, immagini, sogni lucidi e privacy.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",

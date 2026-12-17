@@ -104,7 +104,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Gerenciar ou cancelar o Plus</h2>
     <ul class="billing-help">
       <li><p>Se você assinou pelo iPhone, abra Ajustes, toque no seu nome e depois em Assinaturas.</p><a href="https://support.apple.com/pt-br/118428" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Ver as instruções da Apple</a></li>
-      <li><p>Se você assinou pelo Android, abra o Google Play, toque no seu perfil, em Pagamentos e assinaturas e em Assinaturas.</p><a href="https://support.google.com/googleplay/answer/7018481?hl=pt-BR" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Ver as instruções do Google Play</a></li>
+      <li><p>Se você assinou pelo Android, abra o Google Play, toque no seu perfil, em Pagamentos e assinaturas e em Assinaturas.</p><a href="https://play.google.com/store/account/subscriptions?hl=pt-BR" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Gerenciar minhas assinaturas do Google Play</a></li>
     </ul>
     <p class="mt-4">Use a conta com que fez a compra. Apagar o app ou a conta do Noctalia mantém a assinatura ativa. Cancele a assinatura pela loja antes de <a href="/pt-br/exclusao-de-conta" class="text-dream-salmon hover:underline">excluir sua conta do Noctalia</a>.</p>
   </section>

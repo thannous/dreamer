@@ -104,7 +104,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Manage or cancel Plus</h2>
     <ul class="billing-help">
       <li><p>For an iPhone purchase, open Settings, tap your name, then Subscriptions.</p><a href="https://support.apple.com/en-us/118428" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">See Apple’s instructions</a></li>
-      <li><p>For an Android purchase, open Google Play, tap your profile, then Payments &amp; subscriptions and Subscriptions.</p><a href="https://support.google.com/googleplay/answer/7018481?hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">See Google Play’s instructions</a></li>
+      <li><p>For an Android purchase, open Google Play, tap your profile, then Payments &amp; subscriptions and Subscriptions.</p><a href="https://play.google.com/store/account/subscriptions?hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Manage my Google Play subscriptions</a></li>
     </ul>
     <p class="mt-4">Use the account you made the purchase with. Removing the app or deleting your Noctalia account leaves the subscription active. Cancel through the store before you <a href="/en/account-deletion" class="text-dream-salmon hover:underline">delete your Noctalia account</a>.</p>
   </section>
