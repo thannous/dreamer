@@ -104,7 +104,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Plus verwalten oder kündigen</h2>
     <ul class="billing-help">
       <li><p>Bei einem Kauf auf dem iPhone öffnest du die Einstellungen, tippst auf deinen Namen und dann auf „Abonnements“.</p><a href="https://support.apple.com/de-de/118428" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Zur Anleitung von Apple</a></li>
-      <li><p>Bei einem Kauf auf Android öffnest du Google Play, tippst auf dein Profil, dann auf „Zahlungen und Abos“ und „Abos“.</p><a href="https://support.google.com/googleplay/answer/7018481?hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Zur Anleitung von Google Play</a></li>
+      <li><p>Bei einem Kauf auf Android öffnest du Google Play, tippst auf dein Profil, dann auf „Zahlungen und Abos“ und „Abos“.</p><a href="https://play.google.com/store/account/subscriptions?hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Meine Google Play-Abos verwalten</a></li>
     </ul>
     <p class="mt-4">Verwende das Konto, mit dem du das Abo abgeschlossen hast. Wenn du die App oder dein Noctalia-Konto löschst, läuft das Abo weiter. Kündige es im Store, bevor du <a href="/de/konto-loeschen" class="text-dream-salmon hover:underline">dein Noctalia-Konto löschst</a>.</p>
   </section>

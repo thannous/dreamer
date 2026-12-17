@@ -104,7 +104,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Gestire o annullare Plus</h2>
     <ul class="billing-help">
       <li><p>Se hai effettuato l’acquisto su iPhone, apri Impostazioni, tocca il tuo nome e poi Abbonamenti.</p><a href="https://support.apple.com/it-it/118428" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Leggi le istruzioni di Apple</a></li>
-      <li><p>Se hai acquistato su Android, apri Google Play, tocca il tuo profilo, poi Pagamenti e abbonamenti e infine Abbonamenti.</p><a href="https://support.google.com/googleplay/answer/7018481?hl=it" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Leggi le istruzioni di Google Play</a></li>
+      <li><p>Se hai acquistato su Android, apri Google Play, tocca il tuo profilo, poi Pagamenti e abbonamenti e infine Abbonamenti.</p><a href="https://play.google.com/store/account/subscriptions?hl=it" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Gestisci i tuoi abbonamenti su Google Play</a></li>
     </ul>
     <p class="mt-4">Usa l’account con cui hai effettuato l’acquisto. Se elimini l’app o l’account Noctalia, l’abbonamento rimane attivo. Annullalo nello store prima di <a href="/it/eliminazione-account" class="text-dream-salmon hover:underline">eliminare il tuo account Noctalia</a>.</p>
   </section>

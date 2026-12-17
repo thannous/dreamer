@@ -4,6 +4,7 @@ const {
   DOCS_SRC_DIR,
   ROOT_DIR,
   getAndroidStoreUrl,
+  getLanguageTag,
   getStaticPagePath,
   siteConfig,
 } = require('./lib/docs-site-config');
@@ -20,6 +21,11 @@ const comparisons = [
   'page.ai-dream-interpretation-app',
 ];
 const source = (id, lang) => readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages', id, lang + '.md'));
+
+it.each(['page.pricing', ...comparisons])('gives each translation of %s a distinct search title', id => {
+  const titles = siteConfig.languages.map(lang => source(id, lang).meta.title.trim().normalize('NFC'));
+  expect(new Set(titles).size).toBe(titles.length);
+});
 
 describe.each(siteConfig.languages)('store choices in %s', lang => {
   it.each(['page.pricing', ...comparisons])('links to both stores from %s in the page itself', id => {
@@ -48,7 +54,7 @@ describe.each(siteConfig.languages)('store choices in %s', lang => {
     });
     const cancel = body.match(/<section id="subscriptions"[\s\S]*?<\/section>/)?.[0];
     expect(cancel).toContain('https://support.apple.com/');
-    expect(cancel).toContain('https://support.google.com/googleplay/answer/7018481');
+    expect(cancel).toContain(`href="https://play.google.com/store/account/subscriptions?hl=${getLanguageTag(lang)}"`);
     expect(cancel).toContain(getStaticPagePath('legal.account-deletion', lang));
     expect(schema.find(node => node['@type'] === 'FAQPage').mainEntity).toHaveLength(4);
   });

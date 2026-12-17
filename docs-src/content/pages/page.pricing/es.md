@@ -104,7 +104,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Gestionar o cancelar Plus</h2>
     <ul class="billing-help">
       <li><p>Si hiciste la compra en iPhone, abre Ajustes, toca tu nombre y luego Suscripciones.</p><a href="https://support.apple.com/es-es/118428" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Ver las instrucciones de Apple</a></li>
-      <li><p>Si compraste en Android, abre Google Play, toca tu perfil, después Pagos y suscripciones y, por último, Suscripciones.</p><a href="https://support.google.com/googleplay/answer/7018481?hl=es" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Ver las instrucciones de Google Play</a></li>
+      <li><p>Si compraste en Android, abre Google Play, toca tu perfil, después Pagos y suscripciones y, por último, Suscripciones.</p><a href="https://play.google.com/store/account/subscriptions?hl=es" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Gestionar mis suscripciones de Google Play</a></li>
     </ul>
     <p class="mt-4">Usa la cuenta con la que hiciste la compra. Aunque borres la app o tu cuenta de Noctalia, la suscripción sigue activa. Cancélala en la tienda antes de <a href="/es/eliminacion-cuenta" class="text-dream-salmon hover:underline">eliminar tu cuenta de Noctalia</a>.</p>
   </section>
