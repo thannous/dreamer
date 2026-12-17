@@ -23,7 +23,7 @@ const { observatoryEdition, observatoryHeader, renderObservatory } = require('./
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
 const { loadContentHubRegistry } = require('./content-hub-registry');
-const { inlineLucideIcons } = require('./lucide-inline');
+const { finalizeSiteHtml } = require('./finalize-site-html');
 const {
   synchronizeJsonLdDates,
   synchronizeVisibleArticleDate,
@@ -498,6 +498,11 @@ function renderStyles(meta, assetVersion, entryId = '') {
 
   if (meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium')) {
     lines.push(`    <link rel="stylesheet" href="/css/blog-premium.css?v=${assetVersion}">`);
+  }
+
+  if (['page.pricing', 'page.alternatives', 'page.ai-dream-interpretation-app'].includes(entryId) ||
+      entryId.endsWith('-alternative')) {
+    lines.push(`    <link rel="stylesheet" href="/css/compare.css?v=${assetVersion}">`);
   }
 
   if (entryId === 'page.alternatives') {
@@ -1160,7 +1165,7 @@ function renderManagedPage({
     SCRIPTS_HTML: renderScripts(renderMeta, assetVersion),
   });
 
-  return inlineLucideIcons(html);
+  return finalizeSiteHtml(html);
 }
 
 module.exports = {

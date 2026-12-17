@@ -4,128 +4,103 @@
   "layout": "content",
   "lang": "en",
   "slug": "dream-journal-ultimate-alternative",
-  "title": "Dream Journal Ultimate Alternative for Android | Noctalia",
-  "description": "Compare Dream Journal Ultimate and Noctalia for voice capture, AI reflection, lucid tools, community, Android use and privacy.",
+  "title": "Dream Journal Ultimate alternative | Noctalia",
+  "description": "Compare Dream Journal Ultimate and Noctalia on iPhone and Android for the Dream Wall, voice entry, images, lucid dreaming reminders and privacy.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
-  "ogTitle": "Dream Journal Ultimate Alternative for Android",
-  "ogDescription": "An evidence-based comparison of Dream Journal Ultimate and Noctalia for capture, reflection, lucid practice, community and privacy.",
+  "ogTitle": "Dream Journal Ultimate or Noctalia?",
+  "ogDescription": "Compare Dream Journal Ultimate and Noctalia on iPhone and Android for the Dream Wall, voice entry, images, lucid dreaming reminders and privacy.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream journal app",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Dream Journal Ultimate Alternative for Android",
-  "twitterDescription": "Compare two active dream journals without hiding their platform, community, lucid-training and privacy trade-offs.",
+  "twitterTitle": "Dream Journal Ultimate or Noctalia?",
+  "twitterDescription": "Compare Dream Journal Ultimate and Noctalia on iPhone and Android for the Dream Wall, voice entry, images, lucid dreaming reminders and privacy.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream journal app",
   "publishedTime": "2026-08-09T00:00:00+02:00",
-  "modifiedTime": "2026-10-10T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Dream Journal Ultimate Alternative for Android\",\"description\":\"Compare Dream Journal Ultimate and Noctalia for voice capture, AI reflection, lucid tools, community, Android use and privacy.\",\"url\":\"https://noctalia.app/en/dream-journal-ultimate-alternative\",\"inLanguage\":\"en\",\"dateModified\":\"2026-10-10T00:00:00+02:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dream Journal Ultimate Alternative\",\"item\":\"https://noctalia.app/en/dream-journal-ultimate-alternative\"}]}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Choose Dream Journal Ultimate if\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You want iOS, a public community, similar-dream discovery, a broad dictionary or structured lucid-dreaming training.\"}},{\"@type\":\"Question\",\"name\":\"Choose Noctalia if\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You use Android and want fast voice capture, visual dream cards, recurring symbols and private guided reflection without a social feed.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Dream Journal Ultimate or Noctalia?\",\"description\":\"Compare Dream Journal Ultimate and Noctalia on iPhone and Android for the Dream Wall, voice entry, images, lucid dreaming reminders and privacy.\",\"url\":\"https://noctalia.app/en/dream-journal-ultimate-alternative\",\"inLanguage\":\"en\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"datePublished\":\"2026-08-09T00:00:00+02:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dream Journal Ultimate alternative\",\"item\":\"https://noctalia.app/en/dream-journal-ultimate-alternative\"}]}",
+    "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Do I have to share my dreams?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sharing on the Dream Wall is optional. If you like talking to other people there, keep that space. The Noctalia journal has no public community feed.\"}},{\"@type\":\"Question\",\"name\":\"How can I check what stays private?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Read the sharing settings and privacy policy for each service. Before publishing a dream, remove names and locations that could identify someone else.\"}},{\"@type\":\"Question\",\"name\":\"Can I try Noctalia without a subscription?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. A free account lets you record as many dreams as you like, analyze three each month and send up to 10 follow-up messages per analyzed dream. Check the price and renewal period before you choose Plus.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream Journal Ultimate alternative for Android</h1>
-<p class="text-sm text-purple-300/70 mb-6">Reviewed August 9, 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Dream Journal Ultimate is an established cross-platform dream journal with AI interpretation, lucid-dreaming tools and an optional public community. Noctalia is the alternative to consider when you use Android and want a narrower voice-first workflow for private capture, visual memory and guided reflection.</p>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream Journal Ultimate or Noctalia?</h1>
+<p class="text-sm text-purple-300/70 mb-6">Updated December 17, 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">You have just dreamed about a city you have never visited. On the Dream Wall in Dream Journal Ultimate, you can read other people’s accounts. In Noctalia, dictate a street name or the shape of a roof and revisit those details in your own journal.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Short version</h2>
-    <p>Choose Dream Journal Ultimate for iOS support, Dream Wall, similar-dream discovery, a large symbol dictionary, lucid lessons and reality-check reminders. Choose Noctalia on Android to speak a dream before it fades, creating a visual card, following recurring symbols and continuing with private guided questions.</p>
-    <p class="mt-4">There is no single winner here. Dream Journal Ultimate has the broader community and lucid toolkit; Noctalia has the more direct path from capture to reflection. Neither app is presented here as a medical or predictive service.</p>
+  <section id="comparison" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 plan-sheet">
+    <h2 class="text-2xl font-serif text-white mb-4">Compare the two journals</h2>
+    <table class="plan-table">
+      <caption class="sr-only">Dream Journal Ultimate or Noctalia?</caption>
+      <thead><tr><th scope="col">Feature</th><th scope="col">Dream Journal Ultimate</th><th scope="col">Noctalia</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Availability</th><td data-label="Dream Journal Ultimate">iPhone and Android</td><td data-label="Noctalia">iPhone, Android and a browser journal</td></tr>
+        <tr><th scope="row">On waking</th><td data-label="Dream Journal Ultimate">Write an entry and look for similar dreams.</td><td data-label="Noctalia">Dictate a memory or type a few words, then come back to fill in the details.</td></tr>
+        <tr><th scope="row">Going further</th><td data-label="Dream Journal Ultimate">Dream Wall, symbol dictionary, reality checks and lucid dreaming reminders.</td><td data-label="Noctalia">Revisit symbols, request an image and explore the dream with follow-up questions.</td></tr>
+        <tr><th scope="row">Privacy</th><td data-label="Dream Journal Ultimate">The developer describes dreams as private by default. You choose which entries to post on the Dream Wall.</td><td data-label="Noctalia">EU-hosted journal. Noctalia uses voice audio for transcription and does not store it permanently.</td></tr>
+        <tr><th scope="row">Price</th><td data-label="Dream Journal Ultimate">Free download with in-app purchases. Check the terms of each plan on your device.</td><td data-label="Noctalia">Free Dreamer account. Optional Plus subscription at the price shown by the App Store or Google Play.</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-links mt-4"><a href="/en/pricing" class="text-dream-salmon hover:underline">Plans and pricing</a> <a href="/en/privacy-policy" class="text-dream-salmon hover:underline">Privacy policy</a></div>
+  </section>
+
+  <section id="faq" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Questions before you choose</h2>
+    <div class="guide-answer"><h3>Do I have to share my dreams?</h3><p>Sharing on the Dream Wall is optional. If you like talking to other people there, keep that space. The Noctalia journal has no public community feed.</p></div>
+    <div class="guide-answer"><h3>How can I check what stays private?</h3><p>Read the sharing settings and privacy policy for each service. Before publishing a dream, remove names and locations that could identify someone else.</p></div>
+    <div class="guide-answer"><h3>Can I try Noctalia without a subscription?</h3><p>Yes. A free account lets you record as many dreams as you like, analyze three each month and send up to 10 follow-up messages per analyzed dream. Check the price and renewal period before you choose Plus.</p></div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Comparison by category</h2>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm min-w-[900px]">
-        <thead class="text-purple-200"><tr><th class="py-3 pr-4">Category</th><th class="py-3 pr-4">Dream Journal Ultimate</th><th class="py-3 pr-4">Noctalia</th><th class="py-3 pr-4">Bottom line</th></tr></thead>
-        <tbody class="divide-y divide-white/10">
-          <tr><td class="py-4 pr-4 text-white font-medium">Morning capture</td><td class="py-4 pr-4">Official pages advertise voice dream recording, reminders, tags and sync.</td><td class="py-4 pr-4">Voice-first capture leads directly into a structured dream card and follow-up reflection.</td><td class="py-4 pr-4">Both support voice; Noctalia is built around that single morning job.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Platforms</td><td class="py-4 pr-4">Android and iOS, with a community and resources on the web.</td><td class="py-4 pr-4">Android app plus public web resources; no iOS app today.</td><td class="py-4 pr-4">Choose Dream Journal Ultimate if iOS is required.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Community</td><td class="py-4 pr-4">Dreams remain private unless the user chooses to share them to Dream Wall.</td><td class="py-4 pr-4">No public social dream feed; the product centers on your own journal.</td><td class="py-4 pr-4">Choose based on whether community is useful or distracting.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Interpretation and images</td><td class="py-4 pr-4">AI interpretation, Dream Companion, similar dreams, symbols and AI artwork.</td><td class="py-4 pr-4">Structured AI reflection, generated dream images, recurring symbols and guided follow-up.</td><td class="py-4 pr-4">Dream Journal Ultimate is broader; Noctalia is more linear and focused.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Lucid dreaming</td><td class="py-4 pr-4">Academy lessons, reality checks, reminders and progress tools are advertised.</td><td class="py-4 pr-4">Basic lucid support, not a complete training program.</td><td class="py-4 pr-4">Dream Journal Ultimate is the stronger lucid-practice choice.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Privacy evidence</td><td class="py-4 pr-4">PIN or biometric lock, optional sharing and cloud sync; store disclosures list collected and shared data categories.</td><td class="py-4 pr-4">EU-hosted journal data, named processing providers, no sale of personal data and no targeted ads.</td><td class="py-4 pr-4">Compare the disclosed models; do not reduce privacy to one badge.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="grid md:grid-cols-2 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Store figures</h2>
-      <p>On August 9, 2026, Google Play showed Dream Journal Ultimate at 100K+ downloads, 4.4 stars and about 1.14K reviews, updated August 1. The US App Store showed 4.5 stars from 547 ratings and version 2026.8.5. Noctalia does not claim comparable scale.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">On pricing</h2>
-      <p>Both apps are free to download and show in-app purchases or subscriptions. Store prices vary by country, taxes, eligibility and date, so this page does not declare a universal cheapest option. Check the purchase screen that applies to you.</p>
-    </div>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Migration path</h2>
-    <ol class="list-decimal pl-5 space-y-2">
-      <li>Keep Dream Journal Ultimate if Dream Wall, iOS or its lucid-training routine is central to your habit.</li>
-      <li>Before switching, preserve the dreams that matter most using the options available in your current account.</li>
-      <li>Move a small set of recent entries first; Noctalia does not currently advertise a full portable journal import.</li>
-      <li>Rebuild recurring symbols from recent dreams and compare the two workflows before moving more history.</li>
+    <h2 class="text-2xl font-serif text-white mb-4">Try a journal without losing your old dreams</h2>
+    <ol class="list-decimal pl-5 space-y-3">
+      <li>Save a copy of important entries before changing journals. Make sure you can read the copy outside the app.</li>
+      <li>For three mornings, record one detail as soon as you wake up, even if it is only a colour or a place. At night, try to find that dream without remembering its title.</li>
+      <li>Keep your old journal while you check which entries and images you want to carry over.</li>
     </ol>
   </section>
 
-  <section class="grid md:grid-cols-3 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Choose Dream Journal Ultimate if</h2>
-      <p>You want iOS, a public community, similar-dream discovery, a broad dictionary or structured lucid-dreaming training.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Choose Noctalia if</h2>
-      <p>You use Android and want fast voice capture, visual dream cards, recurring symbols and private guided reflection without a social feed.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Do not switch if</h2>
-      <p>Your current cross-platform sync, community connections or lucid-training routine matter more than a focused capture workflow.</p>
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Try Noctalia for free</h2>
+    <p>AI helps you explore your own associations. It cannot provide a diagnosis.</p>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
     </div>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Keep comparing</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="/en/dream-journal-apps" class="text-dream-salmon hover:underline">Best dream journal apps in 2026</a></li>
-      <li><a href="/en/dreamapp-alternative" class="text-dream-salmon hover:underline">DreamApp alternative</a></li>
-      <li><a href="/en/oniri-alternative" class="text-dream-salmon hover:underline">Oniri alternative</a></li>
-      <li><a href="/en/privacy-policy" class="text-dream-salmon hover:underline">Noctalia privacy policy</a></li>
+  <section id="sources" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Sources and method</h2>
+    <p>Noctalia publishes this comparison using public store listings and official websites. We did not test competing subscriptions. Features and prices can vary by country.</p>
+    <ul class="list-disc pl-5 space-y-2 mt-4">
+      <li><a href="https://dreamjournal.co/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate</a></li>
+      <li><a href="https://apps.apple.com/us/app/dream-journal-ultimate/id802558054" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=dreamcapsule.com.dl.dreamjournalultimate&amp;hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate · Google Play</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
     </ul>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Sources checked</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="https://dreamjournal.co/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate official site</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=dreamcapsule.com.dl.dreamjournalultimate&amp;hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate Google Play</a></li>
-      <li><a href="https://apps.apple.com/us/app/dream-journal-ultimate/id802558054" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate App Store</a></li>
-      <li><a href="https://dreamjournal.co/privacy-policy" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dream Journal Ultimate privacy policy</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia Google Play</a></li>
-      <li><a href="/en/privacy-policy" class="text-dream-salmon hover:underline">Noctalia privacy policy</a></li>
-      <li><span class="text-purple-200/80">data/competitive-dream-apps.json</span></li>
-    </ul>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Try Noctalia on Android</h2>
-    <p>Speak your dream as you wake, ask for an image of it and keep reflecting in private with guided questions.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Open Noctalia on Google Play</a></p>
+    <h2 class="text-2xl font-serif text-white mb-4">Keep exploring</h2>
+    <div class="guide-links">
+      <a href="/en/dream-journal-apps" class="text-dream-salmon hover:underline">Compare all 11 apps</a>
+      <a href="/en/dreamapp-alternative" class="text-dream-salmon hover:underline">DreamApp alternative</a>
+      <a href="/en/oniri-alternative" class="text-dream-salmon hover:underline">Oniri alternative</a>
+      <a href="/en/dreamkit-alternative" class="text-dream-salmon hover:underline">DreamKit alternative</a>
+    </div>
   </section>
 </div>

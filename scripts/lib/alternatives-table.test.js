@@ -73,6 +73,7 @@ describe('alternatives comparison table build contract', () => {
       );
       expect(locale.alternativesTableCaption).toBeTruthy();
       expect(locale.alternativesTableHint).toBeTruthy();
+      expect(locale.alternativesTableJump).toBeTruthy();
       expect(locale.alternativesTableSource).toBeTruthy();
       expect(locale.alternativesTableReviewed).toBeTruthy();
     }
@@ -104,6 +105,9 @@ describe('alternatives comparison table build contract', () => {
       expect(rows).toHaveLength(11);
       expect(table.match(/<th\b[^>]*scope="row"/g)).toHaveLength(11);
       expect(table.match(/data-label=/g)).toHaveLength(121);
+      const jumps = [...html.matchAll(/href="#(compare-[a-z0-9-]+)"/g)].map(([, id]) => id);
+      expect(new Set(jumps).size).toBe(records.size);
+      for (const id of jumps) expect(table).toContain(`id="${id}"`);
 
       for (const row of rows) {
         const cells = [...row[1].matchAll(/<(th|td)\b([^>]*)>([\s\S]*?)<\/\1>/gi)];

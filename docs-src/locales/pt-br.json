@@ -32,6 +32,12 @@
   "alternativesTableHint": "Em telas menores, cada aplicativo é apresentado como um cartão com os critérios repetidos.",
   "alternativesTableSource": "Fonte oficial",
   "alternativesTableReviewed": "Revisado em",
+  "alternativesTableJump": "Ir para um app",
+  "alternativesChart": {
+    "title": "11 apps de diário de sonhos",
+    "scope": "Recursos anunciados em fontes públicas, incluindo a antiga página do DreamKit.",
+    "labels": ["Interpretação com IA", "Registro por voz", "Imagens geradas", "Sonhos lúcidos"]
+  },
   "navHowItWorks": "Como funciona",
   "navHowItWorksAnchor": "como-funciona",
   "navFeatures": "Funcionalidades",

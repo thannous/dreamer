@@ -4,40 +4,40 @@
   "layout": "content",
   "lang": "de",
   "slug": "ki-traumdeutung-app",
-  "title": "KI-Traumdeutung-App für Android | Noctalia",
-  "description": "Noctalia erfasst Träume per Sprache, erklärt Symbole, erzeugt Bilder und vertieft die Reflexion mit geführten Fragen.",
+  "title": "KI-Traumdeutung für iPhone und Android | Noctalia",
+  "description": "Halte Träume auf dem iPhone oder auf Android per Sprache fest. Entdecke mit Noctalia wiederkehrende Symbole, Bilder und Fragen zu deinen Träumen.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
-  "ogTitle": "KI-Traumdeutung-App für Android",
-  "ogDescription": "Noctalia erfasst Träume per Sprache, erklärt Symbole, erzeugt Bilder und vertieft die Reflexion mit geführten Fragen.",
+  "ogTitle": "KI-Traumdeutung für iPhone und Android",
+  "ogDescription": "Halte Träume auf dem iPhone oder auf Android per Sprache fest. Entdecke mit Noctalia wiederkehrende Symbole, Bilder und Fragen zu deinen Träumen.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream journal app",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "KI-Traumdeutung-App für Android",
-  "twitterDescription": "Noctalia erfasst Träume per Sprache, erklärt Symbole, erzeugt Bilder und vertieft die Reflexion mit geführten Fragen.",
+  "twitterTitle": "KI-Traumdeutung für iPhone und Android",
+  "twitterDescription": "Halte Träume auf dem iPhone oder auf Android per Sprache fest. Entdecke mit Noctalia wiederkehrende Symbole, Bilder und Fragen zu deinen Träumen.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream journal app",
   "publishedTime": "2026-05-20T00:00:00+02:00",
-  "modifiedTime": "2026-10-15T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\",\n  \"name\": \"KI-Traumdeutung-App für Android\",\n  \"description\": \"Noctalia erfasst Träume per Sprache, erklärt Symbole, erzeugt Bilder und vertieft die Reflexion mit geführten Fragen.\",\n  \"url\": \"https://noctalia.app/de/ki-traumdeutung-app\",\n  \"inLanguage\": \"de\",\n  \"dateModified\": \"2026-10-15T00:00:00+02:00\",\n  \"publisher\": {\n    \"@id\": \"https://noctalia.app/#organization\"\n  }\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"BreadcrumbList\",\n  \"itemListElement\": [\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 1,\n      \"name\": \"Startseite\",\n      \"item\": \"https://noctalia.app/de/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 2,\n      \"name\": \"KI-Traumdeutung-App für Android\",\n      \"item\": \"https://noctalia.app/de/ki-traumdeutung-app\"\n    }\n  ]\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Worauf achten\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Die App sollte einen Traum in Sekunden speichern, den Datenschutz verständlich erklären und Löschen oder Export erlauben. Sie sollte Symbole im Kontext lesen, Fragen stellen und offen sagen, was sie nicht kann.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Warum Noctalia passt\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Noctalia läuft auf Android, lässt sich per Sprache bedienen, erzeugt Bilder, ist mehrsprachig und mit einem öffentlichen Symbollexikon verbunden, das weiter wächst.\"\n      }\n    }\n  ]\n}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"KI-Traumdeutung für iPhone und Android\",\"description\":\"Halte Träume auf dem iPhone oder auf Android per Sprache fest. Entdecke mit Noctalia wiederkehrende Symbole, Bilder und Fragen zu deinen Träumen.\",\"url\":\"https://noctalia.app/de/ki-traumdeutung-app\",\"inLanguage\":\"de\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Startseite\",\"item\":\"https://noctalia.app/de/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"KI-Traumdeutung für iPhone und Android\",\"item\":\"https://noctalia.app/de/ki-traumdeutung-app\"}]}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Worauf achten\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Die App sollte einen Traum in Sekunden speichern, den Datenschutz verständlich erklären und Löschen oder Export erlauben. Sie sollte Symbole im Kontext lesen, Fragen stellen und offen sagen, was sie nicht kann.\"}},{\"@type\":\"Question\",\"name\":\"Warum Noctalia passt\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia läuft auf dem iPhone und unter Android, lässt sich per Sprache bedienen, erzeugt Bilder, ist mehrsprachig und mit einem öffentlichen Symbollexikon verbunden, das weiter wächst.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">KI-Traumdeutung-App für Android</h1>
-<p class="text-sm text-purple-300/70 mb-6">Aktualisiert am 15. Oktober 2026</p>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">KI-Traumdeutung für iPhone und Android</h1>
+<p class="text-sm text-purple-300/70 mb-6">Aktualisiert am 17. Dezember 2026</p>
 <p class="text-lg text-purple-200/80 leading-relaxed mb-10">Nach dem Aufwachen bleibt oft nur eine einzelne Szene. Eine gute KI-Traumdeutung-App hält sie zuerst fest und stellt danach Fragen, mit denen du weiterdenken kannst, ohne Diagnose oder Vorhersage zu versprechen.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
@@ -53,7 +53,7 @@
     </div>
     <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
       <h2 class="text-2xl font-serif text-white mb-4">Warum Noctalia passt</h2>
-      <p>Noctalia läuft auf Android, lässt sich per Sprache bedienen, erzeugt Bilder, ist mehrsprachig und mit einem öffentlichen Symbollexikon verbunden, das weiter wächst.</p>
+      <p>Noctalia läuft auf dem iPhone und unter Android, lässt sich per Sprache bedienen, erzeugt Bilder, ist mehrsprachig und mit einem öffentlichen Symbollexikon verbunden, das weiter wächst.</p>
     </div>
   </section>
 
@@ -62,10 +62,10 @@
     <div class="grid md:grid-cols-3 gap-4 text-sm">
       <article class="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2">
         <h3 class="text-white font-medium">Noctalia</h3>
-        <p><span class="text-purple-200">Am besten für:</span> Android-Spracheingabe, KI-Reflexion, Symbole und generierte Bilder.</p>
-        <p><span class="text-purple-200">Preis:</span> Freemium; Google Play zeigt den aktuellen Noctalia-Plus-Preis vor dem Kauf.</p>
-        <p><span class="text-purple-200">Belege:</span> junge App, öffentlich bei Google Play, mit Ressourcen im Web.</p>
-        <p><span class="text-purple-200">Wechsel:</span> sinnvoll, wenn dir schnelles Festhalten heute wichtiger ist als iOS.</p>
+        <p>Spracheingabe, KI-Deutung, Symbole und Bilder.</p>
+        <p>Kostenloses Konto. Den Preis für Plus zeigt der App Store oder Google Play vor dem Kauf.</p>
+        <p>Für iPhone und Android, mit einem Tagebuch im Browser.</p>
+        <p>Probiere die Spracheingabe direkt nach dem Aufwachen aus.</p>
       </article>
       <article class="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2">
         <h3 class="text-white font-medium">DreamApp</h3>
@@ -87,11 +87,11 @@
   <section class="grid md:grid-cols-2 gap-6">
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
       <h2 class="text-2xl font-serif text-white mb-4">Wer wechseln sollte</h2>
-      <p>Wähle Noctalia, wenn du Android nutzt, Träume schnell vergisst, Spracheingabe willst und Reflexionsfragen mit Symbolen und Bildern bevorzugst.</p>
+      <p>Wähle Noctalia, wenn du Träume schnell vergisst, Spracheingabe willst und Reflexionsfragen mit Symbolen und Bildern bevorzugst.</p>
     </div>
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
       <h2 class="text-2xl font-serif text-white mb-4">Wer nicht wechseln sollte</h2>
-      <p>Wechsle nicht, wenn du heute iOS, fortgeschrittene Luzidtraum-Alarme, vollständig lokale KI oder ein medizinisches oder therapeutisches Werkzeug brauchst.</p>
+      <p>Behalte deine bisherige App, wenn du spezielle Klartraumwecker, eine vollständig lokale KI oder therapeutische Unterstützung benötigst.</p>
     </div>
   </section>
 
@@ -100,7 +100,7 @@
     <ul class="list-disc pl-5 space-y-2">
       <li>Exportiere oder kopiere aktuelle Träume aus der bisherigen App, bevor du wechselst.</li>
       <li>Übertrage zuerst wiederkehrende Symbole, weil sie den nützlichsten Kontext schnell wiederherstellen.</li>
-      <li>Behalte die alte App, wenn sie etwas bietet, das Noctalia nicht verspricht, etwa iOS oder Luzidtraum-Alarme.</li>
+      <li>Prüfe, welche Erinnerungen und Alarme du täglich nutzt.</li>
     </ul>
   </section>
 
@@ -173,7 +173,8 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Quellen</h2>
     <ul class="list-disc pl-5 space-y-2">
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia Google Play</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
       <li><a href="https://play.google.com/store/apps/details?id=com.dreamapp.app&hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamApp Google Play</a></li>
       <li><a href="https://www.oniri.io/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri offizielle Website</a></li>
       <li><a href="https://www.dreamiary.com/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dreamiary offizielle Website</a></li>
@@ -183,7 +184,11 @@
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Den nächsten Traum festhalten</h2>
-    <p>Noctalia ist ein Freemium-Traumtagebuch für Android. Du sprichst den Traum direkt nach dem Aufwachen ein und gehst KI-Deutung, Symbole, Bilder und geführte Fragen später in Ruhe durch.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Mit Noctalia den nächsten Traum festhalten</a></p>
+    <p>Noctalia ist ein Traumtagebuch für iPhone und Android. Du sprichst den Traum direkt nach dem Aufwachen ein und gehst KI-Deutung, Symbole, Bilder und geführte Fragen später in Ruhe durch.</p>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
+    </div>
+    <div class="guide-links"><a href="/de/preise" class="text-dream-salmon hover:underline">Tarife und Preise</a></div>
   </section>
 </div>

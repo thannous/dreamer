@@ -23,23 +23,23 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia AI dream journal app",
   "publishedTime": "2026-05-09T00:00:00+02:00",
-  "modifiedTime": "2026-12-12T00:00:00+01:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@graph\": [\n        {\n            \"@type\": \"WebPage\",\n            \"@id\": \"https://noctalia.app/en/press#webpage\",\n            \"name\": \"Noctalia Press Kit\",\n            \"description\": \"Press kit for Noctalia, the AI-powered dream journal app for voice capture, dream interpretation, symbols, themes, images, and guided reflection.\",\n            \"url\": \"https://noctalia.app/en/press\",\n            \"inLanguage\": \"en\",\n            \"dateModified\": \"2026-12-12T00:00:00+01:00\",\n            \"about\": {\n                \"@id\": \"https://noctalia.app/#software\"\n            },\n            \"publisher\": {\n                \"@id\": \"https://noctalia.app/#organization\"\n            }\n        },\n        {\n            \"@type\": \"Organization\",\n            \"@id\": \"https://noctalia.app/#organization\",\n            \"name\": \"Noctalia\",\n            \"url\": \"https://noctalia.app\",\n            \"logo\": {\n                \"@type\": \"ImageObject\",\n                \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n            },\n            \"founder\": {\n                \"@type\": \"Person\",\n                \"name\": \"Thanh Chau\",\n                \"url\": \"https://noctalia.app/en/about#person\"\n            },\n            \"email\": \"contact@noctalia.app\"\n        },\n        {\n            \"@type\": \"SoftwareApplication\",\n            \"@id\": \"https://noctalia.app/#software\",\n            \"name\": \"Noctalia\",\n            \"applicationCategory\": \"LifestyleApplication\",\n            \"operatingSystem\": \"Android\",\n            \"url\": \"https://noctalia.app\",\n            \"downloadUrl\": \"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\n            \"offers\": {\n                \"@type\": \"Offer\",\n                \"price\": \"0\",\n                \"priceCurrency\": \"EUR\",\n                \"availability\": \"https://schema.org/InStock\"\n            }\n        }\n    ]\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@graph\": [\n        {\n            \"@type\": \"WebPage\",\n            \"@id\": \"https://noctalia.app/en/press#webpage\",\n            \"name\": \"Noctalia Press Kit\",\n            \"description\": \"Press kit for Noctalia, the AI-powered dream journal app for voice capture, dream interpretation, symbols, themes, images, and guided reflection.\",\n            \"url\": \"https://noctalia.app/en/press\",\n            \"inLanguage\": \"en\",\n            \"dateModified\": \"2026-12-17T00:00:00+01:00\",\n            \"about\": {\n                \"@id\": \"https://noctalia.app/#software\"\n            },\n            \"publisher\": {\n                \"@id\": \"https://noctalia.app/#organization\"\n            }\n        },\n        {\n            \"@type\": \"Organization\",\n            \"@id\": \"https://noctalia.app/#organization\",\n            \"name\": \"Noctalia\",\n            \"url\": \"https://noctalia.app\",\n            \"logo\": {\n                \"@type\": \"ImageObject\",\n                \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n            },\n            \"founder\": {\n                \"@type\": \"Person\",\n                \"name\": \"Thanh Chau\",\n                \"url\": \"https://noctalia.app/en/about#person\"\n            },\n            \"email\": \"contact@noctalia.app\"\n        },\n        {\n            \"@type\": \"SoftwareApplication\",\n            \"@id\": \"https://noctalia.app/#software\",\n            \"name\": \"Noctalia\",\n            \"applicationCategory\": \"LifestyleApplication\",\n            \"operatingSystem\": [\n                \"Android\",\n                \"iOS\"\n            ],\n            \"url\": \"https://noctalia.app\",\n            \"downloadUrl\": [\n                \"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\n                \"https://apps.apple.com/app/id6805876363\"\n            ],\n            \"offers\": {\n                \"@type\": \"Offer\",\n                \"price\": \"0\",\n                \"priceCurrency\": \"EUR\",\n                \"availability\": \"https://schema.org/InStock\",\n                \"url\": [\n                    \"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\n                    \"https://apps.apple.com/app/id6805876363\"\n                ]\n            }\n        }\n    ]\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Home\",\n            \"item\": \"https://noctalia.app/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Press kit\",\n            \"item\": \"https://noctalia.app/en/press\"\n        }\n    ]\n}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"VideoObject\",\"name\":\"Noctalia Android product walkthrough\",\"description\":\"A 71-second walkthrough of Noctalia's voice capture, structured dream reflection, guided follow-up questions and private journal.\",\"thumbnailUrl\":\"https://noctalia.app/screenshot/product-hunt/noctalia-product-hunt-01-voice-capture.png\",\"uploadDate\":\"2026-07-31T00:00:00+02:00\",\"duration\":\"PT1M11S\",\"contentUrl\":\"https://noctalia.app/video/noctalia-product-walkthrough-en-2026-07.mp4\",\"inLanguage\":\"en\"}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"ImageObject\",\"name\":\"Dream journal apps in 2026: feature snapshot\",\"caption\":\"Four descriptive feature counts from a source-linked desk review of 11 dream journal apps.\",\"contentUrl\":\"https://noctalia.app/img/research/dream-journal-apps-feature-snapshot-2026.svg\",\"encodingFormat\":\"image/svg+xml\",\"width\":1200,\"height\":675,\"dateCreated\":\"2026-08-10\",\"creditText\":\"Noctalia\",\"creator\":{\"@id\":\"https://noctalia.app/#organization\"},\"copyrightNotice\":\"© 2026 Noctalia\",\"license\":\"https://noctalia.app/en/press#media-license\",\"acquireLicensePage\":\"https://noctalia.app/en/press#media-contact\"}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"ImageObject\",\"name\":\"Dream journal apps in 2026: feature snapshot\",\"caption\":\"The counts summarize publisher claims, including historical DreamKit features. They do not measure quality or market share.\",\"contentUrl\":\"https://noctalia.app/en/dream-journal-apps-2026.svg\",\"encodingFormat\":\"image/svg+xml\",\"width\":1200,\"height\":675,\"dateCreated\":\"2026-12-17\",\"creditText\":\"Noctalia\",\"creator\":{\"@id\":\"https://noctalia.app/#organization\"},\"copyrightNotice\":\"© 2026 Noctalia\",\"license\":\"https://noctalia.app/en/press#media-license\",\"acquireLicensePage\":\"https://noctalia.app/en/press#media-contact\"}"
   ],
   "activeNav": null
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-6 text-dream-cream">Noctalia Press Kit</h1>
-<p class="text-sm text-purple-300/70 mb-6">Updated December 12, 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia is an Android-first dream journal. People tell a dream out loud, the app turns it into a structured entry, and they can then explore its symbols, images, patterns, and guided follow-up questions.</p>
+<p class="text-sm text-purple-300/70 mb-6">Updated December 17, 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia is a dream journal for iPhone and Android. People tell a dream out loud, the app turns it into a structured entry, and they can then explore its symbols, images, patterns, and guided follow-up questions.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -47,8 +47,8 @@
     <dl class="grid gap-4 md:grid-cols-2">
       <div><dt class="text-sm text-purple-200/70">Product</dt><dd class="text-white">Noctalia</dd></div>
       <div><dt class="text-sm text-purple-200/70">Category</dt><dd class="text-white">AI dream journal, sleep wellness, lifestyle</dd></div>
-      <div><dt class="text-sm text-purple-200/70">Platform</dt><dd class="text-white">Android</dd></div>
-      <div><dt class="text-sm text-purple-200/70">Pricing</dt><dd class="text-white">Freemium; Google Play shows the applicable Noctalia Plus price before purchase</dd></div>
+      <div><dt class="text-sm text-purple-200/70">Platform</dt><dd class="text-white">iPhone and Android</dd></div>
+      <div><dt class="text-sm text-purple-200/70">Pricing</dt><dd class="text-white">Free Dreamer account. Optional Plus subscription at the price shown by the App Store or Google Play.</dd></div>
       <div><dt class="text-sm text-purple-200/70">Languages</dt><dd class="text-white">English, French, Spanish, German, Italian</dd></div>
       <div><dt class="text-sm text-purple-200/70">Founder</dt><dd class="text-white">Thanh Chau</dd></div>
     </dl>
@@ -57,7 +57,7 @@
   <section id="current-availability" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 scroll-mt-28">
     <h2 class="text-2xl font-serif text-white mb-4">Current availability and export</h2>
     <ul class="list-disc pl-5 space-y-2">
-      <li><strong class="text-white">Public availability:</strong> Noctalia is available on Android through Google Play. It is not currently available on iOS, and there is no public iOS release date.</li>
+      <li><strong class="text-white">Public availability.</strong> Download Noctalia for iPhone from the App Store or for Android from Google Play.</li>
       <li><strong class="text-white">Individual sharing:</strong> A user can share an individual dream card as a JPEG image through the device share sheet.</li>
       <li><strong class="text-white">Portable journal export:</strong> Noctalia does not currently provide a full-journal PDF, CSV, JSON, or archive export.</li>
     </ul>
@@ -67,21 +67,21 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Descriptions</h2>
     <h3 class="text-white font-medium mb-2">Short description</h3>
-    <p>Android dream journal for voice capture, AI reflection, symbols, generated images, and guided follow-up questions.</p>
+    <p>Noctalia is a dream journal for iPhone and Android with voice entry, AI reflection, recurring symbols, generated images and guided questions.</p>
     <h3 class="text-white font-medium mt-6 mb-2">Long description</h3>
     <p>With Noctalia, people write down a dream before the details fade. Users can record by voice or text, receive a structured reflection, review recurring symbols and emotions, generate a dream image, and continue with guided follow-up questions.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Founder bio</h2>
-    <p>Thanh Chau is a software engineer and long-time dream journaler. He created Noctalia to make voice-first dream capture and structured reflection accessible on Android.</p>
+    <p>Thanh Chau is a software engineer and long-time dream journaler. He created Noctalia to make voice-first dream capture and structured reflection accessible.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Downloadable media</h2>
     <ul class="list-disc pl-5 space-y-2">
       <li><a href="/en/dream-journal-apps#findings" class="text-dream-salmon hover:underline">Citable 2026 benchmark findings (11-app source review)</a></li>
-      <li><a href="/img/research/dream-journal-apps-feature-snapshot-2026.svg" class="text-dream-salmon hover:underline" download>Dream journal app feature snapshot (1200 × 675 SVG)</a></li>
+      <li><a href="/en/dream-journal-apps-2026.svg" class="text-dream-salmon hover:underline" download>Dream journal app feature snapshot (1200 × 675 SVG)</a></li>
       <li><a href="/en/dream-journal-apps#dataset" class="text-dream-salmon hover:underline">Dream journal app comparison dataset (CSV, 11 apps)</a></li>
       <li><a href="/en/dream-journal-apps#citation" class="text-dream-salmon hover:underline">Citation-ready dataset reference</a></li>
       <li><a href="/video/noctalia-product-walkthrough-en-2026-07.mp4" class="text-dream-salmon hover:underline">Android product walkthrough (71 seconds, 1920 × 1080 MP4, no audio)</a></li>
@@ -106,7 +106,8 @@
     <h2 class="text-2xl font-serif text-white mb-4">Useful links</h2>
     <ul class="list-disc pl-5 space-y-2">
       <li><a href="https://noctalia.app" class="text-dream-salmon hover:underline">Official website</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Google Play listing</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
       <li><a href="/en/pricing" class="text-dream-salmon hover:underline">Plans and pricing</a></li>
       <li><a href="/logo512.png" class="text-dream-salmon hover:underline">App icon</a></li>
       <li><a href="/en/about" class="text-dream-salmon hover:underline">About Noctalia</a></li>
@@ -120,7 +121,7 @@
     <p>For an article, report, or app comparison, use the stable dataset page and keep the date visible. The review is a source-linked desk comparison, not a clinical study, ranking, or market-share estimate.</p>
     <p class="mt-4"><a href="/en/dream-journal-apps#dataset" class="text-dream-salmon hover:underline">Dataset page and methodology</a> · <a href="/data/dream-journal-apps-comparison-2026.csv" class="text-dream-salmon hover:underline" download>Download the CSV</a></p>
     <p class="mt-4 text-sm text-purple-200/70">Suggested citation:</p>
-    <pre class="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-dream-dark/60 p-4 text-sm text-purple-100 whitespace-pre-wrap">Noctalia. (2026, August 9). Dream Journal App Comparison Dataset 2026. https://noctalia.app/en/dream-journal-apps#dataset</pre>
+    <pre class="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-dream-dark/60 p-4 text-sm text-purple-100 whitespace-pre-wrap">Noctalia. (December 17, 2026). Dream Journal App Comparison Dataset 2026. https://noctalia.app/en/dream-journal-apps#dataset</pre>
     <p class="mt-3 text-sm text-purple-200/70">Attribution and a link to the stable dataset page are requested when the CSV or its normalized counts are reused. Verify changing product facts against the linked official sources.</p>
   </section>
 

@@ -4,41 +4,41 @@
   "layout": "content",
   "lang": "en",
   "slug": "ai-dream-interpretation-app",
-  "title": "AI Dream Interpretation App for Android | Noctalia",
-  "description": "Use Noctalia as an AI dream interpretation app for Android: capture dreams by voice, explore symbols, images, moods and guided follow-up questions.",
+  "title": "AI Dream Interpretation on iPhone and Android | Noctalia",
+  "description": "Record a dream on iPhone or Android, then explore AI interpretations, recurring symbols, images and follow-up questions in your Noctalia journal.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
-  "ogTitle": "AI Dream Interpretation App for Android",
-  "ogDescription": "Capture dreams by voice on Android, then explore symbols, images, moods and guided follow-up questions.",
+  "ogTitle": "AI Dream Interpretation App for iPhone and Android",
+  "ogDescription": "Record a dream on iPhone or Android, then explore AI interpretations, recurring symbols, images and follow-up questions in your Noctalia journal.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream journal app",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "AI Dream Interpretation App for Android",
-  "twitterDescription": "Capture dreams by voice on Android, then explore symbols, images, moods and guided follow-up questions.",
+  "twitterTitle": "AI Dream Interpretation App for iPhone and Android",
+  "twitterDescription": "Record a dream on iPhone or Android, then explore AI interpretations, recurring symbols, images and follow-up questions in your Noctalia journal.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream journal app",
   "publishedTime": "2026-05-20T00:00:00+02:00",
-  "modifiedTime": "2026-10-15T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\",\n  \"name\": \"AI Dream Interpretation App for Android\",\n  \"description\": \"Use Noctalia as an AI dream interpretation app for Android: capture dreams by voice, explore symbols, images, moods and guided follow-up questions.\",\n  \"url\": \"https://noctalia.app/en/ai-dream-interpretation-app\",\n  \"inLanguage\": \"en\",\n  \"dateModified\": \"2026-10-15T00:00:00+02:00\",\n  \"publisher\": {\n    \"@id\": \"https://noctalia.app/#organization\"\n  }\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"BreadcrumbList\",\n  \"itemListElement\": [\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 1,\n      \"name\": \"Home\",\n      \"item\": \"https://noctalia.app/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 2,\n      \"name\": \"AI Dream Interpretation App for Android\",\n      \"item\": \"https://noctalia.app/en/ai-dream-interpretation-app\"\n    }\n  ]\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Is Noctalia an AI dream interpretation app for Android?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Yes. Noctalia is an Android app that lets you capture a dream by voice or text, then explore AI interpretation, symbols, generated images, moods and follow-up questions.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"What should I do before asking for AI interpretation?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Capture the dream first in your own words. Noctalia is designed to interpret after the dream is saved, so the AI has the transcript, mood, symbols and context to work with.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Can AI tell me the exact meaning of a dream?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"No. Noctalia treats AI interpretation as a reflection prompt, not a diagnosis, prediction or final truth.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"How does Noctalia handle privacy for dreams and audio?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Noctalia's privacy policy explains EU-hosted journal data, AI providers, no sale of personal data, no targeted advertising, and audio used for transcription without persistent Noctalia storage.\"\n      }\n    }\n  ]\n}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"AI dream interpretation app for iPhone and Android\",\"description\":\"Record a dream on iPhone or Android, then explore AI interpretations, recurring symbols, images and follow-up questions in your Noctalia journal.\",\"url\":\"https://noctalia.app/en/ai-dream-interpretation-app\",\"inLanguage\":\"en\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"AI Dream Interpretation App for iPhone and Android\",\"item\":\"https://noctalia.app/en/ai-dream-interpretation-app\"}]}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is Noctalia an AI dream interpretation app for iPhone and Android?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Noctalia lets you capture a dream by voice or text, then explore AI interpretation, symbols, generated images, moods and follow-up questions.\"}},{\"@type\":\"Question\",\"name\":\"What should I do before asking for AI interpretation?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Capture the dream first in your own words. Noctalia is designed to interpret after the dream is saved, so the AI has the transcript, mood, symbols and context to work with.\"}},{\"@type\":\"Question\",\"name\":\"Can AI tell me the exact meaning of a dream?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Noctalia treats AI interpretation as a reflection prompt, not a diagnosis, prediction or final truth.\"}},{\"@type\":\"Question\",\"name\":\"How does Noctalia handle privacy for dreams and audio?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia's privacy policy explains EU-hosted journal data, AI providers, no sale of personal data, no targeted advertising, and audio used for transcription without persistent Noctalia storage.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">AI dream interpretation app for Android</h1>
-<p class="text-sm text-purple-300/70 mb-6">Updated October 15, 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia is an AI dream interpretation app for Android that starts with capture. Record or type the dream while you still have it, then look at its symbols, images, moods, recurring patterns and guided questions, without treating the AI as the final word.</p>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">AI dream interpretation app for iPhone and Android</h1>
+<p class="text-sm text-purple-300/70 mb-6">Updated December 17, 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia is an AI dream interpretation app for iPhone and Android that starts with capture. Record or type the dream while you still have it, then look at its symbols, images, moods, recurring patterns and guided questions, without treating the AI as the final word.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -50,7 +50,7 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">How AI dream interpretation works in Noctalia</h2>
     <ol class="list-decimal pl-5 space-y-2">
-      <li>Record the dream by voice on Android, or type it if writing feels better.</li>
+      <li>Record the dream by voice on iPhone and Android, or type it if writing feels better.</li>
       <li>Save the transcript as a journal entry with mood, symbols and dream details.</li>
       <li>Review AI interpretation as a structured reflection, not a fixed meaning.</li>
       <li>Generate a visual memory and revisit the dream through symbols, emotions or growth prompts.</li>
@@ -65,7 +65,7 @@
         <thead class="text-purple-200"><tr><th class="py-3 pr-4">Option</th><th class="py-3 pr-4">What it is good at</th><th class="py-3 pr-4">Where it breaks down</th><th class="py-3 pr-4">Noctalia angle</th></tr></thead>
         <tbody class="divide-y divide-white/10">
           <tr><td class="py-4 pr-4 text-white font-medium">Dream dictionary</td><td class="py-4 pr-4">Quick symbol meanings.</td><td class="py-4 pr-4">The same symbol can mean different things in different dreams.</td><td class="py-4 pr-4">Use the <a href="/en/dream-dictionary-app" class="text-dream-salmon hover:underline">symbol dictionary</a>, then connect it to your saved dream.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Generic chatbot</td><td class="py-4 pr-4">Flexible conversation.</td><td class="py-4 pr-4">You have to paste context and keep track of the dream elsewhere.</td><td class="py-4 pr-4">Keep capture, interpretation, image memory and follow-up in one Android journal.</td></tr>
+          <tr><td class="py-4 pr-4 text-white font-medium">Generic chatbot</td><td class="py-4 pr-4">Flexible conversation.</td><td class="py-4 pr-4">You have to paste context and keep track of the dream elsewhere.</td><td class="py-4 pr-4">Keep capture, interpretation, image memory and follow-up in one journal.</td></tr>
           <tr><td class="py-4 pr-4 text-white font-medium">Noctalia</td><td class="py-4 pr-4">Voice capture, AI interpretation, symbols, moods, generated images and guided follow-up questions.</td><td class="py-4 pr-4">It should not be used as therapy, diagnosis or prediction.</td><td class="py-4 pr-4">Best fit when you want reflection anchored in your own recorded dream.</td></tr>
         </tbody>
       </table>
@@ -84,7 +84,7 @@
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Voice, symbols, images and guided questions on Android</h2>
+    <h2 class="text-2xl font-serif text-white mb-4">Voice, symbols, images and guided questions on iPhone and Android</h2>
     <div class="grid md:grid-cols-4 gap-4 text-sm">
       <article class="rounded-xl border border-white/10 bg-white/5 p-4">
         <h3 class="text-white font-medium mb-2">Voice</h3>
@@ -158,8 +158,8 @@
     <h2 class="text-2xl font-serif text-white mb-4">AI dream interpretation FAQ</h2>
     <div class="space-y-5">
       <div>
-        <h3 class="text-white font-medium">Is Noctalia an AI dream interpretation app for Android?</h3>
-        <p class="mt-1">Yes. Noctalia is an Android app that lets you capture a dream by voice or text, then explore AI interpretation, symbols, generated images, moods and follow-up questions.</p>
+        <h3 class="text-white font-medium">Is Noctalia an AI dream interpretation app for iPhone and Android?</h3>
+        <p class="mt-1">Yes. Noctalia lets you capture a dream by voice or text, then explore AI interpretation, symbols, generated images, moods and follow-up questions.</p>
       </div>
       <div>
         <h3 class="text-white font-medium">What should I do before asking for AI interpretation?</h3>
@@ -179,9 +179,9 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Keep exploring</h2>
     <ul class="list-disc pl-5 space-y-2">
-      <li><a href="/en/voice-dream-journal" class="text-dream-salmon hover:underline">Voice dream journal app for Android</a></li>
+      <li><a href="/en/voice-dream-journal" class="text-dream-salmon hover:underline">Voice dream journal</a></li>
       <li><a href="/en/android-dream-analysis-app" class="text-dream-salmon hover:underline">Android dream analysis app</a></li>
-      <li><a href="/en/dream-dictionary-app" class="text-dream-salmon hover:underline">Dream dictionary app for Android</a></li>
+      <li><a href="/en/dream-dictionary-app" class="text-dream-salmon hover:underline">Dream dictionary app</a></li>
       <li><a href="/en/dream-journal-apps" class="text-dream-salmon hover:underline">Best dream journal apps in 2026</a></li>
       <li><a href="/en/privacy-policy" class="text-dream-salmon hover:underline">Noctalia privacy policy</a></li>
     </ul>
@@ -189,7 +189,11 @@
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Try AI interpretation after your next dream</h2>
-    <p>Start with one dream. Speak it into Noctalia on Android, save the transcript, then review the AI interpretation, symbols, generated image and guided follow-up questions when you are fully awake.</p>
-    <p class="mt-4 flex flex-wrap gap-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Record your next dream with Noctalia</a><a href="/en/voice-dream-journal" class="text-dream-salmon hover:underline">See the voice journal workflow</a></p>
+    <p>Start with one dream. Speak it into Noctalia on iPhone and Android, save the transcript, then review the AI interpretation, symbols, generated image and guided follow-up questions when you are fully awake.</p>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
+    </div>
+    <div class="guide-links"><a href="/en/pricing" class="text-dream-salmon hover:underline">Plans and pricing</a> <a href="/en/voice-dream-journal" class="text-dream-salmon hover:underline">See the voice journal workflow</a></div>
   </section>
 </div>

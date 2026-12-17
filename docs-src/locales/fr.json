@@ -33,6 +33,12 @@
   "alternativesTableHint": "Sur les écrans plus petits, chaque application est présentée sous forme de fiche avec les critères répétés.",
   "alternativesTableSource": "Source officielle",
   "alternativesTableReviewed": "Vérifié le",
+  "alternativesTableJump": "Aller à une application",
+  "alternativesChart": {
+    "title": "11 applications de journal de rêves",
+    "scope": "Fonctions annoncées dans les sources publiques, y compris l’ancienne fiche de DreamKit.",
+    "labels": ["Interprétation par IA", "Saisie vocale", "Images générées", "Rêve lucide"]
+  },
   "navHowItWorks": "Comment ça marche",
   "navHowItWorksAnchor": "comment-ca-marche",
   "navFeatures": "Fonctionnalités",

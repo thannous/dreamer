@@ -2,6 +2,25 @@
   overflow: visible !important;
 }
 
+.alternatives-jumps { margin-bottom: .75rem; }
+.alternatives-jumps summary {
+  padding-block: .7rem;
+  color: var(--oh-champagne);
+  cursor: pointer;
+}
+.alternatives-jumps div { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.alternatives-jumps a {
+  padding-block: .6rem;
+  color: var(--oh-ivory);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.alternatives-table tbody tr { scroll-margin-block-start: 7rem; }
+.alternatives-table tbody tr:target {
+  outline: 2px solid var(--oh-champagne);
+  outline-offset: -2px;
+}
+
 .alternatives-table-hint {
   margin: 0 0 1rem;
   color: rgb(216 199 239 / 0.82);

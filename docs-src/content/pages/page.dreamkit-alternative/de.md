@@ -4,112 +4,104 @@
   "layout": "content",
   "lang": "de",
   "slug": "dreamkit-alternative",
-  "title": "DreamKit-Alternative nach der Store-Entfernung | Noctalia",
-  "description": "Vergleiche das frühere DreamKit-Tagebuch mit Noctalia, nachdem der Android-Eintrag 404 liefert und die frühere iOS-Kennung zu Arcana gehört.",
+  "title": "Alternative zu DreamKit | Noctalia für iPhone und Android",
+  "description": "Suchst du eine Alternative zu DreamKit? Prüfe dein Archiv und die alten Store-Einträge, bevor du Noctalia auf iPhone oder Android ausprobierst.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
-  "ogTitle": "DreamKit-Alternative nach der Store-Entfernung",
-  "ogDescription": "Ein quellenbasierter Vergleich von DreamKit und Noctalia zu früheren Funktionen, Export, Datenschutz und aktueller Verfügbarkeit.",
+  "ogTitle": "Welche Alternative gibt es zu DreamKit?",
+  "ogDescription": "Suchst du eine Alternative zu DreamKit? Prüfe dein Archiv und die alten Store-Einträge, bevor du Noctalia auf iPhone oder Android ausprobierst.",
   "ogImage": "https://noctalia.app/img/og/noctalia-de-1200x630.jpg",
   "ogImageAlt": "Noctalia Traumtagebuch-App",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "DreamKit-Alternative nach der Store-Entfernung",
-  "twitterDescription": "DreamKit und Noctalia im Vergleich – mit aktuellem Android-404 und veränderter iOS-Kennung.",
+  "twitterTitle": "Welche Alternative gibt es zu DreamKit?",
+  "twitterDescription": "Suchst du eine Alternative zu DreamKit? Prüfe dein Archiv und die alten Store-Einträge, bevor du Noctalia auf iPhone oder Android ausprobierst.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-de-1200x630.jpg",
   "twitterImageAlt": "Noctalia Traumtagebuch-App",
   "publishedTime": "2026-08-09T00:00:00+02:00",
-  "modifiedTime": "2026-10-10T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"DreamKit-Alternative nach der Store-Entfernung\",\"description\":\"Vergleiche das frühere DreamKit-Tagebuch mit Noctalia, nachdem der Android-Eintrag 404 liefert und die frühere iOS-Kennung zu Arcana gehört.\",\"url\":\"https://noctalia.app/de/dreamkit-alternative\",\"inLanguage\":\"de\",\"dateModified\":\"2026-10-10T00:00:00+02:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Startseite\",\"item\":\"https://noctalia.app/de/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"DreamKit-Alternative\",\"item\":\"https://noctalia.app/de/dreamkit-alternative\"}]} ",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Behalte DreamKit, wenn\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Du bereits eine funktionierende Installation hast und PDF-Export, Cloud-Backup oder Erinnerungen noch nutzen kannst.\"}},{\"@type\":\"Question\",\"name\":\"Wähle Noctalia, wenn\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Du auf Android ein derzeit herunterladbares Tagebuch mit Spracheingabe, visuellen Karten, wiederkehrenden Symbolen und privater Reflexion möchtest.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Welche Alternative gibt es zu DreamKit?\",\"description\":\"Suchst du eine Alternative zu DreamKit? Prüfe dein Archiv und die alten Store-Einträge, bevor du Noctalia auf iPhone oder Android ausprobierst.\",\"url\":\"https://noctalia.app/de/dreamkit-alternative\",\"inLanguage\":\"de\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"datePublished\":\"2026-08-09T00:00:00+02:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Startseite\",\"item\":\"https://noctalia.app/de/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Alternative zu DreamKit\",\"item\":\"https://noctalia.app/de/dreamkit-alternative\"}]}",
+    "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Wo finde ich DreamKit auf dem iPhone?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Der alte App-Store-Link öffnet die Tarot-App Arcana. Daraus lässt sich die Verfügbarkeit des DreamKit-Tagebuchs nicht ableiten. Behalte deine Installation, wenn deine Träume noch darin liegen.\"}},{\"@type\":\"Question\",\"name\":\"Wie behalte ich meine früheren Träume?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Wenn der PDF-Export noch funktioniert, öffne die Datei und prüfe einige Daten, Texte und Bilder. Hebe die Originaldatei auf. Noctalia bietet keinen automatischen Import von DreamKit-Archiven.\"}},{\"@type\":\"Question\",\"name\":\"Kann ich Noctalia ohne Abo ausprobieren?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Mit einem kostenlosen Konto kannst du beliebig viele Träume aufzeichnen, drei pro Monat analysieren und bis zu 10 Folgenachrichten pro analysiertem Traum senden. Prüfe Preis und Laufzeit, bevor du Plus wählst.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">DreamKit-Alternative nach der Änderung seiner Store-Einträge</h1>
-<p class="text-sm text-purple-300/70 mb-6">Geprüft am 9. August 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">DreamKit war ein etabliertes Traumtagebuch, dessen früherer Android-Eintrag PDF-Export, Cloud-Backup, KI-Deutung, Bilder und Reality-Check-Erinnerungen bewarb. Diese Google-Play-URL lieferte bei der Prüfung am 9. August 2026 einen 404-Fehler, während die frühere iOS-Kennung inzwischen Arcana öffnet. Noctalia ist eine Android-Alternative, die du heute herunterladen kannst. Diese Seite vergleicht beide und zeigt, wie du deine Träume vorsichtig umziehst.</p>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Welche Alternative gibt es zu DreamKit?</h1>
+<p class="text-sm text-purple-300/70 mb-6">Aktualisiert am 17. Dezember 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Falls DreamKit auf deinem Telefon noch läuft, sichere zuerst deine alten Träume. Wenn du die Sicherung geprüft hast, kannst du Noctalia auf dem iPhone oder auf Android für neue Einträge ausprobieren.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Kurzfassung</h2>
-    <p>Behalte eine bestehende DreamKit-Installation, wenn sie noch funktioniert und PDF-Export, Cloud-Backup, App-Sperre oder Reality-Check-Erinnerungen deine Gewohnheit tragen. Ziehe Noctalia in Betracht, wenn du ein Android-Tagebuch suchst, das du heute installieren kannst: Du sprichst den Traum nach dem Aufwachen ein, lässt auf Wunsch ein Bild erzeugen, und private Folgefragen helfen dir, ihn noch einmal anzusehen.</p>
-    <p class="mt-4">Entscheidend ist die Verfügbarkeit. Das frühere DreamKit-Android-Paket lieferte bei Google-Play-Prüfungen für die USA und Frankreich HTTP 404, und die frühere iOS-Kennung öffnet inzwischen Arcana, eine Astrologie- und Tarot-App von Neural Candy LLC. Diese Seite behandelt DreamKit deshalb als App, die du vielleicht noch installiert hast und aus der du deine Träume mitnehmen willst, nicht als App, die man heute installiert.</p>
+  <section id="comparison" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 plan-sheet">
+    <h2 class="text-2xl font-serif text-white mb-4">Die beiden Tagebücher im Vergleich</h2>
+    <table class="plan-table">
+      <caption class="sr-only">Welche Alternative gibt es zu DreamKit?</caption>
+      <thead><tr><th scope="col">Kriterium</th><th scope="col">DreamKit</th><th scope="col">Noctalia</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Verfügbarkeit</th><td data-label="DreamKit">Der frühere Google-Play-Eintrag fehlt. Die alte iOS-ID führt zu Arcana.</td><td data-label="Noctalia">iPhone, Android und Tagebuch im Browser</td></tr>
+        <tr><th scope="row">Beim Aufwachen</th><td data-label="DreamKit">Der alte Eintrag beschrieb vor allem die Texteingabe.</td><td data-label="Noctalia">Diktiere deine Erinnerung oder tippe ein paar Wörter ein. Die Einzelheiten kannst du später ergänzen.</td></tr>
+        <tr><th scope="row">Weitere Funktionen</th><td data-label="DreamKit">Der frühere Eintrag nannte Deutung, Bilder und Erinnerungen an Realitätstests.</td><td data-label="Noctalia">Finde wiederkehrende Symbole, lass ein Bild erstellen und vertiefe den Traum mit weiteren Fragen.</td></tr>
+        <tr><th scope="row">Datenschutz</th><td data-label="DreamKit">Die Datenschutzerklärung nennt externe Anbieter und öffentlich zugängliche generierte Bilder.</td><td data-label="Noctalia">Das Tagebuch liegt in der EU. Noctalia nutzt Sprachaufnahmen zur Transkription und speichert sie nicht dauerhaft.</td></tr>
+        <tr><th scope="row">Preis</th><td data-label="DreamKit">Kein aktueller Preis für DreamKit bestätigt. Käufe in Arcana gehören zu einer anderen App.</td><td data-label="Noctalia">Kostenloses Träumer-Konto. Das optionale Plus-Abo kostet den im App Store oder bei Google Play angezeigten Preis.</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-links mt-4"><a href="/de/preise" class="text-dream-salmon hover:underline">Tarife und Preise</a> <a href="/de/datenschutz" class="text-dream-salmon hover:underline">Datenschutzerklärung</a></div>
+  </section>
+
+  <section id="faq" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Fragen vor der Entscheidung</h2>
+    <div class="guide-answer"><h3>Wo finde ich DreamKit auf dem iPhone?</h3><p>Der alte App-Store-Link öffnet die Tarot-App Arcana. Daraus lässt sich die Verfügbarkeit des DreamKit-Tagebuchs nicht ableiten. Behalte deine Installation, wenn deine Träume noch darin liegen.</p></div>
+    <div class="guide-answer"><h3>Wie behalte ich meine früheren Träume?</h3><p>Wenn der PDF-Export noch funktioniert, öffne die Datei und prüfe einige Daten, Texte und Bilder. Hebe die Originaldatei auf. Noctalia bietet keinen automatischen Import von DreamKit-Archiven.</p></div>
+    <div class="guide-answer"><h3>Kann ich Noctalia ohne Abo ausprobieren?</h3><p>Ja. Mit einem kostenlosen Konto kannst du beliebig viele Träume aufzeichnen, drei pro Monat analysieren und bis zu 10 Folgenachrichten pro analysiertem Traum senden. Prüfe Preis und Laufzeit, bevor du Plus wählst.</p></div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Vergleich nach Kategorie</h2>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm min-w-[900px]">
-        <thead class="text-purple-200"><tr><th class="py-3 pr-4">Kategorie</th><th class="py-3 pr-4">DreamKit</th><th class="py-3 pr-4">Noctalia</th><th class="py-3 pr-4">Fazit</th></tr></thead>
-        <tbody class="divide-y divide-white/10">
-          <tr><td class="py-4 pr-4 text-white font-medium">Erfassung am Morgen</td><td class="py-4 pr-4">Der offizielle Store-Eintrag stellt Schreiben und Organisieren des Traumtagebuchs in den Mittelpunkt.</td><td class="py-4 pr-4">Du sprichst den Traum ein; daraus wird eine strukturierte Karte, dann eine Reflexion.</td><td class="py-4 pr-4">Noctalia passt besser, wenn Tippen im Halbschlaf das Hauptproblem ist.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Export und Backup</td><td class="py-4 pr-4">Der frühere Store-Eintrag nannte PDF-Export und Cloud-Backup; prüfe, ob beides in einer bestehenden Installation noch funktioniert.</td><td class="py-4 pr-4">Kontosicherung und Teilen einzelner Traumkarten als Bild; kein vollständiger PDF-, CSV- oder JSON-Export.</td><td class="py-4 pr-4">Exportiere DreamKit vor dem Wechsel, sofern die installierte Version dies noch erlaubt.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">KI und Bilder</td><td class="py-4 pr-4">Deutung, Analyse und KI-Kunst werden beworben.</td><td class="py-4 pr-4">KI-Reflexion, generierte Bilder, wiederkehrende Symbole und Folgefragen beziehen sich auf denselben Traum.</td><td class="py-4 pr-4">Vergleiche, was du wirklich mit einem Traum machst, nicht die Liste der KI-Funktionen.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Klartraum-Praxis</td><td class="py-4 pr-4">Reality-Check-Erinnerungen und kuratierte Inhalte zum Klarträumen werden genannt.</td><td class="py-4 pr-4">Einige Grundwerkzeuge fürs Klarträumen, ohne vollständiges Trainingsprogramm.</td><td class="py-4 pr-4">Bleibe bei DreamKit, wenn die Erinnerungsroutine zentral ist.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Aktuelle Plattformen</td><td class="py-4 pr-4">Der frühere Android-Eintrag liefert 404; die frühere iOS-Kennung gehört nun zu Arcana. Die Informationswebsite bleibt online.</td><td class="py-4 pr-4">Android-App und öffentliche Web-Ressourcen; derzeit keine iOS-App.</td><td class="py-4 pr-4">Ein aktueller DreamKit-Download im Store konnte nicht bestätigt werden.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Datenschutz</td><td class="py-4 pr-4">Die Richtlinie nennt Drittverarbeitung von Tagebüchern und Deutungen; generierte Bilder sind im öffentlichen Internet zugänglich.</td><td class="py-4 pr-4">Noctalia nennt seine Anbieter, beschreibt EU-Hosting der Tagebuchdaten und verkauft keine personenbezogenen Daten.</td><td class="py-4 pr-4">Lies beide Erklärungen für die Funktionen, die du tatsächlich verwenden willst.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="grid md:grid-cols-2 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Was der Google-Play-Eintrag zeigte</h2><p>Ein früherer Schnappschuss vom 9. August zeigte mehr als 100.000 Downloads, 4,0 Sterne, rund 5.380 Rezensionen und ein Update vom 10. Mai 2024. Bei der abschließenden Prüfung externer Links lieferte dieselbe Paket-URL 404. Diese Zahlen beschreiben die Vergangenheit von DreamKit; sie zeigen nicht, dass die App heute installierbar ist.</p></div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Was sich zum Preis sagen lässt</h2><p>Ein aktueller DreamKit-Preis lässt sich nicht bestätigen, weil der frühere Android-Eintrag nicht verfügbar ist. Ein in Arcana angezeigter iOS-Preis gehört zu einer anderen App und ist kein DreamKit-Preis.</p></div>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Wechsel ohne falsche Versprechen</h2>
-    <ol class="list-decimal pl-5 space-y-2">
-      <li>Exportiere dein DreamKit-Tagebuch zuerst als PDF.</li>
-      <li>Bewahre dieses Archiv außerhalb beider Apps auf; Noctalia bewirbt keinen automatischen DreamKit-Import.</li>
-      <li>Übertrage einige aktuelle Träume manuell und vergleiche Erfassung, Suche, Bilder und Reflexion.</li>
-      <li>Bleibe bei DreamKit, wenn Export oder deine bestehende Erinnerungsroutine wichtiger sind als die Spracheingabe.</li>
+    <h2 class="text-2xl font-serif text-white mb-4">Ein neues Tagebuch ausprobieren und alte Träume behalten</h2>
+    <ol class="list-decimal pl-5 space-y-3">
+      <li>Behalte DreamKit auf dem Gerät, bis du deine Sicherung überprüft hast.</li>
+      <li>Halte an drei Morgen direkt nach dem Aufwachen ein Detail fest, etwa eine Farbe oder einen Ort. Versuche abends, den Traum wiederzufinden, ohne seinen Titel zu kennen.</li>
+      <li>Behalte dein altes Tagebuch, bis du geprüft hast, welche Einträge und Bilder du mitnehmen möchtest.</li>
     </ol>
   </section>
 
-  <section class="grid md:grid-cols-3 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Behalte DreamKit, wenn</h2><p>du bereits eine funktionierende Installation hast und PDF-Export, Cloud-Backup oder Erinnerungen noch nutzen kannst.</p></div>
-    <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5"><h2 class="text-2xl font-serif text-white mb-4">Wähle Noctalia, wenn</h2><p>du auf Android ein derzeit herunterladbares Tagebuch mit Spracheingabe, visuellen Karten, wiederkehrenden Symbolen und privater Reflexion möchtest.</p></div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Wechsle nicht, wenn</h2><p>dir dein DreamKit-Archiv und dein Exportablauf wichtiger sind als eine neue Art, Träume festzuhalten.</p></div>
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Noctalia kostenlos ausprobieren</h2>
+    <p>KI hilft dir, eigene Assoziationen zu erkunden. Sie stellt keine Diagnosen.</p>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
+    </div>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Weiter vergleichen</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="/de/traumtagebuch-apps" class="text-dream-salmon hover:underline">Beste Traumtagebuch-Apps 2026</a></li>
-      <li><a href="/de/dreamapp-alternative" class="text-dream-salmon hover:underline">DreamApp-Alternative</a></li>
-      <li><a href="/de/oniri-alternative" class="text-dream-salmon hover:underline">Oniri-Alternative</a></li>
-      <li><a href="/de/dream-journal-ultimate-alternative" class="text-dream-salmon hover:underline">Dream-Journal-Ultimate-Alternative</a></li>
+  <section id="sources" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Quellen und Methode</h2>
+    <p>Noctalia veröffentlicht diesen Vergleich auf Grundlage öffentlicher Store-Einträge und offizieller Websites. Wir haben keine Abos der anderen Anbieter getestet. Funktionen und Preise können je nach Land variieren.</p>
+    <p class="mt-4">Am 17. Dezember 2026 war die frühere Google-Play-Seite für app.DreamKit.DreamKit.dreamkit in Frankreich und den USA nicht mehr erreichbar.</p>
+    <ul class="list-disc pl-5 space-y-2 mt-4">
+      <li><a href="https://dreamkit.app/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamKit</a></li>
+      <li><a href="https://dreamkit.app/pages/privacy_policy/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Datenschutzerklärung von DreamKit</a></li>
+      <li><a href="https://apps.apple.com/us/app/arcana-astrology-tarot-chat/id1572753006" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Arcana im App Store unter der früheren DreamKit-ID</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
     </ul>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Geprüfte Quellen</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="https://dreamkit.app/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Offizielle DreamKit-Website</a></li>
-      <li><span class="text-purple-200/80">Früheres Google-Play-Paket <code>app.DreamKit.DreamKit.dreamkit</code>: HTTP 404 am 9. August 2026</span></li>
-      <li><a href="https://dreamkit.app/pages/privacy_policy/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamKit-Datenschutzrichtlinie</a></li>
-      <li><a href="https://apps.apple.com/us/app/arcana-astrology-tarot-chat/id1572753006" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Aktuelles Produkt unter der früheren DreamKit-iOS-Kennung</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia bei Google Play</a></li>
-      <li><a href="/de/datenschutz" class="text-dream-salmon hover:underline">Datenschutz bei Noctalia</a></li>
-    </ul>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Noctalia auf Android testen</h2>
-    <p>Sprich nach dem Aufwachen ein, was vom Traum übrig ist. Noctalia bewahrt ihn, ergänzt auf Wunsch ein Bild und stellt dir private Fragen, mit denen du ihn später noch einmal ansiehst.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Nächsten Traum mit Noctalia festhalten</a></p>
+    <h2 class="text-2xl font-serif text-white mb-4">Weiterlesen</h2>
+    <div class="guide-links">
+      <a href="/de/traumtagebuch-apps" class="text-dream-salmon hover:underline">Alle 11 Apps vergleichen</a>
+      <a href="/de/dreamapp-alternative" class="text-dream-salmon hover:underline">Alternative zu DreamApp</a>
+      <a href="/de/oniri-alternative" class="text-dream-salmon hover:underline">Alternative zu Oniri</a>
+      <a href="/de/dream-journal-ultimate-alternative" class="text-dream-salmon hover:underline">Alternative zu Dream Journal Ultimate</a>
+    </div>
   </section>
 </div>
