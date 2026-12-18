@@ -34,8 +34,6 @@ export interface GuideSection {
   notes?: { label: string; text: string }[];
 }
 
-export type PracticalGuideArticles = Record<PracticalDreamGuideId, LocalizedPracticalDreamGuideContent>;
-
 interface LocalizedDreamGuideFields<TContent extends LocalizedDreamGuideContent> {
   en: TContent;
   fr: TContent;
