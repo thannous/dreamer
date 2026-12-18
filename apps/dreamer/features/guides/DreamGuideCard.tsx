@@ -40,7 +40,7 @@ export const DreamGuideCard = memo(function DreamGuideCard({
     <PressableScale
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={[content.title, metaLabel, progressLabel].filter(Boolean).join('. ')}
+      accessibilityLabel={[content.title, metaLabel, progressLabel].filter(Boolean).join(' · ')}
       accessibilityHint={content.metaDescription}
       testID={`dream-guide-${guide.id}`}
       // Adjacent reading rows already provide a generous, separate touch target.

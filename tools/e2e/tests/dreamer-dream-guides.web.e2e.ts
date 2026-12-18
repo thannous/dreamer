@@ -69,7 +69,9 @@ async function checkReading(page: Page) {
     } else {
       // Practical guides show progress without a time estimate, including for screen readers.
       await expect(row).not.toContainText(/min de lecture/i);
-      await expect(row).toHaveAccessibleName(`${guide.title}. À découvrir`);
+      const progress = row.getByTestId(`guide-progress-${guide.id}`);
+      await expect(progress).toBeVisible();
+      await expect(row).toHaveAccessibleName(`${guide.title} · ${await progress.innerText()}`);
     }
     await expectCompleteText(row.getByText(guide.title, { exact: true }), row);
     await expectCompleteText(row.getByText(guide.metaDescription, { exact: true }), row);
