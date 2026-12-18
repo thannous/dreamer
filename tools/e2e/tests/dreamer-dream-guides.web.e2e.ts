@@ -157,21 +157,23 @@ test('dream films can be closed and the full recall transcript leads to capture'
   await openGuides(page, 'dark');
   const guidesScreen = page.getByTestId('screen.dreamGuides');
   const copy = getFilmCopy('fr');
-  for (const id of ['memory', 'meaning', 'patterns'] as const) {
-    const film = guidesScreen.getByTestId(`film.open.${id}`);
-    await expect(film).toBeVisible();
-    await expectCompleteText(film.getByText(copy.films[id].question, { exact: true }), film);
-  }
-
-  await guidesScreen.getByTestId('film.open.patterns').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath('film-questions.png') });
+  // The film belongs to chapter two, not the catalogue. Closing leaves this article open.
+  await expect(guidesScreen.getByTestId(/^film\.open\./)).toHaveCount(0);
+  await guidesScreen.getByTestId('dream-guide-remember-dreams').click();
+  const detail = page.getByTestId('screen.dreamGuideDetail');
+  const film = detail.getByTestId('guide.section.2').getByTestId('film.open.memory');
+  await expectCompleteText(film.getByText(copy.films.memory.question, { exact: true }), film);
+  await film.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('film-question.png') });
   const close = page.getByTestId('film.close');
-  await guidesScreen.getByTestId('film.open.meaning').click();
+  await film.click();
   await close.click();
   await expect(close).toBeHidden();
-  await expect(page).toHaveURL(/\/dream-guides$/);
+  await expect(page).toHaveURL(/\/dream-guide\/remember-dreams$/);
+  await expect(detail.getByText('Au réveil · 7 h 12')).toBeVisible();
+  await expect(detail.getByText('Un détail revient · 9 h 40')).toBeVisible();
 
-  await guidesScreen.getByTestId('film.open.memory').click();
+  await film.click();
   const action = page.getByTestId('film.action');
   await expect(action).toHaveAccessibleName(copy.films.memory.action);
   // Wait for either outcome of WebGL startup. The text button can disappear
@@ -196,9 +198,44 @@ test('dream films can be closed and the full recall transcript leads to capture'
   await expect(input).toHaveValue('');
 });
 
-test('dream films offer the water guide immediately, without requiring playback', async ({ page }) => {
+for (const [guide, id] of [['understand-dreams', 'exam'], ['lucid-dreaming', 'awakening']] as const) {
+  test(`dream films return to the same chapter after ${id}`, async ({ page }, testInfo) => {
+    await openGuides(page, 'dark');
+    await page.getByTestId(`dream-guide-${guide}`).click();
+    const detail = page.getByTestId('screen.dreamGuideDetail');
+    const chapter = detail.getByTestId('guide.section.2');
+    const film = chapter.getByTestId(`film.open.${id}`);
+    await expect(detail.getByTestId(/^film\.open\./)).toHaveCount(1);
+    await page.setViewportSize({ width: 320, height: 568 });
+    const copy = getFilmCopy('fr');
+    await expectCompleteText(film.getByText(copy.films[id].title, { exact: true }), film);
+    await film.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(`${id}-article.png`) });
+    await film.click();
+    const ready = page.getByTestId('film.toggle').and(page.getByRole('button', { disabled: false }));
+    await expect(ready).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('film.next').click();
+    await expect(page.getByText(copy.films[id].cues[1], { exact: true })).toBeVisible();
+    await expect(page.getByTestId('film.action')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId('film.transcript')).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: testInfo.outputPath(`${id}-scene.png`) });
+    await page.getByTestId('film.transcript').click();
+    for (const cue of copy.films[id].cues) await expect(page.getByText(cue, { exact: true })).toBeVisible();
+    await page.getByTestId('film.action').click();
+    await expect(page.getByTestId('film.close')).toBeHidden();
+    await expect(film).toBeInViewport();
+    await expect(page).toHaveURL(new RegExp(`/dream-guide/${guide}$`));
+    await expect(detail.getByTestId('guide.reading.complete')).toBeVisible();
+  });
+}
+
+test('dream films offer the water guide from the ocean symbol, without requiring playback', async ({ page }) => {
   await openGuides(page, 'light');
-  await page.getByTestId('film.open.meaning').click();
+  await page.getByTestId('dream-guide-water-dream-symbols').click();
+  const detail = page.getByTestId('screen.dreamGuideDetail');
+  await expect(detail.getByTestId(/^film\.open\./)).toHaveCount(0);
+  await detail.getByTestId('symbol.item.ocean').click();
+  await page.getByTestId('screen.symbolDetail').getByTestId('film.open.meaning').click();
   const action = page.getByTestId('film.action');
   await expect(action).toHaveAccessibleName(getFilmCopy('fr').films.meaning.action);
   await action.click();
@@ -213,7 +250,8 @@ test('dream films compare the latest two mock stories only after an explicit tap
   await signInFromToday(page, 'existing');
   await page.getByRole('tab', { name: 'Explorer', exact: true }).click();
   await page.getByTestId('btn.explorer.guides').click();
-  await page.getByTestId('film.open.patterns').click();
+  await page.getByTestId('dream-guide-dream-journal').click();
+  await page.getByTestId('guide.section.2').getByTestId('film.open.patterns').click();
   const comparison = page.getByTestId('film.comparison');
   const copy = getFilmCopy('fr');
   const action = page.getByTestId('film.action');

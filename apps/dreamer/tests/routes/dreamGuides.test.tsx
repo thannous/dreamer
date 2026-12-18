@@ -27,6 +27,8 @@ const mockPush = jest.fn();
 const mockBack = jest.fn();
 let mockGuideId = 'most-common-dream-symbols';
 
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({ useDreamsData: () => ({ dreams: [], loaded: true }) }));
+jest.mock('@/apps/dreamer/features/guides/films/FilmPlayer', () => ({ FilmPlayer: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 
 jest.mock('expo-router', () => {
@@ -103,14 +105,26 @@ const { PRACTICAL_DREAM_GUIDES } = require('@/data/practicalDreamGuides') as typ
 describe('dream guide routes', () => {
   // Directory rendering and navigation are covered by tools/e2e/tests/dreamer-dream-guides.web.e2e.ts.
   it.each(PRACTICAL_DREAM_GUIDES.map((guide) => [guide.id, guide] as const))(
-    'renders the general guide %s as native practical steps',
+    'renders the general guide %s with its own film, four bookmarks and the full examples',
     (id: string, guide: (typeof PRACTICAL_DREAM_GUIDES)[number]) => {
       mockGuideId = id;
       render(<DreamGuideDetailScreen />);
 
       expect(screen.getByText(guide.en.title)).toBeTruthy();
       expect(screen.getAllByTestId(/dream-guide-point-/).map((point) => point.textContent))
-        .toEqual(guide.en.essentialPoints);
+        .toEqual(guide.en.sections.map(section => section.paragraphs[0]));
+      const films = { 'understand-dreams': 'exam', 'remember-dreams': 'memory', 'dream-journal': 'patterns', 'lucid-dreaming': 'awakening' };
+      expect(screen.getAllByTestId(/^dream-guide-point-/)).toHaveLength(4);
+      expect(screen.getAllByTestId(/^film\.open\./)).toHaveLength(1);
+      const film = screen.getByTestId(`film.open.${films[guide.id]}`);
+      const second = guide.en.sections[1];
+      expect(screen.getByText(second.heading).compareDocumentPosition(film)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(film.compareDocumentPosition(screen.getByText(second.paragraphs[0]))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      for (const section of guide.en.sections) {
+        expect(screen.getByText(section.heading)).toBeTruthy();
+        for (const paragraph of section.paragraphs) expect(screen.getByText(paragraph)).toBeTruthy();
+        for (const note of section.notes ?? []) expect(screen.getByText(note.text)).toBeTruthy();
+      }
     },
   );
 

@@ -120,14 +120,19 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
   const wide = width >= 660 && width > height && window.fontScale < 1.4;
   const measure = Math.min(width, wide ? 1080 : 600);
   const sceneWidth = wide ? Math.min(measure * 0.48, Math.max(260, (height - 92) * 1.25)) : measure;
-  const sceneHeight = wide ? sceneWidth / 1.25 : Math.min(sceneWidth * 1.04, Math.max(sceneWidth / 1.28, height - 416));
+  // Keep the action and transcript within reach even under a two-line title.
+  // Larger text still has the full scrollable layout, without truncating cues.
+  const compact = !wide && height < 700;
+  const sceneHeight = wide ? sceneWidth / 1.25 : compact
+    ? Math.max(174, Math.min(sceneWidth, height - 364))
+    : Math.min(sceneWidth * 1.04, Math.max(sceneWidth / 1.28, height - 426));
 
   return (
     <View style={[styles.page, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}
       accessibilityViewIsModal onAccessibilityEscape={onClose}>
       {Platform.OS !== 'web' && <StatusBar barStyle="light-content" />}
-      <View style={[styles.header, { width: measure }]}>
-        <Text accessibilityRole="header" style={styles.title}>{comparing ? copy.films.patterns.action : title}</Text>
+      <View style={[styles.header, compact && styles.shortHeader, { width: measure }]}>
+        <Text accessibilityRole="header" style={[styles.title, compact && styles.smallerType]}>{comparing ? copy.films.patterns.action : title}</Text>
         <PressableScale accessibilityRole="button" accessibilityLabel={copy.close} testID="film.close"
           onPress={onClose} style={styles.close}>
           <IconSymbol name="xmark" color={PAPER} size={21} />
@@ -154,7 +159,7 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
               )}
             </View>
           )}
-          <View style={[styles.details, !reading && styles.controls, wide && !reading && styles.side]}>
+          <View style={[styles.details, !reading && !compact && styles.controls, wide && !reading && styles.side]}>
             {comparing ? <DreamComparison prompt={copy.compare} /> : reading ? (
               <View style={styles.reading}>
                 {scene === 'failed' && <Text accessibilityLiveRegion="polite" style={styles.notice}>{copy.still}</Text>}
@@ -167,18 +172,18 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
               </View>
             ) : (
               <>
-                <View style={styles.caption}>
-                  <Text accessibilityLiveRegion="polite" style={styles.subtitle}>{cues[cue]}</Text>
+                <View style={[styles.caption, compact && styles.shortCaption]}>
+                  <Text accessibilityLiveRegion="polite" style={[styles.subtitle, compact && styles.smallerType]}>{cues[cue]}</Text>
                 </View>
                 <CueProgress label={copy.scene} cue={cue} offsetMs={offsetMs} rolling={playing && !reduced} />
-                <View style={styles.transport}>
+                <View style={[styles.transport, compact && styles.tight]}>
                   <PressableScale accessibilityRole="button" accessibilityLabel={copy.previous} testID="film.previous"
                     disabled={cue === 0} onPress={() => seek(cue - 1)} style={styles.step}>
                     <IconSymbol name="chevron.left" size={29} color={cue === 0 ? '#67677A' : PAPER} />
                   </PressableScale>
                   <PressableScale accessibilityRole="button" testID="film.toggle" disabled={!ready}
                     accessibilityLabel={ended ? copy.replay : playing ? copy.pause : copy.play}
-                    onPress={toggle} style={[styles.play, !ready && styles.waiting]}>
+                    onPress={toggle} style={[styles.play, compact && styles.shortPlay, !ready && styles.waiting]}>
                     <IconSymbol name={ended ? 'arrow.clockwise' : playing ? 'pause.fill' : 'play.fill'} color={NIGHT} size={29} />
                   </PressableScale>
                   <PressableScale accessibilityRole="button" accessibilityLabel={copy.next} testID="film.next"
@@ -189,7 +194,7 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
               </>
             )}
             <PressableScale accessibilityRole="button" accessibilityLabel={action} testID="film.action"
-              onPress={actOnFilm} hitSlop={0} style={styles.action}>
+              onPress={actOnFilm} hitSlop={0} style={[styles.action, compact && styles.shortAction]}>
               <Text style={styles.actionText}>{action}</Text>
               <IconSymbol name="arrow.right" color={NIGHT} size={21} />
             </PressableScale>
@@ -250,5 +255,11 @@ const styles = StyleSheet.create({
   },
   actionText: { flexShrink: 1, color: NIGHT, fontFamily: Fonts.outfit.medium, ...TypeScale.body, textAlign: 'center' },
   mode: { minHeight: 48, flexDirection: 'row', justifyContent: 'center', gap: 9, alignItems: 'center', paddingVertical: 8 },
+  shortHeader: { paddingVertical: 7, paddingHorizontal: 16 },
+  smallerType: { ...TypeScale.h3 },
+  shortCaption: { minHeight: 78, paddingVertical: 3 },
+  tight: { paddingVertical: 3 },
+  shortPlay: { width: 50, height: 50 },
+  shortAction: { minHeight: 48, paddingVertical: 10, marginVertical: 4 },
   modeText: { flexShrink: 1, color: GOLD, textAlign: 'center', fontFamily: Fonts.outfit.medium, ...TypeScale.body },
 });

@@ -1,3 +1,4 @@
+import { DreamFilm } from '@/apps/dreamer/features/guides/films/DreamFilms';
 import { EASE } from '@/shared/ui/motion/motion';
 import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
 import { SymbolArtwork, SymbolBackdrop } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
@@ -364,6 +365,8 @@ export function SymbolDetailScreen() {
             ) : extendedStatus === 'unavailable' ? (
               <SymbolInterpretationUnavailable />
             ) : null}
+
+            {symbol.id === 'ocean' && <DreamFilm id="meaning" language={lang} />}
 
             {living && sceneReadings.length > 0 ? (
               <SymbolSection label={t('symbols.scenes')}>
