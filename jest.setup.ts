@@ -13,6 +13,12 @@ for (const name of ['structuredClone', '__ExpoImportMetaRegistry']) {
 }
 
 jest.mock('react-native-enriched-markdown', () => require('react-native-enriched-markdown/jest'));
+// The SwiftUI entry point registers native views at import time. Dismissal
+// tests supply the separate gesture and completion events in their own mock.
+jest.mock('@expo/ui/swift-ui', () => {
+  const ui = jest.requireActual<typeof import('./tests/expo-ui-stub')>('./tests/expo-ui-stub');
+  return { Host: ui.Host, Group: ui.Column, BottomSheet: ui.BottomSheet };
+});
 // A required `.txt` asset is its path in Jest (tests/jest/text-asset-transformer.js).
 jest.mock('@/apps/dreamer/features/symbols/contentAsset', () => ({
   readSymbolContentAsset: (source: unknown) => require('node:fs').promises.readFile(String(source), 'utf8'),

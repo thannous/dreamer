@@ -18,6 +18,8 @@ import { blurActiveElement } from '@/shared/platform/accessibility';
 export type BottomSheetProps = {
   visible: boolean;
   onClose: () => void;
+  /** For content-sized iOS sheets whose owner unmounts them after dismissal. */
+  onDismissedIOS?: () => void;
   children: React.ReactNode;
   /** Optional style override for the React Native sheet content. */
   style?: StyleProp<ViewStyle>;
@@ -69,6 +71,7 @@ export function getNativeBottomSheetContentWidth(
 export function BottomSheet({
   visible,
   onClose,
+  onDismissedIOS,
   children,
   style,
   className,
@@ -153,6 +156,7 @@ export function BottomSheet({
     <BottomSheetSurface
       key={`${testID ?? 'bottom-sheet'}-${presentationEpoch}`}
       isPresented={visible}
+      {...(Platform.OS === 'ios' && onDismissedIOS ? { onDismissedIOS } : {})}
       dismissible={dismissBehavior === 'pan'}
       {...(Platform.OS === 'android' && dismissBehavior === 'confirm-back' ? { onRequestBack: onClose } : {})}
       scrimColor={backdropColor}
