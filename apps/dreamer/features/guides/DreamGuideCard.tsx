@@ -14,7 +14,7 @@ import { TypeScale } from '@/shared/design/typeScale';
 interface DreamGuideCardProps {
   guide: DreamGuide;
   language: DreamGuideLanguage;
-  metaLabel: string;
+  metaLabel?: string;
   progressLabel?: string;
   /** Where the reader is in this guide; its label is `progressLabel`. */
   status?: GuideReadingStatus;
@@ -40,7 +40,7 @@ export const DreamGuideCard = memo(function DreamGuideCard({
     <PressableScale
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={`${content.title}. ${metaLabel}${progressLabel ? `. ${progressLabel}` : ''}`}
+      accessibilityLabel={[content.title, metaLabel, progressLabel].filter(Boolean).join('. ')}
       accessibilityHint={content.metaDescription}
       testID={`dream-guide-${guide.id}`}
       // Adjacent reading rows already provide a generous, separate touch target.
@@ -65,28 +65,29 @@ export const DreamGuideCard = memo(function DreamGuideCard({
         <Text style={[styles.description, { color: noctalia.text.secondary }]}>
           {content.metaDescription}
         </Text>
-        {/* Length and reading state share a line: a finished guide is told apart at a glance. */}
-        <View style={styles.metaRow}>
-          <Text style={[styles.metadata, { color: noctalia.accent.text }]}>{metaLabel}</Text>
-          {progressLabel ? (
-            <View style={styles.status}>
-              {status === 'completed' ? (
-                <View accessible={false}>
-                  <IconSymbol name="checkmark.circle.fill" size={14} color={noctalia.accent.text} />
-                </View>
-              ) : status === 'inProgress' ? (
-                <View accessible={false} style={[styles.dot, { backgroundColor: noctalia.accent.base }]} />
-              ) : null}
-              <Text testID={`guide-progress-${guide.id}`}
-                style={[styles.metadata, {
-                  color: status === 'completed' ? noctalia.accent.text
-                    : status === 'inProgress' ? noctalia.text.primary : noctalia.text.secondary,
-                }]}>
-                {progressLabel}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+        {metaLabel || progressLabel ? (
+          <View style={styles.metaRow}>
+            {metaLabel ? <Text style={[styles.metadata, { color: noctalia.accent.text }]}>{metaLabel}</Text> : null}
+            {progressLabel ? (
+              <View style={styles.status}>
+                {status === 'completed' ? (
+                  <View accessible={false}>
+                    <IconSymbol name="checkmark.circle.fill" size={14} color={noctalia.accent.text} />
+                  </View>
+                ) : status === 'inProgress' ? (
+                  <View accessible={false} style={[styles.dot, { backgroundColor: noctalia.accent.base }]} />
+                ) : null}
+                <Text testID={`guide-progress-${guide.id}`}
+                  style={[styles.metadata, {
+                    color: status === 'completed' ? noctalia.accent.text
+                      : status === 'inProgress' ? noctalia.text.primary : noctalia.text.secondary,
+                  }]}>
+                  {progressLabel}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </PressableScale>
   );

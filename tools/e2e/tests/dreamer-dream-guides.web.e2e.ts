@@ -11,7 +11,7 @@ const test = createParityTest({ locale: 'fr-FR', viewport: { width: 390, height:
 const symbolIds = ['most-common-dream-symbols', 'scary-dream-symbols', 'animal-dream-symbols', 'water-dream-symbols'];
 const guides = [
   ...PRACTICAL_DREAM_GUIDES.map((guide) => ({
-    id: guide.id, ...guide.fr, metadata: `${guide.readingMinutes} min de lecture`,
+    id: guide.id, ...guide.fr, metadata: null,
   })),
   ...symbolIds.map((id) => {
     const guide = curation.pages.find((entry) => entry.id === id)!;
@@ -64,7 +64,13 @@ async function checkReading(page: Page) {
   for (const guide of guides) {
     const row = screen.getByTestId(`dream-guide-${guide.id}`);
     await expect(row).toHaveRole('button');
-    await expect(row).toContainText(guide.metadata);
+    if (guide.metadata) {
+      await expect(row).toContainText(guide.metadata);
+    } else {
+      // Practical guides show progress without a time estimate, including for screen readers.
+      await expect(row).not.toContainText(/min de lecture/i);
+      await expect(row).toHaveAccessibleName(`${guide.title}. À découvrir`);
+    }
     await expectCompleteText(row.getByText(guide.title, { exact: true }), row);
     await expectCompleteText(row.getByText(guide.metaDescription, { exact: true }), row);
     const bounds = (await row.boundingBox())!;

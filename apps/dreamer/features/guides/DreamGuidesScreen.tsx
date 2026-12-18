@@ -140,7 +140,6 @@ export function DreamGuidesScreen() {
                   language={language}
                   progressLabel={reading.ready ? readingCopy.status[guideReadingStatus(reading.entries[guide.id])] : undefined}
                   status={reading.ready ? guideReadingStatus(reading.entries[guide.id]) : undefined}
-                  metaLabel={copy.readingTime(guide.readingMinutes)}
                   onPress={handleGuidePress}
                   showSeparator={index < generalGuides.length - 1}
                 />

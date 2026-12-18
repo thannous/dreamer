@@ -47,7 +47,6 @@ export interface PracticalDreamGuide
   extends LocalizedDreamGuideFields<LocalizedPracticalDreamGuideContent> {
   kind: 'practical';
   id: PracticalDreamGuideId;
-  readingMinutes: number;
 }
 
 export type DreamGuide = SymbolDreamGuide | PracticalDreamGuide;
@@ -64,7 +63,6 @@ export interface DreamGuideUiCopy {
   essentialsHeading: string;
   symbolsHeading: string;
   conclusionHeading: string;
-  readingTime: (minutes: number) => string;
   symbolCount: (count: number) => string;
   notFound: string;
 }

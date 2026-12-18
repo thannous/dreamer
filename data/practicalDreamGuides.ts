@@ -5,7 +5,6 @@ export const PRACTICAL_DREAM_GUIDES: readonly PracticalDreamGuide[] = [
   {
     kind: 'practical',
     id: 'understand-dreams',
-    readingMinutes: 4,
     en: {
       title: 'Why do we dream?',
       metaDescription: 'The main scientific theories about dreams, memory, emotions and consciousness.',
@@ -82,7 +81,6 @@ export const PRACTICAL_DREAM_GUIDES: readonly PracticalDreamGuide[] = [
   {
     kind: 'practical',
     id: 'remember-dreams',
-    readingMinutes: 3,
     en: {
       title: 'How to remember your dreams',
       metaDescription: 'A gentle wake-up routine to capture dream fragments before they fade.',
@@ -159,7 +157,6 @@ export const PRACTICAL_DREAM_GUIDES: readonly PracticalDreamGuide[] = [
   {
     kind: 'practical',
     id: 'dream-journal',
-    readingMinutes: 3,
     en: {
       title: 'Start a dream journal',
       metaDescription: 'A simple template and sustainable routine for recording dreams each morning.',
@@ -236,7 +233,6 @@ export const PRACTICAL_DREAM_GUIDES: readonly PracticalDreamGuide[] = [
   {
     kind: 'practical',
     id: 'lucid-dreaming',
-    readingMinutes: 4,
     en: {
       title: 'Lucid dreaming for beginners',
       metaDescription: 'A safe introduction to dream journaling, reality checks and the MILD technique.',
