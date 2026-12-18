@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import React, { useState } from 'react';
-import { Image as NativeImage, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image as NativeImage, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
@@ -80,8 +80,28 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek, t
   const { formatDate, formatDreamDate } = useLocaleFormatting();
   const { width, fontScale } = useWindowDimensions();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [closing, setClosing] = useState<{ after?: () => void } | null>(null);
   const dream = dreams[selectedIndex] ?? dreams[0];
   if (!dream) return null;
+
+  // Removing the selection also removes the sheet's background. Keep it and
+  // the paused sky in place until SwiftUI finishes sliding the preview out.
+  function dismiss(after?: () => void) {
+    if (Platform.OS === 'ios') {
+      setClosing(current => current ?? { after });
+      return;
+    }
+    onClose();
+    after?.();
+  }
+  const presentation = {
+    visible: !closing,
+    onClose: () => dismiss(),
+    onDismissedIOS: Platform.OS === 'ios' ? () => {
+      onClose();
+      closing?.after?.();
+    } : undefined,
+  };
 
   const titleOf = (item: DreamAnalysis) => item.title?.trim() || t('trends.nights.untitled');
   const transcript = dream.transcript?.trim();
@@ -91,7 +111,7 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek, t
   // Both original stories in one scroll. No media request or generated commentary
   // is needed to read the words together. Each date leads to its own journal page.
   if (together) return (
-    <StandardBottomSheet visible onClose={onClose} title={t('trends.sky.pair.read')}
+    <StandardBottomSheet {...presentation} title={t('trends.sky.pair.read')}
       closeButton={{ label: t('journal.detail.share_modal.close'), testID: 'trends.preview.close' }}
       testID="trends.preview.together">
       <View className="gap-5 pb-2">
@@ -106,7 +126,7 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek, t
             </Text>
             <PressableScale testID={`trends.preview.open.${index}`} accessibilityRole="button"
               accessibilityLabel={`${t('trends.preview.open')}, ${titleOf(item)}, ${formatDreamDate(item.id)}`}
-              onPress={() => { onClose(); onOpenDream(item); }}
+              onPress={() => dismiss(() => onOpenDream(item))}
               className="min-h-[48px] self-start justify-center">
               <Text className="font-sans-medium text-body-sm text-champagne-on">{t('trends.preview.open')}</Text>
             </PressableScale>
@@ -118,8 +138,7 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek, t
 
   return (
     <StandardBottomSheet
-      visible
-      onClose={onClose}
+      {...presentation}
       title={t('trends.preview.title')}
       closeButton={{ label: t('journal.detail.share_modal.close'), testID: 'trends.preview.close' }}
       testID="trends.preview"
@@ -127,16 +146,10 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek, t
         primaryLabel: t('trends.preview.open'),
         primaryTrailingIcon: 'arrow.right',
         primaryTestID: 'trends.preview.open',
-        onPrimary: () => {
-          onClose();
-          onOpenDream(dream);
-        },
+        onPrimary: () => dismiss(() => onOpenDream(dream)),
         linkLabel: onOpenWeek ? t('trends.preview.open_week') : undefined,
         linkTestID: 'trends.preview.openWeek',
-        onLink: onOpenWeek ? () => {
-          onClose();
-          onOpenWeek();
-        } : undefined,
+        onLink: onOpenWeek ? () => dismiss(onOpenWeek) : undefined,
       }}
     >
       <View className="gap-4 pb-2">

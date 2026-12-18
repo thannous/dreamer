@@ -74,6 +74,7 @@ export type StandardBottomSheetProps = {
   visible: boolean;
   /** Called when sheet should close (backdrop tap, etc.) */
   onClose: () => void;
+  onDismissedIOS?: BottomSheetProps['onDismissedIOS'];
   /** Main title text */
   title: string;
   /** Re-focus the heading, and return to the top, when an in-sheet chapter changes. */
@@ -158,6 +159,7 @@ export type StandardBottomSheetProps = {
 export function StandardBottomSheet({
   visible,
   onClose,
+  onDismissedIOS,
   title,
   focusKey,
   rememberScroll = false,
@@ -329,6 +331,7 @@ export function StandardBottomSheet({
     <BottomSheet
       visible={visible}
       onClose={onClose}
+      onDismissedIOS={onDismissedIOS}
       backdropColor={backdropColor}
       surfaceColor={surfaceColor}
       transparentContent={transparentContent}

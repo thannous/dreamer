@@ -160,11 +160,17 @@ jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
   useDreamMedia: () => ({ imageUrl: '', loading: false }),
 }));
 jest.mock('@/shared/ui/StandardBottomSheet', () => ({
-  StandardBottomSheet: ({ children, actions }: {
+  StandardBottomSheet: ({ children, actions, visible, onClose, onDismissedIOS, closeButton }: {
     children: React.ReactNode;
+    visible: boolean;
+    onClose: () => void;
+    onDismissedIOS?: () => void;
+    closeButton?: { testID: string };
     actions?: { primaryTestID: string; onPrimary: () => void };
   }) => (
-    <div>
+    <div data-testid="preview.sheet" data-presented={visible}>
+      {closeButton && <button data-testid={closeButton.testID} onClick={onClose} />}
+      {onDismissedIOS && <button data-testid="ios.dismissed" onClick={onDismissedIOS} />}
       {children}
       {actions ? <button type="button" data-testid={actions.primaryTestID} onClick={actions.onPrimary} /> : null}
     </div>
@@ -448,6 +454,23 @@ describe('Tendances screen', () => {
     });
   });
 
+  it.each(['sky.newest', 'sky.pair'])('keeps the iOS preview painted until the close animation ends for %s', (entry: string) => {
+    mockPlatformOS = 'ios';
+    renderJournal([analyzed(nightsAgo(2)), analyzed(nightsAgo(1))]);
+    fireEvent.click(screen.getByTestId(entry));
+    const content = entry === 'sky.pair' ? 'trends.preview.story.0' : 'trends.preview.dreamTitle';
+    const story = screen.getByTestId(content);
+    fireEvent.click(screen.getByTestId('trends.preview.close'));
+    expect(screen.getByTestId('preview.sheet').getAttribute('data-presented')).toBe('false');
+    expect(screen.getByTestId(content)).toBe(story);
+    fireEvent.click(screen.getByTestId('trends.preview.open' + (entry === 'sky.pair' ? '.0' : '')));
+    fireEvent.click(screen.getByTestId('ios.dismissed'));
+    expect(screen.queryByTestId(content)).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId(entry));
+    expect(screen.getByTestId('preview.sheet').getAttribute('data-presented')).toBe('true');
+  });
+
   it.each(['web', 'ios'] as const)('previews the star and opens the right journal route on %s', (platform: 'web' | 'ios') => {
     mockPlatformOS = platform;
     const newest = analyzed(nightsAgo(2), { theme: 'calm' });
@@ -460,6 +483,10 @@ describe('Tendances screen', () => {
     expect(screen.getByTestId('trends.preview.dreamTitle').textContent).toBe(newest.title);
     expect(mockPush).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('trends.preview.open'));
+    if (platform === 'ios') {
+      expect(mockPush).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('ios.dismissed'));
+    }
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/journal/[id]',
       params: { id: String(newest.id), ...(platform === 'ios' ? { fromTrendsPreview: '1' } : {}) },
