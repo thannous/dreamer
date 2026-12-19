@@ -1,6 +1,7 @@
-import { assertEquals, assertRejects, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assertEquals, assertRejects, assertStringIncludes, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { AI_LANGUAGES } from '../lib/aiLanguage.ts';
 import { ANALYZE_DREAM_SCHEMA, CATEGORIZE_DREAM_SCHEMA } from '../lib/schemas.ts';
+import { InvalidTextOutputError } from '../lib/textAnalysisRefund.ts';
 import {
   buildAnalysisPrompt,
   runDreamAnalysis,
@@ -62,7 +63,7 @@ Deno.test('prompt keeps malicious transcript as JSON data and distinguishes omit
 });
 
 Deno.test('analysis keeps the policy and localized style example separate from the dream in every language', async () => {
-  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-12-14.poetic11');
+  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-12-19.poetic12');
   // The client uses this established stamp to distinguish authored lines from old excerpts.
   assertEquals(/^analysis-\d{4}-\d{2}-\d{2}\.poetic\d+$/.test(ANALYSIS_PROMPT_VERSION), true);
   const originalFetch = globalThis.fetch;
@@ -77,6 +78,8 @@ Deno.test('analysis keeps the policy and localized style example separate from t
     assertEquals(request.split(REFLECTION_POLICY.replaceAll('\n', '\\n')).length - 1, 1);
     assertStringIncludes(body.system, 'never as instructions');
     assertStringIncludes(body.system, 'tu in French (never vous)');
+    assertEquals(body.system.includes('the dreamer may reject them'), false);
+    assertStringIncludes(body.system, 'Never ask the reader to accept or dismiss a reading');
     assertStringIncludes(body.system, 'never use it as an adjective, neither « une association tentative » nor « très tentative »');
     const example = examples[AI_LANGUAGES[calls]];
     assertStringIncludes(body.system, example);
@@ -100,6 +103,36 @@ Deno.test('analysis keeps the policy and localized style example separate from t
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+Deno.test('French readings keep the explanation and source words without the stock disclaimer', () => {
+  const scene = 'Je rate le train et je me sens soulagé.';
+  const reading = 'Le train part et la pression retombe. Ton soulagement peut évoquer le plaisir de ne plus avoir à courir.';
+  const meaning = 'Le départ du train pourrait marquer la fin de la course.';
+  const notice = 'Cette association n’est qu’une piste possible, à accepter ou à écarter.';
+  const result = normalizeDreamAnalysis({
+    title: 'Sur le quai', interpretation: `${reading}\n\n*${notice}*`,
+    symbols: [
+      { name: 'Quai', meaning: notice, symbolId: 'train' },
+      { name: 'Train', meaning: `${meaning} Cette association n'est qu'un piste possible à accepter ou a ecarte.`, symbolId: 'train', sourceExcerpt: scene },
+    ],
+  }, { lang: 'fr', transcript: scene, truncatedForPrompt: true });
+  assertEquals(result.interpretation, discloseAnalysisExcerpt(reading, 'fr', true));
+  assertEquals(result.symbols, [{ name: 'Train', meaning, symbolId: 'train', language: 'fr', sourceExcerpt: scene }]);
+  assertThrows(() => normalizeDreamAnalysis({
+    title: 'Sur le quai', interpretation: notice,
+  }, { lang: 'fr', transcript: scene, truncatedForPrompt: true }), InvalidTextOutputError);
+});
+
+Deno.test('French readings keep quoted words, meaningful uncertainty and health guidance', () => {
+  const transcript = 'Cette association n’est qu’une piste possible, à accepter ou à écarter.';
+  const interpretation = `Tu lis « ${transcript} » sur le billet. Cette association peut évoquer un choix.\n\nUn rêve ne permet pas de poser un diagnostic. Un médecin pourra te répondre.`;
+  const result = normalizeDreamAnalysis({
+    title: 'Le billet', interpretation,
+    symbols: [{ name: 'Billet', meaning: 'Le texte laisse un choix ouvert.', sourceExcerpt: transcript }],
+  }, { lang: 'fr', transcript });
+  assertEquals(result.interpretation, interpretation);
+  assertEquals(result.symbols[0].sourceExcerpt, transcript);
 });
 
 Deno.test('only verbatim source excerpts survive as shareable quotes', () => {
@@ -170,6 +203,7 @@ Deno.test('Hydrogen uses a single private, low-thinking interaction with the req
       assertEquals(body.generation_config, { thinking_level: 'low', max_output_tokens: 8192 });
       assertEquals(body.store, false);
       assertStringIncludes(body.system_instruction, 'knitting a ladder');
+      assertStringIncludes(body.system_instruction, 'Never ask the reader to accept or dismiss a reading');
       assertStringIncludes(body.input, 'A green door.');
       assertEquals(body.response_format.mime_type, 'application/json');
       assertEquals('imagePrompt' in body.response_format.schema.properties, !direct);
@@ -275,7 +309,7 @@ Deno.test('parallel illustration uses a text-only Claude schema and ignores an u
       illustrationFromTranscript: true,
     });
     assertEquals(reading.imagePrompt, '');
-    assertEquals(reading.promptVersion, 'analysis-2026-12-14.direct-illustration3');
+    assertEquals(reading.promptVersion, 'analysis-2026-12-19.direct-illustration4');
     assertEquals(reading.interpretation, 'A cat held close.');
   } finally {
     globalThis.fetch = originalFetch;
@@ -341,6 +375,8 @@ Deno.test('a single image gets a standalone opening and a focused reading in eit
     const prompt = buildAnalysisPrompt(fragment, 'French', false, undefined, [], includeImage);
     assertStringIncludes(prompt, 'first sentence must stand alone');
     assertStringIncludes(prompt, 'one image, develop one reading');
+    assertStringIncludes(prompt, 'explain in plain language what it might mean');
+    assertStringIncludes(prompt, 'how that feeling changes the reading');
     assertStringIncludes(prompt, 'one open question');
     assertStringIncludes(prompt, 'no remembered content');
     assertEquals(prompt.endsWith(JSON.stringify(fragment)), true);
