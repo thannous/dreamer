@@ -59,7 +59,7 @@ describe('alternatives comparison table build contract', () => {
 
   it('rejects impossible calendar dates in last_reviewed', () => {
     const source = fs.readFileSync(COMPARISON_DATA_PATH, 'utf8');
-    const impossibleDate = source.replace('2026-07-12', '2026-02-31');
+    const impossibleDate = source.replace(/"\d{4}-\d{2}-\d{2}"$/m, '"2026-02-31"');
 
     expect(() => parseComparisonData(impossibleDate)).toThrow(
       'Comparison CSV contains an invalid last_reviewed'

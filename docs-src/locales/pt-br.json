@@ -36,7 +36,7 @@
   "alternativesTableJump": "Ir para um app",
   "alternativesChart": {
     "title": "11 apps de diário de sonhos",
-    "scope": "Recursos anunciados em fontes públicas, incluindo a antiga página do DreamKit.",
+    "scope": "Recursos anunciados, incluindo as páginas antigas do DreamKit e do DreamMirror.",
     "labels": ["Interpretação com IA", "Registro por voz", "Imagens geradas", "Sonhos lúcidos"]
   },
   "navHowItWorks": "Como funciona",
