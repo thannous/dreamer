@@ -184,8 +184,24 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await expect.poll(elapsed).toBeLessThan(paused + 30);
   await app.screenshot('release-audio-resumed');
   if (platform === 'android' && process.env.E2E_ANDROID_MEMORY === '1') {
-    await recordAndroidMemory(device, 'meditation');
+    const before = await elapsed();
+    const duration = await recordAndroidMemory(device, 'meditation');
     await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
+    // Resuming a paused track would still show Pause. Check that the time
+    // spent on the Android home screen also counted as playback.
+    const after = await elapsed();
+    expect(after - before).toBeGreaterThanOrEqual(Math.floor(duration) - 2);
+    await app.screenshot('release-player-after-background');
+    await screen.getByTestId('btn.player.close', { visible: true }).tap();
+    await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
+    // Let the artwork fade in and verify the mini-player still advances.
+    const remaining = screen.getByTestId('mini.remaining', { visible: true });
+    await expect(remaining).toHaveText(/\d+:\d{2}/);
+    for (let tick = 0; tick < 2; tick++) {
+      const previous = await remaining.textContent();
+      await expect(remaining).not.toHaveText(previous ?? '');
+    }
+    await app.screenshot('release-session-after-background');
   }
 });
 

@@ -148,6 +148,7 @@
         "Meditation"
       ],
       "./plugins/withAndroidFontScale",
+      "./plugins/withAndroidImageMemory",
       "expo-image"
     ],
     "experiments": {
