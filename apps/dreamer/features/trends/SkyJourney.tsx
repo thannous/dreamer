@@ -13,18 +13,16 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
 import { TrendsSky } from './TrendsSky';
-import { SkyAuroras } from './SkyAuroras';
 import { skyInk, skyType, type SkyScene } from './SkyControls';
 import { PrintArtwork } from './PrintArtwork';
 import { SkyMonthlyPrint, type PrintGallery } from './SkyMonthlyPrint';
 import { createPrintAlbum } from './monthlyPrint';
-import { SkyPassages } from './SkyPassages';
 import { SkyPlanetarium } from './SkyPlanetarium';
 import { skyWorlds } from './skyWorlds';
 import { SkyPreviewOpen } from './useSkyVisible';
 
 type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery & { skyTitleInHeader?: boolean };
-type NightProps = Omit<SkyScene, 'selected' | 'select' | 'replay'> & {
+type NightProps = Omit<SkyScene, 'selected' | 'select'> & {
   planet: number;
   symbols: SymbolIndex;
   arrival?: string;
@@ -34,9 +32,9 @@ type NightProps = Omit<SkyScene, 'selected' | 'select' | 'replay'> & {
 /** The date belongs to the whole selection, including when a dream has no identified emotion. */
 function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProps) {
   const { stars } = scene.world;
-  const [focus, setFocus] = useState<{ key: string; replay: boolean }>();
-  const select = useCallback<SkyScene['select']>((dream, replay = false) => setFocus({ key: getDreamIdentityKey(dream), replay }), []);
-  const star = stars.find(star => getDreamIdentityKey(star.dream) === (focus?.key ?? arrival)) ?? stars[stars.length - 1];
+  const [focus, setFocus] = useState<string>();
+  const select = useCallback<SkyScene['select']>(dream => setFocus(getDreamIdentityKey(dream)), []);
+  const star = stars.find(star => getDreamIdentityKey(star.dream) === (focus ?? arrival)) ?? stars[stars.length - 1];
   const selected = star.dream;
   // Follow the chosen world, otherwise surface the strongest thread in this particular reading.
   const symbol = useMemo(() => {
@@ -47,29 +45,24 @@ function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProp
   }, [scene.world.id, selected, star.analyzed, symbols]);
   const thread = symbol && (symbol.appearances.length === 1 ? scene.t('trends.voyage.first_symbol')
     : scene.t('trends.voyage.thread', { count: scene.formatNumber(symbol.appearances.length) }));
-  const props = { ...scene, selected, select, replay: focus?.key === getDreamIdentityKey(selected) && focus.replay };
   return (
-    <>
-      <View style={styles.orbit}>
-        <SkyPlanetarium planet={planet} {...props} />
-        {children}
-        {symbol ? (
-          <PressableScale testID="trends.voyage.atlas" accessibilityRole="link"
-            accessibilityLabel={`${symbol.name}. ${thread}`}
-            onPress={() => router.push(constellationHref(symbol.linkKey, getDreamIdentityKey(selected)))}
-            style={styles.thread}>
-            <SymbolMedallion symbol={symbol} size={38} />
-            <View style={styles.threadLabel}>
-              <Text numberOfLines={2} style={styles.symbol}>{symbol.name}</Text>
-              <Text style={styles.threadAction}>{thread}</Text>
-            </View>
-            <IconSymbol name="chevron.right" size={16} color={skyInk.gold} />
-          </PressableScale>
-        ) : null}
-      </View>
-      {stars.length > 1 ? <SkyPassages {...props} /> : null}
-      <SkyAuroras {...props} />
-    </>
+    <View style={styles.orbit}>
+      <SkyPlanetarium planet={planet} {...scene} selected={selected} select={select} />
+      {children}
+      {symbol ? (
+        <PressableScale testID="trends.voyage.atlas" accessibilityRole="link"
+          accessibilityLabel={`${symbol.name}. ${thread}`}
+          onPress={() => router.push(constellationHref(symbol.linkKey, getDreamIdentityKey(selected)))}
+          style={styles.thread}>
+          <SymbolMedallion symbol={symbol} size={38} />
+          <View style={styles.threadLabel}>
+            <Text numberOfLines={2} style={styles.symbol}>{symbol.name}</Text>
+            <Text style={styles.threadAction}>{thread}</Text>
+          </View>
+          <IconSymbol name="chevron.right" size={16} color={skyInk.gold} />
+        </PressableScale>
+      ) : null}
+    </View>
   );
 }
 
@@ -85,9 +78,8 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
   const planet = Math.max(0, worlds.findIndex(world => world.id === (choice ?? initialWorld?.id)));
   const symbols = useMemo(() => getSymbolIndex(journal, language), [journal, language]);
   const world = worlds[planet];
-  // “See my star” should land on the star itself. Keep this order while changing periods.
-  const [mapFirst] = useState(Boolean(timeline.firstDream || arrival));
-  const [chart, setChart] = useState(Boolean(timeline.firstNights || mapFirst));
+  // Arrivals target a specific star. All other visits start in the planetarium.
+  const [chart, setChart] = useState(Boolean(timeline.firstDream || arrival));
   const [print, setPrint] = useState(false);
   const covered = React.useContext(SkyPreviewOpen);
   const moving = lit && onScreen && !covered && !reduced;
@@ -105,22 +97,31 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
     if (fold.current) bringIntoView?.(fold.current, () => {});
   }, [bringIntoView, print]);
   const map = hasStars && chart ? <TrendsSky {...timeline} onScreen={onScreen && !covered} /> : null;
-  const toggle = hasStars ? (
-    <PressableScale accessibilityRole="button" accessibilityState={{ expanded: chart }}
-      testID="trends.voyage.map" onPress={() => setChart(value => !value)}
-      className="min-h-[44px] flex-row items-center gap-1 self-center">
-      <Text className="text-body-sm font-sans-medium text-champagne-on">{t(chart ? 'trends.voyage.hide_map' : 'trends.voyage.map')}</Text>
-      <IconSymbol name={chart ? 'chevron.up' : 'chevron.down'} size={14} color={skyInk.ochre} />
-    </PressableScale>
-  ) : null;
   return (
     <View testID="trends.section.sky" className="gap-3">
-      {mapFirst ? <>{map}{toggle}</> : null}
+      {hasStars ? (
+        <View accessibilityRole="tablist" accessibilityLabel={t('trends.section.sky')}
+          className="flex-row gap-1 self-center rounded-2xl border border-line bg-ink-card p-1">
+          {(['planet', 'map'] as const).map(view => {
+            const selected = chart === (view === 'map');
+            return (
+              <PressableScale key={view} testID={`trends.voyage.${view}`} accessibilityRole="tab"
+                accessibilityState={{ selected }} onPress={() => setChart(view === 'map')} hitSlop={0}
+                className={`min-h-[44px] min-w-0 shrink justify-center rounded-xl px-3 ${selected ? 'bg-champagne-dim' : ''}`}>
+                <Text className={`text-center font-sans-medium text-body-sm ${selected ? 'text-champagne-on' : 'text-ivory-muted'}`}>
+                  {t(`trends.voyage.${view}`)}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      ) : null}
+      {map}
       <View style={[styles.column, { backgroundColor: mode === 'dark' ? skyInk.blue : getNoctaliaPalette(mode).raised }]}>
-        {hasStars ? (
+        {hasStars && !chart ? (
           <View testID="trends.voyage">
             <View style={styles.header} testID="trends.voyage.heading">
-              <Text style={skyType.kicker}>{period}</Text>
+              {skyTitleInHeader || sky.page !== undefined ? <Text style={skyType.kicker}>{period}</Text> : null}
               {skyTitleInHeader ? null : <Text style={skyType.title} accessibilityRole="header">{t('trends.section.sky')}</Text>}
               <Text style={skyType.caption}>
                 {t(reduced || world.stars.length === 1 ? 'trends.voyage.date_hint' : 'trends.voyage.orbit_hint')}
@@ -166,16 +167,12 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
           {print ? <SkyMonthlyPrint album={album} printOwner={printOwner} today={today} {...props} /> : null}
         </View>
       </View>
-      <View className="flex-row flex-wrap items-center justify-center gap-x-5">
-        {mapFirst ? null : toggle}
-        {(!hasStars || !chart) && !sky.todayNoted ? (
-          <PressableScale accessibilityRole="button" accessibilityLabel={t('trends.sky.legend.next_label')}
-            testID="trends.voyage.capture" onPress={onCaptureDream} className="min-h-[44px] justify-center">
-            <Text className="text-body-sm font-sans-medium text-champagne-on">{t('trends.sky.legend.next')}</Text>
-          </PressableScale>
-        ) : null}
-      </View>
-      {mapFirst ? null : map}
+      {(!hasStars || !chart) && !sky.todayNoted ? (
+        <PressableScale accessibilityRole="button" accessibilityLabel={t('trends.sky.legend.next_label')}
+          testID="trends.voyage.capture" onPress={onCaptureDream} className="min-h-[44px] self-center justify-center">
+          <Text className="text-body-sm font-sans-medium text-champagne-on">{t('trends.sky.legend.next')}</Text>
+        </PressableScale>
+      ) : null}
     </View>
   );
 }

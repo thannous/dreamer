@@ -27,7 +27,7 @@ jest.mock('react-native-gesture-handler', () => {
 });
 jest.mock('@/apps/dreamer/features/trends/useSkyVisible', () => ({
   SkyPreviewOpen: require('react').createContext(false),
-  useSkyVisible: () => ({ visible: false }),
+  useSkyVisible: () => ({ visible: false, onLayout: jest.fn() }),
 }));
 jest.mock('@/apps/dreamer/features/trends/SkyMonthlyPrint', () => ({ SkyMonthlyPrint: () => null }));
 jest.mock('expo-router', () => ({ router: { push: () => {} } }));
@@ -103,9 +103,17 @@ it('keeps the requested orbit entry and subsequent choices distinct at the same 
   const sharedTime = { ...sky, stars: [{ ...sky.stars[0], dream: a }, { ...sky.stars[1], dream: b }] };
   const view = render(<SkyJourney {...screenFor({ sky: sharedTime, focusIndex: 1, reduced: true, onOpenDream }).props}
     language="en" journal={[a, b]} today={sky.end} />);
+  expect(view.getByTestId('trends.sky.timeline')).toBeTruthy();
+  expect(view.queryByTestId('trends.orbit.open')).toBeNull();
+  fireEvent.press(view.getByTestId('trends.voyage.planet'));
+  expect(view.queryByTestId('trends.sky.timeline')).toBeNull();
+  expect(view.queryByTestId('trends.aurora')).toBeNull();
   fireEvent.press(view.getByTestId('trends.orbit.open'));
   expect(onOpenDream).toHaveBeenLastCalledWith(b);
-  fireEvent.press(view.getByTestId('trends.passages.dream.0'));
+  expect(view.queryByTestId('trends.passages')).toBeNull();
+  expect(view.queryByTestId('trends.expand.passages')).toBeNull();
+  fireEvent(view.getByTestId('trends.orbit.scene'), 'layout', { nativeEvent: { layout: { width: 320, height: 280 } } });
+  fireEvent.press(view.getByTestId('trends.orbit.dream.0'));
   fireEvent.press(view.getByTestId('trends.orbit.open'));
   expect(onOpenDream).toHaveBeenLastCalledWith(a);
 });
@@ -151,7 +159,7 @@ describe('TrendsSky with a screen reader', () => {
     expect(canvas.props['aria-valuetext']).toBe('Untitled dream, day 14');
 
     fireEvent(canvas, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
-    expect(canvas.props['aria-valuetext']).toBe('The flooded hall, day 12');
+    expect(canvas.props['aria-valuetext']).toBe('The flooded hall, day 12, dream.type.symbolic');
     // Already on the oldest dream: it stays there.
     fireEvent(canvas, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     fireEvent(canvas, 'accessibilityTap');
@@ -170,7 +178,7 @@ describe('TrendsSky with a screen reader', () => {
     fireEvent(canvas, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     fireEvent(canvas, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
 
-    expect(announce.mock.calls).toEqual([['The flooded hall, day 12'], ['Untitled dream, day 14']]);
+    expect(announce.mock.calls).toEqual([['The flooded hall, day 12, dream.type.symbolic'], ['Untitled dream, day 14']]);
     expect(onOpenDream).toHaveBeenCalledWith(newer);
   });
 
@@ -188,7 +196,7 @@ describe('TrendsSky with a screen reader', () => {
 
     expect(view.queryByTestId('trends.sky.ring')).toBeNull();
     expect(key('ArrowLeft')).toHaveBeenCalled();
-    expect(view.getByTestId('trends.sky.canvas').props['aria-valuetext']).toBe('The flooded hall, day 12');
+    expect(view.getByTestId('trends.sky.canvas').props['aria-valuetext']).toBe('The flooded hall, day 12, dream.type.symbolic');
     expect(view.getByTestId('trends.sky.ring')).toBeTruthy();
     // Other keys keep their own meaning, Tab first.
     expect(key('Tab')).not.toHaveBeenCalled();
@@ -363,11 +371,11 @@ describe('the first lights and a visit from the journal', () => {
     expect(view.getByText('trends.sky.pair.symbol symbol=Water')).toBeTruthy();
     expect(view.getByText('The tide')).toBeTruthy();
     const read = () => view.getByTestId('trends.sky.pair.read');
-    expect(read().props.accessibilityLabel).toContain('The tide, day 14, The key, day 15');
+    expect(read().props.accessibilityLabel).toContain('The tide, day 14, stats.emotion.family.fear, dream.type.symbolic, The key, day 15');
     fireEvent.press(read());
     expect(onReadTogether).toHaveBeenLastCalledWith(second, third);
     fireEvent.press(view.getByTestId('trends.sky.constellation.d.moon'));
-    expect(read().props.accessibilityLabel).toContain('The key, day 15, Night garden, day 16');
+    expect(read().props.accessibilityLabel).toContain('The key, day 15, stats.emotion.family.fear, dream.type.symbolic, Night garden, day 16');
     fireEvent.press(read());
     expect(onReadTogether).toHaveBeenLastCalledWith(third, fourth);
     view.rerender(screenFor({ sky: crossing, focusIndex: 0, onReadTogether }));
@@ -543,7 +551,7 @@ describe('TrendsSky full moon letter', () => {
 
 /** The stars the sky draws now: each analyzed star wears one corona. */
 const coronas = (view: ReturnType<typeof renderView>) => view.UNSAFE_root
-  .findAll((node) => node.type === Circle && String(node.props.fill).startsWith('url(#sky-corona')).length;
+  .findAll((node) => node.type === Circle && node.props.testID === 'trends.sky.corona').length;
 const allAnalyzed: DreamSky = { ...linked, stars: linked.stars.map((star) => ({ ...star, fullMoon: false })), todayNoted: false, todayX: 0.95 };
 
 // « Rejouer » replays the period on the sky: the dreamer watches their nights light up in
@@ -696,10 +704,10 @@ describe('TrendsSky lenses', () => {
   /** Analyzed stars wear a corona: counted in one of the two batched groups. */
   const coronasIn = (view: ReturnType<typeof renderView>, group: 'bright' | 'dimmed') => {
     const layer = view.queryByTestId(`trends.sky.stars.${group}`, hidden);
-    return layer ? layer.findAll((node) => node.type === Circle && String(node.props.fill).startsWith('url(#sky-corona')).length : 0;
+    return layer ? layer.findAll((node) => node.type === Circle && node.props.testID === 'trends.sky.corona').length : 0;
   };
   const halos = (view: ReturnType<typeof renderView>) => view.UNSAFE_root
-    .findAll((node) => node.type === Circle && String(node.props.fill).startsWith('url(#sky-halo')).length;
+    .findAll((node) => node.type === Circle && node.props.testID === 'trends.sky.halo').length;
   // A memo component's node is its inner function: the threads' opacity as each layer is given it.
   const threads = (view: ReturnType<typeof renderView>) => view.UNSAFE_root
     .findAll((node) => node.type === (ConstellationLayer as unknown as { type: unknown }).type).map((layer) => layer.props.opacity);
@@ -715,6 +723,7 @@ describe('TrendsSky lenses', () => {
     expect(view.getByTestId('trends.sky.constellation.d.water')).toBeTruthy();
     expect(threads(view)).toEqual([1, 0.16]);
     expect(coronasIn(view, 'bright')).toBe(3);
+    expect(view.getByTestId('trends.sky.silver', hidden)).toBeTruthy();
     expect(view.queryByTestId('trends.sky.stars.dimmed', hidden)).toBeNull();
     expect(halos(view)).toBe(0);
   });

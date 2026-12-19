@@ -10,7 +10,6 @@ const TRENDS_PREFIX = 'trends.';
 const countedPairs = [
   ['trends.nights.summary_one', 'trends.nights.summary'],
   ['trends.seal.medal_one', 'trends.seal.medal'],
-  ['trends.returns.basis_one', 'trends.returns.basis'],
   ['trends.nights.month_one', 'trends.nights.month'],
   ['trends.compare.all_nights_one', 'trends.compare.all_nights'],
 ] as const;

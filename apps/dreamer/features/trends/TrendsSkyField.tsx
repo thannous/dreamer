@@ -1,14 +1,14 @@
-import React, { memo, useId, useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, type CSSStyle } from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import Svg from 'react-native-svg';
 
 import { EASE, EASING } from '@/shared/ui/motion/motion';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { spreadStars, type DreamSky, type SkyConstellation } from '@/apps/dreamer/features/trends/sky';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
-import { ConstellationStars } from './ConstellationStars';
+import { CrystalField } from './CrystalField';
 import { ConstellationThread } from './ConstellationThread';
 import { SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
 import { NEXT_STAR_RADIUS } from './TrendsSkyNext';
@@ -33,6 +33,8 @@ export function placeStars(sky: DreamSky, width: number, withNext: boolean, clos
   // The first lights form a small arc over the horizon. This view has no time axis:
   // even two dreams recorded minutes apart are far enough apart to tap separately.
   const count = sky.stars.length;
+  // Leave enough room for the facets and tips before resolving collisions.
+  const radius = count <= 12 ? 11 : count <= 32 ? 8.8 : 6.4;
   const drawn: Placed[] = sky.stars.map((star, index) => ({
     dream: star.dream,
     x: INSET_X + (closeUp ? (index + 1) / (count + 1) : star.x) * (right - INSET_X),
@@ -40,7 +42,8 @@ export function placeStars(sky: DreamSky, width: number, withNext: boolean, clos
       : INSET_Y + star.y * (SKY_HEIGHT - 2 * INSET_Y),
     analyzed: star.analyzed,
     radius: closeUp ? (count === 1 ? 16 : 12)
-      : (joined.has(index) ? 9 : star.analyzed ? 6.4 : 5.5) * (1 + 0.2 * Math.cos(star.y * 97)),
+      : (star.analyzed ? (joined.has(index) ? Math.max(9, radius + 1) : radius) : count <= 12 ? 7.5 : 5.5)
+        * (1 + 0.12 * Math.cos(star.y * 97)),
     fullMoon: star.fullMoon,
   }));
   const today: Spot | null = withNext && !sky.todayNoted ? {
@@ -59,72 +62,24 @@ export function placeStars(sky: DreamSky, width: number, withNext: boolean, clos
 export const FACET_DIMMED = 0.22;
 const FADE_MS = 320;
 
-/** The broad corona and the pinpoint core share a centre with the touch target. */
-const StarGroup = memo(function StarGroup({ placed, width, lit, reduced, focus, halo }: {
-  placed: readonly Placed[];
-  width: number;
-  lit: boolean;
-  reduced: boolean;
-  focus: string | null;
-  /** A soft glow wider than the corona: these stars are the ones a chosen facet lights. */
-  halo?: boolean;
-}) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const corona = `sky-corona-${id}`;
-  return (
-    <Svg width={width} height={SKY_HEIGHT}>
-      <Defs>
-        <RadialGradient id={corona} cx="50%" cy="50%" rx="50%" ry="50%">
-          <Stop offset="0" stopColor={SKY_PALETTE.title} stopOpacity={0.92} />
-          <Stop offset="0.16" stopColor={SKY_PALETTE.accent} stopOpacity={0.62} />
-          <Stop offset="0.48" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0.18} />
-          <Stop offset="1" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0} />
-        </RadialGradient>
-        <RadialGradient id={`silver-${id}`} cx="50%" cy="50%" rx="50%" ry="50%">
-          <Stop offset="0" stopColor={SKY_PALETTE.title} stopOpacity={0.88} />
-          <Stop offset="0.28" stopColor={SKY_PALETTE.fullMoon.light} stopOpacity={0.38} />
-          <Stop offset="1" stopColor={SKY_PALETTE.fullMoon.light} stopOpacity={0} />
-        </RadialGradient>
-        {halo ? (
-          <RadialGradient id={`sky-halo-${id}`} cx="50%" cy="50%" rx="50%" ry="50%">
-            <Stop offset="0" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0.34} />
-            <Stop offset="1" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0} />
-          </RadialGradient>
-        ) : null}
-      </Defs>
-      {halo ? placed.map((star) => (
-        <Circle key={getDreamIdentityKey(star.dream)} testID="trends.sky.halo" cx={star.x} cy={star.y} r={star.radius * 5.5} fill={`url(#sky-halo-${id})`} />
-      )) : null}
-      {placed.map((star) => (
-        <Circle key={getDreamIdentityKey(star.dream)} cx={star.x} cy={star.y} r={star.radius * 3.2}
-          fill={`url(#${star.analyzed ? corona : `silver-${id}`})`} />
-      ))}
-      {placed.map((star) => star.fullMoon && (
-        <Circle key={getDreamIdentityKey(star.dream)} cx={star.x} cy={star.y} r={star.radius + 5}
-          fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
-      ))}
-      <ConstellationStars stars={placed} width={width} height={SKY_HEIGHT} lit={lit} reduced={reduced} focus={focus} />
-    </Svg>
-  );
-});
-
 /**
  * The sky's stars, batched in two groups whatever their number. Without `bright`, every
  * star is drawn as usual. With it, the dreams it names stay lit with a halo and the rest
  * dim; the stars never move, only their light crosses over as `brightKey` changes.
  */
-export const StarField = memo(function StarField({ placed, width, lit, reduced, focus, bright = null, brightKey = 'all' }: {
+export const StarField = memo(function StarField({ placed, width, lit, reduced, focus, emotion, bright = null, brightKey = 'all' }: {
   placed: readonly Placed[];
   width: number;
   lit: boolean;
   reduced: boolean;
   focus: string | null;
-  bright?: ReadonlySet<number> | null;
+  emotion?: string | null;
+  bright?: ReadonlySet<string> | null;
   brightKey?: string;
 }) {
   const [shining, dimmed] = useMemo(() => {
     if (!bright) return [placed, []] as const;
-    return [placed.filter(({ dream }) => bright.has(dream.id)), placed.filter(({ dream }) => !bright.has(dream.id))] as const;
+    return [placed.filter(({ dream }) => bright.has(getDreamIdentityKey(dream))), placed.filter(({ dream }) => !bright.has(getDreamIdentityKey(dream)))] as const;
   }, [bright, placed]);
   const fadeIn = reduced ? undefined : FadeIn.duration(FADE_MS).easing(EASING.out);
   const fadeOut = reduced ? undefined : FadeOut.duration(FADE_MS).easing(EASING.out);
@@ -136,13 +91,13 @@ export const StarField = memo(function StarField({ placed, width, lit, reduced, 
           style={StyleSheet.absoluteFill}>
           {/* Its own layer: a fade animates the outer one's opacity, and would end at full light. */}
           <View style={[StyleSheet.absoluteFill, { opacity: FACET_DIMMED }]}>
-            <StarGroup placed={dimmed} width={width} lit={false} reduced={reduced} focus={null} />
+            <CrystalField placed={dimmed} width={width} lit={false} reduced={reduced} focus={null} />
           </View>
         </Animated.View>
       ) : null}
       <Animated.View key={brightKey} testID="trends.sky.stars.bright" pointerEvents="none" entering={fadeIn} exiting={fadeOut}
         style={StyleSheet.absoluteFill}>
-        <StarGroup placed={shining} width={width} lit={lit} reduced={reduced} focus={focus} halo={bright !== null} />
+        <CrystalField emotion={emotion} placed={shining} width={width} lit={lit} reduced={reduced} focus={focus} halo={bright !== null} />
       </Animated.View>
     </LayoutAnimationConfig>
   );
