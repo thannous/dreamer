@@ -1,16 +1,18 @@
+// The Android launcher and site renderer load these ESM packages from CommonJS.
+const esmPackages = '(cross-spawn|path-key|parse5|entities)';
+
 /** @type {import('jest').Config} */
 module.exports = {
   displayName: 'node',
   roots: ['<rootDir>/scripts'],
   testEnvironment: 'node',
   testMatch: ['<rootDir>/scripts/**/*.test.js'],
-  // Only the ESM dependencies of the portable Android launcher need a transform.
-  transformIgnorePatterns: ['node_modules/(?!(cross-spawn|path-key)/)'],
+  transformIgnorePatterns: [`node_modules/(?!${esmPackages}/)`],
   transform: {
-    '[/\\\\]node_modules[/\\\\](cross-spawn|path-key)[/\\\\].+\\.js$': ['babel-jest', {
+    [`[/\\\\]node_modules[/\\\\]${esmPackages}[/\\\\].+\\.js$`]: ['babel-jest', {
       babelrc: false,
       configFile: false,
-      plugins: ['@babel/plugin-transform-modules-commonjs'],
+      plugins: ['@babel/plugin-transform-export-namespace-from', '@babel/plugin-transform-modules-commonjs'],
     }],
   },
   setupFiles: [],
