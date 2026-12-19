@@ -97,6 +97,34 @@
             }
           }
         },
+        "blog.alcohol-dreams-sleep": {
+          "id": "blog.alcohol-dreams-sleep",
+          "type": "blogArticle",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "alcohol-and-dreams",
+          "locales": {
+            "en": {
+              "slug": "alcohol-and-dreams",
+              "path": "/en/blog/alcohol-and-dreams"
+            },
+            "fr": {
+              "slug": "alcool-et-reves",
+              "path": "/fr/blog/alcool-et-reves"
+            },
+            "es": {
+              "slug": "alcohol-y-suenos",
+              "path": "/es/blog/alcohol-y-suenos"
+            },
+            "de": {
+              "slug": "alkohol-und-traeume",
+              "path": "/de/blog/alkohol-und-traeume"
+            },
+            "it": {
+              "slug": "alcol-e-sogni",
+              "path": "/it/blog/alcol-e-sogni"
+            }
+          }
+        },
         "blog.anxiety-dreams-meaning": {
           "id": "blog.anxiety-dreams-meaning",
           "type": "blogArticle",
@@ -321,6 +349,34 @@
             }
           }
         },
+        "blog.deceased-loved-ones-holiday-dreams": {
+          "id": "blog.deceased-loved-ones-holiday-dreams",
+          "type": "blogArticle",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "dreaming-of-deceased-loved-one-holidays",
+          "locales": {
+            "en": {
+              "slug": "dreaming-of-deceased-loved-one-holidays",
+              "path": "/en/blog/dreaming-of-deceased-loved-one-holidays"
+            },
+            "fr": {
+              "slug": "rever-proche-decede-fetes",
+              "path": "/fr/blog/rever-proche-decede-fetes"
+            },
+            "es": {
+              "slug": "sonar-con-ser-querido-fallecido-navidad",
+              "path": "/es/blog/sonar-con-ser-querido-fallecido-navidad"
+            },
+            "de": {
+              "slug": "traum-von-verstorbenen-weihnachten",
+              "path": "/de/blog/traum-von-verstorbenen-weihnachten"
+            },
+            "it": {
+              "slug": "sognare-persona-cara-defunta-feste",
+              "path": "/it/blog/sognare-persona-cara-defunta-feste"
+            }
+          }
+        },
         "blog.dream-control-problem-solving": {
           "id": "blog.dream-control-problem-solving",
           "type": "blogArticle",
@@ -514,6 +570,34 @@
             "it": {
               "slug": "significati-dei-sogni-interpretazione-e-simboli",
               "path": "/it/blog/significati-dei-sogni-interpretazione-e-simboli"
+            }
+          }
+        },
+        "blog.dreaming-a-lot-lately": {
+          "id": "blog.dreaming-a-lot-lately",
+          "type": "blogArticle",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "why-am-i-dreaming-so-much-lately",
+          "locales": {
+            "en": {
+              "slug": "why-am-i-dreaming-so-much-lately",
+              "path": "/en/blog/why-am-i-dreaming-so-much-lately"
+            },
+            "fr": {
+              "slug": "pourquoi-je-reve-beaucoup-en-ce-moment",
+              "path": "/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+            },
+            "es": {
+              "slug": "por-que-sueno-tanto-ultimamente",
+              "path": "/es/blog/por-que-sueno-tanto-ultimamente"
+            },
+            "de": {
+              "slug": "warum-traeume-ich-so-viel",
+              "path": "/de/blog/warum-traeume-ich-so-viel"
+            },
+            "it": {
+              "slug": "perche-sogno-tanto-ultimamente",
+              "path": "/it/blog/perche-sogno-tanto-ultimamente"
             }
           }
         },
