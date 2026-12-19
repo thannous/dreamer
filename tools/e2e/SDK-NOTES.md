@@ -8,10 +8,10 @@ one is in the [README](README.md#upgrading-the-sdk).
 
 - Runner and Core use 0.26.1, web uses 0.17.2 and mobile uses 0.13.1.
   Keep `agent-device` at the mobile engine's exact dependency (0.21.45).
-  Playwright and the web engine's resolved Playwright Core both use 1.66.0.
-  The existing AI SDK clients use `ai` 7.1.5 and `@ai-sdk/openai` 4.0.134.
+  Playwright and the web engine's resolved Playwright Core both use 1.66.1.
+  The existing AI SDK clients use `ai` 7.1.15 and `@ai-sdk/openai` 4.0.141.
 - Run `npm run test:testerarmy:typecheck` from the repository root.
-  It selects TypeScript 7.0.2 explicitly because npm can link the legacy
+  It selects TypeScript 7.1.2 explicitly because npm can link the legacy
   compiler to `.bin/tsc`. The ID guard still reads the syntax tree via
   [Microsoft's compatibility package](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
   Run `node --test tools/e2e/test-ids.test.mjs` to check the guard independently.
