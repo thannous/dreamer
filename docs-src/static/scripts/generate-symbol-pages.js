@@ -814,11 +814,40 @@ function renderAtlasArticle(c, atlas) {
   if (atlas.scenes && (!opening || continuation.length === 0)) throw new Error(`${atlas.name} atlas: the interpretation needs an opening and a continuation`);
   const caveat = atlas.caveat ? sentenceStarting(plainText(interpretation), atlas.caveat, 'the interpretation') : '';
 
-  const scenes = (atlas.scenes?.choices || []).map((choice, index) => {
-    const variation = c.variations.find((v) => looseSpaces(plainText(v.context)) === choice.variation);
-    if (!variation) throw new Error(`${atlas.name} atlas: variation "${choice.variation}" is missing`);
+  const intro = c.symbolData.documentIntro;
+  const guided = intro?.scenes;
+  if (guided && (!atlas.scenes || !intro.scenePrompt || guided.length !== 3)) {
+    throw new Error(`${atlas.name} atlas: expected a prompt and three guided scenes`);
+  }
+  const paintings = new Map();
+  const cardAnchors = new Map();
+  // A local reading can offer different choices from the illustrated atlas. Keep each
+  // painting and its published link with the original card, including unselected ones.
+  const illustrated = (atlas.scenes?.choices || []).map(choice => {
+    const card = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === choice.variation);
+    if (card < 0) throw new Error(`${atlas.name} atlas: variation "${choice.variation}" is missing`);
+    cardAnchors.set(card, choice.anchor);
+    if (guided && choice.image) paintings.set(card, choice.image);
+    return { ...choice, card };
+  });
+  const registerCard = ({ variation, anchor }) => {
+    const card = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === variation);
+    if (card < 0) throw new Error(`${atlas.name} atlas: missing introductory variation "${variation}"`);
+    if (!cardAnchors.has(card)) {
+      if (!/^[a-z0-9-]+$/.test(anchor || '') || [...cardAnchors.values()].includes(anchor)) {
+        throw new Error(`${atlas.name} atlas: invalid introductory anchor for "${variation}"`);
+      }
+      cardAnchors.set(card, anchor);
+    }
+    return cardAnchors.get(card);
+  };
+  const scenes = guided ? guided.map((choice, index) => {
+    const anchor = registerCard(choice);
+    return { ...choice, anchor, id: anchor, checked: index === 0 };
+  }) : illustrated.map((choice, index) => {
+    const variation = c.variations[choice.card];
     const meaning = plainText(sanitizeEmDashes(variation.meaning));
-    const scene = { ...choice, label: choice.label || choice.variation, checked: index === 0, card: c.variations.indexOf(variation) };
+    const scene = { ...choice, label: choice.label || choice.variation, checked: index === 0 };
     if (atlas.sceneText === 'excerpt') {
       const question = meaning.slice(0, meaning.indexOf('?') + 1);
       const rest = meaning.slice(question.length).trim();
@@ -830,12 +859,15 @@ function renderAtlasArticle(c, atlas) {
     const question = first !== -1 && meaning[first] === '?' ? meaning.slice(0, first + 1) : '';
     return { ...scene, question, excerpt: meaning.slice(question.length).trim() };
   });
+  if (new Set(scenes.map(scene => scene.id)).size !== scenes.length) {
+    throw new Error(`${atlas.name} atlas: each scene needs a distinct variation`);
+  }
   const sceneChoicesHtml = scenes.map((scene) => `
                                 <input class="atlas-scene-input" type="radio" name="atlas-scene" id="atlas-scene-${scene.id}" value="${scene.id}" aria-controls="atlas-scene-results"${scene.checked ? ' checked' : ''}>
                                 <label class="atlas-scene${scene.image ? '' : ' atlas-scene--text'}" for="atlas-scene-${scene.id}">${scene.image ? `
                                     ${atlas.scenePicture(scene.image)}` : ''}
                                     <span class="atlas-scene-text">
-                                        <span class="atlas-scene-label">${escapeHtml(scene.label)}</span>${scene.label !== scene.variation ? `
+                                        <span class="atlas-scene-label">${escapeHtml(scene.label)}</span>${!guided && scene.label !== scene.variation ? `
                                         <span class="atlas-scene-variation">${escapeHtml(scene.variation)}</span>` : ''}
                                     </span>
                                     <span class="atlas-scene-mark" aria-hidden="true"><i data-lucide="arrow-right" class="w-4 h-4"></i></span>
@@ -853,19 +885,8 @@ function renderAtlasArticle(c, atlas) {
 
   // Web introductions can point straight to existing readings, even without a painted scene.
   // Match by localized context so that editorial reordering never changes a link's destination.
-  const intro = c.symbolData.documentIntro;
-  const cardAnchors = new Map(scenes.map(scene => [scene.card, scene.anchor]));
-  const shortcuts = (intro?.links || []).map(({ label, variation, anchor }) => {
-    const index = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === variation);
-    if (index < 0) throw new Error(`${atlas.name} atlas: missing introductory variation "${variation}"`);
-    if (!cardAnchors.has(index)) {
-      if (!/^[a-z0-9-]+$/.test(anchor || '') || [...cardAnchors.values()].includes(anchor)) {
-        throw new Error(`${atlas.name} atlas: invalid introductory anchor for "${variation}"`);
-      }
-      cardAnchors.set(index, anchor);
-    }
-    return `<a class="atlas-link" href="#${anchors.variation}-${cardAnchors.get(index)}">${escapeHtml(label)}</a>`;
-  });
+  const shortcuts = (intro?.links || []).map(link =>
+    `<a class="atlas-link" href="#${anchors.variation}-${registerCard(link)}">${escapeHtml(link.label)}</a>`);
   const shortcutsHtml = shortcuts.length ? `
                         <nav class="flex flex-wrap gap-3" aria-label="${escapeHtml(intro.linksLabel)}">
                             ${shortcuts.join('\n                            ')}
@@ -876,7 +897,8 @@ function renderAtlasArticle(c, atlas) {
   const variationsHtml = c.variationsHtml.replace(/<div class="variation-card">/g, () => {
     card += 1;
     const anchor = cardAnchors.get(card);
-    return anchor ? `<div class="variation-card" id="${anchors.variation}-${anchor}">` : '<div class="variation-card">';
+    const picture = paintings.get(card);
+    return anchor ? `<div class="variation-card" id="${anchors.variation}-${anchor}">${picture ? atlas.scenePicture(picture, true) : ''}` : '<div class="variation-card">';
   });
   if (card !== c.variations.length - 1) throw new Error(`${atlas.name} atlas: the variation cards no longer match the variations`);
 
@@ -888,7 +910,7 @@ function renderAtlasArticle(c, atlas) {
   const hasFurther = hasRelated || Boolean(c.relatedReadingCard);
   const sections = {
     ...(opening ? { meaning: intro?.heading ? escapeHtml(intro.heading) : spaced(c.t.section_interpretation) } : {}),
-    ...(scenes.length ? { scenes: escapeHtml(atlas.scenes.title) } : {}),
+    ...(scenes.length ? { scenes: escapeHtml(intro?.scenePrompt || atlas.scenes.title) } : {}),
     questions: c.t.section_ask_yourself,
     ...(continuation.length ? { [anchors.reading]: escapeHtml(atlas.continuationTitle) } : {}),
     ...(c.variations.length ? { variations: c.t.section_variations } : {}),
@@ -910,6 +932,7 @@ function renderAtlasArticle(c, atlas) {
                 </div>
             </aside>`;
   };
+  const inlineInvitation = keep(anchors.keepInline, 'inline');
   const decorHtml = atlas.decorHtml();
   const questionsHtml = `<!-- Ask Yourself -->
             <section id="questions" class="symbol-questions symbol-section atlas-questions" aria-labelledby="atlas-questions-title">
@@ -918,7 +941,7 @@ function renderAtlasArticle(c, atlas) {
                 </ul>
             </section>`;
 
-  return `<article class="atlas">
+  const html = `<article class="atlas">
             <div class="atlas-top">
                 <nav class="atlas-rail" aria-labelledby="atlas-rail-title">
                     <p class="atlas-kicker" id="atlas-rail-title">${escapeHtml(atlas.navLabel)}</p>
@@ -927,7 +950,7 @@ function renderAtlasArticle(c, atlas) {
                     </ol>
                 </nav>
 
-                <div class="atlas-plate${decorHtml ? '' : ' atlas-plate--text'}">
+                <div class="atlas-plate${decorHtml ? '' : ' atlas-plate--text'}${guided ? ' atlas-plate--scenes-first' : ''}">
                     <div class="atlas-reading">
                         <p class="symbol-summary atlas-lead">${escapeHtml(intro?.lead || c.symbolData.shortDescription)}</p>${shortcutsHtml}
 
@@ -943,8 +966,8 @@ function renderAtlasArticle(c, atlas) {
                         ${c.reverie}
                     </div>
                     ${decorHtml || questionsHtml}
-                    <!-- The app, right after the meaning -->
-                    ${keep(anchors.keepInline, 'inline')}${scenes.length ? `
+                    ${guided ? '' : `<!-- The app, right after the meaning -->
+                    ${inlineInvitation}`}${scenes.length ? `
                     <!-- The scene list, and the chosen scene's reading beside it (under it on a phone) -->
                     <section class="atlas-scenes" id="${atlas.scenes.id}" aria-labelledby="atlas-scenes-title">
                         ${heading('scenes')}
@@ -959,7 +982,7 @@ function renderAtlasArticle(c, atlas) {
                                 <p class="atlas-caveat">${escapeHtml(caveat)}</p>` : ''}
                             </section>
                         </div>
-                    </section>` : ''}
+                    </section>` : ''}${guided ? inlineInvitation : ''}
                 </div>
             </div>
 
@@ -1030,6 +1053,7 @@ function renderAtlasArticle(c, atlas) {
                 })();
             </script>
         </article>`;
+  return { html, sceneStyles: renderSceneStyles(scenes) };
 }
 
 // Only the association between each native radio and its reading is unique
@@ -1373,7 +1397,7 @@ function renderAtlasSixScenePicture(role, asset, expanded = false) {
 // thumbnail), each with its two channels; the hero's scene follows the painting the
 // browser shows, told by the start of its file names (`match(role)`). Both textures load once,
 // at 960px, and serve every surface. Without a texture the page gets no motion script.
-function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match) {
+function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match, thumbnails = true) {
   const src = {
     layer: assets.layer && atlasSixLayerSrc(assets.layer, 960),
     accent: assets.accent && atlasSixLayerSrc(assets.accent, 960),
@@ -1394,7 +1418,7 @@ function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match) {
     const role = `scene-${scene.id}`;
     if (!assets[role]) return;
     // Thumbnails share the default effects and phase; a local light can follow its subject in each scene.
-    for (const name of [role, `${role}-expanded`]) {
+    for (const name of thumbnails ? [role, `${role}-expanded`] : [`${role}-expanded`]) {
       surfaces.push({ name, selector: `[data-living-surface="${name}"]`, img: 'img', clip: true, phase: index / pilotScenes.length, scenes: { [role]: { match: match(role), layers: layers(motion.scenes?.[scene.id] ?? motion.thumb, assets[role]) } } });
     }
   });
@@ -1430,7 +1454,11 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     lang,
     sanitizeEmDashes(extendedContent.fullInterpretation)
   );
-  const variations = Array.isArray(extendedContent.variations) ? extendedContent.variations : [];
+  const guided = symbolData.documentIntro?.scenes;
+  const variations = [...(extendedContent.variations || [])];
+  for (const choice of guided || []) {
+    if (choice.meaning) variations.push({ context: choice.variation, meaning: choice.meaning });
+  }
   const hasInterpretation = Boolean(fullInterpretation && String(fullInterpretation).trim());
   const hasVariations = variations.length > 0;
   const illustration = resolveSymbolIllustration(
@@ -1466,7 +1494,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const tigerHeroMatch = livingPainting && responsiveIllustration ? path.posix.basename(responsiveIllustration.src).match(/^(.*-)[0-9]+w\.\w+$/)?.[1] : null;
   if (livingPainting && responsiveIllustration && !tigerHeroMatch) throw new Error(`Tiger atlas: the hero ${responsiveIllustration.src} is not named <name>-<width>w.<format>`);
   const livingConfig = atlasSix
-    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`)
+    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`, !guided)
     : tigerHeroMatch
       ? atlasSixLivingConfig(
         { motion: TIGER_ATLAS.motion, scenes: TIGER_ATLAS.scenes.choices },
@@ -1654,7 +1682,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     CONFIG.languages.map(l => [l, `/${l}/${CONFIG.symbolsPath[l]}/${symbol[l]?.slug || symbolData.slug}`])
   );
   const shellContext = createGeneratedShellContext(lang, currentPaths);
-  const atlasArticleHtml = renderAtlasArticle({
+  const { html: atlasArticleHtml, sceneStyles } = renderAtlasArticle({
     lang, t, symbolData, sheetLabels,
     reverie: renderReverie(shellContext),
     interpretationHtml: hasInterpretation ? fullInterpretation : '',
@@ -1728,7 +1756,7 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
 
     <!-- Styles -->
     <link rel="stylesheet" href="/css/styles.min.css?v=${CONFIG.cssVersion}">
-    <link rel="stylesheet" href="/css/symbol.css?v=${CONFIG.cssVersion}">${renderSceneStyles(livingPainting ? TIGER_ATLAS.scenes.choices : atlasSix?.scenes)}
+    <link rel="stylesheet" href="/css/symbol.css?v=${CONFIG.cssVersion}">${sceneStyles}
 
     <!-- Schema.org DefinedTerm -->
 ${renderJsonLd(definedTermJsonLd)}
