@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "apps": {
     "noctalia": {
-      "version": "4.1.0",
-      "sourceRef": "42001c2799336b9f67993e6cbf07071d8b53503e",
-      "published": true,
-      "baseline": "Published build source"
+      "version": "4.2.0",
+      "sourceRef": "76230bc8f5f80c2d460cd1e22d46b3d10cf9718c",
+      "published": false,
+      "baseline": "Prepared source snapshot; not a Store publication claim"
     },
     "lucid": {
       "version": "1.0.0",
