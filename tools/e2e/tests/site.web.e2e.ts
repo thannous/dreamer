@@ -195,7 +195,7 @@ function readMotionLoads() {
 }
 
 test('at a phone viewport a missing motion script keeps the dedicated portrait readable', async ({ app, browser, screen }) => {
-  // All 260 symbols have packs. Exercise actual degradation instead of expecting the former
+  // All symbols have packs. Exercise actual degradation instead of expecting the former
   // unpacked deer. The generator's missing-pack branch remains covered by the atlas fixture.
   await browser.setViewport({ width: 390, height: 844 });
   await browser.route(/\/js\/symbol-living\/.*\.js$/, route => route.fulfill({ status: 404, body: '' }));
@@ -505,7 +505,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await app.screenshot('tiger-atlas-390-variant');
 
   // Deer now has its complete pack too: its own content stays in the article,
-  // with the three scenes, side painting and common engine after the 240-pack rollout.
+  // with the three scenes, side painting and common engine.
   await app.open('/fr/symboles/cerf.html');
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await browser.evaluate(() => ({

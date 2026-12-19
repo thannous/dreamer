@@ -1,8 +1,8 @@
 # Lot 260 : 20 symboles et le guide « Rêves de fin d'année »
 
-Les textes et les illustrations sont prêts pour l'intégration. L'inventaire de travail ajoute
-951 fichiers aux 14 239 médias précédents. Seul un reçu CDN complet pour cette version permet
-d'activer sa diffusion. Les prompts et le format des images sont dans
+Les textes et les illustrations sont intégrés dans cette branche. L'inventaire ajoute
+951 fichiers aux 14 239 médias précédents. Le [reçu CDN](../../../docs-src/config/site-media-verification.json)
+doit correspondre à cette version. Les prompts et le format des images sont dans
 [symboles-lot-260-handoff-codex.md](../../../doc_web_interne/docs/symboles-lot-260-handoff-codex.md).
 Les [repères de profondeur pour Claude](../../../doc_web_interne/docs/symboles-lot-260-relief.md)
 distinguent les deux textures animées de la future parallaxe 3D.
@@ -55,9 +55,10 @@ jewelry, urinating, eggs, meat, insects, wedding-dress, fruit, cleaning, smoking
   Garder les identifiants de `artwork.json` et les titres du catalogue intégré. Voyage et Bijoux
   emploient des orthographes anglaises différentes dans le brief et sur la page.
 
-## Brancher le lot
+## Reproduire l'intégration depuis la branche des textes
 
-À faire une fois les 20 packs d'images et l'illustration du guide créés.
+Ces étapes documentent l'import initial. Ne pas les rejouer sur le catalogue à 260 symboles.
+Les 20 packs et le guide sont décrits dans [le manifeste des peintures](artwork.json).
 
 1. Vérifier sans rien écrire, puis intégrer :
 
@@ -79,10 +80,11 @@ jewelry, urinating, eggs, meat, insects, wedding-dress, fruit, cleaning, smoking
    et `"guide.holiday-winter-dream-symbols": "holiday-winter-dream-symbols-v1"` dans
    `docs-src/config/page-illustrations.json`.
 
-4. `npm run docs:build`, commit, puis `node scripts/check-public-url-stability.js --extend-baseline`
+4. Après vérification du lot sur le CDN, `npm run docs:build`, commit, puis
+   `node scripts/check-public-url-stability.js --extend-baseline`
    sur un arbre propre : la base d'URL passe de 1939 à 2065 chemins (120 fiches et 6 pages de guide).
 
-5. Compteurs écrits en dur à mettre à jour :
+5. Compteurs concernés par le changement de catalogue
 
    | Fichier | Avant | Après |
    | --- | --- | --- |
@@ -90,7 +92,7 @@ jewelry, urinating, eggs, meat, insects, wedding-dress, fruit, cleaning, smoking
    | `scripts/docs-partial-coverage.test.js` (lignes 124 à 128) | 248 entrées, 10 guides | 268, 11 |
    | `tools/e2e/tests/site.web.e2e.ts` (lignes 1238 et 1248) | 240 résultats | 260 |
    | `tools/e2e/tests/dreamer-symbol-dictionary.web.e2e.ts` | nombre à la lettre D | « Danser » s'y ajoute |
-   | `shared/i18n/locales/*.ts`, `release_notes.symbols.*` | « 240 symboles » | à décider avec Thanh |
+   | `shared/i18n/locales/*.ts`, `release_notes.symbols.*` | « 240 symboles » | historique conservé |
 
    Les commentaires qui parlent des « 240 packs » (`site.web.e2e.ts`, `site-atlas.web.e2e.ts`,
    `symbol-rollout-report.mjs`, `atlas-workflow-cases.mjs`) et `NEW_SYMBOL_PACKS` dans
@@ -101,7 +103,7 @@ jewelry, urinating, eggs, meat, insects, wedding-dress, fruit, cleaning, smoking
 Déjà fait dans la PR des textes : le motif de fond de chaque fiche
 (`scripts/lib/docs-components/reverie-themes.js`), sans lequel la page n'est pas générée.
 
-## Essai du 19 décembre 2026
+## Essai préalable du 19 décembre 2026 sans les illustrations
 
 Intégration jouée sur une branche locale jetable, puis supprimée :
 

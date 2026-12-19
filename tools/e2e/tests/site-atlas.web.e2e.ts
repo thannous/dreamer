@@ -221,7 +221,7 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
     }
     if (index === 1) {
       await browser.emulateMedia({ reducedMotion: 'no-preference' });
-      // The completed 240-pack rollout now includes deer. Keep a concrete late-pack
+      // Deer now has a complete pack. Keep a concrete late-pack
       // counterexample here: treating it as an unillustrated article would hide its
       // side painting, three scenes and common motion engine.
       await app.open('/en/symbols/deer.html');
