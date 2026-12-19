@@ -24,7 +24,14 @@ export interface LocalizedDreamGuideContent {
 }
 
 export interface LocalizedPracticalDreamGuideContent extends LocalizedDreamGuideContent {
-  essentialPoints: string[];
+  sections: [GuideSection, GuideSection, GuideSection, GuideSection];
+}
+
+// The four positions are also the stable bookmarks shared by all translations.
+export interface GuideSection {
+  heading: string;
+  paragraphs: string[];
+  notes?: { label: string; text: string }[];
 }
 
 interface LocalizedDreamGuideFields<TContent extends LocalizedDreamGuideContent> {
@@ -47,7 +54,6 @@ export interface PracticalDreamGuide
   extends LocalizedDreamGuideFields<LocalizedPracticalDreamGuideContent> {
   kind: 'practical';
   id: PracticalDreamGuideId;
-  readingMinutes: number;
 }
 
 export type DreamGuide = SymbolDreamGuide | PracticalDreamGuide;
@@ -61,10 +67,8 @@ export interface DreamGuideUiCopy {
   guideLabel: string;
   practicalLabel: string;
   symbolGuidesLabel: string;
-  essentialsHeading: string;
   symbolsHeading: string;
   conclusionHeading: string;
-  readingTime: (minutes: number) => string;
   symbolCount: (count: number) => string;
   notFound: string;
 }

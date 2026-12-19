@@ -2,8 +2,8 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-import { DreamFilms } from '../DreamFilms';
-import { getFilmCopy } from '../copy';
+import { DreamFilm } from '../DreamFilms';
+import { getFilmCopy, type FilmId } from '../copy';
 
 const mockPush = jest.fn();
 let mockCount = 0;
@@ -37,6 +37,7 @@ jest.mock('../DreamScene', () => (props: { onFailure: () => Promise<void>; onRea
 });
 
 const copy = getFilmCopy('fr');
+const renderFilm = (id: FilmId) => render(<DreamFilm id={id} language="fr" />);
 const exactSpacing = { normalizer: (text: string) => text };
 const tap = (id: string) => fireEvent.click(screen.getByTestId(`film.${id}`));
 
@@ -48,13 +49,15 @@ beforeEach(() => {
 afterEach(() => { cleanup(); jest.useRealTimers(); });
 
 it('keeps the complete script usable if the GPU is unavailable or takes too long', async () => {
-  render(<DreamFilms language="fr" />);
+  const sea = renderFilm('meaning');
   tap('open.meaning');
   await act(async () => mockFail());
   expect(screen.getByText(copy.still)).toBeTruthy();
   for (const cue of copy.films.meaning.cues) expect(screen.getByText(cue, exactSpacing)).toBeTruthy();
   tap('close');
   expect(mockPush).not.toHaveBeenCalled();
+  sea.unmount();
+  renderFilm('memory');
   tap('open.memory');
   act(() => { jest.advanceTimersByTime(16000); });
   expect(screen.getByText(copy.still)).toBeTruthy();
@@ -64,7 +67,7 @@ it('keeps the complete script usable if the GPU is unavailable or takes too long
 });
 
 it('pauses the scene for the transcript and opens the water guide', async () => {
-  render(<DreamFilms language="fr" />);
+  renderFilm('meaning');
   tap('open.meaning');
   await act(async () => mockReady());
   tap('next');
@@ -81,7 +84,7 @@ it('pauses the scene for the transcript and opens the water guide', async () => 
 
 it.each([0, 1, 2])('offers a comparison only with two entries, with %i available', async count => {
   mockCount = count;
-  render(<DreamFilms language="fr" />);
+  renderFilm('patterns');
   tap('open.patterns');
   await act(async () => mockReady());
   tap('transcript');
@@ -97,16 +100,33 @@ it.each([0, 1, 2])('offers a comparison only with two entries, with %i available
   }
 });
 
-it('explains each film before playing, then lets the dreamer act even during loading', () => {
-  render(<DreamFilms language="fr" />);
-  for (const film of Object.values(copy.films)) expect(screen.getByText(film.question, exactSpacing)).toBeTruthy();
+it.each(Object.keys(copy.films) as FilmId[])('offers a single contextual film for %s', id => {
+  renderFilm(id);
+  expect(screen.getAllByTestId(/^film\.open\./)).toHaveLength(1);
+  expect(screen.getByText(copy.films[id].question, exactSpacing)).toBeTruthy();
+  expect(screen.getByText(copy.films[id].title, exactSpacing)).toBeTruthy();
+});
+
+it.each(['exam', 'awakening'] as const)('continues the same article after %s', async id => {
+  renderFilm(id);
+  tap('open.' + id);
+  await act(async () => mockReady());
+  tap('transcript');
+  for (const cue of copy.films[id].cues) expect(screen.getByText(cue, exactSpacing)).toBeTruthy();
+  tap('action');
+  expect(screen.queryByTestId('film.close')).toBeNull();
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+it('lets the dreamer act even during loading', () => {
+  renderFilm('memory');
   tap('open.memory');
   tap('action');
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/recording', params: { film: 'memory', mode: 'text', intent: 'fresh' } });
 });
 
 it('pauses on a scene tap and resumes at the same moment', async () => {
-  render(<DreamFilms language="fr" />);
+  renderFilm('memory');
   tap('open.memory');
   await act(async () => mockReady());
   act(() => { jest.advanceTimersByTime(4000); });
@@ -120,7 +140,7 @@ it('pauses on a scene tap and resumes at the same moment', async () => {
 
 it('shows only the two latest stories on demand and returns to the paused scene', async () => {
   mockCount = 3;
-  render(<DreamFilms language="fr" />);
+  renderFilm('patterns');
   tap('open.patterns');
   await act(async () => mockReady());
   tap('next');
@@ -136,7 +156,7 @@ it('shows only the two latest stories on demand and returns to the paused scene'
 
 it('still offers a route back to the transcript if animation is unavailable', async () => {
   mockCount = 2;
-  render(<DreamFilms language="fr" />);
+  renderFilm('patterns');
   tap('open.patterns');
   await act(async () => mockFail());
   tap('action');
