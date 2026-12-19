@@ -32,6 +32,7 @@
   "alternativesTableCaption": "Comparatif fonctionnel de 11 applications de journal de rêves",
   "alternativesTableHint": "Sur les écrans plus petits, chaque application est présentée sous forme de fiche avec les critères répétés.",
   "alternativesTableSource": "Source officielle",
+  "alternativesTableSourceNote": "Note de source",
   "alternativesTableReviewed": "Vérifié le",
   "alternativesTableJump": "Aller à une application",
   "alternativesChart": {

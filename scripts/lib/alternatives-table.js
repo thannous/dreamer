@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { STATIC_DATA_DIR, getLanguageTag, getStaticPagePath } = require('./docs-site-config');
+const { STATIC_DATA_DIR, getLanguageTag, getStaticPagePath, siteConfig } = require('./docs-site-config');
 const { escapeHtml } = require('./docs-source-utils');
 
 const COMPARISON_DATA_PATH = path.join(
@@ -14,6 +14,7 @@ const TABLE_COPY_KEYS = [
   'alternativesTableHint',
   'alternativesTableJump',
   'alternativesTableSource',
+  'alternativesTableSourceNote',
   'alternativesTableReviewed',
 ];
 
@@ -231,19 +232,20 @@ function formatReviewDate(value, languageTag) {
   }).format(date);
 }
 
-function renderRowHeader({ attributes, content, app, record, labels, languageTag, columnLabel }) {
+function renderRowHeader({ attributes, content, app, record, noteId, labels, languageTag, columnLabel }) {
   let tag = `<th${attributes}>`;
   tag = setAttribute(tag, 'scope', 'row');
   tag = setAttribute(tag, 'data-label', columnLabel);
   tag = updateClassNames(tag, { add: ['alternatives-table-row-header'] });
 
-  const sourceLabel = labels.alternativesTableSource;
+  const sourceLabel = noteId ? labels.alternativesTableSourceNote : labels.alternativesTableSource;
+  const href = noteId ? `#${noteId}` : record.source_url;
   const reviewedLabel = labels.alternativesTableReviewed;
   const sourceLink = [
-    `<a href="${escapeHtml(record.source_url)}"`,
+    `<a href="${escapeHtml(href)}"`,
     ' class="alternatives-table-source-link"',
     ` aria-label="${escapeHtml(`${sourceLabel}: ${app}`)}"`,
-    ' rel="nofollow noopener noreferrer" target="_blank">',
+    noteId ? '>' : ' rel="nofollow noopener noreferrer" target="_blank">',
     `${escapeHtml(sourceLabel)}</a>`,
   ].join('');
   const reviewDate = `<time datetime="${escapeHtml(record.last_reviewed)}">${escapeHtml(
@@ -317,6 +319,15 @@ function enhanceAlternativesTable(
     seenApps.add(app);
     rowCount += 1;
 
+    // The English CSV uses a shareable URL. On the site, open the note in the reader's language.
+    const slug = app.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const fragment = `source-${slug}`;
+    const noteId = record.source_url === `${siteConfig.domain}${getStaticPagePath('page.alternatives', 'en')}#${fragment}`
+      ? fragment : null;
+    if (noteId && !source.includes(`id="${noteId}"`)) {
+      throw new Error(`Missing comparison source note for ${app} in ${lang}`);
+    }
+
     let cellIndex = 0;
     const enhancedCells = rowHtml.replace(
       /<td\b([^>]*)>([\s\S]*?)<\/td>/gi,
@@ -330,6 +341,7 @@ function enhanceAlternativesTable(
             content,
             app,
             record,
+            noteId,
             labels,
             languageTag,
             columnLabel,
@@ -340,7 +352,7 @@ function enhanceAlternativesTable(
         return `${tag}<span class="alternatives-table-value">${content}</span></td>`;
       }
     );
-    const id = 'compare-' + app.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const id = 'compare-' + slug;
     jumps.push(`<a href="#${id}">${escapeHtml(app)}</a>`);
     return `<tr${rowAttrs} id="${id}">${enhancedCells}</tr>`;
   });

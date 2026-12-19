@@ -32,6 +32,7 @@
   "alternativesTableCaption": "Feature comparison of 11 dream journal apps",
   "alternativesTableHint": "On smaller screens, each app is presented as a card with the comparison labels repeated.",
   "alternativesTableSource": "Official source",
+  "alternativesTableSourceNote": "Source note",
   "alternativesTableReviewed": "Reviewed",
   "alternativesTableJump": "Jump to an app",
   "alternativesChart": {

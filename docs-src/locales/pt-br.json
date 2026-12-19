@@ -31,6 +31,7 @@
   "alternativesTableCaption": "Comparação de recursos de 11 aplicativos de diário de sonhos",
   "alternativesTableHint": "Em telas menores, cada aplicativo é apresentado como um cartão com os critérios repetidos.",
   "alternativesTableSource": "Fonte oficial",
+  "alternativesTableSourceNote": "Nota sobre a fonte",
   "alternativesTableReviewed": "Revisado em",
   "alternativesTableJump": "Ir para um app",
   "alternativesChart": {
