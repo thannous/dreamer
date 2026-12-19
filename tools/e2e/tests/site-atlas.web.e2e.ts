@@ -334,7 +334,12 @@ test('phone readers reach the French atlas scenes below the fixed navigation', {
     expect(phone.src).toMatch(new RegExp('/atlas-six-v2/' + page.id + '/portrait-[0-9]+-[0-9a-f]{12}\\.(?:avif|webp)$'));
     expect(phone.painted).toBeLessThanOrEqual(phone.viewport.width * 1.01);
     expect(phone.scene).toBe('portrait');
-    const portrait = surfaceNamed(await browser.evaluate(readSurfaces, ['hero']), 'hero');
+    // The hero can be ready one frame before its two cloned textures have dimensions.
+    let portrait!: ReturnType<typeof readSurfaces>[number];
+    await expect.poll(async () => {
+      portrait = surfaceNamed(await browser.evaluate(readSurfaces, ['hero']), 'hero');
+      return portrait?.decoded;
+    }, { timeout: 15_000, intervals: motionIntervals, message: `${page.id}: the portrait textures have loaded` }).toBe(true);
     expect(portrait.channels).toEqual(['a', 'b']);
     expect(portrait.stretch.every(gap => gap < 0.01), `${page.id}: the portrait's textures keep their ratio`).toBe(true);
     expect(phone.navGround).toBe('rgba(0, 0, 0, 0)');
