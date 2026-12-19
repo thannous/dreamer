@@ -17,10 +17,10 @@ cartes de profondeur et les fonds prolongés sont dans `depth/`. `build.mjs --bu
 
 ## La page (`index.html`)
 
-- **Le tableau en scène.** Le héros occupe tout l'écran et y reste pendant deux écrans et demi de
-  défilement. La page pilote la caméra (`drive`) : elle avance, se rapproche du sujet, et la mise au
-  point voyage du plan de repos au premier plan, puis au lointain. Trois textes se succèdent sur le
-  tableau : le titre et le résumé, la phrase qui ouvre la fiche, la question qui ouvre sa lecture.
+- **Le tableau en ouverture.** Le héros ouvre la page avec le titre et le résumé, et laisse voir le
+  début de la fiche, comme sur les fiches du site : on arrive directement sur « Que signifie-t-il ? »
+  (demande de Thanh ; une première version retenait le tableau pendant deux écrans et demi avec deux
+  textes intermédiaires, retirés). En quittant le tableau, la page fait avancer la caméra (`drive`).
 - **La fiche.** Sous le tableau, la fiche du symbole telle que le site la publie
   (`renderAtlasArticle` dans `generate-symbol-pages.js`) : même ordre, mêmes titres, mêmes textes,
   lus par `build.mjs` dans le lot et les configurations. Signification à côté de la plaque, scènes
