@@ -47,7 +47,8 @@ for (const theme of ['light', 'dark'] as const) {
     expect(searchBox.y).toBeLessThan((await modes.boundingBox())!.y);
     await page.getByTestId('symbol-letter-D').click();
     await expect(page.getByTestId('symbol-letter-D')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./)).toHaveCount(9);
+    await expect(page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./)).toHaveCount(10);
+    await expect(page.getByTestId('symbol.item.dancing')).toContainText('Danser');
     for (const [id, name] of [['deceased-person', 'Défunt / Personne décédée'], ['teeth', 'Dents (perdre ses dents)']]) {
       const row = page.getByTestId(`symbol.item.${id}`);
       await completeTitle(row.getByText(name, { exact: true }), row);
@@ -233,7 +234,8 @@ test('dictionary keeps the visible symbol across compact and illustrated layouts
   const items = page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./);
   // Move past the header to a known symbol. The first scroll lets FlatList
   // mount the following batch before it lines up the second destination.
-  for (const id of ['bee', 'apocalypse']) {
+  // Araignée is tenth in French, so it must land in the right column.
+  for (const id of ['bee', 'spider']) {
     const symbol = page.getByTestId(`symbol.item.${id}`);
     await expect.poll(async () => {
       await symbol.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
@@ -244,7 +246,7 @@ test('dictionary keeps the visible symbol across compact and illustrated layouts
     id: el.getAttribute('data-testid')!, rect: el.getBoundingClientRect().toJSON() as DOMRect,
   })).filter(({ rect }) => rect.bottom > 12 && rect.top < innerHeight)
     .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left));
-  await expect.poll(async () => (await topRow())[0]?.id).toBe('symbol.item.apocalypse');
+  await expect.poll(async () => (await topRow())[0]?.id).toBe('symbol.item.spider');
   const compact = await topRow();
   const anchor = page.getByTestId(compact[0].id);
   await page.setViewportSize({ width: 951, height: 669 });

@@ -88,6 +88,29 @@ test('an incomplete pack, a wrong sha256 or a texture without real alpha is refu
   refused(/hero: ratio 1\.0000 \(1000×1000\) is outside its orientation range 1\.5–2/);
 });
 
+test('scene IDs can preserve long variation titles without widening symbol IDs or admitting paths', async () => {
+  const f = await fixture();
+  const id = 'a-relative-who-has-died-sits-at-the-table';
+  const { 'scene-pleine': first, ...others } = f.pack.roles;
+  const withScene = (slug) => ({
+    ...f.pack,
+    sceneIds: [slug, ...f.pack.sceneIds.slice(1)],
+    roles: { ...others, [`scene-${slug}`]: first },
+  });
+  f.save(withScene(id));
+  const dry = f.run('--dry-run');
+  assert.equal(dry.status, 0, dry.stderr);
+  for (const invalid of ['../table', 'a'.repeat(81)]) {
+    f.save(withScene(invalid));
+    const refused = f.run('--dry-run');
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /scene id .* must match/);
+  }
+  f.save({ ...f.pack, symbolId: id });
+  assert.match(f.run('--dry-run').stderr, /symbolId must match/);
+  assert.deepEqual(listFiles(f.out), []);
+});
+
 test('the pack cannot write outside its prefix nor read outside its input root', async () => {
   const f = await fixture();
   const refused = (pattern) => {
