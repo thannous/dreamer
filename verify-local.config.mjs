@@ -111,6 +111,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/quota/limits.ts', 'apps/lucid/core/lib/audio.ts',
   'apps/meditation/eas.json', 'apps/meditation/lib/env.ts',
   'data/app/dream-guides.json', 'data/app/dream-symbols.json', 'data/app/dream-symbols-extended.json',
+  'data/symbol-lots/lot-260/images.json', 'data/symbol-lots/lot-260/artwork.json',
   'data/practicalDreamGuides.ts', 'shared/i18n/language.ts',
   'supabase/functions/api/lib/aiLanguage.ts', 'supabase/functions/api/lib/aiRequestPolicy.ts',
   'supabase/functions/api/lib/constants.ts', 'supabase/functions/api/lib/prompts.ts',
