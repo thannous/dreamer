@@ -1,0 +1,303 @@
+{
+  "schema": "noctalia.symbol-relief-prototype/1",
+  "note": "Réglages de relief des trois prototypes. focus et far sont lus dans les cartes de profondeur (depth.py --sample) ; les points sont en fractions de la peinture, depuis son coin supérieur gauche. spark = [seuil de luminance, force, finesse, vitesse] du scintillement ; motes = poussières en suspension (fall positif : elles tombent). dofFocus = plan net au repos du rendu cinéma. life = scène vivante du cadrage (voir l'en-tête de symbol-relief.js) : les rayons et distances sont en hauteurs de peinture ; rays.plane place les rayons entre le fond (0) et le sujet (1). scenes = plan immobile et lointain de chaque scène courante (lus dans sa carte).",
+  "symbols": {
+    "christmas": {
+      "layers": ["beyond", "attach"],
+      "landscape": {
+        "subject": [0.84, 0.45],
+        "focus": 0.298,
+        "farAt": [0.6, 0.3],
+        "far": 0.035,
+        "light": [0.84, 0.42],
+        "dofFocus": 0.26,
+        "life": {
+          "bursts": [
+            [0.845, 0.4, 0.42, 6.5, 0, 1, 0.85, 0.6]
+          ],
+          "burstK": [0.6, 0.9, 1.1, 0.12],
+          "warm": true,
+          "lamps": [
+            [0.237, 0.37, 0.07, 0.55, 1, 0.78, 0.45, 1.8],
+            [0.7, 0.335, 0.045, 0.5, 1, 0.8, 0.5, 2.3],
+            [0.84, 0.45, 0.3, 0.14, 1, 0.85, 0.6, 0.5],
+            [0.8, 0.82, 0.16, 0.2, 1, 0.82, 0.55, 0.7]
+          ],
+          "rays": {
+            "from": [0.63, 0.02],
+            "angle": -0.56,
+            "spread": 0.5,
+            "strength": 0.3,
+            "plane": 1.15,
+            "count": 7,
+            "reach": 1.3,
+            "color": [0.6, 0.66, 1]
+          }
+        }
+      },
+      "portrait": {
+        "subject": [0.78, 0.4],
+        "focus": 0.231,
+        "farAt": [0.6, 0.22],
+        "far": 0.071,
+        "light": [0.78, 0.4],
+        "dofFocus": 0.2,
+        "life": {
+          "bursts": [
+            [0.79, 0.37, 0.17, 6.5, 0, 1, 0.85, 0.6]
+          ],
+          "burstK": [0.6, 0.9, 1.1, 0.12],
+          "warm": true,
+          "lamps": [
+            [0.2, 0.365, 0.03, 0.55, 1, 0.78, 0.45, 1.8],
+            [0.655, 0.35, 0.02, 0.5, 1, 0.8, 0.5, 2.3],
+            [0.79, 0.4, 0.14, 0.14, 1, 0.85, 0.6, 0.5],
+            [0.75, 0.56, 0.07, 0.2, 1, 0.82, 0.55, 0.7]
+          ],
+          "rays": {
+            "from": [0.6, 0.1],
+            "angle": -0.3,
+            "spread": 0.45,
+            "strength": 0.3,
+            "plane": 1.15,
+            "count": 7,
+            "reach": 3,
+            "color": [0.6, 0.66, 1]
+          }
+        }
+      },
+      "spark": [0.6, 1.6, 70, 1.6],
+      "motes": {
+        "density": 8,
+        "fall": -0.012,
+        "alpha": 0.15,
+        "radius": 0.075,
+        "color": [1, 0.88, 0.68]
+      },
+      "scenes": {
+        "a-decorated-christmas-tree": {
+          "focus": 0.502,
+          "far": 0.035
+        },
+        "christmas-out-of-season": {
+          "focus": 0.525,
+          "far": 0.0
+        },
+        "christmas-with-a-loved-one-who-has-died": {
+          "focus": 0.596,
+          "far": 0.122
+        }
+      }
+    },
+    "dancing": {
+      "layers": ["front", "mid"],
+      "landscape": {
+        "subject": [0.7, 0.36],
+        "focus": 0.494,
+        "farAt": [0.45, 0.3],
+        "far": 0.178,
+        "light": [0.8, 0.14],
+        "dofFocus": 0.47,
+        "life": {
+          "lamps": [
+            [0.81, 0.065, 0.2, 0.12, 0.9, 0.86, 1, 0.35],
+            [0.84, 0.82, 0.16, 0.16, 1, 0.9, 0.75, 0.5],
+            [0.72, 0.5, 0.25, 0.12, 1, 0.9, 0.75, 0.4]
+          ],
+          "rays": {
+            "from": [0.81, 0.065],
+            "angle": -0.99,
+            "spread": 0.7,
+            "strength": 0.3,
+            "plane": 0.75,
+            "count": 8,
+            "reach": 0.9,
+            "color": [0.82, 0.78, 1]
+          },
+          "flows": [
+            {
+              "box": [0.22, 0.34, 1.02, 1.0],
+              "amp": [0.003, 0.0025],
+              "scale": 5,
+              "speed": 0.3,
+              "lum": [0.42, 0.72],
+              "kind": 2
+            },
+            {
+              "box": [0, 0.56, 1, 1.02],
+              "amp": [0.004, 0.001],
+              "scale": 8,
+              "speed": 0.35,
+              "ref": 0.03,
+              "kind": 1
+            }
+          ]
+        }
+      },
+      "portrait": {
+        "subject": [0.65, 0.33],
+        "focus": 0.333,
+        "farAt": [0.28, 0.28],
+        "far": 0.082,
+        "light": [0.74, 0.2],
+        "dofFocus": 0.32,
+        "life": {
+          "lamps": [
+            [0.75, 0.21, 0.075, 0.12, 0.9, 0.86, 1, 0.35],
+            [0.72, 0.52, 0.07, 0.16, 1, 0.9, 0.75, 0.5],
+            [0.66, 0.4, 0.1, 0.12, 1, 0.9, 0.75, 0.4]
+          ],
+          "rays": {
+            "from": [0.75, 0.21],
+            "angle": -0.72,
+            "spread": 0.6,
+            "strength": 0.3,
+            "plane": 0.75,
+            "count": 8,
+            "reach": 2.4,
+            "color": [0.82, 0.78, 1]
+          },
+          "flows": [
+            {
+              "box": [0.12, 0.3, 1.02, 0.66],
+              "amp": [0.005, 0.002],
+              "scale": 9,
+              "speed": 0.3,
+              "lum": [0.42, 0.72],
+              "kind": 2
+            },
+            {
+              "box": [0, 0.42, 1, 0.76],
+              "amp": [0.006, 0.0008],
+              "scale": 14,
+              "speed": 0.35,
+              "ref": 0.03,
+              "kind": 1
+            }
+          ]
+        }
+      },
+      "spark": [0.7, 0.8, 55, 1.2],
+      "motes": {
+        "density": 8,
+        "fall": -0.008,
+        "alpha": 0.16,
+        "radius": 0.08,
+        "color": [0.93, 0.88, 1]
+      },
+      "scenes": {
+        "dancing-alone": {
+          "focus": 0.533,
+          "far": 0.086
+        },
+        "dancing-with-someone-who-has-died": {
+          "focus": 0.6,
+          "far": 0.078
+        },
+        "dancing-with-someone": {
+          "focus": 0.384,
+          "far": 0.094
+        }
+      }
+    },
+    "fireworks": {
+      "layers": ["far", "surface"],
+      "landscape": {
+        "subject": [0.3, 0.72],
+        "focus": 0.292,
+        "farAt": [0.7, 0.2],
+        "far": 0,
+        "light": [0.73, 0.2],
+        "dofFocus": 0.2,
+        "life": {
+          "bursts": [
+            [0.735, 0.17, 0.27, 7.5, 0, 1, 0.84, 0.58],
+            [0.525, 0.285, 0.13, 6.1, 2.2, 1, 0.84, 0.58],
+            [0.915, 0.185, 0.125, 5.3, 3.9, 1, 0.84, 0.58],
+            [0.52, 0.14, 0.06, 4.4, 1.1, 0.9, 0.86, 1],
+            [0.872, 0.32, 0.07, 4.9, 2.9, 1, 0.7, 0.85],
+            [0.662, 0.355, 0.055, 4.1, 0.6, 1, 0.84, 0.58]
+          ],
+          "burstK": [0.5, 0.65, 3, 0.8],
+          "sky": [0.06, 0.08, 0.42, 0.34],
+          "skyR": 0.17,
+          "skyHide": 0.2,
+          "water": [0.6, 0.04, 1],
+          "lamps": [
+            [0.968, 0.335, 0.07, 0.5, 1, 0.8, 0.5, 1.6],
+            [0.922, 0.47, 0.04, 0.4, 1, 0.8, 0.5, 2.1],
+            [0.375, 0.575, 0.05, 0.35, 1, 0.8, 0.5, 1.2]
+          ],
+          "flows": [
+            {
+              "box": [0, 0.58, 1, 1.02],
+              "amp": [0.006, 0.0012],
+              "scale": 9,
+              "speed": 0.5,
+              "ref": 0.04,
+              "kind": 1
+            }
+          ]
+        }
+      },
+      "portrait": {
+        "subject": [0.3, 0.5],
+        "focus": 0.175,
+        "farAt": [0.6, 0.15],
+        "far": 0,
+        "light": [0.66, 0.26],
+        "dofFocus": 0.14,
+        "life": {
+          "bursts": [
+            [0.63, 0.25, 0.107, 7.5, 0, 1, 0.84, 0.58],
+            [0.38, 0.305, 0.062, 6.1, 2.2, 1, 0.84, 0.58],
+            [0.88, 0.275, 0.05, 5.3, 3.9, 1, 0.84, 0.58],
+            [0.385, 0.25, 0.028, 4.4, 1.1, 0.9, 0.86, 1],
+            [0.83, 0.33, 0.028, 4.9, 2.9, 1, 0.7, 0.85],
+            [0.56, 0.345, 0.022, 4.1, 0.6, 1, 0.84, 0.58]
+          ],
+          "burstK": [0.5, 0.65, 3, 0.8],
+          "sky": [0.1, 0.06, 0.9, 0.15],
+          "skyR": 0.07,
+          "skyHide": 0.2,
+          "water": [0.468, 0.04, 1],
+          "lamps": [
+            [0.93, 0.36, 0.03, 0.5, 1, 0.8, 0.5, 1.6]
+          ],
+          "flows": [
+            {
+              "box": [0, 0.455, 1, 0.66],
+              "amp": [0.008, 0.0008],
+              "scale": 16,
+              "speed": 0.5,
+              "ref": 0.04,
+              "kind": 1
+            }
+          ]
+        }
+      },
+      "spark": [0.6, 1.1, 80, 2.4],
+      "motes": {
+        "density": 9,
+        "fall": 0.035,
+        "alpha": 0.22,
+        "radius": 0.05,
+        "color": [1, 0.82, 0.55]
+      },
+      "scenes": {
+        "fireworks-falling-on-you": {
+          "focus": 0.2,
+          "far": 0.0
+        },
+        "fireworks-going-off-inside-the-house": {
+          "focus": 0.267,
+          "far": 0.09
+        },
+        "fireworks-in-the-night-sky": {
+          "focus": 0.2,
+          "far": 0.0
+        }
+      }
+    }
+  }
+}

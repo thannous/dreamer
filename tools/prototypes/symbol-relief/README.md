@@ -1,0 +1,112 @@
+# Prototype : relief des tableaux de symboles
+
+Essai demandé par Thanh le 19 décembre 2026 sur Noël, Danser et Feu d'artifice, à partir de
+[symboles-lot-260-relief.md](../../../doc_web_interne/docs/symboles-lot-260-relief.md). Rien ici n'est
+branché au site : ce dossier n'est ni construit ni publié par `docs:build`.
+
+## Voir le prototype
+
+```bash
+node tools/prototypes/symbol-relief/build.mjs      # régénère data.js depuis les configurations
+python3 -m http.server 8765 -d tools/prototypes/symbol-relief   # puis http://localhost:8765
+```
+
+Les peintures et les deux textures viennent du CDN (version épinglée dans `site-media.json`). Les
+cartes de profondeur et les fonds prolongés sont dans `depth/`. `build.mjs --bundle <dossier>` produit une copie autonome
+(peintures téléchargées), celle qui sert à la page de démonstration montrée à Thanh.
+
+## La page (`index.html`)
+
+- **Le tableau en scène.** Le héros occupe tout l'écran et y reste pendant deux écrans et demi de
+  défilement. La page pilote la caméra (`drive`) : elle avance, se rapproche du sujet, et la mise au
+  point voyage du plan de repos au premier plan, puis au lointain. Trois textes se succèdent sur le
+  tableau : le titre et le résumé, la phrase qui ouvre la fiche, la question qui ouvre sa lecture.
+- **La fiche.** Sous le tableau, la fiche du symbole telle que le site la publie
+  (`renderAtlasArticle` dans `generate-symbol-pages.js`) : même ordre, mêmes titres, mêmes textes,
+  lus par `build.mjs` dans le lot et les configurations. Signification à côté de la plaque, scènes
+  courantes à choisir, questions à se poser, lecture détaillée, variations, FAQ, symboles associés.
+  Les blocs d'appel vers l'application ne sont pas repris.
+- **Les scènes.** La peinture de la scène choisie prend le relief elle aussi (carte de profondeur à
+  512 px dans `depth/<symbole>-scene-<scène>.png`, réglages dans `relief.json`, clé `scenes`).
+
+## Ce que fait le moteur (`symbol-relief.js`)
+
+Un canevas WebGL posé sur l'image du héros. Le tableau reste une seule image : c'est une carte de
+profondeur en niveaux de gris (blanc = proche) qui dit de combien chaque pixel se décale.
+
+- **Plans.** Lancer de rayon court dans la carte (20 pas, 14 sur écran tactile). Le plan `focus`
+  (le sujet) ne bouge pas, ce qui est devant et ce qui est derrière glissent en sens opposés.
+  Le décalage retombe à zéro sur les bords : aucune bordure vide, aucun zoom de compensation.
+- **Avancée.** En plus du décalage latéral, la caméra avance vers le sujet (`pivot`) : à l'arrivée
+  sur la page avec un court balayage, au défilement, et par une respiration lente au repos. Ce qui
+  est proche grandit plus vite que le fond.
+- **Silhouettes.** Quand un objet proche glisse, il découvre un fond que la peinture ne contient pas.
+  Le moteur reconnaît ces flancs à la pente du relief le long du regard et y pose un fond prolongé
+  (`back`, calculé une fois par `depth.py --back`), qui reste fixe sous l'objet. Sans ce fichier, il
+  reprend le fond voisin en miroir, adouci.
+- **Textures.** `layer` et `accent` gardent les cycles du moteur actuel (`drift`, `flow`, `pulse`)
+  mais vivent dans la scène : sur un plan à leur distance (`z`), masquées par ce qui est peint
+  devant (`behind`), fixées à la surface (`attach`), ou visibles seulement dans les zones claires
+  (`lit`, la neige derrière la vitre et ses croisillons).
+- **Lumière.** Un halo chaud suit le pointeur, réveille les points déjà clairs et accroche les
+  arêtes tournées vers lui (pente de la carte de profondeur).
+- **Scintillement et poussières.** Les points et traits fins déjà clairs (guirlande, gerbes, reflets)
+  s'avivent chacun à son rythme (`spark`). Des poussières lumineuses flottent sur trois plans,
+  derrière le sujet, devant lui et tout près de l'œil, et passent derrière ce qui est peint plus près
+  (`motes`).
+- **Rendu cinéma** (`setCine`, niveau « Cinéma »). La scène est peinte hors écran avec sa profondeur,
+  puis recomposée : ce qui s'écarte du plan net devient flou (le premier plan déborde sur ce qui
+  l'entoure), les lumières prennent un halo, les hautes lumières se tassent, une vignette et un grain
+  léger ferment l'image. Le plan net suit le pointeur tant qu'il bouge, puis revient au plan de la
+  scène (`dofFocus`) ou à celui que la page impose. Sans cette recomposition (niveaux inférieurs,
+  cible hors écran refusée), le rendu est direct, comme avant.
+- **Scène vivante** (`life`, par cadrage). Gerbes peintes qui s'embrasent par vagues depuis leur
+  centre puis s'éteignent, gerbes nouvelles qui montent et éclatent dans le ciel libre, chacune
+  éclairant la fumée, l'eau et le contour des silhouettes ; guirlande qui s'allume par vagues (tons
+  chauds seulement) ; lampes qui vacillent autour de leur éclat peint ; rayons de lumière entre le
+  fond et le sujet, où les poussières ressortent ; eau, reflets et voile qui ondulent. Un clic ou une
+  tape lance une onde de lumière qui suit le relief, et une gerbe si le point visé est dans le ciel.
+- **Sources de mouvement.** Pointeur sur ordinateur, défilement et glissé horizontal du doigt sur
+  téléphone, dérive lente au repos. Une seule pilote le cadre à la fois. Aucun capteur.
+- **Garde-fous.** Au réglage « À l'arrêt », l'image est seule à l'écran. Sans WebGL ou si un fichier manque,
+  l'image reste seule. Rien n'est rendu hors écran, dans un onglet masqué ou avec la réduction des
+  animations (prise en compte en cours de visite, et aucun fichier chargé si elle est active à
+  l'arrivée ; la boucle de rendu s'arrête d'elle-même, sans dépendre de l'événement du navigateur).
+  La résolution du rendu baisse seule si la cadence passe sous 44 images par seconde.
+- **Paliers.** La carte est lue en 8 bits puis lissée dans les zones presque plates et envoyée en
+  texture à virgule (WebGL 2). Sans ce lissage, des bandes apparaissent dans les aplats sombres.
+
+## Réglages
+
+`relief.json` donne par symbole et par cadrage le point net (`subject` → `focus`), le fond (`far`),
+la position de la lumière au repos et le rôle de chaque texture, et par symbole le scintillement
+(`spark`) et les poussières (`motes`), et par cadrage le plan net au repos (`dofFocus`) et la scène
+vivante (`life`, décrite en tête de `symbol-relief.js`). La page propose quatre niveaux : À l'arrêt,
+Doux (0,55), Spectaculaire (1,8, sans recomposition) et Cinéma (2, avec le rendu cinéma et la scène
+vivante, celui par défaut depuis la demande de Thanh du 19 décembre : « c'est bien mais sois plus
+ambitieux »). Les valeurs `focus` et `far` se lisent dans la carte :
+`python depth.py --sample depth/christmas-hero.png 0.84,0.45`.
+
+Les cartes ont été calculées avec `depth.py` (Depth Anything V2 Small, licence Apache 2.0) sur les
+fichiers `hero-1672` et `portrait-941` publiés. Elles pèsent 22 à 31 Ko chacune.
+
+Les fonds prolongés (`depth/<symbole>-<cadrage>-back.webp`, 41 à 65 Ko) sortent de
+`python depth.py --back hero.webp depth/x-hero.png depth/x-hero-back.webp` : la peinture à demi-taille,
+sans ses premiers plans près des contours francs, avec la profondeur de ce fond dans la couche alpha.
+C'est un remplissage calculé (fond voisin en miroir, puis teinte fondue), pas une peinture : un fond
+repeint par Codex prendra sa place dans le même fichier.
+
+## Limites connues
+
+- Au réglage le plus fort et regard tout au bord, le fond découvert derrière une tête proche est une
+  brume sans détail (spectateurs du feu d'artifice), et les mèches fines suivent le fond. Des calques
+  peints lèvent cette limite : voir le
+  [handoff Codex](../../../doc_web_interne/docs/symboles-relief-handoff-codex.md).
+- La fluidité n'a pas été mesurée sur un vrai processeur graphique (conteneur sans carte). La page
+  affiche la cadence mesurée sur l'appareil.
+- La plaque latérale reste une image fixe. Les scènes n'ont ni fond prolongé ni scène vivante.
+- Les effets de la scène vivante sont placés à la main, par cadrage (centres des gerbes, lampes,
+  source des rayons, zones qui ondulent). Les généraliser aux vingt symboles demande ce réglage pour
+  chacun, ou des repères fournis avec les packs.
+- Le niveau Cinéma coûte plus cher que les autres (six passes de flou à résolution réduite et une
+  recomposition). Il n'a pas été mesuré sur téléphone.
