@@ -1,19 +1,54 @@
-# Prototype : relief des tableaux de symboles
+# Relief des tableaux de symboles : banc de réglage
 
 Essai demandé par Thanh le 19 décembre 2026 sur Noël, Danser et Feu d'artifice, à partir de
-[symboles-lot-260-relief.md](../../../doc_web_interne/docs/symboles-lot-260-relief.md). Rien ici n'est
-branché au site : ce dossier n'est ni construit ni publié par `docs:build`.
+[symboles-lot-260-relief.md](../../../doc_web_interne/docs/symboles-lot-260-relief.md), puis retenu au
+niveau « Cinéma » pour les fiches du site (« oui c'est parfait », « je veux le niveau cinema »).
 
-## Voir le prototype
+## Où vit quoi
+
+| Quoi | Où |
+| --- | --- |
+| Moteur servi par le site | `docs-src/static/js/symbol-relief/<empreinte>/symbol-relief.js` |
+| Cartes de profondeur et fonds prolongés | `docs-src/static/js/symbol-relief/maps/` |
+| Réglages par symbole | `docs-src/config/symbol-relief.json` |
+| Lecture et contrôle des réglages | `scripts/lib/symbol-relief.js` (fiches et banc) |
+| Branchement sur les fiches | `docs-src/static/scripts/generate-symbol-pages.js` (`SYMBOL_RELIEF_PAGES`) |
+| Banc de réglage (ce dossier) | `index.html`, `build.mjs`, `depth.py` |
+
+Une fiche reçoit le relief quand son symbole a une entrée dans `symbol-relief.json`. Ce dossier n'est
+ni construit ni publié par `docs:build` : il sert à régler un tableau avant de l'ajouter.
+
+## Sur les fiches du site
+
+- **Niveau.** Amplitude 2 et rendu Cinéma, sans sélecteur (`SITE_LEVEL` dans `scripts/lib/symbol-relief.js`).
+- **Démarrage.** Après le chargement complet de la page. L'image du héros reste celle de la page, avec sa
+  priorité de chargement ; le moteur en lit une copie par une seconde requête servie par le cache.
+- **Cadrage.** Le héros prend le réglage paysage ou portrait d'après le fichier que le navigateur
+  affiche, et le reprend si ce fichier change (rotation, fenêtre redimensionnée).
+- **Scènes.** La peinture d'une scène ouverte reçoit son relief quand elle approche de l'écran, une
+  seule à la fois.
+- **Moteur commun.** `js/symbol-living` reste chargé. Ses calques sont masqués tant que le relief
+  tourne, et reviennent s'il s'arrête.
+- **Repli.** Sans carte graphique (rendu logiciel), avec la réduction des animations, ou si un fichier
+  manque, la fiche reste telle qu'avant et rien n'est téléchargé. Un appareil qui reste trois
+  secondes sous 22 images par seconde perd le rendu Cinéma, puis le relief s'il ne remonte pas.
+- **Essais.** `window.SymbolReliefOptions = { software: true, unguarded: true }` avant le chargement
+  force le relief sur un rendu logiciel et coupe le garde de cadence ; `window.SymbolRelief.page`
+  donne les instances du héros et de la scène.
+- **Après une retouche du moteur.** Son dossier porte l'empreinte de son contenu (les douze premiers
+  caractères de son SHA-256) : le renommer et mettre `SYMBOL_RELIEF_DIR` à jour, la construction le
+  réclame. Une carte modifiée change seule son `?v=`.
+
+## Voir le banc
 
 ```bash
-node tools/prototypes/symbol-relief/build.mjs      # régénère data.js depuis les configurations
-python3 -m http.server 8765 -d tools/prototypes/symbol-relief   # puis http://localhost:8765
+node tools/prototypes/symbol-relief/build.mjs --bundle /tmp/relief   # page, moteur, cartes, peintures
+python3 -m http.server 8765 -d /tmp/relief                            # puis http://localhost:8765
 ```
 
-Les peintures et les deux textures viennent du CDN (version épinglée dans `site-media.json`). Les
-cartes de profondeur et les fonds prolongés sont dans `depth/`. `build.mjs --bundle <dossier>` produit une copie autonome
-(peintures téléchargées), celle qui sert à la page de démonstration montrée à Thanh.
+`build.mjs` copie le moteur et les cartes du site, télécharge les peintures et les deux textures du
+CDN (version épinglée dans `site-media.json`) et écrit `data.js`. C'est aussi la copie qui sert à la
+page de démonstration montrée à Thanh.
 
 ## La page (`index.html`)
 
@@ -27,7 +62,7 @@ cartes de profondeur et les fonds prolongés sont dans `depth/`. `build.mjs --bu
   courantes à choisir, questions à se poser, lecture détaillée, variations, FAQ, symboles associés.
   Les blocs d'appel vers l'application ne sont pas repris.
 - **Les scènes.** La peinture de la scène choisie prend le relief elle aussi (carte de profondeur à
-  512 px dans `depth/<symbole>-scene-<scène>.png`, réglages dans `relief.json`, clé `scenes`).
+  512 px dans `maps/<symbole>-scene-<scène>.png`, réglages dans `symbol-relief.json`, clé `scenes`).
 
 ## Ce que fait le moteur (`symbol-relief.js`)
 
@@ -78,20 +113,20 @@ profondeur en niveaux de gris (blanc = proche) qui dit de combien chaque pixel s
 
 ## Réglages
 
-`relief.json` donne par symbole et par cadrage le point net (`subject` → `focus`), le fond (`far`),
+`docs-src/config/symbol-relief.json` donne par symbole et par cadrage le point net (`subject` → `focus`), le fond (`far`),
 la position de la lumière au repos et le rôle de chaque texture, et par symbole le scintillement
 (`spark`) et les poussières (`motes`), et par cadrage le plan net au repos (`dofFocus`) et la scène
 vivante (`life`, décrite en tête de `symbol-relief.js`). La page propose quatre niveaux : À l'arrêt,
 Doux (0,55), Spectaculaire (1,8, sans recomposition) et Cinéma (2, avec le rendu cinéma et la scène
 vivante, celui par défaut depuis la demande de Thanh du 19 décembre : « c'est bien mais sois plus
 ambitieux »). Les valeurs `focus` et `far` se lisent dans la carte :
-`python depth.py --sample depth/christmas-hero.png 0.84,0.45`.
+`python depth.py --sample maps/christmas-hero.png 0.84,0.45`.
 
 Les cartes ont été calculées avec `depth.py` (Depth Anything V2 Small, licence Apache 2.0) sur les
 fichiers `hero-1672` et `portrait-941` publiés. Elles pèsent 22 à 31 Ko chacune.
 
-Les fonds prolongés (`depth/<symbole>-<cadrage>-back.webp`, 41 à 65 Ko) sortent de
-`python depth.py --back hero.webp depth/x-hero.png depth/x-hero-back.webp` : la peinture à demi-taille,
+Les fonds prolongés (`maps/<symbole>-<cadrage>-back.webp`, 41 à 65 Ko) sortent de
+`python depth.py --back hero.webp maps/x-hero.png maps/x-hero-back.webp` : la peinture à demi-taille,
 sans ses premiers plans près des contours francs, avec la profondeur de ce fond dans la couche alpha.
 C'est un remplissage calculé (fond voisin en miroir, puis teinte fondue), pas une peinture : un fond
 repeint par Codex prendra sa place dans le même fichier.
@@ -102,8 +137,9 @@ repeint par Codex prendra sa place dans le même fichier.
   brume sans détail (spectateurs du feu d'artifice), et les mèches fines suivent le fond. Des calques
   peints lèvent cette limite : voir le
   [handoff Codex](../../../doc_web_interne/docs/symboles-relief-handoff-codex.md).
-- La fluidité n'a pas été mesurée sur un vrai processeur graphique (conteneur sans carte). La page
-  affiche la cadence mesurée sur l'appareil.
+- La fluidité n'a pas été mesurée sur un vrai processeur graphique (conteneur sans carte). Le banc
+  affiche la cadence mesurée sur l'appareil ; sur les fiches, le garde de cadence coupe le rendu
+  Cinéma puis le relief quand l'appareil ne suit pas.
 - La plaque latérale reste une image fixe. Les scènes n'ont ni fond prolongé ni scène vivante.
 - Les effets de la scène vivante sont placés à la main, par cadrage (centres des gerbes, lampes,
   source des rayons, zones qui ondulent). Les généraliser aux vingt symboles demande ce réglage pour

@@ -1,5 +1,6 @@
 /*!
- * symbol-relief.js — Noctalia · relief des tableaux de l'atlas (prototype)
+ * symbol-relief.js · Noctalia · relief des tableaux de l'atlas
+ * Fiches du site : réglages lus dans <script type="application/json" id="symbol-relief-config"> (voir « Sur les fiches du site » en fin de fichier).
  *
  * Donne une vraie profondeur à un tableau peint d'un seul tenant, à partir d'une carte de
  * profondeur en niveaux de gris (blanc = proche). Un seul canevas WebGL, posé sur l'image :
@@ -23,11 +24,16 @@
  * Amélioration progressive : sans WebGL, image ou carte en échec, mouvement réduit → l'image
  * d'origine reste telle quelle. À l'arrêt (décalage nul), le canevas est identique à l'image.
  * Le rendu s'arrête hors écran et dans un onglet masqué, et baisse seul sa résolution si
- * l'appareil ne tient pas la cadence.
+ * l'appareil ne tient pas la cadence. Avec config.guard, un appareil qui reste sous 22 images par
+ * seconde à la résolution la plus basse perd d'abord le rendu cinéma, puis le relief ; avec
+ * config.hardware, un navigateur sans carte graphique ne démarre pas le relief et ne télécharge rien.
+ * Contrôle, sur l'élément monté : [data-relief="pending|reduced|running|paused|off"].
  *
  * API : SymbolRelief.mount(hero, config) → { setEnabled, setIntensity, setCine, drive, destroy, state }
  *   drive({ dolly, zoom, focus }) : la page pilote la caméra (défilement) ; null rend la main au moteur.
- *   config = { img: HTMLImageElement, position: [x, y] (object-position, 0..1),
+ *   config = { img: HTMLImageElement, position: [x, y] (object-position, 0..1) ou fonction qui le rend,
+ *              cors?: charger une copie lisible de l'image (image d'un autre domaine), insert?: fonction(canvas),
+ *              guard?, hardware? (voir plus haut),
  *              depth: url, focus: 0..1, layers: [layer…], pivot?: [x, y] (sujet, en fractions de peinture),
  *              spark?: [seuil, force, finesse, vitesse], motes?: { density, fall, alpha, radius, color },
  *              cine?: 0..1, dofFocus?: plan net au repos, life?: { bursts, burstK, sky, skyR, water, lamps, rays, flows } }
@@ -344,6 +350,20 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
+  // Un rendu logiciel se reconnaît aussi à son nom : certains navigateurs l'accordent sans signaler de réserve.
+  function software(gl) {
+    var name = '';
+    try {
+      name = String(gl.getParameter(gl.RENDERER) || '');
+      // Chrome et Safari ne donnent ici qu'un nom générique ; Firefox donne le vrai et déconseille l'extension.
+      if (!name || /^webkit webgl$/i.test(name)) {
+        var info = gl.getExtension('WEBGL_debug_renderer_info');
+        if (info) name = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '');
+      }
+    } catch (e) { return false; }
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  }
+
   function load(src) {
     return new Promise(function (resolve, reject) {
       var im = new Image();
@@ -479,6 +499,7 @@
     var intensity = config.intensity == null ? 1 : config.intensity;
     var layers = (config.layers || []).slice(0, MAX_LAYERS);
     var backImage = null;   // fond prolongé derrière les silhouettes (facultatif)
+    var paint = img;        // source de la texture : l'image de la page, ou sa copie lisible (config.cors)
     var W = 0, H = 0, dpr = 1, quality = 1, steps = 0;
     var raf = 0, last = 0, t0 = 0, clock = 0;
     var visible = false, pageVisible = !document.hidden;
@@ -487,16 +508,19 @@
     // Avancée de la caméra et entrée en scène : un balayage qui part de l'image fixe et y revient.
     var dolly = 0, introT = 0, DOLLY = 0.03;
     var copyState = new Float32Array(MAX_LAYERS * MAX_COPIES * 4);
-    var slow = 0, frames = 0, acc = 0;
+    var slow = 0, low = 0, frames = 0, acc = 0;
     var crop = [0, 0, 1, 1], pxToUv = [0, 0];
     // Captures image par image : l'horloge avance seulement par tick().
     var manual = !!config.capture, fake = 0;
 
     function fail(reason) {
+      if (state.status === 'off') return;   // la première raison reste (un contexte rendu se signale ensuite)
       state.status = 'off'; state.reason = reason;
       hero.setAttribute('data-relief', 'off');
       stop();
       canvas.style.opacity = '0';
+      // Un appareil qui ne suit pas récupère aussi la mémoire de la scène.
+      if (reason === 'slow' && gl) { dropTargets(); var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); gl = null; }
     }
 
     function measure() {
@@ -588,6 +612,17 @@
         if (state.fps < 44 && quality > 0.5) { slow++; if (slow >= 2) { quality = Math.max(0.5, quality * 0.8); state.scale = quality; slow = 0; measure(); } }
         else slow = 0;
         acc = 0; frames = 0;
+        // Garde-fou (config.guard) : trois secondes de suite sous 22 images par seconde, et le rendu cinéma
+        // se retire ; trois de plus, et le relief rend la main à l'image d'origine. La résolution s'adapte
+        // d'abord : le compte ne court qu'une fois celle-ci au plus bas, ou si la cadence est très loin du compte.
+        if (config.guard) {
+          low = state.fps < 22 && (quality <= 0.5 || state.fps < 12) ? low + 1 : 0;
+          if (low >= 3) {
+            low = 0;
+            if (cine > 0) { cine = 0; state.guard = 'cine'; dropTargets(); measure(); }
+            else { state.guard = 'off'; fail('slow'); return; }
+          }
+        }
       }
       // Une seule source pilote le cadre : le pointeur ou le doigt quand il est là, la dérive sinon.
       var want = held ? 0 : 1;
@@ -675,7 +710,8 @@
     function stop() {
       if (raf) { root.cancelAnimationFrame(raf); raf = 0; }
       if (!manual) last = 0;   // une pause ne compte pas comme une image longue à la reprise
-      if (state.status === 'ready') hero.setAttribute('data-relief', 'paused');
+      // Mouvement réduit en cours de visite : même état qu'à l'arrivée, l'image d'origine seule.
+      if (state.status === 'ready') hero.setAttribute('data-relief', reduced && reduced.matches ? 'reduced' : 'paused');
       // Mouvement réduit ou relief coupé : retour immédiat à l'image d'origine.
       if (!enabled || (reduced && reduced.matches)) canvas.style.opacity = '0';
     }
@@ -695,6 +731,7 @@
     // Clic ou tape : une onde de lumière part du point touché ; dans le ciel libre, une gerbe y éclate.
     function onClick(e) {
       if (state.status !== 'ready' || cine <= 0 || !running()) return;
+      if (e.target && e.target.closest && e.target.closest('a,button,input,select,textarea,label,summary')) return;
       var at = paintAt(e.clientX, e.clientY), z = depthAt(at[0], at[1]);
       wave = [at[0], at[1], z, clock + 1e-3];
       if (life.sky && z < (life.skyHide == null ? 0.2 : life.skyHide) && at[1] < (life.water ? life.water[0] - 0.04 : 1)) launch(at[0], at[1]);
@@ -734,13 +771,23 @@
       // L'image peut changer de source (portrait ↔ paysage) : la scène est alors reconstruite par l'appelant.
     }
 
+    var gl2 = null;
+    function context() {
+      var opts = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!config.capture,
+        // Sur le site (config.hardware) : pas de relief sans carte graphique, un rendu logiciel saccaderait.
+        failIfMajorPerformanceCaveat: !!config.hardware };
+      // WebGL 2 d'abord : il filtre les textures à virgule, donc une profondeur sans paliers.
+      gl2 = canvas.getContext('webgl2', opts);
+      gl = gl2 || canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+      if (gl && config.hardware && software(gl)) {
+        var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+        gl = gl2 = null;
+      }
+      return !!gl;
+    }
+
     function init(assets) {
       if (destroyed) return;
-      var opts = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!config.capture };
-      // WebGL 2 d'abord : il filtre les textures à virgule, donc une profondeur sans paliers.
-      var gl2 = canvas.getContext('webgl2', opts);
-      gl = gl2 || canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
-      if (!gl) return fail('webgl');
       var coarse = mql('(pointer: coarse)');
       steps = coarse && coarse.matches ? 14 : 20;
       try { prog = program(gl, frag(steps), SCENE_UNIFORMS); } catch (e) { state.error = String(e && e.message || e).slice(0, 400); return fail('shader'); }
@@ -760,7 +807,7 @@
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       try {
-        textures.push(texture(gl, 0, img));
+        textures.push(texture(gl, 0, paint));
         if (gl2) {   // niveaux réduits de la peinture : rendu plus propre quand elle est affichée en petit, et fond adouci sur les flancs
           gl.generateMipmap(gl.TEXTURE_2D);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -827,7 +874,7 @@
       if (!blur) cine = 0;
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); fail('context'); });
       if (!measure()) return fail('size');
-      (config.host || img.parentNode).appendChild(canvas);
+      if (config.insert) config.insert(canvas); else (config.host || img.parentNode).appendChild(canvas);
       state.status = 'ready';
       hero.setAttribute('data-relief', 'paused');
       listen();
@@ -849,8 +896,16 @@
     } else boot();
 
     function boot() {
+      // Le contexte d'abord : sans lui, rien n'est téléchargé.
+      if (!context()) return fail('webgl');
       var backLoad = config.back ? load(config.back).then(function (im) { backImage = im; }, function () {}) : null;
-      Promise.all([backLoad, ready(img), load(config.depth)].concat(layers.map(function (l) { return load(l.src).catch(function () { return null; }); })))
+      // Une image servie par un autre domaine sans accord de lecture ne peut pas devenir une texture :
+      // config.cors en charge une copie lisible, à la même adresse (donc depuis le cache du navigateur).
+      var paintLoad = ready(img).then(function () {
+        if (!config.cors) return img;
+        return load(img.currentSrc || img.src).then(function (copy) { paint = copy; return copy; });
+      });
+      Promise.all([backLoad, paintLoad, load(config.depth)].concat(layers.map(function (l) { return load(l.src).catch(function () { return null; }); })))
         .then(function (r) { init(r.slice(2)); })
         .catch(function () { fail('load'); });
     }
@@ -898,5 +953,118 @@
     };
   }
 
-  root.SymbolRelief = { mount: mount };
+  // Sur les fiches du site.
+  // La fiche décrit son relief dans <script type="application/json" id="symbol-relief-config"> :
+  //   { intensity, cine, spark, motes,
+  //     views: { landscape|portrait: { match, depth, back, focus, far, pivot, light, dofFocus, life, layers } },
+  //     scenes: [{ surface, depth, focus, far }], sceneLook }
+  // Le héros prend le réglage du cadrage affiché, reconnu au début du nom de son fichier (match), et le
+  // reprend si le navigateur change de peinture ; le défilement fait avancer la caméra. Une scène ouverte reçoit
+  // son relief quand elle approche de l'écran, une seule à la fois. Sans ce bloc (banc de réglage), rien ne
+  // démarre seul.
+  // Le moteur commun (js/symbol-living) reste en place : ses calques sont masqués tant que le relief tourne,
+  // et reviennent s'il s'arrête (mouvement réduit, appareil trop lent, pas de carte graphique).
+  var STYLE_ID = 'symbol-relief-style';
+  var STYLE = '[data-relief]{touch-action:pan-y pinch-zoom}' +
+    '[data-relief="running"] .slp-stage,[data-relief="paused"] .slp-stage{visibility:hidden}';
+
+  function merge() {
+    var out = {};
+    for (var i = 0; i < arguments.length; i++) { var from = arguments[i] || {}; for (var key in from) if (Object.prototype.hasOwnProperty.call(from, key)) out[key] = from[key]; }
+    return out;
+  }
+  function fileOf(src) { return String(src || '').split(/[?#]/)[0].split('/').pop(); }
+  // Le cadrage de la page : object-position de l'image, lu au moment de mesurer.
+  function positionOf(img) {
+    return function () {
+      var m = /^(-?[\d.]+)% (-?[\d.]+)%$/.exec(root.getComputedStyle(img).objectPosition || '');
+      return m ? [m[1] / 100, m[2] / 100] : [0.5, 0.5];
+    };
+  }
+
+  function site(page) {
+    // Essais : window.SymbolReliefOptions = { software, unguarded, capture } avant le chargement de la page.
+    var opts = root.SymbolReliefOptions || {};
+    var common = { cors: true, hardware: !opts.software, guard: !opts.unguarded, capture: !!opts.capture, intensity: page.intensity, cine: page.cine, spark: page.spark, motes: page.motes };
+    var api = { hero: null, scene: null };
+    // Un appareil qui n'a pas tenu le relief n'est pas relancé au prochain changement de cadrage ou de scène.
+    function spent(relief) { return !!relief && relief.state.status === 'off' && (relief.state.reason === 'slow' || relief.state.reason === 'webgl'); }
+    if (!document.getElementById(STYLE_ID)) {
+      var style = document.createElement('style');
+      style.id = STYLE_ID; style.textContent = STYLE;
+      document.head.appendChild(style);
+    }
+
+    var hero = document.querySelector('.symbol-hero');
+    var picture = hero && hero.querySelector('.symbol-hero-media'), img = picture && picture.querySelector('img');
+    var shown = '';
+    function viewOf() {
+      var file = fileOf(img.currentSrc || img.src);
+      for (var name in page.views) if (file.indexOf(page.views[name].match) === 0) return name;
+      return '';
+    }
+    function mountHero() {
+      var name = viewOf();
+      if (name === shown || spent(api.hero)) return;
+      if (api.hero) { api.hero.destroy(); api.hero = null; }
+      shown = name;
+      if (!name) return;   // la peinture affichée n'est pas un cadrage du pack (image de repli) : pas de relief
+      var view = page.views[name];
+      api.hero = mount(hero, merge(common, view, {
+        img: img, position: positionOf(img), introSide: view.pivot && view.pivot[0] > 0.5 ? 1 : -1,
+        insert: function (canvas) { picture.insertAdjacentElement('afterend', canvas); }
+      }));
+      follow();
+    }
+    // En quittant le tableau, la caméra y entre un peu : le défilement la fait avancer vers le sujet.
+    function follow() {
+      if (!api.hero) return;
+      var r = hero.getBoundingClientRect();
+      var p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+      api.hero.drive(p < 0.015 ? null : { dolly: 0.4 + 1.1 * p, zoom: 1 + 0.12 * p * p * (3 - 2 * p) });
+    }
+    if (hero && img && page.views) {
+      img.addEventListener('load', mountHero);
+      root.addEventListener('scroll', follow, { passive: true });
+      if (img.complete && img.naturalWidth) mountHero();
+    }
+
+    var scenes = [], open = null;
+    function mountScene(node) {
+      if (node === open || spent(api.hero) || spent(api.scene)) return;
+      var scene = null;
+      scenes.forEach(function (entry) { if (entry.node === node) scene = entry.scene; });
+      var im = node.querySelector('img');
+      if (!scene || !im) return;
+      if (api.scene) api.scene.destroy();
+      open = node;
+      api.scene = mount(node, merge(common, {
+        img: im, depth: scene.depth, focus: scene.focus, far: scene.far, pivot: [0.5, 0.5], light: [0.5, 0.4],
+        position: positionOf(im), look: page.sceneLook,
+        insert: function (canvas) { im.insertAdjacentElement('afterend', canvas); }
+      }));
+    }
+    if (root.IntersectionObserver && page.scenes) {
+      var near = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) mountScene(entry.target); });
+      }, { rootMargin: '240px 0px' });
+      page.scenes.forEach(function (scene) {
+        var node = document.querySelector('[data-living-surface="' + scene.surface + '"]');
+        if (node) { scenes.push({ node: node, scene: scene }); near.observe(node); }
+      });
+    }
+    root.SymbolRelief.page = api;
+  }
+
+  root.SymbolRelief = { mount: mount, page: null };
+
+  (function () {
+    var node = document.getElementById('symbol-relief-config');
+    if (!node) return;
+    var page;
+    try { page = JSON.parse(node.textContent); } catch (e) { return; }
+    // Après le chargement de la page : le relief ne dispute rien à son premier affichage.
+    if (document.readyState === 'complete') site(page);
+    else root.addEventListener('load', function () { site(page); }, { once: true });
+  })();
 })(window);

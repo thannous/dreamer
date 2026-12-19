@@ -5,9 +5,9 @@ Modèle : Depth Anything V2 Small (licence Apache 2.0), version ONNX
 https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx
 Dépendances : pip install onnxruntime numpy pillow (et scipy pour --back)
 
-    python depth.py model.onnx hero.webp depth/christmas-hero.png
-    python depth.py --sample depth/christmas-hero.png 0.84,0.45      # valeur à lire pour relief.json
-    python depth.py --back hero.webp depth/christmas-hero.png depth/christmas-hero-back.webp
+    python depth.py model.onnx hero.webp maps/christmas-hero.png
+    python depth.py --sample maps/christmas-hero.png 0.84,0.45       # valeur à lire pour symbol-relief.json
+    python depth.py --back hero.webp maps/christmas-hero.png maps/christmas-hero-back.webp
 
 La sortie est un PNG 8 bits en niveaux de gris, 768 px sur le grand côté :
 - courbe 0,6 pour étaler les plans lointains, que le modèle tasse près du noir ;
