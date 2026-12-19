@@ -32,6 +32,8 @@ const { finalizeSiteHtml } = require('../../scripts/lib/docs-components/finalize
 const { canonicalOrganization } = require('../../scripts/lib/canonical-organization');
 // Texture boxes and sizes, shared with the app's copy of the atlas.
 const { ATLAS_SIX_IMAGES, atlasSixBox, atlasSixLayerSrc } = require('../../scripts/lib/atlas-motion');
+// Depth relief of a pack's paintings: settings read and checked beside the engine's own config.
+const { VIEWS: SYMBOL_RELIEF_VIEWS, SITE_LEVEL: SYMBOL_RELIEF_LEVEL, SCENE_LOOK: SYMBOL_RELIEF_SCENE_LOOK, loadSymbolRelief, reliefMaps, reliefView } = require('../../scripts/lib/symbol-relief');
 const { renderAhrefsAnalyticsScript } = require('../../scripts/lib/ahrefs-analytics');
 const { renderResponsivePicture } = require('../../scripts/lib/image-seo-assets');
 const { getPageIllustration } = require('../../scripts/lib/page-illustrations');
@@ -1324,6 +1326,62 @@ function checkSymbolLivingScript() {
   if (!SYMBOL_LIVING_DIR.endsWith(`/${hash}`)) throw new Error(`symbol-living.js hashes to ${hash}: move it to /js/symbol-living/${hash}/ and update SYMBOL_LIVING_DIR`);
 }
 
+// Depth relief (js/symbol-relief): on the pages named in docs-src/config/symbol-relief.json, a WebGL
+// canvas laid over the hero and over an opened scene gives the painting real depth from a greyscale
+// depth map, at the level chosen on the prototype. It is an enhancement of the living painting, never
+// a replacement: without a graphics card, on a device that cannot hold the frame rate or with reduced
+// motion, the page keeps the shared motion above. The engine sits in a folder named after its hash;
+// the maps are small files beside it, each addressed with its own hash (immutable /js/* cache).
+const SYMBOL_RELIEF_DIR = '/js/symbol-relief/ddc50172802f';
+const SYMBOL_RELIEF_MAPS = '/js/symbol-relief/maps';
+const SYMBOL_RELIEF_PATH = path.join(DOCS_SRC_DIR, 'config', 'symbol-relief.json');
+function loadSymbolReliefPages() {
+  const settings = loadSymbolRelief(SYMBOL_RELIEF_PATH);
+  const file = path.relative(ROOT_DIR, SYMBOL_RELIEF_PATH);
+  const fail = (message) => { throw new Error(`Symbol relief (${file}): ${message}`); };
+  const engine = path.join(DOCS_SRC_DIR, 'static', SYMBOL_RELIEF_DIR, 'symbol-relief.js');
+  const engineHash = crypto.createHash('sha256').update(fs.readFileSync(engine)).digest('hex').slice(0, 12);
+  if (!SYMBOL_RELIEF_DIR.endsWith(`/${engineHash}`)) fail(`symbol-relief.js hashes to ${engineHash}: move it to /js/symbol-relief/${engineHash}/ and update SYMBOL_RELIEF_DIR`);
+  const mapsDir = path.join(DOCS_SRC_DIR, 'static', SYMBOL_RELIEF_MAPS);
+  const used = new Set();
+  const address = (id, name) => {
+    const map = path.join(mapsDir, name);
+    if (!fs.existsSync(map)) fail(`${id}: missing map ${path.relative(ROOT_DIR, map)}`);
+    used.add(name);
+    return `${SYMBOL_RELIEF_MAPS}/${name}?v=${crypto.createHash('sha256').update(fs.readFileSync(map)).digest('hex').slice(0, 12)}`;
+  };
+  const pages = {};
+  for (const [id, relief] of Object.entries(settings)) {
+    const pilot = SYMBOL_ATLAS_SIX[id];
+    const assets = ATLAS_SIX_ASSETS[id];
+    if (!pilot || !assets) fail(`${id} is not a page of ${path.relative(ROOT_DIR, ATLAS_PILOTS_PATH)}`);
+    for (const role of ['hero', 'portrait', 'layer', 'accent']) if (!assets[role]) fail(`${id}: its pack has no ${role}`);
+    const maps = reliefMaps(id, relief);
+    const views = {};
+    for (const [name, files] of Object.entries(maps.views)) {
+      views[name] = {
+        match: `${SYMBOL_RELIEF_VIEWS[name]}-`,
+        depth: address(id, files.depth),
+        back: address(id, files.back),
+        ...reliefView(relief, name, pilot, assets, (texture) => atlasSixLayerSrc(assets[texture], 960)),
+      };
+    }
+    const scenes = pilot.scenes.filter((scene) => Object.hasOwn(maps.scenes, scene.id)).map((scene) => ({
+      surface: `scene-${scene.id}-expanded`,
+      depth: address(id, maps.scenes[scene.id]),
+      ...relief.scenes[scene.id],
+    }));
+    const unknown = Object.keys(maps.scenes).filter((scene) => !pilot.scenes.some((entry) => entry.id === scene));
+    if (unknown.length > 0) fail(`${id}.scenes: ${unknown.join(', ')} is not a scene of the page`);
+    pages[id] = { ...SYMBOL_RELIEF_LEVEL, spark: relief.spark, motes: relief.motes, views, scenes, sceneLook: SYMBOL_RELIEF_SCENE_LOOK };
+  }
+  // A map no page reads would still ship and weigh on every visitor's cache: it stops the build.
+  const stray = fs.readdirSync(mapsDir).filter((name) => !used.has(name));
+  if (stray.length > 0) fail(`${path.relative(ROOT_DIR, mapsDir)} holds unused maps: ${stray.join(', ')}`);
+  return pages;
+}
+const SYMBOL_RELIEF_PAGES = loadSymbolReliefPages();
+
 function atlasSixSrcset(files) {
   return Object.entries(files)
     .sort(([a], [b]) => Number(a) - Number(b))
@@ -1484,6 +1542,13 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     livingPaintingScriptHtml = `
     <script type="application/json" id="symbol-living-config">${JSON.stringify(livingConfig).replace(/</g, '\\u003c')}</script>
     <script src="${SYMBOL_LIVING_DIR}/symbol-living.js" defer></script>`;
+    // The relief starts after the page has loaded and hides the shared layers only while it runs.
+    const reliefConfig = atlasSix ? SYMBOL_RELIEF_PAGES[symbol.id] : null;
+    if (reliefConfig) {
+      livingPaintingScriptHtml += `
+    <script type="application/json" id="symbol-relief-config">${JSON.stringify(reliefConfig).replace(/</g, '\\u003c')}</script>
+    <script src="${SYMBOL_RELIEF_DIR}/symbol-relief.js" defer></script>`;
+    }
   }
 
   // Generate variations HTML

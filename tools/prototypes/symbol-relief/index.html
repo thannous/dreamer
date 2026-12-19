@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relief des symboles Noctalia</title>
+<style>
+  :root {
+    --night: #0a0716;
+    --ink: #120d24;
+    --panel: #171031;
+    --line: rgba(232, 197, 131, .2);
+    --hair: rgba(200, 186, 255, .14);
+    --cream: #f1ebf8;
+    --text: #d6cee6;
+    --muted: #a59bbd;
+    --gold: #e8c583;
+    --gutter: clamp(1.25rem, 5vw, 4.5rem);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Cormorant Garamond", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bar: 3.5rem;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--night); color: var(--text); font: 400 1.0625rem/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--gold); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { color: #f6dca6; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  img { display: block; max-width: 100%; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Barre du haut : transparente sur le tableau, pleine sur la fiche. */
+  .bar { position: fixed; z-index: 30; inset: 0 0 auto 0; height: var(--bar); display: flex; align-items: center; gap: 1rem; padding: 0 var(--gutter); transition: background .4s ease, border-color .4s ease; border-bottom: 1px solid transparent; }
+  .bar::before { content: ""; position: absolute; inset: 0 0 -2.5rem 0; background: linear-gradient(rgba(10, 7, 22, .72), rgba(10, 7, 22, 0)); pointer-events: none; transition: opacity .4s ease; }
+  .bar.is-solid { background: rgba(10, 7, 22, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: var(--hair); }
+  .bar.is-solid::before { opacity: 0; }
+  .brand { position: relative; font: 600 .78rem/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--cream); white-space: nowrap; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  .tabs { position: relative; margin-left: auto; display: flex; gap: .25rem; }
+  .tabs a { padding: .5rem .8rem; border-radius: 999px; font-size: .9rem; line-height: 1; color: var(--text); text-decoration: none; white-space: nowrap; transition: background .25s ease, color .25s ease; }
+  .tabs a:hover { color: var(--cream); background: rgba(255, 255, 255, .07); }
+  .tabs a[aria-current="page"] { color: #1a1206; background: var(--gold); }
+
+  /* Le tableau ouvre la page et laisse voir le début de la fiche, comme sur les fiches du site. */
+  .track { position: relative; }
+  .stage { position: relative; height: calc(100vh - 6.5rem); height: calc(100svh - 6.5rem); min-height: 22rem; overflow: hidden; background: #05030c; }
+  .hero { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+  .scrim { position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(to top, rgba(8, 5, 18, .88) 0%, rgba(8, 5, 18, .5) 22%, rgba(8, 5, 18, 0) 52%),
+    linear-gradient(to right, rgba(8, 5, 18, .5) 0%, rgba(8, 5, 18, 0) 55%); }
+  .cap { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(5.5rem, 13vh, 8.5rem); max-width: 42rem; pointer-events: none; }
+  .kicker { font: 600 .74rem/1.2 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+  .kicker i { font-style: normal; color: var(--muted); margin: 0 .6em; }
+  .cap h1 { margin-top: .9rem; font: 400 clamp(3rem, 9.2vw, 7.25rem)/.98 var(--serif); letter-spacing: -.015em; color: var(--cream); text-wrap: balance; text-shadow: 0 2px 30px rgba(5, 3, 12, .55); }
+  .cap h1 small { display: block; margin-bottom: .35em; font: italic 400 clamp(1rem, 1.6vw, 1.3rem)/1.2 var(--serif); letter-spacing: 0; color: var(--text); }
+  .lead { margin-top: 1.3rem; max-width: 36rem; font-size: clamp(1rem, 1.25vw, 1.14rem); line-height: 1.65; color: var(--cream); text-shadow: 0 1px 18px rgba(5, 3, 12, .8); }
+  .dial { position: absolute; right: var(--gutter); bottom: 1.6rem; display: flex; align-items: center; gap: .15rem; padding: .25rem; border-radius: 999px; background: rgba(12, 8, 26, .62); border: 1px solid var(--hair); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .dial label { position: relative; padding: .5rem .85rem; border-radius: 999px; font-size: .82rem; line-height: 1; color: var(--text); cursor: pointer; white-space: nowrap; transition: background .25s ease, color .25s ease; }
+  .dial input, .scene-list input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .dial label:hover { color: var(--cream); }
+  .dial label:has(input:checked) { background: rgba(232, 197, 131, .95); color: #1a1206; }
+  .dial label:has(input:focus-visible), .scene-list label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cue { position: absolute; left: var(--gutter); bottom: 1.9rem; display: flex; align-items: center; gap: .8rem; font-size: .8rem; letter-spacing: .04em; color: var(--text); pointer-events: none; opacity: var(--o, 1); }
+  .cue::before { content: ""; width: 1px; height: 2.2rem; background: linear-gradient(var(--gold), rgba(232, 197, 131, 0)); transform-origin: top; animation: cue 2.4s ease-in-out infinite; }
+  @keyframes cue { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* La fiche, dans l'ordre des pages de symboles du site. */
+  .sheet { position: relative; z-index: 2; background: linear-gradient(var(--night), var(--ink) 40rem); padding: clamp(2rem, 4.5vw, 3.25rem) var(--gutter) 5rem; }
+  .sheet-grid { max-width: 76rem; margin: 0 auto; display: grid; gap: 0 clamp(2rem, 5vw, 5rem); }
+  .rail { display: none; }
+  .rail p { margin-bottom: 1rem; }
+  .rail ol { display: grid; gap: .15rem; counter-reset: rail; }
+  .rail button { all: unset; display: flex; gap: .8rem; align-items: baseline; padding: .4rem 0; font-size: .92rem; color: var(--muted); cursor: pointer; transition: color .2s ease; }
+  .rail button::before { counter-increment: rail; content: counter(rail, decimal-leading-zero); font-size: .7rem; letter-spacing: .12em; color: var(--gold); opacity: .7; }
+  .rail button:hover { color: var(--cream); }
+  .rail button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  .block { padding: clamp(2.5rem, 6vw, 4.5rem) 0; border-top: 1px solid var(--hair); scroll-margin-top: var(--bar); }
+  .block:first-child { border-top: 0; padding-top: 0; }
+  .block > .num { display: block; font: 600 .72rem/1 var(--sans); letter-spacing: .24em; color: var(--gold); }
+  .block h2 { margin: .8rem 0 1.6rem; font: 400 clamp(1.9rem, 3.6vw, 2.75rem)/1.12 var(--serif); color: var(--cream); letter-spacing: -.01em; text-wrap: balance; }
+  .prose { max-width: 41rem; display: grid; gap: 1.25rem; }
+  .prose p { font-size: 1.09rem; line-height: 1.78; }
+  .prose strong { font-weight: 600; color: var(--cream); }
+  .meaning { display: grid; gap: 2.5rem; align-items: center; }
+  .meaning .prose p:first-child::first-letter { float: left; font: 400 4.4rem/.86 var(--serif); margin: .08em .12em 0 0; color: var(--gold); }
+  .plate { justify-self: center; width: min(100%, 26rem); filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .5)); }
+  .hint { margin: -1rem 0 1.6rem; color: var(--muted); }
+  .scenes { display: grid; gap: 1.5rem; }
+  .scene-list { display: grid; gap: .6rem; align-content: start; }
+  .scene-list label { position: relative; display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: center; padding: .55rem; border: 1px solid var(--hair); border-radius: 14px; cursor: pointer; transition: border-color .25s ease, background .25s ease; }
+  .scene-list img { width: 5.5rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+  .scene-list span { font-size: .98rem; line-height: 1.35; color: var(--text); }
+  .scene-list label:hover { border-color: rgba(232, 197, 131, .45); }
+  .scene-list label:has(input:checked) { border-color: var(--gold); background: rgba(232, 197, 131, .07); }
+  .scene-list label:has(input:checked) span { color: var(--cream); }
+  .scene-view { border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; background: var(--panel); }
+  .scene-pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #05030c; cursor: crosshair; touch-action: pan-y; }
+  .scene-pic img { width: 100%; height: 100%; object-fit: cover; }
+  .scene-text { padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: .9rem; }
+  .scene-text .q { font: 400 clamp(1.3rem, 2.2vw, 1.7rem)/1.3 var(--serif); color: var(--cream); }
+  .asks { display: grid; max-width: 46rem; counter-reset: ask; }
+  .asks li { display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--hair); font: 400 clamp(1.2rem, 2vw, 1.5rem)/1.4 var(--serif); color: var(--cream); }
+  .asks li:first-child { border-top: 0; padding-top: 0; }
+  .asks li::before { counter-increment: ask; content: counter(ask); font: 400 1.9rem/1 var(--serif); color: var(--gold); }
+  .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .card { padding: 1.5rem; border: 1px solid var(--hair); border-radius: 16px; background: rgba(255, 255, 255, .02); }
+  .card h3 { margin-bottom: .7rem; font: 400 1.3rem/1.3 var(--serif); color: var(--cream); }
+  .card p { font-size: .98rem; line-height: 1.7; }
+  .faq { max-width: 50rem; border-top: 1px solid var(--hair); }
+  .faq details { border-bottom: 1px solid var(--hair); }
+  .faq summary { display: flex; justify-content: space-between; gap: 1.5rem; align-items: baseline; padding: 1.2rem 0; cursor: pointer; list-style: none; font: 400 clamp(1.1rem, 1.7vw, 1.3rem)/1.4 var(--serif); color: var(--cream); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font: 300 1.5rem/1 var(--sans); color: var(--gold); transition: transform .25s ease; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { padding: 0 2.5rem 1.4rem 0; max-width: 44rem; }
+  .related { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .related a { padding: .65rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; font-size: .95rem; line-height: 1; color: var(--cream); text-decoration: none; transition: background .25s ease, border-color .25s ease; }
+  .related a:hover { background: rgba(232, 197, 131, .1); border-color: var(--gold); }
+  .sub { margin-bottom: 1rem; }
+  .foot { max-width: 76rem; margin: 0 auto; padding-top: 2.5rem; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; font-size: .85rem; color: var(--muted); }
+  .foot output { font-variant-numeric: tabular-nums; }
+
+  @media (min-width: 64rem) {
+    .sheet-grid { grid-template-columns: 13rem minmax(0, 1fr); }
+    .rail { display: block; position: sticky; top: calc(var(--bar) + 2rem); align-self: start; }
+    .meaning { grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); }
+    .scenes { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: start; }
+  }
+  @media (max-width: 47.99rem) {
+    .brand span { display: none; }
+    .tabs a { padding: .5rem .6rem; font-size: .84rem; }
+    .scrim { background: linear-gradient(to top, rgba(8, 5, 18, .92) 0%, rgba(8, 5, 18, .62) 30%, rgba(8, 5, 18, 0) 62%); }
+    .cap { bottom: 6.2rem; }
+    .dial { left: 50%; right: auto; bottom: 1.1rem; transform: translateX(-50%); }
+    .dial label { padding: .5rem .7rem; font-size: .78rem; }
+    .cue { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cue::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+  <span class="brand">Noctalia <span>· Dictionnaire des rêves</span></span>
+  <nav class="tabs" id="tabs" aria-label="Symboles du prototype"></nav>
+</header>
+
+<main>
+  <section class="track" id="track" aria-label="Tableau du symbole">
+    <div class="stage" id="stage">
+      <div class="hero" id="hero"><img id="painting" alt="" crossorigin="anonymous" draggable="false"></div>
+      <div class="scrim"></div>
+      <div class="cap" id="cap-title">
+        <p class="kicker" id="kicker"></p>
+        <h1 id="title"></h1>
+        <p class="lead" id="lead"></p>
+      </div>
+      <p class="cue" id="cue"></p>
+      <fieldset class="dial" id="dial"><legend class="sr">Relief du tableau</legend></fieldset>
+    </div>
+  </section>
+
+  <article class="sheet" id="sheet">
+    <div class="sheet-grid">
+      <nav class="rail" aria-labelledby="rail-title"><p class="kicker" id="rail-title"></p><ol id="rail-list"></ol></nav>
+      <div id="blocks"></div>
+    </div>
+    <footer class="foot">
+      <a id="back" href="https://noctalia.app/fr/guides/dictionnaire-symboles-reves" target="_blank" rel="noopener"></a>
+      <span>Prototype de relief, hors du site. <output id="meter" aria-live="off"></output></span>
+    </footer>
+  </article>
+</main>
+
+<script src="data.js"></script>
+<script src="symbol-relief.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = window.RELIEF_DATA, ORDER = Object.keys(DATA);
+  // Niveau : [clé, nom, amplitude du relief, rendu cinéma et scène vivante].
+  var LEVELS = [['off', 'À l\u2019arrêt', 0, 0], ['soft', 'Doux', 0.55, 0], ['wide', 'Spectaculaire', 1.8, 0], ['cine', 'Cinéma', 2, 1]];
+  var KEY = 'relief-level-3';
+  var query = new URLSearchParams(location.search), capture = query.has('capture');
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), hero = $('hero'), painting = $('painting'), track = $('track'), bar = $('bar');
+  var level = 'cine', symbol = null, relief = null, sceneRelief = null, viewName = '', view = null;
+  try { level = localStorage.getItem(KEY) || level; } catch (e) {}
+  if (query.get('level')) level = query.get('level');
+  if (!LEVELS.some(function (l) { return l[0] === level; })) level = 'cine';
+  var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function levelOf(key) { return LEVELS.filter(function (l) { return l[0] === key; })[0]; }
+  function smooth(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+  // Onglets et niveaux.
+  ORDER.forEach(function (id) {
+    var a = el('a', '', DATA[id].name); a.href = '#' + DATA[id].slug; a.setAttribute('data-id', id); $('tabs').appendChild(a);
+  });
+  LEVELS.forEach(function (l) {
+    var label = el('label', '', l[1]), input = el('input');
+    input.type = 'radio'; input.name = 'level'; input.value = l[0]; input.checked = l[0] === level;
+    input.addEventListener('change', function () { level = l[0]; try { localStorage.setItem(KEY, level); } catch (e) {} applyLevel(); });
+    label.insertBefore(input, label.firstChild); $('dial').appendChild(label);
+  });
+  $('cue').textContent = coarse ? 'Faites défiler, glissez le doigt, touchez le tableau' : 'Faites défiler, bougez le pointeur, cliquez dans le tableau';
+
+  function applyLevel() {
+    var l = levelOf(level);
+    [relief, sceneRelief].forEach(function (r) { if (!r) return; r.setIntensity(l[2] || 1); r.setCine(l[3]); r.setEnabled(l[2] > 0); });
+  }
+
+  // Le cadrage suit la forme de la scène : peinture en hauteur sur un écran en hauteur.
+  function pickView() { return stage.clientWidth / Math.max(1, stage.clientHeight) < 0.8 ? 'portrait' : 'landscape'; }
+  function mount() {
+    if (relief) { relief.destroy(); relief = null; }
+    viewName = pickView(); view = symbol.views[viewName];
+    var pos = viewName === 'portrait'
+      ? symbol.portraitPosition.split(' ').map(function (v) { return parseFloat(v) / 100; })
+      : [0.5 + (view.pivot[0] - 0.5) * 0.8, 0.5];
+    painting.style.objectPosition = (pos[0] * 100) + '% ' + (pos[1] * 100) + '%';
+    painting.src = view.img;
+    var l = levelOf(level);
+    relief = window.SymbolRelief.mount(hero, {
+      img: painting, position: pos, depth: view.depth, back: view.back, focus: view.focus, far: view.far, pivot: view.pivot, light: view.light,
+      layers: view.layers, spark: symbol.spark, motes: symbol.motes, life: view.life, dofFocus: view.dofFocus,
+      intensity: l[2] || 1, cine: l[3], capture: capture, introSide: view.pivot[0] > 0.5 ? 1 : -1
+    });
+    relief.setEnabled(l[2] > 0);
+    window.RELIEF = { relief: relief, view: view, name: viewName };
+    story();
+  }
+
+  // Le tableau ouvre la page, la fiche suit aussitôt. En quittant le tableau, la caméra y entre un peu.
+  function story() {
+    var r = track.getBoundingClientRect();
+    var p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+    $('cue').style.setProperty('--o', (1 - smooth(0.02, 0.12, p)).toFixed(3));
+    bar.classList.toggle('is-solid', r.bottom < window.innerHeight * 0.5);
+    if (!relief || !view) return;
+    if (p < 0.015) { relief.drive(null); return; }
+    relief.drive({ dolly: 0.4 + 1.1 * p, zoom: 1 + 0.12 * smooth(0, 1, p) });
+  }
+
+  // La fiche.
+  function block(list, id, title) {
+    var s = el('section', 'block'); s.id = id;
+    s.appendChild(el('span', 'num', (list.length < 9 ? '0' : '') + (list.length + 1)));
+    s.appendChild(el('h2', '', title));
+    list.push([id, title]);
+    return s;
+  }
+  function prose(paragraphs) {
+    var d = el('div', 'prose');
+    paragraphs.forEach(function (html) { var p = el('p'); p.innerHTML = html; d.appendChild(p); });   // textes du dépôt, avec leurs liens
+    Array.prototype.forEach.call(d.querySelectorAll('a'), function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    return d;
+  }
+  function chooseScene(scene, pic, img, text) {
+    if (sceneRelief) { sceneRelief.destroy(); sceneRelief = null; }
+    img.src = scene.img; img.alt = scene.label;
+    text.textContent = '';
+    text.appendChild(el('p', 'kicker', symbol.sheet.scenesChosen + scene.label));
+    if (scene.question) text.appendChild(el('p', 'q', scene.question));
+    text.appendChild(el('p', '', scene.text));
+    if (!scene.depth) return;
+    var l = levelOf(level);
+    sceneRelief = window.SymbolRelief.mount(pic, {
+      img: img, depth: scene.depth, focus: scene.focus, far: scene.far, pivot: [0.5, 0.5], light: [0.5, 0.4],
+      spark: symbol.spark, motes: symbol.motes, intensity: l[2] || 1, cine: l[3], capture: capture, look: { vignette: 0.3, dof: 1.6 }
+    });
+    sceneRelief.setEnabled(l[2] > 0);
+    window.RELIEF_SCENE = sceneRelief;
+  }
+  function renderSheet() {
+    var sh = symbol.sheet, t = sh.titles, blocks = $('blocks'), index = [], s, n;
+    blocks.textContent = '';
+
+    s = block(index, 'signification', t.meaning);
+    n = el('div', 'meaning'); n.appendChild(prose([sh.opening]));
+    var plate = el('img', 'plate'); plate.src = sh.plate; plate.alt = ''; plate.loading = 'lazy'; n.appendChild(plate);
+    s.appendChild(n); blocks.appendChild(s);
+
+    s = block(index, 'scenes', t.scenes);
+    s.appendChild(el('p', 'hint', sh.scenesHint));
+    n = el('div', 'scenes');
+    var list = el('fieldset', 'scene-list'); list.appendChild(el('legend', 'sr', t.scenes));
+    var panel = el('div', 'scene-view'), pic = el('div', 'scene-pic'), img = el('img'), text = el('div', 'scene-text');
+    img.crossOrigin = 'anonymous'; pic.appendChild(img); panel.appendChild(pic); panel.appendChild(text); text.setAttribute('aria-live', 'polite');
+    sh.scenes.forEach(function (scene, i) {
+      var label = el('label'), input = el('input'), thumb = el('img');
+      input.type = 'radio'; input.name = 'scene'; input.checked = i === 0;
+      input.addEventListener('change', function () { chooseScene(scene, pic, img, text); });
+      thumb.src = scene.img; thumb.alt = ''; thumb.loading = 'lazy';
+      label.appendChild(input); label.appendChild(thumb); label.appendChild(el('span', '', scene.label)); list.appendChild(label);
+    });
+    n.appendChild(list); n.appendChild(panel); s.appendChild(n); blocks.appendChild(s);
+    chooseScene(sh.scenes[0], pic, img, text);
+
+    s = block(index, 'questions', t.questions);
+    n = el('ol', 'asks'); sh.ask.forEach(function (q) { n.appendChild(el('li', '', q)); }); s.appendChild(n); blocks.appendChild(s);
+
+    s = block(index, 'lecture', t.reading); s.appendChild(prose(sh.reading)); blocks.appendChild(s);
+
+    s = block(index, 'variations', t.variations);
+    n = el('div', 'cards');
+    sh.variations.forEach(function (v) { var c = el('div', 'card'); c.appendChild(el('h3', '', v[0])); c.appendChild(el('p', '', v[1])); n.appendChild(c); });
+    s.appendChild(n); blocks.appendChild(s);
+
+    s = block(index, 'faq', t.faq);
+    n = el('div', 'faq');
+    sh.faq.forEach(function (f, i) { var d = el('details'); if (i === 0) d.open = true; d.appendChild(el('summary', '', f[0])); d.appendChild(el('p', '', f[1])); n.appendChild(d); });
+    s.appendChild(n); blocks.appendChild(s);
+
+    s = block(index, 'plus-loin', t.further);
+    s.appendChild(el('p', 'kicker sub', t.related));
+    n = el('div', 'related');
+    sh.related.forEach(function (r) { var a = el('a', '', r.name); a.href = r.href; a.target = '_blank'; a.rel = 'noopener'; n.appendChild(a); });
+    s.appendChild(n); blocks.appendChild(s);
+
+    $('rail-title').textContent = t.index;
+    var rail = $('rail-list'); rail.textContent = '';
+    index.forEach(function (entry) {
+      var li = el('li'), b = el('button', '', entry[1]); b.type = 'button';
+      b.addEventListener('click', function () { $(entry[0]).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      li.appendChild(b); rail.appendChild(li);
+    });
+    $('back').textContent = sh.back;
+  }
+
+  function show() {
+    var slug = decodeURIComponent(location.hash.slice(1));
+    var id = ORDER.filter(function (k) { return DATA[k].slug === slug; })[0] || ORDER[0];
+    if (symbol && symbol.id === id) return;
+    symbol = DATA[id];
+    var sh = symbol.sheet;
+    document.title = sh.title + ' · relief Noctalia';
+    Array.prototype.forEach.call($('tabs').children, function (a) { if (a.getAttribute('data-id') === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var kicker = $('kicker'); kicker.textContent = '';
+    kicker.appendChild(document.createTextNode(sh.kicker)); kicker.appendChild(el('i', '', '·')); kicker.appendChild(document.createTextNode(sh.category));
+    var title = $('title'); title.textContent = '';
+    title.appendChild(el('small', '', sh.title.slice(0, sh.title.length - symbol.name.length).trim())); title.appendChild(document.createTextNode(symbol.name));
+    $('lead').textContent = sh.lead;
+    // Sur le tableau, un mot composé ne se coupe pas à son trait d'union.
+    painting.alt = 'Tableau du symbole ' + symbol.name;
+    window.scrollTo(0, 0);
+    renderSheet();
+    mount();
+  }
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (symbol && pickView() !== viewName) mount(); else story(); }, 160);
+  }, { passive: true });
+  window.addEventListener('scroll', story, { passive: true });
+  window.addEventListener('hashchange', show);
+  show();
+
+  // Cadence mesurée sur cet appareil (rien n'est supposé).
+  var meter = $('meter');
+  setInterval(function () {
+    if (!relief) return;
+    var st = relief.state;
+    meter.textContent = st.status !== 'ready' ? (st.status === 'off' ? 'Relief indisponible ici (' + st.reason + ').' : '')
+      : levelOf(level)[2] === 0 ? 'Relief à l\u2019arrêt.'
+      : st.fps ? 'Cadence mesurée : ' + st.fps + ' images par seconde' + (st.scale < 1 ? ', résolution réduite à ' + Math.round(st.scale * 100) + ' %.' : '.') : '';
+  }, 1000);
+})();
+</script>
+</body>
+</html>
