@@ -5,7 +5,7 @@ describe('symbolDictionaryService', () => {
   it('keeps every full French name first with descriptions loaded, without duplicates', async () => {
     const index = createSymbolIndex('fr');
     const content = await loadSymbolContent('fr');
-    expect(getAllSymbols()).toHaveLength(240);
+    expect(getAllSymbols()).toHaveLength(260);
     for (const symbol of getAllSymbols()) {
       const groups = index.searchGroups(symbol.names.fr, content);
       expect(groups[0].type).toBe('exact');
@@ -40,11 +40,21 @@ describe('symbolDictionaryService', () => {
     }
   });
 
+  it('finds Œufs with or without the ligature and lists it under O', () => {
+    const index = createSymbolIndex('fr');
+    for (const query of ['Œufs', 'oeufs']) {
+      const matches = index.search(query);
+      expect(matches[0]?.id).toBe('eggs');
+      expect(index.byLetter(matches).get('O')).toContainEqual(expect.objectContaining({ id: 'eggs' }));
+    }
+  });
+
   it.each(['en', 'fr', 'es', 'de', 'it', 'pt'] as const)('preserves %s search results and alphabetical grouping', async lang => {
     const index = createSymbolIndex(lang);
     const content = await loadSymbolContent(lang);
     const collator = new Intl.Collator(lang, { sensitivity: 'base' });
-    const key = (word: string) => word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const key = (word: string) => word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+      .replace(/œ/gi, 'oe').replace(/æ/gi, 'ae');
     for (const query of ['', 'a', ' É ', 'wat', 'ZZZ', 'ô', 'coracao']) {
       const matches = index.search(query, content);
       expect(matches).toEqual(searchSymbols(query, lang, content));
