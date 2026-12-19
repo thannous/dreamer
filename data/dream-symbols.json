@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0.0",
-    "lastUpdated": "2026-12-12",
+    "lastUpdated": "2026-12-19",
     "fallbackModifiedAt": "2026-10-02",
     "totalSymbols": 240,
     "languages": [
@@ -9470,6 +9470,7 @@
       "it": {
         "slug": "perdersi",
         "name": "Perdersi",
+        "documentTitle": "Sognare di perdersi e non ritrovare la strada",
         "documentMetaDescription": "Sognare di perdersi in una città, in un edificio o di non trovare la strada di casa: che cosa può dire la scena dell’incertezza, con domande ed esempio.",
         "shortDescription": "Sognare di perdersi significa spesso camminare per strade che non combaciano più, corridoi che girano in tondo, verso un indirizzo che si allontana. Perdersi viene associato di frequente all’incertezza o a un periodo di cambiamento. Guarda prima dove ti eri perso e che cosa cercavi di raggiungere.",
         "askYourself": [
@@ -27219,6 +27220,11 @@
         "seoTitle": "cacca o feci",
         "documentTitle": "Sognare cacca: significato e scenari",
         "documentMetaDescription": "Sognare cacca o feci, pestarla o pulirla, e la credenza che porti soldi: che cosa può dire la scena su vergogna e sollievo, con domande ed esempio.",
+        "documentIntro": {
+          "lead": "Ti sentivi più leggero o cercavi un posto dove nessuno potesse vederti?",
+          "heading": "Sognare di fare la cacca",
+          "text": "Se hai provato sollievo, ripensa a qualcosa che hai finalmente lasciato andare. Se invece provavi imbarazzo, chi c’era e cosa avresti voluto tenere per te? A volte il sogno nasce dal semplice bisogno di andare in bagno."
+        },
         "shortDescription": "Sognare la cacca è spesso una scena imbarazzante: un bagno senza porta, una macchia che qualcuno potrebbe vedere. Viene associata a vergogna, intimità, sollievo o a qualcosa di cui vuoi liberarti. Il luogo e il tuo gesto contano di più.",
         "askYourself": [
           "Dov’era: nel water, sul pavimento, sui vestiti, in un luogo pubblico?",
@@ -27240,10 +27246,10 @@
           },
           {
             "question": "Sognare cacca porta soldi o fortuna?",
-            "answer": "Alcune credenze popolari collegano le feci al denaro o alla fortuna, come l’idea che pestarla porti bene. Nessuna regola però permette a un sogno di prevedere l’uno o l’altra. Confronta questa credenza con ciò che hai provato."
+            "answer": "Nella tradizione popolare le feci sono a volte associate alla fortuna. Un sogno non predice una vincita. Se nel sogno hai pestato la cacca, ti è venuto da ridere pensando a questa credenza o volevi solo pulirti la scarpa?"
           }
         ],
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-19"
       },
       "pt": {
         "slug": "coco",
@@ -27420,7 +27426,26 @@
         "name": "Vermi",
         "seoTitle": "vermi o lombrichi",
         "documentTitle": "Sognare vermi: significato e scenari",
-        "documentMetaDescription": "Sognare vermi nella terra, nel cibo, in bocca o nel corpo: che cosa può dire la scena di una preoccupazione che rode, con domande ed esempio di diario.",
+        "documentMetaDescription": "Hai sognato vermi bianchi, vermi nel cibo o sulla pelle? Ritrova la scena e scopri come il luogo e la tua reazione possono cambiarne il senso.",
+        "documentIntro": {
+          "lead": "Sognare vermi bianchi può farti pensare a qualcosa che hai lasciato in sospeso. Quale scena ricordi?",
+          "linksLabel": "Vai alla scena che ricordi",
+          "links": [
+            {
+              "label": "Vermi bianchi",
+              "variation": "Vermi bianchi o larve"
+            },
+            {
+              "label": "Nel cibo",
+              "variation": "Vermi nel cibo"
+            },
+            {
+              "label": "Sulla pelle",
+              "variation": "Vermi che escono dal corpo o dalla pelle",
+              "anchor": "vermi-sulla-pelle"
+            }
+          ]
+        },
         "shortDescription": "Sognare vermi ti lascia spesso una smorfia di disgusto al risveglio. La scena viene spesso associata a qualcosa che lavora in silenzio: una preoccupazione che ti rode, qualcosa che si sfalda o un cambiamento lento. Il luogo orienta la lettura.",
         "askYourself": [
           "Dov’erano i vermi: nella terra, in un piatto, sulla mia pelle, in bocca?",
@@ -27445,7 +27470,7 @@
             "answer": "Vermi in un piatto possono toccare la fiducia: ciò che ti viene servito, ciò che accetti senza controllare. Una mela bacata, un documentario o un pomeriggio nell’orto bastano anche a portare l’immagine."
           }
         ],
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-19"
       },
       "pt": {
         "slug": "vermes",
