@@ -856,9 +856,10 @@ function RootLayoutNav({
     user,
   ]);
 
-  // Both screens always paint a night scene, even with a light journal.
+  // Keep the system bars legible over fixed night artwork, including the Android gesture area.
   const nightScene = pathname === '/onboarding' || pathname === '/sleep-sounds';
-  const windowMode = Platform.OS === 'android' && nightScene ? 'dark' : mode;
+  const nightReading = Platform.OS !== 'web' && pathname.startsWith('/symbol-detail/');
+  const windowMode = nightReading || (Platform.OS === 'android' && nightScene) ? 'dark' : mode;
   return <RootNavigator mode={windowMode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
 }
 
