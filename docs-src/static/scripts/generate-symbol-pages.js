@@ -851,12 +851,32 @@ function renderAtlasArticle(c, atlas) {
                             </div>
                         </div>`).join('');
 
+  // Web introductions can point straight to existing readings, even without a painted scene.
+  // Match by localized context so that editorial reordering never changes a link's destination.
+  const intro = c.symbolData.documentIntro;
+  const cardAnchors = new Map(scenes.map(scene => [scene.card, scene.anchor]));
+  const shortcuts = (intro?.links || []).map(({ label, variation, anchor }) => {
+    const index = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === variation);
+    if (index < 0) throw new Error(`${atlas.name} atlas: missing introductory variation "${variation}"`);
+    if (!cardAnchors.has(index)) {
+      if (!/^[a-z0-9-]+$/.test(anchor || '') || [...cardAnchors.values()].includes(anchor)) {
+        throw new Error(`${atlas.name} atlas: invalid introductory anchor for "${variation}"`);
+      }
+      cardAnchors.set(index, anchor);
+    }
+    return `<a class="atlas-link" href="#${anchors.variation}-${cardAnchors.get(index)}">${escapeHtml(label)}</a>`;
+  });
+  const shortcutsHtml = shortcuts.length ? `
+                        <nav class="flex flex-wrap gap-3" aria-label="${escapeHtml(intro.linksLabel)}">
+                            ${shortcuts.join('\n                            ')}
+                        </nav>` : '';
+
   // Each scene's source link lands on its own variation card.
   let card = -1;
   const variationsHtml = c.variationsHtml.replace(/<div class="variation-card">/g, () => {
     card += 1;
-    const scene = scenes.find((s) => s.card === card);
-    return scene ? `<div class="variation-card" id="${anchors.variation}-${scene.anchor}">` : '<div class="variation-card">';
+    const anchor = cardAnchors.get(card);
+    return anchor ? `<div class="variation-card" id="${anchors.variation}-${anchor}">` : '<div class="variation-card">';
   });
   if (card !== c.variations.length - 1) throw new Error(`${atlas.name} atlas: the variation cards no longer match the variations`);
 
@@ -867,7 +887,7 @@ function renderAtlasArticle(c, atlas) {
   const hasRelated = Boolean(c.relatedSymbolsHtml.trim());
   const hasFurther = hasRelated || Boolean(c.relatedReadingCard);
   const sections = {
-    ...(opening ? { meaning: spaced(c.t.section_interpretation) } : {}),
+    ...(opening ? { meaning: intro?.heading ? escapeHtml(intro.heading) : spaced(c.t.section_interpretation) } : {}),
     ...(scenes.length ? { scenes: escapeHtml(atlas.scenes.title) } : {}),
     questions: c.t.section_ask_yourself,
     ...(continuation.length ? { [anchors.reading]: escapeHtml(atlas.continuationTitle) } : {}),
@@ -909,7 +929,7 @@ function renderAtlasArticle(c, atlas) {
 
                 <div class="atlas-plate${decorHtml ? '' : ' atlas-plate--text'}">
                     <div class="atlas-reading">
-                        <p class="symbol-summary atlas-lead">${escapeHtml(c.symbolData.shortDescription)}</p>
+                        <p class="symbol-summary atlas-lead">${escapeHtml(intro?.lead || c.symbolData.shortDescription)}</p>${shortcutsHtml}
 
                         <nav class="symbol-jump-nav" aria-label="${escapeHtml(c.sheetLabels.jumpNav)}" style="grid-template-columns: repeat(${c.jumpCount}, minmax(0, 1fr));">${c.jumpNavHtml}
                         </nav>${opening ? `
@@ -917,7 +937,7 @@ function renderAtlasArticle(c, atlas) {
                         <section id="meaning" class="symbol-meaning atlas-meaning" aria-labelledby="atlas-meaning-title">
                             ${heading('meaning')}
                             <div class="prose prose-invert prose-purple max-w-none leading-relaxed space-y-4">
-                                ${opening}
+                                ${intro?.text ? `<p>${escapeHtml(intro.text)}</p>` : opening}
                             </div>
                         </section>` : ''}
                         ${c.reverie}
