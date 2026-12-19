@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "f4d3a06d74ddb028f0d478258f67723f97a5941a",
+  "sourceRevision": "022c4e5eddcf7cda9363d4e68d8eec9948794407",
   "counts": {
-    "logicalPages": 332,
-    "manifestPaths": 1924,
-    "uniqueManifestPaths": 1924,
-    "canonicalPages": 1924,
-    "sitemapEntries": 1924,
-    "allHtmlOutputPaths": 1929
+    "logicalPages": 335,
+    "manifestPaths": 1939,
+    "uniqueManifestPaths": 1939,
+    "canonicalPages": 1939,
+    "sitemapEntries": 1939,
+    "allHtmlOutputPaths": 1944
   },
   "manifestRoutes": [
     {
@@ -109,6 +109,56 @@
       "lang": "it",
       "slug": "ia-analisi-sonno-sogni",
       "path": "/it/blog/ia-analisi-sonno-sogni"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "alcohol-and-dreams",
+      "lang": "de",
+      "slug": "alkohol-und-traeume",
+      "path": "/de/blog/alkohol-und-traeume"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "alcohol-and-dreams",
+      "lang": "en",
+      "slug": "alcohol-and-dreams",
+      "path": "/en/blog/alcohol-and-dreams"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "alcohol-and-dreams",
+      "lang": "es",
+      "slug": "alcohol-y-suenos",
+      "path": "/es/blog/alcohol-y-suenos"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "alcohol-and-dreams",
+      "lang": "fr",
+      "slug": "alcool-et-reves",
+      "path": "/fr/blog/alcool-et-reves"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "alcohol-and-dreams",
+      "lang": "it",
+      "slug": "alcol-e-sogni",
+      "path": "/it/blog/alcol-e-sogni"
     },
     {
       "collection": "blog",
@@ -512,6 +562,56 @@
     },
     {
       "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dreaming-of-deceased-loved-one-holidays",
+      "lang": "de",
+      "slug": "traum-von-verstorbenen-weihnachten",
+      "path": "/de/blog/traum-von-verstorbenen-weihnachten"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dreaming-of-deceased-loved-one-holidays",
+      "lang": "en",
+      "slug": "dreaming-of-deceased-loved-one-holidays",
+      "path": "/en/blog/dreaming-of-deceased-loved-one-holidays"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dreaming-of-deceased-loved-one-holidays",
+      "lang": "es",
+      "slug": "sonar-con-ser-querido-fallecido-navidad",
+      "path": "/es/blog/sonar-con-ser-querido-fallecido-navidad"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dreaming-of-deceased-loved-one-holidays",
+      "lang": "fr",
+      "slug": "rever-proche-decede-fetes",
+      "path": "/fr/blog/rever-proche-decede-fetes"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "dreaming-of-deceased-loved-one-holidays",
+      "lang": "it",
+      "slug": "sognare-persona-cara-defunta-feste",
+      "path": "/it/blog/sognare-persona-cara-defunta-feste"
+    },
+    {
+      "collection": "blog",
       "pageId": "blog.dream-control-problem-solving",
       "type": "blogArticle",
       "canonicalLanguage": "en",
@@ -859,6 +959,56 @@
       "lang": "it",
       "slug": "significati-dei-sogni-interpretazione-e-simboli",
       "path": "/it/blog/significati-dei-sogni-interpretazione-e-simboli"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "why-am-i-dreaming-so-much-lately",
+      "lang": "de",
+      "slug": "warum-traeume-ich-so-viel",
+      "path": "/de/blog/warum-traeume-ich-so-viel"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "why-am-i-dreaming-so-much-lately",
+      "lang": "en",
+      "slug": "why-am-i-dreaming-so-much-lately",
+      "path": "/en/blog/why-am-i-dreaming-so-much-lately"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "why-am-i-dreaming-so-much-lately",
+      "lang": "es",
+      "slug": "por-que-sueno-tanto-ultimamente",
+      "path": "/es/blog/por-que-sueno-tanto-ultimamente"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "why-am-i-dreaming-so-much-lately",
+      "lang": "fr",
+      "slug": "pourquoi-je-reve-beaucoup-en-ce-moment",
+      "path": "/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "type": "blogArticle",
+      "canonicalLanguage": "en",
+      "canonicalSlug": "why-am-i-dreaming-so-much-lately",
+      "lang": "it",
+      "slug": "perche-sogno-tanto-ultimamente",
+      "path": "/it/blog/perche-sogno-tanto-ultimamente"
     },
     {
       "collection": "blog",
@@ -19261,6 +19411,7 @@
     "docs/de/blog/albtraeume-hitze-stress.html",
     "docs/de/blog/albtraeume-schulanfang-kinder.html",
     "docs/de/blog/albtraeume-ursachen-bedeutung-und-wie-man-sie-stoppen-kann.html",
+    "docs/de/blog/alkohol-und-traeume.html",
     "docs/de/blog/angsttraeume-bedeutung.html",
     "docs/de/blog/bedeutung-von-fallenden-traeumen-warum-sie-vom-fallen-traeumen.html",
     "docs/de/blog/bedeutung-von-fliegenden-traeumen-was-es-bedeutet-in-seinen-traeumen-zu-fliegen.html",
@@ -19300,6 +19451,7 @@
     "docs/de/blog/traeume-von-ausfallenden-zaehnen-bedeutung-und-interpretation.html",
     "docs/de/blog/traeume-von-schlangen-wovor-ihr-unterbewusstsein-sie-wirklich-warnt.html",
     "docs/de/blog/traeume-zu-real-mobius-modell.html",
+    "docs/de/blog/traum-von-verstorbenen-weihnachten.html",
     "docs/de/blog/traum-zurueck-in-die-schule.html",
     "docs/de/blog/traumbedeutungen-interpretation-symbole.html",
     "docs/de/blog/trauminkubation-wie-sie-heute-abend-genau-das-traeumen-was-sie-wollen.html",
@@ -19307,6 +19459,7 @@
     "docs/de/blog/traumtagebuch-erinnerung-methoden-und-routinen.html",
     "docs/de/blog/urlaub-schlaf-traeume.html",
     "docs/de/blog/wachtraeumen-onirische-zustaende.html",
+    "docs/de/blog/warum-traeume-ich-so-viel.html",
     "docs/de/blog/warum-traeumen-wir-die-wissenschaft-hinter-ihren-naechtlichen-abenteuern.html",
     "docs/de/blog/warum-vergessen-wir-unsere-traeume-die-wissenschaft-hinter-traumamnesie.html",
     "docs/de/blog/wassertraeume-bedeutung-von-ertrinkungs-ozean-und-ueberschwemmungstraeumen.html",
@@ -19592,6 +19745,7 @@
     "docs/en/android-dream-analysis-app.html",
     "docs/en/blog/ai-dream-journal-privacy.html",
     "docs/en/blog/ai-sleep-analysis-dreams.html",
+    "docs/en/blog/alcohol-and-dreams.html",
     "docs/en/blog/anxiety-dreams-meaning.html",
     "docs/en/blog/back-to-school-dreams-meaning.html",
     "docs/en/blog/back-to-school-nightmares-children.html",
@@ -19606,6 +19760,7 @@
     "docs/en/blog/dream-journal-guide.html",
     "docs/en/blog/dream-journal.html",
     "docs/en/blog/dream-meanings.html",
+    "docs/en/blog/dreaming-of-deceased-loved-one-holidays.html",
     "docs/en/blog/dreamlike-wakefulness-sleep.html",
     "docs/en/blog/dreams-about-ex.html",
     "docs/en/blog/dreams-and-creativity.html",
@@ -19642,6 +19797,7 @@
     "docs/en/blog/vivid-dreams-restful-sleep.html",
     "docs/en/blog/water-dreams-meaning.html",
     "docs/en/blog/wearable-sleep-trackers-dreams.html",
+    "docs/en/blog/why-am-i-dreaming-so-much-lately.html",
     "docs/en/blog/why-we-dream-science.html",
     "docs/en/blog/why-we-forget-dreams.html",
     "docs/en/dream-content-methodology.html",
@@ -19924,6 +20080,7 @@
     "docs/es/app-interpretacion-suenos-ia.html",
     "docs/es/apps-diario-de-suenos.html",
     "docs/es/aviso-legal.html",
+    "docs/es/blog/alcohol-y-suenos.html",
     "docs/es/blog/alteracion-sueno-primavera-suenos.html",
     "docs/es/blog/como-recordar-suenos.html",
     "docs/es/blog/controlar-suenos-resolucion-problemas.html",
@@ -19947,12 +20104,14 @@
     "docs/es/blog/pesadillas-vuelta-al-cole-ninos.html",
     "docs/es/blog/por-que-olvidamos-suenos.html",
     "docs/es/blog/por-que-sonamos-ciencia.html",
+    "docs/es/blog/por-que-sueno-tanto-ultimamente.html",
     "docs/es/blog/privacidad-ia-diario-suenos.html",
     "docs/es/blog/rastreadores-sueno-wearables-suenos.html",
     "docs/es/blog/ruido-nocturno-descanso-suenos.html",
     "docs/es/blog/significado-de-suenos.html",
     "docs/es/blog/significado-suenos-recurrentes.html",
     "docs/es/blog/sonar-con-examen-significado.html",
+    "docs/es/blog/sonar-con-ser-querido-fallecido-navidad.html",
     "docs/es/blog/sonar-despierto-estados-oniricos.html",
     "docs/es/blog/sonar-volver-escuela.html",
     "docs/es/blog/sueno-rem-suenos.html",
@@ -20254,6 +20413,7 @@
     "docs/fr/application-analyse-de-reve-android.html",
     "docs/fr/application-interpretation-reves-ia.html",
     "docs/fr/applications-journal-de-reves.html",
+    "docs/fr/blog/alcool-et-reves.html",
     "docs/fr/blog/bruit-nocturne-sommeil-reves.html",
     "docs/fr/blog/canicule-sommeil-reves.html",
     "docs/fr/blog/cauchemars-chaleur-stress.html",
@@ -20276,12 +20436,14 @@
     "docs/fr/blog/journal-de-reves.html",
     "docs/fr/blog/journee-sommeil-environnement-reves.html",
     "docs/fr/blog/perturbation-sommeil-printemps-reves.html",
+    "docs/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment.html",
     "docs/fr/blog/pourquoi-nous-revons-science.html",
     "docs/fr/blog/pourquoi-oublie-reves-reveil.html",
     "docs/fr/blog/reve-lucide.html",
     "docs/fr/blog/reveil-nocturne-rappel-reves.html",
     "docs/fr/blog/rever-eveille-etats-oniriques.html",
     "docs/fr/blog/rever-examen-signification.html",
+    "docs/fr/blog/rever-proche-decede-fetes.html",
     "docs/fr/blog/rever-retourner-ecole.html",
     "docs/fr/blog/reves-anxiete-signification.html",
     "docs/fr/blog/reves-climatiques-eco-anxiete.html",
@@ -20584,6 +20746,7 @@
     "docs/it/app-analisi-sogni-android.html",
     "docs/it/app-diario-dei-sogni.html",
     "docs/it/app-interpretazione-sogni-ai.html",
+    "docs/it/blog/alcol-e-sogni.html",
     "docs/it/blog/come-ricordare-i-tuoi-sogni-10-tecniche-efficaci.html",
     "docs/it/blog/controllare-sogni-risoluzione-problemi.html",
     "docs/it/blog/debito-sonno-salute-sogni.html",
@@ -20607,6 +20770,7 @@
     "docs/it/blog/ora-legale-sonno-sogni.html",
     "docs/it/blog/perche-dimentichiamo-i-nostri-sogni-la-scienza-dietro-l-amnesia-onirica.html",
     "docs/it/blog/perche-sogniamo-la-scienza-dietro-le-tue-avventure-notturne.html",
+    "docs/it/blog/perche-sogno-tanto-ultimamente.html",
     "docs/it/blog/privacy-ia-diario-sogni.html",
     "docs/it/blog/risveglio-notturno-ricordo-sogni.html",
     "docs/it/blog/rumore-notturno-sonno-sogni.html",
@@ -20616,6 +20780,7 @@
     "docs/it/blog/significato-dei-sogni-ricorrenti-comprendere-i-loro-messaggi-nascosti.html",
     "docs/it/blog/sognare-da-svegli-stati-onirici.html",
     "docs/it/blog/sognare-esame-significato.html",
+    "docs/it/blog/sognare-persona-cara-defunta-feste.html",
     "docs/it/blog/sognare-tornare-scuola.html",
     "docs/it/blog/sogni-acquatici-significato-dei-sogni-di-annegamento-oceano-e-inondazione.html",
     "docs/it/blog/sogni-ansia-significato.html",
@@ -21900,6 +22065,346 @@
           {
             "position": "3",
             "item": "https://noctalia.app/it/blog/ia-analisi-sonno-sogni"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/it/",
+        "https://noctalia.app/it/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "de",
+      "outputPath": "docs/de/blog/alkohol-und-traeume.html",
+      "canonical": "https://noctalia.app/de/blog/alkohol-und-traeume",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/de/blog/alkohol-und-traeume",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/de/blog/alkohol-und-traeume",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/de/blog/alkohol-und-traeume",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/de/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/de/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/de/blog/alkohol-und-traeume"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/de/",
+        "https://noctalia.app/de/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "en",
+      "outputPath": "docs/en/blog/alcohol-and-dreams.html",
+      "canonical": "https://noctalia.app/en/blog/alcohol-and-dreams",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/en/blog/alcohol-and-dreams",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/en/blog/alcohol-and-dreams",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/en/blog/alcohol-and-dreams",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/en/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/en/blog/alcohol-and-dreams"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/",
+        "https://noctalia.app/en/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "es",
+      "outputPath": "docs/es/blog/alcohol-y-suenos.html",
+      "canonical": "https://noctalia.app/es/blog/alcohol-y-suenos",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/es/blog/alcohol-y-suenos",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/es/blog/alcohol-y-suenos",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/es/blog/alcohol-y-suenos",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/es/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/es/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/es/blog/alcohol-y-suenos"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/es/",
+        "https://noctalia.app/es/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "fr",
+      "outputPath": "docs/fr/blog/alcool-et-reves.html",
+      "canonical": "https://noctalia.app/fr/blog/alcool-et-reves",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/fr/blog/alcool-et-reves",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/fr/blog/alcool-et-reves",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/fr/blog/alcool-et-reves",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/fr/blog/alcool-et-reves"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/fr/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/fr/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/fr/blog/alcool-et-reves"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/fr/",
+        "https://noctalia.app/fr/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "it",
+      "outputPath": "docs/it/blog/alcol-e-sogni.html",
+      "canonical": "https://noctalia.app/it/blog/alcol-e-sogni",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/it/blog/alcol-e-sogni",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/it/blog/alcol-e-sogni",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/it/blog/alcol-e-sogni",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/it/blog/alcol-e-sogni"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/it/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/it/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/it/blog/alcol-e-sogni"
           }
         ]
       ],
@@ -24675,6 +25180,346 @@
     },
     {
       "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "de",
+      "outputPath": "docs/de/blog/traum-von-verstorbenen-weihnachten.html",
+      "canonical": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/de/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/de/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/de/",
+        "https://noctalia.app/de/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "en",
+      "outputPath": "docs/en/blog/dreaming-of-deceased-loved-one-holidays.html",
+      "canonical": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/en/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/",
+        "https://noctalia.app/en/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "es",
+      "outputPath": "docs/es/blog/sonar-con-ser-querido-fallecido-navidad.html",
+      "canonical": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/es/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/es/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/es/",
+        "https://noctalia.app/es/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "fr",
+      "outputPath": "docs/fr/blog/rever-proche-decede-fetes.html",
+      "canonical": "https://noctalia.app/fr/blog/rever-proche-decede-fetes",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/fr/blog/rever-proche-decede-fetes",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/fr/blog/rever-proche-decede-fetes",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/fr/blog/rever-proche-decede-fetes",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/fr/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/fr/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/fr/",
+        "https://noctalia.app/fr/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "it",
+      "outputPath": "docs/it/blog/sognare-persona-cara-defunta-feste.html",
+      "canonical": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/it/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/it/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/it/",
+        "https://noctalia.app/it/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
       "pageId": "blog.dream-control-problem-solving",
       "lang": "de",
       "outputPath": "docs/de/blog/traumkontrolle-problemloesung.html",
@@ -27030,6 +27875,346 @@
           {
             "position": "3",
             "item": "https://noctalia.app/it/blog/significati-dei-sogni-interpretazione-e-simboli"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/it/",
+        "https://noctalia.app/it/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "de",
+      "outputPath": "docs/de/blog/warum-traeume-ich-so-viel.html",
+      "canonical": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/de/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/de/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/de/",
+        "https://noctalia.app/de/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "en",
+      "outputPath": "docs/en/blog/why-am-i-dreaming-so-much-lately.html",
+      "canonical": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/en/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/",
+        "https://noctalia.app/en/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "es",
+      "outputPath": "docs/es/blog/por-que-sueno-tanto-ultimamente.html",
+      "canonical": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/es/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/es/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/es/",
+        "https://noctalia.app/es/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "fr",
+      "outputPath": "docs/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment.html",
+      "canonical": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/fr/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/fr/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+          }
+        ]
+      ],
+      "visibleBreadcrumbs": [
+        "https://noctalia.app/fr/",
+        "https://noctalia.app/fr/blog/"
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "it",
+      "outputPath": "docs/it/blog/perche-sogno-tanto-ultimamente.html",
+      "canonical": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente",
+      "hreflangs": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ],
+      "ogUrl": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente",
+      "jsonLdIdentities": [
+        {
+          "type": "WebPage",
+          "url": null,
+          "id": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente",
+          "mainEntityOfPageId": null
+        },
+        {
+          "type": "BlogPosting",
+          "url": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente",
+          "id": null,
+          "mainEntityOfPageId": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        }
+      ],
+      "jsonLdBreadcrumbs": [
+        [
+          {
+            "position": "1",
+            "item": "https://noctalia.app/it/"
+          },
+          {
+            "position": "2",
+            "item": "https://noctalia.app/it/blog/"
+          },
+          {
+            "position": "3",
+            "item": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
           }
         ]
       ],
@@ -143656,6 +144841,166 @@
     },
     {
       "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "de",
+      "loc": "https://noctalia.app/de/blog/alkohol-und-traeume",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "en",
+      "loc": "https://noctalia.app/en/blog/alcohol-and-dreams",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "es",
+      "loc": "https://noctalia.app/es/blog/alcohol-y-suenos",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "fr",
+      "loc": "https://noctalia.app/fr/blog/alcool-et-reves",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.alcohol-dreams-sleep",
+      "lang": "it",
+      "loc": "https://noctalia.app/it/blog/alcol-e-sogni",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/alkohol-und-traeume"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/alcohol-y-suenos"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/alcool-et-reves"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/alcol-e-sogni"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/alcohol-and-dreams"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
       "pageId": "blog.anxiety-dreams-meaning",
       "lang": "de",
       "loc": "https://noctalia.app/de/blog/angsttraeume-bedeutung",
@@ -144936,6 +146281,166 @@
     },
     {
       "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "de",
+      "loc": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "en",
+      "loc": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "es",
+      "loc": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "fr",
+      "loc": "https://noctalia.app/fr/blog/rever-proche-decede-fetes",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.deceased-loved-ones-holiday-dreams",
+      "lang": "it",
+      "loc": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/traum-von-verstorbenen-weihnachten"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/sonar-con-ser-querido-fallecido-navidad"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/rever-proche-decede-fetes"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/sognare-persona-cara-defunta-feste"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/dreaming-of-deceased-loved-one-holidays"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
       "pageId": "blog.dream-control-problem-solving",
       "lang": "de",
       "loc": "https://noctalia.app/de/blog/traumkontrolle-problemloesung",
@@ -146051,6 +147556,166 @@
         {
           "hreflang": "x-default",
           "href": "https://noctalia.app/en/blog/dream-meanings"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "de",
+      "loc": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "en",
+      "loc": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "es",
+      "loc": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "fr",
+      "loc": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        }
+      ]
+    },
+    {
+      "collection": "blog",
+      "pageId": "blog.dreaming-a-lot-lately",
+      "lang": "it",
+      "loc": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente",
+      "alternates": [
+        {
+          "hreflang": "de",
+          "href": "https://noctalia.app/de/blog/warum-traeume-ich-so-viel"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
+        },
+        {
+          "hreflang": "es",
+          "href": "https://noctalia.app/es/blog/por-que-sueno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "fr",
+          "href": "https://noctalia.app/fr/blog/pourquoi-je-reve-beaucoup-en-ce-moment"
+        },
+        {
+          "hreflang": "it",
+          "href": "https://noctalia.app/it/blog/perche-sogno-tanto-ultimamente"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://noctalia.app/en/blog/why-am-i-dreaming-so-much-lately"
         }
       ]
     },
