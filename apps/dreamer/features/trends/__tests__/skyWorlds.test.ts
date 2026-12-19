@@ -3,7 +3,7 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { buildDreamSky } from '../sky';
 import { getPeriodSymbols } from '../symbols';
-import { auroraNights, nightGap, orbitDirection, orbitPoint, passages, passageText, printMonths, skyWorlds } from '../skyWorlds';
+import { orbitDirection, orbitPoint, printMonths, skyWorlds } from '../skyWorlds';
 
 const night = (day: number, emotions: string[] = [], read = true): DreamAnalysis => ({
   id: new Date(2026, 9, day, 6).getTime(),
@@ -41,15 +41,12 @@ describe('the planetarium', () => {
     expect(worlds[1].stars).toEqual(sky.stars);
   });
 
-  it('uses repeated feelings only in the absence of a linked motif and excludes pending readings from the lights', () => {
+  it('uses repeated feelings only in the absence of a linked motif and excludes pending readings from emotion filters', () => {
     const dreams = [night(6, ['joy']), night(1, ['fear'], false), night(3, ['joy', 'afraid']), night(4)];
     const sky = buildDreamSky(dreams, range, []);
     const worlds = skyWorlds(sky, 'All', String);
     expect(worlds.map(w => w.id)).toEqual(['all', 'emotion:joy']);
-    expect(auroraNights(worlds[0].stars).map(n => [n.dream.id, n.emotion])).toEqual([
-      [night(3).id, 'joy'], [night(6).id, 'joy'],
-    ]);
-    expect(worlds[1].stars).toHaveLength(2);
+    expect(worlds[1].stars.map(star => star.dream.id)).toEqual([night(3).id, night(6).id]);
   });
 
   it('matches a direct projection after multiple turns in either direction', () => {
@@ -81,26 +78,12 @@ describe('the planetarium', () => {
   });
 });
 
-describe('passages and monthly prints', () => {
-  it('opens the widest gap first, then adjacent pairs without duplicating a two-dream link', () => {
-    const stars = buildDreamSky([night(7), night(4), night(1)], range, []).stars;
-    expect(passages(stars).map(([a, b]) => [a.id, b.id])).toEqual([
-      [night(1).id, night(7).id], [night(1).id, night(4).id], [night(4).id, night(7).id],
-    ]);
-    expect(passages(stars.slice(1))).toHaveLength(1);
-    expect(passages(stars.slice(2))).toEqual([]);
-    expect(passageText(night(1), 'Water')).toBe('I was walking on water!');
-    expect(passageText(night(1), 'tree')).toBe(night(1).transcript);
-  });
-
-  it('counts calendar nights across short intervals, clock changes and New Year', () => {
-    expect(nightGap(new Date(2026, 2, 28, 23).getTime(), new Date(2026, 2, 30, 1).getTime())).toBe(2);
+describe('monthly prints', () => {
+  it('counts separate calendar nights across New Year', () => {
     const a = { ...night(1), id: new Date(2026, 11, 31, 23, 58).getTime() };
     const b = { ...night(1), id: new Date(2027, 0, 1, 0, 2).getTime() };
     const c = { ...b, id: b.id + 120000 };
     const entries = [c, a, b, { ...a, id: NaN }];
-    expect(nightGap(a.id, b.id)).toBe(1);
-    expect(nightGap(b.id, c.id)).toBe(0);
     expect(printMonths(entries)).toEqual([
       { month: new Date(2027, 0, 1).getTime(), dreams: [b, c], nights: 1 },
       { month: new Date(2026, 11, 1).getTime(), dreams: [a], nights: 1 },

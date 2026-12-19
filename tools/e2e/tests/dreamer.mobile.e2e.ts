@@ -606,10 +606,8 @@ test('Dreamer release every destination opens in system dark mode', {
     await recordSkyFrames(screen);
     await shown('trends.orbit.scene', 'planetarium-after-gesture');
   }
-  await screen.scrollUntilVisible(screen.getByTestId('trends.passages.gap', { visible: true }));
-  await shown('trends.passages', 'passages');
-  await billingTap(screen, 'trends.aurora.star.0');
-  await shown('trends.aurora', 'aurora');
+  await expect(screen.getByTestId('trends.expand.passages')).toHaveCount(0);
+  await expect(screen.getByTestId('trends.aurora')).toHaveCount(0);
   await billingTap(screen, 'trends.voyage.print');
   await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });
   await shown('trends.print', 'monthly-print');
@@ -621,7 +619,7 @@ test('Dreamer release every destination opens in system dark mode', {
   // Close the album before tapping the map. A tall print can leave that button under the floating tab bar.
   await billingTap(screen, 'trends.voyage.print', 'up');
   await expect(screen.getByTestId('trends.print')).toHaveCount(0);
-  await billingTap(screen, 'trends.voyage.map');
+  await billingTap(screen, 'trends.voyage.map', 'up');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);
   await shown('trends.sky.canvas', 'orbital-sky-dark');

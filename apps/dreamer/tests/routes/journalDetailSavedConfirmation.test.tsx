@@ -71,7 +71,7 @@ const mockToggleFavorite = jest.fn();
 const mockAnalyzeDream = jest.fn();
 const mockDeleteDream = jest.fn();
 const mockSetParams = jest.fn();
-let mockSearchParams: { id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string } = { id: '42', saved: '1' };
+let mockSearchParams: { id: string; returnTo?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string } = { id: '42', saved: '1' };
 const mockCategorizeDream = jest.fn();
 const mockApplyDreamCategorization = jest.fn(async (_dream: unknown, _result: unknown) => undefined);
 let mockDreams: DreamAnalysis[] = [];
@@ -189,7 +189,7 @@ jest.mock('react-native', () => {
 jest.mock('expo-router', () => ({
   router: {
     back: jest.fn(),
-    canGoBack: () => false,
+    canGoBack: jest.fn(() => false),
     push: jest.fn(),
     replace: jest.fn(),
     dismissTo: jest.fn(),
@@ -538,6 +538,7 @@ describe('journal detail saved confirmation route', () => {
     mockCanAnalyzeNow = true;
     mockQuotaLoading = false;
     require('expo-router').router.push.mockClear();
+    require('expo-router').router.back.mockClear();
     require('expo-router').router.dismissTo.mockClear();
     mockCanAnalyze.mockReset().mockResolvedValue(true);
     mockUser = { id: 'user-1' };
@@ -670,6 +671,23 @@ describe('journal detail saved confirmation route', () => {
     setup();
     await act(async () => { render(<JournalDetailScreen />); });
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
+  it('pops a detail opened in Trends without sending a new star or changing tabs', () => {
+    const { router } = require('expo-router');
+    router.canGoBack.mockReturnValueOnce(true);
+    mockSearchParams = { id: '42', returnTo: 'trends' };
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(router.dismissTo).not.toHaveBeenCalled();
+  });
+
+  it('falls back to Trends when a detail is opened without a previous screen', () => {
+    mockSearchParams = { id: '42', returnTo: 'trends' };
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith('/(tabs)/statistics');
   });
 
   it('visits the exact star of a saved dream without a theme, a reading or a prompt', async () => {

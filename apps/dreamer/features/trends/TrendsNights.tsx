@@ -13,7 +13,6 @@ import type { DreamTrends, DreamTrendsNight } from '@/apps/dreamer/features/tren
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
-import { TrendsSectionHead } from './TrendsSectionHead';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 type FormatDate = (value: Date | number, options?: Intl.DateTimeFormatOptions) => string;
@@ -193,7 +192,7 @@ export function TrendsNights({ trends, lit, reduced, ink, onAccent, t, formatDat
 
   return (
     <View className="gap-5" testID="trends.section.nights" accessible={false} accessibilityRole="none">
-      <TrendsSectionHead title={t('trends.section.nights')} subtitle={summary} />
+      <Text className="text-body-sm font-sans text-ivory-muted">{summary}</Text>
 
       {trends.period === 'all' ? (
         <View className="flex-row items-end gap-2" testID="trends.nights.months" style={{ height: BAR_HEIGHT + 40 }}>

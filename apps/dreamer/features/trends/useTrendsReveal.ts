@@ -7,7 +7,6 @@ export function useTrendsReveal(enabled: boolean, skyEnabled: boolean) {
   const [lit, setLit] = useState(0);
   const litRef = useRef(0);
   const nightsRef = useRef<ViewInstance | null>(null);
-  const returnsRef = useRef<ViewInstance | null>(null);
   const skyRef = useRef<ViewInstance | null>(null);
   const reveal = useCallback(() => {
     if (!enabled) return;
@@ -20,13 +19,12 @@ export function useTrendsReveal(enabled: boolean, skyEnabled: boolean) {
       });
     };
     probe(nightsRef, 1);
-    probe(returnsRef, 2);
-    if (skyEnabled) probe(skyRef, 4);
+    if (skyEnabled) probe(skyRef, 2);
   }, [enabled, height, skyEnabled]);
   return {
-    nightsRef, returnsRef, skyRef,
-    nightsLit: Boolean(lit & 1), returnsLit: Boolean(lit & 2), skyLit: Boolean(lit & 4),
+    nightsRef, skyRef,
+    nightsLit: Boolean(lit & 1), skyLit: Boolean(lit & 2),
     onRevealLayout: reveal,
-    onRevealScroll: enabled && (lit & (skyEnabled ? 7 : 3)) !== (skyEnabled ? 7 : 3) ? reveal : undefined,
+    onRevealScroll: enabled && (lit & (skyEnabled ? 3 : 1)) !== (skyEnabled ? 3 : 1) ? reveal : undefined,
   };
 }

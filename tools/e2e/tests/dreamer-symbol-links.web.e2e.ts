@@ -194,22 +194,15 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     // Tendances names the symbols that came back this month. Opened from there, no dream is
     // being read: every dream of the thread opens.
     await screen.getByTestId('tab.stats', { visible: true }).tap();
-    const periodSymbols = screen.getByTestId('trends.returns.symbols', { visible: true });
-    await periodSymbols.scrollIntoView();
-    const trendsLight = screen.getByTestId('trends.returns.symbol.p.guiding-light', { visible: true });
-    await expect(screen.getByTestId('trends.returns.symbol.d.water', { visible: true }))
-      .toHaveAttribute('aria-label', 'Water, 2 of 7');
-    await expect(trendsLight).toHaveAttribute('aria-label', 'Light, Your symbol, 2 of 7');
-    await expect(screen.getByTestId(/^trends\.returns\.symbol\./, { visible: true })).toHaveCount(3);
-    await settledMotion(browser);
-    await app.screenshot('trends-returning-symbols');
-
     const map = screen.getByTestId('trends.voyage.map', { visible: true });
     await map.scrollIntoView();
     await map.tap();
     const skyWater = screen.getByTestId('trends.sky.constellation.d.water', { visible: true });
     await skyWater.scrollIntoView();
-    await screen.getByTestId('trends.sky.constellation.p.guiding-light', { visible: true }).tap();
+    const trendsLight = screen.getByTestId('trends.sky.constellation.p.guiding-light', { visible: true });
+    await expect(screen.getByTestId(/^trends\.sky\.constellation\./, { visible: true })).toHaveCount(3);
+    await expect(trendsLight).toHaveAttribute('aria-label', 'Light, a constellation of 2 dreams');
+    await trendsLight.tap();
     await skyWater.tap();
     // Both readings were noted today; the dictionary names the reading's Doorway Door, and Wonder reads as Joy.
     const noted = await browser.evaluate(() => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }));
@@ -225,6 +218,9 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await app.screenshot('orbital-sky-linked-dreams');
     await trendsLight.scrollIntoView();
     await trendsLight.tap();
+    const story = screen.getByTestId('trends.sky.story.open', { visible: true });
+    await story.scrollIntoView();
+    await story.tap();
     // A reading opened earlier can keep its closed sheet in the page: only the open one counts.
     await expect(screen.getByTestId('text.dreamSymbol.title', { visible: true })).toContainText('Light');
     await expect(sheet).not.toContainText(/this dream/i);
