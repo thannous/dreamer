@@ -58,8 +58,14 @@ for (const theme of ['light', 'dark'] as const) {
     await page.screenshot({ path: info.outputPath(`dictionary-${theme}-390-D.png`) });
     await page.getByTestId('symbol.item.deceased-person').click();
     await expect(page).toHaveURL(/symbol-detail\/deceased-person.*source=dictionary/);
-    await expect(page.getByText('Interprétation', { exact: true })).toBeVisible();
+    const detail = page.getByTestId('screen.symbolDetail').filter({ visible: true });
+    await expect(detail).toHaveCSS('background-color', 'rgb(13, 9, 25)');
+    const heading = detail.getByRole('heading', { name: 'Interprétation', exact: true });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveCSS('color', 'rgb(255, 249, 239)');
+    await page.screenshot({ path: info.outputPath(`symbol-night-from-${theme}.png`) });
     await page.goBack();
+    await expect(screen).toHaveCSS('background-color', theme === 'light' ? 'rgb(240, 228, 212)' : 'rgb(3, 4, 13)');
     await page.getByTestId('symbol-letter-D').click();
     await expect(page.getByTestId('symbol-letter-D')).toHaveAttribute('aria-pressed', 'false');
     await page.getByTestId('symbol-popular').getByTestId('symbol.popular.water').click();
