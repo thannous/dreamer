@@ -576,11 +576,13 @@
     function draw(now) {
       raf = 0;
       if (!gl || destroyed) return;
-      var dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016;
+      // Le pas d'animation est borné (pas de saut après une image longue), la cadence se mesure sur le temps réel.
+      var real = last ? (now - last) / 1000 : 0.016;
+      var dt = Math.min(0.1, real);
       last = now;
       clock += dt;
       // Cadence : si l'appareil peine, on rend moins de pixels plutôt que de saccader.
-      acc += dt; frames++;
+      acc += real; frames++;
       if (acc >= 1 && !manual) {
         state.fps = Math.round(frames / acc);
         if (state.fps < 44 && quality > 0.5) { slow++; if (slow >= 2) { quality = Math.max(0.5, quality * 0.8); state.scale = quality; slow = 0; measure(); } }
@@ -672,6 +674,7 @@
     }
     function stop() {
       if (raf) { root.cancelAnimationFrame(raf); raf = 0; }
+      if (!manual) last = 0;   // une pause ne compte pas comme une image longue à la reprise
       if (state.status === 'ready') hero.setAttribute('data-relief', 'paused');
       // Mouvement réduit ou relief coupé : retour immédiat à l'image d'origine.
       if (!enabled || (reduced && reduced.matches)) canvas.style.opacity = '0';
@@ -704,19 +707,22 @@
     function onResize() { if (state.status === 'ready' && measure() && !raf && running() && !manual) raf = root.requestAnimationFrame(draw); }
     function onVisibility() { pageVisible = !document.hidden; if (pageVisible) start(); else stop(); }
     function onReduced() { if (reduced.matches) stop(); else start(); }
+    function onTouchEnd(e) { if (e.pointerType === 'touch') onLeave(); }
+    function watch(fn) { if (reduced.addEventListener) reduced.addEventListener('change', fn); else if (reduced.addListener) reduced.addListener(fn); }
+    function unwatch(fn) { if (!reduced || !fn) return; if (reduced.removeEventListener) reduced.removeEventListener('change', fn); else if (reduced.removeListener) reduced.removeListener(fn); }
 
     var io = null, ro = null;
     function listen() {
       hero.addEventListener('pointermove', onPointer, { passive: true });
       hero.addEventListener('pointerdown', onPointer, { passive: true });
       hero.addEventListener('pointerleave', onLeave, { passive: true });
-      hero.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') onLeave(); }, { passive: true });
+      hero.addEventListener('pointerup', onTouchEnd, { passive: true });
       hero.addEventListener('pointercancel', onLeave, { passive: true });
       hero.addEventListener('click', onClick);
       root.addEventListener('scroll', onScroll, { passive: true });
       root.addEventListener('resize', onResize, { passive: true });
       document.addEventListener('visibilitychange', onVisibility);
-      if (reduced) { if (reduced.addEventListener) reduced.addEventListener('change', onReduced); else if (reduced.addListener) reduced.addListener(onReduced); }
+      if (reduced) watch(onReduced);
       if (root.IntersectionObserver) {
         io = new IntersectionObserver(function (entries) {
           visible = entries[entries.length - 1].isIntersecting;
@@ -830,10 +836,15 @@
     }
 
     hero.setAttribute('data-relief', 'pending');
+    var later = null;
     if (reduced && reduced.matches && !config.loadWhenReduced) {
       // Mouvement réduit dès l'arrivée : rien n'est téléchargé tant que le réglage ne change pas.
-      var later = function () { if (!reduced.matches && state.status === 'pending' && !gl) { boot(); } };
-      if (reduced.addEventListener) reduced.addEventListener('change', later); else if (reduced.addListener) reduced.addListener(later);
+      later = function () {
+        if (destroyed || reduced.matches || state.status !== 'pending' || gl) return;
+        unwatch(later); later = null;
+        boot();
+      };
+      watch(later);
       hero.setAttribute('data-relief', 'reduced');
     } else boot();
 
@@ -850,7 +861,14 @@
       setEnabled: function (on) { enabled = !!on; if (enabled) start(); else stop(); },
       setIntensity: function (k) { intensity = k; if (state.status === 'ready') measure(); },
       // Rendu cinéma et scène vivante, de 0 (sans) à 1.
-      setCine: function (k) { cine = blur ? clamp(k, 0, 1) : 0; if (state.status === 'ready') { measure(); if (!raf && running() && !manual) raf = root.requestAnimationFrame(draw); } },
+      // Demandé pendant le chargement, le niveau est gardé : seul un échec de la recomposition le coupe (voir init).
+      setCine: function (k) {
+        cine = clamp(k, 0, 1);
+        if (state.status !== 'ready') return;
+        if (!blur) cine = 0;
+        measure();
+        if (!raf && running() && !manual) raf = root.requestAnimationFrame(draw);
+      },
       // La page pilote la caméra : avancée, zoom, plan net. Une valeur nulle rend la main au moteur.
       drive: function (o) { drive.dolly = o && o.dolly != null ? o.dolly : null; drive.zoom = o && o.zoom != null ? o.zoom : null; drive.focus = o && o.focus != null ? o.focus : null; },
       // Pour les captures : avance l'horloge d'un pas et rend une image.
@@ -868,6 +886,8 @@
         destroyed = true; stop();
         hero.removeEventListener('pointermove', onPointer); hero.removeEventListener('pointerdown', onPointer);
         hero.removeEventListener('pointerleave', onLeave); hero.removeEventListener('pointercancel', onLeave); hero.removeEventListener('click', onClick);
+        hero.removeEventListener('pointerup', onTouchEnd);
+        unwatch(onReduced); unwatch(later); later = null;
         root.removeEventListener('scroll', onScroll); root.removeEventListener('resize', onResize);
         document.removeEventListener('visibilitychange', onVisibility);
         if (io) io.disconnect(); if (ro) ro.disconnect();
