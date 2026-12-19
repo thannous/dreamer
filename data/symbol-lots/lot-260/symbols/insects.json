@@ -1,0 +1,200 @@
+{
+  "id": "insects",
+  "category": "animals",
+  "priority": 2,
+  "relatedSymbols": ["spider", "cockroach", "ant", "lice", "worms"],
+  "locales": {
+    "fr": {
+      "slug": "insectes",
+      "name": "Insectes",
+      "seoTitle": "insectes, d'insectes sur le corps, dans la maison ou dans le lit",
+      "documentTitle": "Rêver d'insectes : sur le corps, maison, lit",
+      "documentMetaDescription": "Rêver d'insectes sur le corps, dans la maison, dans le lit, dans les cheveux ou sortant de la peau : ce que la scène peut dire des tracas qui s'accumulent.",
+      "shortDescription": "Des insectes en rêve, c'est un grouillement dans un coin, des pattes sur la peau, un bourdonnement qui ne s'arrête pas. Ce rêve est souvent associé aux petits tracas qui s'accumulent, à l'envahissement et au dégoût. Regardez d'abord où ils étaient : sur vous, chez vous, ou à distance.",
+      "askYourself": [
+        "Où étaient les insectes : sur moi, chez moi, dans mon lit, ou à distance ?",
+        "Y en avait-il quelques-uns ou un nombre que je ne pouvais plus compter ?",
+        "Quelles petites choses s'accumulent en ce moment au point de m'envahir ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'insectes ?", "Les insectes sont souvent associés aux petits tracas qui se multiplient, au sentiment d'être envahi et au dégoût. Un seul agace, cent débordent : le nombre compte autant que l'espèce. Le rêve n'annonce ni maladie ni malheur. Regardez où ils se trouvaient et si vous arriviez à vous en débarrasser."],
+        ["Pourquoi rêver d'insectes sur mon corps ?", "Des insectes sur la peau mettent en jeu vos limites : quelque chose vous touche de trop près sans que vous l'ayez permis. Le rêve peut suivre une démangeaison réelle, un drap qui gratte ou une journée où l'on vous a trop sollicité. Demandez-vous qui ou quoi vous colle à la peau en ce moment."],
+        ["Que signifie rêver d'insectes dans la maison ?", "La maison représente souvent votre espace à vous. Des insectes qui s'y installent peuvent faire écho à des soucis domestiques, à des tensions qui s'infiltrent ou à une tâche que l'on remet. Le rêve ne prédit pas d'infestation. Notez dans quelle pièce ils étaient, et d'où ils sortaient."],
+        ["Que signifie rêver d'insectes qui sortent de ma peau ?", "C'est une image très désagréable et pourtant courante. Elle peut accompagner une honte, une colère ou une inquiétude gardée en soi qui cherche à sortir. Elle ne dit rien de votre santé. Si vous avez éveillé la sensation persistante d'insectes sous la peau, parlez-en à un médecin."]
+      ],
+      "p": [
+        "<strong>Vous soulevez un coussin, quelque chose bouge dessous, et en une seconde il y en a partout sur le mur.</strong> Les insectes en rêve sont souvent associés aux petits tracas qui s'accumulent, au sentiment d'être envahi et au dégoût. C'est une association fréquente, pas une règle. Une boîte de réception qui déborde, des remarques qui s'additionnent, un logement à remettre en ordre, une piqûre réelle, un drap qui gratte ou un documentaire animalier suffisent à lancer le grouillement.",
+        "<strong>Où étaient-ils, et pouviez-vous vous en débarrasser ?</strong> Des insectes sur le corps mettent en jeu vos limites et ce qui vous touche de trop près. Dans la maison, ils rejoignent les soucis qui s'installent chez vous ; dans le lit, ce qui trouble votre repos ou votre intimité. Des insectes qui sortent de la peau accompagnent souvent une honte ou une colère gardée en soi. Dans les cheveux, ils ramènent des pensées qui tournent. Un essaim qui vole dit le nombre et la menace diffuse, sans visage précis. Aucune de ces scènes ne prédit une maladie ni une infestation.",
+        "<strong>Les insectes, pas un animal précis :</strong> l'[[s:spider|araignée]] attend seule au centre de sa toile, quand les insectes agissent par le nombre. Le [[s:cockroach|cafard]] porte plus nettement le dégoût et ce que l'on cache, la [[s:ant|fourmi]] le travail et l'ordre collectif. Les [[s:lice|poux]] s'en prennent à la tête et à ce qui se transmet d'une personne à l'autre. Les [[s:worms|vers]] viennent du dedans, les insectes du dehors. Et l'[[s:bee|abeille]] garde une utilité que le grouillement anonyme n'a pas. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Des insectes sur le corps", "Arriviez-vous à les enlever ? Des insectes sur la peau mettent en jeu vos limites : quelque chose vous touche de trop près sans votre accord. Le rêve peut suivre une démangeaison réelle ou une journée où l'on vous a trop sollicité. Qui ou quoi vous colle à la peau en ce moment ?"],
+        ["Des insectes dans la maison", "Dans quelle pièce étaient-ils, et d'où sortaient-ils ? La maison représente souvent votre espace à vous. Des insectes qui s'y installent peuvent faire écho à des soucis domestiques ou à une tâche que l'on remet. Le rêve ne prédit pas d'infestation. Qui devait s'en occuper ?"],
+        ["Des insectes dans le lit", "Étiez-vous seul dans ce lit ? Le lit est le lieu du repos et de l'intimité. Des insectes qui s'y glissent peuvent faire écho à ce qui trouble votre sommeil, à une gêne dans le couple ou à des pensées qui vous suivent jusque sous les draps. Avez-vous dû quitter le lit ?"],
+        ["Des insectes qui sortent de la peau", "D'où sortaient-ils, et aviez-vous mal ? Cette image courante peut accompagner une honte, une colère ou une inquiétude gardée en soi qui cherche à sortir. Elle ne dit rien de votre santé. Si la sensation existe aussi éveillé, parlez-en à un médecin."],
+        ["Des insectes dans les cheveux", "Les sentiez-vous bouger, ou quelqu'un vous l'a-t-il dit ? Des insectes dans les cheveux ramènent souvent des pensées qui tournent et dont on ne se défait pas. Ils peuvent aussi faire écho à la crainte d'être vu négligé. Quelle idée vous trotte dans la tête depuis des jours ?"],
+        ["Un essaim qui vole", "L'essaim venait-il vers vous, ou passait-il au loin ? Une nuée d'insectes dit le nombre et une menace diffuse, sans visage. Le rêve peut accompagner une pression collective, des rumeurs ou une masse de choses à traiter. Aviez-vous un abri ?"]
+      ]
+    },
+    "en": {
+      "slug": "insects",
+      "name": "Insects",
+      "seoTitle": "insects, insects crawling on you, in the house or in your bed",
+      "documentTitle": "Dreaming About Insects: On You, House, Bed",
+      "documentMetaDescription": "Dreaming of insects crawling on you, in the house, in your bed, in your hair or coming out of your skin: what the scene may say about small worries piling up.",
+      "shortDescription": "Insects in a dream are a swarming in a corner, legs on your skin, a buzzing that will not stop. They are often associated with small worries piling up, a sense of invasion and disgust. Look first at where they were: on you, in your home, or at a distance.",
+      "askYourself": [
+        "Where were the insects: on me, in my home, in my bed, or at a distance?",
+        "Were there a few, or more than I could count?",
+        "Which small things are piling up right now to the point of overrunning me?"
+      ],
+      "faq": [
+        ["What does it mean to dream about insects?", "Insects are often associated with small worries that multiply, a sense of being invaded, and disgust. One is annoying, a hundred overwhelm: the number matters as much as the species. The dream does not predict illness or misfortune. Look at where they were and whether you managed to get rid of them."],
+        ["Why do I dream of insects crawling on me?", "Insects on your skin are about your boundaries: something is touching you too closely without your permission. The dream can follow a real itch, a scratchy sheet or a day when too much was asked of you. Ask yourself who or what is clinging to you right now."],
+        ["What does it mean to dream of insects in the house?", "The house often stands for your own space. Insects settling in can echo household worries, tensions seeping in or a chore you keep putting off. The dream does not predict an infestation. Note which room they were in, and where they were coming from."],
+        ["What does it mean to dream of insects coming out of my skin?", "It is a very unpleasant image and yet a common one. It can go with shame, anger or a worry held inside that is trying to get out. It says nothing about your health. If, when awake, you have a persistent sensation of insects under your skin, talk to a doctor."]
+      ],
+      "p": [
+        "<strong>You lift a cushion, something moves underneath, and within a second they are all over the wall.</strong> Insects in a dream are often associated with small worries piling up, a sense of being invaded, and disgust. That is a common association, not a rule. An overflowing inbox, remarks that add up, a home that needs sorting out, a real bite, a scratchy sheet or a wildlife documentary are enough to start the swarming.",
+        "<strong>Where were they, and could you get rid of them?</strong> Insects crawling on you are about your boundaries and what touches you too closely. In the house, they join worries settling into your home; in your bed, whatever disturbs your rest or your intimacy. Insects coming out of your skin often go with shame or anger held inside. In your hair, they bring back thoughts going round and round. A flying swarm speaks of numbers and a vague threat with no particular face. None of these scenes predicts an illness or an infestation.",
+        "<strong>Insects, not one particular animal:</strong> the [[s:spider|spider]] waits alone at the center of its web, whereas insects act through numbers. The [[s:cockroach|cockroach]] carries disgust and what is hidden more sharply, the [[s:ant|ant]] work and collective order. [[s:lice|Lice]] go for the head and for what passes from one person to another. [[s:worms|Worms]] come from inside, insects from outside. And the [[s:bee|bee]] keeps a usefulness that an anonymous swarm does not have. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Insects crawling on you", "Could you brush them off? Insects on your skin are about your boundaries: something is touching you too closely without your agreement. The dream can follow a real itch or a day when too much was asked of you. Who or what is clinging to you right now?"],
+        ["Insects in the house", "Which room were they in, and where were they coming from? The house often stands for your own space. Insects settling in can echo household worries or a chore you keep putting off. The dream does not predict an infestation. Whose job was it to deal with them?"],
+        ["Insects in your bed", "Were you alone in that bed? The bed is the place of rest and intimacy. Insects slipping into it can echo whatever disturbs your sleep, an unease in a couple, or thoughts that follow you under the covers. Did you have to leave the bed?"],
+        ["Insects coming out of your skin", "Where were they coming out, and did it hurt? This common image can go with shame, anger or a worry held inside that is trying to get out. It says nothing about your health. If the sensation also exists when you are awake, talk to a doctor."],
+        ["Insects in your hair", "Could you feel them moving, or did someone tell you? Insects in your hair often bring back thoughts that go round and that you cannot shake off. They can also echo a fear of being seen as unkempt. Which idea has been running through your head for days?"],
+        ["A flying swarm", "Was the swarm coming towards you, or passing in the distance? A cloud of insects speaks of numbers and a vague, faceless threat. The dream can go with group pressure, rumors or a mass of things to deal with. Did you have shelter?"]
+      ]
+    },
+    "es": {
+      "slug": "insectos",
+      "name": "Insectos",
+      "seoTitle": "insectos, insectos en el cuerpo, en la casa o en la cama",
+      "documentTitle": "Soñar con insectos: en el cuerpo, casa o cama",
+      "documentMetaDescription": "Soñar con insectos en el cuerpo, en la casa, en la cama, en el pelo o que salen de la piel: qué puede decir la escena de las pequeñas preocupaciones.",
+      "shortDescription": "Los insectos en sueños son un hormigueo en un rincón, patas sobre la piel, un zumbido que no cesa. Se asocian a menudo con las pequeñas preocupaciones que se acumulan, la sensación de invasión y el asco. Fíjate primero en dónde estaban: sobre ti, en tu casa o a distancia.",
+      "askYourself": [
+        "¿Dónde estaban los insectos: sobre mí, en mi casa, en mi cama o a distancia?",
+        "¿Eran unos pocos, o tantos que no podía contarlos?",
+        "¿Qué cosas pequeñas se están acumulando ahora mismo hasta invadirme?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con insectos?", "Los insectos se asocian a menudo con las pequeñas preocupaciones que se multiplican, la sensación de invasión y el asco. Uno molesta, cien desbordan: el número cuenta tanto como la especie. El sueño no anuncia enfermedad ni desgracia. Fíjate en dónde estaban y en si conseguías librarte de ellos."],
+        ["¿Por qué sueño con insectos sobre mi cuerpo?", "Los insectos sobre la piel ponen en juego tus límites: algo te toca demasiado de cerca sin que lo hayas permitido. El sueño puede seguir a un picor real, a una sábana áspera o a un día en que te han pedido demasiado. Pregúntate quién o qué se te pega a la piel ahora mismo."],
+        ["¿Qué significa soñar con insectos en casa?", "La casa suele representar tu espacio propio. Unos insectos que se instalan en ella pueden hacer eco de preocupaciones domésticas, de tensiones que se cuelan o de una tarea que vas aplazando. El sueño no anuncia una plaga. Anota en qué habitación estaban, y de dónde salían."],
+        ["¿Qué significa soñar con insectos que salen de mi piel?", "Es una imagen muy desagradable y, aun así, corriente. Puede acompañar una vergüenza, un enfado o una inquietud guardada dentro que busca salir. No dice nada de tu salud. Si despierto tienes la sensación persistente de insectos bajo la piel, coméntalo con un médico."]
+      ],
+      "p": [
+        "<strong>Levantas un cojín, algo se mueve debajo, y en un segundo están por toda la pared.</strong> Los insectos en sueños se asocian a menudo con las pequeñas preocupaciones que se acumulan, la sensación de invasión y el asco. Es una asociación frecuente, no una regla. Una bandeja de entrada desbordada, comentarios que se suman, una casa por ordenar, una picadura real, una sábana áspera o un documental de naturaleza bastan para que empiece el hormigueo.",
+        "<strong>¿Dónde estaban, y podías librarte de ellos?</strong> Los insectos sobre el cuerpo ponen en juego tus límites y lo que te toca demasiado de cerca. En la casa, se unen a las preocupaciones que se instalan en tu hogar; en la cama, a lo que perturba tu descanso o tu intimidad. Los insectos que salen de la piel suelen acompañar una vergüenza o un enfado guardado dentro. En el pelo, traen pensamientos que dan vueltas. Un enjambre que vuela habla del número y de una amenaza difusa, sin rostro concreto. Ninguna de estas escenas anuncia una enfermedad ni una plaga.",
+        "<strong>Los insectos, no un animal concreto:</strong> la [[s:spider|araña]] espera sola en el centro de su tela, mientras que los insectos actúan por el número. La [[s:cockroach|cucaracha]] lleva de forma más clara el asco y lo que se esconde, la [[s:ant|hormiga]] el trabajo y el orden colectivo. Los [[s:lice|piojos]] van a la cabeza y a lo que pasa de una persona a otra. Los [[s:worms|gusanos]] vienen de dentro, los insectos de fuera. Y la [[s:bee|abeja]] conserva una utilidad que el hormigueo anónimo no tiene. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Insectos sobre el cuerpo", "¿Conseguías quitártelos? Los insectos sobre la piel ponen en juego tus límites: algo te toca demasiado de cerca sin tu permiso. El sueño puede seguir a un picor real o a un día en que te han pedido demasiado. ¿Quién o qué se te pega a la piel ahora mismo?"],
+        ["Insectos en la casa", "¿En qué habitación estaban, y de dónde salían? La casa suele representar tu espacio propio. Unos insectos que se instalan pueden hacer eco de preocupaciones domésticas o de una tarea que vas aplazando. El sueño no anuncia una plaga. ¿A quién le tocaba ocuparse?"],
+        ["Insectos en la cama", "¿Estabas solo en esa cama? La cama es el lugar del descanso y de la intimidad. Unos insectos que se cuelan en ella pueden hacer eco de lo que perturba tu sueño, de una incomodidad en la pareja o de pensamientos que te siguen hasta las sábanas. ¿Tuviste que salir de la cama?"],
+        ["Insectos que salen de la piel", "¿De dónde salían, y te dolía? Esta imagen corriente puede acompañar una vergüenza, un enfado o una inquietud guardada dentro que busca salir. No dice nada de tu salud. Si la sensación existe también despierto, coméntalo con un médico."],
+        ["Insectos en el pelo", "¿Los notabas moverse, o te lo dijo alguien? Los insectos en el pelo suelen traer pensamientos que dan vueltas y de los que no te deshaces. También pueden hacer eco del miedo a que te vean descuidado. ¿Qué idea te ronda la cabeza desde hace días?"],
+        ["Un enjambre que vuela", "¿El enjambre venía hacia ti, o pasaba a lo lejos? Una nube de insectos habla del número y de una amenaza difusa, sin rostro. El sueño puede acompañar una presión de grupo, rumores o una masa de cosas por resolver. ¿Tenías dónde refugiarte?"]
+      ]
+    },
+    "de": {
+      "slug": "insekten",
+      "name": "Insekten",
+      "seoTitle": "Insekten, Insekten am Körper, im Haus oder im Bett",
+      "documentTitle": "Von Insekten träumen: Körper, Haus oder Bett",
+      "documentMetaDescription": "Von Insekten am Körper, im Haus, im Bett, in den Haaren oder aus der Haut träumen: was die Szene über kleine Sorgen sagen kann, die sich häufen.",
+      "shortDescription": "Insekten im Traum sind ein Gewimmel in einer Ecke, Beinchen auf der Haut, ein Summen, das nicht aufhört. Der Traum wird oft mit kleinen Sorgen verbunden, die sich häufen, mit dem Gefühl, überrannt zu werden, und mit Ekel. Achte zuerst darauf, wo sie waren: auf dir, bei dir zu Hause oder in der Ferne.",
+      "askYourself": [
+        "Wo waren die Insekten: auf mir, in meiner Wohnung, in meinem Bett oder in der Ferne?",
+        "Waren es ein paar, oder mehr, als ich zählen konnte?",
+        "Welche Kleinigkeiten häufen sich gerade so, dass sie mich überrennen?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Insekten zu träumen?", "Insekten werden oft mit kleinen Sorgen verbunden, die sich vermehren, mit dem Gefühl, überrannt zu werden, und mit Ekel. Eines nervt, hundert überwältigen: Die Zahl zählt so viel wie die Art. Der Traum sagt weder Krankheit noch Unglück voraus. Achte darauf, wo sie waren und ob du sie loswerden konntest."],
+        ["Warum träume ich von Insekten auf meinem Körper?", "Insekten auf der Haut drehen sich um deine Grenzen: Etwas kommt dir zu nah, ohne dass du es erlaubt hast. Der Traum kann auf ein echtes Jucken folgen, auf ein kratziges Laken oder einen Tag, an dem zu viel von dir verlangt wurde. Frag dich, wer oder was dir gerade an der Haut klebt."],
+        ["Was bedeutet es, von Insekten im Haus zu träumen?", "Das Haus steht oft für deinen eigenen Raum. Insekten, die sich dort einnisten, können häusliche Sorgen aufgreifen, einsickernde Spannungen oder eine Aufgabe, die du vor dir herschiebst. Der Traum sagt keinen Befall voraus. Notiere, in welchem Zimmer sie waren und woher sie kamen."],
+        ["Was bedeutet es, wenn im Traum Insekten aus meiner Haut kommen?", "Das ist ein sehr unangenehmes und doch verbreitetes Bild. Es kann Scham, Wut oder eine in dir gehaltene Sorge begleiten, die nach außen drängt. Es sagt nichts über deine Gesundheit. Wenn du im Wachen anhaltend das Gefühl hast, Insekten unter der Haut zu haben, sprich mit einem Arzt."]
+      ],
+      "p": [
+        "<strong>Du hebst ein Kissen an, darunter bewegt sich etwas, und in einer Sekunde sind sie überall an der Wand.</strong> Insekten im Traum werden oft mit kleinen Sorgen verbunden, die sich häufen, mit dem Gefühl, überrannt zu werden, und mit Ekel. Das ist eine häufige Verbindung, keine Regel. Ein überquellendes Postfach, Bemerkungen, die sich summieren, eine Wohnung, die aufgeräumt werden muss, ein echter Stich, ein kratziges Laken oder eine Tierdokumentation reichen, damit das Gewimmel beginnt.",
+        "<strong>Wo waren sie, und konntest du sie loswerden?</strong> Insekten am Körper drehen sich um deine Grenzen und um das, was dir zu nah kommt. Im Haus hängen sie mit Sorgen zusammen, die sich bei dir einnisten; im Bett mit dem, was deine Ruhe oder deine Intimität stört. Insekten, die aus der Haut kommen, begleiten oft Scham oder in dir gehaltene Wut. In den Haaren bringen sie kreisende Gedanken zurück. Ein fliegender Schwarm spricht von der Menge und einer unbestimmten Bedrohung ohne Gesicht. Keine dieser Szenen sagt eine Krankheit oder einen Befall voraus.",
+        "<strong>Insekten, nicht ein bestimmtes Tier:</strong> Die [[s:spider|Spinne]] wartet allein in der Mitte ihres Netzes, während Insekten durch ihre Menge wirken. Die [[s:cockroach|Kakerlake]] trägt deutlicher den Ekel und das Versteckte, die [[s:ant|Ameise]] die Arbeit und die gemeinsame Ordnung. [[s:lice|Läuse]] gehen an den Kopf und an das, was von einem Menschen zum anderen wandert. [[s:worms|Würmer]] kommen von innen, Insekten von außen. Und die [[s:bee|Biene]] behält einen Nutzen, den das namenlose Gewimmel nicht hat. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Insekten, die auf dir krabbeln", "Konntest du sie abstreifen? Insekten auf der Haut drehen sich um deine Grenzen: Etwas kommt dir zu nah, ohne dein Einverständnis. Der Traum kann auf ein echtes Jucken folgen oder auf einen Tag, an dem zu viel von dir verlangt wurde. Wer oder was klebt dir gerade an der Haut?"],
+        ["Insekten im Haus", "In welchem Zimmer waren sie, und woher kamen sie? Das Haus steht oft für deinen eigenen Raum. Insekten, die sich einnisten, können häusliche Sorgen aufgreifen oder eine Aufgabe, die du vor dir herschiebst. Der Traum sagt keinen Befall voraus. Wer hätte sich darum kümmern sollen?"],
+        ["Insekten im Bett", "Warst du allein in diesem Bett? Das Bett ist der Ort der Ruhe und der Intimität. Insekten, die hineinkriechen, können aufgreifen, was deinen Schlaf stört, ein Unbehagen in der Partnerschaft oder Gedanken, die dir bis unter die Decke folgen. Musstest du das Bett verlassen?"],
+        ["Insekten, die aus der Haut kommen", "Wo kamen sie heraus, und hat es wehgetan? Dieses verbreitete Bild kann Scham, Wut oder eine in dir gehaltene Sorge begleiten, die nach außen drängt. Es sagt nichts über deine Gesundheit. Wenn es das Gefühl auch im Wachen gibt, sprich mit einem Arzt."],
+        ["Insekten in den Haaren", "Hast du gespürt, wie sie sich bewegen, oder hat es dir jemand gesagt? Insekten in den Haaren bringen oft kreisende Gedanken zurück, die du nicht loswirst. Sie können auch die Angst aufgreifen, ungepflegt zu wirken. Welcher Gedanke geht dir seit Tagen im Kopf herum?"],
+        ["Ein fliegender Schwarm", "Kam der Schwarm auf dich zu, oder zog er in der Ferne vorbei? Eine Wolke aus Insekten spricht von der Menge und einer unbestimmten, gesichtslosen Bedrohung. Der Traum kann Gruppendruck begleiten, Gerüchte oder eine Masse an Dingen, die zu erledigen sind. Hattest du einen Unterschlupf?"]
+      ]
+    },
+    "it": {
+      "slug": "insetti",
+      "name": "Insetti",
+      "seoTitle": "gli insetti, insetti addosso, in casa o nel letto",
+      "documentTitle": "Sognare insetti: addosso, in casa o nel letto",
+      "documentMetaDescription": "Sognare insetti addosso, in casa, nel letto, nei capelli o che escono dalla pelle: cosa può dire la scena delle piccole preoccupazioni che si accumulano.",
+      "shortDescription": "Gli insetti in sogno sono un brulichio in un angolo, zampette sulla pelle, un ronzio che non smette. Vengono spesso associati alle piccole preoccupazioni che si accumulano, alla sensazione di invasione e al disgusto. Guarda prima di tutto dov'erano: su di te, in casa tua o a distanza.",
+      "askYourself": [
+        "Dov'erano gli insetti: su di me, in casa mia, nel mio letto, o a distanza?",
+        "Erano pochi, o così tanti da non riuscire a contarli?",
+        "Quali piccole cose si stanno accumulando in questo periodo fino a invadermi?"
+      ],
+      "faq": [
+        ["Cosa significa sognare insetti?", "Gli insetti vengono spesso associati alle piccole preoccupazioni che si moltiplicano, alla sensazione di essere invasi e al disgusto. Uno dà fastidio, cento travolgono: il numero conta quanto la specie. Il sogno non annuncia malattie né disgrazie. Guarda dov'erano e se riuscivi a liberartene."],
+        ["Perché sogno insetti sul mio corpo?", "Gli insetti sulla pelle mettono in gioco i tuoi confini: qualcosa ti tocca troppo da vicino senza che tu l'abbia permesso. Il sogno può seguire un prurito vero, un lenzuolo che gratta o una giornata in cui ti hanno chiesto troppo. Chiediti chi o cosa ti sta addosso in questo periodo."],
+        ["Cosa significa sognare insetti in casa?", "La casa rappresenta spesso il tuo spazio. Degli insetti che vi si insediano possono riprendere preoccupazioni domestiche, tensioni che si infiltrano o un compito che continui a rimandare. Il sogno non annuncia un'infestazione. Annota in quale stanza erano, e da dove uscivano."],
+        ["Cosa significa sognare insetti che escono dalla pelle?", "È un'immagine molto sgradevole eppure comune. Può accompagnare una vergogna, una rabbia o una preoccupazione tenuta dentro che cerca di uscire. Non dice nulla della tua salute. Se da sveglio hai la sensazione persistente di insetti sotto la pelle, parlane con un medico."]
+      ],
+      "p": [
+        "<strong>Sollevi un cuscino, sotto qualcosa si muove, e in un secondo sono dappertutto sul muro.</strong> Gli insetti in sogno vengono spesso associati alle piccole preoccupazioni che si accumulano, alla sensazione di essere invasi e al disgusto. È un'associazione frequente, non una regola. Una casella di posta che trabocca, osservazioni che si sommano, una casa da rimettere in ordine, una puntura vera, un lenzuolo che gratta o un documentario sugli animali bastano a far partire il brulichio.",
+        "<strong>Dov'erano, e riuscivi a liberartene?</strong> Gli insetti addosso mettono in gioco i tuoi confini e ciò che ti tocca troppo da vicino. In casa si legano alle preoccupazioni che si insediano da te; nel letto, a ciò che disturba il tuo riposo o la tua intimità. Gli insetti che escono dalla pelle accompagnano spesso una vergogna o una rabbia tenuta dentro. Nei capelli riportano pensieri che girano. Uno sciame in volo parla del numero e di una minaccia vaga, senza un volto preciso. Nessuna di queste scene prevede una malattia o un'infestazione.",
+        "<strong>Gli insetti, non un animale preciso:</strong> il [[s:spider|ragno]] aspetta da solo al centro della tela, mentre gli insetti agiscono con il numero. Lo [[s:cockroach|scarafaggio]] porta in modo più netto il disgusto e ciò che si nasconde, la [[s:ant|formica]] il lavoro e l'ordine collettivo. I [[s:lice|pidocchi]] se la prendono con la testa e con ciò che passa da una persona all'altra. I [[s:worms|vermi]] vengono da dentro, gli insetti da fuori. E l'[[s:bee|ape]] conserva un'utilità che il brulichio anonimo non ha. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Insetti addosso", "Riuscivi a toglierteli? Gli insetti sulla pelle mettono in gioco i tuoi confini: qualcosa ti tocca troppo da vicino senza il tuo consenso. Il sogno può seguire un prurito vero o una giornata in cui ti hanno chiesto troppo. Chi o cosa ti sta addosso in questo periodo?"],
+        ["Insetti in casa", "In quale stanza erano, e da dove uscivano? La casa rappresenta spesso il tuo spazio. Degli insetti che si insediano possono riprendere preoccupazioni domestiche o un compito che continui a rimandare. Il sogno non annuncia un'infestazione. A chi toccava occuparsene?"],
+        ["Insetti nel letto", "Eri solo in quel letto? Il letto è il luogo del riposo e dell'intimità. Degli insetti che ci si infilano possono riprendere ciò che disturba il tuo sonno, un disagio nella coppia o pensieri che ti seguono fin sotto le coperte. Hai dovuto lasciare il letto?"],
+        ["Insetti che escono dalla pelle", "Da dove uscivano, e ti faceva male? Questa immagine comune può accompagnare una vergogna, una rabbia o una preoccupazione tenuta dentro che cerca di uscire. Non dice nulla della tua salute. Se la sensazione c'è anche da sveglio, parlane con un medico."],
+        ["Insetti nei capelli", "Li sentivi muoversi, o te l'ha detto qualcuno? Gli insetti nei capelli riportano spesso pensieri che girano e di cui non riesci a liberarti. Possono anche riprendere la paura di apparire trascurato. Quale idea ti gira in testa da giorni?"],
+        ["Uno sciame in volo", "Lo sciame veniva verso di te, o passava in lontananza? Una nuvola di insetti parla del numero e di una minaccia vaga, senza volto. Il sogno può accompagnare una pressione di gruppo, delle voci o una massa di cose da sbrigare. Avevi un riparo?"]
+      ]
+    },
+    "pt": {
+      "slug": "insetos",
+      "name": "Insetos",
+      "seoTitle": "insetos, insetos no corpo, em casa ou na cama",
+      "documentTitle": "Sonhar com insetos: no corpo, em casa ou na cama",
+      "documentMetaDescription": "Sonhou com insetos no corpo, em casa, na cama, no cabelo ou saindo da pele? Veja o que a cena pode dizer sobre pequenas preocupações que se acumulam.",
+      "shortDescription": "Insetos em sonho são um fervilhar em um canto, patinhas na pele, um zumbido que não para. Eles costumam ser associados às pequenas preocupações que se acumulam, à sensação de invasão e ao nojo. Observe primeiro onde eles estavam: em você, na sua casa ou a distância.",
+      "askYourself": [
+        "Onde estavam os insetos: em mim, na minha casa, na minha cama ou a distância?",
+        "Eram poucos, ou tantos que eu não conseguia contar?",
+        "Que coisas pequenas estão se acumulando agora a ponto de me invadir?"
+      ],
+      "faq": [
+        ["O que significa sonhar com insetos?", "Insetos costumam ser associados às pequenas preocupações que se multiplicam, à sensação de ser invadido e ao nojo. Um incomoda, cem transbordam: a quantidade conta tanto quanto a espécie. O sonho não anuncia doença nem desgraça. Observe onde eles estavam e se você conseguia se livrar deles."],
+        ["Por que sonhei com insetos no meu corpo?", "Insetos na pele põem em jogo os seus limites: algo toca você de perto demais sem a sua permissão. O sonho pode vir depois de uma coceira real, de um lençol áspero ou de um dia em que exigiram demais de você. Pergunte-se quem ou o que está grudado em você neste momento."],
+        ["O que significa sonhar com insetos em casa?", "A casa costuma representar o seu espaço. Insetos que se instalam nela podem fazer eco a preocupações domésticas, a tensões que se infiltram ou a uma tarefa que você vem adiando. O sonho não anuncia infestação. Anote em que cômodo eles estavam, e de onde saíam."],
+        ["O que significa sonhar com insetos saindo da pele?", "É uma imagem muito desagradável e, mesmo assim, comum. Ela pode acompanhar uma vergonha, uma raiva ou uma preocupação guardada que procura sair. Não diz nada sobre a sua saúde. Se acordado você tem a sensação persistente de insetos debaixo da pele, converse com um médico."]
+      ],
+      "p": [
+        "<strong>Você levanta uma almofada, alguma coisa se mexe embaixo, e em um segundo eles estão por toda a parede.</strong> Insetos em sonho costumam ser associados às pequenas preocupações que se acumulam, à sensação de ser invadido e ao nojo. É uma associação frequente, não uma regra. Uma caixa de entrada transbordando, comentários que vão se somando, uma casa para arrumar, uma picada real, um lençol áspero ou um documentário sobre animais bastam para o fervilhar começar.",
+        "<strong>Onde eles estavam, e você conseguia se livrar deles?</strong> Insetos no corpo põem em jogo os seus limites e o que toca você de perto demais. Em casa, eles se ligam às preocupações que se instalam no seu lar; na cama, ao que perturba o seu descanso ou a sua intimidade. Insetos saindo da pele costumam acompanhar uma vergonha ou uma raiva guardada. No cabelo, eles trazem pensamentos que ficam rodando. Um enxame voando fala da quantidade e de uma ameaça difusa, sem rosto definido. Nenhuma dessas cenas prevê doença ou infestação.",
+        "<strong>Os insetos, não um animal específico:</strong> a aranha espera sozinha no centro da teia, enquanto os insetos agem pela quantidade. A barata carrega de forma mais clara o nojo e o que se esconde, a formiga o trabalho e a ordem coletiva. Os piolhos atacam a cabeça e o que passa de uma pessoa para outra. Os vermes vêm de dentro, os insetos de fora. E a abelha mantém uma utilidade que o fervilhar anônimo não tem. São pistas para comparar com a sua vida de agora, não previsões, e muito menos um aviso sobre o seu corpo."
+      ],
+      "variations": [
+        ["Insetos no corpo", "Você conseguia tirar os insetos? Insetos na pele põem em jogo os seus limites: algo toca você de perto demais sem o seu consentimento. O sonho pode vir depois de uma coceira real ou de um dia em que exigiram demais de você. Quem ou o que está grudado em você neste momento?"],
+        ["Insetos em casa", "Em que cômodo eles estavam, e de onde saíam? A casa costuma representar o seu espaço. Insetos que se instalam podem fazer eco a preocupações domésticas ou a uma tarefa que você vem adiando. O sonho não anuncia infestação. A quem cabia cuidar disso?"],
+        ["Insetos na cama", "Você estava sozinho nessa cama? A cama é o lugar do descanso e da intimidade. Insetos que entram nela podem fazer eco ao que perturba o seu sono, a um incômodo no casal ou a pensamentos que seguem você até debaixo das cobertas. Você teve que sair da cama?"],
+        ["Insetos saindo da pele", "De onde eles saíam, e doía? Essa imagem comum pode acompanhar uma vergonha, uma raiva ou uma preocupação guardada que procura sair. Ela não diz nada sobre a sua saúde. Se a sensação também existe quando você está acordado, converse com um médico."],
+        ["Insetos no cabelo", "Você sentia os insetos se mexendo, ou alguém avisou? Insetos no cabelo costumam trazer pensamentos que ficam rodando e dos quais você não se livra. Eles também podem fazer eco ao medo de parecer descuidado. Que ideia está na sua cabeça há dias?"],
+        ["Um enxame voando", "O enxame vinha na sua direção, ou passava ao longe? Uma nuvem de insetos fala da quantidade e de uma ameaça difusa, sem rosto. O sonho pode acompanhar uma pressão de grupo, boatos ou um monte de coisas para resolver. Você tinha onde se abrigar?"]
+      ]
+    }
+  }
+}

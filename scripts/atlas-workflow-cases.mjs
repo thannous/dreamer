@@ -262,7 +262,7 @@ test('the review gallery refuses a page that is not the catalogue\'s, and never 
   assert.deepEqual([...review.matchAll(/data-lang="([^"]+)"/g)].map((match) => match[1]), ['en', 'fr', 'es', 'de', 'it', 'pt-br']);
 });
 
-// The rollout report of the 240 symbols, run on copies of the site's real inputs.
+// The rollout report of the 260 symbols, run on copies of the site's real inputs.
 function rolloutFixture() {
   const dir = temporary();
   const repo = path.join(dir, 'repo');
@@ -324,7 +324,7 @@ test('the rollout report reads states from the repository and stages only from r
   assert.deepEqual(first.report.languages, ['en', 'fr', 'es', 'de', 'it', 'pt-br']);
   // Every file the report reads is named by its sha256.
   assert.deepEqual(Object.keys(first.report.inputs), ['siteConfig', 'catalog', 'extended', 'tier3', 'registry', 'pilots', 'locales', 'manifest', 'engines']);
-  assert.deepEqual(first.report.totals, { symbols: 240, done: 0, inProgress: 117, remaining: 123 });
+  assert.deepEqual(first.report.totals, { symbols: 260, done: 0, inProgress: 117, remaining: 143 });
   assert.deepEqual(first.report.lots['lot-02'].symbols, ['fire', 'door', 'bird', 'moon', 'train', 'clock']);
   assert.deepEqual(first.report.lots['lot-03'].symbols, ['water', 'teeth', 'flying', 'dog', 'car', 'bridge']);
   assert.deepEqual(first.report.lots['lot-04'].symbols, ['cat', 'stairs', 'rain', 'mountain', 'mirror', 'key']);

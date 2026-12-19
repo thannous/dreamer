@@ -1,21 +1,30 @@
-# Suivi des 240 symboles dans les six langues
+# Suivi des 260 symboles dans les six langues
 
-[Tableau Excel](suivi-240-symboles-6-langues.xlsx) · [CSV](symbol-rollout.csv) · [Passation](HANDOFF.md)
+[Tableau Excel](suivi-260-symboles-6-langues.xlsx) · [CSV](symbol-rollout.csv) · [État vérifiable](snapshot.json) · [Passation](HANDOFF.md)
 
-**240 packs complets, 0 à compléter, 1 440 pages** en FR, EN, ES, DE, IT et PT-BR. Chaque pack conserve trois scènes illustrées et deux éléments animés par surface visible. Aucun nouveau dessin ni changement de direction artistique dans cette mise à jour.
+Le catalogue compte **260 packs complets et 1 560 fiches** en français, anglais, espagnol, allemand, italien et portugais du Brésil. Chaque symbole possède trois scènes et deux effets animés par surface visible.
 
-**240 QA actuelles** sur le master `674f752f62b3179c8a21300c7796024f5935efc1` : la campagne Release du site passe ses **267 parcours**, sans échec, ignoré, exclusion, interruption ou reprise instable. Elle contrôle le rendu à 2560×1440 et 390×844, les scènes, le mouvement dans le temps et les six langues. Les captures sont inspectées par échantillonnage. [Preuve et limites](../qa/symbols-240-site-readiness-20261022.json). L’Excel conserve ses 489 formules, son filtre A10:AC250, ses volets C11 et ses trois règles de couleur ; il est recalculé, exporté, rouvert et son compteur de publication est testé puis restauré.
+## Lot du 19 décembre 2026
 
-**Thanh assure la publication.** Les 1 440 URL publiques répondent HTTP 200, mais ne correspondent pas exactement au build qualifié : attributs crossorigin et version du script d’animation différents. Le suivi ne déclare donc aucune nouvelle publication correspondante. QA, accord personnel et publication restent distincts : **240 / 0 / 0**. Aucun accord personnel n’est inventé.
+Les 20 nouvelles fiches ajoutent 120 pages. Le guide « Rêves de fin d’année » en ajoute six. Les trois articles réutilisent des images existantes. L’archive locale rassemble les 160 originaux des symboles, le master du guide, les prompts et les empreintes des fichiers. Les [réglages des effets](../../../data/symbol-lots/lot-260/artwork.json) et les [repères de profondeur pour Claude](../symboles-lot-260-relief.md) décrivent les ressources disponibles pour la future parallaxe.
 
-L’archive native des six packs hérités (abeille, volcan, anneau, cascade, tortue, masque) est retrouvée et [sauvegardée sur le Drive privé](https://drive.google.com/file/d/1iZdMcaJxAugVTvqIEnTerhhHhOFSvui8/view?usp=drivesdk). Taille : 101 421 638 octets. SHA256 local : `52aeeaa3d81587f5f38e332388d22c9ede340cf0ccd9a42a336ade74a0bced69`. L’envoi, la taille, le dossier et la confidentialité sont vérifiés ; aucun hachage distant n’est revendiqué. Les anciennes sauvegardes de dérivés restent conservées.
+| Contrôle | Résultat et portée |
+| --- | --- |
+| [Médias du site](../../../docs-src/config/site-media-verification.json) | 15 190 fichiers vérifiés sur le CDN. Les 14 239 fichiers précédents gardent les mêmes octets. |
+| [Parcours du lot](../qa/symbol-packs-lot-260-20261219.json) | 20 symboles en six langues à 2 560 × 1 440 et 390 × 844. Contrôle détaillé du mouvement et des scènes en français. |
+| Guide | 12 affichages du site local avec chargement des formats paysage et portrait depuis le CDN. |
+| Registre | 20 validations techniques actuelles, zéro accord visuel personnel et zéro publication attestée pour ce rendu. |
 
-## Sources et actualisation
+Le [registre](../../../docs-src/config/symbol-rollout.json) compare chaque preuve à la version des textes, des images et du moteur de rendu. Les 240 autres symboles ont une preuve antérieure, déjà périmée avant ce lot. La campagne ciblée ne renouvelle pas ces validations. Une campagne de publication complète reste à effectuer sur le candidat définitif. Les contrôles portent sur le site local dans Chromium. Ils ne mesurent ni les performances sur téléphone réel ni le rendu de l’application native.
 
-- Profils : [scènes et effets](../../../docs-src/config/symbol-atlas-pilots.json), [images](../../../docs-src/config/symbol-atlas-six-assets.json), [six langues](../../../docs-src/config/symbol-atlas-locales.json).
-- États : [registre actif](../../../docs-src/config/symbol-rollout.json). Le registre complet précédent est conservé à l’octet près dans [l’archive historique](../qa/symbol-rollout-history-through-20261022.json). Les derniers états par symbole, langue, étape et surface restent dans le fichier actif ; ne pas remettre tout l’historique dans ce fichier, limité à 10 Mio.
-- Après un lot : générer le rapport canonique, ne réutiliser que les preuves dont les sources correspondent, actualiser ce classeur et son CSV ensemble, recalculer, rouvrir, inspecter et mettre à jour les empreintes de snapshot.json.
-- Après la publication par Thanh : comparer la production au build publié, puis consigner seulement les publications correspondantes. Une disponibilité HTTP ou une capture ne prouve pas l’identité du build ni son mouvement.
-- La QA navigateur ne qualifie aucun appareil physique, FPS ou application native. Aucune application mobile, fonction backend ou Store n’est déployé ici.
+## Reprise
 
-Copies privées existantes : [Excel](https://docs.google.com/spreadsheets/d/1TW79LHKvIa8cqX60VV8vI5sP-v43Saiv/edit) · [CSV](https://drive.google.com/file/d/1BQAjbuD2UWPlDfElaJQZ5qcv3ZIe1bau/view). Les métadonnées relues et empreintes figurent dans snapshot.json. Les reçus et publications historiques restent conservés, notamment la livraison des 100 derniers packs (Git history).
+Générer le rapport avec `npm run symbols:rollout --prefix apps/site -- --out .tmp/suivi-symboles`. Actualiser le classeur et le CSV ensemble. Le classeur actuel contient 529 formules, un filtre A10:AC270 et des volets figés en C11. Vérifier les compteurs après recalcul et réouverture puis actualiser les empreintes du fichier `snapshot.json`.
+
+La publication requiert le feu vert de Thanh. Après publication, comparer le rendu public au candidat qualifié avant de consigner son état dans le registre.
+
+## Historique du 22 octobre
+
+[Classeur des 240 symboles](suivi-240-symboles-6-langues.xlsx) · [Instantané](snapshot-240-20261022.json) · [267 parcours de la version d’octobre](../qa/symbols-240-site-readiness-20261022.json) · [Archive du registre](../qa/symbol-rollout-history-through-20261022.json)
+
+Les références des anciennes sauvegardes privées figurent dans l’instantané d’octobre. Le CSV d’alors reste récupérable à la révision indiquée dans `previous.revision` du nouvel instantané. Le lot de décembre ne modifie aucune copie Drive.

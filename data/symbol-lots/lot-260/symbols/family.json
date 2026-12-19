@@ -1,0 +1,200 @@
+{
+  "id": "family",
+  "category": "people",
+  "priority": 2,
+  "relatedSymbols": ["christmas", "mother", "sibling", "arguing", "deceased-person"],
+  "locales": {
+    "fr": {
+      "slug": "repas-de-famille",
+      "name": "Repas de famille",
+      "seoTitle": "repas de famille, de toute sa famille réunie ou d'une dispute à table",
+      "documentTitle": "Rêver d'un repas de famille : table et dispute",
+      "documentMetaDescription": "Rêver d'un repas de famille, de toute la famille réunie, d'un proche décédé assis à table ou d'une dispute pendant le repas : ce que la scène peut dire.",
+      "shortDescription": "Un repas de famille en rêve, c'est une grande table, des places attribuées, des voix qui se coupent et parfois une chaise vide. Ce rêve est souvent associé à la place que l'on occupe parmi les siens, aux loyautés et aux vieux rôles. Regardez d'abord où vous étiez assis, et qui manquait.",
+      "askYourself": [
+        "Où étais-je assis à cette table, et qui avait choisi ma place ?",
+        "Qui parlait, qui se taisait, et qui manquait autour de la table ?",
+        "Quel rôle ai-je encore dans ma famille que je n'ai plus ailleurs ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'un repas de famille ?", "Un repas de famille est souvent associé à la place que chacun occupe parmi les siens, aux loyautés et aux rôles pris dans l'enfance. La scène peut accompagner une réunion qui approche, un manque ou une tension non dite. Elle ne prédit ni dispute ni réconciliation : regardez où vous étiez assis et ce que vous ressentiez."],
+        ["Pourquoi rêver de toute ma famille réunie ?", "Voir tout le monde autour d'une même table revient souvent avant les fêtes, après un deuil ou quand la famille est dispersée. Le rêve peut accompagner un besoin de se retrouver, ou la nostalgie d'une époque où c'était possible. Notez qui était là alors que ce ne serait plus possible aujourd'hui."],
+        ["Que signifie rêver d'un proche décédé assis à la table familiale ?", "Ces rêves sont fréquents aux dates où la famille se réunit, quand la place vide se voit le plus. Beaucoup de personnes les trouvent apaisants, d'autres douloureux. Le rêve ne prouve pas une visite et n'annonce rien : notez ce que cette personne faisait et ce que vous avez ressenti au réveil."],
+        ["Que signifie rêver d'une dispute pendant un repas de famille ?", "Une dispute à table peut faire écho à un désaccord réel, à un sujet que l'on évite ou à la crainte que la prochaine réunion tourne mal. Elle n'annonce pas de conflit. Demandez-vous ce que vous auriez voulu dire, à qui, et ce qui vous retient de le dire quand vous êtes éveillé."]
+      ],
+      "p": [
+        "<strong>La table est trop longue pour la pièce, les plats passent de main en main, et vous vous retrouvez assis à la place que vous aviez à dix ans.</strong> Un repas de famille en rêve est souvent associé à la place que l'on occupe parmi les siens, aux loyautés et aux vieux rôles. C'est une association fréquente, pas une règle. Une invitation pour les fêtes, un coup de téléphone d'un parent, une photo retrouvée, un plat qui sent comme chez votre grand-mère ou une réunion que vous redoutez suffisent à dresser la table.",
+        "<strong>Parliez-vous, vous taisiez-vous, ou regardiez-vous la scène depuis le bout de la table ?</strong> Un repas chaleureux, où tout le monde est là, peut accompagner un besoin de se retrouver ou la nostalgie d'un temps où c'était simple. Un proche décédé assis à table revient souvent aux dates où la famille se réunit. Une dispute pendant le repas peut faire écho à ce qui ne se dit pas. La famille de votre partenaire met en jeu l'effort d'être accepté. Une chaise vide, ou une table où il n'y a pas de couvert pour vous, rejoint la crainte d'être mis à l'écart. Aucune de ces scènes ne prédit comment se passera votre prochaine réunion.",
+        "<strong>Un repas de famille, pas un parent isolé :</strong> rêver de sa [[s:mother|mère]] ou de son [[s:father|père]] met en jeu un lien précis ; la tablée montre le système entier, avec les alliances, les silences et la place de chacun. [[s:christmas|Noël]] ajoute une date et des rites à la même scène. [[s:eating|Manger]] recentre le rêve sur ce que l'on prend ou refuse, plus que sur qui est assis là. Quand la tablée réunit surtout des [[s:deceased-person|personnes décédées]], le rêve tient davantage du deuil que de la réunion. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Un repas de famille autour d'une table", "Où étiez-vous assis, et qui présidait ? Une grande tablée peut accompagner un besoin de se retrouver, une réunion qui approche ou la nostalgie d'une époque. La place que vous occupiez dit souvent quelque chose du rôle que vous gardez dans la famille. Reconnaissiez-vous la maison ?"],
+        ["Un proche décédé assis à table", "Que faisait cette personne : elle mangeait, servait, vous regardait ? Ces rêves viennent souvent aux dates où la famille se réunit, quand la place vide se voit. Ils peuvent consoler ou raviver le manque. Ce n'est pas la preuve d'une visite : notez ce que vous avez ressenti au réveil."],
+        ["Une dispute pendant le repas", "Qui a haussé le ton en premier, et sur quel sujet ? Une dispute à table peut faire écho à un désaccord réel, à un sujet évité ou à la crainte que la prochaine réunion tourne mal. Elle n'annonce pas de conflit. Qu'auriez-vous voulu dire que vous gardez pour vous ?"],
+        ["Toute la famille réunie et heureuse", "Qui était là alors que ce ne serait plus possible aujourd'hui ? Une famille réunie et paisible peut accompagner un besoin d'unité, surtout quand les proches sont dispersés ou fâchés. Elle peut aussi ramener une époque révolue. Qu'est-ce qui rendait cette scène si douce ?"],
+        ["La famille de votre partenaire", "Vous sentiez-vous accueilli, observé, ou de trop ? Se retrouver à la table de la belle-famille met souvent en jeu l'effort d'être accepté et la peur du faux pas. Le rêve peut précéder une première rencontre ou des fêtes à partager. Qui vous adressait la parole ?"],
+        ["Une chaise vide ou être mis à l'écart", "Manquait-il quelqu'un, ou n'y avait-il pas de couvert pour vous ? Une chaise vide peut ramener un absent, une brouille ou un deuil. Ne pas avoir sa place à table fait souvent écho à la crainte d'être exclu d'une décision familiale. À qui était destinée cette chaise ?"]
+      ]
+    },
+    "en": {
+      "slug": "family-gathering",
+      "name": "Family gathering",
+      "seoTitle": "a family gathering, the whole family together or an argument at the table",
+      "documentTitle": "Dreaming of a Family Gathering: Table, Quarrel",
+      "documentMetaDescription": "Dreaming of a family gathering, the whole family together, a relative who has died sitting at the table or an argument over dinner: what the scene may say.",
+      "shortDescription": "A family gathering in a dream is a long table, set places, voices talking over each other and sometimes an empty chair. It is often associated with your place among your own people, loyalties and old roles. Look first at where you were sitting, and who was missing.",
+      "askYourself": [
+        "Where was I sitting at this table, and who had chosen my place?",
+        "Who was talking, who stayed silent, and who was missing from the table?",
+        "Which role do I still have in my family that I no longer have anywhere else?"
+      ],
+      "faq": [
+        ["What does it mean to dream about a family gathering?", "A family gathering is often associated with each person's place among their own, with loyalties and with roles taken on in childhood. The scene can go with a reunion coming up, with missing someone or with an unspoken tension. It does not predict a quarrel or a reconciliation: look at where you were sitting and how you felt."],
+        ["Why do I dream of my whole family together?", "Seeing everyone around one table often comes back before the holidays, after a death or when the family is scattered. The dream can go with a need to be together again, or with nostalgia for a time when that was possible. Note who was there although it could no longer happen today."],
+        ["What does it mean to dream of a dead relative at the family table?", "These dreams are common on the dates when a family gathers, when the empty chair is most visible. Many people find them soothing, others painful. The dream does not prove a visit and predicts nothing: note what this person was doing and how you felt when you woke up."],
+        ["What does it mean to dream of an argument at a family meal?", "An argument at the table can echo a real disagreement, a subject everyone avoids, or a fear that the next gathering will go badly. It does not predict a conflict. Ask yourself what you wanted to say, to whom, and what holds you back from saying it when you are awake."]
+      ],
+      "p": [
+        "<strong>The table is too long for the room, dishes pass from hand to hand, and you find yourself in the seat you had when you were ten.</strong> A family gathering in a dream is often associated with your place among your own people, with loyalties and with old roles. That is a common association, not a rule. A holiday invitation, a phone call from a parent, a photo that resurfaced, a dish that smells like your grandmother's kitchen or a reunion you are dreading are enough to lay the table.",
+        "<strong>Were you talking, keeping quiet, or watching from the far end of the table?</strong> A warm meal with everyone present can go with a need to be together again, or with nostalgia for a time when it was simple. A relative who has died sitting at the table often comes back on the dates when the family gathers. An argument during the meal can echo what goes unsaid. Your partner's family brings up the effort of being accepted. An empty chair, or a table with no place laid for you, joins the fear of being left out. None of these scenes predicts how your next gathering will go.",
+        "<strong>A family gathering, not one parent alone:</strong> dreaming of your [[s:mother|mother]] or your [[s:father|father]] is about one specific bond; the full table shows the whole system, with its alliances, its silences and each person's place. [[s:christmas|Christmas]] adds a date and rituals to the same scene. [[s:eating|Eating]] moves the dream towards what you take or refuse, more than who is sitting there. When the table mostly gathers [[s:deceased-person|people who have died]], the dream has more to do with grief than with reunion. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["A family meal around one table", "Where were you sitting, and who was at the head? A big table can go with a need to be together again, a reunion coming up, or nostalgia for an earlier time. The seat you had often says something about the role you still hold in the family. Did you recognize the house?"],
+        ["A relative who has died sits at the table", "What was this person doing: eating, serving, looking at you? These dreams often come on the dates when the family gathers, when the empty chair shows. They can comfort you or sharpen the loss. This is not proof of a visit: note how you felt when you woke up."],
+        ["An argument during the family meal", "Who raised their voice first, and about what? An argument at the table can echo a real disagreement, an avoided subject, or a fear that the next gathering will go badly. It does not predict a conflict. What did you want to say that you keep to yourself?"],
+        ["The whole family together and happy", "Who was there although it could no longer happen today? A united, peaceful family can go with a need for unity, especially when relatives are scattered or not speaking. It can also bring back a time that is over. What made this scene feel so gentle?"],
+        ["Your partner's family", "Did you feel welcomed, watched, or in the way? Sitting at your in-laws' table often brings up the effort of being accepted and the fear of putting a foot wrong. The dream can come before a first meeting or holidays to be shared. Who was speaking to you?"],
+        ["An empty chair or being left out", "Was someone missing, or was there no place laid for you? An empty chair can bring back someone absent, a falling-out or a death. Having no seat at the table often echoes a fear of being shut out of a family decision. Who was that chair meant for?"]
+      ]
+    },
+    "es": {
+      "slug": "reunion-familiar",
+      "name": "Reunión familiar",
+      "seoTitle": "una reunión familiar, toda la familia junta o una discusión en la mesa",
+      "documentTitle": "Soñar con una reunión familiar: mesa y riña",
+      "documentMetaDescription": "Soñar con una reunión familiar, toda la familia junta, un familiar fallecido sentado a la mesa o una discusión durante la comida: qué puede decir la escena.",
+      "shortDescription": "Una reunión familiar en sueños es una mesa larga, sitios asignados, voces que se pisan y a veces una silla vacía. Se asocia a menudo con el lugar que ocupas entre los tuyos, las lealtades y los viejos papeles. Fíjate primero en dónde estabas sentado y en quién faltaba.",
+      "askYourself": [
+        "¿Dónde estaba sentado en esa mesa, y quién había elegido mi sitio?",
+        "¿Quién hablaba, quién callaba y quién faltaba alrededor de la mesa?",
+        "¿Qué papel sigo teniendo en mi familia que ya no tengo en ningún otro sitio?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con una reunión familiar?", "Una reunión familiar se asocia a menudo con el lugar de cada uno entre los suyos, las lealtades y los papeles que se tomaron en la infancia. La escena puede acompañar una reunión próxima, una ausencia o una tensión que no se dice. No anuncia peleas ni reconciliaciones: fíjate en dónde estabas sentado y en cómo te sentías."],
+        ["¿Por qué sueño con toda mi familia reunida?", "Ver a todos en torno a una misma mesa vuelve a menudo antes de las fiestas, después de una muerte o cuando la familia está repartida. El sueño puede acompañar una necesidad de volver a juntarse, o la nostalgia de una época en que era posible. Anota quién estaba aunque hoy ya no podría estar."],
+        ["¿Qué significa soñar con un familiar fallecido sentado a la mesa?", "Estos sueños son frecuentes en las fechas en que la familia se reúne, que es cuando más se ve la silla vacía. A muchas personas las calman y a otras les duelen. El sueño no prueba una visita ni anuncia nada: anota qué hacía esa persona y qué sentiste al despertar."],
+        ["¿Qué significa soñar con una discusión en una comida familiar?", "Una discusión en la mesa puede hacer eco de un desacuerdo real, de un tema que todos evitan o del miedo a que la próxima reunión salga mal. No anuncia un conflicto. Pregúntate qué querías decir, a quién, y qué te impide decirlo cuando estás despierto."]
+      ],
+      "p": [
+        "<strong>La mesa es demasiado larga para la sala, las fuentes pasan de mano en mano y te encuentras sentado en el sitio que tenías a los diez años.</strong> Una reunión familiar en sueños se asocia a menudo con el lugar que ocupas entre los tuyos, las lealtades y los viejos papeles. Es una asociación frecuente, no una regla. Una invitación para las fiestas, una llamada de tu madre o de tu padre, una foto que reapareció, un guiso que huele como en casa de tu abuela o una reunión que temes bastan para poner la mesa.",
+        "<strong>¿Hablabas, callabas o mirabas la escena desde la punta de la mesa?</strong> Una comida cálida, con todos presentes, puede acompañar una necesidad de volver a juntarse o la nostalgia de un tiempo en que era sencillo. Un familiar fallecido sentado a la mesa vuelve a menudo en las fechas en que la familia se reúne. Una discusión durante la comida puede hacer eco de lo que no se dice. La familia de tu pareja pone en juego el esfuerzo de ser aceptado. Una silla vacía, o una mesa sin cubierto para ti, se une al miedo a quedar fuera. Ninguna de estas escenas anuncia cómo irá tu próxima reunión.",
+        "<strong>Una reunión familiar, no un solo progenitor:</strong> soñar con tu [[s:mother|madre]] o con tu [[s:father|padre]] pone en juego un vínculo concreto; la mesa entera muestra todo el sistema, con sus alianzas, sus silencios y el lugar de cada uno. La [[s:christmas|Navidad]] añade una fecha y unos ritos a la misma escena. [[s:eating|Comer]] lleva el sueño hacia lo que tomas o rechazas, más que hacia quién está sentado. Cuando la mesa reúne sobre todo a [[s:deceased-person|personas fallecidas]], el sueño tiene más de duelo que de reunión. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Una comida familiar en torno a una mesa", "¿Dónde estabas sentado, y quién presidía? Una mesa grande puede acompañar una necesidad de volver a juntarse, una reunión próxima o la nostalgia de otra época. El sitio que ocupabas suele decir algo del papel que conservas en la familia. ¿Reconocías la casa?"],
+        ["Un familiar fallecido sentado a la mesa", "¿Qué hacía esa persona: comía, servía, te miraba? Estos sueños llegan a menudo en las fechas en que la familia se reúne, cuando se nota la silla vacía. Pueden consolar o avivar la falta. No es la prueba de una visita: anota qué sentiste al despertar."],
+        ["Una discusión durante la comida", "¿Quién levantó la voz primero, y por qué tema? Una discusión en la mesa puede hacer eco de un desacuerdo real, de un tema evitado o del miedo a que la próxima reunión salga mal. No anuncia un conflicto. ¿Qué habrías querido decir que te guardas?"],
+        ["Toda la familia reunida y feliz", "¿Quién estaba aunque hoy ya no podría estar? Una familia reunida y en paz puede acompañar una necesidad de unidad, sobre todo cuando los tuyos están repartidos o enfadados. También puede traer de vuelta una época que terminó. ¿Qué hacía tan dulce esa escena?"],
+        ["La familia de tu pareja", "¿Te sentías acogido, observado o de más? Sentarte a la mesa de la familia política suele poner en juego el esfuerzo de ser aceptado y el miedo a meter la pata. El sueño puede llegar antes de un primer encuentro o de unas fiestas compartidas. ¿Quién te hablaba?"],
+        ["Una silla vacía o quedarte fuera", "¿Faltaba alguien, o no había cubierto para ti? Una silla vacía puede traer a un ausente, una pelea o un duelo. No tener sitio en la mesa suele hacer eco del miedo a quedar excluido de una decisión familiar. ¿Para quién era esa silla?"]
+      ]
+    },
+    "de": {
+      "slug": "familienfeier",
+      "name": "Familienfeier",
+      "seoTitle": "einer Familienfeier, der ganzen Familie am Tisch oder einem Streit beim Essen",
+      "documentTitle": "Von einer Familienfeier träumen: Tisch, Streit",
+      "documentMetaDescription": "Von einer Familienfeier, der ganzen Familie an einem Tisch, einem Verstorbenen am Tisch oder einem Streit beim Essen träumen: was die Szene sagen kann.",
+      "shortDescription": "Eine Familienfeier im Traum ist ein langer Tisch, feste Plätze, Stimmen, die sich ins Wort fallen, und manchmal ein leerer Stuhl. Der Traum wird oft mit deinem Platz unter den Deinen, mit Loyalitäten und alten Rollen verbunden. Achte zuerst darauf, wo du gesessen hast und wer fehlte.",
+      "askYourself": [
+        "Wo saß ich an diesem Tisch, und wer hatte meinen Platz ausgesucht?",
+        "Wer hat geredet, wer hat geschwiegen, und wer fehlte am Tisch?",
+        "Welche Rolle habe ich in meiner Familie noch, die ich sonst nirgends mehr habe?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von einer Familienfeier zu träumen?", "Eine Familienfeier wird oft mit dem Platz jedes Einzelnen unter den Seinen verbunden, mit Loyalitäten und mit Rollen aus der Kindheit. Die Szene kann ein bevorstehendes Treffen begleiten, das Fehlen eines Menschen oder eine unausgesprochene Spannung. Sie sagt weder Streit noch Versöhnung voraus: Achte darauf, wo du gesessen hast und wie du dich gefühlt hast."],
+        ["Warum träume ich von meiner ganzen Familie an einem Tisch?", "Alle an einem Tisch zu sehen kommt oft vor den Feiertagen wieder, nach einem Todesfall oder wenn die Familie verstreut lebt. Der Traum kann den Wunsch begleiten, wieder zusammenzukommen, oder die Sehnsucht nach einer Zeit, in der das möglich war. Notiere, wer da war, obwohl es heute nicht mehr ginge."],
+        ["Was bedeutet es, wenn im Traum ein Verstorbener am Familientisch sitzt?", "Solche Träume sind an den Tagen häufig, an denen die Familie zusammenkommt, weil der leere Stuhl dann am meisten auffällt. Viele empfinden sie als beruhigend, andere als schmerzhaft. Der Traum beweist keinen Besuch und kündigt nichts an: Notiere, was dieser Mensch getan hat und wie du dich beim Aufwachen gefühlt hast."],
+        ["Was bedeutet ein Streit beim Familienessen im Traum?", "Ein Streit am Tisch kann eine echte Meinungsverschiedenheit aufgreifen, ein Thema, das alle meiden, oder die Angst, dass das nächste Treffen schiefgeht. Er sagt keinen Konflikt voraus. Frag dich, was du sagen wolltest, zu wem, und was dich im Wachen davon abhält."]
+      ],
+      "p": [
+        "<strong>Der Tisch ist zu lang für das Zimmer, die Schüsseln wandern von Hand zu Hand, und du sitzt auf dem Platz, den du mit zehn Jahren hattest.</strong> Eine Familienfeier im Traum wird oft mit deinem Platz unter den Deinen, mit Loyalitäten und alten Rollen verbunden. Das ist eine häufige Verbindung, keine Regel. Eine Einladung zu den Feiertagen, ein Anruf von den Eltern, ein wiedergefundenes Foto, ein Gericht, das riecht wie bei deiner Großmutter, oder ein Treffen, vor dem dir graut, reichen, um den Tisch zu decken.",
+        "<strong>Hast du geredet, geschwiegen oder vom Tischende aus zugesehen?</strong> Ein warmes Essen, bei dem alle da sind, kann den Wunsch begleiten, wieder zusammenzukommen, oder die Sehnsucht nach einer Zeit, in der es einfach war. Ein Verstorbener am Tisch kommt oft an den Tagen wieder, an denen die Familie zusammenkommt. Ein Streit beim Essen kann aufgreifen, was nicht gesagt wird. Die Familie deines Partners bringt die Mühe ins Spiel, angenommen zu werden. Ein leerer Stuhl oder ein Tisch ohne Gedeck für dich hängt mit der Angst zusammen, ausgeschlossen zu sein. Keine dieser Szenen sagt voraus, wie euer nächstes Treffen verläuft.",
+        "<strong>Eine Familienfeier, nicht ein einzelner Elternteil:</strong> Von der [[s:mother|Mutter]] oder vom [[s:father|Vater]] zu träumen dreht sich um eine bestimmte Bindung; die ganze Tafel zeigt das gesamte System mit seinen Bündnissen, seinem Schweigen und dem Platz jedes Einzelnen. [[s:christmas|Weihnachten]] gibt derselben Szene ein Datum und Rituale. [[s:eating|Essen]] lenkt den Traum auf das, was du nimmst oder ablehnst, mehr als auf die, die dort sitzen. Wenn am Tisch vor allem [[s:deceased-person|Verstorbene]] sitzen, hat der Traum mehr mit Trauer als mit Wiedersehen zu tun. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Ein Familienessen an einem Tisch", "Wo hast du gesessen, und wer saß am Kopfende? Eine große Tafel kann den Wunsch begleiten, wieder zusammenzukommen, ein bevorstehendes Treffen oder die Sehnsucht nach früher. Dein Platz sagt oft etwas über die Rolle, die du in der Familie behältst. Hast du das Haus erkannt?"],
+        ["Ein verstorbener Angehöriger sitzt am Tisch", "Was hat dieser Mensch getan: gegessen, aufgetragen, dich angesehen? Solche Träume kommen oft an den Tagen, an denen die Familie zusammenkommt und der leere Stuhl auffällt. Sie können trösten oder das Vermissen verstärken. Das ist kein Beweis für einen Besuch: Notiere, wie du dich beim Aufwachen gefühlt hast."],
+        ["Ein Streit beim Familienessen", "Wer ist zuerst laut geworden, und worüber? Ein Streit am Tisch kann eine echte Meinungsverschiedenheit aufgreifen, ein gemiedenes Thema oder die Angst, dass das nächste Treffen schiefgeht. Er sagt keinen Konflikt voraus. Was hättest du sagen wollen, das du für dich behältst?"],
+        ["Die ganze Familie vereint und glücklich", "Wer war da, obwohl es heute nicht mehr ginge? Eine vereinte, friedliche Familie kann den Wunsch nach Einigkeit begleiten, besonders wenn Angehörige verstreut oder zerstritten sind. Sie kann auch eine vergangene Zeit zurückbringen. Was hat diese Szene so sanft gemacht?"],
+        ["Die Familie deines Partners", "Hast du dich willkommen, beobachtet oder fehl am Platz gefühlt? Am Tisch der Schwiegerfamilie geht es oft um die Mühe, angenommen zu werden, und die Angst vor dem Fettnäpfchen. Der Traum kann vor einem ersten Treffen oder gemeinsamen Feiertagen kommen. Wer hat mit dir gesprochen?"],
+        ["Ein leerer Stuhl oder ausgeschlossen sein", "Fehlte jemand, oder gab es kein Gedeck für dich? Ein leerer Stuhl kann einen Abwesenden, ein Zerwürfnis oder einen Todesfall zurückbringen. Keinen Platz am Tisch zu haben greift oft die Angst auf, von einer Familienentscheidung ausgeschlossen zu sein. Für wen war dieser Stuhl gedacht?"]
+      ]
+    },
+    "it": {
+      "slug": "riunione-di-famiglia",
+      "name": "Riunione di famiglia",
+      "seoTitle": "una riunione di famiglia, tutta la famiglia riunita o una lite a tavola",
+      "documentTitle": "Sognare una riunione di famiglia: tavola e liti",
+      "documentMetaDescription": "Sognare una riunione di famiglia, tutta la famiglia riunita, un parente morto seduto a tavola o una lite durante il pranzo: cosa può dire la scena.",
+      "shortDescription": "Una riunione di famiglia in sogno è una tavola lunga, posti assegnati, voci che si sovrappongono e a volte una sedia vuota. Viene spesso associata al posto che occupi tra i tuoi, alle lealtà e ai vecchi ruoli. Guarda prima di tutto dov'eri seduto e chi mancava.",
+      "askYourself": [
+        "Dov'ero seduto a quella tavola, e chi aveva scelto il mio posto?",
+        "Chi parlava, chi taceva, e chi mancava intorno alla tavola?",
+        "Quale ruolo ho ancora nella mia famiglia che non ho più altrove?"
+      ],
+      "faq": [
+        ["Cosa significa sognare una riunione di famiglia?", "Una riunione di famiglia viene spesso associata al posto di ciascuno tra i propri cari, alle lealtà e ai ruoli presi nell'infanzia. La scena può accompagnare un ritrovo in arrivo, una mancanza o una tensione non detta. Non annuncia liti né riconciliazioni: guarda dov'eri seduto e come ti sentivi."],
+        ["Perché sogno tutta la mia famiglia riunita?", "Vedere tutti intorno alla stessa tavola torna spesso prima delle feste, dopo un lutto o quando la famiglia è sparsa. Il sogno può accompagnare un bisogno di ritrovarsi, o la nostalgia di un tempo in cui era possibile. Annota chi c'era anche se oggi non potrebbe più esserci."],
+        ["Cosa significa sognare un parente morto seduto a tavola con la famiglia?", "Questi sogni sono frequenti nelle date in cui la famiglia si riunisce, perché è allora che il posto vuoto si vede di più. Molti li trovano rasserenanti, altri dolorosi. Il sogno non prova una visita e non annuncia nulla: annota cosa faceva quella persona e cosa hai provato al risveglio."],
+        ["Cosa significa sognare una lite durante un pranzo di famiglia?", "Una lite a tavola può riprendere un disaccordo reale, un argomento che tutti evitano o la paura che il prossimo ritrovo vada male. Non annuncia un conflitto. Chiediti cosa volevi dire, a chi, e cosa ti trattiene dal dirlo da sveglio."]
+      ],
+      "p": [
+        "<strong>La tavola è troppo lunga per la stanza, i piatti passano di mano in mano, e ti ritrovi seduto al posto che avevi a dieci anni.</strong> Una riunione di famiglia in sogno viene spesso associata al posto che occupi tra i tuoi, alle lealtà e ai vecchi ruoli. È un'associazione frequente, non una regola. Un invito per le feste, una telefonata di un genitore, una foto ritrovata, un piatto che profuma come a casa della nonna o un ritrovo che temi bastano ad apparecchiare la tavola.",
+        "<strong>Parlavi, tacevi, o guardavi la scena dal fondo della tavola?</strong> Un pranzo caldo, con tutti presenti, può accompagnare un bisogno di ritrovarsi o la nostalgia di un tempo in cui era semplice. Un parente morto seduto a tavola torna spesso nelle date in cui la famiglia si riunisce. Una lite durante il pranzo può riprendere ciò che non si dice. La famiglia del partner mette in gioco lo sforzo di essere accettati. Una sedia vuota, o una tavola senza un posto per te, si lega alla paura di restare fuori. Nessuna di queste scene prevede come andrà il tuo prossimo ritrovo.",
+        "<strong>Una riunione di famiglia, non un genitore solo:</strong> sognare la [[s:mother|madre]] o il [[s:father|padre]] mette in gioco un legame preciso; la tavolata mostra l'intero sistema, con le alleanze, i silenzi e il posto di ciascuno. Il [[s:christmas|Natale]] aggiunge una data e dei riti alla stessa scena. [[s:eating|Mangiare]] sposta il sogno su ciò che prendi o rifiuti, più che su chi è seduto lì. Quando a tavola ci sono soprattutto [[s:deceased-person|persone morte]], il sogno ha più a che fare con il lutto che con il ritrovo. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Un pranzo di famiglia intorno a una tavola", "Dov'eri seduto, e chi stava a capotavola? Una grande tavolata può accompagnare un bisogno di ritrovarsi, un ritrovo in arrivo o la nostalgia di un'altra epoca. Il posto che occupavi dice spesso qualcosa del ruolo che conservi in famiglia. Riconoscevi la casa?"],
+        ["Un parente morto seduto a tavola", "Cosa faceva questa persona: mangiava, serviva, ti guardava? Questi sogni arrivano spesso nelle date in cui la famiglia si riunisce, quando il posto vuoto si nota. Possono consolare o riaccendere la mancanza. Non è la prova di una visita: annota cosa hai provato al risveglio."],
+        ["Una lite durante il pranzo", "Chi ha alzato la voce per primo, e su cosa? Una lite a tavola può riprendere un disaccordo reale, un argomento evitato o la paura che il prossimo ritrovo vada male. Non annuncia un conflitto. Cosa avresti voluto dire che invece tieni per te?"],
+        ["Tutta la famiglia riunita e felice", "Chi c'era anche se oggi non potrebbe più esserci? Una famiglia riunita e serena può accompagnare un bisogno di unità, soprattutto quando i parenti sono lontani o non si parlano. Può anche riportare un'epoca finita. Cosa rendeva così dolce quella scena?"],
+        ["La famiglia del tuo partner", "Ti sentivi accolto, osservato, o di troppo? Sedersi alla tavola dei suoceri mette spesso in gioco lo sforzo di essere accettati e la paura del passo falso. Il sogno può arrivare prima di un primo incontro o di feste da condividere. Chi ti rivolgeva la parola?"],
+        ["Una sedia vuota o restare esclusi", "Mancava qualcuno, o non c'era un posto apparecchiato per te? Una sedia vuota può riportare un assente, un litigio o un lutto. Non avere un posto a tavola riprende spesso la paura di essere esclusi da una decisione di famiglia. Per chi era quella sedia?"]
+      ]
+    },
+    "pt": {
+      "slug": "reuniao-de-familia",
+      "name": "Reunião de família",
+      "seoTitle": "reunião de família, família toda reunida ou briga na mesa",
+      "documentTitle": "Sonhar com reunião de família: mesa e briga",
+      "documentMetaDescription": "Sonhou com reunião de família, a família toda reunida, um parente falecido sentado à mesa ou uma briga durante o almoço? Veja o que a cena pode dizer.",
+      "shortDescription": "Uma reunião de família em sonho é uma mesa comprida, lugares marcados, vozes que se atropelam e às vezes uma cadeira vazia. Ela costuma ser associada ao lugar que você ocupa entre os seus, às lealdades e aos velhos papéis. Observe primeiro onde você estava sentado e quem faltava.",
+      "askYourself": [
+        "Onde eu estava sentado nessa mesa, e quem tinha escolhido o meu lugar?",
+        "Quem falava, quem ficava calado e quem faltava em volta da mesa?",
+        "Que papel eu ainda tenho na minha família e não tenho mais em nenhum outro lugar?"
+      ],
+      "faq": [
+        ["O que significa sonhar com reunião de família?", "Uma reunião de família costuma ser associada ao lugar de cada um entre os seus, às lealdades e aos papéis assumidos na infância. A cena pode acompanhar um encontro que se aproxima, uma falta ou uma tensão que ninguém diz. Ela não anuncia briga nem reconciliação: observe onde você estava sentado e como se sentia."],
+        ["Por que sonhei com a família toda reunida?", "Ver todo mundo em volta da mesma mesa volta com frequência antes das festas, depois de uma morte ou quando a família está espalhada. O sonho pode acompanhar uma vontade de se reunir de novo, ou a saudade de um tempo em que isso era possível. Anote quem estava lá mesmo que hoje não pudesse mais estar."],
+        ["O que significa sonhar com um parente falecido sentado à mesa?", "Esses sonhos são frequentes nas datas em que a família se reúne, porque é quando o lugar vazio mais aparece. Muita gente acha tranquilizador, outras pessoas acham doloroso. O sonho não prova uma visita nem anuncia nada: anote o que essa pessoa fazia e o que você sentiu ao acordar."],
+        ["O que significa sonhar com briga em almoço de família?", "Uma briga na mesa pode fazer eco a um desacordo real, a um assunto que todo mundo evita ou ao medo de que o próximo encontro dê errado. Ela não anuncia conflito. Pergunte-se o que você queria dizer, a quem, e o que impede você de dizer isso quando está acordado."]
+      ],
+      "p": [
+        "<strong>A mesa é comprida demais para a sala, as travessas passam de mão em mão, e você se vê sentado no lugar que tinha aos dez anos.</strong> Uma reunião de família em sonho costuma ser associada ao lugar que você ocupa entre os seus, às lealdades e aos velhos papéis. É uma associação frequente, não uma regra. Um convite para as festas, um telefonema da mãe ou do pai, uma foto que reapareceu, uma comida com cheiro de casa de avó ou um encontro que você teme bastam para pôr a mesa.",
+        "<strong>Você falava, ficava calado ou olhava a cena da ponta da mesa?</strong> Um almoço acolhedor, com todo mundo presente, pode acompanhar uma vontade de se reunir de novo ou a saudade de um tempo em que era simples. Um parente falecido sentado à mesa volta com frequência nas datas em que a família se reúne. Uma briga durante o almoço pode fazer eco ao que não é dito. A família do parceiro põe em jogo o esforço de ser aceito. Uma cadeira vazia, ou uma mesa sem lugar para você, se liga ao medo de ficar de fora. Nenhuma dessas cenas prevê como vai ser o seu próximo encontro.",
+        "<strong>Uma reunião de família, não só a mãe ou o pai:</strong> sonhar com a mãe ou com o pai põe em jogo um vínculo específico; a mesa cheia mostra o sistema inteiro, com as alianças, os silêncios e o lugar de cada um. O Natal acrescenta uma data e rituais à mesma cena. Comer leva o sonho para o que você aceita ou recusa, mais do que para quem está sentado ali. Quando a mesa reúne principalmente pessoas que já morreram, o sonho tem mais a ver com o luto do que com o reencontro. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Um almoço de família em volta da mesa", "Onde você estava sentado, e quem ficava na cabeceira? Uma mesa grande pode acompanhar uma vontade de se reunir de novo, um encontro que se aproxima ou a saudade de outra época. O lugar que você ocupava costuma dizer algo sobre o papel que você mantém na família. Você reconhecia a casa?"],
+        ["Um parente falecido sentado à mesa", "O que essa pessoa fazia: comia, servia, olhava para você? Esses sonhos costumam vir nas datas em que a família se reúne, quando o lugar vazio aparece. Eles podem consolar ou aumentar a saudade. Não é prova de visita: anote o que você sentiu ao acordar."],
+        ["Uma briga durante o almoço", "Quem levantou a voz primeiro, e por qual assunto? Uma briga na mesa pode fazer eco a um desacordo real, a um assunto evitado ou ao medo de que o próximo encontro dê errado. Ela não anuncia conflito. O que você queria dizer e acaba guardando?"],
+        ["A família toda reunida e feliz", "Quem estava lá mesmo que hoje não pudesse mais estar? Uma família reunida e em paz pode acompanhar uma vontade de união, principalmente quando os parentes estão espalhados ou brigados. Ela também pode trazer de volta uma época que acabou. O que deixava essa cena tão doce?"],
+        ["A família do seu parceiro", "Você se sentia acolhido, observado ou sobrando? Sentar à mesa da família do parceiro costuma pôr em jogo o esforço de ser aceito e o medo de dar um fora. O sonho pode vir antes de um primeiro encontro ou de festas para dividir. Quem falava com você?"],
+        ["Uma cadeira vazia ou ficar de fora", "Faltava alguém, ou não havia lugar posto para você? Uma cadeira vazia pode trazer de volta um ausente, uma briga ou um luto. Não ter lugar à mesa costuma fazer eco ao medo de ficar fora de uma decisão da família. Para quem era essa cadeira?"]
+      ]
+    }
+  }
+}

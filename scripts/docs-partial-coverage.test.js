@@ -121,11 +121,11 @@ describe('site manifest partial coverage', () => {
     expect(guides['guide.most-common-dream-symbols'].locales['pt-br'].path).toBe(
       '/pt-br/guides/simbolos-sonhos-mais-comuns'
     );
-    // 240 symbols + 8 categories, and the hub, the dictionary and 8 curated guides.
+    // 260 symbols + 8 categories, and the hub, the dictionary and 9 curated guides.
     const ptBrEntries = (collection) =>
       Object.values(collection.entries).filter((entry) => entry.locales['pt-br']).length;
-    expect(ptBrEntries(manifest.collections.symbols)).toBe(248);
-    expect(ptBrEntries(manifest.collections.guides)).toBe(10);
+    expect(ptBrEntries(manifest.collections.symbols)).toBe(268);
+    expect(ptBrEntries(manifest.collections.guides)).toBe(11);
   });
 
   it('lists every site language at the manifest level', () => {

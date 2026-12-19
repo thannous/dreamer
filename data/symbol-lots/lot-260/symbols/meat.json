@@ -1,0 +1,200 @@
+{
+  "id": "meat",
+  "category": "objects",
+  "priority": 2,
+  "relatedSymbols": ["eating", "blood", "kitchen", "cow", "pig"],
+  "locales": {
+    "fr": {
+      "slug": "viande",
+      "name": "Viande",
+      "seoTitle": "viande, de viande crue, de viande à cuire ou à acheter",
+      "documentTitle": "Rêver de viande : crue, cuite ou avariée",
+      "documentMetaDescription": "Rêver de viande crue, de cuire ou griller de la viande, d'en acheter, d'en manger ou de viande avariée : ce que la scène peut dire de vos forces.",
+      "shortDescription": "De la viande en rêve, c'est un étal rouge, un couteau sur une planche, une odeur de grillade ou un morceau cru que l'on tient à pleine main. Ce rêve est souvent associé à la vitalité, à l'appétit et à ce qui est encore brut, pas transformé. Regardez d'abord si la viande était crue, cuite ou abîmée, et si elle vous faisait envie.",
+      "askYourself": [
+        "La viande était-elle crue, cuite ou abîmée, et me faisait-elle envie ou me dégoûtait-elle ?",
+        "Est-ce que je la préparais, la mangeais, l'achetais ou la découpais ?",
+        "De quoi ai-je faim en ce moment, ou qu'est-ce qui reste trop brut pour être digéré ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de viande ?", "La viande est souvent associée à la vitalité, à l'appétit et aux besoins du corps. Elle peut aussi mettre en jeu ce qui est brut : une émotion, une vérité, une situation pas encore digérée. Le rêve n'annonce ni maladie ni abondance : regardez l'état de la viande et ce que vous ressentiez devant elle."],
+        ["Pourquoi rêver de viande crue ?", "La viande crue montre quelque chose à l'état brut : une colère, un désir, une nouvelle que l'on n'a pas encore travaillée. Certaines traditions y voient un mauvais présage, sans aucune preuve. Demandez-vous plutôt ce qui, dans votre vie, vous est arrivé sans préparation et attend d'être assimilé."],
+        ["Je suis végétarien et je rêve de manger de la viande, pourquoi ?", "C'est un rêve fréquent chez les personnes qui ont arrêté la viande, proche des rêves de rechute des anciens fumeurs. Il ne dit pas que vous allez craquer. Il peut accompagner une frustration, une faim réelle ou un débat intérieur sur vos règles. Notez si vous étiez tenté ou dégoûté."],
+        ["Que signifie rêver de viande avariée ?", "Une viande qui sent ou qui a tourné rejoint souvent quelque chose que l'on a laissé traîner et qui devient difficile à supporter : une relation, une tâche, une rancune. Le rêve ne prédit pas de maladie. Demandez-vous ce que vous gardez alors que ce n'est plus bon pour vous."]
+      ],
+      "p": [
+        "<strong>Le boucher pose un morceau rouge sur le papier, vous sentez son poids dans votre main, et vous ne savez pas encore ce que vous allez en faire.</strong> La viande en rêve est souvent associée à la vitalité, à l'appétit et à ce qui est encore brut. C'est une association fréquente, pas une règle. Un repas de fête à préparer, un régime, une décision de manger moins de viande, une faim réelle en pleine nuit ou une conversation sans ménagement suffisent à garnir l'étal.",
+        "<strong>La viande était-elle crue, cuite ou abîmée ?</strong> La viande crue montre ce qui n'a pas encore été travaillé : une émotion vive, une vérité dite sans détour. La cuire ou la griller met en avant la transformation, et souvent le fait de nourrir les autres. En acheter pose la question de ce que l'on choisit et de ce que l'on peut se permettre. En manger peut accompagner un besoin de forces, ou une culpabilité si vous n'en mangez plus. La découper met en jeu le partage et la précision, et la viande avariée ce que l'on a gardé trop longtemps. Aucune de ces scènes ne prédit une maladie ni une rentrée d'argent.",
+        "<strong>La viande, pas n'importe quelle nourriture :</strong> [[s:eating|manger]] parle de ce que l'on absorbe en général ; la viande ajoute le corps, la force et l'animal qu'elle a été. Le [[s:blood|sang]] met la vie et la blessure au premier plan, là où la viande est déjà de la matière à préparer. Une [[s:cow|vache]] ou un [[s:pig|cochon]] vivants renvoient à l'animal et à ce qu'il représente, la viande à ce que l'on en fait. Et la [[s:kitchen|cuisine]] déplace le rêve vers le lieu où l'on transforme. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["De la viande crue", "La touchiez-vous, et vous faisait-elle envie ? La viande crue montre quelque chose à l'état brut : une colère, un désir, une nouvelle pas encore digérée. Le rêve ne prédit pas de maladie, quoi qu'en disent certaines traditions. Qu'est-ce qui vous est arrivé récemment sans préparation ?"],
+        ["Cuire ou griller de la viande", "Pour qui cuisiniez-vous, et la cuisson était-elle réussie ? Cuire la viande met en avant la transformation : rendre assimilable ce qui était brut. Un barbecue ajoute le groupe et la convivialité. Une viande brûlée rejoint parfois la peur de mal faire. Qui attendait à table ?"],
+        ["Acheter de la viande", "Choisissiez-vous librement, ou comptiez-vous votre argent ? Acheter de la viande pose la question de ce que l'on s'autorise et de ce que l'on peut se permettre. Le rêve peut accompagner un repas à organiser ou un souci de budget. Le morceau vous convenait-il ?"],
+        ["Manger de la viande", "Mangiez-vous avec appétit, ou à contrecœur ? Manger de la viande peut accompagner un besoin de forces ou une vraie faim. Chez les personnes qui n'en mangent plus, ce rêve est fréquent et ne dit pas que vous allez craquer. Étiez-vous tenté, ou dégoûté ?"],
+        ["Découper de la viande", "Le couteau coupait-il bien, et pour qui découpiez-vous ? Découper met en jeu la précision et le partage : faire des parts, décider de ce qui revient à chacun. Le rêve peut accompagner une répartition à faire, dans une famille ou une équipe. Y avait-il du sang ?"],
+        ["De la viande avariée", "Depuis quand était-elle là ? Une viande qui a tourné rejoint souvent ce que l'on a laissé traîner et qui devient difficile à supporter : une relation, une tâche, une rancune. Le rêve ne prédit pas de maladie. Que gardez-vous alors que ce n'est plus bon pour vous ?"]
+      ]
+    },
+    "en": {
+      "slug": "meat",
+      "name": "Meat",
+      "seoTitle": "meat, raw meat, cooking meat or buying meat",
+      "documentTitle": "Dreaming About Meat: Raw, Cooked or Rotten",
+      "documentMetaDescription": "Dreaming of raw meat, cooking or grilling meat, buying it, eating it or rotten meat: what the scene may say about your strength and your appetites.",
+      "shortDescription": "Meat in a dream is a red counter, a knife on a board, the smell of a grill or a raw piece held in your bare hand. It is often associated with vitality, appetite and what is still raw and unprocessed. Look first at whether the meat was raw, cooked or spoiled, and whether you wanted it.",
+      "askYourself": [
+        "Was the meat raw, cooked or spoiled, and did it tempt me or disgust me?",
+        "Was I preparing it, eating it, buying it or cutting it up?",
+        "What am I hungry for right now, or what is still too raw to digest?"
+      ],
+      "faq": [
+        ["What does it mean to dream about meat?", "Meat is often associated with vitality, appetite and the needs of the body. It can also bring up what is raw: an emotion, a truth, a situation not yet digested. The dream does not predict illness or plenty: look at the state of the meat and how you felt in front of it."],
+        ["Why do I dream of raw meat?", "Raw meat shows something in its raw state: anger, desire, news you have not yet worked through. Some traditions call it a bad omen, with no evidence at all. Ask yourself instead what has landed in your life unprepared and is waiting to be taken in."],
+        ["I am vegetarian and I dream of eating meat. Why?", "This is a common dream among people who have given up meat, close to the relapse dreams of former smokers. It does not mean you are about to give in. It can go with frustration, real hunger or an inner debate about your own rules. Note whether you were tempted or disgusted."],
+        ["What does it mean to dream of rotten meat?", "Meat that smells or has turned often joins something you have left lying around until it became hard to bear: a relationship, a task, a grudge. The dream does not predict illness. Ask yourself what you are keeping although it is no longer good for you."]
+      ],
+      "p": [
+        "<strong>The butcher lays a red cut on the paper, you feel its weight in your hand, and you do not yet know what you are going to do with it.</strong> Meat in a dream is often associated with vitality, appetite and what is still raw. That is a common association, not a rule. A festive meal to prepare, a diet, a decision to eat less meat, real hunger in the middle of the night or a conversation with no tact in it are enough to stock the counter.",
+        "<strong>Was the meat raw, cooked or spoiled?</strong> Raw meat shows what has not yet been worked on: a sharp emotion, a truth told bluntly. Cooking or grilling it brings forward transformation, and often feeding other people. Buying it raises the question of what you choose and what you can afford. Eating it can go with a need for strength, or with guilt if you no longer eat it. Cutting it up is about sharing and precision, and rotten meat about what was kept too long. None of these scenes predicts an illness or money coming in.",
+        "<strong>Meat, not just any food:</strong> [[s:eating|eating]] is about what you take in generally; meat adds the body, strength and the animal it once was. [[s:blood|Blood]] puts life and injury in the foreground, where meat is already material to be prepared. A living [[s:cow|cow]] or [[s:pig|pig]] points to the animal and what it stands for, meat to what is made of it. And the [[s:kitchen|kitchen]] moves the dream to the place where things are transformed, rather than to what is on the board. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Raw meat", "Were you touching it, and did you want it? Raw meat shows something in its raw state: anger, desire, news not yet digested. The dream does not predict illness, whatever some traditions say. What has landed in your life recently without warning?"],
+        ["Cooking or grilling meat", "Who were you cooking for, and did it turn out well? Cooking meat brings forward transformation: making what was raw digestible. A barbecue adds the group and good company. Burnt meat sometimes joins a fear of getting it wrong. Who was waiting at the table?"],
+        ["Buying meat", "Were you choosing freely, or counting your money? Buying meat raises the question of what you allow yourself and what you can afford. The dream can go with a meal to organize or a worry about the budget. Was the cut what you wanted?"],
+        ["Eating meat", "Were you eating with appetite, or reluctantly? Eating meat can go with a need for strength, or with real hunger. For people who no longer eat it, this dream is common and does not mean you are about to give in. Were you tempted, or disgusted?"],
+        ["Cutting meat", "Was the knife sharp, and who were you carving for? Cutting is about precision and sharing: making portions, deciding what goes to whom. The dream can go with something to be divided up, in a family or a team. Was there any blood?"],
+        ["Rotten meat", "How long had it been there? Meat that has turned often joins what you left lying around until it became hard to bear: a relationship, a task, a grudge. The dream does not predict illness. What are you keeping although it is no longer good for you?"]
+      ]
+    },
+    "es": {
+      "slug": "carne",
+      "name": "Carne",
+      "seoTitle": "carne, carne cruda, cocinar carne o comprar carne",
+      "documentTitle": "Soñar con carne: cruda, cocinada o podrida",
+      "documentMetaDescription": "Soñar con carne cruda, cocinar o asar carne, comprarla, comerla o carne podrida: qué puede decir la escena de tus fuerzas y de tus apetitos.",
+      "shortDescription": "La carne en sueños es un mostrador rojo, un cuchillo sobre una tabla, olor a brasa o un trozo crudo que sostienes con la mano. Se asocia a menudo con la vitalidad, el apetito y lo que todavía está en bruto, sin elaborar. Fíjate primero en si la carne estaba cruda, cocinada o estropeada, y en si te apetecía.",
+      "askYourself": [
+        "¿La carne estaba cruda, cocinada o estropeada, y me apetecía o me daba asco?",
+        "¿La preparaba, la comía, la compraba o la cortaba?",
+        "¿De qué tengo hambre ahora mismo, o qué sigue demasiado crudo para digerirlo?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con carne?", "La carne se asocia a menudo con la vitalidad, el apetito y las necesidades del cuerpo. También puede poner en juego lo que está en bruto: una emoción, una verdad, una situación aún sin digerir. El sueño no anuncia enfermedad ni abundancia: fíjate en el estado de la carne y en qué sentías ante ella."],
+        ["¿Por qué sueño con carne cruda?", "La carne cruda muestra algo en estado bruto: un enfado, un deseo, una noticia que aún no has elaborado. Algunas tradiciones la consideran un mal presagio, sin ninguna prueba. Pregúntate más bien qué te ha llegado sin preparación y espera a ser asimilado."],
+        ["Soy vegetariano y sueño que como carne, ¿por qué?", "Es un sueño frecuente en personas que han dejado la carne, parecido a los sueños de recaída de los exfumadores. No significa que vayas a ceder. Puede acompañar una frustración, un hambre real o un debate interior sobre tus propias normas. Anota si te tentaba o te daba asco."],
+        ["¿Qué significa soñar con carne podrida?", "Una carne que huele o se ha echado a perder suele unirse a algo que has dejado estar hasta que se hizo difícil de soportar: una relación, una tarea, un rencor. El sueño no anuncia enfermedad. Pregúntate qué conservas aunque ya no te hace bien."]
+      ],
+      "p": [
+        "<strong>El carnicero deja un trozo rojo sobre el papel, notas su peso en la mano, y todavía no sabes qué vas a hacer con él.</strong> La carne en sueños se asocia a menudo con la vitalidad, el apetito y lo que todavía está en bruto. Es una asociación frecuente, no una regla. Una comida de fiesta por preparar, una dieta, la decisión de comer menos carne, un hambre real en mitad de la noche o una conversación sin miramientos bastan para llenar el mostrador.",
+        "<strong>¿La carne estaba cruda, cocinada o estropeada?</strong> La carne cruda muestra lo que aún no se ha elaborado: una emoción viva, una verdad dicha sin rodeos. Cocinarla o asarla pone delante la transformación, y a menudo el dar de comer a otros. Comprarla plantea la pregunta de lo que eliges y de lo que puedes permitirte. Comerla puede acompañar una necesidad de fuerzas, o una culpa si ya no la comes. Cortarla pone en juego el reparto y la precisión, y la carne podrida lo que se guardó demasiado tiempo. Ninguna de estas escenas anuncia una enfermedad ni una entrada de dinero.",
+        "<strong>La carne, no una comida cualquiera:</strong> [[s:eating|comer]] habla de lo que tomas en general; la carne añade el cuerpo, la fuerza y el animal que fue. La [[s:blood|sangre]] pone en primer plano la vida y la herida, donde la carne es ya materia por preparar. Una [[s:cow|vaca]] o un [[s:pig|cerdo]] vivos remiten al animal y a lo que representa, la carne a lo que se hace con él. Y la [[s:kitchen|cocina]] lleva el sueño al lugar donde se transforma, más que a lo que hay sobre la tabla. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Carne cruda", "¿La tocabas, y te apetecía? La carne cruda muestra algo en estado bruto: un enfado, un deseo, una noticia aún sin digerir. El sueño no anuncia enfermedad, digan lo que digan algunas tradiciones. ¿Qué te ha llegado últimamente sin previo aviso?"],
+        ["Cocinar o asar carne", "¿Para quién cocinabas, y salió bien? Cocinar la carne pone delante la transformación: volver asimilable lo que estaba crudo. Una barbacoa añade el grupo y la buena compañía. Una carne quemada se une a veces al miedo a hacerlo mal. ¿Quién esperaba en la mesa?"],
+        ["Comprar carne", "¿Elegías con libertad, o contabas el dinero? Comprar carne plantea la pregunta de lo que te permites y de lo que puedes pagar. El sueño puede acompañar una comida por organizar o una preocupación por el presupuesto. ¿Era la pieza que querías?"],
+        ["Comer carne", "¿Comías con apetito, o a disgusto? Comer carne puede acompañar una necesidad de fuerzas, o un hambre real. En personas que ya no la comen, este sueño es frecuente y no significa que vayas a ceder. ¿Te tentaba, o te daba asco?"],
+        ["Cortar carne", "¿Cortaba bien el cuchillo, y para quién cortabas? Cortar pone en juego la precisión y el reparto: hacer raciones, decidir qué le toca a cada uno. El sueño puede acompañar algo que hay que repartir, en una familia o un equipo. ¿Había sangre?"],
+        ["Carne podrida", "¿Cuánto tiempo llevaba ahí? Una carne echada a perder suele unirse a lo que has dejado estar hasta que se hizo difícil de soportar: una relación, una tarea, un rencor. El sueño no anuncia enfermedad. ¿Qué conservas aunque ya no te hace bien?"]
+      ]
+    },
+    "de": {
+      "slug": "fleisch",
+      "name": "Fleisch",
+      "seoTitle": "Fleisch, rohem Fleisch, Fleisch braten oder kaufen",
+      "documentTitle": "Von Fleisch träumen: roh, gebraten, verdorben",
+      "documentMetaDescription": "Von rohem Fleisch, vom Braten oder Grillen, vom Fleischkauf, Fleischessen oder von verdorbenem Fleisch träumen: was die Szene über deine Kräfte sagen kann.",
+      "shortDescription": "Fleisch im Traum ist eine rote Theke, ein Messer auf dem Brett, Grillgeruch oder ein rohes Stück in der bloßen Hand. Der Traum wird oft mit Lebenskraft, Appetit und dem verbunden, was noch roh und unverarbeitet ist. Achte zuerst darauf, ob das Fleisch roh, gegart oder verdorben war und ob du Lust darauf hattest.",
+      "askYourself": [
+        "War das Fleisch roh, gegart oder verdorben, und hat es mich gereizt oder angeekelt?",
+        "Habe ich es zubereitet, gegessen, gekauft oder zerteilt?",
+        "Wonach habe ich gerade Hunger, oder was ist noch zu roh, um es zu verdauen?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Fleisch zu träumen?", "Fleisch wird oft mit Lebenskraft, Appetit und den Bedürfnissen des Körpers verbunden. Es kann auch das Rohe ins Spiel bringen: ein Gefühl, eine Wahrheit, eine noch unverdaute Lage. Der Traum sagt weder Krankheit noch Überfluss voraus: Achte auf den Zustand des Fleisches und darauf, was du davor empfunden hast."],
+        ["Warum träume ich von rohem Fleisch?", "Rohes Fleisch zeigt etwas im Rohzustand: Wut, Begehren, eine Nachricht, die du noch nicht verarbeitet hast. Manche Überlieferungen sehen darin ein schlechtes Omen, ohne jeden Beleg. Frag dich lieber, was unvorbereitet in dein Leben gekommen ist und darauf wartet, aufgenommen zu werden."],
+        ["Ich lebe vegetarisch und träume, Fleisch zu essen. Warum?", "Das ist ein häufiger Traum bei Menschen, die auf Fleisch verzichten, ähnlich den Rückfallträumen ehemaliger Raucher. Er heißt nicht, dass du nachgeben wirst. Er kann Frust begleiten, echten Hunger oder einen inneren Streit über deine eigenen Regeln. Notiere, ob du versucht oder angeekelt warst."],
+        ["Was bedeutet es, von verdorbenem Fleisch zu träumen?", "Fleisch, das riecht oder umgekippt ist, hängt oft mit etwas zusammen, das du liegen gelassen hast, bis es schwer zu ertragen war: eine Beziehung, eine Aufgabe, ein Groll. Der Traum sagt keine Krankheit voraus. Frag dich, was du behältst, obwohl es dir nicht mehr guttut."]
+      ],
+      "p": [
+        "<strong>Der Metzger legt ein rotes Stück aufs Papier, du spürst sein Gewicht in der Hand und weißt noch nicht, was du damit machen wirst.</strong> Fleisch im Traum wird oft mit Lebenskraft, Appetit und dem verbunden, was noch roh ist. Das ist eine häufige Verbindung, keine Regel. Ein Festessen, das vorbereitet werden muss, eine Diät, der Entschluss, weniger Fleisch zu essen, echter Hunger mitten in der Nacht oder ein schonungsloses Gespräch reichen, um die Theke zu füllen.",
+        "<strong>War das Fleisch roh, gegart oder verdorben?</strong> Rohes Fleisch zeigt, was noch nicht bearbeitet wurde: ein heftiges Gefühl, eine unverblümt gesagte Wahrheit. Es zu braten oder zu grillen rückt die Verwandlung nach vorn und oft auch, andere satt zu machen. Es zu kaufen stellt die Frage, was du wählst und was du dir leisten kannst. Es zu essen kann ein Bedürfnis nach Kraft begleiten oder Schuld, wenn du keines mehr isst. Es zu zerteilen dreht sich um Aufteilen und Genauigkeit, verdorbenes Fleisch um das, was zu lange aufbewahrt wurde. Keine dieser Szenen sagt eine Krankheit oder einen Geldsegen voraus.",
+        "<strong>Fleisch, nicht irgendein Essen:</strong> [[s:eating|Essen]] handelt von dem, was du allgemein zu dir nimmst; Fleisch bringt den Körper, die Kraft und das Tier dazu, das es einmal war. [[s:blood|Blut]] stellt Leben und Verletzung in den Vordergrund, während Fleisch schon Stoff ist, der zubereitet wird. Eine lebende [[s:cow|Kuh]] oder ein [[s:pig|Schwein]] verweist auf das Tier und wofür es steht, Fleisch auf das, was man daraus macht. Und die [[s:kitchen|Küche]] verlegt den Traum an den Ort, an dem verwandelt wird. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Rohes Fleisch", "Hast du es angefasst, und hattest du Lust darauf? Rohes Fleisch zeigt etwas im Rohzustand: Wut, Begehren, eine noch unverdaute Nachricht. Der Traum sagt keine Krankheit voraus, was auch immer manche Überlieferungen behaupten. Was ist zuletzt unangekündigt in dein Leben gekommen?"],
+        ["Fleisch braten oder grillen", "Für wen hast du gekocht, und ist es gelungen? Fleisch zu garen rückt die Verwandlung nach vorn: verdaulich zu machen, was roh war. Ein Grillabend bringt die Gruppe und Geselligkeit dazu. Verbranntes Fleisch hängt manchmal mit der Angst zusammen, etwas falsch zu machen. Wer wartete am Tisch?"],
+        ["Fleisch kaufen", "Hast du frei gewählt, oder hast du dein Geld gezählt? Fleisch zu kaufen stellt die Frage, was du dir erlaubst und was du dir leisten kannst. Der Traum kann ein Essen begleiten, das du planen musst, oder eine Sorge ums Budget. War es das Stück, das du wolltest?"],
+        ["Fleisch essen", "Hast du mit Appetit gegessen oder widerwillig? Fleisch zu essen kann ein Bedürfnis nach Kraft begleiten oder echten Hunger. Bei Menschen, die keines mehr essen, ist dieser Traum häufig und heißt nicht, dass du nachgeben wirst. Warst du versucht oder angeekelt?"],
+        ["Fleisch schneiden", "War das Messer scharf, und für wen hast du geschnitten? Schneiden dreht sich um Genauigkeit und Aufteilen: Portionen machen, entscheiden, was wem zusteht. Der Traum kann etwas begleiten, das aufgeteilt werden muss, in einer Familie oder einem Team. War Blut zu sehen?"],
+        ["Verdorbenes Fleisch", "Wie lange lag es schon da? Umgekipptes Fleisch hängt oft mit dem zusammen, was du liegen gelassen hast, bis es schwer zu ertragen war: eine Beziehung, eine Aufgabe, ein Groll. Der Traum sagt keine Krankheit voraus. Was behältst du, obwohl es dir nicht mehr guttut?"]
+      ]
+    },
+    "it": {
+      "slug": "carne",
+      "name": "Carne",
+      "seoTitle": "la carne, carne cruda, cuocere o comprare la carne",
+      "documentTitle": "Sognare la carne: cruda, cotta o avariata",
+      "documentMetaDescription": "Sognare carne cruda, cuocere o grigliare la carne, comprarla, mangiarla o carne avariata: cosa può dire la scena delle tue forze e dei tuoi appetiti.",
+      "shortDescription": "La carne in sogno è un banco rosso, un coltello su un tagliere, odore di griglia o un pezzo crudo tenuto a mani nude. Viene spesso associata alla vitalità, all'appetito e a ciò che è ancora grezzo, non lavorato. Guarda prima di tutto se la carne era cruda, cotta o andata a male, e se ne avevi voglia.",
+      "askYourself": [
+        "La carne era cruda, cotta o andata a male, e mi faceva gola o mi disgustava?",
+        "La preparavo, la mangiavo, la compravo o la tagliavo?",
+        "Di cosa ho fame in questo periodo, o cosa è ancora troppo crudo per essere digerito?"
+      ],
+      "faq": [
+        ["Cosa significa sognare la carne?", "La carne viene spesso associata alla vitalità, all'appetito e ai bisogni del corpo. Può anche mettere in gioco ciò che è grezzo: un'emozione, una verità, una situazione non ancora digerita. Il sogno non annuncia malattia né abbondanza: guarda lo stato della carne e cosa provavi davanti a lei."],
+        ["Perché sogno la carne cruda?", "La carne cruda mostra qualcosa allo stato grezzo: una rabbia, un desiderio, una notizia che non hai ancora elaborato. Alcune tradizioni la considerano un cattivo presagio, senza alcuna prova. Chiediti piuttosto cosa ti è arrivato senza preparazione e aspetta di essere assimilato."],
+        ["Sono vegetariano e sogno di mangiare carne, perché?", "È un sogno frequente in chi ha smesso di mangiare carne, simile ai sogni di ricaduta degli ex fumatori. Non significa che stai per cedere. Può accompagnare una frustrazione, una fame vera o un dibattito interiore sulle tue regole. Annota se eri tentato o disgustato."],
+        ["Cosa significa sognare carne avariata?", "Una carne che puzza o è andata a male si lega spesso a qualcosa che hai lasciato lì finché è diventato difficile da sopportare: una relazione, un compito, un rancore. Il sogno non annuncia malattia. Chiediti cosa stai tenendo anche se non ti fa più bene."]
+      ],
+      "p": [
+        "<strong>Il macellaio posa un pezzo rosso sulla carta, ne senti il peso in mano, e non sai ancora cosa ne farai.</strong> La carne in sogno viene spesso associata alla vitalità, all'appetito e a ciò che è ancora grezzo. È un'associazione frequente, non una regola. Un pranzo di festa da preparare, una dieta, la decisione di mangiare meno carne, una fame vera nel cuore della notte o una conversazione senza riguardi bastano a riempire il banco.",
+        "<strong>La carne era cruda, cotta o andata a male?</strong> La carne cruda mostra ciò che non è ancora stato lavorato: un'emozione viva, una verità detta senza giri di parole. Cuocerla o grigliarla mette avanti la trasformazione, e spesso il nutrire gli altri. Comprarla pone la domanda di ciò che scegli e di ciò che puoi permetterti. Mangiarla può accompagnare un bisogno di forze, o un senso di colpa se non la mangi più. Tagliarla mette in gioco la divisione e la precisione, e la carne avariata ciò che è stato tenuto troppo a lungo. Nessuna di queste scene prevede una malattia o soldi in arrivo.",
+        "<strong>La carne, non un cibo qualsiasi:</strong> [[s:eating|mangiare]] parla di ciò che prendi in generale; la carne aggiunge il corpo, la forza e l'animale che è stata. Il [[s:blood|sangue]] mette in primo piano la vita e la ferita, là dove la carne è già materia da preparare. Una [[s:cow|mucca]] o un [[s:pig|maiale]] vivi rimandano all'animale e a ciò che rappresenta, la carne a ciò che se ne fa. E la [[s:kitchen|cucina]] sposta il sogno nel luogo in cui si trasforma. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Carne cruda", "La toccavi, e ti faceva gola? La carne cruda mostra qualcosa allo stato grezzo: una rabbia, un desiderio, una notizia non ancora digerita. Il sogno non annuncia malattia, qualunque cosa dicano certe tradizioni. Cosa ti è arrivato di recente senza preavviso?"],
+        ["Cuocere o grigliare la carne", "Per chi cucinavi, ed è venuta bene? Cuocere la carne mette avanti la trasformazione: rendere assimilabile ciò che era crudo. Una grigliata aggiunge il gruppo e la compagnia. Una carne bruciata si lega a volte alla paura di sbagliare. Chi aspettava a tavola?"],
+        ["Comprare la carne", "Sceglievi liberamente, o contavi i soldi? Comprare la carne pone la domanda di ciò che ti concedi e di ciò che puoi permetterti. Il sogno può accompagnare un pranzo da organizzare o una preoccupazione per il bilancio. Era il taglio che volevi?"],
+        ["Mangiare la carne", "Mangiavi con appetito, o controvoglia? Mangiare la carne può accompagnare un bisogno di forze, o una fame vera. In chi non la mangia più, questo sogno è frequente e non significa che stai per cedere. Eri tentato, o disgustato?"],
+        ["Tagliare la carne", "Il coltello tagliava bene, e per chi tagliavi? Tagliare mette in gioco la precisione e la divisione: fare le porzioni, decidere cosa spetta a ciascuno. Il sogno può accompagnare qualcosa da spartire, in una famiglia o in una squadra. C'era del sangue?"],
+        ["Carne avariata", "Da quanto era lì? Una carne andata a male si lega spesso a ciò che hai lasciato lì finché è diventato difficile da sopportare: una relazione, un compito, un rancore. Il sogno non annuncia malattia. Cosa stai tenendo anche se non ti fa più bene?"]
+      ]
+    },
+    "pt": {
+      "slug": "carne",
+      "name": "Carne",
+      "seoTitle": "carne, carne crua, assar carne ou comprar carne",
+      "documentTitle": "Sonhar com carne: crua, assada ou estragada",
+      "documentMetaDescription": "Sonhou com carne crua, que assava ou grelhava carne, comprava, comia ou com carne estragada? Veja o que a cena pode dizer sobre suas forças e apetites.",
+      "shortDescription": "Carne em sonho é um balcão vermelho, uma faca na tábua, cheiro de churrasco ou um pedaço cru segurado com a mão. Ela costuma ser associada à vitalidade, ao apetite e ao que ainda está bruto, sem preparo. Observe primeiro se a carne estava crua, pronta ou estragada, e se você tinha vontade dela.",
+      "askYourself": [
+        "A carne estava crua, pronta ou estragada, e me dava vontade ou nojo?",
+        "Eu preparava, comia, comprava ou cortava essa carne?",
+        "Do que eu tenho fome neste momento, ou o que ainda está cru demais para digerir?"
+      ],
+      "faq": [
+        ["O que significa sonhar com carne?", "A carne costuma ser associada à vitalidade, ao apetite e às necessidades do corpo. Ela também pode pôr em jogo o que está bruto: uma emoção, uma verdade, uma situação ainda não digerida. O sonho não anuncia doença nem fartura: observe o estado da carne e o que você sentia diante dela."],
+        ["Por que sonhei com carne crua?", "A carne crua mostra algo em estado bruto: uma raiva, um desejo, uma notícia que você ainda não elaborou. Algumas tradições dizem que é mau presságio, sem nenhuma prova. Pergunte-se, em vez disso, o que chegou à sua vida sem preparo e espera ser assimilado."],
+        ["Sou vegetariano e sonhei que comia carne, por quê?", "É um sonho frequente em quem parou de comer carne, parecido com os sonhos de recaída de ex-fumantes. Ele não quer dizer que você vai ceder. Pode acompanhar uma frustração, uma fome de verdade ou um debate interno sobre as suas regras. Anote se você estava tentado ou com nojo."],
+        ["O que significa sonhar com carne estragada?", "Uma carne com cheiro ruim ou que passou do ponto costuma se ligar a algo que você deixou parado até ficar difícil de aguentar: um relacionamento, uma tarefa, uma mágoa. O sonho não anuncia doença. Pergunte-se o que você continua guardando mesmo sem fazer mais bem."]
+      ],
+      "p": [
+        "<strong>O açougueiro põe um pedaço vermelho no papel, você sente o peso na mão, e ainda não sabe o que vai fazer com aquilo.</strong> Carne em sonho costuma ser associada à vitalidade, ao apetite e ao que ainda está bruto. É uma associação frequente, não uma regra. Uma ceia para preparar, uma dieta, a decisão de comer menos carne, uma fome de verdade no meio da noite ou uma conversa sem rodeios bastam para encher o balcão.",
+        "<strong>A carne estava crua, pronta ou estragada?</strong> A carne crua mostra o que ainda não foi trabalhado: uma emoção viva, uma verdade dita sem rodeios. Assar ou grelhar põe na frente a transformação, e muitas vezes o alimentar os outros. Comprar carne levanta a pergunta do que você escolhe e do que pode pagar. Comer pode acompanhar uma necessidade de força, ou uma culpa se você não come mais. Cortar põe em jogo a divisão e a precisão, e a carne estragada, o que ficou guardado tempo demais. Nenhuma dessas cenas prevê doença ou dinheiro entrando.",
+        "<strong>A carne, não uma comida qualquer:</strong> comer fala do que você consome em geral; a carne acrescenta o corpo, a força e o animal que ela foi. O sangue põe a vida e a ferida em primeiro plano, enquanto a carne já é matéria para preparar. Uma vaca ou um porco vivos remetem ao animal e ao que ele representa, a carne ao que se faz com ele. E a cozinha leva o sonho para o lugar onde as coisas se transformam. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Carne crua", "Você tocava na carne, e tinha vontade dela? A carne crua mostra algo em estado bruto: uma raiva, um desejo, uma notícia ainda não digerida. O sonho não anuncia doença, digam o que disserem algumas tradições. O que chegou à sua vida nos últimos tempos sem aviso?"],
+        ["Assar ou grelhar carne", "Para quem você cozinhava, e ficou bom? Assar a carne põe na frente a transformação: tornar assimilável o que estava cru. Um churrasco acrescenta o grupo e a boa companhia. Uma carne queimada às vezes se liga ao medo de errar. Quem esperava à mesa?"],
+        ["Comprar carne", "Você escolhia à vontade, ou contava o dinheiro? Comprar carne levanta a pergunta do que você se permite e do que pode pagar. O sonho pode acompanhar uma refeição para organizar ou uma preocupação com o orçamento. Era o corte que você queria?"],
+        ["Comer carne", "Você comia com apetite, ou a contragosto? Comer carne pode acompanhar uma necessidade de força, ou uma fome de verdade. Em quem não come mais, esse sonho é frequente e não quer dizer que você vai ceder. Você estava tentado, ou com nojo?"],
+        ["Cortar carne", "A faca cortava bem, e para quem você cortava? Cortar põe em jogo a precisão e a divisão: fazer as porções, decidir o que cabe a cada um. O sonho pode acompanhar algo que precisa ser repartido, em uma família ou em uma equipe. Havia sangue?"],
+        ["Carne estragada", "Há quanto tempo ela estava ali? Uma carne que passou do ponto costuma se ligar ao que você deixou parado até ficar difícil de aguentar: um relacionamento, uma tarefa, uma mágoa. O sonho não anuncia doença. O que você continua guardando mesmo sem fazer mais bem?"]
+      ]
+    }
+  }
+}

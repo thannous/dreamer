@@ -1,0 +1,201 @@
+{
+  "id": "alcohol",
+  "category": "objects",
+  "priority": 2,
+  "relatedSymbols": ["party", "smoking", "vomiting", "driving", "christmas"],
+  "relatedArticles": {"en": "alcohol-and-dreams", "fr": "alcool-et-reves", "es": "alcohol-y-suenos", "de": "alkohol-und-traeume", "it": "alcol-e-sogni"},
+  "locales": {
+    "fr": {
+      "slug": "alcool",
+      "name": "Alcool",
+      "seoTitle": "alcool, d'être ivre ou de reboire après avoir arrêté",
+      "documentTitle": "Rêver d'alcool : ivresse, rechute, proche ivre",
+      "documentMetaDescription": "Rêver d'alcool, d'être ivre, de reboire après avoir arrêté ou de voir un proche ivre : ce que la scène peut dire du contrôle, du relâchement et de vos limites.",
+      "shortDescription": "L'alcool en rêve, c'est un verre qui se remplit, une tête qui tourne, des mots qui sortent trop vite et parfois la honte du lendemain. Ce rêve est souvent associé au relâchement, au contrôle que l'on perd ou que l'on garde, et aux limites. Regardez d'abord si vous buviez par plaisir, par habitude ou malgré vous.",
+      "askYourself": [
+        "Est-ce que je buvais par plaisir, pour suivre les autres, ou sans l'avoir vraiment choisi ?",
+        "Qu'ai-je dit ou fait dans ce rêve que je me retiens de dire ou de faire éveillé ?",
+        "Où ai-je envie de lâcher prise en ce moment, et où ai-je peur de perdre le contrôle ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'alcool ?", "L'alcool est souvent associé au relâchement, à la fête, mais aussi à la perte de contrôle et aux limites. La scène peut accompagner une envie de souffler, une soirée récente ou une inquiétude sur sa consommation ou celle d'un proche. Elle ne prédit rien : regardez comment vous vous sentiez en buvant, et après."],
+        ["Pourquoi rêver que je rebois alors que j'ai arrêté ?", "Ces rêves sont fréquents chez les personnes qui ont arrêté de boire, surtout les premiers temps, et deviennent en général plus rares avec les années. Ils ne sont ni un échec ni l'annonce d'une rechute. Si l'envie reste forte au réveil, parlez-en à la personne ou au groupe qui vous accompagne."],
+        ["Que signifie rêver d'être ivre ?", "Être ivre en rêve met en jeu le contrôle : ce que l'on laisse échapper, ce que l'on n'arrive plus à tenir. Le rêve peut accompagner une période où l'on se surveille beaucoup, ou une situation qui vous dépasse. Il arrive aussi après une vraie soirée. Notez ce que vous avez dit ou fait une fois ivre."],
+        ["Que signifie rêver d'un proche ivre ?", "Voir un parent, un conjoint ou un ami ivre peut faire écho à une inquiétude réelle pour lui, à un souvenir d'enfance ou à la crainte de ne pas pouvoir compter sur quelqu'un. Le rêve ne dit rien de ce que cette personne fait vraiment. Demandez-vous ce que vous attendiez d'elle dans la scène."]
+      ],
+      "p": [
+        "<strong>Le verre est de nouveau plein sans que vous l'ayez demandé, la pièce tangue un peu, et vous vous entendez dire ce que vous gardiez pour vous.</strong> L'alcool en rêve est souvent associé au relâchement, à la fête, et à la question du contrôle. C'est une association fréquente, pas une règle. Un apéritif la veille, les repas de fin d'année, un mois sans alcool, une scène de film, l'inquiétude pour un proche ou un arrêt récent suffisent à remplir le verre.",
+        "<strong>Buviez-vous avec plaisir, pour faire comme les autres, ou malgré vous ?</strong> Être ivre met en jeu ce que l'on laisse échapper quand on ne se surveille plus. Reboire après avoir arrêté est un rêve fréquent chez les personnes abstinentes ; il n'est ni un échec ni l'annonce d'une rechute, et le soulagement au réveil en dit souvent long. Un proche ivre peut ramener une inquiétude ou un souvenir ancien. Boire entre amis accompagne l'envie d'appartenir, une bouteille seule la tentation ou le secret, et conduire en ayant bu la peur de mettre quelqu'un en danger. Aucune de ces scènes ne prédit ce que vous ferez.",
+        "<strong>L'alcool, pas seulement la fête :</strong> la [[s:party|fête]] pose la question du groupe et de votre place ; l'alcool pose celle de vos limites, même quand vous buvez seul. [[s:smoking|Fumer]] en rêve ressemble au rêve de rechute, mais met davantage en jeu l'habitude que la perte de contrôle. [[s:vomiting|Vomir]] montre le corps qui rejette ce qui était de trop. Et [[s:driving|conduire]] ivre déplace la scène vers la responsabilité : qui tient le volant de votre vie quand vous n'êtes pas en état. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Être ivre", "Qu'avez-vous dit ou fait une fois ivre ? L'ivresse en rêve met en jeu le contrôle : ce que l'on laisse échapper, ce que l'on ne tient plus. Elle peut accompagner une période où vous vous surveillez beaucoup, ou une situation qui vous dépasse. Aviez-vous honte, ou étiez-vous soulagé ?"],
+        ["Reboire après avoir arrêté", "Qu'avez-vous ressenti au réveil : soulagement, honte, envie ? Ce rêve est fréquent chez les personnes qui ont arrêté, surtout au début. Il n'est ni un échec ni l'annonce d'une rechute. Si l'envie reste forte, parlez-en à la personne ou au groupe qui vous accompagne."],
+        ["Un proche ivre", "Qui était ivre, et que faisiez-vous : vous l'aidiez, vous aviez peur, vous partiez ? La scène peut faire écho à une inquiétude réelle, à un souvenir d'enfance ou à la crainte de ne pas pouvoir compter sur quelqu'un. Elle ne dit rien de ce que cette personne fait vraiment."],
+        ["Boire avec des amis", "Suiviez-vous le rythme des autres, ou étiez-vous le seul à boire ? Trinquer entre amis peut accompagner une envie de lien et de légèreté, ou la pression de faire comme tout le monde. Refuser un verre dans le rêve dit parfois une limite que vous cherchez à poser. Qui remplissait les verres ?"],
+        ["Une bouteille", "Était-elle pleine, vide, cachée ? Une bouteille seule concentre la scène sur la tentation, la réserve ou le secret. Une bouteille cachée peut faire écho à quelque chose que l'on dissimule, pas forcément de l'alcool. Une bouteille vide rejoint parfois un sentiment d'épuisement. Où se trouvait-elle ?"],
+        ["Conduire en ayant bu", "Y avait-il quelqu'un dans la voiture avec vous ? Conduire ivre met en jeu la responsabilité et la peur de faire du mal sans le vouloir. Le rêve peut accompagner une décision prise sans être en état de la prendre. Il ne prédit pas d'accident. Qui vous avait laissé prendre le volant ?"]
+      ]
+    },
+    "en": {
+      "slug": "alcohol",
+      "name": "Alcohol",
+      "seoTitle": "alcohol, being drunk or drinking again after quitting",
+      "documentTitle": "Dreaming About Alcohol: Drunk, Relapse, Limits",
+      "documentMetaDescription": "Dreaming of alcohol, being drunk, drinking again after quitting or seeing a drunk relative: what the scene may say about control, letting go and limits.",
+      "shortDescription": "Alcohol in a dream is a glass that keeps filling, a spinning head, words that come out too fast and sometimes next-day shame. It is often associated with letting go, with control you lose or keep, and with limits. Look first at whether you were drinking for pleasure, out of habit or against your will.",
+      "askYourself": [
+        "Was I drinking for pleasure, to keep up with others, or without really choosing to?",
+        "What did I say or do in this dream that I hold back from saying or doing when awake?",
+        "Where do I want to let go right now, and where am I afraid of losing control?"
+      ],
+      "faq": [
+        ["What does it mean to dream about alcohol?", "Alcohol is often associated with letting go and celebration, but also with loss of control and limits. The scene can go with a wish to unwind, a recent night out, or a worry about your own drinking or someone else's. It predicts nothing: look at how you felt while drinking, and afterwards."],
+        ["Why do I dream of drinking again when I have quit?", "These dreams are common in people who have stopped drinking, especially early on, and they usually become rarer over the years. They are not a failure and not a sign that a relapse is coming. If the craving is still strong when you wake up, talk about it with the person or group supporting you."],
+        ["What does it mean to dream of being drunk?", "Being drunk in a dream is about control: what you let slip, what you can no longer hold. The dream can go with a time when you keep a close watch on yourself, or a situation that is getting beyond you. It also happens after a real night out. Note what you said or did once drunk."],
+        ["What does it mean to dream about a drunk relative?", "Seeing a parent, a partner or a friend drunk can echo a real worry about them, a childhood memory, or a fear of not being able to rely on someone. The dream says nothing about what this person actually does. Ask yourself what you were expecting from them in the scene."]
+      ],
+      "p": [
+        "<strong>The glass is full again though you never asked, the room sways a little, and you hear yourself saying what you had been keeping to yourself.</strong> Alcohol in a dream is often associated with letting go, with celebration and with the question of control. That is a common association, not a rule. Drinks the night before, the meals of the holiday season, a dry month, a scene from a film, worry about someone close or having recently quit are enough to fill the glass.",
+        "<strong>Were you drinking with pleasure, to do as the others did, or against your will?</strong> Being drunk is about what you let slip when you stop watching yourself. Drinking again after quitting is a common dream among people who no longer drink; it is not a failure and not a sign of relapse, and the relief on waking often says a lot. A drunk relative can bring back a worry or an old memory. Drinking with friends goes with a wish to belong, a lone bottle with temptation or secrecy, and driving drunk with a fear of putting someone in danger. None of these scenes predicts what you will do.",
+        "<strong>Alcohol, not just the party:</strong> a [[s:party|party]] raises the question of the group and your place in it; alcohol raises the question of your limits, even when you drink alone. [[s:smoking|Smoking]] in a dream resembles the relapse dream, but is more about habit than loss of control. [[s:vomiting|Vomiting]] shows the body rejecting what was too much. And [[s:driving|driving]] drunk moves the scene towards responsibility: who is at the wheel of your life when you are in no state to be. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Being drunk", "What did you say or do once drunk? Being drunk in a dream is about control: what you let slip, what you can no longer hold. It can go with a time when you keep a close watch on yourself, or a situation that is getting beyond you. Were you ashamed, or relieved?"],
+        ["Drinking again after quitting", "How did you feel on waking: relief, shame, craving? This dream is common in people who have stopped drinking, especially early on. It is not a failure and not a sign of relapse. If the craving stays strong, talk about it with the person or group supporting you."],
+        ["A drunk relative", "Who was drunk, and what were you doing: helping, feeling afraid, leaving? The scene can echo a real worry, a childhood memory or a fear of not being able to rely on someone. It says nothing about what this person actually does. What did you need from them?"],
+        ["Drinking with friends", "Were you keeping pace with the others, or the only one drinking? Raising a glass with friends can go with a wish for connection and lightness, or with pressure to do as everyone does. Turning down a drink in the dream sometimes points to a limit you are trying to set. Who was pouring?"],
+        ["A bottle", "Was it full, empty, hidden? A bottle on its own narrows the scene to temptation, a reserve or a secret. A hidden bottle can echo something you are concealing, not necessarily alcohol. An empty one sometimes joins a feeling of being drained. Where was it?"],
+        ["Driving drunk", "Was anyone in the car with you? Driving drunk brings up responsibility and the fear of doing harm without meaning to. The dream can go with a decision taken when you were in no state to take it. It does not predict an accident. Who let you take the wheel?"]
+      ]
+    },
+    "es": {
+      "slug": "alcohol",
+      "name": "Alcohol",
+      "seoTitle": "alcohol, estar borracho o volver a beber tras dejarlo",
+      "documentTitle": "Soñar con alcohol: borrachera, recaída, límites",
+      "documentMetaDescription": "Soñar con alcohol, estar borracho, volver a beber después de dejarlo o ver borracho a un familiar: qué puede decir la escena del control y de tus límites.",
+      "shortDescription": "El alcohol en sueños es un vaso que se llena solo, la cabeza que da vueltas, palabras que salen demasiado rápido y a veces la vergüenza del día siguiente. Se asocia a menudo con soltarse, con el control que pierdes o conservas y con los límites. Fíjate primero en si bebías por gusto, por costumbre o a tu pesar.",
+      "askYourself": [
+        "¿Bebía por gusto, por seguir a los demás, o sin haberlo elegido de verdad?",
+        "¿Qué dije o hice en el sueño que me contengo de decir o hacer despierto?",
+        "¿Dónde tengo ganas de soltarme ahora mismo, y dónde temo perder el control?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con alcohol?", "El alcohol se asocia a menudo con soltarse y con la fiesta, pero también con la pérdida de control y los límites. La escena puede acompañar unas ganas de desconectar, una noche reciente o una preocupación por tu consumo o el de alguien cercano. No anuncia nada: fíjate en cómo te sentías al beber, y después."],
+        ["¿Por qué sueño que vuelvo a beber si lo he dejado?", "Estos sueños son frecuentes en personas que han dejado de beber, sobre todo al principio, y suelen hacerse más raros con los años. No son un fracaso ni el anuncio de una recaída. Si las ganas siguen fuertes al despertar, coméntalo con la persona o el grupo que te acompaña."],
+        ["¿Qué significa soñar que estoy borracho?", "Estar borracho en sueños pone en juego el control: lo que se te escapa, lo que ya no consigues sostener. El sueño puede acompañar una época en la que te vigilas mucho, o una situación que te supera. También aparece tras una noche real. Anota qué dijiste o hiciste una vez borracho."],
+        ["¿Qué significa soñar con un familiar borracho?", "Ver borracho a tu padre, tu madre, tu pareja o un amigo puede hacer eco de una preocupación real por esa persona, de un recuerdo de infancia o del miedo a no poder contar con alguien. El sueño no dice nada de lo que hace de verdad. Pregúntate qué esperabas de ella en la escena."]
+      ],
+      "p": [
+        "<strong>El vaso vuelve a estar lleno sin que lo hayas pedido, la sala se mueve un poco, y te oyes decir lo que te guardabas.</strong> El alcohol en sueños se asocia a menudo con soltarse, con la fiesta y con la cuestión del control. Es una asociación frecuente, no una regla. Unas cañas la víspera, las comidas de fin de año, un mes sin beber, una escena de película, la preocupación por alguien cercano o haberlo dejado hace poco bastan para llenar el vaso.",
+        "<strong>¿Bebías con gusto, por hacer como los demás, o a tu pesar?</strong> Estar borracho pone en juego lo que se te escapa cuando dejas de vigilarte. Volver a beber después de dejarlo es un sueño frecuente en personas abstinentes; no es un fracaso ni el anuncio de una recaída, y el alivio al despertar suele decir mucho. Un familiar borracho puede traer una preocupación o un recuerdo antiguo. Beber con amigos acompaña las ganas de pertenecer, una botella sola la tentación o el secreto, y conducir bebido el miedo a poner a alguien en peligro. Ninguna de estas escenas anuncia lo que vas a hacer.",
+        "<strong>El alcohol, no solo la fiesta:</strong> la [[s:party|fiesta]] plantea la pregunta del grupo y de tu sitio; el alcohol plantea la de tus límites, incluso cuando bebes a solas. [[s:smoking|Fumar]] en sueños se parece al sueño de recaída, pero pone más en juego la costumbre que la pérdida de control. [[s:vomiting|Vomitar]] muestra al cuerpo rechazando lo que sobraba. Y [[s:driving|conducir]] bebido lleva la escena hacia la responsabilidad: quién lleva el volante de tu vida cuando no estás en condiciones. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Estar borracho", "¿Qué dijiste o hiciste una vez borracho? La borrachera en sueños pone en juego el control: lo que se te escapa, lo que ya no sostienes. Puede acompañar una época en la que te vigilas mucho, o una situación que te supera. ¿Sentías vergüenza, o alivio?"],
+        ["Volver a beber después de dejarlo", "¿Qué sentiste al despertar: alivio, vergüenza, ganas? Este sueño es frecuente en personas que han dejado de beber, sobre todo al principio. No es un fracaso ni el anuncio de una recaída. Si las ganas siguen fuertes, coméntalo con la persona o el grupo que te acompaña."],
+        ["Un familiar borracho", "¿Quién estaba borracho, y qué hacías tú: ayudabas, tenías miedo, te ibas? La escena puede hacer eco de una preocupación real, de un recuerdo de infancia o del miedo a no poder contar con alguien. No dice nada de lo que esa persona hace de verdad. ¿Qué necesitabas de ella?"],
+        ["Beber con amigos", "¿Seguías el ritmo de los demás, o eras el único que bebía? Brindar con amigos puede acompañar unas ganas de vínculo y ligereza, o la presión de hacer como todos. Rechazar una copa en el sueño señala a veces un límite que intentas poner. ¿Quién llenaba los vasos?"],
+        ["Una botella", "¿Estaba llena, vacía, escondida? Una botella sola concentra la escena en la tentación, la reserva o el secreto. Una botella escondida puede hacer eco de algo que ocultas, no necesariamente alcohol. Una vacía se une a veces a una sensación de agotamiento. ¿Dónde estaba?"],
+        ["Conducir borracho", "¿Iba alguien contigo en el coche? Conducir bebido pone en juego la responsabilidad y el miedo a hacer daño sin querer. El sueño puede acompañar una decisión tomada sin estar en condiciones de tomarla. No anuncia un accidente. ¿Quién te dejó coger el volante?"]
+      ]
+    },
+    "de": {
+      "slug": "alkohol",
+      "name": "Alkohol",
+      "seoTitle": "Alkohol, Betrunkensein oder einem Rückfall nach dem Aufhören",
+      "documentTitle": "Von Alkohol träumen: betrunken oder Rückfall",
+      "documentMetaDescription": "Von Alkohol, vom Betrunkensein, vom Wiedertrinken nach dem Aufhören oder einem betrunkenen Angehörigen träumen: was die Szene über Kontrolle sagen kann.",
+      "shortDescription": "Alkohol im Traum ist ein Glas, das sich immer wieder füllt, ein Kopf, der sich dreht, Worte, die zu schnell herauskommen, und manchmal die Scham am nächsten Morgen. Der Traum wird oft mit Loslassen, Kontrolle und Grenzen verbunden. Achte zuerst darauf, ob du aus Genuss, aus Gewohnheit oder gegen deinen Willen getrunken hast.",
+      "askYourself": [
+        "Habe ich aus Genuss getrunken, um mitzuhalten, oder ohne es wirklich gewählt zu haben?",
+        "Was habe ich im Traum gesagt oder getan, das ich mir im Wachen verkneife?",
+        "Wo möchte ich gerade loslassen, und wo habe ich Angst, die Kontrolle zu verlieren?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Alkohol zu träumen?", "Alkohol wird oft mit Loslassen und Feiern verbunden, aber auch mit Kontrollverlust und Grenzen. Die Szene kann den Wunsch begleiten abzuschalten, einen Abend von neulich oder eine Sorge um das eigene Trinken oder das eines nahen Menschen. Sie sagt nichts voraus: Achte darauf, wie du dich beim Trinken und danach gefühlt hast."],
+        ["Warum träume ich, wieder zu trinken, obwohl ich aufgehört habe?", "Solche Träume sind bei Menschen, die mit dem Trinken aufgehört haben, häufig, besonders am Anfang, und werden mit den Jahren meist seltener. Sie sind kein Scheitern und kein Vorzeichen für einen Rückfall. Wenn das Verlangen nach dem Aufwachen stark bleibt, sprich mit dem Menschen oder der Gruppe, die dich begleitet."],
+        ["Was bedeutet es, im Traum betrunken zu sein?", "Betrunken zu sein dreht sich im Traum um Kontrolle: was dir herausrutscht, was du nicht mehr halten kannst. Der Traum kann eine Zeit begleiten, in der du dich stark kontrollierst, oder eine Lage, die dir über den Kopf wächst. Er kommt auch nach einem echten Abend. Notiere, was du betrunken gesagt oder getan hast."],
+        ["Was bedeutet es, von einem betrunkenen Angehörigen zu träumen?", "Einen Elternteil, den Partner oder einen Freund betrunken zu sehen kann eine echte Sorge um diesen Menschen aufgreifen, eine Kindheitserinnerung oder die Angst, sich auf jemanden nicht verlassen zu können. Der Traum sagt nichts darüber, was dieser Mensch wirklich tut. Frag dich, was du in der Szene von ihm erwartet hast."]
+      ],
+      "p": [
+        "<strong>Das Glas ist wieder voll, ohne dass du darum gebeten hast, der Raum schwankt ein wenig, und du hörst dich sagen, was du für dich behalten wolltest.</strong> Alkohol im Traum wird oft mit Loslassen, mit Feiern und mit der Frage der Kontrolle verbunden. Das ist eine häufige Verbindung, keine Regel. Ein Feierabendbier am Vortag, die Essen zum Jahresende, ein trockener Monat, eine Filmszene, die Sorge um einen nahen Menschen oder ein frischer Abschied vom Trinken reichen, um das Glas zu füllen.",
+        "<strong>Hast du gern getrunken, um mitzuhalten, oder gegen deinen Willen?</strong> Betrunken zu sein dreht sich um das, was dir herausrutscht, wenn du dich nicht mehr kontrollierst. Wieder zu trinken, nachdem man aufgehört hat, ist bei abstinenten Menschen ein häufiger Traum; er ist kein Scheitern und kein Vorzeichen für einen Rückfall, und die Erleichterung beim Aufwachen sagt oft viel. Ein betrunkener Angehöriger kann eine Sorge oder eine alte Erinnerung zurückbringen. Mit Freunden zu trinken begleitet den Wunsch dazuzugehören, eine einzelne Flasche die Versuchung oder das Geheimnis, und betrunken zu fahren die Angst, jemanden zu gefährden. Keine dieser Szenen sagt voraus, was du tun wirst.",
+        "<strong>Alkohol, nicht nur die Feier:</strong> Die [[s:party|Feier]] stellt die Frage nach der Gruppe und deinem Platz; Alkohol stellt die nach deinen Grenzen, auch wenn du allein trinkst. [[s:smoking|Rauchen]] im Traum ähnelt dem Rückfalltraum, dreht sich aber mehr um Gewohnheit als um Kontrollverlust. [[s:vomiting|Erbrechen]] zeigt den Körper, der abstößt, was zu viel war. Und betrunken [[s:driving|Auto zu fahren]] verschiebt die Szene zur Verantwortung: Wer sitzt am Steuer deines Lebens, wenn du nicht in der Lage dazu bist. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Betrunken sein", "Was hast du betrunken gesagt oder getan? Betrunkensein dreht sich im Traum um Kontrolle: was dir herausrutscht, was du nicht mehr halten kannst. Es kann eine Zeit begleiten, in der du dich stark kontrollierst, oder eine Lage, die dir über den Kopf wächst. Hast du dich geschämt, oder warst du erleichtert?"],
+        ["Wieder trinken, nachdem du aufgehört hast", "Wie hast du dich beim Aufwachen gefühlt: erleichtert, beschämt, voller Verlangen? Dieser Traum ist bei Menschen, die aufgehört haben, häufig, besonders am Anfang. Er ist kein Scheitern und kein Vorzeichen für einen Rückfall. Wenn das Verlangen stark bleibt, sprich mit dem Menschen oder der Gruppe, die dich begleitet."],
+        ["Ein betrunkener Angehöriger", "Wer war betrunken, und was hast du getan: geholfen, Angst gehabt, bist du gegangen? Die Szene kann eine echte Sorge aufgreifen, eine Kindheitserinnerung oder die Angst, sich auf jemanden nicht verlassen zu können. Sie sagt nichts darüber, was dieser Mensch wirklich tut. Was hast du von ihm gebraucht?"],
+        ["Mit Freunden trinken", "Hast du mit den anderen mitgehalten, oder warst du der Einzige, der trank? Mit Freunden anzustoßen kann den Wunsch nach Nähe und Leichtigkeit begleiten oder den Druck, es allen gleichzutun. Im Traum ein Glas abzulehnen zeigt manchmal eine Grenze, die du setzen willst. Wer hat eingeschenkt?"],
+        ["Eine Flasche", "War sie voll, leer, versteckt? Eine einzelne Flasche lenkt die Szene auf Versuchung, Vorrat oder Geheimnis. Eine versteckte Flasche kann etwas aufgreifen, das du verbirgst, nicht unbedingt Alkohol. Eine leere hängt manchmal mit dem Gefühl zusammen, ausgelaugt zu sein. Wo stand sie?"],
+        ["Betrunken Auto fahren", "Saß jemand mit dir im Auto? Betrunken zu fahren bringt Verantwortung ins Spiel und die Angst, ungewollt Schaden anzurichten. Der Traum kann eine Entscheidung begleiten, die du getroffen hast, ohne dazu in der Lage zu sein. Er sagt keinen Unfall voraus. Wer hat dich ans Steuer gelassen?"]
+      ]
+    },
+    "it": {
+      "slug": "alcol",
+      "name": "Alcol",
+      "seoTitle": "l'alcol, essere ubriachi o ricominciare a bere dopo aver smesso",
+      "documentTitle": "Sognare l'alcol: ubriachezza, ricaduta, limiti",
+      "documentMetaDescription": "Sognare l'alcol, essere ubriachi, ricominciare a bere dopo aver smesso o vedere un familiare ubriaco: cosa può dire la scena del controllo e dei limiti.",
+      "shortDescription": "L'alcol in sogno è un bicchiere che si riempie da solo, la testa che gira, parole che escono troppo in fretta e a volte la vergogna del giorno dopo. Viene spesso associato al lasciarsi andare, al controllo che perdi o che tieni e ai limiti. Guarda prima di tutto se bevevi per piacere, per abitudine o tuo malgrado.",
+      "askYourself": [
+        "Bevevo per piacere, per stare al passo con gli altri, o senza averlo davvero scelto?",
+        "Cosa ho detto o fatto nel sogno che da sveglio mi trattengo dal dire o fare?",
+        "Dove ho voglia di lasciarmi andare in questo periodo, e dove ho paura di perdere il controllo?"
+      ],
+      "faq": [
+        ["Cosa significa sognare l'alcol?", "L'alcol viene spesso associato al lasciarsi andare e alla festa, ma anche alla perdita di controllo e ai limiti. La scena può accompagnare una voglia di staccare, una serata recente o una preoccupazione per il proprio bere o per quello di una persona vicina. Non annuncia nulla: guarda come ti sentivi mentre bevevi, e dopo."],
+        ["Perché sogno di ricominciare a bere se ho smesso?", "Questi sogni sono frequenti nelle persone che hanno smesso di bere, soprattutto all'inizio, e di solito diventano più rari con gli anni. Non sono un fallimento né l'annuncio di una ricaduta. Se al risveglio la voglia resta forte, parlane con la persona o con il gruppo che ti accompagna."],
+        ["Cosa significa sognare di essere ubriachi?", "Essere ubriachi in sogno mette in gioco il controllo: ciò che ti sfugge, ciò che non riesci più a tenere. Il sogno può accompagnare un periodo in cui ti sorvegli molto, o una situazione che ti supera. Capita anche dopo una serata vera. Annota cosa hai detto o fatto una volta ubriaco."],
+        ["Cosa significa sognare un familiare ubriaco?", "Vedere ubriaco un genitore, il partner o un amico può riprendere una preoccupazione reale per quella persona, un ricordo d'infanzia o la paura di non poter contare su qualcuno. Il sogno non dice nulla di ciò che quella persona fa davvero. Chiediti cosa ti aspettavi da lei nella scena."]
+      ],
+      "p": [
+        "<strong>Il bicchiere è di nuovo pieno senza che tu l'abbia chiesto, la stanza ondeggia un po', e ti senti dire quello che tenevi per te.</strong> L'alcol in sogno viene spesso associato al lasciarsi andare, alla festa e alla questione del controllo. È un'associazione frequente, non una regola. Un aperitivo la sera prima, i pranzi di fine anno, un mese senza bere, la scena di un film, la preoccupazione per una persona vicina o aver smesso da poco bastano a riempire il bicchiere.",
+        "<strong>Bevevi con piacere, per fare come gli altri, o tuo malgrado?</strong> Essere ubriachi mette in gioco ciò che ti sfugge quando smetti di sorvegliarti. Ricominciare a bere dopo aver smesso è un sogno frequente nelle persone astinenti; non è un fallimento né l'annuncio di una ricaduta, e il sollievo al risveglio dice spesso molto. Un familiare ubriaco può riportare una preoccupazione o un ricordo antico. Bere con gli amici accompagna la voglia di appartenere, una bottiglia da sola la tentazione o il segreto, e guidare ubriachi la paura di mettere qualcuno in pericolo. Nessuna di queste scene prevede ciò che farai.",
+        "<strong>L'alcol, non solo la festa:</strong> la [[s:party|festa]] pone la domanda del gruppo e del tuo posto; l'alcol pone quella dei tuoi limiti, anche quando bevi da solo. [[s:smoking|Fumare]] in sogno somiglia al sogno di ricaduta, ma mette in gioco l'abitudine più che la perdita di controllo. [[s:vomiting|Vomitare]] mostra il corpo che rifiuta ciò che era di troppo. E [[s:driving|guidare]] da ubriachi sposta la scena sulla responsabilità: chi tiene il volante della tua vita quando non sei in condizione. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Essere ubriachi", "Cosa hai detto o fatto una volta ubriaco? L'ubriachezza in sogno mette in gioco il controllo: ciò che ti sfugge, ciò che non riesci più a tenere. Può accompagnare un periodo in cui ti sorvegli molto, o una situazione che ti supera. Provavi vergogna, o sollievo?"],
+        ["Ricominciare a bere dopo aver smesso", "Cosa hai provato al risveglio: sollievo, vergogna, voglia? Questo sogno è frequente nelle persone che hanno smesso di bere, soprattutto all'inizio. Non è un fallimento né l'annuncio di una ricaduta. Se la voglia resta forte, parlane con la persona o con il gruppo che ti accompagna."],
+        ["Un familiare ubriaco", "Chi era ubriaco, e tu cosa facevi: aiutavi, avevi paura, te ne andavi? La scena può riprendere una preoccupazione reale, un ricordo d'infanzia o la paura di non poter contare su qualcuno. Non dice nulla di ciò che quella persona fa davvero. Di cosa avevi bisogno da lei?"],
+        ["Bere con gli amici", "Tenevi il ritmo degli altri, o eri l'unico a bere? Brindare con gli amici può accompagnare una voglia di legame e di leggerezza, o la pressione di fare come tutti. Rifiutare un bicchiere nel sogno indica a volte un limite che stai cercando di mettere. Chi riempiva i bicchieri?"],
+        ["Una bottiglia", "Era piena, vuota, nascosta? Una bottiglia da sola concentra la scena sulla tentazione, sulla scorta o sul segreto. Una bottiglia nascosta può riprendere qualcosa che nascondi, non per forza alcol. Una vuota si lega a volte a una sensazione di sfinimento. Dove si trovava?"],
+        ["Guidare da ubriachi", "C'era qualcuno in macchina con te? Guidare da ubriachi mette in gioco la responsabilità e la paura di fare del male senza volerlo. Il sogno può accompagnare una decisione presa senza essere in condizione di prenderla. Non annuncia un incidente. Chi ti ha lasciato prendere il volante?"]
+      ]
+    },
+    "pt": {
+      "slug": "bebida-alcoolica",
+      "name": "Bebida alcoólica",
+      "seoTitle": "bebida alcoólica, estar bêbado ou voltar a beber depois de parar",
+      "documentTitle": "Sonhar com bebida: bêbado, recaída e limites",
+      "documentMetaDescription": "Sonhou com bebida alcoólica, que estava bêbado, que voltou a beber depois de parar ou com um parente bêbado? Veja o que a cena pode dizer sobre controle.",
+      "shortDescription": "A bebida em sonho é um copo que se enche sozinho, a cabeça girando, palavras que saem rápido demais e às vezes a vergonha do dia seguinte. Ela costuma ser associada a se soltar, ao controle que você perde ou mantém e aos limites. Observe primeiro se você bebia por prazer, por hábito ou sem querer.",
+      "askYourself": [
+        "Eu bebia por prazer, para acompanhar os outros, ou sem ter escolhido de verdade?",
+        "O que eu disse ou fiz no sonho que acordado eu seguro?",
+        "Onde eu quero me soltar neste momento, e onde tenho medo de perder o controle?"
+      ],
+      "faq": [
+        ["O que significa sonhar com bebida alcoólica?", "A bebida costuma ser associada a se soltar e à festa, mas também à perda de controle e aos limites. A cena pode acompanhar uma vontade de relaxar, uma noite recente ou uma preocupação com o seu consumo ou com o de alguém próximo. Ela não anuncia nada: observe como você se sentia enquanto bebia, e depois."],
+        ["Por que sonhei que voltei a beber se eu parei?", "Esses sonhos são frequentes em pessoas que pararam de beber, principalmente no começo, e costumam ficar mais raros com os anos. Eles não são um fracasso nem o anúncio de uma recaída. Se a vontade continuar forte ao acordar, converse com a pessoa ou com o grupo que acompanha você."],
+        ["O que significa sonhar que estou bêbado?", "Estar bêbado em sonho põe em jogo o controle: o que escapa de você, o que você não consegue mais segurar. O sonho pode acompanhar uma fase em que você se vigia muito, ou uma situação que está passando do seu limite. Ele também aparece depois de uma noite real. Anote o que você disse ou fez bêbado."],
+        ["O que significa sonhar com um parente bêbado?", "Ver bêbado o pai, a mãe, o parceiro ou um amigo pode fazer eco a uma preocupação real com essa pessoa, a uma lembrança de infância ou ao medo de não poder contar com alguém. O sonho não diz nada sobre o que essa pessoa faz de verdade. Pergunte-se o que você esperava dela na cena."]
+      ],
+      "p": [
+        "<strong>O copo está cheio de novo sem você ter pedido, a sala balança um pouco, e você se ouve dizendo o que vinha guardando.</strong> A bebida em sonho costuma ser associada a se soltar, à festa e à questão do controle. É uma associação frequente, não uma regra. Uma cerveja na véspera, as ceias de fim de ano, um mês sem beber, uma cena de filme, a preocupação com alguém próximo ou ter parado há pouco tempo bastam para encher o copo.",
+        "<strong>Você bebia com gosto, para fazer como os outros, ou sem querer?</strong> Estar bêbado põe em jogo o que escapa quando você para de se vigiar. Voltar a beber depois de parar é um sonho frequente em quem está em abstinência; não é um fracasso nem o anúncio de uma recaída, e o alívio ao acordar costuma dizer muito. Um parente bêbado pode trazer de volta uma preocupação ou uma lembrança antiga. Beber com amigos acompanha a vontade de pertencer, uma garrafa sozinha a tentação ou o segredo, e dirigir bêbado o medo de colocar alguém em perigo. Nenhuma dessas cenas prevê o que você vai fazer.",
+        "<strong>A bebida, não só a festa:</strong> a festa levanta a pergunta do grupo e do seu lugar; a bebida levanta a dos seus limites, mesmo quando você bebe sozinho. Fumar em sonho se parece com o sonho de recaída, mas põe em jogo mais o hábito do que a perda de controle. Vomitar mostra o corpo rejeitando o que estava sobrando. E dirigir bêbado leva a cena para a responsabilidade: quem está no volante da sua vida quando você não está em condições. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Estar bêbado", "O que você disse ou fez bêbado? A embriaguez em sonho põe em jogo o controle: o que escapa de você, o que você não consegue mais segurar. Ela pode acompanhar uma fase em que você se vigia muito, ou uma situação que está passando do seu limite. Você sentia vergonha, ou alívio?"],
+        ["Voltar a beber depois de parar", "O que você sentiu ao acordar: alívio, vergonha, vontade? Esse sonho é frequente em pessoas que pararam de beber, principalmente no começo. Ele não é um fracasso nem o anúncio de uma recaída. Se a vontade continuar forte, converse com a pessoa ou com o grupo que acompanha você."],
+        ["Um parente bêbado", "Quem estava bêbado, e o que você fazia: ajudava, sentia medo, ia embora? A cena pode fazer eco a uma preocupação real, a uma lembrança de infância ou ao medo de não poder contar com alguém. Ela não diz nada sobre o que essa pessoa faz de verdade. Do que você precisava dela?"],
+        ["Beber com amigos", "Você acompanhava o ritmo dos outros, ou era o único bebendo? Brindar com amigos pode acompanhar uma vontade de vínculo e de leveza, ou a pressão de fazer como todo mundo. Recusar um copo no sonho às vezes aponta para um limite que você está tentando colocar. Quem enchia os copos?"],
+        ["Uma garrafa", "Ela estava cheia, vazia, escondida? Uma garrafa sozinha concentra a cena na tentação, na reserva ou no segredo. Uma garrafa escondida pode fazer eco a algo que você esconde, não necessariamente bebida. Uma vazia às vezes se liga a uma sensação de esgotamento. Onde ela estava?"],
+        ["Dirigir bêbado", "Havia alguém no carro com você? Dirigir bêbado põe em jogo a responsabilidade e o medo de fazer mal sem querer. O sonho pode acompanhar uma decisão tomada sem estar em condições de tomá-la. Ele não anuncia acidente. Quem deixou você pegar o volante?"]
+      ]
+    }
+  }
+}

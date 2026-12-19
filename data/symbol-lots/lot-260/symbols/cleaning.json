@@ -1,0 +1,200 @@
+{
+  "id": "cleaning",
+  "category": "actions",
+  "priority": 2,
+  "relatedSymbols": ["house", "bathroom", "moving-house", "water", "kitchen"],
+  "locales": {
+    "en": {
+      "slug": "cleaning",
+      "name": "Cleaning",
+      "seoTitle": "cleaning, cleaning the house, someone else's home or dirt that comes back",
+      "documentTitle": "Dreaming About Cleaning: House, Dirt, Floors",
+      "documentMetaDescription": "Dreaming about cleaning the house, someone else's home, a toilet or dirt that keeps coming back: what the scene may say about putting your life in order.",
+      "shortDescription": "Cleaning in a dream is a cloth in your hand, a bucket of grey water, a floor that will not come clean. This dream is often associated with putting things in order, a wish for a fresh start and the load you carry for others. Look first at whose home it was and whether the dirt gave way.",
+      "askYourself": [
+        "Whose home was I cleaning, and had anyone asked me to?",
+        "Did the dirt go away, or did it come back as fast as I wiped?",
+        "What in my life am I trying to put in order or put behind me?"
+      ],
+      "faq": [
+        ["What does it mean to dream about cleaning?", "Cleaning is often associated with putting things in order, a wish for a fresh start and the feeling of being responsible for everything. It can follow a day of real chores or a period when things feel messy. The dream predicts nothing. Look at where you were cleaning, for whom, and whether the place ended up clean."],
+        ["Why do I dream about cleaning someone else's house?", "Cleaning another person's home often echoes the load you carry for others: fixing their problems, smoothing things over, working without being thanked. It can also reflect a real job or a family habit. Ask yourself whether you were invited to clean or simply started, and how the person living there reacted."],
+        ["What does it mean when the dirt keeps coming back?", "A stain that returns as fast as you wipe it is a common picture of effort without result. It can accompany a recurring argument, a task that never ends, or guilt that no apology has settled. The dream does not say you are doing it wrong. It may be asking whether scrubbing is the right answer to this particular mess."],
+        ["Is dreaming about cleaning a good sign?", "A dream is neither a good nor a bad sign, and it does not announce events. Many people find cleaning dreams satisfying when the room ends up clear, and exhausting when it never does. That feeling is the useful part: it tells you how the tidying up in your waking life feels right now, whatever it is about."]
+      ],
+      "p": [
+        "<strong>You are on your knees with a cloth, the water in the bucket is already grey, and there is still the whole hallway to do.</strong> Cleaning in a dream is often associated with putting things in order, a wish for a fresh start and the load you carry for others. That is a common association, not a rule. A day of real chores, guests about to arrive, a move, the end of a year, an argument you would like to settle or a home that has got out of hand are enough to put a mop in your hands.",
+        "<strong>Whose home was it, and did the dirt give way?</strong> Cleaning the house is about putting your own space, and often your own affairs, back in order. Cleaning someone else's home echoes what you sort out for others, asked or not. Dirt that keeps coming back shows effort without result, or guilt that will not wash off. Sweeping or mopping the floor is about the ground you stand on every day. Cleaning a toilet deals with what nobody wants to handle. Washing dishes or laundry goes back to what was shared and to repeated care. None of these scenes predicts a visit, a death or bad luck.",
+        "<strong>Cleaning, not the place itself:</strong> a [[s:house|house]] shows the state of your inner space, cleaning shows what you do about it. [[s:moving-house|Moving house]] means leaving the old place behind; cleaning means staying and putting it right. A [[s:bathroom|bathroom]] is where you wash yourself, in private, while cleaning is aimed at the room. [[s:water|Water]] washes things away on its own, where cleaning takes your effort. And [[s:excrement|poop]] is the mess itself, cleaning the answer you give it. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Cleaning the house", "Were you cleaning for yourself or because someone was coming? Cleaning your own home is about putting your space, and often your affairs, back in order. The dream can go with a new start, a break-up or a new year. Which room took the most time?"],
+        ["Cleaning someone else's home", "Had you been asked, or did you just start? Cleaning another person's home often echoes what you sort out for others: their problems, their moods, their mess. It can also reflect a real job. Did anyone thank you, or even notice?"],
+        ["Dirt that keeps coming back", "What did the stain look like? Dirt that returns as fast as you wipe it shows effort without result. It can accompany a recurring argument, an endless task or guilt that no apology has settled. What would happen if you put the cloth down?"],
+        ["Sweeping or mopping the floor", "Was the floor yours? Sweeping and mopping are about the ground you walk on every day, your routines and your base. Dust swept under a rug points to something put aside without being dealt with. Where did you push the dirt in the end?"],
+        ["Cleaning a toilet", "Was it your toilet or a public one? Cleaning a toilet means dealing with what nobody wants to handle. The dream can accompany a thankless task, someone else's mess to clear up, or the wish to get rid of an old shame. Were you disgusted, or just getting on with it?"],
+        ["Washing dishes or laundry", "Whose plates or clothes were they? Dishes go back to a meal that was shared, laundry to what you wear in front of others. Both speak of repeated care that nobody sees. The dream may follow an ordinary evening at the sink. Were you alone at it?"]
+      ]
+    },
+    "fr": {
+      "slug": "faire-le-menage",
+      "name": "Faire le ménage",
+      "seoTitle": "faire le ménage, de nettoyer la maison ou d'une saleté qui revient",
+      "documentTitle": "Rêver de faire le ménage : maison, saleté, sol",
+      "documentMetaDescription": "Rêver de nettoyer la maison, de faire le ménage chez quelqu'un d'autre ou d'une saleté qui revient : ce que la scène peut dire de votre envie d'ordre.",
+      "shortDescription": "Faire le ménage en rêve, c'est un chiffon à la main, un seau d'eau grise, un sol qui ne veut pas redevenir propre. Ce rêve est souvent associé à l'envie de remettre de l'ordre, de repartir sur du neuf, et à la charge que l'on porte pour les autres. Regardez d'abord chez qui vous étiez et si la saleté partait.",
+      "askYourself": [
+        "Chez qui faisais-je le ménage, et me l'avait-on demandé ?",
+        "La saleté partait-elle, ou revenait-elle aussi vite que je frottais ?",
+        "Qu'est-ce que j'essaie de remettre en ordre ou de laisser derrière moi ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de faire le ménage ?", "Faire le ménage est souvent associé à l'envie de remettre de l'ordre, de repartir sur du neuf et au sentiment d'être responsable de tout. Le rêve peut suivre une vraie journée de corvées ou une période où tout paraît en désordre. Il ne prédit rien. Regardez où vous nettoyiez, pour qui, et si l'endroit finissait propre."],
+        ["Pourquoi rêver de faire le ménage chez quelqu'un d'autre ?", "Nettoyer chez une autre personne fait souvent écho à la charge que l'on porte pour les autres : régler leurs problèmes, arrondir les angles, travailler sans être remercié. Cela peut aussi refléter un vrai métier ou une habitude familiale. Demandez-vous si l'on vous avait invité à le faire, et comment l'occupant réagissait."],
+        ["Que signifie une saleté qui revient toujours ?", "Une tache qui réapparaît aussi vite qu'on l'essuie est une image courante de l'effort sans résultat. Elle peut accompagner une dispute qui se répète, une tâche sans fin ou une culpabilité qu'aucune excuse n'a apaisée. Le rêve ne dit pas que vous vous y prenez mal. Il demande peut-être si frotter est la bonne réponse."],
+        ["Rêver de faire le ménage est-il bon signe ?", "Un rêve n'est ni bon ni mauvais signe, et il n'annonce pas d'événement. Beaucoup de gens trouvent ces rêves satisfaisants quand la pièce finit nette, et épuisants quand elle ne l'est jamais. Ce ressenti est la partie utile : il dit comment vous vivez en ce moment le rangement en cours dans votre vie, quel qu'il soit."]
+      ],
+      "p": [
+        "<strong>Vous êtes à genoux avec un chiffon, l'eau du seau est déjà grise, et il reste tout le couloir à faire.</strong> Faire le ménage en rêve est souvent associé à l'envie de remettre de l'ordre, de repartir sur du neuf, et à la charge que l'on porte pour les autres. C'est une association fréquente, pas une règle. Une vraie journée de corvées, des invités qui arrivent, un déménagement, une fin d'année, une dispute que l'on voudrait régler ou un logement qui déborde suffisent à vous mettre un balai entre les mains.",
+        "<strong>Chez qui étiez-vous, et la saleté partait-elle ?</strong> Nettoyer la maison parle de remettre en ordre votre espace, et souvent vos affaires. Faire le ménage chez quelqu'un d'autre fait écho à ce que vous réglez pour les autres, qu'on vous l'ait demandé ou non. Une saleté qui revient toujours montre l'effort sans résultat, ou une culpabilité qui ne part pas au lavage. Balayer ou laver le sol touche au terrain sur lequel vous marchez chaque jour. Nettoyer des toilettes revient à s'occuper de ce dont personne ne veut. Faire la vaisselle ou la lessive ramène à ce qui a été partagé et au soin répété. Aucune de ces scènes ne prédit une visite, un décès ni un malheur.",
+        "<strong>Le ménage, pas le lieu lui-même :</strong> la [[s:house|maison]] montre l'état de votre espace intérieur, le ménage ce que vous en faites. Le [[s:moving-house|déménagement]] consiste à quitter l'ancien lieu ; nettoyer, c'est rester et réparer. La [[s:bathroom|salle de bain]] est l'endroit où l'on se lave soi-même, à l'abri, quand le ménage vise la pièce. L'[[s:water|eau]] emporte les choses toute seule, là où nettoyer demande votre effort. Et le [[s:excrement|caca]] est la saleté même, le ménage la réponse qu'on lui donne. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Nettoyer la maison", "Nettoyiez-vous pour vous, ou parce que quelqu'un arrivait ? Nettoyer chez soi parle de remettre en ordre son espace, et souvent ses affaires. Le rêve peut accompagner un nouveau départ, une rupture ou une nouvelle année. Quelle pièce vous a pris le plus de temps ?"],
+        ["Faire le ménage chez quelqu'un d'autre", "Vous l'avait-on demandé, ou avez-vous commencé de vous-même ? Nettoyer chez une autre personne fait souvent écho à ce que vous réglez pour les autres : leurs problèmes, leurs humeurs, leur désordre. Cela peut aussi refléter un vrai métier. Vous a-t-on remercié ?"],
+        ["Une saleté qui revient toujours", "À quoi ressemblait la tache ? Une saleté qui réapparaît aussi vite qu'on l'essuie montre l'effort sans résultat. Elle peut accompagner une dispute qui se répète, une tâche sans fin ou une culpabilité qu'aucune excuse n'a apaisée. Que se passerait-il si vous posiez le chiffon ?"],
+        ["Balayer ou laver le sol", "Ce sol était-il le vôtre ? Balayer et laver touchent au terrain sur lequel vous marchez chaque jour, à vos habitudes et à votre base. La poussière poussée sous un tapis renvoie à ce que l'on écarte sans le traiter. Où avez-vous fini par mettre la saleté ?"],
+        ["Nettoyer des toilettes", "Étaient-ce vos toilettes ou des toilettes publiques ? Les nettoyer revient à s'occuper de ce dont personne ne veut. Le rêve peut accompagner une tâche ingrate, le désordre d'un autre à réparer ou l'envie de se défaire d'une vieille honte. Étiez-vous dégoûté, ou simplement appliqué ?"],
+        ["Faire la vaisselle ou la lessive", "À qui étaient ces assiettes ou ces vêtements ? La vaisselle ramène à un repas partagé, le linge à ce que l'on porte devant les autres. Les deux parlent d'un soin répété que personne ne voit. Le rêve peut suivre une soirée ordinaire devant l'évier. Étiez-vous seul à le faire ?"]
+      ]
+    },
+    "es": {
+      "slug": "limpiar",
+      "name": "Limpiar",
+      "seoTitle": "limpiar, limpiar la casa, la casa de otra persona o suciedad que vuelve",
+      "documentTitle": "Soñar con limpiar: la casa, el suelo, el baño",
+      "documentMetaDescription": "Soñar con limpiar la casa, limpiar en casa de otra persona, un baño o una suciedad que siempre vuelve: lo que la escena puede decir de tus ganas de ordenar.",
+      "shortDescription": "Limpiar en sueños es un trapo en la mano, un cubo de agua gris, un suelo que no termina de quedar limpio. Este sueño se asocia a menudo con las ganas de poner orden, de empezar de nuevo y con la carga que llevas por los demás. Fíjate primero en de quién era la casa y en si la suciedad se iba.",
+      "askYourself": [
+        "¿En casa de quién limpiaba, y me lo habían pedido?",
+        "¿La suciedad se iba o volvía tan rápido como yo frotaba?",
+        "¿Qué intento poner en orden o dejar atrás en mi vida?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con limpiar?", "Limpiar se asocia a menudo con las ganas de poner orden, de empezar de nuevo y con la sensación de ser responsable de todo. El sueño puede seguir a un día real de tareas o a una época en que todo parece revuelto. No predice nada. Fíjate en dónde limpiabas, para quién, y en si el lugar acababa limpio."],
+        ["¿Por qué sueño que limpio la casa de otra persona?", "Limpiar en casa ajena suele hacer eco de la carga que llevas por los demás: resolver sus problemas, limar asperezas, trabajar sin que te den las gracias. También puede reflejar un trabajo real o una costumbre familiar. Pregúntate si te habían invitado a hacerlo y cómo reaccionaba la persona que vivía allí."],
+        ["¿Qué significa que la suciedad vuelva siempre?", "Una mancha que reaparece tan rápido como la limpias es una imagen corriente del esfuerzo sin resultado. Puede acompañar una discusión que se repite, una tarea interminable o una culpa que ninguna disculpa ha calmado. El sueño no dice que lo hagas mal. Quizá pregunta si frotar es la respuesta adecuada."],
+        ["¿Soñar con limpiar es buena señal?", "Un sueño no es ni buena ni mala señal, y no anuncia acontecimientos. Mucha gente encuentra estos sueños satisfactorios cuando la habitación queda despejada, y agotadores cuando nunca lo está. Esa sensación es la parte útil: te dice cómo vives ahora mismo el orden que estás intentando poner en tu vida, sea cual sea."]
+      ],
+      "p": [
+        "<strong>Estás de rodillas con un trapo, el agua del cubo ya está gris, y todavía queda todo el pasillo.</strong> Limpiar en sueños se asocia a menudo con las ganas de poner orden, de empezar de nuevo y con la carga que llevas por los demás. Es una asociación frecuente, no una regla. Un día real de tareas, invitados a punto de llegar, una mudanza, un fin de año, una discusión que te gustaría zanjar o un piso que se te ha ido de las manos bastan para ponerte una fregona en las manos.",
+        "<strong>¿De quién era la casa, y la suciedad se iba?</strong> Limpiar la casa habla de volver a ordenar tu espacio, y a menudo tus asuntos. Limpiar en casa de otra persona hace eco de lo que resuelves por los demás, te lo pidan o no. Una suciedad que siempre vuelve muestra el esfuerzo sin resultado, o una culpa que no sale con agua. Barrer o fregar el suelo toca el terreno que pisas cada día. Limpiar un inodoro es ocuparse de lo que nadie quiere tocar. Lavar los platos o la ropa remite a lo que se compartió y al cuidado repetido. Ninguna de estas escenas anuncia una visita, una muerte ni mala suerte.",
+        "<strong>La limpieza, no el lugar en sí:</strong> la [[s:house|casa]] muestra el estado de tu espacio interior, limpiar muestra lo que haces con él. La [[s:moving-house|mudanza]] consiste en dejar atrás el lugar antiguo; limpiar es quedarse y arreglarlo. El [[s:bathroom|baño]] es donde te lavas tú, en privado, mientras que la limpieza apunta a la habitación. El [[s:water|agua]] se lleva las cosas sola, cuando limpiar exige tu esfuerzo. Y la [[s:excrement|caca]] es la suciedad misma, la limpieza la respuesta que le das. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Limpiar la casa", "¿Limpiabas para ti o porque venía alguien? Limpiar tu propia casa habla de volver a ordenar tu espacio, y a menudo tus asuntos. El sueño puede acompañar un nuevo comienzo, una ruptura o un año nuevo. ¿Qué habitación te llevó más tiempo?"],
+        ["Limpiar en casa de otra persona", "¿Te lo habían pedido o empezaste por tu cuenta? Limpiar en casa ajena suele hacer eco de lo que resuelves por los demás: sus problemas, sus humores, su desorden. También puede reflejar un trabajo real. ¿Alguien te dio las gracias, o siquiera se dio cuenta?"],
+        ["Una suciedad que siempre vuelve", "¿Cómo era la mancha? Una suciedad que reaparece tan rápido como la limpias muestra el esfuerzo sin resultado. Puede acompañar una discusión que se repite, una tarea interminable o una culpa que ninguna disculpa ha calmado. ¿Qué pasaría si soltaras el trapo?"],
+        ["Barrer o fregar el suelo", "¿Ese suelo era el tuyo? Barrer y fregar tocan el terreno que pisas cada día, tus rutinas y tu base. El polvo escondido bajo la alfombra remite a lo que se aparta sin resolverlo. ¿Dónde acabaste dejando la suciedad al final del sueño?"],
+        ["Limpiar un inodoro", "¿Era tu baño o uno público? Limpiar un inodoro es ocuparse de lo que nadie quiere tocar. El sueño puede acompañar una tarea ingrata, el desorden de otro que te toca arreglar o las ganas de librarte de una vieja vergüenza. ¿Sentías asco o simplemente lo hacías?"],
+        ["Lavar los platos o la ropa", "¿De quién eran esos platos o esa ropa? Los platos remiten a una comida compartida, la ropa a lo que llevas delante de los demás. Los dos hablan de un cuidado repetido que nadie ve. El sueño puede seguir a una noche corriente ante el fregadero. ¿Lo hacías a solas?"]
+      ]
+    },
+    "de": {
+      "slug": "putzen",
+      "name": "Putzen",
+      "seoTitle": "Putzen, das Haus putzen, bei anderen putzen oder Schmutz, der wiederkommt",
+      "documentTitle": "Vom Putzen träumen: Haus, Boden und Schmutz",
+      "documentMetaDescription": "Vom Hausputz, vom Putzen bei anderen oder von Schmutz träumen, der immer wiederkommt: was die Szene über dein Bedürfnis nach Ordnung sagen kann.",
+      "shortDescription": "Putzen im Traum ist ein Lappen in der Hand, ein Eimer mit grauem Wasser, ein Boden, der nicht sauber werden will. Dieser Traum wird oft mit dem Wunsch nach Ordnung, nach einem Neuanfang und mit der Last verbunden, die du für andere trägst. Achte zuerst darauf, bei wem du warst und ob der Schmutz wich.",
+      "askYourself": [
+        "Bei wem habe ich geputzt, und hatte mich jemand darum gebeten?",
+        "Ging der Schmutz weg, oder kam er so schnell zurück, wie ich wischte?",
+        "Was versuche ich in meinem Leben in Ordnung zu bringen oder hinter mir zu lassen?"
+      ],
+      "faq": [
+        ["Was bedeutet es, vom Putzen zu träumen?", "Putzen wird oft mit dem Wunsch nach Ordnung, nach einem Neuanfang und mit dem Gefühl verbunden, für alles zuständig zu sein. Der Traum kann auf einen echten Putztag folgen oder auf eine Zeit, in der alles durcheinander wirkt. Er sagt nichts voraus. Achte darauf, wo du geputzt hast, für wen und ob der Ort am Ende sauber war."],
+        ["Warum träume ich davon, bei jemand anderem zu putzen?", "Bei anderen zu putzen spiegelt oft die Last, die du für andere trägst: ihre Probleme lösen, Wogen glätten, arbeiten, ohne Dank zu bekommen. Es kann auch einen echten Beruf oder eine Familiengewohnheit abbilden. Frag dich, ob man dich darum gebeten hatte und wie die Person reagierte, die dort wohnt."],
+        ["Was bedeutet Schmutz, der immer wiederkommt?", "Ein Fleck, der so schnell zurückkehrt, wie du ihn wegwischst, ist ein häufiges Bild für Mühe ohne Ergebnis. Er kann einen Streit begleiten, der sich wiederholt, eine endlose Aufgabe oder Schuldgefühle, die keine Entschuldigung beruhigt hat. Der Traum sagt nicht, dass du es falsch machst. Vielleicht fragt er, ob Schrubben hier die richtige Antwort ist."],
+        ["Ist es ein gutes Zeichen, vom Putzen zu träumen?", "Ein Traum ist weder ein gutes noch ein schlechtes Zeichen, und er kündigt keine Ereignisse an. Viele Menschen erleben Putzträume als befriedigend, wenn der Raum am Ende klar ist, und als erschöpfend, wenn er es nie wird. Dieses Gefühl ist der nützliche Teil: Es zeigt, wie sich das Aufräumen in deinem Leben gerade anfühlt, worum es auch geht."]
+      ],
+      "p": [
+        "<strong>Du kniest mit einem Lappen auf dem Boden, das Wasser im Eimer ist schon grau, und der ganze Flur liegt noch vor dir.</strong> Putzen im Traum wird oft mit dem Wunsch nach Ordnung, nach einem Neuanfang und mit der Last verbunden, die du für andere trägst. Das ist eine häufige Verbindung, keine Regel. Ein echter Putztag, Gäste, die gleich kommen, ein Umzug, ein Jahresende, ein Streit, den du gern klären würdest, oder eine Wohnung, die dir über den Kopf wächst, reichen aus, um dir einen Wischmopp in die Hand zu drücken.",
+        "<strong>Wessen Zuhause war es, und ging der Schmutz weg?</strong> Das Haus zu putzen handelt davon, deinen Raum und oft auch deine Angelegenheiten wieder in Ordnung zu bringen. Bei jemand anderem zu putzen spiegelt, was du für andere regelst, gebeten oder nicht. Schmutz, der immer wiederkommt, zeigt Mühe ohne Ergebnis oder Schuldgefühle, die sich nicht abwaschen lassen. Den Boden zu fegen oder zu wischen berührt den Grund, auf dem du jeden Tag gehst. Eine Toilette zu putzen heißt, sich um das zu kümmern, was niemand anfassen will. Abwasch oder Wäsche führen zu dem zurück, was geteilt wurde, und zu wiederholter Fürsorge. Keine dieser Szenen sagt einen Besuch, einen Todesfall oder Unglück voraus.",
+        "<strong>Das Putzen, nicht der Ort selbst:</strong> Das [[s:house|Haus]] zeigt den Zustand deines inneren Raums, das Putzen zeigt, was du damit machst. Ein [[s:moving-house|Umzug]] bedeutet, den alten Ort zu verlassen; Putzen bedeutet, zu bleiben und ihn in Ordnung zu bringen. Im [[s:bathroom|Badezimmer]] wäschst du dich selbst, ganz für dich, während das Putzen dem Raum gilt. [[s:water|Wasser]] spült die Dinge von allein fort, Putzen verlangt deine Mühe. Und [[s:excrement|Kot]] ist der Schmutz selbst, das Putzen die Antwort, die du ihm gibst. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Das Haus putzen", "Hast du für dich geputzt oder weil jemand kam? Das eigene Zuhause zu putzen handelt davon, deinen Raum und oft deine Angelegenheiten wieder in Ordnung zu bringen. Der Traum kann einen Neuanfang, eine Trennung oder ein neues Jahr begleiten. Welcher Raum hat am längsten gedauert?"],
+        ["Bei jemand anderem putzen", "Hatte man dich gebeten, oder hast du einfach angefangen? Bei anderen zu putzen spiegelt oft, was du für sie regelst: ihre Probleme, ihre Launen, ihre Unordnung. Es kann auch einen echten Beruf abbilden. Hat sich jemand bedankt oder es überhaupt bemerkt?"],
+        ["Schmutz, der immer wiederkommt", "Wie sah der Fleck aus? Schmutz, der so schnell zurückkehrt, wie du wischst, zeigt Mühe ohne Ergebnis. Er kann einen wiederkehrenden Streit begleiten, eine endlose Aufgabe oder Schuldgefühle, die keine Entschuldigung beruhigt hat. Was würde geschehen, wenn du den Lappen weglegst?"],
+        ["Den Boden fegen oder wischen", "War es dein Boden? Fegen und Wischen berühren den Grund, auf dem du jeden Tag gehst, deine Gewohnheiten und deine Basis. Staub, der unter den Teppich gekehrt wird, verweist auf etwas, das beiseitegeschoben statt geklärt wurde. Wohin hast du den Schmutz am Ende geschoben?"],
+        ["Eine Toilette putzen", "War es deine Toilette oder eine öffentliche? Eine Toilette zu putzen heißt, sich um das zu kümmern, was niemand anfassen will. Der Traum kann eine undankbare Aufgabe begleiten, die Unordnung eines anderen oder den Wunsch, eine alte Scham loszuwerden. Hast du dich geekelt oder es einfach erledigt?"],
+        ["Abwaschen oder Wäsche waschen", "Wessen Teller oder Kleider waren es? Geschirr führt zu einer geteilten Mahlzeit zurück, Wäsche zu dem, was du vor anderen trägst. Beides spricht von wiederholter Fürsorge, die niemand sieht. Der Traum kann auf einen gewöhnlichen Abend an der Spüle folgen. Warst du allein dabei?"]
+      ]
+    },
+    "it": {
+      "slug": "pulire",
+      "name": "Pulire",
+      "seoTitle": "pulire, pulire casa, la casa di un altro o lo sporco che ritorna",
+      "documentTitle": "Sognare di pulire: casa, pavimento e sporco",
+      "documentMetaDescription": "Sognare di pulire casa, di fare le pulizie a casa di un altro o uno sporco che torna sempre: cosa può dire la scena della tua voglia di mettere ordine.",
+      "shortDescription": "Pulire in sogno è uno straccio in mano, un secchio d'acqua grigia, un pavimento che non vuole tornare pulito. Questo sogno viene spesso associato alla voglia di mettere ordine, di ripartire da capo e al peso che porti per gli altri. Guarda prima di chi era la casa e se lo sporco andava via.",
+      "askYourself": [
+        "A casa di chi stavo pulendo, e me l'avevano chiesto?",
+        "Lo sporco andava via o tornava appena finivo di strofinare?",
+        "Che cosa sto cercando di rimettere in ordine o di lasciarmi alle spalle?"
+      ],
+      "faq": [
+        ["Cosa significa sognare di pulire?", "Pulire viene spesso associato alla voglia di mettere ordine, di ripartire da capo e alla sensazione di essere responsabili di tutto. Il sogno può seguire una vera giornata di faccende o un periodo in cui tutto sembra in disordine. Non prevede nulla. Guarda dove pulivi, per chi, e se alla fine il posto era pulito."],
+        ["Perché sogno di pulire la casa di un'altra persona?", "Pulire in casa d'altri fa spesso eco al peso che porti per gli altri: risolvere i loro problemi, smussare gli angoli, lavorare senza un grazie. Può anche riflettere un lavoro vero o un'abitudine di famiglia. Chiediti se ti avevano invitato a farlo e come reagiva chi abitava lì."],
+        ["Cosa significa lo sporco che torna sempre?", "Una macchia che ricompare appena la togli è un'immagine comune della fatica senza risultato. Può accompagnare una lite che si ripete, un compito senza fine o un senso di colpa che nessuna scusa ha placato. Il sogno non dice che sbagli metodo. Forse chiede se strofinare sia la risposta giusta."],
+        ["Sognare di pulire è un buon segno?", "Un sogno non è né un buon né un cattivo segno, e non annuncia eventi. Molte persone trovano questi sogni appaganti quando la stanza alla fine è in ordine, e sfiancanti quando non lo è mai. Quella sensazione è la parte utile: dice come stai vivendo adesso il riordino in corso nella tua vita, qualunque sia."]
+      ],
+      "p": [
+        "<strong>Sei in ginocchio con uno straccio, l'acqua del secchio è già grigia, e c'è ancora tutto il corridoio da fare.</strong> Pulire in sogno viene spesso associato alla voglia di mettere ordine, di ripartire da capo e al peso che porti per gli altri. È un'associazione frequente, non una regola. Una vera giornata di faccende, ospiti in arrivo, un trasloco, una fine d'anno, una lite che vorresti chiudere o una casa sfuggita di mano bastano a metterti in mano uno spazzolone.",
+        "<strong>Di chi era la casa, e lo sporco andava via?</strong> Pulire casa parla di rimettere in ordine il tuo spazio, e spesso le tue faccende. Pulire a casa di un altro fa eco a ciò che sistemi per gli altri, che te l'abbiano chiesto o no. Uno sporco che torna sempre mostra la fatica senza risultato, o un senso di colpa che non va via con l'acqua. Spazzare o lavare il pavimento tocca il terreno su cui cammini ogni giorno. Pulire un gabinetto significa occuparsi di ciò che nessuno vuole toccare. Lavare i piatti o il bucato riporta a ciò che è stato condiviso e alla cura ripetuta. Nessuna di queste scene prevede una visita, una morte o una disgrazia.",
+        "<strong>Le pulizie, non il luogo in sé:</strong> la [[s:house|casa]] mostra lo stato del tuo spazio interiore, pulire mostra che cosa ne fai. Il [[s:moving-house|trasloco]] significa lasciare il vecchio posto; pulire significa restare e sistemarlo. Il [[s:bathroom|bagno]] è dove lavi te stesso, in privato, mentre le pulizie riguardano la stanza. L'[[s:water|acqua]] porta via le cose da sola, pulire richiede la tua fatica. E la [[s:excrement|cacca]] è lo sporco stesso, le pulizie la risposta che gli dai. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Pulire casa", "Pulivi per te o perché stava arrivando qualcuno? Pulire casa propria parla di rimettere in ordine il tuo spazio, e spesso le tue faccende. Il sogno può accompagnare un nuovo inizio, una separazione o un anno nuovo. Quale stanza ti ha preso più tempo?"],
+        ["Pulire a casa di un altro", "Te l'avevano chiesto o hai cominciato da te? Pulire in casa d'altri fa spesso eco a ciò che sistemi per gli altri: i loro problemi, i loro umori, il loro disordine. Può anche riflettere un lavoro vero. Qualcuno ti ha ringraziato, o almeno se n'è accorto?"],
+        ["Uno sporco che torna sempre", "Com'era la macchia? Uno sporco che ricompare appena lo togli mostra la fatica senza risultato. Può accompagnare una lite che si ripete, un compito senza fine o un senso di colpa che nessuna scusa ha placato. Che cosa succederebbe se posassi lo straccio?"],
+        ["Spazzare o lavare il pavimento", "Quel pavimento era il tuo? Spazzare e lavare toccano il terreno su cui cammini ogni giorno, le tue abitudini e la tua base. La polvere nascosta sotto il tappeto rimanda a ciò che si mette da parte senza risolverlo. Dove hai messo lo sporco, alla fine?"],
+        ["Pulire un gabinetto", "Era il tuo bagno o uno pubblico? Pulire un gabinetto significa occuparsi di ciò che nessuno vuole toccare. Il sogno può accompagnare un compito ingrato, il disordine di un altro da sistemare o la voglia di liberarti di una vecchia vergogna. Provavi schifo o lo facevi e basta?"],
+        ["Lavare i piatti o il bucato", "Di chi erano quei piatti o quei vestiti? I piatti riportano a un pasto condiviso, il bucato a ciò che indossi davanti agli altri. Entrambi parlano di una cura ripetuta che nessuno vede. Il sogno può seguire una sera qualunque davanti al lavello. Eri da solo a farlo?"]
+      ]
+    },
+    "pt": {
+      "slug": "limpar",
+      "name": "Limpar",
+      "seoTitle": "limpar, limpar a casa, a casa de outra pessoa ou sujeira que volta",
+      "documentTitle": "Sonhar que está limpando: casa, chão, sujeira",
+      "documentMetaDescription": "Sonhar que está limpando a casa, a casa de outra pessoa, um banheiro ou uma sujeira que sempre volta: o que a cena pode dizer da sua vontade de pôr ordem.",
+      "shortDescription": "Limpar em sonho é um pano na mão, um balde de água cinzenta, um chão que não fica limpo. Esse sonho costuma ser associado à vontade de pôr ordem, de recomeçar e ao peso que você carrega pelos outros. Observe primeiro de quem era a casa e se a sujeira saía.",
+      "askYourself": [
+        "Na casa de quem eu estava limpando, e alguém tinha me pedido?",
+        "A sujeira saía ou voltava tão rápido quanto eu esfregava?",
+        "O que estou tentando pôr em ordem ou deixar para trás na minha vida?"
+      ],
+      "faq": [
+        ["O que significa sonhar que está limpando?", "Limpar costuma ser associado à vontade de pôr ordem, de recomeçar e à sensação de ser responsável por tudo. O sonho pode vir depois de um dia real de faxina ou de uma fase em que tudo parece bagunçado. Ele não prevê nada. Observe onde você limpava, para quem, e se o lugar ficava limpo no fim."],
+        ["Por que sonho que estou limpando a casa de outra pessoa?", "Limpar a casa de outra pessoa costuma ecoar o peso que você carrega pelos outros: resolver os problemas deles, aparar arestas, trabalhar sem agradecimento. Também pode refletir um trabalho real ou um costume de família. Pergunte a si mesmo se você foi convidado a fazer isso e como reagia quem morava ali."],
+        ["O que significa a sujeira que sempre volta?", "Uma mancha que reaparece tão rápido quanto você limpa é uma imagem comum de esforço sem resultado. Pode acompanhar uma briga que se repete, uma tarefa sem fim ou uma culpa que nenhum pedido de desculpas acalmou. O sonho não diz que você faz errado. Talvez pergunte se esfregar é a resposta certa."],
+        ["Sonhar que está limpando é bom sinal?", "Um sonho não é sinal bom nem ruim, e não anuncia acontecimentos. Muita gente acha esses sonhos satisfatórios quando o cômodo termina arrumado, e exaustivos quando isso nunca acontece. Essa sensação é a parte útil: ela mostra como você está vivendo agora a arrumação em curso na sua vida, seja qual for."]
+      ],
+      "p": [
+        "<strong>Você está de joelhos com um pano, a água do balde já está cinzenta, e ainda falta o corredor inteiro.</strong> Limpar em sonho costuma ser associado à vontade de pôr ordem, de recomeçar e ao peso que você carrega pelos outros. É uma associação frequente, não uma regra. Um dia real de faxina, visitas chegando, uma mudança, um fim de ano, uma briga que você gostaria de resolver ou uma casa que saiu do controle bastam para colocar um rodo nas suas mãos.",
+        "<strong>De quem era a casa, e a sujeira saía?</strong> Limpar a casa fala de pôr em ordem o seu espaço, e muitas vezes os seus assuntos. Limpar a casa de outra pessoa ecoa o que você resolve pelos outros, pedido ou não. Uma sujeira que sempre volta mostra o esforço sem resultado, ou uma culpa que não sai com água. Varrer ou passar pano no chão toca o terreno em que você pisa todo dia. Limpar um vaso sanitário é cuidar do que ninguém quer encarar. Lavar louça ou roupa leva de volta ao que foi dividido e ao cuidado repetido. Nenhuma dessas cenas prevê visita, morte ou azar.",
+        "<strong>A limpeza, não o lugar em si:</strong> a casa mostra o estado do seu espaço interior, limpar mostra o que você faz com ele. A mudança significa deixar o lugar antigo para trás; limpar significa ficar e consertar. O banheiro é onde você se lava, em particular, enquanto a limpeza se dirige ao cômodo. A água leva as coisas embora sozinha, e limpar exige o seu esforço. E o cocô é a sujeira em si, a limpeza a resposta que você dá a ela. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Limpar a casa", "Você limpava para si ou porque alguém ia chegar? Limpar a própria casa fala de pôr em ordem o seu espaço, e muitas vezes os seus assuntos. O sonho pode acompanhar um recomeço, uma separação ou um ano novo. Qual cômodo tomou mais tempo?"],
+        ["Limpar a casa de outra pessoa", "Tinham pedido ou você começou por conta própria? Limpar a casa de outra pessoa costuma ecoar o que você resolve pelos outros: os problemas, os humores, a bagunça deles. Também pode refletir um trabalho real. Alguém agradeceu, ou pelo menos percebeu?"],
+        ["Uma sujeira que sempre volta", "Como era a mancha? Uma sujeira que reaparece tão rápido quanto você limpa mostra o esforço sem resultado. Pode acompanhar uma briga que se repete, uma tarefa sem fim ou uma culpa que nenhum pedido de desculpas acalmou. O que aconteceria se você largasse o pano?"],
+        ["Varrer ou passar pano no chão", "Esse chão era o seu? Varrer e passar pano tocam o terreno em que você pisa todo dia, as suas rotinas e a sua base. A poeira empurrada para debaixo do tapete remete ao que se deixa de lado sem resolver. Onde você acabou colocando a sujeira?"],
+        ["Limpar um vaso sanitário", "Era o seu banheiro ou um banheiro público? Limpar um vaso sanitário é cuidar do que ninguém quer encarar. O sonho pode acompanhar uma tarefa ingrata, a bagunça de outra pessoa para arrumar ou a vontade de se livrar de uma vergonha antiga. Você sentia nojo ou só fazia o que precisava?"],
+        ["Lavar louça ou roupa", "De quem eram os pratos ou as roupas? A louça leva de volta a uma refeição dividida, a roupa ao que você veste diante dos outros. As duas falam de um cuidado repetido que ninguém vê. O sonho pode vir depois de uma noite comum na pia. Você fazia isso sozinho?"]
+      ]
+    }
+  }
+}

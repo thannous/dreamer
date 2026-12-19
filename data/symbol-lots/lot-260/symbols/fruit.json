@@ -1,0 +1,200 @@
+{
+  "id": "fruit",
+  "category": "nature",
+  "priority": 2,
+  "relatedSymbols": ["tree", "garden", "eating", "flowers", "eggs"],
+  "locales": {
+    "en": {
+      "slug": "fruit",
+      "name": "Fruit",
+      "seoTitle": "fruit, ripe fruit, rotten fruit or picking fruit from a tree",
+      "documentTitle": "Dreaming About Fruit: Ripe, Rotten, Picked",
+      "documentMetaDescription": "Dreaming about ripe fruit, rotten fruit, picking fruit from a tree or eating it: what the scene may say about what is ripening in your life.",
+      "shortDescription": "Fruit in a dream is a full bowl on a table, a branch bending under its load, a peach you bite into. This dream is often associated with results, pleasure and timing: what is ready, what is not yet, what was left too long. Look first at the state of the fruit and at who got to eat it.",
+      "askYourself": [
+        "Was the fruit ripe, still green, or already past its best?",
+        "Did I pick it, was it given to me, or was it out of reach?",
+        "What in my life is close to ready, or has been waiting too long?"
+      ],
+      "faq": [
+        ["What does it mean to dream about fruit?", "Fruit is often associated with results, pleasure and the right moment. Ripe fruit points to something ready to be enjoyed, green fruit to something that needs time, rotten fruit to something left too long. The dream predicts neither wealth nor a pregnancy. Look at the state of the fruit and at what you did with it."],
+        ["What does it mean to dream about rotten fruit?", "Rotten fruit often echoes an opportunity left waiting, a regret or a pleasure that turned sour. It can also follow something very ordinary, such as a forgotten fruit bowl in your kitchen. It does not announce an illness or a loss. Ask yourself what you have been putting off, and whether part of it can still be saved."],
+        ["Why do I dream about picking fruit from a tree?", "Picking fruit is about collecting what has grown, often after an effort that took time. The details matter: an easy low branch, a fruit just out of reach, a tree that belongs to someone else. The dream can accompany an exam result, a project coming to an end or a wish to be rewarded. Was the fruit ready when you took it?"],
+        ["Does dreaming about fruit mean I am pregnant?", "No. Many traditions link fruit with fertility, and such dreams are often reported during pregnancy, when food and the body take up more room in the mind. But a dream cannot tell you whether you are pregnant. Only a test can. If the question is on your mind, the dream is probably reflecting that question, not answering it."]
+      ],
+      "p": [
+        "<strong>There is a bowl on the table, more fruit than you could ever eat, and one peach so ripe that it gives under your thumb.</strong> Fruit in a dream is often associated with results, pleasure and timing: what has had the time to ripen, and what has not. That is a common association, not a rule. A trip to the market, a diet, a project nearing its end, a wait for news, a garden you look after or a simple craving before bed are enough to fill the bowl.",
+        "<strong>What state was the fruit in, and who got to eat it?</strong> Ripe fruit points to something ready, a moment to take before it passes. Rotten fruit echoes what was left waiting too long, or a pleasure that turned. Picking fruit from the tree is about collecting what has grown, sometimes with a branch just out of reach. Eating fruit brings in pleasure allowed or forbidden. Green fruit speaks of impatience and of things asked for too early. Red fruit, cherries or strawberries, often carries desire and tenderness. None of these scenes predicts wealth, a pregnancy or an illness.",
+        "<strong>Fruit, not just food:</strong> a [[s:tree|tree]] stands for what grows over years, fruit for what it finally gives. [[s:flowers|Flowers]] are the promise, fruit the result. [[s:eating|Eating]] in general is about what you take in, while fruit adds the question of the right moment. A [[s:garden|garden]] shows the care behind the harvest. [[s:eggs|Eggs]] hold something still to come, where fruit is already there to be tasted. And a [[s:cake|cake]] is made and shared on purpose, while fruit simply ripens. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Ripe fruit", "Did you taste it, or only look? Ripe fruit points to something that is ready now: a project, a relationship, a decision. The dream can accompany a moment when waiting longer would add nothing. What in your life is asking to be picked this week?"],
+        ["Rotten fruit", "Was all of it spoiled, or only one piece? Rotten fruit often echoes an opportunity left waiting, a regret or a pleasure that turned sour. It does not announce an illness. One sound fruit in the bowl changes the picture. What can still be saved?"],
+        ["Picking fruit from the tree", "Was the fruit within reach, or did you need a ladder? Picking is about collecting what has grown, often after a long effort. A tree that is not yours raises the question of what you feel entitled to. Whose tree was it, and did anyone see you?"],
+        ["Eating fruit", "Was it sweet, sour or tasteless? Eating fruit brings in pleasure and what you allow yourself. A juicy fruit can go with a satisfied wish, a bland one with a reward that disappoints. The dream may also follow simple hunger or thirst in the night. Did you share it?"],
+        ["Green, unripe fruit", "Did you bite into it anyway? Unripe fruit speaks of impatience and of things asked for too early: a result, an answer, a commitment. The dream can accompany a wait that weighs on you. What would change if you gave it a few more weeks?"],
+        ["Red fruit", "Cherries, strawberries or a pomegranate? Red fruit often carries desire, tenderness and summer memories. A handful offered by someone points to the bond with that person. The dream can also bring back a childhood garden. Who was holding out the fruit?"]
+      ]
+    },
+    "fr": {
+      "slug": "fruits",
+      "name": "Fruits",
+      "seoTitle": "fruits, de fruits mûrs, de fruits pourris ou de cueillir des fruits",
+      "documentTitle": "Rêver de fruits : mûrs, pourris, à cueillir",
+      "documentMetaDescription": "Rêver de fruits mûrs, de fruits pourris, d'en cueillir sur l'arbre ou d'en manger : ce que la scène peut dire de ce qui mûrit dans votre vie.",
+      "shortDescription": "Des fruits en rêve, c'est une corbeille pleine sur la table, une branche qui plie sous le poids, une pêche dans laquelle on mord. Ce rêve est souvent associé aux résultats, au plaisir et au bon moment : ce qui est prêt, ce qui ne l'est pas encore. Regardez d'abord l'état des fruits et qui les mangeait.",
+      "askYourself": [
+        "Les fruits étaient-ils mûrs, encore verts, ou déjà trop avancés ?",
+        "Les ai-je cueillis, me les a-t-on offerts, ou étaient-ils hors de portée ?",
+        "Qu'est-ce qui, dans ma vie, est presque prêt ou attend depuis trop longtemps ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de fruits ?", "Les fruits sont souvent associés aux résultats, au plaisir et au bon moment. Un fruit mûr renvoie à ce qui est prêt, un fruit vert à ce qui demande du temps, un fruit pourri à ce qu'on a laissé attendre. Le rêve n'annonce ni richesse ni grossesse. Regardez l'état des fruits et ce que vous en faisiez."],
+        ["Que signifie rêver de fruits pourris ?", "Des fruits pourris font souvent écho à une occasion qu'on a laissée passer, à un regret ou à un plaisir qui a tourné. Ils peuvent aussi suivre un détail banal, comme une corbeille oubliée dans la cuisine. Ils n'annoncent ni maladie ni perte. Demandez-vous ce que vous remettez, et si une partie peut encore être sauvée."],
+        ["Pourquoi rêver de cueillir des fruits sur un arbre ?", "Cueillir, c'est récolter ce qui a poussé, souvent après un effort long. Les détails comptent : une branche basse et facile, un fruit juste hors de portée, un arbre qui appartient à quelqu'un d'autre. Le rêve peut accompagner un résultat d'examen, la fin d'un projet ou l'envie d'être récompensé. Le fruit était-il prêt ?"],
+        ["Rêver de fruits veut-il dire que je suis enceinte ?", "Non. Beaucoup de traditions associent les fruits à la fertilité, et ces rêves sont souvent rapportés pendant la grossesse, quand le corps et la nourriture occupent davantage l'esprit. Mais un rêve ne peut pas dire si vous êtes enceinte. Seul un test le peut. Si la question vous occupe, le rêve la reflète sans y répondre."]
+      ],
+      "p": [
+        "<strong>Il y a une corbeille sur la table, plus de fruits que vous ne pourriez en manger, et une pêche si mûre qu'elle cède sous le pouce.</strong> Les fruits en rêve sont souvent associés aux résultats, au plaisir et au bon moment : ce qui a eu le temps de mûrir, et ce qui ne l'a pas eu. C'est une association fréquente, pas une règle. Un passage au marché, un régime, un projet qui touche à sa fin, l'attente d'une nouvelle, un jardin dont on s'occupe ou une simple fringale avant de dormir suffisent à remplir la corbeille.",
+        "<strong>Dans quel état étaient les fruits, et qui les mangeait ?</strong> Des fruits mûrs renvoient à ce qui est prêt, à un moment à saisir avant qu'il passe. Des fruits pourris font écho à ce qu'on a laissé attendre trop longtemps, ou à un plaisir qui a tourné. Cueillir des fruits sur l'arbre parle de récolter ce qui a poussé, parfois avec une branche juste hors de portée. Manger un fruit met en jeu le plaisir permis ou défendu. Des fruits verts disent l'impatience et ce qu'on réclame trop tôt. Les fruits rouges, cerises ou fraises, portent souvent le désir et la tendresse. Aucune de ces scènes ne prédit une richesse, une grossesse ni une maladie.",
+        "<strong>Les fruits, pas seulement la nourriture :</strong> l'[[s:tree|arbre]] représente ce qui pousse pendant des années, le fruit ce qu'il finit par donner. Les [[s:flowers|fleurs]] sont la promesse, le fruit le résultat. [[s:eating|Manger]] en général parle de ce que l'on absorbe, quand le fruit ajoute la question du bon moment. Le [[s:garden|jardin]] montre le soin derrière la récolte. Les [[s:eggs|œufs]] contiennent ce qui reste à venir, alors que le fruit est déjà là, à goûter. Et le [[s:cake|gâteau]] se prépare et se partage exprès, quand le fruit mûrit tout seul. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Des fruits mûrs", "Y avez-vous goûté, ou seulement regardé ? Des fruits mûrs renvoient à ce qui est prêt maintenant : un projet, une relation, une décision. Le rêve peut accompagner un moment où attendre davantage n'apporterait rien. Qu'est-ce qui demande à être cueilli cette semaine ?"],
+        ["Des fruits pourris", "Tout était-il abîmé, ou un seul fruit ? Des fruits pourris font souvent écho à une occasion qu'on a laissée attendre, à un regret ou à un plaisir qui a tourné. Ils n'annoncent pas de maladie. Un fruit encore sain dans la corbeille change le tableau. Que peut-on encore sauver ?"],
+        ["Cueillir des fruits sur l'arbre", "Le fruit était-il à portée de main, ou fallait-il une échelle ? Cueillir parle de récolter ce qui a poussé, souvent après un long effort. Un arbre qui n'est pas le vôtre pose la question de ce que vous vous sentez en droit de prendre. À qui était l'arbre, et quelqu'un vous voyait-il ?"],
+        ["Manger un fruit", "Était-il sucré, acide ou sans goût ? Manger un fruit met en jeu le plaisir et ce que l'on s'autorise. Un fruit juteux peut accompagner une envie comblée, un fruit fade une récompense décevante. Le rêve peut aussi suivre une simple faim ou une soif nocturne. L'avez-vous partagé ?"],
+        ["Des fruits verts", "Y avez-vous mordu quand même ? Des fruits pas mûrs disent l'impatience et ce qu'on réclame trop tôt : un résultat, une réponse, un engagement. Le rêve peut accompagner une attente qui pèse. Qu'est-ce qui changerait si vous lui laissiez encore quelques semaines ?"],
+        ["Des fruits rouges", "Des cerises, des fraises ou une grenade ? Les fruits rouges portent souvent le désir, la tendresse et les souvenirs d'été. Une poignée offerte par quelqu'un renvoie au lien avec cette personne. Le rêve peut aussi ramener un jardin d'enfance. Qui vous tendait les fruits ?"]
+      ]
+    },
+    "es": {
+      "slug": "frutas",
+      "name": "Frutas",
+      "seoTitle": "frutas, frutas maduras, frutas podridas o recoger fruta del árbol",
+      "documentTitle": "Soñar con frutas: maduras, podridas, del árbol",
+      "documentMetaDescription": "Soñar con frutas maduras, frutas podridas, recoger fruta del árbol o comerla: lo que la escena puede decir de lo que está madurando en tu vida.",
+      "shortDescription": "Las frutas en sueños son un frutero lleno sobre la mesa, una rama que se dobla por el peso, un melocotón que muerdes. Este sueño se asocia a menudo con los resultados, el placer y el momento justo: lo que está listo y lo que todavía no. Fíjate primero en el estado de la fruta y en quién se la comía.",
+      "askYourself": [
+        "¿La fruta estaba madura, todavía verde o ya pasada?",
+        "¿La recogí yo, me la dieron o estaba fuera de mi alcance?",
+        "¿Qué hay en mi vida que está casi listo o lleva demasiado tiempo esperando?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con frutas?", "Las frutas se asocian a menudo con los resultados, el placer y el momento justo. Una fruta madura remite a lo que está listo, una verde a lo que necesita tiempo, una podrida a lo que se dejó esperar. El sueño no anuncia riqueza ni embarazo. Fíjate en el estado de la fruta y en lo que hacías con ella."],
+        ["¿Qué significa soñar con frutas podridas?", "La fruta podrida suele hacer eco de una oportunidad que se dejó pasar, de un arrepentimiento o de un placer que se torció. También puede seguir a un detalle corriente, como un frutero olvidado en la cocina. No anuncia enfermedad ni pérdida. Pregúntate qué estás aplazando y si una parte todavía se puede salvar."],
+        ["¿Por qué sueño que recojo fruta de un árbol?", "Recoger fruta habla de cosechar lo que ha crecido, a menudo tras un esfuerzo largo. Los detalles cuentan: una rama baja y fácil, una fruta justo fuera de tu alcance, un árbol que es de otra persona. El sueño puede acompañar una nota de examen, el final de un proyecto o las ganas de recompensa. ¿La fruta estaba lista?"],
+        ["¿Soñar con frutas significa que estoy embarazada?", "No. Muchas tradiciones relacionan la fruta con la fertilidad, y estos sueños se cuentan a menudo durante el embarazo, cuando el cuerpo y la comida ocupan más espacio en la cabeza. Pero un sueño no puede decirte si estás embarazada. Solo una prueba puede. Si la pregunta te ronda, el sueño la refleja sin responderla."]
+      ],
+      "p": [
+        "<strong>Hay un frutero en la mesa, más fruta de la que podrías comer, y un melocotón tan maduro que cede bajo el pulgar.</strong> Las frutas en sueños se asocian a menudo con los resultados, el placer y el momento justo: lo que ha tenido tiempo de madurar y lo que no. Es una asociación frecuente, no una regla. Una visita al mercado, una dieta, un proyecto que se acerca al final, la espera de una noticia, un huerto que cuidas o un simple antojo antes de dormir bastan para llenar el frutero.",
+        "<strong>¿En qué estado estaba la fruta, y quién se la comía?</strong> La fruta madura remite a lo que está listo, a un momento que conviene aprovechar antes de que pase. La fruta podrida hace eco de lo que se dejó esperar demasiado, o de un placer que se torció. Recoger fruta del árbol habla de cosechar lo que ha crecido, a veces con una rama justo fuera de tu alcance. Comer fruta pone en juego el placer permitido o prohibido. La fruta verde habla de la impaciencia y de lo que se pide demasiado pronto. Los frutos rojos, cerezas o fresas, suelen llevar el deseo y la ternura. Ninguna de estas escenas anuncia riqueza, un embarazo ni una enfermedad.",
+        "<strong>La fruta, no solo la comida:</strong> el [[s:tree|árbol]] representa lo que crece durante años, la fruta lo que por fin da. Las [[s:flowers|flores]] son la promesa, la fruta el resultado. [[s:eating|Comer]] en general habla de lo que incorporas, mientras que la fruta añade la pregunta del momento justo. El [[s:garden|jardín]] muestra el cuidado que hay detrás de la cosecha. Los [[s:eggs|huevos]] guardan lo que está por venir, cuando la fruta ya está ahí para probarla. Y el [[s:cake|pastel]] se prepara y se comparte a propósito, mientras que la fruta madura sola. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Frutas maduras", "¿La probaste o solo la miraste? La fruta madura remite a lo que está listo ahora: un proyecto, una relación, una decisión. El sueño puede acompañar un momento en que esperar más no añadiría nada. ¿Qué hay en tu vida que pide ser recogido esta semana?"],
+        ["Frutas podridas", "¿Estaba toda estropeada o solo una pieza? La fruta podrida suele hacer eco de una oportunidad que se dejó esperar, de un arrepentimiento o de un placer que se torció. No anuncia enfermedad. Una pieza todavía sana en el frutero cambia el cuadro. ¿Qué se puede salvar todavía?"],
+        ["Recoger fruta del árbol", "¿La fruta estaba al alcance de la mano o hacía falta una escalera? Recoger habla de cosechar lo que ha crecido, a menudo tras un esfuerzo largo. Un árbol que no es tuyo plantea qué te sientes con derecho a tomar. ¿De quién era el árbol, y alguien te veía?"],
+        ["Comer fruta", "¿Era dulce, ácida o sin sabor? Comer fruta pone en juego el placer y lo que te permites. Una fruta jugosa puede acompañar un deseo cumplido, una insípida una recompensa que decepciona. El sueño también puede seguir a un hambre o una sed nocturna. ¿La compartiste?"],
+        ["Fruta verde", "¿La mordiste de todos modos? La fruta sin madurar habla de la impaciencia y de lo que se pide demasiado pronto: un resultado, una respuesta, un compromiso. El sueño puede acompañar una espera que pesa. ¿Qué cambiaría si le dieras unas semanas más?"],
+        ["Frutos rojos", "¿Cerezas, fresas o una granada? Los frutos rojos suelen llevar el deseo, la ternura y los recuerdos de verano. Un puñado ofrecido por alguien remite al vínculo con esa persona. El sueño también puede traer de vuelta un jardín de la infancia. ¿Quién te tendía la fruta?"]
+      ]
+    },
+    "de": {
+      "slug": "obst",
+      "name": "Obst",
+      "seoTitle": "Obst, reifem Obst, faulem Obst oder Obst pflücken",
+      "documentTitle": "Von Obst träumen: reif, faul oder gepflückt",
+      "documentMetaDescription": "Von reifem Obst, faulem Obst, vom Pflücken am Baum oder vom Essen träumen: was die Szene darüber sagen kann, was in deinem Leben gerade reift.",
+      "shortDescription": "Obst im Traum ist eine volle Schale auf dem Tisch, ein Ast, der sich unter der Last biegt, ein Pfirsich, in den du beißt. Dieser Traum wird oft mit Ergebnissen, Genuss und dem richtigen Zeitpunkt verbunden: was bereit ist und was noch nicht. Achte zuerst auf den Zustand der Früchte und darauf, wer sie aß.",
+      "askYourself": [
+        "War das Obst reif, noch grün oder schon überreif?",
+        "Habe ich es selbst gepflückt, wurde es mir gegeben oder war es unerreichbar?",
+        "Was in meinem Leben ist fast so weit oder wartet schon zu lange?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Obst zu träumen?", "Obst wird oft mit Ergebnissen, Genuss und dem richtigen Zeitpunkt verbunden. Reifes Obst verweist auf etwas, das bereit ist, grünes auf etwas, das Zeit braucht, faules auf etwas, das zu lange lag. Der Traum sagt weder Reichtum noch eine Schwangerschaft voraus. Achte auf den Zustand der Früchte und darauf, was du damit getan hast."],
+        ["Was bedeutet es, von faulem Obst zu träumen?", "Faules Obst spiegelt oft eine Gelegenheit, die liegen blieb, ein Bedauern oder einen Genuss, der gekippt ist. Es kann auch auf etwas ganz Alltägliches folgen, etwa eine vergessene Obstschale in der Küche. Es kündigt weder Krankheit noch Verlust an. Frag dich, was du aufschiebst und ob ein Teil davon noch zu retten ist."],
+        ["Warum träume ich davon, Obst vom Baum zu pflücken?", "Pflücken heißt ernten, was gewachsen ist, oft nach langer Mühe. Die Einzelheiten zählen: ein niedriger, leichter Ast, eine Frucht knapp außer Reichweite, ein Baum, der jemand anderem gehört. Der Traum kann ein Prüfungsergebnis, das Ende eines Projekts oder den Wunsch nach Belohnung begleiten. War die Frucht schon reif?"],
+        ["Bedeutet ein Traum von Obst, dass ich schwanger bin?", "Nein. Viele Traditionen verbinden Obst mit Fruchtbarkeit, und solche Träume werden in der Schwangerschaft häufig berichtet, wenn Körper und Essen mehr Raum im Kopf einnehmen. Aber ein Traum kann dir nicht sagen, ob du schwanger bist. Das kann nur ein Test. Wenn dich die Frage beschäftigt, spiegelt der Traum sie, ohne sie zu beantworten."]
+      ],
+      "p": [
+        "<strong>Auf dem Tisch steht eine Schale, mehr Obst, als du je essen könntest, und ein Pfirsich, so reif, dass er unter dem Daumen nachgibt.</strong> Obst im Traum wird oft mit Ergebnissen, Genuss und dem richtigen Zeitpunkt verbunden: mit dem, was Zeit zum Reifen hatte, und dem, was sie nicht hatte. Das ist eine häufige Verbindung, keine Regel. Ein Gang über den Markt, eine Diät, ein Projekt kurz vor dem Abschluss, das Warten auf eine Nachricht, ein Garten, den du pflegst, oder schlichter Appetit vor dem Schlafen reichen aus, um die Schale zu füllen.",
+        "<strong>In welchem Zustand war das Obst, und wer hat es gegessen?</strong> Reifes Obst verweist auf etwas, das bereit ist, auf einen Moment, den man nutzen sollte, bevor er vergeht. Faules Obst spiegelt, was zu lange liegen blieb, oder einen Genuss, der gekippt ist. Obst vom Baum zu pflücken handelt davon, zu ernten, was gewachsen ist, manchmal mit einem Ast knapp außer Reichweite. Obst zu essen bringt erlaubten oder verbotenen Genuss ins Spiel. Grünes Obst spricht von Ungeduld und von dem, was man zu früh verlangt. Rote Früchte, Kirschen oder Erdbeeren, tragen oft Begehren und Zärtlichkeit. Keine dieser Szenen sagt Reichtum, eine Schwangerschaft oder eine Krankheit voraus.",
+        "<strong>Obst, nicht einfach Essen:</strong> Der [[s:tree|Baum]] steht für das, was über Jahre wächst, die Frucht für das, was er schließlich gibt. [[s:flowers|Blumen]] sind das Versprechen, Obst ist das Ergebnis. [[s:eating|Essen]] allgemein handelt von dem, was du aufnimmst, während Obst die Frage nach dem richtigen Zeitpunkt hinzufügt. Der [[s:garden|Garten]] zeigt die Pflege hinter der Ernte. [[s:eggs|Eier]] bergen, was noch kommt, während Obst schon da ist und gekostet werden kann. Und ein [[s:cake|Kuchen]] wird mit Absicht gebacken und geteilt, Obst reift von allein. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Reifes Obst", "Hast du gekostet oder nur geschaut? Reifes Obst verweist auf etwas, das jetzt bereit ist: ein Vorhaben, eine Beziehung, eine Entscheidung. Der Traum kann einen Moment begleiten, in dem längeres Warten nichts mehr bringt. Was will in dieser Woche gepflückt werden?"],
+        ["Faules Obst", "War alles verdorben oder nur ein Stück? Faules Obst spiegelt oft eine Gelegenheit, die liegen blieb, ein Bedauern oder einen Genuss, der gekippt ist. Es kündigt keine Krankheit an. Eine gesunde Frucht in der Schale verändert das Bild. Was lässt sich noch retten?"],
+        ["Obst vom Baum pflücken", "War die Frucht in Reichweite, oder brauchtest du eine Leiter? Pflücken handelt davon, zu ernten, was gewachsen ist, oft nach langer Mühe. Ein Baum, der nicht dir gehört, wirft die Frage auf, was du dir zu nehmen erlaubst. Wessen Baum war es, und hat dich jemand gesehen?"],
+        ["Obst essen", "War es süß, sauer oder ohne Geschmack? Obst zu essen bringt Genuss ins Spiel und das, was du dir erlaubst. Eine saftige Frucht kann zu einem erfüllten Wunsch passen, eine fade zu einer Belohnung, die enttäuscht. Der Traum kann auch auf Hunger oder Durst in der Nacht folgen. Hast du geteilt?"],
+        ["Grünes, unreifes Obst", "Hast du trotzdem hineingebissen? Unreifes Obst spricht von Ungeduld und von dem, was man zu früh verlangt: ein Ergebnis, eine Antwort, eine Zusage. Der Traum kann ein Warten begleiten, das auf dir lastet. Was würde sich ändern, wenn du noch ein paar Wochen gibst?"],
+        ["Rote Früchte", "Kirschen, Erdbeeren oder ein Granatapfel? Rote Früchte tragen oft Begehren, Zärtlichkeit und Sommererinnerungen. Eine Handvoll, die dir jemand reicht, verweist auf die Bindung zu diesem Menschen. Der Traum kann auch einen Garten der Kindheit zurückbringen. Wer hielt dir die Früchte hin?"]
+      ]
+    },
+    "it": {
+      "slug": "frutta",
+      "name": "Frutta",
+      "seoTitle": "la frutta, frutta matura, frutta marcia o raccogliere frutta",
+      "documentTitle": "Sognare frutta: matura, marcia o da cogliere",
+      "documentMetaDescription": "Sognare frutta matura, frutta marcia, di raccoglierla dall'albero o di mangiarla: cosa può dire la scena di ciò che sta maturando nella tua vita.",
+      "shortDescription": "La frutta in sogno è una fruttiera piena sul tavolo, un ramo che si piega sotto il peso, una pesca che addenti. Questo sogno viene spesso associato ai risultati, al piacere e al momento giusto: ciò che è pronto e ciò che non lo è ancora. Guarda prima lo stato della frutta e chi la mangiava.",
+      "askYourself": [
+        "La frutta era matura, ancora acerba o già passata?",
+        "L'ho raccolta io, me l'hanno offerta o era fuori portata?",
+        "Che cosa, nella mia vita, è quasi pronto o aspetta da troppo tempo?"
+      ],
+      "faq": [
+        ["Cosa significa sognare frutta?", "La frutta viene spesso associata ai risultati, al piacere e al momento giusto. Un frutto maturo rimanda a ciò che è pronto, uno acerbo a ciò che ha bisogno di tempo, uno marcio a ciò che è rimasto ad aspettare. Il sogno non annuncia ricchezza né gravidanza. Guarda lo stato della frutta e che cosa ne facevi."],
+        ["Cosa significa sognare frutta marcia?", "La frutta marcia fa spesso eco a un'occasione lasciata passare, a un rimpianto o a un piacere che si è guastato. Può anche seguire un dettaglio banale, come una fruttiera dimenticata in cucina. Non annuncia malattie né perdite. Chiediti che cosa stai rimandando e se una parte si può ancora salvare."],
+        ["Perché sogno di raccogliere frutta da un albero?", "Raccogliere significa prendere ciò che è cresciuto, spesso dopo una fatica lunga. I dettagli contano: un ramo basso e facile, un frutto appena fuori portata, un albero che appartiene a qualcun altro. Il sogno può accompagnare il risultato di un esame, la fine di un progetto o la voglia di una ricompensa. Il frutto era pronto?"],
+        ["Sognare frutta significa che sono incinta?", "No. Molte tradizioni collegano la frutta alla fertilità, e questi sogni vengono raccontati spesso in gravidanza, quando il corpo e il cibo occupano più spazio nei pensieri. Ma un sogno non può dirti se sei incinta. Può farlo solo un test. Se la domanda ti gira in testa, il sogno la riflette senza risponderle."]
+      ],
+      "p": [
+        "<strong>C'è una fruttiera sul tavolo, più frutta di quanta potresti mangiarne, e una pesca così matura che cede sotto il pollice.</strong> La frutta in sogno viene spesso associata ai risultati, al piacere e al momento giusto: ciò che ha avuto il tempo di maturare e ciò che non l'ha avuto. È un'associazione frequente, non una regola. Un giro al mercato, una dieta, un progetto quasi finito, l'attesa di una notizia, un orto di cui ti occupi o una semplice voglia prima di dormire bastano a riempire la fruttiera.",
+        "<strong>In che stato era la frutta, e chi la mangiava?</strong> La frutta matura rimanda a ciò che è pronto, a un momento da cogliere prima che passi. La frutta marcia fa eco a ciò che è rimasto ad aspettare troppo, o a un piacere che si è guastato. Raccogliere frutta dall'albero parla di prendere ciò che è cresciuto, a volte con un ramo appena fuori portata. Mangiare un frutto mette in gioco il piacere permesso o proibito. La frutta acerba dice l'impazienza e ciò che si chiede troppo presto. I frutti rossi, ciliegie o fragole, portano spesso desiderio e tenerezza. Nessuna di queste scene prevede ricchezza, una gravidanza o una malattia.",
+        "<strong>La frutta, non solo il cibo:</strong> l'[[s:tree|albero]] rappresenta ciò che cresce per anni, il frutto ciò che alla fine dà. I [[s:flowers|fiori]] sono la promessa, la frutta il risultato. [[s:eating|Mangiare]] in generale parla di ciò che assorbi, mentre la frutta aggiunge la domanda del momento giusto. Il [[s:garden|giardino]] mostra la cura dietro il raccolto. Le [[s:eggs|uova]] custodiscono ciò che deve ancora venire, mentre la frutta è già lì da assaggiare. E la [[s:cake|torta]] si prepara e si divide apposta, la frutta matura da sola. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Frutta matura", "L'hai assaggiata o solo guardata? La frutta matura rimanda a ciò che è pronto adesso: un progetto, una relazione, una decisione. Il sogno può accompagnare un momento in cui aspettare ancora non aggiungerebbe nulla. Che cosa chiede di essere colto questa settimana?"],
+        ["Frutta marcia", "Era tutta rovinata o solo un frutto? La frutta marcia fa spesso eco a un'occasione lasciata ad aspettare, a un rimpianto o a un piacere che si è guastato. Non annuncia malattie. Un frutto ancora sano nella fruttiera cambia il quadro. Che cosa si può ancora salvare?"],
+        ["Raccogliere frutta dall'albero", "Il frutto era a portata di mano o serviva una scala? Raccogliere parla di prendere ciò che è cresciuto, spesso dopo una lunga fatica. Un albero che non è tuo pone la domanda su ciò che ti senti in diritto di prendere. Di chi era l'albero, e qualcuno ti vedeva?"],
+        ["Mangiare frutta", "Era dolce, aspra o senza sapore? Mangiare un frutto mette in gioco il piacere e ciò che ti concedi. Un frutto succoso può accompagnare un desiderio esaudito, uno insipido una ricompensa che delude. Il sogno può anche seguire una semplice fame o sete notturna. L'hai diviso con qualcuno?"],
+        ["Frutta acerba", "L'hai addentata lo stesso? La frutta acerba dice l'impazienza e ciò che si chiede troppo presto: un risultato, una risposta, un impegno. Il sogno può accompagnare un'attesa che pesa. Che cosa cambierebbe se le lasciassi ancora qualche settimana?"],
+        ["Frutti rossi", "Ciliegie, fragole o un melograno? I frutti rossi portano spesso desiderio, tenerezza e ricordi d'estate. Una manciata offerta da qualcuno rimanda al legame con quella persona. Il sogno può anche riportare un giardino dell'infanzia. Chi ti porgeva i frutti?"]
+      ]
+    },
+    "pt": {
+      "slug": "frutas",
+      "name": "Frutas",
+      "seoTitle": "frutas, frutas maduras, frutas podres ou colher frutas do pé",
+      "documentTitle": "Sonhar com frutas: maduras, podres ou no pé",
+      "documentMetaDescription": "Sonhar com frutas maduras, frutas podres, colher frutas do pé ou comer uma fruta: o que a cena pode dizer sobre o que está amadurecendo na sua vida.",
+      "shortDescription": "Frutas em sonho são uma fruteira cheia na mesa, um galho que verga com o peso, um pêssego que você morde. Esse sonho costuma ser associado a resultados, prazer e ao momento certo: o que está pronto e o que ainda não está. Observe primeiro o estado das frutas e quem comia.",
+      "askYourself": [
+        "As frutas estavam maduras, ainda verdes ou já passadas?",
+        "Eu colhi, ganhei de alguém ou elas estavam fora do meu alcance?",
+        "O que na minha vida está quase pronto ou esperando há tempo demais?"
+      ],
+      "faq": [
+        ["O que significa sonhar com frutas?", "Frutas costumam ser associadas a resultados, prazer e ao momento certo. Uma fruta madura remete ao que está pronto, uma verde ao que precisa de tempo, uma podre ao que ficou esperando. O sonho não anuncia riqueza nem gravidez. Observe o estado das frutas e o que você fazia com elas."],
+        ["O que significa sonhar com frutas podres?", "Frutas podres costumam ecoar uma oportunidade que ficou para depois, um arrependimento ou um prazer que azedou. Também podem vir de um detalhe comum, como uma fruteira esquecida na cozinha. Não anunciam doença nem perda. Pergunte a si mesmo o que você está adiando e se uma parte ainda pode ser salva."],
+        ["Por que sonho que estou colhendo frutas do pé?", "Colher fala de recolher o que cresceu, muitas vezes depois de um esforço longo. Os detalhes contam: um galho baixo e fácil, uma fruta logo fora do alcance, uma árvore que pertence a outra pessoa. O sonho pode acompanhar o resultado de uma prova, o fim de um projeto ou a vontade de ser recompensado. A fruta estava pronta?"],
+        ["Sonhar com frutas significa que estou grávida?", "Não. Muitas tradições ligam frutas à fertilidade, e esses sonhos são contados com frequência durante a gravidez, quando o corpo e a comida ocupam mais espaço na cabeça. Mas um sonho não pode dizer se você está grávida. Só um teste pode. Se a pergunta anda com você, o sonho reflete essa pergunta, sem respondê-la."]
+      ],
+      "p": [
+        "<strong>Há uma fruteira na mesa, mais fruta do que você conseguiria comer, e um pêssego tão maduro que cede sob o polegar.</strong> Frutas em sonho costumam ser associadas a resultados, prazer e ao momento certo: o que teve tempo de amadurecer e o que não teve. É uma associação frequente, não uma regra. Uma ida à feira, uma dieta, um projeto chegando ao fim, a espera por uma notícia, um quintal de que você cuida ou uma simples vontade antes de dormir bastam para encher a fruteira.",
+        "<strong>Em que estado estavam as frutas, e quem comia?</strong> Frutas maduras remetem ao que está pronto, a um momento para aproveitar antes que passe. Frutas podres ecoam o que ficou esperando tempo demais, ou um prazer que azedou. Colher frutas do pé fala de recolher o que cresceu, às vezes com um galho logo fora do alcance. Comer uma fruta põe em jogo o prazer permitido ou proibido. Frutas verdes falam da impaciência e do que se pede cedo demais. Frutas vermelhas, cerejas ou morangos, costumam trazer desejo e ternura. Nenhuma dessas cenas prevê riqueza, gravidez ou doença.",
+        "<strong>A fruta, não só a comida:</strong> a árvore representa o que cresce durante anos, a fruta o que ela enfim dá. As flores são a promessa, a fruta o resultado. Comer em geral fala do que você absorve, enquanto a fruta acrescenta a pergunta do momento certo. O jardim mostra o cuidado por trás da colheita. Os ovos guardam o que ainda vai chegar, enquanto a fruta já está ali para ser provada. E o bolo é feito e dividido de propósito, a fruta amadurece sozinha. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Frutas maduras", "Você provou ou só olhou? Frutas maduras remetem ao que está pronto agora: um projeto, uma relação, uma decisão. O sonho pode acompanhar um momento em que esperar mais não acrescentaria nada. O que está pedindo para ser colhido nesta semana?"],
+        ["Frutas podres", "Estava tudo estragado ou só uma fruta? Frutas podres costumam ecoar uma oportunidade que ficou esperando, um arrependimento ou um prazer que azedou. Não anunciam doença. Uma fruta ainda boa na fruteira muda o quadro. O que ainda dá para salvar?"],
+        ["Colher frutas do pé", "A fruta estava ao alcance da mão ou era preciso uma escada? Colher fala de recolher o que cresceu, muitas vezes depois de um longo esforço. Uma árvore que não é sua levanta a pergunta sobre o que você se sente no direito de pegar. De quem era a árvore, e alguém via você?"],
+        ["Comer uma fruta", "Era doce, azeda ou sem gosto? Comer uma fruta põe em jogo o prazer e o que você se permite. Uma fruta suculenta pode acompanhar um desejo atendido, uma sem graça uma recompensa que decepciona. O sonho também pode vir de fome ou sede durante a noite. Você dividiu com alguém?"],
+        ["Frutas verdes", "Você mordeu mesmo assim? Frutas verdes falam da impaciência e do que se pede cedo demais: um resultado, uma resposta, um compromisso. O sonho pode acompanhar uma espera que pesa. O que mudaria se você desse mais algumas semanas?"],
+        ["Frutas vermelhas", "Cerejas, morangos ou uma romã? Frutas vermelhas costumam trazer desejo, ternura e lembranças de verão. Um punhado oferecido por alguém remete ao vínculo com essa pessoa. O sonho também pode trazer de volta um quintal da infância. Quem estendia as frutas para você?"]
+      ]
+    }
+  }
+}

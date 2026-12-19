@@ -1,0 +1,213 @@
+{
+  "lot": "lot-260",
+  "date": "2026-12-19",
+  "symbols": [
+    {
+      "id": "christmas", "category": "actions", "fr": "Noël", "en": "Christmas",
+      "hero": "A quiet living room at night seen from the doorway: a tall fir tree on the right hung with small ivory lights and a few champagne-gold baubles, wrapped parcels at its foot, one armchair left empty, snow falling behind a tall window, the left and lower part of the room sinking into deep indigo shadow.",
+      "effects": ["slow snowfall drifting behind the window", "soft twinkle of the tree lights"],
+      "scenes": [
+        {"en": "A decorated Christmas tree", "fr": "Un sapin de Noël décoré", "prompt": "Close view of a fir tree being decorated at night: one hand, seen from behind the shoulder, hanging a last glass bauble; ivory fairy lights, an open box of ornaments on the floor, violet shadows."},
+        {"en": "Christmas with a loved one who has died", "fr": "Noël avec un proche disparu", "prompt": "A laid Christmas table at night with candles; at the far end an elderly figure seen from behind, slightly translucent and haloed in ivory light, sits among the family silhouettes as if nothing had changed."},
+        {"en": "Christmas out of season", "fr": "Noël hors saison", "prompt": "A decorated Christmas tree standing alone in a summer meadow at dusk, tall grass and wildflowers around it, fireflies instead of snow, its ivory lights glowing against a warm violet sky."}
+      ]
+    },
+    {
+      "id": "party", "category": "actions", "fr": "Fête", "en": "Party",
+      "hero": "A large room at night strung with paper lanterns and garlands, indistinct silhouettes dancing and talking on the right under ivory light, confetti suspended in the air, and in the dark lower left a single figure seen from behind at the edge of the room, watching.",
+      "effects": ["confetti drifting down slowly", "lanterns pulsing softly"],
+      "scenes": [
+        {"en": "A party full of strangers", "fr": "Une fête pleine d'inconnus", "prompt": "A crowded party seen from just inside the door: every guest is a faceless violet silhouette holding a glass, ivory lanterns overhead, one figure from behind hesitating on the threshold."},
+        {"en": "A birthday party", "fr": "Une fête d'anniversaire", "prompt": "A birthday table at night: a cake with lit candles in the centre, paper garlands, balloons drifting to the ceiling, chairs pulled back as if the guests had just stood up, ivory candle glow on indigo."},
+        {"en": "Nobody comes to your party", "fr": "Personne ne vient à votre fête", "prompt": "A carefully decorated room with rows of empty chairs, untouched glasses and plates, garlands and balloons; one figure seen from behind sitting alone at the long table, a clock on the wall, moonlight through the window."}
+      ]
+    },
+    {
+      "id": "family", "category": "people", "fr": "Repas de famille", "en": "Family gathering",
+      "hero": "A long family table at night seen slightly from above, on the right: candles, dishes passing from hand to hand, silhouettes of several generations leaning toward each other, one chair left empty; the left and bottom of the image fall into indigo darkness.",
+      "effects": ["candle flames flickering", "warm steam rising from the dishes"],
+      "scenes": [
+        {"en": "A family meal around one table", "fr": "Un repas de famille autour d'une table", "prompt": "Hands of different ages reaching across a crowded dinner table to pass a large dish, candles, bread, glasses, faces left in shadow, ivory light on the tablecloth."},
+        {"en": "A relative who has died sits at the table", "fr": "Un proche décédé assis à table", "prompt": "The same family table; one seat is occupied by a calm, slightly luminous and translucent figure seen from behind, while the others keep eating without surprise; soft ivory halo, deep violet room."},
+        {"en": "An argument during the family meal", "fr": "Une dispute pendant le repas", "prompt": "A family table mid-quarrel: two silhouettes standing and leaning toward each other across the table, a knocked-over glass spilling, the others frozen, candles guttering, a child's figure looking down at the plate."}
+      ]
+    },
+    {
+      "id": "fireworks", "category": "objects", "fr": "Feu d'artifice", "en": "Fireworks",
+      "hero": "Fireworks bursting in ivory and champagne gold over a dark harbour at night, on the right of the frame, their reflections trembling on the water; a small crowd of silhouettes on the quay seen from behind; the lower left stays in deep ink.",
+      "effects": ["sparks falling slowly from each burst", "reflections shimmering on the water"],
+      "scenes": [
+        {"en": "Fireworks in the night sky", "fr": "Un feu d'artifice dans le ciel", "prompt": "A single huge chrysanthemum firework opening above rooftops, a couple of small figures on a balcony seen from behind looking up, violet sky, ivory and gold sparks."},
+        {"en": "Fireworks going off inside the house", "fr": "Un feu d'artifice dans la maison", "prompt": "A living room at night where small fireworks burst under the ceiling, sparks raining on the sofa and the table lamp, curtains lit from inside, the scene strange rather than dangerous."},
+        {"en": "Fireworks falling on you", "fr": "Un feu d'artifice qui vous retombe dessus", "prompt": "A figure seen from behind on an empty square raising an arm as a shower of glowing sparks falls straight toward them, long shadows on the cobbles, the burst far too close overhead."}
+      ]
+    },
+    {
+      "id": "cake", "category": "objects", "fr": "Gâteau", "en": "Cake",
+      "hero": "A tall layered cake on a stand, on the right of a dark kitchen table at night, lit by one candle, a single slice already cut and missing, crumbs and a silver knife beside it, soft violet shadows filling the left and bottom.",
+      "effects": ["candle flame flickering", "fine sugar dust drifting in the light"],
+      "scenes": [
+        {"en": "A birthday cake", "fr": "Un gâteau d'anniversaire", "prompt": "A birthday cake crowded with lit candles carried toward the viewer by two hands, faces out of frame, the candlelight the only light in an indigo room."},
+        {"en": "Baking a cake", "fr": "Préparer un gâteau", "prompt": "A night kitchen worktop: a mixing bowl, flour in the air, eggs and a whisk, an oven glowing ivory behind, hands seen from above folding the batter."},
+        {"en": "A cake you cannot eat", "fr": "Un gâteau qu'on ne peut pas manger", "prompt": "A magnificent cake under a glass dome on a pedestal in an empty pastry shop at night, a hand resting on the glass from outside, moonlight, the cake glowing and out of reach."}
+      ]
+    },
+    {
+      "id": "alcohol", "category": "objects", "fr": "Alcool", "en": "Alcohol",
+      "hero": "A bar counter at night on the right: a few glasses and a half-empty bottle catching ivory light, the room behind it tilting and doubling slightly as if seen through a haze, stools empty, deep ink on the left and below.",
+      "effects": ["a slow haze swaying across the room", "glints sliding along the glasses"],
+      "scenes": [
+        {"en": "Being drunk", "fr": "Être ivre", "prompt": "A night street seen at a tilt: lamp posts bending, the pavement rippling like water, a figure seen from behind steadying a hand on a wall, doubled ivory lights."},
+        {"en": "Drinking again after quitting", "fr": "Reboire après avoir arrêté", "prompt": "A single full glass on a kitchen table in moonlight, a hand stopped a few centimetres from it, a calendar and a set of keys nearby, everything else in violet shadow."},
+        {"en": "A drunk relative", "fr": "Un proche ivre", "prompt": "A doorway at night: a tall familiar silhouette swaying on the threshold against the light of the hall, seen from a child's eye level inside the dark room, a coat sliding off one shoulder."}
+      ]
+    },
+    {
+      "id": "travel", "category": "actions", "fr": "Voyage", "en": "Travelling",
+      "hero": "A winding road at night leading from the dark lower left toward a distant lit city on the right horizon, a small figure with a bag seen from behind at the first bend, a train crossing a viaduct far away, paper map lines faintly drawn in the sky.",
+      "effects": ["thin clouds sliding across the sky", "distant lights twinkling on the horizon"],
+      "scenes": [
+        {"en": "Travelling to another country", "fr": "Voyager dans un autre pays", "prompt": "A figure seen from behind stepping out of a station into an unknown city at night: unfamiliar rooftops and domes, lanterns, signs reduced to abstract shapes with no readable text."},
+        {"en": "Travelling by train", "fr": "Voyager en train", "prompt": "Inside a night train compartment: an empty seat by the window, a coat and a small bag, a moonlit landscape streaming past outside, ivory reading lamp."},
+        {"en": "Travelling with your family", "fr": "Voyager en famille", "prompt": "A family of silhouettes of different heights seen from behind, walking along a platform with suitcases toward a waiting train, one child looking back over the shoulder."}
+      ]
+    },
+    {
+      "id": "dancing", "category": "actions", "fr": "Danser", "en": "Dancing",
+      "hero": "A couple of dancers in silhouette on the right, mid-turn on a moonlit ballroom floor, the fabric of a dress trailing light like a brushstroke, tall windows behind them, the rest of the hall empty and dark.",
+      "effects": ["a trail of light following the movement", "dust motes turning in the moonbeams"],
+      "scenes": [
+        {"en": "Dancing with someone", "fr": "Danser avec quelqu'un", "prompt": "Two figures dancing close, seen from behind and above, hands joined, their shadows merging on a wooden floor, a single ivory lamp."},
+        {"en": "Dancing alone", "fr": "Danser seul", "prompt": "One figure dancing alone with arms open in an empty room at night, a record player glowing in the corner, moonlight through the window drawing a square on the floor."},
+        {"en": "Dancing with someone who has died", "fr": "Danser avec un proche décédé", "prompt": "A slow dance in a dim living room: one solid figure seen from behind and one partner made of soft ivory light, slightly translucent, an old armchair and framed photographs in the shadows."}
+      ]
+    },
+    {
+      "id": "lottery", "category": "actions", "fr": "Gagner au loto", "en": "Winning the lottery",
+      "hero": "A hand, on the right, holding a small paper ticket up to the light of a street lamp at night, numbered balls floating in the air around it like small moons, gold dust falling, the street behind empty and violet.",
+      "effects": ["gold dust falling slowly", "the floating balls bobbing gently"],
+      "scenes": [
+        {"en": "Winning the jackpot", "fr": "Gagner le gros lot", "prompt": "A shower of gold coins and paper streamers falling into a dark kitchen where a figure seen from behind stands still, one hand over the mouth, a ticket on the table. No readable numbers."},
+        {"en": "Dreaming of the winning numbers", "fr": "Rêver des numéros gagnants", "prompt": "Glowing spheres lined up in the night sky above a bed like a constellation, each marked with an abstract unreadable sign, a sleeper's outline below, a notebook on the bedside table."},
+        {"en": "Someone else wins", "fr": "Quelqu'un d'autre gagne", "prompt": "Through a lit window at night, a group of silhouettes celebrating with raised arms and falling confetti; outside in the dark street, one figure seen from behind watching, hands in pockets."}
+      ]
+    },
+    {
+      "id": "jewelry", "category": "objects", "fr": "Bijoux", "en": "Jewellery",
+      "hero": "An open jewellery box on a dressing table at night, on the right: a gold necklace spilling over its edge, a ring, pearl earrings, each catching one ivory light, an oval mirror behind reflecting only the moon.",
+      "effects": ["small glints travelling along the gold", "a soft shimmer in the mirror"],
+      "scenes": [
+        {"en": "Gold jewellery", "fr": "Des bijoux en or", "prompt": "Two cupped hands holding a tangle of gold chains, bracelets and rings that glow champagne-gold against deep violet, light passing between the fingers."},
+        {"en": "Losing a piece of jewellery", "fr": "Perdre un bijou", "prompt": "A single earring lying in the grass of a dark garden, catching the moon; further away a figure seen from behind searching the ground with a lantern in the wrong place."},
+        {"en": "Finding jewellery", "fr": "Trouver des bijoux", "prompt": "A hand brushing sand away from a half-buried necklace on a moonlit beach, pearls and gold emerging, small waves behind."}
+      ]
+    },
+    {
+      "id": "urinating", "category": "body", "fr": "Uriner", "en": "Urinating",
+      "hero": "A long corridor of identical doors at night, on the right one door ajar with ivory light and the edge of a white washbasin visible, a figure seen from behind hurrying toward it in pyjamas, the floor reflecting the light like water. Discreet, nothing explicit.",
+      "effects": ["light rippling on the wet floor", "a faint mist drifting along the corridor"],
+      "scenes": [
+        {"en": "Urinating in public", "fr": "Uriner en public", "prompt": "A vast station hall at night with a row of cubicles that have no doors, indistinct passers-by all around, a figure seen from behind stopped in front of them, hesitating. Nothing explicit."},
+        {"en": "Wetting the bed", "fr": "Faire pipi au lit", "prompt": "An empty bed in moonlight with rumpled sheets pushed back, a glass of water knocked over on the bedside table and dripping, a night light glowing, a child's slipper on the floor."},
+        {"en": "Being unable to stop", "fr": "Ne plus pouvoir s'arrêter", "prompt": "A thin stream of clear water running across a tiled bathroom floor, under the door and down a dark staircase where it widens into a moonlit river. Symbolic, nothing explicit."}
+      ]
+    },
+    {
+      "id": "eggs", "category": "objects", "fr": "Œufs", "en": "Eggs",
+      "hero": "A straw nest on the right holding three pale eggs that glow faintly from within, one of them finely cracked with ivory light leaking out, set on a dark branch at night with mist below.",
+      "effects": ["light pulsing inside the eggs", "fine straw dust and mist drifting"],
+      "scenes": [
+        {"en": "Broken eggs", "fr": "Des œufs cassés", "prompt": "A dropped basket on a stone kitchen floor at night, eggs broken around it, yolk shining like small moons, one egg still whole and rolling away."},
+        {"en": "Eggs in a nest", "fr": "Des œufs dans un nid", "prompt": "A nest hidden in tall grass seen from above, five speckled eggs, a hand held back just above them without touching, dew and moonlight."},
+        {"en": "Eggs hatching", "fr": "Des œufs qui éclosent", "prompt": "An egg splitting open on straw, a small beak and damp feathers appearing, warm ivory light from inside the shell, other eggs waiting in shadow."}
+      ]
+    },
+    {
+      "id": "meat", "category": "objects", "fr": "Viande", "en": "Meat",
+      "hero": "A butcher's marble counter at night on the right: a cut of red meat on waxed paper under one hanging lamp, a cleaver set down beside it, brass scales, the shop behind dark and empty. Painterly, no gore, no blood pooling.",
+      "effects": ["the hanging lamp swaying slightly", "cold mist drifting over the counter"],
+      "scenes": [
+        {"en": "Raw meat", "fr": "De la viande crue", "prompt": "A piece of raw red meat on a white plate on an otherwise empty table, moonlight from a window, a fork and knife untouched on either side. Still-life treatment, no gore."},
+        {"en": "Cooking or grilling meat", "fr": "Cuire ou griller de la viande", "prompt": "A grill over glowing embers in a dark garden at night, pieces of meat browning, sparks rising, silhouettes of guests waiting further back."},
+        {"en": "Buying meat", "fr": "Acheter de la viande", "prompt": "A night market stall with hanging lamps, a butcher's silhouette handing a wrapped parcel across the counter to a figure seen from behind, other stalls fading into violet mist."}
+      ]
+    },
+    {
+      "id": "insects", "category": "animals", "fr": "Insectes", "en": "Insects",
+      "hero": "A lit paper lantern on the right of a dark porch at night, surrounded by a cloud of moths, beetles and winged insects of many shapes, some settled on the wooden post, their wings catching ivory light; ink-dark garden on the left.",
+      "effects": ["small insects circling the lantern", "wing glints flickering"],
+      "scenes": [
+        {"en": "Insects crawling on you", "fr": "Des insectes sur le corps", "prompt": "A forearm and hand resting on a windowsill at night, a few beetles and ants walking along the sleeve and fingers, seen from a slight distance, uneasy but not horrific."},
+        {"en": "Insects in the house", "fr": "Des insectes dans la maison", "prompt": "A tidy living room at night where lines of small insects cross the floor and climb the walls toward the ceiling lamp, a door ajar onto the garden."},
+        {"en": "Insects in your bed", "fr": "Des insectes dans le lit", "prompt": "A bed with the blanket thrown back in moonlight, a scattering of small dark insects on the white sheet and pillow, a bedside lamp just switched on."}
+      ]
+    },
+    {
+      "id": "wedding-dress", "category": "objects", "fr": "Robe de mariée", "en": "Wedding dress",
+      "hero": "A white wedding dress on a dressmaker's form, on the right of a dark attic room at night, its long train spreading across the floorboards, lit by a single window of moonlight, a veil lifting slightly in a draught.",
+      "effects": ["the veil stirring in a slow draught", "dust motes glowing in the moonbeam"],
+      "scenes": [
+        {"en": "Wearing a wedding dress", "fr": "Porter une robe de mariée", "prompt": "A figure in a wedding dress seen from behind in front of a tall mirror at night; the reflection shows the dress but leaves the face in shadow, candles on either side."},
+        {"en": "A stained or torn wedding dress", "fr": "Une robe de mariée tachée ou déchirée", "prompt": "The hem of a white wedding dress dragging through mud and wet leaves on a night path, a tear in the lace, a hand gathering the fabric."},
+        {"en": "Choosing a wedding dress", "fr": "Choisir une robe de mariée", "prompt": "A long rail of white dresses in an empty bridal shop at night, one dress pulled half out by a hand, mirrors multiplying the rows, ivory lamp."}
+      ]
+    },
+    {
+      "id": "fruit", "category": "nature", "fr": "Fruits", "en": "Fruit",
+      "hero": "A branch heavy with ripe fruit on the right, pomegranates, figs and pears glowing softly against a night orchard, one fruit split open showing its seeds, mist between the trunks and deep ink on the lower left.",
+      "effects": ["leaves stirring in a light wind", "dew glints on the fruit"],
+      "scenes": [
+        {"en": "Ripe fruit", "fr": "Des fruits mûrs", "prompt": "A wide bowl overflowing with ripe fruit on a table by a moonlit window: grapes, peaches, figs, one cut orange, each with a soft ivory highlight."},
+        {"en": "Rotten fruit", "fr": "Des fruits pourris", "prompt": "The same kind of bowl, forgotten: fruit collapsed and darkened, one still-perfect apple on top, a few fallen petals, cold violet light. Melancholy, not disgusting."},
+        {"en": "Picking fruit from the tree", "fr": "Cueillir des fruits sur l'arbre", "prompt": "A hand reaching up on tiptoe into the leaves of a night orchard toward a glowing fruit just out of reach, a ladder and a basket below."}
+      ]
+    },
+    {
+      "id": "cleaning", "category": "actions", "fr": "Faire le ménage", "en": "Cleaning",
+      "hero": "A figure seen from behind on the right, mopping the floor of a large dark room at night; behind the mop the floor shines like still water and reflects the moon in the window, ahead of it the boards are dull and dusty; a bucket, an open door.",
+      "effects": ["reflections moving on the wet floor", "dust rising in the light"],
+      "scenes": [
+        {"en": "Cleaning the house", "fr": "Nettoyer la maison", "prompt": "A broom, bucket and cloths in the middle of a half-cleaned room at night: one half gleaming and ordered, the other still cluttered and grey, an open window."},
+        {"en": "Cleaning someone else's home", "fr": "Faire le ménage chez quelqu'un d'autre", "prompt": "A figure seen from behind dusting framed photographs of strangers in an unfamiliar, ornate living room at night, a coat that is not theirs on a chair."},
+        {"en": "Dirt that keeps coming back", "fr": "Une saleté qui revient toujours", "prompt": "A hand wiping a dark stain on a wall that spreads again just behind the cloth, like ink in water, bucket overflowing, moonlight."}
+      ]
+    },
+    {
+      "id": "smoking", "category": "actions", "fr": "Fumer", "en": "Smoking",
+      "hero": "A hand holding a lit cigarette at an open window at night, on the right; the smoke rises and unfolds into slow shapes, a bird, a staircase, a face without features, against a violet sky; an ashtray on the sill.",
+      "effects": ["smoke curling upward slowly", "the ember glowing and dimming"],
+      "scenes": [
+        {"en": "Smoking after you have quit", "fr": "Fumer alors qu'on a arrêté", "prompt": "A figure seen from behind on a balcony at night looking at the lit cigarette in their own hand with surprise, an unopened pack of gum on the railing, the city below."},
+        {"en": "Smoking when you have never smoked", "fr": "Fumer sans avoir jamais fumé", "prompt": "A hand holding a cigarette awkwardly, far from the body, in a mirror-lined corridor at night, the reflections each holding it a different way."},
+        {"en": "Smoking a cigar", "fr": "Fumer un cigare", "prompt": "A deep leather armchair seen from behind in a dark study, a thick column of cigar smoke rising above its back into the light of a green-shaded lamp."}
+      ]
+    },
+    {
+      "id": "period", "category": "body", "fr": "Règles", "en": "Period",
+      "hero": "A full moon on the right above a dark sea, and on a windowsill in the foreground a white cloth with a handful of deep red poppy petals scattered across it, the tide line glowing below. Symbolic and discreet, no body shown, no blood depicted.",
+      "effects": ["the tide moving slowly", "petals lifting in a light draught"],
+      "scenes": [
+        {"en": "A period that starts unexpectedly", "fr": "Des règles qui arrivent par surprise", "prompt": "A figure in a pale dress seen from behind stopping suddenly in a night street, one hand reaching toward a bag, a single red petal on the pavement behind her. Discreet, nothing explicit."},
+        {"en": "A stain on your clothes", "fr": "Une tache sur les vêtements", "prompt": "A white dress hung on a chair in moonlight with one small red mark shaped like a petal near the hem, a basin of water and a cloth beside it."},
+        {"en": "A period after the menopause", "fr": "Des règles après la ménopause", "prompt": "An older woman's hands holding a red flower in bloom in winter, snow on the windowsill behind, an hourglass on the table, ivory light."}
+      ]
+    },
+    {
+      "id": "bull", "category": "animals", "fr": "Taureau", "en": "Bull",
+      "hero": "A massive dark bull standing on the right in a moonlit field at night, head lowered, breath steaming, horns catching ivory light, mist around its legs; powerful and still rather than aggressive; ink-dark grass on the lower left.",
+      "effects": ["breath steaming in the cold air", "mist sliding across the field"],
+      "scenes": [
+        {"en": "A bull chasing you", "fr": "Un taureau qui vous court après", "prompt": "A narrow country lane at night seen from behind a running figure, a bull's dark mass and lit horns closing in behind, dust raised, a gate far ahead."},
+        {"en": "A black bull", "fr": "Un taureau noir", "prompt": "A pure black bull seen in profile against a huge pale moon on a hill crest, almost a cut-out, only the eye and the edge of the horns lit."},
+        {"en": "Bulls loose in the street", "fr": "Des taureaux lâchés dans la rue", "prompt": "Several bulls running down a narrow old town street at night between closed shutters, lanterns swinging, a figure pressed into a doorway seen from behind."}
+      ]
+    }
+  ],
+  "guide": {
+    "pageId": "guide.holiday-winter-dream-symbols",
+    "stem": "holiday-winter-dream-symbols-v1",
+    "fr": "Rêves de fin d'année",
+    "en": "Holiday and winter dreams",
+    "prompt": "A window seen from inside a dark room on a winter night: frost on the panes, a candle and a small wrapped parcel on the sill, snow falling on the rooftops outside, a few distant fireworks low on the horizon, and behind, half in shadow, a laid table with one empty chair. Subject centred so that both a 16:9 crop and a 4:5 crop keep the window, the candle and the chair."
+  }
+}

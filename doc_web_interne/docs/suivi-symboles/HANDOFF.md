@@ -1,6 +1,16 @@
-# Passation — validation complète des 240 symboles
+# Passation des 260 symboles
 
-## État courant du 22 octobre 2026
+## Lot du 19 décembre 2026
+
+Le [suivi](README.md) couvre les 260 symboles. Les vingt nouveaux packs et le guide de fin d’année sont intégrés aux six langues. Le [reçu du lot](../qa/symbol-packs-lot-260-20261219.json) identifie le rendu contrôlé, les 160 sources des symboles et le master du guide. Les [empreintes des archives](../../../data/symbol-lots/lot-260/artwork.json) permettent de retrouver les originaux sans les régénérer.
+
+Le site local utilise le moteur commun et les deux effets indépendants par surface. Claude peut commencer les essais de parallaxe sur Noël, Danser et Feu d’artifice en suivant les [repères de profondeur](../symboles-lot-260-relief.md). Tout changement du moteur doit être suivi d’une nouvelle vérification des pages concernées.
+
+La diffusion des fichiers sur le CDN est vérifiée. Le site attend la revue, la qualification du candidat final et le feu vert de Thanh pour la publication. Le nouveau registre contient 20 validations techniques actuelles et conserve l’historique des 240 autres. Aucun accord visuel personnel ou déploiement n’est enregistré pour ce lot.
+
+## Historique du 22 octobre 2026
+
+Les consignes et les chiffres qui suivent s’appliquent aux versions de leur époque.
 
 Responsable intégration : Codex. Publication : **Thanh**, conformément à sa dernière consigne. Branche de suivi : `codex/symbols-publish-240-20261022`. Candidat qualifié : `674f752f62b3179c8a21300c7796024f5935efc1`.
 

@@ -1,0 +1,386 @@
+{
+  "id": "wedding-dress",
+  "category": "objects",
+  "priority": 2,
+  "relatedSymbols": [
+    "wedding",
+    "clothes",
+    "ring",
+    "mirror",
+    "partner"
+  ],
+  "locales": {
+    "fr": {
+      "slug": "robe-de-mariee",
+      "name": "Robe de mariée",
+      "seoTitle": "robe de mariée, d'en porter une, tachée, déchirée ou à choisir",
+      "documentTitle": "Rêver de robe de mariée : portée ou tachée",
+      "documentMetaDescription": "Rêver de porter une robe de mariée, d'une robe tachée ou déchirée, d'en choisir une ou de la perdre : ce que la scène peut dire d'un engagement à venir.",
+      "shortDescription": "Une robe de mariée en rêve, c'est du blanc dans un miroir, une fermeture qui résiste, une traîne que l'on tient à deux mains et des regards qui attendent. Ce rêve est souvent associé à l'engagement, au rôle que l'on s'apprête à endosser et à l'image que l'on doit donner. Regardez d'abord si la robe vous allait, et si vous l'aviez choisie.",
+      "askYourself": [
+        "La robe m'allait-elle, et l'avais-je choisie moi-même ?",
+        "Étais-je heureux de la porter, mal à l'aise, ou pressé de l'enlever ?",
+        "Dans quel rôle ou quel engagement suis-je en train d'entrer, ou de douter ?"
+      ],
+      "faq": [
+        [
+          "Que signifie rêver d'une robe de mariée ?",
+          "Une robe de mariée est souvent associée à l'engagement, à un changement de statut et à l'image que l'on doit donner ce jour-là. Elle peut concerner un couple, mais aussi un contrat, un poste ou une promesse. Le rêve n'annonce pas de mariage : regardez si la robe vous allait et ce que vous ressentiez en la portant."
+        ],
+        [
+          "Pourquoi rêver d'une robe de mariée alors que je suis célibataire ?",
+          "Ce rêve est courant sans projet de mariage. La robe peut accompagner un désir de couple, la pression de l'entourage, le mariage d'une amie ou un tout autre engagement à prendre. Elle met parfois en scène un rôle que l'on essaie pour voir. Notez si vous aviez envie de la garder."
+        ],
+        [
+          "Que signifie rêver d'une robe de mariée tachée ou déchirée ?",
+          "Une robe abîmée rejoint souvent la peur que quelque chose gâche un moment attendu, ou un doute que l'on n'ose pas formuler sur un engagement. Elle ne prédit ni rupture ni malheur. Demandez-vous ce qui, à vos yeux, risque de ne pas être à la hauteur, et qui regardait la tache."
+        ],
+        [
+          "Que signifie rêver d'une robe de mariée noire ou rouge ?",
+          "Une couleur inattendue rompt avec le rôle prévu. Le noir peut accompagner un deuil mêlé à un engagement, ou l'envie de ne pas faire comme tout le monde ; le rouge, le désir ou la colère. Ce ne sont pas des présages. Notez si la couleur vous plaisait ou vous inquiétait."
+        ]
+      ],
+      "p": [
+        "<strong>Vous vous regardez dans la glace d'une cabine, la robe est blanche et lourde, et quelqu'un derrière le rideau demande si vous êtes prête.</strong> Une robe de mariée en rêve est souvent associée à l'engagement, au rôle que l'on s'apprête à endosser et à l'image que l'on doit donner. C'est une association fréquente, pas une règle. Un mariage dans l'entourage, des fiançailles, une question de la famille aux fêtes, une série vue la veille ou un tout autre contrat à signer suffisent à sortir la robe de sa housse.",
+        "<strong>La robe vous allait-elle, et l'aviez-vous choisie ?</strong> Porter une robe de mariée met en jeu le rôle : s'y sentir bien, déguisée, ou engagée trop vite. Une robe tachée ou déchirée rejoint la peur que quelque chose gâche le moment, ou un doute que l'on tait. En choisir une accompagne une décision à prendre parmi plusieurs versions de soi. Voir quelqu'un d'autre dans la robe ramène la comparaison ou la place que l'on pensait occuper. Une robe noire ou rouge rompt avec le rôle attendu, et oublier ou perdre la robe rejoint la crainte de ne pas être prête. Aucune de ces scènes ne prédit un mariage ni une rupture.",
+        "<strong>La robe, pas le mariage entier :</strong> le [[s:wedding|mariage]] met en scène la cérémonie, les invités et l'autre personne ; la robe resserre le rêve sur vous et sur le rôle à porter. Les [[s:clothes|vêtements]] en général parlent de l'image de tous les jours, la robe de mariée d'un seul jour où tout le monde regarde. La [[s:ring|bague]] dit le lien, la robe dit la transformation. Et le [[s:mirror|miroir]] demande si vous vous reconnaissez dedans. Avec un [[s:partner|partenaire]] dans la scène, la question passe du rôle au couple. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        [
+          "Porter une robe de mariée",
+          "Vous sentiez-vous belle, déguisée, ou prise au piège ? Porter la robe met en jeu le rôle que l'on endosse : un engagement de couple, mais aussi un poste ou une promesse. Le rêve n'annonce pas de mariage. La robe était-elle à votre taille, et qui vous attendait ?"
+        ],
+        [
+          "Une robe de mariée tachée ou déchirée",
+          "Qui a remarqué la tache en premier ? Une robe abîmée rejoint souvent la peur que quelque chose gâche un moment attendu, ou un doute que l'on n'ose pas dire. Elle ne prédit ni rupture ni malheur. Avez-vous essayé de la cacher, ou de la réparer ?"
+        ],
+        [
+          "Choisir une robe de mariée",
+          "Hésitiez-vous entre plusieurs, et qui donnait son avis ? Choisir la robe accompagne une décision à prendre parmi plusieurs versions de soi. Trop d'avis autour de vous peut faire écho à une pression de l'entourage. Laquelle vous plaisait vraiment, sans personne pour juger ?"
+        ],
+        [
+          "Quelqu'un d'autre en robe de mariée",
+          "Qui portait la robe, et qu'avez-vous ressenti ? Voir une amie, une sœur ou une ex en robe ramène la comparaison, la joie ou le sentiment d'être en retard sur un calendrier. Le rêve peut suivre une annonce dans l'entourage. Étiez-vous invitée ?"
+        ],
+        [
+          "Une robe de mariée noire ou rouge",
+          "La couleur vous plaisait-elle, ou vous inquiétait-elle ? Une robe qui n'est pas blanche rompt avec le rôle prévu. Le noir peut accompagner un deuil mêlé à un engagement, le rouge un désir ou une colère. Ce ne sont pas des présages. Qui avait choisi cette couleur ?"
+        ],
+        [
+          "Oublier ou perdre la robe",
+          "À quel moment vous en êtes-vous aperçue ? Arriver sans la robe, ou ne plus la retrouver, rejoint la crainte de ne pas être prête pour un moment important. Le rêve est fréquent avant un vrai mariage, mais aussi avant un examen ou une prise de poste. Que restait-il à faire ?"
+        ]
+      ]
+    },
+    "en": {
+      "slug": "wedding-dress",
+      "name": "Wedding dress",
+      "seoTitle": "a wedding dress, wearing one, a stained or torn dress or choosing one",
+      "documentTitle": "Dreaming of a Wedding Dress: Worn or Stained",
+      "documentMetaDescription": "Dreaming of wearing a wedding dress, a stained or torn dress, choosing one or losing it: what the scene may say about commitment and the role you take on.",
+      "shortDescription": "A wedding dress in a dream is white in a mirror, a zip that resists, a train held in both hands and eyes that are waiting. It is often associated with commitment, the role you are about to take on and the image you are expected to give. Look first at whether the dress fitted, and whether you had chosen it.",
+      "askYourself": [
+        "Did the dress fit me, and had I chosen it myself?",
+        "Was I happy to wear it, uneasy, or in a hurry to take it off?",
+        "Which role or commitment am I stepping into, or doubting?"
+      ],
+      "faq": [
+        [
+          "What does it mean to dream about a wedding dress?",
+          "A wedding dress is often associated with commitment, a change of status and the image you are expected to give on the day. It can concern a couple, but also a contract, a job or a promise. The dream does not predict a wedding: look at whether the dress fitted and how you felt wearing it."
+        ],
+        [
+          "Why do I dream of a wedding dress when I am single?",
+          "This dream is common with no wedding planned. The dress can go with a wish for a partner, pressure from those around you, a friend's wedding, or a quite different commitment to make. It sometimes stages a role you are trying on. Note whether you wanted to keep it."
+        ],
+        [
+          "What does it mean to dream of a stained or torn wedding dress?",
+          "A damaged dress often joins a fear that something will spoil a long-awaited moment, or a doubt about a commitment you do not dare put into words. It does not predict a break-up or bad luck. Ask yourself what, in your eyes, may not measure up, and who was looking at the stain."
+        ],
+        [
+          "What does it mean to dream of a black or red wedding dress?",
+          "An unexpected color breaks with the expected role. Black can go with grief mixed into a commitment, or a wish not to do as everyone does; red, with desire or anger. These are not omens. Note whether you liked the color or it worried you."
+        ]
+      ],
+      "p": [
+        "<strong>You are looking at yourself in a fitting-room mirror, the dress is white and heavy, and someone behind the curtain asks whether you are ready.</strong> A wedding dress in a dream is often associated with commitment, the role you are about to take on and the image you are expected to give. That is a common association, not a rule. A wedding among people you know, an engagement, a question from the family over the holidays, a series watched the night before or a quite different contract to sign are enough to take the dress out of its cover.",
+        "<strong>Did the dress fit, and had you chosen it?</strong> Wearing a wedding dress is about the role: feeling right in it, dressed up as someone else, or committed too fast. A stained or torn dress joins the fear that something will spoil the moment, or a doubt you keep quiet. Choosing one goes with a decision to make between several versions of yourself. Seeing someone else in the dress brings back comparison, or the place you thought was yours. A black or red dress breaks with the expected role, and forgetting or losing the dress joins the fear of not being ready. None of these scenes predicts a wedding or a break-up.",
+        "<strong>The dress, not the whole wedding:</strong> a [[s:wedding|wedding]] stages the ceremony, the guests and the other person; the dress narrows the dream to you and the role you have to wear. [[s:clothes|Clothes]] in general are about your everyday image, a wedding dress about one day when everyone is looking. A [[s:ring|ring]] speaks of the bond, the dress of the transformation. And the [[s:mirror|mirror]] asks whether you recognize yourself in it. With a [[s:partner|partner]] in the scene, the question shifts from the role to the two of you. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        [
+          "Wearing a wedding dress",
+          "Did you feel beautiful, in costume, or trapped? Wearing the dress is about the role you take on: a commitment in a couple, but also a job or a promise. The dream does not predict a wedding. Was the dress your size, and who was waiting for you?"
+        ],
+        [
+          "A stained or torn wedding dress",
+          "Who noticed the stain first? A damaged dress often joins a fear that something will spoil a long-awaited moment, or a doubt you do not dare say aloud. It does not predict a break-up or bad luck. Did you try to hide it, or to mend it?"
+        ],
+        [
+          "Choosing a wedding dress",
+          "Were you torn between several, and who was giving an opinion? Choosing the dress goes with a decision to make between several versions of yourself. Too many opinions around you can echo pressure from family or friends. Which one did you really like, with nobody there to judge?"
+        ],
+        [
+          "Someone else in a wedding dress",
+          "Who was wearing the dress, and how did you feel? Seeing a friend, a sister or an ex in the dress brings back comparison, joy, or a feeling of being behind on a timetable. The dream can follow an announcement among people you know. Were you invited?"
+        ],
+        [
+          "A black or red wedding dress",
+          "Did you like the color, or did it worry you? A dress that is not white breaks with the expected role. Black can go with grief mixed into a commitment, red with desire or anger. These are not omens. Who had chosen that color?"
+        ],
+        [
+          "Forgetting or losing the dress",
+          "When did you realize? Turning up without the dress, or being unable to find it, joins the fear of not being ready for an important moment. The dream is common before a real wedding, but also before an exam or a new job. What was left to do?"
+        ]
+      ]
+    },
+    "es": {
+      "slug": "vestido-de-novia",
+      "name": "Vestido de novia",
+      "seoTitle": "un vestido de novia, llevarlo puesto, manchado, roto o elegirlo",
+      "documentTitle": "Soñar con vestido de novia: puesto o manchado",
+      "documentMetaDescription": "Soñar que llevas un vestido de novia, con un vestido manchado o roto, que lo eliges o lo pierdes: qué puede decir la escena de un compromiso y de tu papel.",
+      "shortDescription": "Un vestido de novia en sueños es blanco en un espejo, una cremallera que se resiste, una cola sujeta con las dos manos y miradas que esperan. Se asocia a menudo con el compromiso, el papel que estás a punto de asumir y la imagen que se espera de ti. Fíjate primero en si el vestido te quedaba bien, y en si lo habías elegido tú.",
+      "askYourself": [
+        "¿Me quedaba bien el vestido, y lo había elegido yo?",
+        "¿Me alegraba llevarlo, me incomodaba, o tenía prisa por quitármelo?",
+        "¿En qué papel o compromiso estoy entrando, o dudando?"
+      ],
+      "faq": [
+        [
+          "¿Qué significa soñar con un vestido de novia?",
+          "Un vestido de novia se asocia a menudo con el compromiso, un cambio de estado y la imagen que se espera de ti ese día. Puede tener que ver con una pareja, pero también con un contrato, un puesto o una promesa. El sueño no anuncia una boda: fíjate en si el vestido te quedaba bien y en qué sentías al llevarlo."
+        ],
+        [
+          "¿Por qué sueño con un vestido de novia si no tengo pareja?",
+          "Este sueño es corriente sin ninguna boda prevista. El vestido puede acompañar el deseo de pareja, la presión del entorno, la boda de una amiga o un compromiso muy distinto que hay que asumir. A veces pone en escena un papel que te pruebas. Anota si tenías ganas de quedártelo."
+        ],
+        [
+          "¿Qué significa soñar con un vestido de novia manchado o roto?",
+          "Un vestido estropeado suele unirse al miedo a que algo arruine un momento esperado, o a una duda sobre un compromiso que no te atreves a formular. No anuncia ruptura ni desgracia. Pregúntate qué es lo que, a tus ojos, puede no estar a la altura, y quién miraba la mancha."
+        ],
+        [
+          "¿Qué significa soñar con un vestido de novia negro o rojo?",
+          "Un color inesperado rompe con el papel previsto. El negro puede acompañar un duelo mezclado con un compromiso, o las ganas de no hacer como todo el mundo; el rojo, el deseo o el enfado. No son presagios. Anota si el color te gustaba o te inquietaba."
+        ]
+      ],
+      "p": [
+        "<strong>Te miras en el espejo de un probador, el vestido es blanco y pesa, y alguien al otro lado de la cortina pregunta si estás lista.</strong> Un vestido de novia en sueños se asocia a menudo con el compromiso, el papel que estás a punto de asumir y la imagen que se espera de ti. Es una asociación frecuente, no una regla. Una boda en tu entorno, un compromiso, una pregunta de la familia en las fiestas, una serie vista la víspera o un contrato muy distinto por firmar bastan para sacar el vestido de la funda.",
+        "<strong>¿Te quedaba bien el vestido, y lo habías elegido tú?</strong> Llevar un vestido de novia pone en juego el papel: sentirte a gusto, disfrazada o comprometida demasiado deprisa. Un vestido manchado o roto se une al miedo a que algo arruine el momento, o a una duda que callas. Elegirlo acompaña una decisión entre varias versiones de ti. Ver a otra persona con el vestido trae la comparación o el lugar que creías tuyo. Un vestido negro o rojo rompe con el papel esperado, y olvidar o perder el vestido se une al miedo a no estar lista. Ninguna de estas escenas anuncia una boda ni una ruptura.",
+        "<strong>El vestido, no la boda entera:</strong> la [[s:wedding|boda]] pone en escena la ceremonia, los invitados y la otra persona; el vestido cierra el sueño sobre ti y sobre el papel que hay que llevar. La [[s:clothes|ropa]] en general habla de la imagen de cada día, el vestido de novia de un solo día en que todos miran. El [[s:ring|anillo]] dice el vínculo, el vestido dice la transformación. Y el [[s:mirror|espejo]] pregunta si te reconoces dentro. Con una [[s:partner|pareja]] en la escena, la pregunta pasa del papel a los dos. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        [
+          "Llevar un vestido de novia",
+          "¿Te sentías guapa, disfrazada o atrapada? Llevar el vestido pone en juego el papel que asumes: un compromiso de pareja, pero también un puesto o una promesa. El sueño no anuncia una boda. ¿El vestido era de tu talla, y quién te esperaba?"
+        ],
+        [
+          "Un vestido de novia manchado o roto",
+          "¿Quién vio primero la mancha? Un vestido estropeado suele unirse al miedo a que algo arruine un momento esperado, o a una duda que no te atreves a decir. No anuncia ruptura ni desgracia. ¿Intentaste esconderla, o arreglarlo?"
+        ],
+        [
+          "Elegir un vestido de novia",
+          "¿Dudabas entre varios, y quién opinaba? Elegir el vestido acompaña una decisión entre varias versiones de ti. Demasiadas opiniones a tu alrededor pueden hacer eco de una presión del entorno. ¿Cuál te gustaba de verdad, sin nadie que juzgara?"
+        ],
+        [
+          "Otra persona con vestido de novia",
+          "¿Quién llevaba el vestido, y qué sentiste? Ver a una amiga, una hermana o una ex con el vestido trae la comparación, la alegría o la sensación de ir con retraso en un calendario. El sueño puede seguir a un anuncio en tu entorno. ¿Estabas invitada?"
+        ],
+        [
+          "Un vestido de novia negro o rojo",
+          "¿El color te gustaba, o te inquietaba? Un vestido que no es blanco rompe con el papel previsto. El negro puede acompañar un duelo mezclado con un compromiso, el rojo un deseo o un enfado. No son presagios. ¿Quién había elegido ese color?"
+        ],
+        [
+          "Olvidar o perder el vestido",
+          "¿En qué momento te diste cuenta? Llegar sin el vestido, o no encontrarlo, se une al miedo a no estar lista para un momento importante. El sueño es frecuente antes de una boda real, pero también antes de un examen o de un puesto nuevo. ¿Qué quedaba por hacer?"
+        ]
+      ]
+    },
+    "de": {
+      "slug": "brautkleid",
+      "name": "Brautkleid",
+      "seoTitle": "einem Brautkleid, es zu tragen, befleckt, zerrissen oder bei der Wahl",
+      "documentTitle": "Vom Brautkleid träumen: getragen oder befleckt",
+      "documentMetaDescription": "Davon träumen, ein Brautkleid zu tragen, von einem befleckten oder zerrissenen Kleid, von der Auswahl oder dem Verlust: was die Szene sagen kann.",
+      "shortDescription": "Ein Brautkleid im Traum ist Weiß im Spiegel, ein Reißverschluss, der klemmt, eine Schleppe in beiden Händen und Blicke, die warten. Der Traum wird oft mit Bindung, der Rolle, die du gleich übernimmst, und dem Bild verbunden, das von dir erwartet wird. Achte zuerst darauf, ob das Kleid gepasst hat und ob du es selbst ausgesucht hast.",
+      "askYourself": [
+        "Hat mir das Kleid gepasst, und hatte ich es selbst ausgesucht?",
+        "War ich glücklich, es zu tragen, unwohl oder wollte ich es schnell ausziehen?",
+        "In welche Rolle oder Bindung trete ich gerade ein, oder woran zweifle ich?"
+      ],
+      "faq": [
+        [
+          "Was bedeutet es, von einem Brautkleid zu träumen?",
+          "Ein Brautkleid wird oft mit Bindung, einem neuen Status und dem Bild verbunden, das an diesem Tag von dir erwartet wird. Es kann um eine Partnerschaft gehen, aber auch um einen Vertrag, eine Stelle oder ein Versprechen. Der Traum sagt keine Hochzeit voraus: Achte darauf, ob das Kleid gepasst hat und wie du dich darin gefühlt hast."
+        ],
+        [
+          "Warum träume ich von einem Brautkleid, obwohl ich Single bin?",
+          "Dieser Traum ist auch ohne Hochzeitspläne verbreitet. Das Kleid kann den Wunsch nach einer Partnerschaft begleiten, Druck aus dem Umfeld, die Hochzeit einer Freundin oder eine ganz andere Verpflichtung. Manchmal zeigt es eine Rolle, die du anprobierst. Notiere, ob du es behalten wolltest."
+        ],
+        [
+          "Was bedeutet ein beflecktes oder zerrissenes Brautkleid im Traum?",
+          "Ein beschädigtes Kleid hängt oft mit der Angst zusammen, dass etwas einen lang erwarteten Moment verdirbt, oder mit einem Zweifel an einer Bindung, den du nicht auszusprechen wagst. Es sagt weder Trennung noch Unglück voraus. Frag dich, was in deinen Augen nicht genügen könnte und wer auf den Fleck gesehen hat."
+        ],
+        [
+          "Was bedeutet ein schwarzes oder rotes Brautkleid im Traum?",
+          "Eine unerwartete Farbe bricht mit der vorgesehenen Rolle. Schwarz kann Trauer begleiten, die sich in eine Bindung mischt, oder den Wunsch, es nicht wie alle zu machen; Rot das Begehren oder die Wut. Das sind keine Vorzeichen. Notiere, ob dir die Farbe gefallen oder dich beunruhigt hat."
+        ]
+      ],
+      "p": [
+        "<strong>Du siehst dich im Spiegel einer Umkleidekabine, das Kleid ist weiß und schwer, und hinter dem Vorhang fragt jemand, ob du so weit bist.</strong> Ein Brautkleid im Traum wird oft mit Bindung, der Rolle, die du gleich übernimmst, und dem Bild verbunden, das von dir erwartet wird. Das ist eine häufige Verbindung, keine Regel. Eine Hochzeit im Bekanntenkreis, eine Verlobung, eine Frage der Familie an den Feiertagen, eine Serie vom Vorabend oder ein ganz anderer Vertrag, der unterschrieben werden soll, reichen, um das Kleid aus der Hülle zu holen.",
+        "<strong>Hat das Kleid gepasst, und hattest du es selbst ausgesucht?</strong> Ein Brautkleid zu tragen dreht sich um die Rolle: sich darin wohlzufühlen, verkleidet oder zu schnell gebunden. Ein beflecktes oder zerrissenes Kleid hängt mit der Angst zusammen, dass etwas den Moment verdirbt, oder mit einem verschwiegenen Zweifel. Eines auszusuchen begleitet eine Entscheidung zwischen mehreren Versionen deiner selbst. Jemand anderen im Kleid zu sehen bringt den Vergleich zurück oder den Platz, den du für deinen gehalten hast. Ein schwarzes oder rotes Kleid bricht mit der erwarteten Rolle, und das Kleid zu vergessen oder zu verlieren hängt mit der Angst zusammen, nicht bereit zu sein. Keine dieser Szenen sagt eine Hochzeit oder eine Trennung voraus.",
+        "<strong>Das Kleid, nicht die ganze Hochzeit:</strong> Die [[s:wedding|Hochzeit]] zeigt die Zeremonie, die Gäste und den anderen Menschen; das Kleid zieht den Traum auf dich und die Rolle zusammen, die du tragen sollst. [[s:clothes|Kleidung]] im Allgemeinen handelt vom Bild im Alltag, das Brautkleid von einem einzigen Tag, an dem alle hinsehen. Der [[s:ring|Ring]] spricht von der Bindung, das Kleid von der Verwandlung. Und der [[s:mirror|Spiegel]] fragt, ob du dich darin erkennst. Mit einem [[s:partner|Partner]] in der Szene wandert die Frage von der Rolle zu euch beiden. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        [
+          "Ein Brautkleid tragen",
+          "Hast du dich schön, verkleidet oder gefangen gefühlt? Das Kleid zu tragen dreht sich um die Rolle, die du übernimmst: eine Bindung in der Partnerschaft, aber auch eine Stelle oder ein Versprechen. Der Traum sagt keine Hochzeit voraus. Hatte das Kleid deine Größe, und wer hat auf dich gewartet?"
+        ],
+        [
+          "Ein beflecktes oder zerrissenes Brautkleid",
+          "Wer hat den Fleck zuerst bemerkt? Ein beschädigtes Kleid hängt oft mit der Angst zusammen, dass etwas einen lang erwarteten Moment verdirbt, oder mit einem Zweifel, den du nicht auszusprechen wagst. Es sagt weder Trennung noch Unglück voraus. Hast du versucht, ihn zu verbergen oder das Kleid zu flicken?"
+        ],
+        [
+          "Ein Brautkleid aussuchen",
+          "Hast du zwischen mehreren geschwankt, und wer hat seine Meinung gesagt? Das Kleid auszusuchen begleitet eine Entscheidung zwischen mehreren Versionen deiner selbst. Zu viele Meinungen um dich herum können Druck aus dem Umfeld aufgreifen. Welches hat dir wirklich gefallen, ohne dass jemand urteilt?"
+        ],
+        [
+          "Jemand anderes im Brautkleid",
+          "Wer hat das Kleid getragen, und was hast du gefühlt? Eine Freundin, eine Schwester oder eine Ex im Kleid zu sehen bringt den Vergleich zurück, die Freude oder das Gefühl, im Zeitplan hinterherzuhinken. Der Traum kann auf eine Ankündigung im Bekanntenkreis folgen. Warst du eingeladen?"
+        ],
+        [
+          "Ein schwarzes oder rotes Brautkleid",
+          "Hat dir die Farbe gefallen, oder hat sie dich beunruhigt? Ein Kleid, das nicht weiß ist, bricht mit der vorgesehenen Rolle. Schwarz kann Trauer begleiten, die sich in eine Bindung mischt, Rot ein Begehren oder eine Wut. Das sind keine Vorzeichen. Wer hatte diese Farbe gewählt?"
+        ],
+        [
+          "Das Kleid vergessen oder verlieren",
+          "Wann hast du es bemerkt? Ohne das Kleid anzukommen oder es nicht mehr zu finden hängt mit der Angst zusammen, für einen wichtigen Moment nicht bereit zu sein. Der Traum ist vor einer echten Hochzeit häufig, aber auch vor einer Prüfung oder einer neuen Stelle. Was war noch zu erledigen?"
+        ]
+      ]
+    },
+    "it": {
+      "slug": "abito-da-sposa",
+      "name": "Abito da sposa",
+      "seoTitle": "un abito da sposa, indossarlo, macchiato, strappato o da scegliere",
+      "documentTitle": "Sognare un abito da sposa: indossato o macchiato",
+      "documentMetaDescription": "Sognare di indossare un abito da sposa, un abito macchiato o strappato, di sceglierlo o di perderlo: cosa può dire la scena di un impegno e di un ruolo.",
+      "shortDescription": "Un abito da sposa in sogno è bianco in uno specchio, una cerniera che fa resistenza, uno strascico tenuto con due mani e sguardi che aspettano. Viene spesso associato all'impegno, al ruolo che stai per assumere e all'immagine che ci si aspetta da te. Guarda prima di tutto se l'abito ti stava bene, e se l'avevi scelto tu.",
+      "askYourself": [
+        "L'abito mi stava bene, e l'avevo scelto io?",
+        "Ero felice di indossarlo, a disagio, o avevo fretta di toglierlo?",
+        "In quale ruolo o impegno sto entrando, o su quale ho dei dubbi?"
+      ],
+      "faq": [
+        [
+          "Cosa significa sognare un abito da sposa?",
+          "Un abito da sposa viene spesso associato all'impegno, a un cambio di stato e all'immagine che ci si aspetta da te quel giorno. Può riguardare una coppia, ma anche un contratto, un incarico o una promessa. Il sogno non annuncia un matrimonio: guarda se l'abito ti stava bene e cosa provavi indossandolo."
+        ],
+        [
+          "Perché sogno un abito da sposa se sono single?",
+          "Questo sogno è comune anche senza alcun matrimonio in vista. L'abito può accompagnare il desiderio di una coppia, la pressione di chi ti sta intorno, il matrimonio di un'amica o un impegno del tutto diverso da prendere. A volte mette in scena un ruolo che stai provando. Annota se avevi voglia di tenerlo."
+        ],
+        [
+          "Cosa significa sognare un abito da sposa macchiato o strappato?",
+          "Un abito rovinato si lega spesso alla paura che qualcosa guasti un momento atteso, o a un dubbio su un impegno che non osi formulare. Non annuncia rotture né sfortuna. Chiediti cosa, ai tuoi occhi, rischia di non essere all'altezza, e chi guardava la macchia."
+        ],
+        [
+          "Cosa significa sognare un abito da sposa nero o rosso?",
+          "Un colore inatteso rompe con il ruolo previsto. Il nero può accompagnare un lutto mescolato a un impegno, o la voglia di non fare come tutti; il rosso, il desiderio o la rabbia. Non sono presagi. Annota se il colore ti piaceva o ti preoccupava."
+        ]
+      ],
+      "p": [
+        "<strong>Ti guardi nello specchio di un camerino, l'abito è bianco e pesante, e qualcuno dietro la tenda chiede se sei pronta.</strong> Un abito da sposa in sogno viene spesso associato all'impegno, al ruolo che stai per assumere e all'immagine che ci si aspetta da te. È un'associazione frequente, non una regola. Un matrimonio tra le persone che conosci, un fidanzamento, una domanda della famiglia durante le feste, una serie vista la sera prima o un contratto del tutto diverso da firmare bastano a tirare fuori l'abito dalla custodia.",
+        "<strong>L'abito ti stava bene, e l'avevi scelto tu?</strong> Indossare un abito da sposa mette in gioco il ruolo: sentirsi a proprio agio, travestita o impegnata troppo in fretta. Un abito macchiato o strappato si lega alla paura che qualcosa guasti il momento, o a un dubbio che taci. Sceglierlo accompagna una decisione tra più versioni di te. Vedere qualcun altro con l'abito riporta il confronto o il posto che credevi tuo. Un abito nero o rosso rompe con il ruolo atteso, e dimenticare o perdere l'abito si lega alla paura di non essere pronta. Nessuna di queste scene prevede un matrimonio o una rottura.",
+        "<strong>L'abito, non tutto il matrimonio:</strong> il [[s:wedding|matrimonio]] mette in scena la cerimonia, gli invitati e l'altra persona; l'abito stringe il sogno su di te e sul ruolo da portare. I [[s:clothes|vestiti]] in generale parlano dell'immagine di tutti i giorni, l'abito da sposa di un solo giorno in cui tutti guardano. L'[[s:ring|anello]] dice il legame, l'abito dice la trasformazione. E lo [[s:mirror|specchio]] chiede se ti riconosci lì dentro. Con un [[s:partner|partner]] nella scena, la domanda passa dal ruolo alla coppia. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        [
+          "Indossare un abito da sposa",
+          "Ti sentivi bella, travestita o in trappola? Indossare l'abito mette in gioco il ruolo che assumi: un impegno di coppia, ma anche un incarico o una promessa. Il sogno non annuncia un matrimonio. L'abito era della tua taglia, e chi ti aspettava?"
+        ],
+        [
+          "Un abito da sposa macchiato o strappato",
+          "Chi ha notato per primo la macchia? Un abito rovinato si lega spesso alla paura che qualcosa guasti un momento atteso, o a un dubbio che non osi dire. Non annuncia rotture né sfortuna. Hai provato a nasconderla, o a ripararlo?"
+        ],
+        [
+          "Scegliere un abito da sposa",
+          "Eri indecisa tra più abiti, e chi dava il suo parere? Scegliere l'abito accompagna una decisione tra più versioni di te. Troppi pareri intorno possono riprendere una pressione di chi ti sta vicino. Quale ti piaceva davvero, senza nessuno a giudicare?"
+        ],
+        [
+          "Qualcun altro in abito da sposa",
+          "Chi indossava l'abito, e cosa hai provato? Vedere un'amica, una sorella o una ex con l'abito riporta il confronto, la gioia o la sensazione di essere in ritardo su una tabella di marcia. Il sogno può seguire un annuncio tra le persone che conosci. Eri invitata?"
+        ],
+        [
+          "Un abito da sposa nero o rosso",
+          "Il colore ti piaceva, o ti preoccupava? Un abito che non è bianco rompe con il ruolo previsto. Il nero può accompagnare un lutto mescolato a un impegno, il rosso un desiderio o una rabbia. Non sono presagi. Chi aveva scelto quel colore?"
+        ],
+        [
+          "Dimenticare o perdere l'abito",
+          "In quale momento te ne sei accorta? Arrivare senza l'abito, o non trovarlo più, si lega alla paura di non essere pronta per un momento importante. Il sogno è frequente prima di un matrimonio vero, ma anche prima di un esame o di un nuovo incarico. Cosa restava da fare?"
+        ]
+      ]
+    },
+    "pt": {
+      "slug": "vestido-de-noiva",
+      "name": "Vestido de noiva",
+      "seoTitle": "vestido de noiva, usar um, manchado, rasgado ou escolher",
+      "documentTitle": "Sonhar com vestido de noiva: usado ou manchado",
+      "documentMetaDescription": "Sonhou que usava um vestido de noiva, com um vestido manchado ou rasgado, que escolhia ou perdia o vestido? Veja o que a cena pode dizer sobre um compromisso.",
+      "shortDescription": "Um vestido de noiva em sonho é branco no espelho, um zíper que emperra, uma cauda segurada com as duas mãos e olhares que esperam. Ele costuma ser associado ao compromisso, ao papel que você está prestes a assumir e à imagem que esperam de você. Observe primeiro se o vestido servia, e se você tinha escolhido.",
+      "askYourself": [
+        "O vestido servia em mim, e eu mesma tinha escolhido?",
+        "Eu estava feliz de usar, sem jeito, ou com pressa de tirar?",
+        "Em que papel ou compromisso eu estou entrando, ou tendo dúvidas?"
+      ],
+      "faq": [
+        [
+          "O que significa sonhar com vestido de noiva?",
+          "Um vestido de noiva costuma ser associado ao compromisso, a uma mudança de estado e à imagem que esperam de você naquele dia. Pode ter a ver com um casal, mas também com um contrato, um cargo ou uma promessa. O sonho não anuncia casamento: observe se o vestido servia e o que você sentia ao usar."
+        ],
+        [
+          "Por que sonhei com vestido de noiva se estou solteira?",
+          "Esse sonho é comum mesmo sem casamento à vista. O vestido pode acompanhar a vontade de ter alguém, a pressão das pessoas em volta, o casamento de uma amiga ou um compromisso bem diferente que você precisa assumir. Às vezes ele encena um papel que você está experimentando. Anote se você queria ficar com ele."
+        ],
+        [
+          "O que significa sonhar com vestido de noiva manchado ou rasgado?",
+          "Um vestido estragado costuma se ligar ao medo de que algo estrague um momento esperado, ou a uma dúvida sobre um compromisso que você não tem coragem de dizer. Ele não anuncia separação nem azar. Pergunte-se o que, aos seus olhos, pode não estar à altura, e quem olhava para a mancha."
+        ],
+        [
+          "O que significa sonhar com vestido de noiva preto ou vermelho?",
+          "Uma cor inesperada rompe com o papel previsto. O preto pode acompanhar um luto misturado a um compromisso, ou a vontade de não fazer como todo mundo; o vermelho, o desejo ou a raiva. Não são presságios. Anote se a cor agradava ou preocupava você."
+        ]
+      ],
+      "p": [
+        "<strong>Você se olha no espelho de um provador, o vestido é branco e pesado, e alguém atrás da cortina pergunta se você está pronta.</strong> Um vestido de noiva em sonho costuma ser associado ao compromisso, ao papel que você está prestes a assumir e à imagem que esperam de você. É uma associação frequente, não uma regra. Um casamento entre conhecidos, um noivado, uma pergunta da família nas festas, uma série vista na véspera ou um contrato bem diferente para assinar bastam para tirar o vestido da capa.",
+        "<strong>O vestido servia, e você tinha escolhido?</strong> Usar um vestido de noiva põe em jogo o papel: sentir-se bem nele, fantasiada ou comprometida rápido demais. Um vestido manchado ou rasgado se liga ao medo de que algo estrague o momento, ou a uma dúvida que você cala. Escolher um vestido acompanha uma decisão entre várias versões de você. Ver outra pessoa com o vestido traz a comparação ou o lugar que você achava que era seu. Um vestido preto ou vermelho rompe com o papel esperado, e esquecer ou perder o vestido se liga ao medo de não estar pronta. Nenhuma dessas cenas prevê casamento ou separação.",
+        "<strong>O vestido, não o casamento inteiro:</strong> o casamento encena a cerimônia, os convidados e a outra pessoa; o vestido fecha o sonho em você e no papel que é preciso vestir. As roupas em geral falam da imagem do dia a dia, o vestido de noiva de um único dia em que todo mundo olha. O anel diz o vínculo, o vestido diz a transformação. E o espelho pergunta se você se reconhece ali dentro. Com um parceiro na cena, a pergunta passa do papel para o casal. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        [
+          "Usar um vestido de noiva",
+          "Você se sentia bonita, fantasiada ou presa? Usar o vestido põe em jogo o papel que você assume: um compromisso de casal, mas também um cargo ou uma promessa. O sonho não anuncia casamento. O vestido era do seu tamanho, e quem esperava você?"
+        ],
+        [
+          "Um vestido de noiva manchado ou rasgado",
+          "Quem viu a mancha primeiro? Um vestido estragado costuma se ligar ao medo de que algo estrague um momento esperado, ou a uma dúvida que você não tem coragem de dizer. Ele não anuncia separação nem azar. Você tentou esconder, ou consertar?"
+        ],
+        [
+          "Escolher um vestido de noiva",
+          "Você estava em dúvida entre vários, e quem dava opinião? Escolher o vestido acompanha uma decisão entre várias versões de você. Opiniões demais em volta podem fazer eco a uma pressão das pessoas próximas. De qual você gostava de verdade, sem ninguém para julgar?"
+        ],
+        [
+          "Outra pessoa de vestido de noiva",
+          "Quem usava o vestido, e o que você sentiu? Ver uma amiga, uma irmã ou uma ex de vestido traz a comparação, a alegria ou a sensação de estar atrasada em um calendário. O sonho pode vir depois de um anúncio entre conhecidos. Você estava convidada?"
+        ],
+        [
+          "Um vestido de noiva preto ou vermelho",
+          "A cor agradava você, ou preocupava? Um vestido que não é branco rompe com o papel previsto. O preto pode acompanhar um luto misturado a um compromisso, o vermelho um desejo ou uma raiva. Não são presságios. Quem tinha escolhido essa cor?"
+        ],
+        [
+          "Esquecer ou perder o vestido",
+          "Em que momento você percebeu? Chegar sem o vestido, ou não achar mais, se liga ao medo de não estar pronta para um momento importante. O sonho é frequente antes de um casamento de verdade, mas também antes de uma prova ou de um cargo novo. O que ainda faltava fazer?"
+        ]
+      ]
+    }
+  }
+}
