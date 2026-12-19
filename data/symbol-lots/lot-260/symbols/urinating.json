@@ -1,0 +1,200 @@
+{
+  "id": "urinating",
+  "category": "body",
+  "priority": 2,
+  "relatedSymbols": ["toilet", "bathroom", "excrement", "nudity", "water"],
+  "locales": {
+    "fr": {
+      "slug": "uriner",
+      "name": "Uriner",
+      "seoTitle": "uriner, de faire pipi en public, au lit ou sans pouvoir s'arrêter",
+      "documentTitle": "Rêver d'uriner : en public, au lit, sans fin",
+      "documentMetaDescription": "Rêver d'uriner en public, de faire pipi au lit, de ne plus pouvoir s'arrêter ou d'uriner du sang : ce que la scène peut dire d'un besoin de relâcher.",
+      "shortDescription": "Uriner en rêve, c'est une envie pressante, des toilettes introuvables ou sans porte, puis un soulagement qui n'en finit pas. Ce rêve est souvent associé à un besoin de relâcher ce que l'on retient, à l'intimité et à la gêne d'être vu. Regardez d'abord si vous étiez seul, observé, ou incapable de vous retenir.",
+      "askYourself": [
+        "Étais-je seul, ou quelqu'un pouvait-il me voir ?",
+        "Ai-je ressenti du soulagement, de la honte, ou les deux ?",
+        "Qu'est-ce que je retiens depuis trop longtemps et que j'aurais besoin de laisser sortir ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'uriner ?", "Uriner est souvent associé au besoin de relâcher une tension, à l'intimité et à la peur d'être vu dans un moment privé. Très souvent, le rêve vient simplement d'une vessie pleine que le sommeil met en scène. Il ne prédit rien : regardez si vous étiez soulagé ou gêné, et si vous aviez vraiment envie au réveil."],
+        ["Pourquoi rêver de faire pipi au lit ?", "Ce rêve ramène souvent à l'enfance, à la honte et à la peur de perdre le contrôle de soi. Il peut accompagner une période où l'on se sent débordé. Chez l'adulte, le rêve seul est banal. Si vous mouillez réellement votre lit de façon répétée, parlez-en à un médecin : c'est fréquent et cela se prend en charge."],
+        ["Que signifie rêver d'uriner en public ?", "Uriner devant les autres met en jeu l'intimité exposée : quelque chose de privé qui se voit. Le rêve peut faire écho à une confidence faite trop vite, à un manque d'espace à soi ou à la peur du jugement. Demandez-vous où, en ce moment, vous n'avez pas de porte à fermer."],
+        ["Que signifie rêver d'uriner du sang ?", "Du sang dans l'urine rend la scène inquiétante et rejoint souvent une peur pour sa santé ou le sentiment de se vider de ses forces. Un rêve ne pose pas de diagnostic. En revanche, si vous voyez réellement du sang dans vos urines, consultez un médecin sans attendre."]
+      ],
+      "p": [
+        "<strong>Vous cherchez des toilettes depuis un moment, celles que vous trouvez n'ont pas de porte, et l'envie ne peut plus attendre.</strong> Uriner en rêve est souvent associé à un besoin de relâcher ce que l'on retient, à l'intimité et à la gêne d'être vu. C'est une association fréquente, pas une règle. Une vessie pleine en fin de nuit, un grand verre d'eau avant de dormir, une journée passée à se retenir de dire quelque chose ou un espace partagé sans vrai coin à soi suffisent à lancer la scène.",
+        "<strong>Étiez-vous seul et soulagé, ou vu et honteux ?</strong> Uriner en public met en jeu l'intimité exposée et le manque de lieu à soi. Faire pipi au lit ramène l'enfance et la peur de ne plus se contrôler. Ne plus pouvoir s'arrêter peut accompagner une émotion longtemps retenue qui sort d'un coup, ou simplement une vessie qui insiste. Uriner du sang ajoute l'inquiétude pour le corps, uriner par terre le sentiment de ne pas être au bon endroit, et se faire pipi dessus la crainte de perdre la face. Aucune de ces scènes ne prédit quoi que ce soit, et aucune ne pose un diagnostic.",
+        "<strong>Uriner, pas seulement chercher des toilettes :</strong> les [[s:toilet|toilettes]] et la [[s:bathroom|salle de bain]] parlent du lieu, de la porte et de l'intimité ; uriner parle de l'acte de relâcher, où qu'il se produise. Les [[s:excrement|excréments]] ont à voir avec ce dont on se débarrasse et dont on a honte, l'urine avec une pression qui se libère. Et la [[s:nudity|nudité]] expose le corps entier, là où ce rêve expose un besoin. L'[[s:water|eau]] qui monte vient du dehors, alors qu'ici la pression vient de l'intérieur. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Uriner en public", "Qui pouvait vous voir, et y prêtait-on attention ? Uriner devant les autres met en jeu l'intimité exposée. Le rêve peut faire écho à une confidence faite trop vite, à un manque d'espace à soi ou à la peur du jugement. Si personne ne réagissait, la gêne venait peut-être surtout de vous."],
+        ["Faire pipi au lit", "Aviez-vous vraiment envie au réveil ? Ce rêve ramène souvent à l'enfance et à la peur de perdre le contrôle. Il peut accompagner une période où l'on se sent débordé. Le rêve seul est banal. Si cela vous arrive réellement de façon répétée, parlez-en à un médecin."],
+        ["Ne plus pouvoir s'arrêter", "Le soulagement dominait-il, ou l'inquiétude ? Uriner sans fin peut accompagner une émotion longtemps retenue qui sort d'un coup : des larmes, une colère, des mots. Bien souvent, c'est aussi une vessie pleine qui insiste. Qu'avez-vous retenu toute la journée ?"],
+        ["Uriner du sang", "Aviez-vous mal, ou seulement peur ? Le sang rend la scène inquiétante et rejoint souvent une crainte pour sa santé ou l'impression de se vider de ses forces. Un rêve ne pose pas de diagnostic. Si vous voyez réellement du sang dans vos urines, consultez un médecin sans attendre."],
+        ["Uriner par terre", "Où étiez-vous : chez vous, chez quelqu'un, dans un lieu officiel ? Uriner par terre faute de toilettes peut faire écho au sentiment de ne pas avoir de place pour vos besoins, ou d'avoir débordé là où il ne fallait pas. Quelqu'un devait-il nettoyer après vous ?"],
+        ["Se faire pipi dessus", "Quelqu'un l'a-t-il remarqué ? Se mouiller rejoint la crainte de perdre la face devant les autres, souvent dans une situation où l'on se sent évalué ou infantilisé. Le rêve peut aussi venir d'une vraie envie pendant le sommeil. De quoi aviez-vous peur juste avant ?"]
+      ]
+    },
+    "en": {
+      "slug": "urinating",
+      "name": "Urinating",
+      "seoTitle": "urinating, peeing in public, wetting the bed or being unable to stop",
+      "documentTitle": "Dreaming About Urinating: Public, Bed, Non-Stop",
+      "documentMetaDescription": "Dreaming of urinating in public, wetting the bed, being unable to stop or urinating blood: what the scene may say about release and privacy.",
+      "shortDescription": "Urinating in a dream is an urgent need, toilets that cannot be found or have no door, then a relief that goes on and on. It is often associated with a need to release what you hold in, with privacy and with the embarrassment of being seen. Look first at whether you were alone, watched, or unable to hold on.",
+      "askYourself": [
+        "Was I alone, or could someone see me?",
+        "Did I feel relief, shame, or both?",
+        "What have I been holding in for too long that I need to let out?"
+      ],
+      "faq": [
+        ["What does it mean to dream about urinating?", "Urinating is often associated with a need to release tension, with privacy and with a fear of being seen at a private moment. Very often the dream simply comes from a full bladder that sleep turns into a scene. It predicts nothing: look at whether you felt relieved or embarrassed, and whether you really needed to go when you woke up."],
+        ["Why do I dream of wetting the bed?", "This dream often leads back to childhood, to shame and to a fear of losing control of yourself. It can go with a time when you feel overwhelmed. In adults the dream alone is ordinary. If you really do wet the bed repeatedly, talk to a doctor: it is common and it can be treated."],
+        ["What does it mean to dream of urinating in public?", "Urinating in front of others is about privacy exposed: something private that shows. The dream can echo a confidence shared too quickly, a lack of space of your own, or a fear of being judged. Ask yourself where, right now, you have no door to close."],
+        ["What does it mean to dream of urinating blood?", "Blood in the urine makes the scene alarming and often joins a fear for your health, or a feeling of being drained of strength. A dream does not make a diagnosis. If you really do see blood in your urine, however, see a doctor without delay."]
+      ],
+      "p": [
+        "<strong>You have been looking for a toilet for a while, the one you find has no door, and the need can no longer wait.</strong> Urinating in a dream is often associated with a need to release what you hold in, with privacy and with the embarrassment of being seen. That is a common association, not a rule. A full bladder late in the night, a large glass of water before bed, a day spent holding back something you wanted to say, or a shared space with no real corner of your own are enough to start the scene.",
+        "<strong>Were you alone and relieved, or seen and ashamed?</strong> Urinating in public is about privacy exposed and having no place of your own. Wetting the bed brings back childhood and the fear of no longer controlling yourself. Being unable to stop can go with an emotion held in for a long time that comes out all at once, or simply with a bladder that insists. Urinating blood adds worry about the body, urinating on the floor the feeling of not being in the right place, and wetting yourself the fear of losing face. None of these scenes predicts anything, and none makes a diagnosis.",
+        "<strong>Urinating, not just looking for a toilet:</strong> the [[s:toilet|toilet]] and the [[s:bathroom|bathroom]] are about the place, the door and privacy; urinating is about the act of release, wherever it happens. [[s:excrement|Excrement]] has to do with what you get rid of and are ashamed of, urine with pressure being let go. And [[s:nudity|nudity]] exposes the whole body, where this dream exposes a need. Rising [[s:water|water]] comes from outside, whereas here the pressure comes from within. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Urinating in public", "Who could see you, and was anyone paying attention? Urinating in front of others is about privacy exposed. The dream can echo a confidence shared too quickly, a lack of space of your own, or a fear of being judged. If nobody reacted, the embarrassment may have come mostly from you."],
+        ["Wetting the bed", "Did you really need to go when you woke up? This dream often leads back to childhood and to a fear of losing control. It can go with a time when you feel overwhelmed. The dream alone is ordinary. If it really happens to you repeatedly, talk to a doctor."],
+        ["Being unable to stop", "Was relief the main feeling, or worry? Urinating endlessly can go with an emotion held in for a long time that comes out all at once: tears, anger, words. Very often it is also a full bladder insisting. What did you hold back all day?"],
+        ["Urinating blood", "Were you in pain, or only afraid? Blood makes the scene alarming and often joins a fear for your health or a feeling of being drained of strength. A dream does not make a diagnosis. If you really do see blood in your urine, see a doctor without delay."],
+        ["Urinating on the floor", "Where were you: at home, at someone else's, somewhere official? Urinating on the floor for lack of a toilet can echo the feeling that there is no room for your needs, or that you overflowed where you should not have. Did someone have to clean up after you?"],
+        ["Wetting yourself", "Did anyone notice? Wetting yourself joins the fear of losing face in front of others, often in a situation where you feel assessed or treated like a child. The dream can also come from a real need during sleep. What were you afraid of just before?"]
+      ]
+    },
+    "es": {
+      "slug": "orinar",
+      "name": "Orinar",
+      "seoTitle": "orinar, hacer pis en público, en la cama o sin poder parar",
+      "documentTitle": "Soñar con orinar: en público, en la cama, sin fin",
+      "documentMetaDescription": "Soñar con orinar en público, hacerse pis en la cama, no poder parar u orinar sangre: qué puede decir la escena de soltar lo retenido y de la intimidad.",
+      "shortDescription": "Orinar en sueños es una urgencia, unos baños que no aparecen o que no tienen puerta, y luego un alivio que no se acaba. Se asocia a menudo con la necesidad de soltar lo que retienes, con la intimidad y con el apuro de que te vean. Fíjate primero en si estabas solo, observado o sin poder aguantar.",
+      "askYourself": [
+        "¿Estaba solo, o alguien podía verme?",
+        "¿Sentí alivio, vergüenza, o las dos cosas?",
+        "¿Qué llevo demasiado tiempo aguantando y necesito dejar salir?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con orinar?", "Orinar se asocia a menudo con la necesidad de soltar una tensión, con la intimidad y con el miedo a que te vean en un momento privado. Muchas veces el sueño viene simplemente de una vejiga llena que el sueño pone en escena. No anuncia nada: fíjate en si sentías alivio o apuro, y en si tenías ganas de verdad al despertar."],
+        ["¿Por qué sueño que me hago pis en la cama?", "Este sueño suele llevar a la infancia, a la vergüenza y al miedo a perder el control. Puede acompañar una época en la que te sientes desbordado. En un adulto, el sueño por sí solo es corriente. Si de verdad mojas la cama de forma repetida, coméntalo con un médico: es frecuente y tiene tratamiento."],
+        ["¿Qué significa soñar que orino en público?", "Orinar delante de otros pone en juego la intimidad expuesta: algo privado que se ve. El sueño puede hacer eco de una confidencia hecha demasiado pronto, de la falta de un espacio propio o del miedo al juicio. Pregúntate dónde, ahora mismo, no tienes una puerta que cerrar."],
+        ["¿Qué significa soñar que orino sangre?", "La sangre en la orina vuelve la escena inquietante y suele unirse a un miedo por la salud o a la sensación de quedarte sin fuerzas. Un sueño no hace un diagnóstico. Ahora bien, si de verdad ves sangre en la orina, acude al médico sin esperar."]
+      ],
+      "p": [
+        "<strong>Llevas un rato buscando un baño, el que encuentras no tiene puerta, y las ganas ya no pueden esperar.</strong> Orinar en sueños se asocia a menudo con la necesidad de soltar lo que retienes, con la intimidad y con el apuro de que te vean. Es una asociación frecuente, no una regla. Una vejiga llena al final de la noche, un vaso grande de agua antes de dormir, un día entero callándote algo o un espacio compartido sin un rincón propio bastan para que empiece la escena.",
+        "<strong>¿Estabas solo y aliviado, o visto y avergonzado?</strong> Orinar en público pone en juego la intimidad expuesta y la falta de un lugar propio. Hacerse pis en la cama trae la infancia y el miedo a no controlarse. No poder parar puede acompañar una emoción retenida mucho tiempo que sale de golpe, o simplemente una vejiga que insiste. Orinar sangre añade la inquietud por el cuerpo, orinar en el suelo la sensación de no estar en el sitio adecuado, y hacérselo encima el miedo a quedar en evidencia. Ninguna de estas escenas anuncia nada, y ninguna hace un diagnóstico.",
+        "<strong>Orinar, no solo buscar un baño:</strong> el [[s:toilet|inodoro]] y el [[s:bathroom|baño]] hablan del lugar, de la puerta y de la intimidad; orinar habla del acto de soltar, ocurra donde ocurra. Los [[s:excrement|excrementos]] tienen que ver con aquello de lo que te deshaces y te avergüenza, la orina con una presión que se libera. Y la [[s:nudity|desnudez]] expone el cuerpo entero, donde este sueño expone una necesidad. El [[s:water|agua]] que sube viene de fuera, mientras que aquí la presión viene de dentro. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Orinar en público", "¿Quién podía verte, y alguien prestaba atención? Orinar delante de otros pone en juego la intimidad expuesta. El sueño puede hacer eco de una confidencia hecha demasiado pronto, de la falta de un espacio propio o del miedo al juicio. Si nadie reaccionaba, quizá el apuro venía sobre todo de ti."],
+        ["Hacerse pis en la cama", "¿Tenías ganas de verdad al despertar? Este sueño suele llevar a la infancia y al miedo a perder el control. Puede acompañar una época en la que te sientes desbordado. El sueño por sí solo es corriente. Si te ocurre de verdad de forma repetida, coméntalo con un médico."],
+        ["No poder parar", "¿Dominaba el alivio, o la inquietud? Orinar sin fin puede acompañar una emoción retenida mucho tiempo que sale de golpe: lágrimas, enfado, palabras. Muchas veces es también una vejiga llena que insiste. ¿Qué te has aguantado durante todo el día?"],
+        ["Orinar sangre", "¿Te dolía, o solo tenías miedo? La sangre vuelve la escena inquietante y suele unirse a un miedo por la salud o a la sensación de quedarte sin fuerzas. Un sueño no hace un diagnóstico. Si de verdad ves sangre en la orina, acude al médico sin esperar."],
+        ["Orinar en el suelo", "¿Dónde estabas: en tu casa, en la de otra persona, en un sitio oficial? Orinar en el suelo por no encontrar un baño puede hacer eco de la sensación de que no hay sitio para tus necesidades, o de haberte desbordado donde no debías. ¿Alguien tenía que limpiar después?"],
+        ["Hacérselo encima", "¿Lo notó alguien? Mojarte se une al miedo a quedar en evidencia delante de otros, a menudo en una situación en la que te sientes evaluado o tratado como un niño. El sueño también puede venir de unas ganas reales mientras dormías. ¿De qué tenías miedo justo antes?"]
+      ]
+    },
+    "de": {
+      "slug": "urinieren",
+      "name": "Urinieren",
+      "seoTitle": "Urinieren, Pinkeln in der Öffentlichkeit, im Bett oder ohne Ende",
+      "documentTitle": "Vom Urinieren träumen: öffentlich oder im Bett",
+      "documentMetaDescription": "Vom Urinieren in der Öffentlichkeit, vom Bettnässen, vom Nichtaufhörenkönnen oder von Blut im Urin träumen: was die Szene über Loslassen sagen kann.",
+      "shortDescription": "Urinieren im Traum ist ein dringendes Bedürfnis, Toiletten, die nicht zu finden sind oder keine Tür haben, und dann eine Erleichterung, die nicht endet. Der Traum wird oft mit dem Bedürfnis verbunden, loszulassen, was du zurückhältst, mit Intimität und der Scham, gesehen zu werden. Achte zuerst darauf, ob du allein oder beobachtet warst.",
+      "askYourself": [
+        "War ich allein, oder konnte mich jemand sehen?",
+        "Habe ich Erleichterung gespürt, Scham oder beides?",
+        "Was halte ich schon zu lange zurück und müsste es herauslassen?"
+      ],
+      "faq": [
+        ["Was bedeutet es, vom Urinieren zu träumen?", "Urinieren wird oft mit dem Bedürfnis verbunden, eine Spannung loszulassen, mit Intimität und der Angst, in einem privaten Moment gesehen zu werden. Sehr oft kommt der Traum schlicht von einer vollen Blase, die der Schlaf in Szene setzt. Er sagt nichts voraus: Achte darauf, ob du erleichtert oder verlegen warst und ob du beim Aufwachen wirklich musstest."],
+        ["Warum träume ich davon, ins Bett zu machen?", "Dieser Traum führt oft in die Kindheit zurück, zur Scham und zur Angst, die Kontrolle über sich zu verlieren. Er kann eine Zeit begleiten, in der du dich überfordert fühlst. Bei Erwachsenen ist der Traum allein alltäglich. Wenn du wirklich wiederholt einnässt, sprich mit einem Arzt: Das ist häufig und lässt sich behandeln."],
+        ["Was bedeutet es, im Traum in der Öffentlichkeit zu urinieren?", "Vor anderen zu urinieren dreht sich um bloßgestellte Intimität: etwas Privates wird sichtbar. Der Traum kann ein zu schnell geteiltes Vertrauen aufgreifen, fehlenden eigenen Raum oder die Angst vor dem Urteil. Frag dich, wo du gerade keine Tür hast, die du schließen kannst."],
+        ["Was bedeutet es, im Traum Blut zu urinieren?", "Blut im Urin macht die Szene beunruhigend und hängt oft mit der Angst um die Gesundheit zusammen oder mit dem Gefühl, dass deine Kräfte schwinden. Ein Traum stellt keine Diagnose. Wenn du aber wirklich Blut im Urin siehst, geh ohne Aufschub zum Arzt."]
+      ],
+      "p": [
+        "<strong>Du suchst schon eine Weile eine Toilette, die, die du findest, hat keine Tür, und das Bedürfnis kann nicht länger warten.</strong> Urinieren im Traum wird oft mit dem Bedürfnis verbunden, loszulassen, was du zurückhältst, mit Intimität und der Scham, gesehen zu werden. Das ist eine häufige Verbindung, keine Regel. Eine volle Blase am Ende der Nacht, ein großes Glas Wasser vor dem Schlafen, ein Tag, an dem du dir etwas verkniffen hast, oder ein geteilter Raum ohne eigene Ecke reichen, um die Szene in Gang zu setzen.",
+        "<strong>Warst du allein und erleichtert, oder gesehen und beschämt?</strong> In der Öffentlichkeit zu urinieren dreht sich um bloßgestellte Intimität und fehlenden eigenen Raum. Ins Bett zu machen bringt die Kindheit zurück und die Angst, sich nicht mehr zu beherrschen. Nicht aufhören zu können kann ein lange zurückgehaltenes Gefühl begleiten, das auf einmal herauskommt, oder einfach eine Blase, die drängt. Blut im Urin bringt die Sorge um den Körper dazu, auf den Boden zu urinieren das Gefühl, am falschen Ort zu sein, und sich einzunässen die Angst, das Gesicht zu verlieren. Keine dieser Szenen sagt etwas voraus, und keine stellt eine Diagnose.",
+        "<strong>Urinieren, nicht nur eine Toilette suchen:</strong> Die [[s:toilet|Toilette]] und das [[s:bathroom|Badezimmer]] handeln vom Ort, von der Tür und der Intimität; Urinieren handelt vom Loslassen selbst, wo immer es geschieht. [[s:excrement|Kot]] hat mit dem zu tun, was du loswirst und wofür du dich schämst, Urin mit einem Druck, der sich löst. Und [[s:nudity|Nacktheit]] stellt den ganzen Körper bloß, während dieser Traum ein Bedürfnis bloßstellt. Steigendes [[s:water|Wasser]] kommt von außen, hier kommt der Druck von innen. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["In der Öffentlichkeit urinieren", "Wer konnte dich sehen, und hat jemand darauf geachtet? Vor anderen zu urinieren dreht sich um bloßgestellte Intimität. Der Traum kann ein zu schnell geteiltes Vertrauen aufgreifen, fehlenden eigenen Raum oder die Angst vor dem Urteil. Wenn niemand reagiert hat, kam die Scham vielleicht vor allem von dir."],
+        ["Ins Bett machen", "Musstest du beim Aufwachen wirklich? Dieser Traum führt oft in die Kindheit zurück und zur Angst, die Kontrolle zu verlieren. Er kann eine Zeit begleiten, in der du dich überfordert fühlst. Der Traum allein ist alltäglich. Wenn es dir wirklich wiederholt passiert, sprich mit einem Arzt."],
+        ["Nicht aufhören können", "Überwog die Erleichterung oder die Sorge? Endlos zu urinieren kann ein lange zurückgehaltenes Gefühl begleiten, das auf einmal herauskommt: Tränen, Wut, Worte. Sehr oft ist es auch eine volle Blase, die drängt. Was hast du den ganzen Tag zurückgehalten?"],
+        ["Blut urinieren", "Hattest du Schmerzen oder nur Angst? Blut macht die Szene beunruhigend und hängt oft mit der Angst um die Gesundheit zusammen oder mit dem Gefühl, dass deine Kräfte schwinden. Ein Traum stellt keine Diagnose. Wenn du wirklich Blut im Urin siehst, geh ohne Aufschub zum Arzt."],
+        ["Auf den Boden urinieren", "Wo warst du: zu Hause, bei jemand anderem, an einem offiziellen Ort? Mangels Toilette auf den Boden zu urinieren kann das Gefühl aufgreifen, dass für deine Bedürfnisse kein Platz ist oder dass du dort übergelaufen bist, wo es nicht sein sollte. Musste jemand hinter dir sauber machen?"],
+        ["Sich einnässen", "Hat es jemand bemerkt? Sich einzunässen hängt mit der Angst zusammen, vor anderen das Gesicht zu verlieren, oft in einer Lage, in der du dich bewertet oder wie ein Kind behandelt fühlst. Der Traum kann auch von einem echten Drang im Schlaf kommen. Wovor hattest du kurz davor Angst?"]
+      ]
+    },
+    "it": {
+      "slug": "urinare",
+      "name": "Urinare",
+      "seoTitle": "urinare, fare pipì in pubblico, a letto o senza riuscire a fermarsi",
+      "documentTitle": "Sognare di urinare: in pubblico o a letto",
+      "documentMetaDescription": "Sognare di urinare in pubblico, fare pipì a letto, non riuscire a fermarsi o urinare sangue: cosa può dire la scena del bisogno di lasciar andare.",
+      "shortDescription": "Urinare in sogno è un bisogno urgente, bagni che non si trovano o che non hanno la porta, e poi un sollievo che non finisce più. Viene spesso associato al bisogno di lasciar andare ciò che trattieni, all'intimità e all'imbarazzo di essere visti. Guarda prima di tutto se eri solo, osservato o incapace di trattenerti.",
+      "askYourself": [
+        "Ero solo, o qualcuno poteva vedermi?",
+        "Ho provato sollievo, vergogna, o tutte e due le cose?",
+        "Cosa sto trattenendo da troppo tempo e avrei bisogno di lasciar uscire?"
+      ],
+      "faq": [
+        ["Cosa significa sognare di urinare?", "Urinare viene spesso associato al bisogno di sciogliere una tensione, all'intimità e alla paura di essere visti in un momento privato. Molto spesso il sogno nasce semplicemente da una vescica piena che il sonno mette in scena. Non annuncia nulla: guarda se provavi sollievo o imbarazzo, e se al risveglio ti scappava davvero."],
+        ["Perché sogno di fare pipì a letto?", "Questo sogno riporta spesso all'infanzia, alla vergogna e alla paura di perdere il controllo di sé. Può accompagnare un periodo in cui ti senti sopraffatto. In un adulto, il sogno da solo è una cosa comune. Se bagni davvero il letto in modo ripetuto, parlane con un medico: è frequente e si può curare."],
+        ["Cosa significa sognare di urinare in pubblico?", "Urinare davanti agli altri mette in gioco l'intimità esposta: qualcosa di privato che si vede. Il sogno può riprendere una confidenza fatta troppo presto, la mancanza di uno spazio tuo o la paura del giudizio. Chiediti dove, in questo periodo, non hai una porta da chiudere."],
+        ["Cosa significa sognare di urinare sangue?", "Il sangue nelle urine rende la scena inquietante e si lega spesso a una paura per la salute o alla sensazione di svuotarti delle forze. Un sogno non fa una diagnosi. Se però vedi davvero sangue nelle urine, rivolgiti a un medico senza aspettare."]
+      ],
+      "p": [
+        "<strong>Cerchi un bagno da un po', quello che trovi non ha la porta, e il bisogno non può più aspettare.</strong> Urinare in sogno viene spesso associato al bisogno di lasciar andare ciò che trattieni, all'intimità e all'imbarazzo di essere visti. È un'associazione frequente, non una regola. Una vescica piena a fine notte, un bicchierone d'acqua prima di dormire, una giornata passata a trattenerti dal dire qualcosa o uno spazio condiviso senza un angolo tuo bastano a far partire la scena.",
+        "<strong>Eri solo e sollevato, o visto e pieno di vergogna?</strong> Urinare in pubblico mette in gioco l'intimità esposta e la mancanza di un posto tuo. Fare pipì a letto riporta l'infanzia e la paura di non controllarsi più. Non riuscire a fermarsi può accompagnare un'emozione trattenuta a lungo che esce tutta insieme, o semplicemente una vescica che insiste. Urinare sangue aggiunge la preoccupazione per il corpo, urinare per terra la sensazione di non essere nel posto giusto, e farsela addosso la paura di perdere la faccia. Nessuna di queste scene prevede qualcosa, e nessuna fa una diagnosi.",
+        "<strong>Urinare, non solo cercare un bagno:</strong> il [[s:toilet|water]] e il [[s:bathroom|bagno]] parlano del luogo, della porta e dell'intimità; urinare parla dell'atto di lasciar andare, ovunque accada. Gli [[s:excrement|escrementi]] hanno a che fare con ciò di cui ti liberi e ti vergogni, l'urina con una pressione che si scioglie. E la [[s:nudity|nudità]] espone tutto il corpo, là dove questo sogno espone un bisogno. L'[[s:water|acqua]] che sale viene da fuori, mentre qui la pressione viene da dentro. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Urinare in pubblico", "Chi poteva vederti, e qualcuno ci faceva caso? Urinare davanti agli altri mette in gioco l'intimità esposta. Il sogno può riprendere una confidenza fatta troppo presto, la mancanza di uno spazio tuo o la paura del giudizio. Se nessuno reagiva, forse l'imbarazzo veniva soprattutto da te."],
+        ["Fare pipì a letto", "Al risveglio ti scappava davvero? Questo sogno riporta spesso all'infanzia e alla paura di perdere il controllo. Può accompagnare un periodo in cui ti senti sopraffatto. Il sogno da solo è una cosa comune. Se ti succede davvero in modo ripetuto, parlane con un medico."],
+        ["Non riuscire a fermarsi", "Prevaleva il sollievo, o la preoccupazione? Urinare senza fine può accompagnare un'emozione trattenuta a lungo che esce tutta insieme: lacrime, rabbia, parole. Molto spesso è anche una vescica piena che insiste. Cosa hai trattenuto per tutto il giorno?"],
+        ["Urinare sangue", "Avevi male, o solo paura? Il sangue rende la scena inquietante e si lega spesso a una paura per la salute o alla sensazione di svuotarti delle forze. Un sogno non fa una diagnosi. Se vedi davvero sangue nelle urine, rivolgiti a un medico senza aspettare."],
+        ["Urinare per terra", "Dov'eri: a casa tua, da qualcun altro, in un luogo ufficiale? Urinare per terra perché non c'è un bagno può riprendere la sensazione che non ci sia posto per i tuoi bisogni, o di aver traboccato dove non dovevi. Qualcuno doveva pulire dopo di te?"],
+        ["Farsela addosso", "Qualcuno se n'è accorto? Bagnarsi si lega alla paura di perdere la faccia davanti agli altri, spesso in una situazione in cui ti senti valutato o trattato da bambino. Il sogno può anche nascere da un bisogno vero durante il sonno. Di cosa avevi paura un attimo prima?"]
+      ]
+    },
+    "pt": {
+      "slug": "urinar",
+      "name": "Urinar",
+      "seoTitle": "urinar, fazer xixi em público, na cama ou sem conseguir parar",
+      "documentTitle": "Sonhar que está urinando: em público ou na cama",
+      "documentMetaDescription": "Sonhou que urinava em público, fazia xixi na cama, não conseguia parar ou urinava sangue? Veja o que a cena pode dizer sobre soltar o que você segura.",
+      "shortDescription": "Urinar em sonho é uma vontade urgente, banheiros que não aparecem ou não têm porta, e depois um alívio que não acaba mais. Costuma ser associado à necessidade de soltar o que você segura, à intimidade e ao constrangimento de ser visto. Observe primeiro se você estava sozinho, sendo observado ou sem conseguir segurar.",
+      "askYourself": [
+        "Eu estava sozinho, ou alguém podia me ver?",
+        "Senti alívio, vergonha, ou as duas coisas?",
+        "O que eu venho segurando há tempo demais e preciso deixar sair?"
+      ],
+      "faq": [
+        ["O que significa sonhar que estou urinando?", "Urinar costuma ser associado à necessidade de soltar uma tensão, à intimidade e ao medo de ser visto em um momento privado. Muitas vezes o sonho vem simplesmente de uma bexiga cheia que o sono transforma em cena. Ele não anuncia nada: observe se você sentia alívio ou constrangimento, e se estava mesmo com vontade ao acordar."],
+        ["Por que sonhei que fiz xixi na cama?", "Esse sonho costuma levar de volta à infância, à vergonha e ao medo de perder o controle. Ele pode acompanhar uma fase em que você se sente sobrecarregado. Em adultos, o sonho sozinho é comum. Se você realmente molha a cama com frequência, converse com um médico: é comum e tem tratamento."],
+        ["O que significa sonhar que urino em público?", "Urinar diante dos outros põe em jogo a intimidade exposta: algo privado que aparece. O sonho pode fazer eco a uma confidência feita cedo demais, à falta de um espaço seu ou ao medo do julgamento. Pergunte-se onde, neste momento, você não tem uma porta para fechar."],
+        ["O que significa sonhar que urino sangue?", "Sangue na urina deixa a cena assustadora e costuma se ligar a um medo pela saúde ou à sensação de estar ficando sem forças. Um sonho não faz diagnóstico. Agora, se você realmente vê sangue na urina, procure um médico sem demora."]
+      ],
+      "p": [
+        "<strong>Você procura um banheiro há algum tempo, o que você encontra não tem porta, e a vontade não pode mais esperar.</strong> Urinar em sonho costuma ser associado à necessidade de soltar o que você segura, à intimidade e ao constrangimento de ser visto. É uma associação frequente, não uma regra. Uma bexiga cheia no fim da noite, um copo grande de água antes de dormir, um dia inteiro segurando algo que você queria dizer ou um espaço dividido sem um canto seu bastam para a cena começar.",
+        "<strong>Você estava sozinho e aliviado, ou visto e envergonhado?</strong> Urinar em público põe em jogo a intimidade exposta e a falta de um lugar seu. Fazer xixi na cama traz de volta a infância e o medo de não se controlar. Não conseguir parar pode acompanhar uma emoção segurada por muito tempo que sai de uma vez, ou simplesmente uma bexiga que insiste. Urinar sangue acrescenta a preocupação com o corpo, urinar no chão a sensação de não estar no lugar certo, e fazer xixi na roupa o medo de passar vergonha. Nenhuma dessas cenas prevê nada, e nenhuma faz diagnóstico.",
+        "<strong>Urinar, não só procurar um banheiro:</strong> o vaso sanitário e o banheiro falam do lugar, da porta e da intimidade; urinar fala do ato de soltar, onde quer que aconteça. As fezes têm a ver com aquilo de que você se livra e de que tem vergonha, a urina com uma pressão que se solta. E a nudez expõe o corpo inteiro, enquanto esse sonho expõe uma necessidade. A água que sobe vem de fora, e aqui a pressão vem de dentro. São pistas para comparar com a sua vida de agora, não previsões, e muito menos um aviso sobre a sua saúde."
+      ],
+      "variations": [
+        ["Urinar em público", "Quem podia ver você, e alguém prestava atenção? Urinar diante dos outros põe em jogo a intimidade exposta. O sonho pode fazer eco a uma confidência feita cedo demais, à falta de um espaço seu ou ao medo do julgamento. Se ninguém reagia, talvez o constrangimento viesse principalmente de você."],
+        ["Fazer xixi na cama", "Você estava mesmo com vontade ao acordar? Esse sonho costuma levar de volta à infância e ao medo de perder o controle. Ele pode acompanhar uma fase em que você se sente sobrecarregado. O sonho sozinho é comum. Se isso realmente acontece com frequência, converse com um médico."],
+        ["Não conseguir parar", "O que dominava: o alívio ou a preocupação? Urinar sem parar pode acompanhar uma emoção segurada por muito tempo que sai de uma vez: choro, raiva, palavras. Muitas vezes é também uma bexiga cheia insistindo. O que você segurou o dia inteiro?"],
+        ["Urinar sangue", "Você sentia dor, ou só medo? O sangue deixa a cena assustadora e costuma se ligar a um medo pela saúde ou à sensação de estar ficando sem forças. Um sonho não faz diagnóstico. Se você realmente vê sangue na urina, procure um médico sem demora."],
+        ["Urinar no chão", "Onde você estava: em casa, na casa de alguém, em um lugar oficial? Urinar no chão por falta de banheiro pode fazer eco à sensação de que não há lugar para as suas necessidades, ou de ter transbordado onde não devia. Alguém ia ter que limpar depois?"],
+        ["Fazer xixi na roupa", "Alguém percebeu? Molhar a roupa se liga ao medo de passar vergonha diante dos outros, muitas vezes em uma situação em que você se sente avaliado ou tratado como criança. O sonho também pode vir de uma vontade real durante o sono. Do que você tinha medo logo antes?"]
+      ]
+    }
+  }
+}
