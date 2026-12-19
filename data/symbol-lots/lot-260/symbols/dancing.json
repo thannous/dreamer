@@ -1,0 +1,200 @@
+{
+  "id": "dancing",
+  "category": "actions",
+  "priority": 2,
+  "relatedSymbols": ["party", "wedding", "stage", "kissing", "deceased-person"],
+  "locales": {
+    "fr": {
+      "slug": "danser",
+      "name": "Danser",
+      "seoTitle": "danser, de danser avec quelqu'un, seul ou avec un proche décédé",
+      "documentTitle": "Rêver de danser : à deux, seul ou en public",
+      "documentMetaDescription": "Rêver de danser avec quelqu'un, seul, en public ou avec un proche décédé : ce que la scène peut dire de l'accord avec l'autre et de votre liberté de mouvement.",
+      "shortDescription": "Danser en rêve, c'est une musique que l'on entend à peine, un corps qui sait quoi faire, et quelqu'un en face qui suit ou qui mène. Ce rêve est souvent associé à l'accord avec l'autre, au lâcher-prise et à la joie d'être dans son corps. Regardez d'abord si vous meniez, suiviez, ou dansiez sans personne.",
+      "askYourself": [
+        "Est-ce que je menais, est-ce que je suivais, ou est-ce que je dansais sans partenaire ?",
+        "Mon corps était-il libre, ou est-ce que je surveillais mes pas et les regards ?",
+        "Avec qui suis-je en rythme en ce moment, et avec qui est-ce que je marche sur les pieds ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de danser ?", "Danser est souvent associé à l'accord avec l'autre, au lâcher-prise et au plaisir d'habiter son corps. La scène peut accompagner une période légère, une relation où l'on cherche le bon rythme ou une envie de s'exprimer. Elle n'annonce ni rencontre ni mariage : regardez qui menait et comment vous vous sentiez."],
+        ["Que signifie rêver de danser avec une personne décédée ?", "Danser avec un proche disparu est un rêve que beaucoup de personnes en deuil racontent, souvent comme un moment doux. Il peut accompagner le manque, un anniversaire ou une musique qui lui était liée. Ce n'est pas la preuve d'une visite et cela n'annonce rien : notez ce que vous avez ressenti au réveil."],
+        ["Pourquoi rêver de danser seul ?", "Danser seul peut accompagner une liberté retrouvée, le plaisir de ne dépendre de personne, ou au contraire le sentiment de ne pas avoir de partenaire. Tout tient à l'humeur de la scène. Demandez-vous si quelqu'un vous regardait, et si vous attendiez que l'on vous rejoigne."],
+        ["Que signifie rêver de danser avec un inconnu ?", "Un partenaire inconnu met en jeu la rencontre et la confiance : suivre quelqu'un que l'on ne connaît pas, ou le guider. Le rêve peut accompagner une nouvelle relation, un nouveau collègue ou une part de vous que vous découvrez. Notez si vos pas s'accordaient facilement."]
+      ],
+      "p": [
+        "<strong>La musique vient de loin, vos pieds savent déjà les pas, et une main se pose dans votre dos pour vous faire tourner.</strong> Danser en rêve est souvent associé à l'accord avec l'autre, au lâcher-prise et à la joie d'être dans son corps. C'est une association fréquente, pas une règle. Un mariage à venir, une soirée de fin d'année, une chanson entendue dans la journée, un cours repris ou un corps resté trop longtemps assis suffisent à lancer la musique.",
+        "<strong>Meniez-vous la danse, la suiviez-vous, ou dansiez-vous pour vous seul ?</strong> Danser avec quelqu'un met en jeu l'accord : qui guide, qui s'adapte, qui marche sur les pieds de l'autre. Danser seul peut accompagner une liberté retrouvée ou l'absence d'un partenaire. Danser avec un proche décédé est un rêve fréquent du deuil, souvent doux. Avec un inconnu, il s'agit de confiance et de rencontre. En groupe, la question devient celle du rythme commun, et en public celle du regard des autres sur votre corps. Aucune de ces scènes ne prédit une rencontre ni un mariage.",
+        "<strong>Danser, pas seulement faire la fête :</strong> la [[s:party|fête]] pose la question de votre place dans un groupe ; la danse pose celle du corps et du rythme partagé, même à deux dans une cuisine. Sur une [[s:stage|scène]], on danse pour être jugé, ce qui déplace le rêve vers la performance. À un [[s:wedding|mariage]], la danse devient un rite et un engagement. [[s:kissing|Embrasser]] dit le désir plus directement, là où danser le laisse en suspens. Et danser avec une [[s:deceased-person|personne décédée]] tient davantage du deuil que de la fête. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Danser avec quelqu'un", "Qui menait, et vos pas s'accordaient-ils ? Danser à deux met en jeu l'accord avec l'autre : qui guide, qui s'adapte. Le rêve peut accompagner une relation qui trouve son rythme, ou qui le cherche encore. Si vous vous marchiez sur les pieds, demandez-vous où cela se produit dans la journée."],
+        ["Danser seul", "Vous sentiez-vous libre, ou attendiez-vous quelqu'un ? Danser seul peut accompagner une liberté retrouvée et le plaisir de ne dépendre de personne. Avec de la tristesse, il rejoint parfois l'absence d'un partenaire. Y avait-il de la musique, et quelqu'un vous regardait-il ?"],
+        ["Danser avec un proche décédé", "Quelle musique jouait, et cette personne paraissait-elle en bonne santé ? Beaucoup de personnes en deuil racontent ce rêve comme un moment doux. Il peut accompagner le manque ou une date qui approche. Ce n'est pas la preuve d'une visite : notez ce que vous avez ressenti au réveil."],
+        ["Danser avec un inconnu", "Lui faisiez-vous confiance pour vous guider ? Un partenaire inconnu met en jeu la rencontre et la capacité à suivre ou à mener sans se connaître. Le rêve peut accompagner une nouvelle relation ou une part de vous que vous découvrez. Voyiez-vous son visage ?"],
+        ["Danser en groupe", "Étiez-vous dans le rythme des autres, ou à contretemps ? Une ronde, une chorégraphie ou une piste pleine mettent en jeu l'appartenance et le fait d'avancer ensemble. Être à contretemps fait souvent écho à un décalage dans une équipe ou une famille. Qui donnait le tempo ?"],
+        ["Danser en public", "Aimiez-vous qu'on vous regarde, ou cherchiez-vous à vous cacher ? Danser devant les autres met en jeu le regard porté sur votre corps et l'envie d'être vu. Le rêve peut accompagner une prise de parole, une exposition ou une timidité que vous cherchez à dépasser. Qui applaudissait ?"]
+      ]
+    },
+    "en": {
+      "slug": "dancing",
+      "name": "Dancing",
+      "seoTitle": "dancing, dancing with someone, alone or with someone who has died",
+      "documentTitle": "Dreaming About Dancing: Partner, Alone, Public",
+      "documentMetaDescription": "Dreaming of dancing with someone, alone, in public or with someone who has died: what the scene may say about being in step with others and with yourself.",
+      "shortDescription": "Dancing in a dream is music you can barely hear, a body that knows what to do, and someone opposite you who follows or leads. It is often associated with being in step with another person, letting go and the joy of being in your body. Look first at whether you were leading, following, or dancing with no one.",
+      "askYourself": [
+        "Was I leading, was I following, or was I dancing without a partner?",
+        "Was my body free, or was I watching my steps and the people looking?",
+        "Who am I in step with right now, and whose toes do I keep treading on?"
+      ],
+      "faq": [
+        ["What does it mean to dream about dancing?", "Dancing is often associated with being in step with someone, with letting go and with the pleasure of living in your body. The scene can go with a light period, a relationship looking for its rhythm, or a wish to express yourself. It does not predict a meeting or a wedding: look at who was leading and how you felt."],
+        ["What does it mean to dream of dancing with someone who has died?", "Dancing with a loved one who has died is a dream many bereaved people describe, often as a gentle moment. It can go with missing them, an anniversary, or a piece of music linked to them. It is not proof of a visit and it predicts nothing: note how you felt when you woke up."],
+        ["Why do I dream of dancing alone?", "Dancing alone can go with freedom regained and the pleasure of depending on no one, or on the contrary with the feeling of having no partner. It all depends on the mood of the scene. Ask yourself whether someone was watching, and whether you were waiting for someone to join you."],
+        ["What does it mean to dream of dancing with a stranger?", "An unknown partner brings up meeting and trust: following someone you do not know, or guiding them. The dream can go with a new relationship, a new colleague, or a side of yourself you are discovering. Note whether your steps matched easily."]
+      ],
+      "p": [
+        "<strong>The music comes from far away, your feet already know the steps, and a hand settles on your back to turn you round.</strong> Dancing in a dream is often associated with being in step with another person, letting go and the joy of being in your body. That is a common association, not a rule. A wedding coming up, an end-of-year party, a song heard during the day, a class you have gone back to or a body that has sat still too long are enough to start the music.",
+        "<strong>Were you leading the dance, following it, or dancing just for yourself?</strong> Dancing with someone is about being in step: who guides, who adapts, who treads on whose toes. Dancing alone can go with freedom regained, or with the absence of a partner. Dancing with someone who has died is a common grief dream, often a gentle one. With a stranger, it is about trust and meeting. In a group, the question becomes the shared rhythm, and in public, how others look at your body. None of these scenes predicts a meeting or a wedding.",
+        "<strong>Dancing, not just partying:</strong> a [[s:party|party]] raises the question of your place in a group; dancing raises the question of the body and a shared rhythm, even for two people in a kitchen. On a [[s:stage|stage]] you dance to be judged, which moves the dream towards performance. At a [[s:wedding|wedding]], the dance becomes a ritual and a commitment. [[s:kissing|Kissing]] states desire more directly, where dancing leaves it hanging. And dancing with [[s:deceased-person|someone who has died]] has more to do with grief than with celebration. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Dancing with someone", "Who was leading, and did your steps match? Dancing as a pair is about being in step with the other person: who guides, who adapts. The dream can go with a relationship finding its rhythm, or still looking for it. If you kept treading on each other's toes, ask yourself where that happens in the daytime."],
+        ["Dancing alone", "Did you feel free, or were you waiting for someone? Dancing alone can go with freedom regained and the pleasure of depending on no one. With sadness in it, it sometimes joins the absence of a partner. Was there music, and was anyone watching you?"],
+        ["Dancing with someone who has died", "What music was playing, and did this person look well? Many bereaved people describe this dream as a gentle moment. It can go with missing them or with a date coming up. It is not proof of a visit: note how you felt when you woke up."],
+        ["Dancing with a stranger", "Did you trust them to guide you? An unknown partner brings up meeting, and the ability to follow or lead without knowing each other. The dream can go with a new relationship, or a side of yourself you are discovering. Could you see their face?"],
+        ["Dancing in a group", "Were you in time with the others, or off the beat? A circle dance, a routine or a full dance floor brings up belonging and moving forward together. Being off the beat often echoes being out of step in a team or a family. Who was setting the tempo?"],
+        ["Dancing in public", "Did you like being watched, or were you trying to hide? Dancing in front of others brings up how your body is looked at and the wish to be seen. The dream can go with speaking up, being exposed, or a shyness you are trying to get past. Who was clapping?"]
+      ]
+    },
+    "es": {
+      "slug": "bailar",
+      "name": "Bailar",
+      "seoTitle": "bailar, bailar con alguien, a solas o con un ser querido fallecido",
+      "documentTitle": "Soñar con bailar: en pareja, a solas o en público",
+      "documentMetaDescription": "Soñar con bailar con alguien, a solas, en público o con un ser querido que murió: qué puede decir la escena del compás con los demás y contigo.",
+      "shortDescription": "Bailar en sueños es una música que apenas se oye, un cuerpo que sabe qué hacer y alguien enfrente que sigue o que lleva. Se asocia a menudo con el compás con el otro, con soltarse y con la alegría de estar en el propio cuerpo. Fíjate primero en si llevabas, seguías o bailabas sin nadie.",
+      "askYourself": [
+        "¿Llevaba yo, seguía, o bailaba sin pareja?",
+        "¿Tenía el cuerpo libre, o vigilaba mis pasos y las miradas?",
+        "¿Con quién voy al compás ahora mismo, y a quién le piso los pies?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con bailar?", "Bailar se asocia a menudo con el compás con el otro, con soltarse y con el placer de habitar el propio cuerpo. La escena puede acompañar una época ligera, una relación que busca su ritmo o unas ganas de expresarte. No anuncia un encuentro ni una boda: fíjate en quién llevaba y en cómo te sentías."],
+        ["¿Qué significa soñar que bailo con una persona fallecida?", "Bailar con un ser querido que murió es un sueño que cuentan muchas personas en duelo, a menudo como un momento dulce. Puede acompañar la falta, un aniversario o una música ligada a esa persona. No es la prueba de una visita ni anuncia nada: anota qué sentiste al despertar."],
+        ["¿Por qué sueño que bailo a solas?", "Bailar a solas puede acompañar una libertad recuperada y el placer de no depender de nadie o, al contrario, la sensación de no tener pareja. Todo depende del ánimo de la escena. Pregúntate si alguien te miraba, y si esperabas que alguien se uniera."],
+        ["¿Qué significa soñar que bailo con un desconocido?", "Una pareja desconocida pone en juego el encuentro y la confianza: seguir a alguien que no conoces, o guiarlo. El sueño puede acompañar una relación nueva, un compañero nuevo o una parte de ti que estás descubriendo. Anota si vuestros pasos encajaban con facilidad."]
+      ],
+      "p": [
+        "<strong>La música viene de lejos, tus pies ya se saben los pasos, y una mano se posa en tu espalda para hacerte girar.</strong> Bailar en sueños se asocia a menudo con el compás con el otro, con soltarse y con la alegría de estar en el propio cuerpo. Es una asociación frecuente, no una regla. Una boda cercana, una fiesta de fin de año, una canción oída durante el día, unas clases retomadas o un cuerpo que lleva demasiado tiempo sentado bastan para que empiece la música.",
+        "<strong>¿Llevabas el baile, lo seguías o bailabas solo para ti?</strong> Bailar con alguien pone en juego el compás: quién guía, quién se adapta, quién pisa a quién. Bailar a solas puede acompañar una libertad recuperada o la ausencia de pareja. Bailar con un ser querido fallecido es un sueño frecuente del duelo, a menudo dulce. Con un desconocido, se trata de confianza y de encuentro. En grupo, la pregunta pasa a ser el ritmo común, y en público, la mirada de los demás sobre tu cuerpo. Ninguna de estas escenas anuncia un encuentro ni una boda.",
+        "<strong>Bailar, no solo ir de fiesta:</strong> la [[s:party|fiesta]] plantea la pregunta de tu sitio en un grupo; el baile plantea la del cuerpo y el ritmo compartido, aunque sean dos personas en una cocina. En un [[s:stage|escenario]] se baila para ser juzgado, y eso lleva el sueño hacia la actuación. En una [[s:wedding|boda]], el baile se vuelve rito y compromiso. [[s:kissing|Besar]] dice el deseo de forma más directa, donde bailar lo deja en suspenso. Y bailar con una [[s:deceased-person|persona fallecida]] tiene más de duelo que de fiesta. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Bailar con alguien", "¿Quién llevaba, y encajaban vuestros pasos? Bailar en pareja pone en juego el compás con el otro: quién guía, quién se adapta. El sueño puede acompañar una relación que encuentra su ritmo, o que aún lo busca. Si os pisabais, pregúntate dónde ocurre eso durante el día."],
+        ["Bailar a solas", "¿Te sentías libre, o esperabas a alguien? Bailar a solas puede acompañar una libertad recuperada y el placer de no depender de nadie. Con tristeza, a veces se une a la ausencia de pareja. ¿Había música, y te miraba alguien?"],
+        ["Bailar con un ser querido que murió", "¿Qué música sonaba, y esa persona tenía buen aspecto? Muchas personas en duelo cuentan este sueño como un momento dulce. Puede acompañar la falta o una fecha que se acerca. No es la prueba de una visita: anota qué sentiste al despertar."],
+        ["Bailar con un desconocido", "¿Confiabas en que te guiara? Una pareja desconocida pone en juego el encuentro y la capacidad de seguir o llevar sin conoceros. El sueño puede acompañar una relación nueva o una parte de ti que estás descubriendo. ¿Le veías la cara?"],
+        ["Bailar en grupo", "¿Ibas al ritmo de los demás, o a destiempo? Un corro, una coreografía o una pista llena ponen en juego la pertenencia y el avanzar juntos. Ir a destiempo suele hacer eco de un desajuste en un equipo o una familia. ¿Quién marcaba el tempo?"],
+        ["Bailar en público", "¿Te gustaba que te miraran, o querías esconderte? Bailar delante de otros pone en juego la mirada sobre tu cuerpo y las ganas de ser visto. El sueño puede acompañar una intervención en público, una exposición o una timidez que intentas superar. ¿Quién aplaudía?"]
+      ]
+    },
+    "de": {
+      "slug": "tanzen",
+      "name": "Tanzen",
+      "seoTitle": "Tanzen, vom Tanz zu zweit, allein oder mit Verstorbenen",
+      "documentTitle": "Vom Tanzen träumen: zu zweit oder allein",
+      "documentMetaDescription": "Vom Tanzen mit jemandem, allein, vor anderen oder mit einem verstorbenen Menschen träumen: was die Szene über den Gleichklang mit anderen sagen kann.",
+      "shortDescription": "Tanzen im Traum ist Musik, die man kaum hört, ein Körper, der weiß, was zu tun ist, und ein Gegenüber, das folgt oder führt. Der Traum wird oft mit dem Gleichklang mit einem anderen, mit Loslassen und der Freude am eigenen Körper verbunden. Achte zuerst darauf, ob du geführt hast, gefolgt bist oder ohne jemanden getanzt hast.",
+      "askYourself": [
+        "Habe ich geführt, bin ich gefolgt, oder habe ich ohne Partner getanzt?",
+        "War mein Körper frei, oder habe ich auf meine Schritte und die Blicke geachtet?",
+        "Mit wem bin ich gerade im Takt, und wem trete ich ständig auf die Füße?"
+      ],
+      "faq": [
+        ["Was bedeutet es, vom Tanzen zu träumen?", "Tanzen wird oft mit dem Gleichklang mit einem anderen, mit Loslassen und der Freude verbunden, im eigenen Körper zu sein. Die Szene kann eine leichte Zeit begleiten, eine Beziehung, die ihren Rhythmus sucht, oder den Wunsch, dich auszudrücken. Sie sagt weder eine Begegnung noch eine Hochzeit voraus: Achte darauf, wer geführt hat und wie du dich gefühlt hast."],
+        ["Was bedeutet es, im Traum mit einem Verstorbenen zu tanzen?", "Mit einem verstorbenen geliebten Menschen zu tanzen ist ein Traum, den viele Trauernde erzählen, oft als sanften Moment. Er kann das Vermissen begleiten, einen Jahrestag oder eine Musik, die mit diesem Menschen verbunden ist. Er ist kein Beweis für einen Besuch und kündigt nichts an: Notiere, wie du dich beim Aufwachen gefühlt hast."],
+        ["Warum träume ich davon, allein zu tanzen?", "Allein zu tanzen kann eine wiedergewonnene Freiheit begleiten und die Freude, von niemandem abzuhängen, oder im Gegenteil das Gefühl, keinen Partner zu haben. Alles hängt von der Stimmung der Szene ab. Frag dich, ob dir jemand zugesehen hat und ob du darauf gewartet hast, dass jemand dazukommt."],
+        ["Was bedeutet es, im Traum mit einem Fremden zu tanzen?", "Ein unbekannter Partner bringt Begegnung und Vertrauen ins Spiel: jemandem zu folgen, den du nicht kennst, oder ihn zu führen. Der Traum kann eine neue Beziehung begleiten, einen neuen Kollegen oder eine Seite an dir, die du gerade entdeckst. Notiere, ob eure Schritte leicht zusammenpassten."]
+      ],
+      "p": [
+        "<strong>Die Musik kommt von weit her, deine Füße kennen die Schritte schon, und eine Hand legt sich auf deinen Rücken, um dich zu drehen.</strong> Tanzen im Traum wird oft mit dem Gleichklang mit einem anderen, mit Loslassen und der Freude am eigenen Körper verbunden. Das ist eine häufige Verbindung, keine Regel. Eine bevorstehende Hochzeit, eine Feier zum Jahresende, ein Lied vom Tag, ein wieder aufgenommener Kurs oder ein Körper, der zu lange gesessen hat, reichen, damit die Musik einsetzt.",
+        "<strong>Hast du den Tanz geführt, bist du gefolgt, oder hast du nur für dich getanzt?</strong> Mit jemandem zu tanzen dreht sich um den Gleichklang: wer führt, wer sich anpasst, wer wem auf die Füße tritt. Allein zu tanzen kann eine wiedergewonnene Freiheit begleiten oder das Fehlen eines Partners. Mit einem Verstorbenen zu tanzen ist ein häufiger Trauertraum, oft ein sanfter. Mit einem Fremden geht es um Vertrauen und Begegnung. In der Gruppe wird der gemeinsame Rhythmus zur Frage, vor Publikum der Blick der anderen auf deinen Körper. Keine dieser Szenen sagt eine Begegnung oder eine Hochzeit voraus.",
+        "<strong>Tanzen, nicht nur Feiern:</strong> Die [[s:party|Feier]] stellt die Frage nach deinem Platz in einer Gruppe; der Tanz stellt die nach dem Körper und dem gemeinsamen Rhythmus, selbst zu zweit in der Küche. Auf einer [[s:stage|Bühne]] tanzt man, um beurteilt zu werden, was den Traum zur Leistung hin verschiebt. Auf einer [[s:wedding|Hochzeit]] wird der Tanz zu einem Ritual und einem Versprechen. [[s:kissing|Küssen]] spricht das Begehren direkter aus, wo Tanzen es in der Schwebe lässt. Und mit [[s:deceased-person|Verstorbenen]] zu tanzen hat mehr mit Trauer als mit Feiern zu tun. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Mit jemandem tanzen", "Wer hat geführt, und haben eure Schritte zusammengepasst? Zu zweit zu tanzen dreht sich um den Gleichklang mit dem anderen: wer führt, wer sich anpasst. Der Traum kann eine Beziehung begleiten, die ihren Rhythmus findet oder noch sucht. Wenn ihr euch auf die Füße getreten seid, frag dich, wo das am Tag passiert."],
+        ["Allein tanzen", "Hast du dich frei gefühlt, oder hast du auf jemanden gewartet? Allein zu tanzen kann eine wiedergewonnene Freiheit begleiten und die Freude, von niemandem abzuhängen. Mit Traurigkeit darin hängt es manchmal mit dem Fehlen eines Partners zusammen. Gab es Musik, und hat dir jemand zugesehen?"],
+        ["Mit einem verstorbenen Menschen tanzen", "Welche Musik lief, und sah dieser Mensch gesund aus? Viele Trauernde erzählen diesen Traum als sanften Moment. Er kann das Vermissen begleiten oder ein nahendes Datum. Das ist kein Beweis für einen Besuch: Notiere, wie du dich beim Aufwachen gefühlt hast."],
+        ["Mit einem Fremden tanzen", "Hast du ihm zugetraut, dich zu führen? Ein unbekannter Partner bringt Begegnung ins Spiel und die Fähigkeit, zu folgen oder zu führen, ohne einander zu kennen. Der Traum kann eine neue Beziehung begleiten oder eine Seite an dir, die du entdeckst. Konntest du sein Gesicht sehen?"],
+        ["In der Gruppe tanzen", "Warst du im Takt der anderen oder daneben? Ein Reigen, eine Choreografie oder eine volle Tanzfläche bringen Zugehörigkeit und gemeinsames Vorankommen ins Spiel. Aus dem Takt zu sein greift oft eine Unstimmigkeit in einem Team oder einer Familie auf. Wer hat das Tempo vorgegeben?"],
+        ["Vor Publikum tanzen", "Hat es dir gefallen, angesehen zu werden, oder wolltest du dich verstecken? Vor anderen zu tanzen bringt den Blick auf deinen Körper ins Spiel und den Wunsch, gesehen zu werden. Der Traum kann einen Auftritt begleiten, ein Sichzeigen oder eine Schüchternheit, die du überwinden willst. Wer hat geklatscht?"]
+      ]
+    },
+    "it": {
+      "slug": "ballare",
+      "name": "Ballare",
+      "seoTitle": "ballare, ballare con qualcuno, da soli o con una persona morta",
+      "documentTitle": "Sognare di ballare: in coppia o da soli",
+      "documentMetaDescription": "Sognare di ballare con qualcuno, da soli, in pubblico o con una persona cara che non c'è più: cosa può dire la scena della sintonia con gli altri.",
+      "shortDescription": "Ballare in sogno è una musica che si sente appena, un corpo che sa cosa fare e qualcuno di fronte che segue o che guida. Viene spesso associato alla sintonia con l'altro, al lasciarsi andare e alla gioia di stare nel proprio corpo. Guarda prima di tutto se guidavi, seguivi o ballavi senza nessuno.",
+      "askYourself": [
+        "Guidavo io, seguivo, o ballavo senza un partner?",
+        "Il mio corpo era libero, o controllavo i passi e gli sguardi?",
+        "Con chi sono a tempo in questo periodo, e a chi continuo a pestare i piedi?"
+      ],
+      "faq": [
+        ["Cosa significa sognare di ballare?", "Ballare viene spesso associato alla sintonia con l'altro, al lasciarsi andare e al piacere di abitare il proprio corpo. La scena può accompagnare un periodo leggero, una relazione che cerca il suo ritmo o una voglia di esprimersi. Non annuncia un incontro né un matrimonio: guarda chi guidava e come ti sentivi."],
+        ["Cosa significa sognare di ballare con una persona morta?", "Ballare con una persona cara che non c'è più è un sogno che molte persone in lutto raccontano, spesso come un momento dolce. Può accompagnare la mancanza, un anniversario o una musica legata a lei. Non è la prova di una visita e non annuncia nulla: annota cosa hai provato al risveglio."],
+        ["Perché sogno di ballare da solo?", "Ballare da soli può accompagnare una libertà ritrovata e il piacere di non dipendere da nessuno o, al contrario, la sensazione di non avere un partner. Tutto dipende dall'umore della scena. Chiediti se qualcuno ti guardava, e se aspettavi che qualcuno ti raggiungesse."],
+        ["Cosa significa sognare di ballare con uno sconosciuto?", "Un partner sconosciuto mette in gioco l'incontro e la fiducia: seguire qualcuno che non conosci, o guidarlo. Il sogno può accompagnare una nuova relazione, un nuovo collega o una parte di te che stai scoprendo. Annota se i vostri passi si accordavano con facilità."]
+      ],
+      "p": [
+        "<strong>La musica arriva da lontano, i tuoi piedi conoscono già i passi, e una mano ti si posa sulla schiena per farti girare.</strong> Ballare in sogno viene spesso associato alla sintonia con l'altro, al lasciarsi andare e alla gioia di stare nel proprio corpo. È un'associazione frequente, non una regola. Un matrimonio in arrivo, una festa di fine anno, una canzone sentita durante il giorno, un corso ripreso o un corpo rimasto seduto troppo a lungo bastano a far partire la musica.",
+        "<strong>Guidavi il ballo, lo seguivi, o ballavi solo per te?</strong> Ballare con qualcuno mette in gioco la sintonia: chi guida, chi si adatta, chi pesta i piedi a chi. Ballare da soli può accompagnare una libertà ritrovata o l'assenza di un partner. Ballare con una persona morta è un sogno frequente nel lutto, spesso dolce. Con uno sconosciuto si tratta di fiducia e di incontro. In gruppo la domanda diventa il ritmo comune, e in pubblico lo sguardo degli altri sul tuo corpo. Nessuna di queste scene prevede un incontro o un matrimonio.",
+        "<strong>Ballare, non solo fare festa:</strong> la [[s:party|festa]] pone la domanda del tuo posto in un gruppo; il ballo pone quella del corpo e del ritmo condiviso, anche in due in una cucina. Su un [[s:stage|palco]] si balla per essere giudicati, e questo sposta il sogno verso la prestazione. A un [[s:wedding|matrimonio]] il ballo diventa un rito e un impegno. [[s:kissing|Baciare]] dice il desiderio in modo più diretto, là dove ballare lo lascia in sospeso. E ballare con una [[s:deceased-person|persona morta]] ha più a che fare con il lutto che con la festa. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Ballare con qualcuno", "Chi guidava, e i vostri passi si accordavano? Ballare in coppia mette in gioco la sintonia con l'altro: chi guida, chi si adatta. Il sogno può accompagnare una relazione che trova il suo ritmo, o che lo sta ancora cercando. Se vi pestavate i piedi, chiediti dove succede durante il giorno."],
+        ["Ballare da soli", "Ti sentivi libero, o aspettavi qualcuno? Ballare da soli può accompagnare una libertà ritrovata e il piacere di non dipendere da nessuno. Con un fondo di tristezza, si lega a volte all'assenza di un partner. C'era musica, e qualcuno ti guardava?"],
+        ["Ballare con una persona cara che non c'è più", "Che musica suonava, e questa persona sembrava in salute? Molte persone in lutto raccontano questo sogno come un momento dolce. Può accompagnare la mancanza o una data che si avvicina. Non è la prova di una visita: annota cosa hai provato al risveglio."],
+        ["Ballare con uno sconosciuto", "Ti fidavi a farti guidare? Un partner sconosciuto mette in gioco l'incontro e la capacità di seguire o guidare senza conoscersi. Il sogno può accompagnare una nuova relazione o una parte di te che stai scoprendo. Riuscivi a vederlo in faccia?"],
+        ["Ballare in gruppo", "Eri a tempo con gli altri, o fuori tempo? Un girotondo, una coreografia o una pista piena mettono in gioco l'appartenenza e l'andare avanti insieme. Essere fuori tempo riprende spesso uno sfasamento in una squadra o in una famiglia. Chi dava il tempo?"],
+        ["Ballare in pubblico", "Ti piaceva essere guardato, o cercavi di nasconderti? Ballare davanti agli altri mette in gioco lo sguardo sul tuo corpo e la voglia di essere visto. Il sogno può accompagnare un intervento in pubblico, un'esposizione o una timidezza che cerchi di superare. Chi applaudiva?"]
+      ]
+    },
+    "pt": {
+      "slug": "dancar",
+      "name": "Dançar",
+      "seoTitle": "dançar, dançar com alguém, sozinho ou com quem já morreu",
+      "documentTitle": "Sonhar que está dançando: a dois ou sozinho",
+      "documentMetaDescription": "Sonhou que dançava com alguém, sozinho, em público ou com uma pessoa querida que já morreu? Veja o que a cena pode dizer sobre sintonia com os outros.",
+      "shortDescription": "Dançar em sonho é uma música que mal se ouve, um corpo que sabe o que fazer e alguém à frente que acompanha ou conduz. Costuma ser associado à sintonia com o outro, a se soltar e à alegria de estar no próprio corpo. Observe primeiro se você conduzia, acompanhava ou dançava sem ninguém.",
+      "askYourself": [
+        "Eu conduzia, acompanhava, ou dançava sem par?",
+        "Meu corpo estava livre, ou eu vigiava os passos e os olhares?",
+        "Com quem eu estou no ritmo neste momento, e no pé de quem eu vivo pisando?"
+      ],
+      "faq": [
+        ["O que significa sonhar que estou dançando?", "Dançar costuma ser associado à sintonia com o outro, a se soltar e ao prazer de habitar o próprio corpo. A cena pode acompanhar uma fase leve, um relacionamento que procura o seu ritmo ou uma vontade de se expressar. Ela não anuncia encontro nem casamento: observe quem conduzia e como você se sentia."],
+        ["O que significa sonhar que danço com uma pessoa que já morreu?", "Dançar com alguém querido que já morreu é um sonho que muitas pessoas em luto contam, quase sempre como um momento doce. Ele pode acompanhar a saudade, um aniversário ou uma música ligada a essa pessoa. Não é prova de visita nem anuncia nada: anote o que você sentiu ao acordar."],
+        ["Por que sonhei que dançava sozinho?", "Dançar sozinho pode acompanhar uma liberdade reencontrada e o prazer de não depender de ninguém ou, ao contrário, a sensação de não ter par. Tudo depende do clima da cena. Pergunte-se se alguém olhava para você, e se você esperava que alguém se juntasse."],
+        ["O que significa sonhar que danço com um desconhecido?", "Um par desconhecido põe em jogo o encontro e a confiança: acompanhar alguém que você não conhece, ou conduzir essa pessoa. O sonho pode acompanhar um relacionamento novo, um colega novo ou um lado seu que você está descobrindo. Anote se os passos de vocês combinavam com facilidade."]
+      ],
+      "p": [
+        "<strong>A música vem de longe, os seus pés já sabem os passos, e uma mão pousa nas suas costas para fazer você girar.</strong> Dançar em sonho costuma ser associado à sintonia com o outro, a se soltar e à alegria de estar no próprio corpo. É uma associação frequente, não uma regra. Um casamento chegando, uma festa de fim de ano, uma música ouvida durante o dia, uma aula retomada ou um corpo que ficou sentado tempo demais bastam para a música começar.",
+        "<strong>Você conduzia a dança, acompanhava ou dançava só para você?</strong> Dançar com alguém põe em jogo a sintonia: quem conduz, quem se adapta, quem pisa no pé de quem. Dançar sozinho pode acompanhar uma liberdade reencontrada ou a falta de um par. Dançar com alguém que já morreu é um sonho frequente do luto, quase sempre doce. Com um desconhecido, trata-se de confiança e de encontro. Em grupo, a pergunta passa a ser o ritmo comum, e em público, o olhar dos outros sobre o seu corpo. Nenhuma dessas cenas prevê encontro ou casamento.",
+        "<strong>Dançar, não só festejar:</strong> a festa levanta a pergunta do seu lugar em um grupo; a dança levanta a do corpo e do ritmo dividido, mesmo a dois em uma cozinha. Em um palco, dança-se para ser avaliado, o que leva o sonho para o desempenho. Em um casamento, a dança vira rito e compromisso. Beijar diz o desejo de forma mais direta, enquanto dançar deixa esse desejo em suspenso. E dançar com alguém que já morreu tem mais a ver com o luto do que com a festa. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Dançar com alguém", "Quem conduzia, e os passos de vocês combinavam? Dançar a dois põe em jogo a sintonia com o outro: quem conduz, quem se adapta. O sonho pode acompanhar um relacionamento que encontra o seu ritmo, ou que ainda procura. Se vocês pisavam no pé um do outro, pergunte-se onde isso acontece durante o dia."],
+        ["Dançar sozinho", "Você se sentia livre, ou esperava alguém? Dançar sozinho pode acompanhar uma liberdade reencontrada e o prazer de não depender de ninguém. Com tristeza, ele às vezes se liga à falta de um par. Havia música, e alguém olhava para você?"],
+        ["Dançar com alguém que já morreu", "Que música tocava, e essa pessoa parecia bem de saúde? Muitas pessoas em luto contam esse sonho como um momento doce. Ele pode acompanhar a saudade ou uma data que se aproxima. Não é prova de visita: anote o que você sentiu ao acordar."],
+        ["Dançar com um desconhecido", "Você confiava nele para conduzir? Um par desconhecido põe em jogo o encontro e a capacidade de acompanhar ou conduzir sem se conhecer. O sonho pode acompanhar um relacionamento novo ou um lado seu que você está descobrindo. Você via o rosto dele?"],
+        ["Dançar em grupo", "Você estava no ritmo dos outros, ou fora do compasso? Uma roda, uma coreografia ou uma pista cheia põem em jogo o pertencimento e o avançar junto. Estar fora do compasso costuma fazer eco a um descompasso em uma equipe ou em uma família. Quem dava o tempo?"],
+        ["Dançar em público", "Você gostava de ser olhado, ou queria se esconder? Dançar diante dos outros põe em jogo o olhar sobre o seu corpo e a vontade de ser visto. O sonho pode acompanhar uma fala em público, uma exposição ou uma timidez que você tenta vencer. Quem aplaudia?"]
+      ]
+    }
+  }
+}
