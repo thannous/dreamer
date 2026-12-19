@@ -1,15 +1,18 @@
 # Lot 260 : 20 symboles et le guide « Rêves de fin d'année »
 
-Textes prêts, pas encore branchés au dictionnaire. Le lot attend ses images : sans elles,
-`npm run docs:check` s'arrête sur « missing dedicated image in symbol-image-assets.json » pour
-chacune des 20 fiches. Les prompts et le format des images sont dans
+Les textes et les illustrations sont prêts pour l'intégration. L'inventaire de travail ajoute
+951 fichiers aux 14 239 médias précédents. Seul un reçu CDN complet pour cette version permet
+d'activer sa diffusion. Les prompts et le format des images sont dans
 [symboles-lot-260-handoff-codex.md](../../../doc_web_interne/docs/symboles-lot-260-handoff-codex.md).
+Les [repères de profondeur pour Claude](../../../doc_web_interne/docs/symboles-lot-260-relief.md)
+distinguent les deux textures animées de la future parallaxe 3D.
 
 ## Ce que contient le dossier
 
 | Fichier | Rôle |
 | --- | --- |
 | `images.json` | Les 20 symboles dans l'ordre du lot, leurs trois scènes et l'illustration du guide |
+| [`artwork.json`](artwork.json) | Empreintes des archives et des originaux, identifiants des scènes et réglages des deux effets par cadrage |
 | `symbols/<id>.json` | Une fiche par symbole, six langues (en, fr, es, de, it, pt) |
 | `guide.json` | Le guide, au format d'une entrée de `docs-src/static/data/curation-pages.json` |
 
@@ -48,7 +51,9 @@ jewelry, urinating, eggs, meat, insects, wedding-dress, fruit, cleaning, smoking
 - Les textes sont saisis avec des espaces simples et des apostrophes droites. L'intégration pose les
   espaces insécables du français et les apostrophes typographiques de l'italien, puis ajoute le
   paragraphe « Méthode » de chaque langue (pas en portugais), comme sur les fiches existantes.
-- Les trois premières variations anglaises portent le nom des trois scènes de `images.json`.
+- Les trois premières variations de chaque langue correspondent aux trois scènes dans l'ordre.
+  Garder les identifiants de `artwork.json` et les titres du catalogue intégré. Voyage et Bijoux
+  emploient des orthographes anglaises différentes dans le brief et sur la page.
 
 ## Brancher le lot
 
@@ -70,7 +75,7 @@ jewelry, urinating, eggs, meat, insects, wedding-dress, fruit, cleaning, smoking
    `supabase/functions/api/lib/dreamSymbolIds.ts`.
 
 3. Images, par la chaîne habituelle des packs : `docs-src/config/symbol-image-assets.json`,
-   `constants/symbolIllustrations.ts`, les configs d'atlas et de scènes, `docs-src/config/symbol-rollout.json`,
+   `npm run symbols:illustrations:sync`, les configs d'atlas et de scènes, `docs-src/config/symbol-rollout.json`,
    et `"guide.holiday-winter-dream-symbols": "holiday-winter-dream-symbols-v1"` dans
    `docs-src/config/page-illustrations.json`.
 
