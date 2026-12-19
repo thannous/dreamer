@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { mediaCredentials } = require('./lib/media-credentials');
 const { MANIFEST, STATIC, MIME, sha256, readMedia, inventory, localPath,
   parallel, download, hydrate, verifyLocal, assertRemoteReceipt } = require('./lib/site-media');
 const { APP_RECEIPT, appSourcePath, objectKey, appMediaUrl, appInventory, writeAppManifest, readAppMedia,
@@ -37,11 +38,7 @@ function r2Client(config) {
   if (!/^[a-f0-9]{32}$/.test(config.accountId) || !/^[a-z0-9-]{3,63}$/.test(config.bucket)) {
     throw new Error('Configure the existing Cloudflare account and the dedicated bucket first');
   }
-  // Credentials belong in an ignored private file or the caller environment, never the manifest or logs.
-  const credentials = process.env.NOCTALIA_MEDIA_CREDENTIALS
-    ? JSON.parse(fs.readFileSync(process.env.NOCTALIA_MEDIA_CREDENTIALS, 'utf8'))
-    : { accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY };
-  if (!credentials.accessKeyId || !credentials.secretAccessKey) throw new Error('A bucket-scoped R2 Object Read & Write key is required');
+  const credentials = mediaCredentials(config);
   const { S3Client } = require('@aws-sdk/client-s3');
   return new S3Client({ region: 'auto', endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
     credentials, maxAttempts: 3, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
@@ -159,7 +156,8 @@ async function main(args = process.argv.slice(2), root = ROOT) {
   const [command] = args;
   if (args.length !== 1) throw new Error('Pass exactly one media command; see --help');
   if (command === '--help') {
-    console.log('site-media: inventory | status | hydrate | refresh | upload | verify | detach | app-inventory | app-upload | app-verify\n' +
+    console.log('site-media: inventory | status | hydrate | refresh | credentials-check | upload | verify | detach | app-inventory | app-upload | app-verify\n' +
+      'credentials-check reads and validates the credential pair without contacting R2;\n' +
       'refresh re-encodes from current inputs then inventories a new media release;\n' +
       'inventory records every img file; upload copies to the configured R2 release without overwrites;\n' +
       'verify reads every CDN object back; detach removes verified paths only from Git, preserving local files/history.\n' +
@@ -189,6 +187,13 @@ async function main(args = process.argv.slice(2), root = ROOT) {
     return;
   }
   if (command === 'hydrate') return hydrate(root);
+  if (command === 'credentials-check') {
+    const media = readMedia(root);
+    if (!media) throw new Error('Configure the media bucket first');
+    mediaCredentials(media.config);
+    console.log('[site-media] Credential pair loaded. No R2 request sent.');
+    return;
+  }
   if (command === 'upload') return console.log(JSON.stringify(await upload(root)));
   if (command === 'verify') return console.log(JSON.stringify(await verifyRemote(root)));
   if (command === 'detach') return console.log(JSON.stringify(detach(root)));
