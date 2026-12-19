@@ -963,10 +963,12 @@
   // son relief quand elle approche de l'écran, une seule à la fois. Sans ce bloc (banc de réglage), rien ne
   // démarre seul.
   // Le moteur commun (js/symbol-living) reste en place : ses calques sont masqués tant que le relief tourne,
-  // et reviennent s'il s'arrête (mouvement réduit, appareil trop lent, pas de carte graphique).
+  // et reviennent s'il s'arrête (mouvement réduit, appareil trop lent, pas de carte graphique). À l'impression,
+  // le canevas s'efface devant l'image de la page.
   var STYLE_ID = 'symbol-relief-style';
   var STYLE = '[data-relief]{touch-action:pan-y pinch-zoom}' +
-    '[data-relief="running"] .slp-stage,[data-relief="paused"] .slp-stage{visibility:hidden}';
+    '[data-relief="running"] .slp-stage,[data-relief="paused"] .slp-stage{visibility:hidden}' +
+    '@media print{.srl-canvas{display:none!important}}';
 
   function merge() {
     var out = {};
@@ -985,6 +987,9 @@
   function site(page) {
     // Essais : window.SymbolReliefOptions = { software, unguarded, capture } avant le chargement de la page.
     var opts = root.SymbolReliefOptions || {};
+    // Économie de données ou réseau lent : la fiche garde ses images, sans les fichiers du relief.
+    var net = root.navigator && root.navigator.connection;
+    if (net && (net.saveData || /(^|-)2g$|^3g$/.test(net.effectiveType || ''))) return;
     var common = { cors: true, hardware: !opts.software, guard: !opts.unguarded, capture: !!opts.capture, intensity: page.intensity, cine: page.cine, spark: page.spark, motes: page.motes };
     var api = { hero: null, scene: null };
     // Un appareil qui n'a pas tenu le relief n'est pas relancé au prochain changement de cadrage ou de scène.

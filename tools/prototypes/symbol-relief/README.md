@@ -29,9 +29,11 @@ ni construit ni publié par `docs:build` : il sert à régler un tableau avant d
   seule à la fois.
 - **Moteur commun.** `js/symbol-living` reste chargé. Ses calques sont masqués tant que le relief
   tourne, et reviennent s'il s'arrête.
-- **Repli.** Sans carte graphique (rendu logiciel), avec la réduction des animations, ou si un fichier
-  manque, la fiche reste telle qu'avant et rien n'est téléchargé. Un appareil qui reste trois
-  secondes sous 22 images par seconde perd le rendu Cinéma, puis le relief s'il ne remonte pas.
+- **Repli.** Sans carte graphique (rendu logiciel), avec la réduction des animations, en économie de
+  données ou sur un réseau 2G ou 3G, la fiche reste telle qu'avant et rien n'est téléchargé ; de même
+  si un fichier manque. La résolution du rendu baisse d'abord ; un appareil qui reste trois secondes
+  sous 22 images par seconde à la résolution la plus basse perd le rendu Cinéma, puis le relief s'il
+  ne remonte pas. À l'impression, le canevas s'efface devant l'image de la page.
 - **Essais.** `window.SymbolReliefOptions = { software: true, unguarded: true }` avant le chargement
   force le relief sur un rendu logiciel et coupe le garde de cadence ; `window.SymbolRelief.page`
   donne les instances du héros et de la scène.

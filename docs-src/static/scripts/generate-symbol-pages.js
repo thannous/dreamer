@@ -1332,7 +1332,7 @@ function checkSymbolLivingScript() {
 // a replacement: without a graphics card, on a device that cannot hold the frame rate or with reduced
 // motion, the page keeps the shared motion above. The engine sits in a folder named after its hash;
 // the maps are small files beside it, each addressed with its own hash (immutable /js/* cache).
-const SYMBOL_RELIEF_DIR = '/js/symbol-relief/5d6c5e659cf9';
+const SYMBOL_RELIEF_DIR = '/js/symbol-relief/ddc50172802f';
 const SYMBOL_RELIEF_MAPS = '/js/symbol-relief/maps';
 const SYMBOL_RELIEF_PATH = path.join(DOCS_SRC_DIR, 'config', 'symbol-relief.json');
 function loadSymbolReliefPages() {
