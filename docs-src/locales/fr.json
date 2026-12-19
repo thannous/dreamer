@@ -37,7 +37,7 @@
   "alternativesTableJump": "Aller à une application",
   "alternativesChart": {
     "title": "11 applications de journal de rêves",
-    "scope": "Fonctions annoncées dans les sources publiques, y compris l’ancienne fiche de DreamKit.",
+    "scope": "Fonctions annoncées, y compris les archives de DreamKit et DreamMirror.",
     "labels": ["Interprétation par IA", "Saisie vocale", "Images générées", "Rêve lucide"]
   },
   "navHowItWorks": "Comment ça marche",

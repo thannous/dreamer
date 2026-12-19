@@ -37,7 +37,7 @@
   "alternativesTableJump": "Direkt zu einer App",
   "alternativesChart": {
     "title": "11 Traumtagebuch-Apps",
-    "scope": "Angaben aus öffentlichen Quellen einschließlich des früheren DreamKit-Eintrags.",
+    "scope": "Öffentliche Angaben einschließlich der früheren Einträge von DreamKit und DreamMirror.",
     "labels": ["KI-Deutung", "Spracheingabe", "Generierte Bilder", "Klarträumen"]
   },
   "navHowItWorks": "So funktioniert's",
