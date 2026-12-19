@@ -1,0 +1,1032 @@
+{
+  "schema": "noctalia.symbol-artwork/1",
+  "lot": "lot-260",
+  "tool": "OpenAI Image Gen (built-in)",
+  "archives": {
+    "sources": {
+      "file": "noctalia-lot-260-sources.zip",
+      "bytes": 339909653,
+      "sha256": "0d895bd166415819f222bd1422ac8b5be738365506181f8811b83c40efd4f289"
+    },
+    "media": {
+      "file": "noctalia-lot-260-medias.zip",
+      "bytes": 70593432,
+      "sha256": "cdeff5c88fc438ba920b8220c4d6584c1e2826ebfbbd0e420bbb0cd7d452fa9e"
+    }
+  },
+  "media": {
+    "base": "c3eb35388cb4a9acfde81103d84e7af9e193d2d564293ab950e0db07f356e9a7",
+    "release": "6aa397f9e319520f2db22e574ebe3e7dcd1138f137ea6bff97715452bf3f034b",
+    "unchanged": 14239,
+    "added": 951,
+    "addedBytes": 70367736,
+    "atlas": 760,
+    "responsive": 180,
+    "articleCovers": 0
+  },
+  "guide": {
+    "pageId": "guide.holiday-winter-dream-symbols",
+    "stem": "holiday-winter-dream-symbols-v1",
+    "master": "holiday-winter-dream-symbols-v1.png",
+    "sha256": "e3baad2852b1c866e8950c8d9c20ee837e23224f7e195b8f8afd6aebe7f849fd",
+    "width": 1536,
+    "height": 1024,
+    "derivatives": 10
+  },
+  "review": {
+    "scope": "Local French template with candidate artwork. No site delivery, personal approval or publication implied.",
+    "viewports": [
+      [
+        2560,
+        1440
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "passed": 40
+  },
+  "symbols": {
+    "christmas": {
+      "sceneIds": [
+        "a-decorated-christmas-tree",
+        "christmas-with-a-loved-one-who-has-died",
+        "christmas-out-of-season"
+      ],
+      "packSha256": "974fa88306cfac1ef825c32262027b95447860a0bd0dc73610d8393e48b4d72f",
+      "sources": {
+        "hero": "36cd9e2c74050088725d4e3b82f2d17209a38c2fa034126633bc4ed1f7766534",
+        "portrait": "1c62a16e14d4c602378185ef6ea0c864f897b4eb64d0bc13f166a1418630c861",
+        "plate": "3563ce0f2a6f768389101f4b47fafa44aed92818573017ef328565f7bcfe13f3",
+        "scene-a-decorated-christmas-tree": "2b0a20f58bb5c6a5f3c73853d0dc678b0e5740eb8ff25d9b310fc797a4439082",
+        "scene-christmas-with-a-loved-one-who-has-died": "b13e91509c20db1836c6b04eb11d056c34788e2459008e83090bc88f521d9ec4",
+        "scene-christmas-out-of-season": "d6c640974bb51f08ba90cf8ab9e785cd448c8cde654de79b3c68dad8e665297d",
+        "layer": "9b850e491a5bc41d7e8265c740e2fc5c0db01751a8894bc0b293b3100bfc6aac",
+        "accent": "b9c514406f8886a1a0e9034dc474500e44bf849961706ae5bdeb9f7fa74b9d9e"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.34,"at":[0.61,0.26]},"motion":"flow","move":[0.034,0.15],"dur":11,"op":[0.16,0.33],"depth":[-0.009,-0.025],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.19,"at":[0.84,0.42]},"motion":"pulse","dur":4.7,"op":[0.09,0.39],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.54,"at":[0.52,0.27]},"motion":"flow","move":[0.034,0.15],"dur":11,"op":[0.16,0.33],"depth":[-0.009,-0.025],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.3,"at":[0.772,0.406]},"motion":"pulse","dur":4.7,"op":[0.09,0.39],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.38,"at":[0.49,0.31]},"motion":"flow","move":[0.034,0.15],"dur":11,"op":[0.16,0.33],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.25,"at":[0.72,0.47]},"motion":"pulse","dur":4.7,"op":[0.09,0.39],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.33,"at":[0.84,0.22]},"motion":"flow","move":[0.034,0.15],"dur":11,"op":[0.176,0.363],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.21,"at":[0.57,0.45]},"motion":"pulse","dur":4.7,"op":[0.099,0.429],"blend":"screen"}
+        ],
+        "scenes": {
+          "christmas-with-a-loved-one-who-has-died": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.26,"at":[0.84,0.19]},"motion":"flow","move":[0.034,0.15],"dur":11,"op":[0.176,0.363],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.2,"at":[0.48,0.32]},"motion":"pulse","dur":4.7,"op":[0.099,0.429],"blend":"screen"}
+          ],
+          "christmas-out-of-season": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.3,"at":[0.285,0.6]},"motion":"flow","move":[0.034,0.15],"dur":11,"op":[0.176,0.363],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.32,"at":[0.5,0.5]},"motion":"pulse","dur":4.7,"op":[0.099,0.429],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "party": {
+      "sceneIds": [
+        "a-party-full-of-strangers",
+        "a-birthday-party",
+        "nobody-comes-to-your-party"
+      ],
+      "packSha256": "54c68cffcc90c2a479a4ae1edd7aee1ca4c1054b8a263b2c3b2cfdddf5fe2ca1",
+      "sources": {
+        "hero": "6c475c83b80087bf54dd0c410719d27f0e3b2672a1a47271d683c7d3e3112b8e",
+        "portrait": "538f046fd96b58788df28bebe8228e3ca612cfbef0f0c5bed47d2a390646e792",
+        "plate": "541ebb1527abeea0a61d5a57119c68a4894f05a0272428c41c69979ec3bcd709",
+        "scene-a-party-full-of-strangers": "de5854255972a218d6ad3a8a725b148dface2dcf2ef8e53ac92bd4ab59f408cd",
+        "scene-a-birthday-party": "ca76196f4903f4808f7d26e0d56200b5214eda5807501b200e7558878d361daf",
+        "scene-nobody-comes-to-your-party": "83bc74722e6ac227036dbce014c90ed4420ad129db45c171091784332f50f6d2",
+        "layer": "6035c15247ee05a7756d0c86e8784328f37c741a62958027c0089ca731e4885e",
+        "accent": "e1ef07033727b7ad5f8783c7be6c4583c6404b167a1e1c3c1d0ddf971d650067"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.62,"at":[0.67,0.37]},"motion":"flow","move":[0.061,0.16],"dur":14,"op":[0.14,0.29],"depth":[0.034,-0.108],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.4,"at":[0.7,0.16]},"motion":"pulse","dur":7.7,"op":[0.07,0.29],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.79,"at":[0.62,0.29]},"motion":"flow","move":[0.061,0.16],"dur":14,"op":[0.14,0.29],"depth":[0.034,-0.108],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.61,"at":[0.67,0.24]},"motion":"pulse","dur":7.7,"op":[0.07,0.29],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.66,"at":[0.58,0.39]},"motion":"flow","move":[0.061,0.16],"dur":14,"op":[0.14,0.29],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.51,"at":[0.61,0.29]},"motion":"pulse","dur":7.7,"op":[0.07,0.29],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.69,"at":[0.51,0.28]},"motion":"flow","move":[0.061,0.16],"dur":14,"op":[0.154,0.319],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.43,"at":[0.55,0.14]},"motion":"pulse","dur":7.7,"op":[0.077,0.319],"blend":"screen"}
+        ],
+        "scenes": {
+          "a-birthday-party": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.54,"at":[0.45,0.31]},"motion":"flow","move":[0.061,0.16],"dur":14,"op":[0.154,0.319],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.29,"at":[0.47,0.39]},"motion":"pulse","dur":7.7,"op":[0.077,0.319],"blend":"screen"}
+          ],
+          "nobody-comes-to-your-party": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.39,"at":[0.3,0.35]},"motion":"flow","move":[0.061,0.16],"dur":14,"op":[0.154,0.319],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.24,"at":[0.57,0.54]},"motion":"pulse","dur":7.7,"op":[0.077,0.319],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "family": {
+      "sceneIds": [
+        "a-family-meal-around-one-table",
+        "a-relative-who-has-died-sits-at-the-table",
+        "an-argument-during-the-family-meal"
+      ],
+      "packSha256": "69a7aece3b49b60dcd438e9cd34e3d42a05180ba00d38237d9502d55cc6a03dc",
+      "sources": {
+        "hero": "9dbdb219d6186db4ea082922d1c8116b8948aee4b0b96b3632b98b3842558ccb",
+        "portrait": "7b79c2ca22ad21d399f7933c99e9501e1c3c2e1038b91b8b9293d5e496f4e331",
+        "plate": "e594c606cff7306211e4c8835ddfc2793b7acf5dfc5f0c3c1d3becaf29ee458c",
+        "scene-a-family-meal-around-one-table": "c0d3ab87d5b01de69194af1e80389d1ac492b4e747fe44a696259656cc46b982",
+        "scene-a-relative-who-has-died-sits-at-the-table": "ba866dff2917ed80d35ab54c5ed6f0bec25083317fa10f01fbc6e69ee51c8880",
+        "scene-an-argument-during-the-family-meal": "3b7a57e2133abf16ccc024ab6050361507ed887d8f13a59f48e2c2590afe15f7",
+        "layer": "58fdf298f3e3fbe633a49a0cbba6d5b19a2d8a1ba7b44bf134b27252bdb26fd8",
+        "accent": "d56343a9e306694e458e69e4ea0749d7cf05b799a7c9f919ae073e0891c9173c"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.1,"at":[0.583,0.259]},"motion":"pulse","dur":3.2,"op":[0.09,0.41],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.22,"at":[0.66,0.38]},"motion":"flow","move":[-0.032,-0.14],"dur":9,"op":[0.08,0.23],"depth":[0.017,-0.049],"copies":2}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.16,"at":[0.746,0.34]},"motion":"pulse","dur":3.2,"op":[0.09,0.41],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.34,"at":[0.58,0.34]},"motion":"flow","move":[-0.032,-0.14],"dur":9,"op":[0.08,0.23],"depth":[0.017,-0.049],"copies":2}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.12,"at":[0.58,0.41]},"motion":"pulse","dur":3.2,"op":[0.09,0.41],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.3,"at":[0.65,0.41]},"motion":"flow","move":[-0.032,-0.14],"dur":9,"op":[0.08,0.23],"copies":2}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.17,"at":[0.82,0.44]},"motion":"pulse","dur":3.2,"op":[0.099,0.451],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.29,"at":[0.56,0.22]},"motion":"flow","move":[-0.032,-0.14],"dur":9,"op":[0.088,0.253],"copies":2}
+        ],
+        "scenes": {
+          "a-relative-who-has-died-sits-at-the-table": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.12,"at":[0.043,0.26]},"motion":"pulse","dur":3.2,"op":[0.099,0.451],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.22,"at":[0.29,0.49]},"motion":"flow","move":[-0.032,-0.14],"dur":9,"op":[0.088,0.253],"copies":2}
+          ],
+          "an-argument-during-the-family-meal": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.13,"at":[0.518,0.435]},"motion":"pulse","dur":3.2,"op":[0.099,0.451],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.24,"at":[0.64,0.53]},"motion":"flow","move":[-0.032,-0.14],"dur":9,"op":[0.088,0.253],"copies":2}
+          ]
+        }
+      }
+    },
+    "fireworks": {
+      "sceneIds": [
+        "fireworks-in-the-night-sky",
+        "fireworks-going-off-inside-the-house",
+        "fireworks-falling-on-you"
+      ],
+      "packSha256": "9350536c10d51d01b4b8d1d4da71d1c86efdf15cc0880cdccf4d1356d6aabc69",
+      "sources": {
+        "hero": "e34e54a185f841e44b358521af40c7f05a3e0f60035d1b30dc9e4698cec57572",
+        "portrait": "f96420515b6217478a3055f69793e04ef755e0595152ddd0e2b9f665867e0ad6",
+        "plate": "2eefb791f4e45287aab816c26dec1bcbd0f32948268dfcc902bc9ec75e84b0a7",
+        "scene-fireworks-in-the-night-sky": "c61783a572f2fcccf9e437c15e1bef7db61aba41cc80a1583486810a098490cf",
+        "scene-fireworks-going-off-inside-the-house": "1663d7a95d1f9fbdaf89b29e1d20e948237d45f39fbbeb1d4ed37303f89ee8ca",
+        "scene-fireworks-falling-on-you": "b308da7bf71a1201ce47147da5e2227bf5842206e672aa93b3fc667c86ab642f",
+        "layer": "3f42b36b2867cbb319d0f1b571d50cc1e612fd3640589ddfc2e28334dc078d8c",
+        "accent": "c37cd35f43d5c863a5e3b5002c0094028d8a096a131492e6c222b838b22e3c16"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.49,"at":[0.73,0.3]},"motion":"flow","move":[0.012,0.12],"dur":9.4,"op":[0.15,0.35],"depth":[0.011,-0.051],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.25,"at":[0.55,0.73]},"motion":"pulse","dur":5.3,"op":[0.14,0.43],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.66,"at":[0.65,0.33]},"motion":"flow","move":[0.012,0.12],"dur":9.4,"op":[0.15,0.35],"depth":[0.011,-0.051],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.43,"at":[0.54,0.51]},"motion":"pulse","dur":5.3,"op":[0.14,0.43],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.6,"at":[0.62,0.39]},"motion":"flow","move":[0.012,0.12],"dur":9.4,"op":[0.15,0.35],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.42,"at":[0.48,0.69]},"motion":"pulse","dur":5.3,"op":[0.14,0.43],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.49,"at":[0.59,0.41]},"motion":"flow","move":[0.012,0.12],"dur":9.4,"op":[0.165,0.385],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.16,"at":[0.64,0.82]},"motion":"pulse","dur":5.3,"op":[0.154,0.473],"blend":"screen"}
+        ],
+        "scenes": {
+          "fireworks-going-off-inside-the-house": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.48,"at":[0.65,0.3]},"motion":"flow","move":[0.012,0.12],"dur":9.4,"op":[0.165,0.385],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.15,"at":[0.6,0.65]},"motion":"pulse","dur":5.3,"op":[0.154,0.473],"blend":"screen"}
+          ],
+          "fireworks-falling-on-you": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.62,"at":[0.53,0.25]},"motion":"flow","move":[0.012,0.12],"dur":9.4,"op":[0.165,0.385],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.4,"at":[0.55,0.8]},"motion":"pulse","dur":5.3,"op":[0.154,0.473],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "cake": {
+      "sceneIds": [
+        "a-birthday-cake",
+        "baking-a-cake",
+        "a-cake-you-cannot-eat"
+      ],
+      "packSha256": "21c75f3788bee4b164db0c7f6f18e7e359d1c3fec1eb8a6a9ebd636f88eb7804",
+      "sources": {
+        "hero": "a4dc6c012321a7fba5aae66dff04705c55fdef15521b187800158cc50dd2f7a0",
+        "portrait": "1b17cc75f2e0b1612dd3c8f7716de3c774cc22fa06cb46e9e1d7346246cb4e5b",
+        "plate": "c49ddf4700aa2c1c78e49f8ae347b3046cd5705fa999f83e0fc4a1a24a13d738",
+        "scene-a-birthday-cake": "98ca3305d792bba93e5df0c0fe942da02fc9969bf2f22bb34e9c9a650f889695",
+        "scene-baking-a-cake": "2666da55c1486684d52c43e5082a2c9355f8aa8099adcabcbd49e47e1a861472",
+        "scene-a-cake-you-cannot-eat": "2f2660e7b095e105d6bcae87ffee0de142d349ed1c45b0302fe737afed63c00d",
+        "layer": "fdb6616964d348bb0482b933e532994d6c10a80bbc96b1f61c2b5e93f067f95f",
+        "accent": "ef91c20681372843b649f855c4c34f6992d00850be4247c7572091ba70489520"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.12,"at":[0.743,0.32]},"motion":"pulse","dur":3.7,"op":[0.11,0.44],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.29,"at":[0.64,0.31]},"motion":"flow","move":[-0.065,0.124],"dur":12,"op":[0.15,0.34],"depth":[-0.026,-0.1],"copies":2}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.21,"at":[0.688,0.195]},"motion":"pulse","dur":3.7,"op":[0.11,0.44],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.55,"at":[0.55,0.21]},"motion":"flow","move":[-0.065,0.124],"dur":12,"op":[0.15,0.34],"depth":[-0.026,-0.1],"copies":2}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.16,"at":[0.685,0.2]},"motion":"pulse","dur":3.7,"op":[0.11,0.44],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.42,"at":[0.49,0.26]},"motion":"flow","move":[-0.065,0.124],"dur":12,"op":[0.15,0.34],"copies":2}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.13,"at":[0.503,0.07]},"motion":"pulse","dur":3.7,"op":[0.121,0.484],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.35,"at":[0.43,0.33]},"motion":"flow","move":[-0.065,0.124],"dur":12,"op":[0.165,0.374],"copies":2}
+        ],
+        "scenes": {
+          "baking-a-cake": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.11,"at":[0.79,0.24]},"motion":"pulse","dur":3.7,"op":[0.121,0.484],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.34,"at":[0.39,0.28]},"motion":"flow","move":[-0.065,0.124],"dur":12,"op":[0.165,0.374],"copies":2}
+          ],
+          "a-cake-you-cannot-eat": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.1,"at":[0.58,0.28]},"motion":"pulse","dur":3.7,"op":[0.121,0.484],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.37,"at":[0.56,0.39]},"motion":"flow","move":[-0.065,0.124],"dur":12,"op":[0.165,0.374],"copies":2}
+          ]
+        }
+      }
+    },
+    "alcohol": {
+      "sceneIds": [
+        "being-drunk",
+        "drinking-again-after-quitting",
+        "a-drunk-relative"
+      ],
+      "packSha256": "50e12966a76df8d339eac1409e413f0ce45288833f48b61d7784d02ebad238dc",
+      "sources": {
+        "hero": "e55d75b6216a2a4580bfab07e10d0bbaa5f40de28d07d3f913a1eaa6ef8e2eee",
+        "portrait": "31f01817e05e9c62404ff45e7de45a64b3bf54f51c80674f6d49f2087b49f3d5",
+        "plate": "e497b14e2ab156c659401e5be202def1cdd499a9c5e61eb2e2abcf7defa4a6ee",
+        "scene-being-drunk": "d03aca699bef19f0d7d7ff388b29390c4434b039081b5d8ab4078e05530e9989",
+        "scene-drinking-again-after-quitting": "4de07f80a802a51b84c77302de553676c1a4defa547156154ca7917a253bfd2a",
+        "scene-a-drunk-relative": "9e57479cec41617a26d2309ef7ac884ea97a57bbd5b95c036545c8fa972fc251",
+        "layer": "f08b5f6fdce8208e9160fe8102ec0fc9fcd12ddc6d6f362f43d18921cfe6a47e",
+        "accent": "74c3442ec19e2b8c43cf04025894018e755453004425a2c606a9df288979c01e"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.64,"at":[0.4,0.37]},"motion":"drift","move":[0.067,0.028],"dur":13,"op":[0.13,0.32],"depth":[0.012,-0.038]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.25,"at":[0.73,0.4]},"motion":"pulse","dur":6.7,"op":[0.05,0.41],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.72,"at":[0.52,0.34]},"motion":"drift","move":[0.067,0.028],"dur":13,"op":[0.13,0.32],"depth":[0.012,-0.038]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.32,"at":[0.7,0.41]},"motion":"pulse","dur":6.7,"op":[0.05,0.41],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.61,"at":[0.44,0.39]},"motion":"drift","move":[0.067,0.028],"dur":13,"op":[0.13,0.32]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.31,"at":[0.72,0.48]},"motion":"pulse","dur":6.7,"op":[0.05,0.41],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.44,"at":[0.38,0.54]},"motion":"drift","move":[0.067,0.028],"dur":13,"op":[0.143,0.352]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.27,"at":[0.37,0.57]},"motion":"pulse","dur":6.7,"op":[0.055,0.451],"blend":"screen"}
+        ],
+        "scenes": {
+          "drinking-again-after-quitting": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.48,"at":[0.39,0.34]},"motion":"drift","move":[0.067,0.028],"dur":13,"op":[0.143,0.352]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.19,"at":[0.57,0.48]},"motion":"pulse","dur":6.7,"op":[0.055,0.451],"blend":"screen"}
+          ],
+          "a-drunk-relative": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.51,"at":[0.6,0.66]},"motion":"drift","move":[0.067,0.028],"dur":13,"op":[0.143,0.352]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.25,"at":[0.57,0.73]},"motion":"pulse","dur":6.7,"op":[0.055,0.451],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "travel": {
+      "sceneIds": [
+        "travelling-to-another-country",
+        "travelling-by-train",
+        "travelling-with-your-family"
+      ],
+      "packSha256": "8e1290968e6ad32a065d72b4b9dc287d86c3261c179e79ba2ea3b3c79bd28146",
+      "sources": {
+        "hero": "0f4515c0485e11bd8b9a75365db2befb701d0443c0d952e40065d360bf59c980",
+        "portrait": "aed93960f74c6050f3d998c0f061d8d5d20f85ebd5a557e9f4936221057925a4",
+        "plate": "c26e7deedcb2c2e8d44c5a832762fd72b6613b00d2f2cfc15dacf5556f2d0bc6",
+        "scene-travelling-to-another-country": "ea54b459ed9b54c6759017e04c19acace56d127749e57475b53fb68e1460fcb2",
+        "scene-travelling-by-train": "ad9860ad068c8c6f0be1360692dbf95051d197e2ba5cd427e703cdda229b13a3",
+        "scene-travelling-with-your-family": "49255436436a8e68dd90afe00f10b04a59ee614f0db5245671561590a70a55bd",
+        "layer": "7697558cbdb86d3dc9cff8f01411e9f57a80273d3631e038f3d273ffd7dbe351",
+        "accent": "af3364bab6b8e0434f2b51af1341dbd30b627a7f7d778a96c1e5a3c019a6c5b7"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.57,"at":[0.52,0.26]},"motion":"drift","move":[0.105,-0.012],"dur":17,"op":[0.18,0.43],"depth":[-0.009,-0.027]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.3,"at":[0.79,0.29]},"motion":"pulse","dur":8.7,"op":[0.09,0.47],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.81,"at":[0.48,0.25]},"motion":"drift","move":[0.105,-0.012],"dur":17,"op":[0.18,0.43],"depth":[-0.009,-0.027]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.4,"at":[0.73,0.34]},"motion":"pulse","dur":8.7,"op":[0.09,0.47],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.63,"at":[0.5,0.32]},"motion":"drift","move":[0.105,-0.012],"dur":17,"op":[0.18,0.43]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.44,"at":[0.74,0.4]},"motion":"pulse","dur":8.7,"op":[0.09,0.47],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.45,"at":[0.6,0.17]},"motion":"drift","move":[0.105,-0.012],"dur":17,"op":[0.198,0.473]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.38,"at":[0.73,0.31]},"motion":"pulse","dur":8.7,"op":[0.099,0.517],"blend":"screen"}
+        ],
+        "scenes": {
+          "travelling-by-train": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.44,"at":[0.69,0.22]},"motion":"drift","move":[0.105,-0.012],"dur":17,"op":[0.198,0.473]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.26,"at":[0.74,0.39]},"motion":"pulse","dur":8.7,"op":[0.099,0.517],"blend":"screen"}
+          ],
+          "travelling-with-your-family": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.42,"at":[0.46,0.17]},"motion":"drift","move":[0.105,-0.012],"dur":17,"op":[0.198,0.473]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.48,"at":[0.52,0.37]},"motion":"pulse","dur":8.7,"op":[0.099,0.517],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "dancing": {
+      "sceneIds": [
+        "dancing-with-someone",
+        "dancing-alone",
+        "dancing-with-someone-who-has-died"
+      ],
+      "packSha256": "dd341c6f98414aa88fb9f243326ae515a957b5d87969eed903c5b7961cb93672",
+      "sources": {
+        "hero": "b90f37885935da6a0891def1b95fc76328194e3ed420a80da56c14fc0e8fadda",
+        "portrait": "f31f1bc65e84fa2c6ffadf29e80c7d32cc1d36d6555fb3b81255a0f827f84446",
+        "plate": "69076480fa7dabd1bcc79cba0e70f1b598410c7818d10c91d61276e123a514c1",
+        "scene-dancing-with-someone": "9b9a8cc202982b7c380e3ece3f534888f8e435c3fb931a7d50f2c85b1783e6ac",
+        "scene-dancing-alone": "2a4ae5c705c0a66e68e66324507449ad0f65da7b2783f035abecad333b138b1a",
+        "scene-dancing-with-someone-who-has-died": "8432321760dce061c6a62fd009563241dc343b0318bd5763c3b773386407c361",
+        "layer": "14d6fa7cd4bf44a46c6ae31490919ec81132b2d59ec239254ebd4d7f529083f8",
+        "accent": "71373094147daa7c27931c5443033d46cf0f186bcb1e99e3ff27b7347c430774"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.51,"at":[0.64,0.65]},"motion":"drift","move":[0.07,-0.038],"dur":8.6,"op":[0.15,0.38],"depth":[0.029,-0.107]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.42,"at":[0.74,0.32]},"motion":"flow","move":[-0.06,-0.072],"dur":12.1,"op":[0.12,0.29],"depth":[-0.011,-0.037],"copies":2}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.79,"at":[0.56,0.46]},"motion":"drift","move":[0.07,-0.038],"dur":8.6,"op":[0.15,0.38],"depth":[0.029,-0.107]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.64,"at":[0.66,0.31]},"motion":"flow","move":[-0.06,-0.072],"dur":12.1,"op":[0.12,0.29],"depth":[-0.011,-0.037],"copies":2}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.68,"at":[0.55,0.67]},"motion":"drift","move":[0.07,-0.038],"dur":8.6,"op":[0.15,0.38]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.49,"at":[0.66,0.36]},"motion":"flow","move":[-0.06,-0.072],"dur":12.1,"op":[0.12,0.29],"copies":2}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.43,"at":[0.6,0.68]},"motion":"drift","move":[0.07,-0.038],"dur":8.6,"op":[0.165,0.418]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.48,"at":[0.45,0.38]},"motion":"flow","move":[-0.06,-0.072],"dur":12.1,"op":[0.132,0.319],"copies":2}
+        ],
+        "scenes": {
+          "dancing-alone": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.43,"at":[0.37,0.62]},"motion":"drift","move":[0.07,-0.038],"dur":8.6,"op":[0.165,0.418]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.49,"at":[0.63,0.38]},"motion":"flow","move":[-0.06,-0.072],"dur":12.1,"op":[0.132,0.319],"copies":2}
+          ],
+          "dancing-with-someone-who-has-died": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.45,"at":[0.6,0.7]},"motion":"drift","move":[0.07,-0.038],"dur":8.6,"op":[0.165,0.418]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.46,"at":[0.67,0.35]},"motion":"flow","move":[-0.06,-0.072],"dur":12.1,"op":[0.132,0.319],"copies":2}
+          ]
+        }
+      }
+    },
+    "lottery": {
+      "sceneIds": [
+        "winning-the-jackpot",
+        "dreaming-of-the-winning-numbers",
+        "someone-else-wins"
+      ],
+      "packSha256": "d5e33b0e46f8e76d21e95719ff9e70dacb0706c2151768d90198ad63bdaa834f",
+      "sources": {
+        "hero": "694f7175876122418a535783919410384630bf5b7beacb8cdd5226958248e597",
+        "portrait": "beaf1b0821669916b62f90430ddfd1f819c390b77a63099900d5efb9f1c7e1cc",
+        "plate": "a1caee34aa60b45077f1f995b89bebfe30aeacee2c6f340ddd4bc9bc10c8c186",
+        "scene-winning-the-jackpot": "6574385c43a3b27bda5be2edcd9159de224df8a590d6d9e1a9110c021ea0f24e",
+        "scene-dreaming-of-the-winning-numbers": "36f797f251777ccba831e2599f856e9df3686125a566f0759c3213074d9003b1",
+        "scene-someone-else-wins": "6cc6f8dcfd9e2f7ca533cb008b186b2a846b584b8cf2a5e5422505a865533ef1",
+        "layer": "1546813530342846825c6b445fdc83a99fac7c41ba2bc08c44a8cfb15ce1032e",
+        "accent": "818b77321cc91c11f77cd195de60fbccd643b184aa86c490e867ed4cb1fb49ee"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.43,"at":[0.62,0.4]},"motion":"flow","move":[-0.03,0.13],"dur":11.9,"op":[0.09,0.31],"depth":[0.014,-0.052],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.25,"at":[0.43,0.31]},"motion":"drift","move":[0.036,-0.104],"dur":10,"op":[0.42,0.71],"depth":[-0.03,-0.112]}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.69,"at":[0.57,0.33]},"motion":"flow","move":[-0.03,0.13],"dur":11.9,"op":[0.09,0.31],"depth":[0.014,-0.052],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.38,"at":[0.32,0.41]},"motion":"drift","move":[0.036,-0.104],"dur":10,"op":[0.42,0.71],"depth":[-0.03,-0.112]}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.65,"at":[0.58,0.39]},"motion":"flow","move":[-0.03,0.13],"dur":11.9,"op":[0.09,0.31],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.3,"at":[0.41,0.37]},"motion":"drift","move":[0.036,-0.104],"dur":10,"op":[0.42,0.71]}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.48,"at":[0.57,0.29]},"motion":"flow","move":[-0.03,0.13],"dur":11.9,"op":[0.099,0.341],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.27,"at":[0.18,0.78]},"motion":"drift","move":[0.036,-0.104],"dur":10,"op":[0.462,0.781]}
+        ],
+        "scenes": {
+          "dreaming-of-the-winning-numbers": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.57,"at":[0.54,0.25]},"motion":"flow","move":[-0.03,0.13],"dur":11.9,"op":[0.099,0.341],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.3,"at":[0.63,0.25]},"motion":"drift","move":[0.036,-0.104],"dur":10,"op":[0.462,0.781]}
+          ],
+          "someone-else-wins": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.48,"at":[0.37,0.32]},"motion":"flow","move":[-0.03,0.13],"dur":11.9,"op":[0.099,0.341],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.19,"at":[0.74,0.47]},"motion":"drift","move":[0.036,-0.104],"dur":10,"op":[0.462,0.781]}
+          ]
+        }
+      }
+    },
+    "jewelry": {
+      "sceneIds": [
+        "gold-jewellery",
+        "losing-a-piece-of-jewellery",
+        "finding-jewellery"
+      ],
+      "packSha256": "9609cb4ed27e5db345453ba7c14224d74e59294acb282dffabdc98ef49f5e7af",
+      "sources": {
+        "hero": "d5554a3a262573b6839d4e60d6a627ea8d5dd78af66592d9363aee40ceb81487",
+        "portrait": "b3e4087e9fe9d3385afdf8fd45d6b62ee9ff40bdb90504ffdfb2c3bd2c936e37",
+        "plate": "b2eb83a4341f43a09601873fcf4df6b0760f6e35e5a6b36caff661d86b55d43d",
+        "scene-gold-jewellery": "181145d679ad3a5e31e00c7ba0b8a89c8097f20a21f7866b1c9788da6d07ef75",
+        "scene-losing-a-piece-of-jewellery": "fe30e1ea809bcf56035b9f503d882ba08f1b1085aa92182c604cd93d73418648",
+        "scene-finding-jewellery": "43bffa731bf17e4df480608a3f26c59f2a87b41df3a5ceedcd25df8e0876ba46",
+        "layer": "36f304d124348376308669846f51c8873096399f483e3ffddb86a976d38c2fd2",
+        "accent": "c608d48f51106af1961756ebff4a1dd131dbf37d8132aa5be660ad110d5d6c75"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.3,"at":[0.65,0.53]},"motion":"pulse","dur":4.8,"op":[0.12,0.58],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.33,"at":[0.63,0.22]},"motion":"drift","move":[0.125,-0.018],"dur":14,"op":[0.08,0.24],"depth":[0.006,-0.023]}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.45,"at":[0.6,0.47]},"motion":"pulse","dur":4.8,"op":[0.12,0.58],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.47,"at":[0.63,0.26]},"motion":"drift","move":[0.125,-0.018],"dur":14,"op":[0.08,0.24],"depth":[0.006,-0.023]}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.43,"at":[0.56,0.55]},"motion":"pulse","dur":4.8,"op":[0.12,0.58],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.33,"at":[0.59,0.25]},"motion":"drift","move":[0.125,-0.018],"dur":14,"op":[0.08,0.24]}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.43,"at":[0.51,0.4]},"motion":"pulse","dur":4.8,"op":[0.132,0.638],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.35,"at":[0.62,0.47]},"motion":"drift","move":[0.125,-0.018],"dur":14,"op":[0.088,0.264]}
+        ],
+        "scenes": {
+          "losing-a-piece-of-jewellery": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.32,"at":[0.35,0.7]},"motion":"pulse","dur":4.8,"op":[0.132,0.638],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.29,"at":[0.75,0.71]},"motion":"drift","move":[0.125,-0.018],"dur":14,"op":[0.088,0.264]}
+          ],
+          "finding-jewellery": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.31,"at":[0.58,0.68]},"motion":"pulse","dur":4.8,"op":[0.132,0.638],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.3,"at":[0.76,0.33]},"motion":"drift","move":[0.125,-0.018],"dur":14,"op":[0.088,0.264]}
+          ]
+        }
+      }
+    },
+    "urinating": {
+      "sceneIds": [
+        "urinating-in-public",
+        "wetting-the-bed",
+        "being-unable-to-stop"
+      ],
+      "packSha256": "941e02dc53408c526ee9834dc10372368c2a6ab97b9d0bf392df709c8040c6f8",
+      "sources": {
+        "hero": "959237564b9711907288a3a0021109eaaa964cf2ce0055937e0aa184e947eef5",
+        "portrait": "671d352b309a44aabc09c91a520e896ef2033cc93321edc2e06b6a7feecea776",
+        "plate": "ba67354d968ce9bacd8637f840f903f25ec350d6471d5afacf112b6a57b6c137",
+        "scene-urinating-in-public": "4752ad7693319f8a15a5d76a7fc8a1ef95aba985e76f83e2122d6a3790746695",
+        "scene-wetting-the-bed": "a9fe32105ce4aed417f535c0b5008fe6af4e4f0bbb643ce25d603b84f727879b",
+        "scene-being-unable-to-stop": "30da418b880cb1391b73108675b4a4f0d484cb6351bde7613676f6ad2bd55214",
+        "layer": "107ece61935dac7ae79fe03d3e8c17c2c82400eca98cc4706e62789e3400d5be",
+        "accent": "249e627e4a65769f3e08bae3596cc667c4c2bee6f9d37d8d265d184bfc01e9dc"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.41,"at":[0.65,0.78]},"motion":"pulse","dur":7.2,"op":[0.11,0.49],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.59,"at":[0.33,0.51]},"motion":"drift","move":[-0.092,0.007],"dur":15,"op":[0.16,0.36],"depth":[0.011,-0.034]}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.63,"at":[0.59,0.56]},"motion":"pulse","dur":7.2,"op":[0.11,0.49],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.76,"at":[0.38,0.43]},"motion":"drift","move":[-0.092,0.007],"dur":15,"op":[0.16,0.36],"depth":[0.011,-0.034]}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.55,"at":[0.58,0.69]},"motion":"pulse","dur":7.2,"op":[0.11,0.49],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.57,"at":[0.33,0.48]},"motion":"drift","move":[-0.092,0.007],"dur":15,"op":[0.16,0.36]}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.49,"at":[0.65,0.79]},"motion":"pulse","dur":7.2,"op":[0.121,0.539],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.56,"at":[0.41,0.53]},"motion":"drift","move":[-0.092,0.007],"dur":15,"op":[0.176,0.396]}
+        ],
+        "scenes": {
+          "wetting-the-bed": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.23,"at":[0.81,0.83]},"motion":"pulse","dur":7.2,"op":[0.121,0.539],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.52,"at":[0.42,0.38]},"motion":"drift","move":[-0.092,0.007],"dur":15,"op":[0.176,0.396]}
+          ],
+          "being-unable-to-stop": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.42,"at":[0.61,0.82]},"motion":"pulse","dur":7.2,"op":[0.121,0.539],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.4,"at":[0.72,0.48]},"motion":"drift","move":[-0.092,0.007],"dur":15,"op":[0.176,0.396]}
+          ]
+        }
+      }
+    },
+    "eggs": {
+      "sceneIds": [
+        "broken-eggs",
+        "eggs-in-a-nest",
+        "eggs-hatching"
+      ],
+      "packSha256": "db2f2ca2246039c5355391c386606db61ab110c5538f4865d568aab68cbda538",
+      "sources": {
+        "hero": "21f0425e3423640e35e0923b4d256fb757917e3554cce7c0782f3b1d5bee2a22",
+        "portrait": "5e1519d7fada7a82d408e2060ab4b49387c13216f09491c22f0abd54e46edaa1",
+        "plate": "6b8510b78ecad4fde56f7ff5bdd030866e67409b893e8d68004ac4960e987f0d",
+        "scene-broken-eggs": "52265686b53285951b25d34102f87f53f610a3d619cf97e1fa7f4f5665d5b274",
+        "scene-eggs-in-a-nest": "0ce3d73d9e0f089ab82f92ec0cdfcd97952013383a04b9deabd1516c69f164e2",
+        "scene-eggs-hatching": "7de5c1204a9a47e6db7b051560c7f665d8e6bd200d66e277e51f0c7a1961fe52",
+        "layer": "ff631978016a23d9cfd04e942a014dcb84dc9c5360cea9a0b3b359f2687ca75a",
+        "accent": "3c5900688c12a289c506d240440b12cc9cf68b6d23f767a565039cb9d63fe1de"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.19,"at":[0.75,0.45]},"motion":"pulse","dur":6,"op":[0.12,0.47],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.33,"at":[0.57,0.38]},"motion":"flow","move":[-0.056,-0.045],"dur":13,"op":[0.11,0.28],"depth":[0.025,-0.104],"copies":2}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.33,"at":[0.67,0.39]},"motion":"pulse","dur":6,"op":[0.12,0.47],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.45,"at":[0.45,0.39]},"motion":"flow","move":[-0.056,-0.045],"dur":13,"op":[0.11,0.28],"depth":[0.025,-0.104],"copies":2}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.23,"at":[0.61,0.54]},"motion":"pulse","dur":6,"op":[0.12,0.47],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.38,"at":[0.47,0.45]},"motion":"flow","move":[-0.056,-0.045],"dur":13,"op":[0.11,0.28],"copies":2}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.23,"at":[0.42,0.64]},"motion":"pulse","dur":6,"op":[0.132,0.517],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.32,"at":[0.26,0.34]},"motion":"flow","move":[-0.056,-0.045],"dur":13,"op":[0.121,0.308],"copies":2}
+        ],
+        "scenes": {
+          "eggs-in-a-nest": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.21,"at":[0.5,0.66]},"motion":"pulse","dur":6,"op":[0.132,0.517],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.32,"at":[0.59,0.39]},"motion":"flow","move":[-0.056,-0.045],"dur":13,"op":[0.121,0.308],"copies":2}
+          ],
+          "eggs-hatching": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.3,"at":[0.48,0.56]},"motion":"pulse","dur":6,"op":[0.132,0.517],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.38,"at":[0.71,0.35]},"motion":"flow","move":[-0.056,-0.045],"dur":13,"op":[0.121,0.308],"copies":2}
+          ]
+        }
+      }
+    },
+    "meat": {
+      "sceneIds": [
+        "raw-meat",
+        "cooking-or-grilling-meat",
+        "buying-meat"
+      ],
+      "packSha256": "29d3d1612af9ea7b20162e3cfa827fdb5d774957928ca404512d5913304bd6ee",
+      "sources": {
+        "hero": "8b69d44c16120d54c7660605d28c0cf3cceb3a488299158d31ed31b551f7d391",
+        "portrait": "2d7caa354f31faae96f88948838cf35f5893a239242a9562a8f3eac9933965c9",
+        "plate": "808117f0d43d52e3d3c0e06a7bb0b992d54683404c4125b2cca1c4f3b1bdb415",
+        "scene-raw-meat": "bb0c42b3d7a904dca5097069e552b36bcaf8a3252a2789f9763a1f91fcdaac6a",
+        "scene-cooking-or-grilling-meat": "2b3f22f9af2be009c3bd4300dd0c9301fb007ad7d5d8c14f76f705ade2acce40",
+        "scene-buying-meat": "3bdbe7931bb8baaccfe848ca5415de4c65eb10a9b1a413fee244abba6d095b4d",
+        "layer": "5fff85c5469f158ffdf2d0de5ab59ea4773ec6292c963658bdb26eab6a9f0161",
+        "accent": "1f723489ea406c1a74a1ff23c834104e5af74ef19c1542456733f2902ddc8f25"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.34,"at":[0.75,0.36]},"motion":"drift","move":[0.05,0],"dur":9,"op":[0.07,0.31],"depth":[0.002,-0.009]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.51,"at":[0.62,0.54]},"motion":"drift","move":[-0.1,0.015],"dur":14,"op":[0.14,0.38],"depth":[-0.019,-0.059]}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.49,"at":[0.63,0.36]},"motion":"drift","move":[0.05,0],"dur":9,"op":[0.07,0.31],"depth":[0.002,-0.009]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.57,"at":[0.53,0.45]},"motion":"drift","move":[-0.1,0.015],"dur":14,"op":[0.14,0.38],"depth":[-0.019,-0.059]}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.42,"at":[0.65,0.42]},"motion":"drift","move":[0.05,0],"dur":9,"op":[0.07,0.31]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.61,"at":[0.51,0.59]},"motion":"drift","move":[-0.1,0.015],"dur":14,"op":[0.14,0.38]}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.44,"at":[0.66,0.29]},"motion":"drift","move":[0.05,0],"dur":9,"op":[0.077,0.341]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.48,"at":[0.55,0.43]},"motion":"drift","move":[-0.1,0.015],"dur":14,"op":[0.154,0.418]}
+        ],
+        "scenes": {
+          "cooking-or-grilling-meat": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.32,"at":[0.23,0.23]},"motion":"drift","move":[0.05,0],"dur":9,"op":[0.077,0.341]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.45,"at":[0.58,0.5]},"motion":"drift","move":[-0.1,0.015],"dur":14,"op":[0.154,0.418]}
+          ],
+          "buying-meat": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.41,"at":[0.42,0.25]},"motion":"drift","move":[0.05,0],"dur":9,"op":[0.077,0.341]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.41,"at":[0.73,0.53]},"motion":"drift","move":[-0.1,0.015],"dur":14,"op":[0.154,0.418]}
+          ]
+        }
+      }
+    },
+    "insects": {
+      "sceneIds": [
+        "insects-crawling-on-you",
+        "insects-in-the-house",
+        "insects-in-your-bed"
+      ],
+      "packSha256": "3742b9358430db22831a9a42f67697d5399da2452d9957fe9cef5bbd7a65b561",
+      "sources": {
+        "hero": "c74034fead8c19cc7ae1d13641070289b7398229d05546e12b7664c170c07393",
+        "portrait": "f01fc351635ddb7334ff36e5aa4fd0de7d76792bf1a918820901f8ad40fdff08",
+        "plate": "dac492119c80071cd4a679fcbdd6366a0b5f2063a3d66891fdf5633a375ad7c0",
+        "scene-insects-crawling-on-you": "1dd414c14b607dfbfb5792ee1d8499a994bb963738b8fd4f65f4bdb96b4e7755",
+        "scene-insects-in-the-house": "6394965625423bd454efef4a9a46480389cb5f8dc3c515da0a2c28bdf0f0eb12",
+        "scene-insects-in-your-bed": "5d80fdccb87a71bea0a39c9626b78a78b20bab6f4581c94b6c77af191505ed52",
+        "layer": "fbbe6bf005189aad924acaadf77065942333cfb320e97777b7105c7590b82440",
+        "accent": "5178ca72a0c519d52b157b89aad0520710e7276fbeb6ee8ebbc99a292e21fe13"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.38,"at":[0.57,0.45]},"motion":"drift","move":[0.061,-0.106],"dur":8.2,"op":[0.28,0.62],"depth":[0.037,-0.13]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.31,"at":[0.69,0.38]},"motion":"pulse","dur":4.9,"op":[0.13,0.55],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.65,"at":[0.57,0.38]},"motion":"drift","move":[0.061,-0.106],"dur":8.2,"op":[0.28,0.62],"depth":[0.037,-0.13]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.49,"at":[0.69,0.35]},"motion":"pulse","dur":4.9,"op":[0.13,0.55],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.53,"at":[0.51,0.41]},"motion":"drift","move":[0.061,-0.106],"dur":8.2,"op":[0.28,0.62]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.35,"at":[0.65,0.41]},"motion":"pulse","dur":4.9,"op":[0.13,0.55],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.19,"at":[0.49,0.49]},"motion":"drift","move":[0.061,-0.106],"dur":8.2,"op":[0.308,0.682]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.24,"at":[0.44,0.45]},"motion":"pulse","dur":4.9,"op":[0.143,0.605],"blend":"screen"}
+        ],
+        "scenes": {
+          "insects-in-the-house": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.39,"at":[0.63,0.36]},"motion":"drift","move":[0.061,-0.106],"dur":8.2,"op":[0.308,0.682]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.26,"at":[0.67,0.28]},"motion":"pulse","dur":4.9,"op":[0.143,0.605],"blend":"screen"}
+          ],
+          "insects-in-your-bed": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.21,"at":[0.46,0.68]},"motion":"drift","move":[0.061,-0.106],"dur":8.2,"op":[0.308,0.682]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.29,"at":[0.57,0.73]},"motion":"pulse","dur":4.9,"op":[0.143,0.605],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "wedding-dress": {
+      "sceneIds": [
+        "wearing-a-wedding-dress",
+        "a-stained-or-torn-wedding-dress",
+        "choosing-a-wedding-dress"
+      ],
+      "packSha256": "3cd38b8c0a4aa524751d9b1ce5fa4ae37552d0eb532e9c8e302179eac44ac5df",
+      "sources": {
+        "hero": "344c5d654e0aaa56c845e1763dccd15204b23279d9f96b8c7fa17d6e62c14f90",
+        "portrait": "15a8a234272f8c3e223c0f6be182bcea8f94c55dbf0403b19d65f061df33adfb",
+        "plate": "c4c759a21c96300b17e9153816a1585b9ed7d60daaa7ea7f44f85c7029aeace6",
+        "scene-wearing-a-wedding-dress": "06687c842619478c197b7500f7650b71512033d0f0ffb9165f38ff879c87bb9f",
+        "scene-a-stained-or-torn-wedding-dress": "32493118423e34536c78fd888371c74e7f996f5f56736a6c961eeb522294dc69",
+        "scene-choosing-a-wedding-dress": "6d2e10432856e46ff757509b07dc46a3194fd4a756cb9d8d79896ee192c66120",
+        "layer": "3c2b1f13d73acd706f6a60825bb05a560463cf6fb77106d7e460526324bdd5bb",
+        "accent": "74b6602080fd72fa3e49fcdb9ffaf1a289ac3da89e8a02728c41b8f94bfac8f8"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.33,"at":[0.61,0.28]},"motion":"drift","move":[0.069,-0.041],"dur":12,"op":[0.14,0.39],"depth":[-0.026,-0.094]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.36,"at":[0.83,0.27]},"motion":"flow","move":[0.047,-0.103],"dur":15,"op":[0.13,0.32],"depth":[0.011,-0.04],"copies":2}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.54,"at":[0.43,0.32]},"motion":"drift","move":[0.069,-0.041],"dur":12,"op":[0.14,0.39],"depth":[-0.026,-0.094]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.46,"at":[0.76,0.27]},"motion":"flow","move":[0.047,-0.103],"dur":15,"op":[0.13,0.32],"depth":[0.011,-0.04],"copies":2}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.39,"at":[0.51,0.36]},"motion":"drift","move":[0.069,-0.041],"dur":12,"op":[0.14,0.39]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.43,"at":[0.73,0.34]},"motion":"flow","move":[0.047,-0.103],"dur":15,"op":[0.13,0.32],"copies":2}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.37,"at":[0.26,0.47]},"motion":"drift","move":[0.069,-0.041],"dur":12,"op":[0.154,0.429]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.4,"at":[0.35,0.29]},"motion":"flow","move":[0.047,-0.103],"dur":15,"op":[0.143,0.352],"copies":2}
+        ],
+        "scenes": {
+          "a-stained-or-torn-wedding-dress": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.42,"at":[0.32,0.47]},"motion":"drift","move":[0.069,-0.041],"dur":12,"op":[0.154,0.429]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.29,"at":[0.65,0.48]},"motion":"flow","move":[0.047,-0.103],"dur":15,"op":[0.143,0.352],"copies":2}
+          ],
+          "choosing-a-wedding-dress": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.45,"at":[0.69,0.59]},"motion":"drift","move":[0.069,-0.041],"dur":12,"op":[0.154,0.429]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.45,"at":[0.54,0.3]},"motion":"flow","move":[0.047,-0.103],"dur":15,"op":[0.143,0.352],"copies":2}
+          ]
+        }
+      }
+    },
+    "fruit": {
+      "sceneIds": [
+        "ripe-fruit",
+        "rotten-fruit",
+        "picking-fruit-from-the-tree"
+      ],
+      "packSha256": "efd34558ba949e58af4afe4b4a857a29a943ad5d62a37a982b185ba847b2c6aa",
+      "sources": {
+        "hero": "c93d3ba26a3901e43b54348064bf5c51449e9ceefcb5b3f264e980ad9a66f6ae",
+        "portrait": "4d0e7726621d2af03c0850b04fe71eafcc6a42482e2a19c283020a84f0678c5f",
+        "plate": "c0fc1ce315597b3506a3def51dd8fc3faf4af6a49dc7f7e713a0cc7dee137df4",
+        "scene-ripe-fruit": "7a4194592ca5373ac4ebb45c1897c32c7c1fd7d3028e080f66b4ac7b21f24d88",
+        "scene-rotten-fruit": "3ee83529881693dc9599d54cf9043032b38450385872d1a6639020e3edaaed48",
+        "scene-picking-fruit-from-the-tree": "81839caefeb2c75d9cd597d9adde27d5eb2c204a3900996a542844a82f87afd6",
+        "layer": "dbfc8a1c281b5ba52115ff91b525d5b812d6acdcbd6633c6c75c0e087b7977e4",
+        "accent": "7f22c646c723fff0dd13eedeca0fa28dd3db922156c48555af1473f7b73577c0"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.29,"at":[0.46,0.27]},"motion":"drift","move":[-0.049,0.082],"dur":11,"op":[0.36,0.71],"depth":[0.029,-0.104]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.32,"at":[0.69,0.34]},"motion":"pulse","dur":6.2,"op":[0.09,0.54],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.37,"at":[0.3,0.45]},"motion":"drift","move":[-0.049,0.082],"dur":11,"op":[0.36,0.71],"depth":[0.029,-0.104]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.51,"at":[0.63,0.39]},"motion":"pulse","dur":6.2,"op":[0.09,0.54],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.33,"at":[0.42,0.46]},"motion":"drift","move":[-0.049,0.082],"dur":11,"op":[0.36,0.71]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.38,"at":[0.65,0.41]},"motion":"pulse","dur":6.2,"op":[0.09,0.54],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.26,"at":[0.58,0.23]},"motion":"drift","move":[-0.049,0.082],"dur":11,"op":[0.396,0.781]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.37,"at":[0.65,0.42]},"motion":"pulse","dur":6.2,"op":[0.099,0.594],"blend":"screen"}
+        ],
+        "scenes": {
+          "rotten-fruit": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.27,"at":[0.22,0.23]},"motion":"drift","move":[-0.049,0.082],"dur":11,"op":[0.396,0.781]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.25,"at":[0.46,0.32]},"motion":"pulse","dur":6.2,"op":[0.099,0.594],"blend":"screen"}
+          ],
+          "picking-fruit-from-the-tree": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.29,"at":[0.74,0.17]},"motion":"drift","move":[-0.049,0.082],"dur":11,"op":[0.396,0.781]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.26,"at":[0.57,0.15]},"motion":"pulse","dur":6.2,"op":[0.099,0.594],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "cleaning": {
+      "sceneIds": [
+        "cleaning-the-house",
+        "cleaning-someone-elses-home",
+        "dirt-that-keeps-coming-back"
+      ],
+      "packSha256": "fb17583bc183e1968c04b448a71ebfc6edfc26c93175a18b850b828c3fd9d336",
+      "sources": {
+        "hero": "af5e974eee2424bf204635e4de959be55faf9508724ea893458db252170e89fd",
+        "portrait": "ef729c437d8555205f1866844a83c066a9ba140af4568b78c67d29b5e91ab69d",
+        "plate": "0df0dd4ac501c3db2d757b7db6c02d9568d904a2290f72d88e8f8425f1abd723",
+        "scene-cleaning-the-house": "e745fcec9bcd26d797c772ec9b1529cd9de2a62b9ee59b7773d05c0553a458a7",
+        "scene-cleaning-someone-elses-home": "19b4cc542083a4e24f8ac50e7b9ec471eadf5ea4e551d6e4e1ea96459bf2389f",
+        "scene-dirt-that-keeps-coming-back": "a771e6bb8e8c1107643e9d5ca8a4023a6648351aed94eb5e6345ab0823655c7e",
+        "layer": "f6362f32bb26b443afe251972700d9937ba622ab42290c2f8ad95ee47c3e6b0c",
+        "accent": "e3bd9c155dab0d4510ea798074836eae2bc21cfb3900840ad5db3822e926112d"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.4,"at":[0.7,0.8]},"motion":"pulse","dur":6.8,"op":[0.14,0.44],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.46,"at":[0.52,0.49]},"motion":"flow","move":[0.042,-0.13],"dur":10.7,"op":[0.09,0.28],"depth":[-0.023,-0.082],"copies":2}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.47,"at":[0.59,0.54]},"motion":"pulse","dur":6.8,"op":[0.14,0.44],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.55,"at":[0.62,0.32]},"motion":"flow","move":[0.042,-0.13],"dur":10.7,"op":[0.09,0.28],"depth":[-0.023,-0.082],"copies":2}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.41,"at":[0.61,0.69]},"motion":"pulse","dur":6.8,"op":[0.14,0.44],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.48,"at":[0.46,0.46]},"motion":"flow","move":[0.042,-0.13],"dur":10.7,"op":[0.09,0.28],"copies":2}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.37,"at":[0.38,0.7]},"motion":"pulse","dur":6.8,"op":[0.154,0.484],"blend":"screen"},
+          {"texture":"accent","place":{"fit":"width","zoom":0.49,"at":[0.59,0.38]},"motion":"flow","move":[0.042,-0.13],"dur":10.7,"op":[0.099,0.308],"copies":2}
+        ],
+        "scenes": {
+          "cleaning-someone-elses-home": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.29,"at":[0.35,0.8]},"motion":"pulse","dur":6.8,"op":[0.154,0.484],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.37,"at":[0.69,0.28]},"motion":"flow","move":[0.042,-0.13],"dur":10.7,"op":[0.099,0.308],"copies":2}
+          ],
+          "dirt-that-keeps-coming-back": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.28,"at":[0.42,0.92]},"motion":"pulse","dur":6.8,"op":[0.154,0.484],"blend":"screen"},
+            {"texture":"accent","place":{"fit":"width","zoom":0.49,"at":[0.32,0.36]},"motion":"flow","move":[0.042,-0.13],"dur":10.7,"op":[0.099,0.308],"copies":2}
+          ]
+        }
+      }
+    },
+    "smoking": {
+      "sceneIds": [
+        "smoking-after-you-have-quit",
+        "smoking-when-you-have-never-smoked",
+        "smoking-a-cigar"
+      ],
+      "packSha256": "8748544214630c334200bdd1c01d575da67b79a36d013d78e0570d5999ee7f0b",
+      "sources": {
+        "hero": "c71528365d49118816e2a68a86187f933ac989ff40248ab0a3e2cecc98de6ada",
+        "portrait": "605e8053cf3acf44b0b30593b7f75f002c8d903dad3f59251caa40009fc15318",
+        "plate": "7ede6ad288132c2bdbf957a66d7eabe9d1ef76d9a226eb1facd29adb477bf621",
+        "scene-smoking-after-you-have-quit": "284fca12d872ae1e36ceddf711c173136a57fedd611696c3a1cf2993c7f33625",
+        "scene-smoking-when-you-have-never-smoked": "984ae04a92ffd4ce1057c600aed9b58a941796bb0f78c778402e365e85939d5f",
+        "scene-smoking-a-cigar": "89d6012506884fbe5d4f971bca6e0bbbaa1971d71cae1344e8065f8c1b655dd4",
+        "layer": "c21df836ab146fc4629fa834f2cd1d2b6536f52faf2b0d3b58e150ef7abc5994",
+        "accent": "6501387626d96442ae3d34977b63bf078b43acb14a4a6296fbe5fc91c4bae843"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.34,"at":[0.6,0.35]},"motion":"flow","move":[0.049,-0.129],"dur":10,"op":[0.13,0.29],"depth":[0.012,-0.057],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.13,"at":[0.6,0.48]},"motion":"pulse","dur":5.4,"op":[0.11,0.49],"blend":"screen"}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.5,"at":[0.6,0.33]},"motion":"flow","move":[0.049,-0.129],"dur":10,"op":[0.13,0.29],"depth":[0.012,-0.057],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.21,"at":[0.61,0.435]},"motion":"pulse","dur":5.4,"op":[0.11,0.49],"blend":"screen"}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.44,"at":[0.59,0.42]},"motion":"flow","move":[0.049,-0.129],"dur":10,"op":[0.13,0.29],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.16,"at":[0.56,0.54]},"motion":"pulse","dur":5.4,"op":[0.11,0.49],"blend":"screen"}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.32,"at":[0.6,0.18]},"motion":"flow","move":[0.049,-0.129],"dur":10,"op":[0.143,0.319],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.14,"at":[0.597,0.3]},"motion":"pulse","dur":5.4,"op":[0.121,0.539],"blend":"screen"}
+        ],
+        "scenes": {
+          "smoking-when-you-have-never-smoked": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.3,"at":[0.44,0.16]},"motion":"flow","move":[0.049,-0.129],"dur":10,"op":[0.143,0.319],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.15,"at":[0.431,0.278]},"motion":"pulse","dur":5.4,"op":[0.121,0.539],"blend":"screen"}
+          ],
+          "smoking-a-cigar": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.41,"at":[0.5,0.21]},"motion":"flow","move":[0.049,-0.129],"dur":10,"op":[0.143,0.319],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.14,"at":[0.49,0.43]},"motion":"pulse","dur":5.4,"op":[0.121,0.539],"blend":"screen"}
+          ]
+        }
+      }
+    },
+    "period": {
+      "sceneIds": [
+        "a-period-that-starts-unexpectedly",
+        "a-stain-on-your-clothes",
+        "a-period-after-the-menopause"
+      ],
+      "packSha256": "3e3c51bf0768faa41abc9aa9b1fe31b28c45f34d4af10c1ee1066d341f6086d4",
+      "sources": {
+        "hero": "031db5a54f5d986f9df3914b6f7b880daf22187921c69788b1b6ab237ca4ae36",
+        "portrait": "431146365ddd71961eb9c538cc206eb3593e9c900e86a465505248fed6f78689",
+        "plate": "cdf90a400b2d26b2cb736291be75aad9a714a0af9c9f018528b6f7fea8be4ed7",
+        "scene-a-period-that-starts-unexpectedly": "f8c0ae680cd2d7ce81b2f89ea8b63639cd03302541ee863504a1df7b26993153",
+        "scene-a-stain-on-your-clothes": "099d13fe0bf94b65e5ff985e6323bb0faa4de90a9724f7037e7813516f7acb3d",
+        "scene-a-period-after-the-menopause": "f4f94d1ff8fd28cf82ff0320e0269f8c45bf90e6ecd9f6c885c397c67c10065f",
+        "layer": "ec056e7bc32f49685f3b3a71fc0252b97b415db131e43da01b4470faf8b8b005",
+        "accent": "ac843cfc35855e5f244e489ac20dc3b8c2a93ab5b371b2f4e706e1e1dbd7e953"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.42,"at":[0.7,0.48]},"motion":"drift","move":[-0.01,-0.039],"dur":14.8,"op":[0.14,0.37],"depth":[0.007,-0.021]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.31,"at":[0.69,0.68]},"motion":"drift","move":[0.066,-0.118],"dur":11,"op":[0.4,0.72],"depth":[-0.033,-0.124]}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.49,"at":[0.66,0.42]},"motion":"drift","move":[-0.01,-0.039],"dur":14.8,"op":[0.14,0.37],"depth":[0.007,-0.021]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.49,"at":[0.64,0.55]},"motion":"drift","move":[0.066,-0.118],"dur":11,"op":[0.4,0.72],"depth":[-0.033,-0.124]}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.43,"at":[0.63,0.53]},"motion":"drift","move":[-0.01,-0.039],"dur":14.8,"op":[0.14,0.37]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.34,"at":[0.59,0.68]},"motion":"drift","move":[0.066,-0.118],"dur":11,"op":[0.4,0.72]}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.31,"at":[0.8,0.85]},"motion":"drift","move":[-0.01,-0.039],"dur":14.8,"op":[0.154,0.407]},
+          {"texture":"accent","place":{"fit":"width","zoom":0.31,"at":[0.31,0.79]},"motion":"drift","move":[0.066,-0.118],"dur":11,"op":[0.44,0.792]}
+        ],
+        "scenes": {
+          "a-stain-on-your-clothes": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.34,"at":[0.71,0.35]},"motion":"drift","move":[-0.01,-0.039],"dur":14.8,"op":[0.154,0.407]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.34,"at":[0.41,0.77]},"motion":"drift","move":[0.066,-0.118],"dur":11,"op":[0.44,0.792]}
+          ],
+          "a-period-after-the-menopause": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.32,"at":[0.69,0.22]},"motion":"drift","move":[-0.01,-0.039],"dur":14.8,"op":[0.154,0.407]},
+            {"texture":"accent","place":{"fit":"width","zoom":0.28,"at":[0.55,0.44]},"motion":"drift","move":[0.066,-0.118],"dur":11,"op":[0.44,0.792]}
+          ]
+        }
+      }
+    },
+    "bull": {
+      "sceneIds": [
+        "a-bull-chasing-you",
+        "a-black-bull",
+        "bulls-loose-in-the-street"
+      ],
+      "packSha256": "a424612a61692eda7bae6821467bc38e4fd0ecf3f0a71b9039dd3cc31c96a33e",
+      "sources": {
+        "hero": "022dcf73705b69608d83c3ec7a9c140a12a59b879c4a4f416cc6322ed422391e",
+        "portrait": "0c2b5fbe13ae1a720fa6e9f21d6a446d942b8416fb65a623e1a1109d9557a41e",
+        "plate": "eb65263a81fbb092459482b0e8cab96ea075a5534a760d51789911a52ca49e7a",
+        "scene-a-bull-chasing-you": "ed715d19e7d3ac3e507f4f4b26331ee5246efd0bf375d3629996bd3552265689",
+        "scene-a-black-bull": "eb464e969bc32f48e4db48f4d50209ae1a3133da5f4cf21ce3f7b968a17c5f76",
+        "scene-bulls-loose-in-the-street": "620fdc8b9619188f05eb618bff4014c1bd37bb68a65735b8f667eb6bcacddda8",
+        "layer": "302a3a92547630d58d48a851d1d1e9ec0da36ba664c5e703c0b679f07dd2ed35",
+        "accent": "ce4fd810e6eb89b433bf94bf2dd73fe2662b1dd01a5c52ef85c468c85c7483db"
+      },
+      "motion": {
+        "parallax": 0.4,
+        "hero": {
+          "landscape": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.22,"at":[0.53,0.56]},"motion":"flow","move":[-0.093,-0.012],"dur":8.7,"op":[0.22,0.48],"depth":[0.025,-0.088],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.67,"at":[0.65,0.68]},"motion":"drift","move":[0.096,-0.018],"dur":19,"op":[0.39,0.69],"depth":[-0.012,-0.029]}
+          ],
+          "portrait": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.35,"at":[0.36,0.43]},"motion":"flow","move":[-0.093,-0.012],"dur":8.7,"op":[0.22,0.48],"depth":[0.025,-0.088],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.8,"at":[0.59,0.48]},"motion":"drift","move":[0.096,-0.018],"dur":19,"op":[0.39,0.69],"depth":[-0.012,-0.029]}
+          ]
+        },
+        "plate": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.32,"at":[0.42,0.56]},"motion":"flow","move":[-0.093,-0.012],"dur":8.7,"op":[0.22,0.48],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.69,"at":[0.55,0.66]},"motion":"drift","move":[0.096,-0.018],"dur":19,"op":[0.39,0.69]}
+        ],
+        "thumb": [
+          {"texture":"layer","place":{"fit":"width","zoom":0.21,"at":[0.46,0.52]},"motion":"flow","move":[-0.093,-0.012],"dur":8.7,"op":[0.242,0.528],"copies":2},
+          {"texture":"accent","place":{"fit":"width","zoom":0.55,"at":[0.49,0.61]},"motion":"drift","move":[0.096,-0.018],"dur":19,"op":[0.429,0.759]}
+        ],
+        "scenes": {
+          "a-black-bull": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.16,"at":[0.72,0.38]},"motion":"flow","move":[-0.093,-0.012],"dur":8.7,"op":[0.242,0.528],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.73,"at":[0.58,0.77]},"motion":"drift","move":[0.096,-0.018],"dur":19,"op":[0.429,0.759]}
+          ],
+          "bulls-loose-in-the-street": [
+            {"texture":"layer","place":{"fit":"width","zoom":0.21,"at":[0.34,0.66]},"motion":"flow","move":[-0.093,-0.012],"dur":8.7,"op":[0.242,0.528],"copies":2},
+            {"texture":"accent","place":{"fit":"width","zoom":0.56,"at":[0.43,0.61]},"motion":"drift","move":[0.096,-0.018],"dur":19,"op":[0.429,0.759]}
+          ]
+        }
+      }
+    }
+  }
+}
