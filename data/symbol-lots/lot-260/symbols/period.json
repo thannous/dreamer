@@ -1,0 +1,200 @@
+{
+  "id": "period",
+  "category": "body",
+  "priority": 2,
+  "relatedSymbols": ["blood", "bleeding", "pregnancy", "moon", "nudity"],
+  "locales": {
+    "en": {
+      "slug": "period",
+      "name": "Period",
+      "seoTitle": "your period, a period starting unexpectedly, a stain or after menopause",
+      "documentTitle": "Dreaming About Your Period: Stain, Surprise",
+      "documentMetaDescription": "Dreaming about a period that starts unexpectedly, a stain on your clothes, a period after menopause or while pregnant: what the scene may say about cycles.",
+      "shortDescription": "A period in a dream is a sudden warmth, a mark on a pale dress, the search for a bathroom that is too far away. This dream is often associated with cycles, with what arrives on its own schedule, and with the fear of being exposed. Look first at whether anyone could see, and how you reacted.",
+      "askYourself": [
+        "Did the period come as a surprise, or was I expecting it?",
+        "Could anyone see, and was I ashamed, relieved or indifferent?",
+        "What in my life follows a rhythm I do not control right now?"
+      ],
+      "faq": [
+        ["What does it mean to dream about your period?", "A period in a dream is often associated with cycles, with something that arrives on its own schedule, and with the fear of being exposed. It can also simply follow the body: a period that is due, cramps, or a late cycle that is on your mind. The dream predicts nothing. Look at how you reacted, and whether anyone else noticed."],
+        ["Does dreaming about my period mean it is about to start?", "Not reliably. Physical sensations such as cramps or tension can find their way into a dream, so the dream sometimes comes just before a period. But it can also appear at any other point in the cycle, or when you are simply thinking about a date. A dream is not a calendar. If your cycle worries you, a doctor or midwife can help."],
+        ["Does dreaming about a period mean I am not pregnant?", "No. A dream cannot tell you whether you are pregnant or not. These dreams are common when a period is late, when you are trying to conceive or when you are afraid of being pregnant, because the question is on your mind. Only a test can answer it. The dream shows that the question matters to you, not what the answer is."],
+        ["What does it mean to dream about a period after the menopause?", "In a dream, a period that returns after the menopause often speaks of time passing, of a part of yourself you thought was over, or of energy coming back. It does not announce an illness. In waking life it is different: any real bleeding after the menopause should be checked by a doctor without waiting."]
+      ],
+      "p": [
+        "<strong>You feel a sudden warmth, look down, and understand that you have nothing with you and the nearest bathroom is at the other end of the building.</strong> A period in a dream is often associated with cycles, with what arrives on its own schedule, and with the fear of being exposed. That is a common association, not a rule. A period that is due or late, cramps in the night, a wish or a fear about pregnancy, the approach of the menopause or a daughter's first period are enough to bring it.",
+        "<strong>Could anyone see, and how did you react?</strong> A period that starts unexpectedly is about being caught unprepared by something you knew would come. A stain on your clothes carries the fear that something private becomes visible. A period after the menopause often speaks of time passing and of what you thought was over. A very heavy period echoes a loss of energy or a feeling of being drained. A period while pregnant usually carries a worry, not a warning. Someone else's period moves the question to that person and to what you share. None of these scenes predicts a pregnancy, an illness or a miscarriage.",
+        "<strong>A period, not just blood:</strong> [[s:blood|blood]] in general speaks of vital energy and of ties; a period adds rhythm and the fact that it comes back. [[s:bleeding|Bleeding]] from a wound says that something has been hurt, where a period hurts nothing. [[s:pregnancy|Pregnancy]] is about what is on its way, a period about a cycle that closes and starts again. The [[s:moon|moon]] shares the same monthly return, seen from a distance. And [[s:nudity|nudity]] exposes the whole of you, while a stain exposes one private fact. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["A period that starts unexpectedly", "Did you have anything with you? A period that arrives by surprise is about being caught unprepared by something you knew would come: a deadline, a conversation, a change. The dream can also follow real cramps in the night. Who helped you, if anyone?"],
+        ["A stain on your clothes", "Did anyone notice, or were you the only one who knew? A stain carries the fear that something private becomes visible: a feeling, a weakness, a secret. Many people have this dream before a day when they will be looked at. What were you trying to keep to yourself?"],
+        ["A period after the menopause", "Were you surprised, worried or glad? In a dream, a period that returns often speaks of time passing, of a part of yourself you thought was over, or of energy coming back. It does not announce an illness. Real bleeding after the menopause, though, should be checked by a doctor."],
+        ["A very heavy period", "Could you stop it, or did it keep coming? A very heavy flow often echoes a loss of energy, a feeling of being drained by a job, a relationship or a period of care for others. It says nothing about your health. Where are you giving more than you get back?"],
+        ["A period while pregnant", "Are you pregnant in waking life, or only in the dream? This scene usually carries a worry, very common during pregnancy, not a warning. A dream cannot tell you how a pregnancy is going. If you are worried about real symptoms, call your doctor or midwife."],
+        ["Someone else's period", "Whose period was it: a daughter, a friend, a stranger? When it is someone else's, the question moves to that person and to what you share with them. It can go with a child growing up, a confidence received or a wish to protect. Did she ask you for help?"]
+      ]
+    },
+    "fr": {
+      "slug": "regles",
+      "name": "Règles",
+      "seoTitle": "ses règles, de règles qui arrivent par surprise, d'une tache ou après la ménopause",
+      "documentTitle": "Rêver de ses règles : surprise, tache, ménopause",
+      "documentMetaDescription": "Rêver de règles qui arrivent par surprise, d'une tache sur les vêtements, de règles après la ménopause ou enceinte : ce que la scène peut dire des cycles.",
+      "shortDescription": "Des règles en rêve, c'est une chaleur soudaine, une marque sur une robe claire, des toilettes trop loin. Ce rêve est souvent associé aux cycles, à ce qui arrive à son heure sans vous demander votre avis, et à la peur que l'intime devienne visible. Regardez d'abord si quelqu'un pouvait voir, et comment vous avez réagi.",
+      "askYourself": [
+        "Les règles arrivaient-elles par surprise, ou les attendais-je ?",
+        "Quelqu'un pouvait-il voir, et ai-je ressenti de la honte, du soulagement ou rien ?",
+        "Qu'est-ce qui, dans ma vie, suit en ce moment un rythme que je ne maîtrise pas ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de ses règles ?", "Les règles en rêve sont souvent associées aux cycles, à ce qui arrive à son heure et à la peur que l'intime devienne visible. Le rêve peut aussi simplement suivre le corps : des règles attendues, des crampes, un retard qui occupe l'esprit. Il ne prédit rien. Regardez comment vous avez réagi, et si quelqu'un d'autre s'en apercevait."],
+        ["Rêver de ses règles veut-il dire qu'elles vont arriver ?", "Pas de façon fiable. Des sensations comme les crampes ou une tension dans le ventre peuvent passer dans le rêve, qui précède alors parfois les règles. Mais il survient aussi à n'importe quel autre moment du cycle, ou quand on pense simplement à une date. Un rêve n'est pas un calendrier. Si votre cycle vous inquiète, un médecin ou une sage-femme peut vous aider."],
+        ["Rêver de règles veut-il dire que je ne suis pas enceinte ?", "Non. Un rêve ne peut pas dire si vous êtes enceinte ou non. Ces rêves sont fréquents quand les règles ont du retard, quand on essaie d'avoir un enfant ou quand on craint une grossesse, parce que la question occupe l'esprit. Seul un test peut y répondre. Le rêve montre que la question compte pour vous, pas quelle est la réponse."],
+        ["Que signifie rêver de règles après la ménopause ?", "En rêve, des règles qui reviennent après la ménopause parlent souvent du temps qui passe, d'une part de soi que l'on croyait terminée, ou d'une énergie qui revient. Elles n'annoncent pas de maladie. Dans la vie éveillée, c'est différent : tout saignement réel après la ménopause doit être montré à un médecin sans attendre."]
+      ],
+      "p": [
+        "<strong>Vous sentez une chaleur soudaine, vous baissez les yeux, et vous comprenez que vous n'avez rien sur vous et que les toilettes sont à l'autre bout du bâtiment.</strong> Les règles en rêve sont souvent associées aux cycles, à ce qui arrive à son heure, et à la peur que l'intime devienne visible. C'est une association fréquente, pas une loi. Des règles attendues ou en retard, des crampes dans la nuit, un désir ou une crainte de grossesse, l'approche de la ménopause ou les premières règles d'une fille suffisent à les faire venir.",
+        "<strong>Quelqu'un pouvait-il voir, et comment avez-vous réagi ?</strong> Des règles qui arrivent par surprise parlent d'être pris de court par quelque chose que l'on savait pourtant venir. Une tache sur les vêtements porte la peur que l'intime devienne visible. Des règles après la ménopause disent souvent le temps qui passe et ce que l'on croyait terminé. Des règles très abondantes font écho à une perte d'énergie, à l'impression d'être vidé. Des règles pendant la grossesse portent le plus souvent une inquiétude, pas un avertissement. Les règles de quelqu'un d'autre déplacent la question vers cette personne et vers ce que vous partagez. Aucune de ces scènes ne prédit une grossesse, une maladie ni une fausse couche.",
+        "<strong>Les règles, pas seulement le sang :</strong> le [[s:blood|sang]] en général parle d'énergie vitale et de liens ; les règles y ajoutent le rythme et le fait que cela revient. Le [[s:bleeding|saignement]] d'une blessure dit que quelque chose a été atteint, alors que les règles ne blessent rien. La [[s:pregnancy|grossesse]] regarde ce qui arrive, les règles un cycle qui se ferme et recommence. La [[s:moon|lune]] partage le même retour mensuel, vu de loin. Et la [[s:nudity|nudité]] expose toute la personne, quand une tache expose un seul fait intime. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Des règles qui arrivent par surprise", "Aviez-vous quelque chose sur vous ? Des règles qui surprennent parlent d'être pris de court par ce que l'on savait pourtant venir : une échéance, une conversation, un changement. Le rêve peut aussi suivre de vraies crampes dans la nuit. Quelqu'un vous a-t-il aidé ?"],
+        ["Une tache sur les vêtements", "Quelqu'un l'a-t-il remarquée, ou étiez-vous la seule personne à savoir ? La tache porte la peur que l'intime devienne visible : une émotion, une faiblesse, un secret. Ce rêve précède souvent une journée où l'on sera regardé. Que cherchiez-vous à garder pour vous ?"],
+        ["Des règles après la ménopause", "Avez-vous ressenti de la surprise, de l'inquiétude ou de la joie ? En rêve, des règles qui reviennent parlent souvent du temps qui passe, d'une part de soi que l'on croyait terminée ou d'une énergie qui revient. Elles n'annoncent pas de maladie. Un saignement réel après la ménopause, lui, doit être montré à un médecin."],
+        ["Des règles très abondantes", "Pouviez-vous arrêter le flux, ou continuait-il ? Des règles très abondantes font souvent écho à une perte d'énergie, à l'impression d'être vidé par un travail, une relation ou une période passée à s'occuper des autres. Elles ne disent rien de votre santé. Où donnez-vous plus que vous ne recevez ?"],
+        ["Des règles pendant la grossesse", "Êtes-vous enceinte dans la vie, ou seulement dans le rêve ? Cette scène porte le plus souvent une inquiétude, très courante pendant la grossesse, pas un avertissement. Un rêve ne peut pas dire comment se passe une grossesse. Si de vrais symptômes vous inquiètent, appelez votre médecin ou votre sage-femme."],
+        ["Les règles de quelqu'un d'autre", "De qui étaient ces règles : une fille, une amie, une inconnue ? Quand ce sont celles d'une autre, la question se déplace vers elle et vers ce que vous partagez. Le rêve peut accompagner un enfant qui grandit, une confidence reçue ou l'envie de protéger. Vous a-t-elle demandé de l'aide ?"]
+      ]
+    },
+    "es": {
+      "slug": "menstruacion",
+      "name": "Menstruación",
+      "seoTitle": "la menstruación, una regla inesperada, una mancha o tras la menopausia",
+      "documentTitle": "Soñar con la menstruación: mancha y sorpresa",
+      "documentMetaDescription": "Soñar con una regla que llega por sorpresa, una mancha en la ropa, la menstruación tras la menopausia o en el embarazo: lo que puede decir de los ciclos.",
+      "shortDescription": "La menstruación en sueños es un calor repentino, una marca en un vestido claro, un baño que queda demasiado lejos. Este sueño se asocia a menudo con los ciclos, con lo que llega a su hora sin pedir permiso y con el miedo a que lo íntimo se vea. Fíjate primero en si alguien podía verlo y en cómo reaccionaste.",
+      "askYourself": [
+        "¿La regla llegaba por sorpresa o la estaba esperando?",
+        "¿Alguien podía verlo, y sentí vergüenza, alivio o nada?",
+        "¿Qué hay en mi vida que sigue ahora un ritmo que no controlo?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con la menstruación?", "La menstruación en sueños se asocia a menudo con los ciclos, con lo que llega a su hora y con el miedo a que lo íntimo se vea. El sueño también puede seguir simplemente al cuerpo: una regla que toca, unos cólicos, un retraso que te ronda la cabeza. No predice nada. Fíjate en cómo reaccionaste y en si alguien más se daba cuenta."],
+        ["¿Soñar con la regla significa que me va a bajar?", "No de forma fiable. Sensaciones como los cólicos o la tensión en el vientre pueden colarse en el sueño, que a veces llega justo antes de la regla. Pero también aparece en cualquier otro momento del ciclo, o cuando simplemente piensas en una fecha. Un sueño no es un calendario. Si tu ciclo te preocupa, un médico o una matrona pueden ayudarte."],
+        ["¿Soñar con la regla significa que no estoy embarazada?", "No. Un sueño no puede decirte si estás embarazada o no. Estos sueños son frecuentes cuando la regla se retrasa, cuando buscas un embarazo o cuando lo temes, porque la pregunta ocupa tu cabeza. Solo una prueba puede responderla. El sueño muestra que la pregunta te importa, no cuál es la respuesta."],
+        ["¿Qué significa soñar con la regla después de la menopausia?", "En sueños, una regla que vuelve tras la menopausia suele hablar del paso del tiempo, de una parte de ti que creías terminada o de una energía que regresa. No anuncia ninguna enfermedad. En la vida real es distinto: cualquier sangrado real después de la menopausia debe consultarse con un médico sin esperar."]
+      ],
+      "p": [
+        "<strong>Notas un calor repentino, bajas la mirada y entiendes que no llevas nada encima y que el baño está en la otra punta del edificio.</strong> La menstruación en sueños se asocia a menudo con los ciclos, con lo que llega a su hora y con el miedo a que lo íntimo se vea. Es una asociación frecuente, no una ley. Una regla que toca o que se retrasa, unos cólicos nocturnos, un deseo o un miedo de embarazo, la cercanía de la menopausia o la primera regla de una hija bastan para traerla.",
+        "<strong>¿Alguien podía verlo, y cómo reaccionaste?</strong> Una regla que llega por sorpresa habla de que algo que sabías que iba a venir te encuentre sin preparación. Una mancha en la ropa lleva el miedo a que lo íntimo se vea. La regla después de la menopausia suele hablar del paso del tiempo y de lo que creías terminado. Una regla muy abundante hace eco de una pérdida de energía, de la sensación de quedarte sin fuerzas. La regla durante el embarazo lleva casi siempre una preocupación, no un aviso. La regla de otra persona traslada la pregunta a ella y a lo que compartes con ella. Ninguna de estas escenas anuncia un embarazo, una enfermedad ni un aborto.",
+        "<strong>La menstruación, no solo la sangre:</strong> la [[s:blood|sangre]] en general habla de energía vital y de vínculos; la regla añade el ritmo y el hecho de que vuelve. El [[s:bleeding|sangrado]] de una herida dice que algo ha sido dañado, mientras que la regla no hiere nada. El [[s:pregnancy|embarazo]] mira a lo que viene, la regla a un ciclo que se cierra y vuelve a empezar. La [[s:moon|luna]] comparte el mismo regreso mensual, visto desde lejos. Y la [[s:nudity|desnudez]] expone a toda la persona, cuando una mancha expone un solo hecho íntimo. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Una regla que llega por sorpresa", "¿Llevabas algo encima? Una regla que sorprende habla de que algo que sabías que iba a venir te encuentre sin preparación: un plazo, una conversación, un cambio. El sueño también puede seguir a unos cólicos reales durante la noche. ¿Alguien te ayudó?"],
+        ["Una mancha en la ropa", "¿Alguien la vio, o solo lo sabías tú? La mancha lleva el miedo a que lo íntimo se vea: una emoción, una debilidad, un secreto. Este sueño aparece a menudo antes de un día en que te van a mirar. ¿Qué intentabas guardarte para ti?"],
+        ["La regla después de la menopausia", "¿Sentiste sorpresa, preocupación o alegría? En sueños, una regla que vuelve suele hablar del paso del tiempo, de una parte de ti que creías terminada o de una energía que regresa. No anuncia ninguna enfermedad. Un sangrado real después de la menopausia, en cambio, debe verlo un médico."],
+        ["Una regla muy abundante", "¿Podías pararla o seguía saliendo? Una regla muy abundante suele hacer eco de una pérdida de energía, de la sensación de quedarte sin fuerzas por un trabajo, una relación o una época de cuidar a otros. No dice nada de tu salud. ¿Dónde das más de lo que recibes?"],
+        ["La regla durante el embarazo", "¿Estás embarazada en la vida real o solo en el sueño? Esta escena lleva casi siempre una preocupación, muy corriente durante el embarazo, no un aviso. Un sueño no puede decir cómo va un embarazo. Si te preocupan síntomas reales, llama a tu médico o a tu matrona."],
+        ["La regla de otra persona", "¿De quién era la regla: una hija, una amiga, una desconocida? Cuando es de otra persona, la pregunta se traslada a ella y a lo que compartes con ella. El sueño puede acompañar a una hija que crece, una confidencia recibida o las ganas de proteger. ¿Te pidió ayuda?"]
+      ]
+    },
+    "de": {
+      "slug": "periode",
+      "name": "Periode",
+      "seoTitle": "der Periode, einer überraschenden Periode, einem Fleck oder nach den Wechseljahren",
+      "documentTitle": "Von der Periode träumen: Fleck, Überraschung",
+      "documentMetaDescription": "Von einer überraschenden Periode, einem Fleck auf der Kleidung oder der Periode nach den Wechseljahren träumen: was die Szene über Zyklen sagen kann.",
+      "shortDescription": "Die Periode im Traum ist eine plötzliche Wärme, ein Fleck auf einem hellen Kleid, eine Toilette, die zu weit weg ist. Dieser Traum wird oft mit Zyklen verbunden, mit dem, was zu seiner Zeit kommt, und mit der Angst, dass Intimes sichtbar wird. Achte zuerst darauf, ob jemand es sehen konnte und wie du reagiert hast.",
+      "askYourself": [
+        "Kam die Periode überraschend, oder hatte ich sie erwartet?",
+        "Konnte es jemand sehen, und fühlte ich Scham, Erleichterung oder nichts?",
+        "Was in meinem Leben folgt gerade einem Rhythmus, den ich nicht steuere?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von der Periode zu träumen?", "Die Periode im Traum wird oft mit Zyklen verbunden, mit dem, was zu seiner Zeit kommt, und mit der Angst, dass Intimes sichtbar wird. Der Traum kann auch einfach dem Körper folgen: eine fällige Periode, Krämpfe oder ein Ausbleiben, das dich beschäftigt. Er sagt nichts voraus. Achte darauf, wie du reagiert hast und ob es jemand bemerkt hat."],
+        ["Bedeutet ein Traum von der Periode, dass sie gleich einsetzt?", "Nicht zuverlässig. Körperempfindungen wie Krämpfe oder ein Ziehen im Bauch können in den Traum wandern, der dann manchmal kurz vor der Periode kommt. Er tritt aber auch an jedem anderen Punkt des Zyklus auf oder wenn du einfach an ein Datum denkst. Ein Traum ist kein Kalender. Wenn dich dein Zyklus beunruhigt, kann eine Ärztin oder Hebamme helfen."],
+        ["Bedeutet ein Traum von der Periode, dass ich nicht schwanger bin?", "Nein. Ein Traum kann dir nicht sagen, ob du schwanger bist oder nicht. Solche Träume sind häufig, wenn die Periode ausbleibt, wenn du schwanger werden möchtest oder eine Schwangerschaft fürchtest, weil dich die Frage beschäftigt. Nur ein Test kann sie beantworten. Der Traum zeigt, dass dir die Frage wichtig ist, nicht, wie die Antwort lautet."],
+        ["Was bedeutet ein Traum von der Periode nach den Wechseljahren?", "Im Traum spricht eine Periode, die nach den Wechseljahren zurückkehrt, oft von vergehender Zeit, von einem Teil von dir, den du für abgeschlossen hieltest, oder von Kraft, die wiederkommt. Sie kündigt keine Krankheit an. Im Wachleben ist es anders: Jede echte Blutung nach den Wechseljahren sollte ohne Aufschub ärztlich abgeklärt werden."]
+      ],
+      "p": [
+        "<strong>Du spürst eine plötzliche Wärme, schaust an dir hinunter und begreifst, dass du nichts dabeihast und die nächste Toilette am anderen Ende des Gebäudes liegt.</strong> Die Periode im Traum wird oft mit Zyklen verbunden, mit dem, was zu seiner Zeit kommt, und mit der Angst, dass Intimes sichtbar wird. Das ist eine häufige Verbindung, kein Gesetz. Eine fällige oder ausbleibende Periode, Krämpfe in der Nacht, ein Kinderwunsch oder die Angst vor einer Schwangerschaft, die nahenden Wechseljahre oder die erste Periode einer Tochter reichen aus, um sie zu bringen.",
+        "<strong>Konnte es jemand sehen, und wie hast du reagiert?</strong> Eine Periode, die überraschend einsetzt, handelt davon, unvorbereitet von etwas getroffen zu werden, von dem du wusstest, dass es kommt. Ein Fleck auf der Kleidung trägt die Angst, dass Intimes sichtbar wird. Eine Periode nach den Wechseljahren spricht oft von vergehender Zeit und von dem, was du für abgeschlossen hieltest. Eine sehr starke Periode spiegelt Kraftverlust, das Gefühl, ausgelaugt zu sein. Eine Periode in der Schwangerschaft trägt meist eine Sorge, keine Warnung. Die Periode eines anderen Menschen verschiebt die Frage zu ihm und zu dem, was ihr teilt. Keine dieser Szenen sagt eine Schwangerschaft, eine Krankheit oder eine Fehlgeburt voraus.",
+        "<strong>Die Periode, nicht einfach Blut:</strong> [[s:blood|Blut]] allgemein spricht von Lebenskraft und Bindungen; die Periode fügt den Rhythmus hinzu und die Tatsache, dass sie wiederkehrt. Eine [[s:bleeding|Blutung]] aus einer Wunde sagt, dass etwas verletzt wurde, während die Periode nichts verletzt. Die [[s:pregnancy|Schwangerschaft]] blickt auf das, was kommt, die Periode auf einen Zyklus, der sich schließt und neu beginnt. Der [[s:moon|Mond]] teilt dieselbe monatliche Wiederkehr, aus der Ferne gesehen. Und [[s:nudity|Nacktheit]] zeigt den ganzen Menschen, ein Fleck nur eine einzige intime Tatsache. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Eine Periode, die überraschend einsetzt", "Hattest du etwas dabei? Eine Periode, die überrascht, handelt davon, unvorbereitet von etwas getroffen zu werden, von dem du wusstest, dass es kommt: eine Frist, ein Gespräch, eine Veränderung. Der Traum kann auch auf echte Krämpfe in der Nacht folgen. Hat dir jemand geholfen?"],
+        ["Ein Fleck auf der Kleidung", "Hat es jemand bemerkt, oder wusstest nur du davon? Der Fleck trägt die Angst, dass Intimes sichtbar wird: ein Gefühl, eine Schwäche, ein Geheimnis. Dieser Traum kommt oft vor einem Tag, an dem du angesehen wirst. Was wolltest du für dich behalten?"],
+        ["Eine Periode nach den Wechseljahren", "Warst du überrascht, besorgt oder froh? Im Traum spricht eine wiederkehrende Periode oft von vergehender Zeit, von einem Teil von dir, den du für abgeschlossen hieltest, oder von Kraft, die zurückkommt. Sie kündigt keine Krankheit an. Eine echte Blutung nach den Wechseljahren gehört dagegen ärztlich abgeklärt."],
+        ["Eine sehr starke Periode", "Konntest du sie aufhalten, oder floss es weiter? Eine sehr starke Periode spiegelt oft Kraftverlust, das Gefühl, von einer Arbeit, einer Beziehung oder einer Zeit der Sorge für andere ausgelaugt zu sein. Über deine Gesundheit sagt sie nichts. Wo gibst du mehr, als du zurückbekommst?"],
+        ["Eine Periode in der Schwangerschaft", "Bist du im Wachleben schwanger oder nur im Traum? Diese Szene trägt meist eine Sorge, die in der Schwangerschaft sehr häufig ist, keine Warnung. Ein Traum kann nicht sagen, wie eine Schwangerschaft verläuft. Wenn dich echte Beschwerden beunruhigen, ruf deine Ärztin oder Hebamme an."],
+        ["Die Periode eines anderen Menschen", "Wessen Periode war es: die einer Tochter, einer Freundin, einer Fremden? Ist es die Periode einer anderen, wandert die Frage zu ihr und zu dem, was ihr teilt. Der Traum kann ein Kind begleiten, das groß wird, ein anvertrautes Geheimnis oder den Wunsch zu beschützen. Hat sie dich um Hilfe gebeten?"]
+      ]
+    },
+    "it": {
+      "slug": "mestruazioni",
+      "name": "Mestruazioni",
+      "seoTitle": "le mestruazioni, un ciclo improvviso, una macchia o dopo la menopausa",
+      "documentTitle": "Sognare le mestruazioni: macchia e sorpresa",
+      "documentMetaDescription": "Sognare le mestruazioni che arrivano all'improvviso, una macchia sui vestiti, il ciclo dopo la menopausa o in gravidanza: cosa può dire la scena dei ritmi.",
+      "shortDescription": "Le mestruazioni in sogno sono un calore improvviso, un segno su un vestito chiaro, un bagno troppo lontano. Questo sogno viene spesso associato ai cicli, a ciò che arriva alla sua ora senza chiedere il permesso, e alla paura che l'intimo diventi visibile. Guarda prima se qualcuno poteva vedere e come hai reagito.",
+      "askYourself": [
+        "Le mestruazioni arrivavano all'improvviso o le stavo aspettando?",
+        "Qualcuno poteva vedere, e ho provato vergogna, sollievo o niente?",
+        "Che cosa, nella mia vita, segue adesso un ritmo che non controllo?"
+      ],
+      "faq": [
+        ["Cosa significa sognare le mestruazioni?", "Le mestruazioni in sogno vengono spesso associate ai cicli, a ciò che arriva alla sua ora e alla paura che l'intimo diventi visibile. Il sogno può anche seguire semplicemente il corpo: un ciclo in arrivo, dei crampi, un ritardo che ti occupa la mente. Non prevede nulla. Guarda come hai reagito e se qualcun altro se ne accorgeva."],
+        ["Sognare le mestruazioni significa che stanno per arrivare?", "Non in modo affidabile. Sensazioni come i crampi o una tensione al ventre possono entrare nel sogno, che a volte arriva proprio prima del ciclo. Ma compare anche in qualunque altro momento del mese, o quando pensi semplicemente a una data. Un sogno non è un calendario. Se il tuo ciclo ti preoccupa, un medico o un'ostetrica possono aiutarti."],
+        ["Sognare le mestruazioni significa che non sono incinta?", "No. Un sogno non può dirti se sei incinta oppure no. Questi sogni sono frequenti quando il ciclo è in ritardo, quando cerchi una gravidanza o quando la temi, perché la domanda ti occupa la mente. Solo un test può rispondere. Il sogno mostra che la domanda conta per te, non quale sia la risposta."],
+        ["Cosa significa sognare le mestruazioni dopo la menopausa?", "In sogno, un ciclo che ritorna dopo la menopausa parla spesso del tempo che passa, di una parte di te che credevi conclusa o di un'energia che torna. Non annuncia malattie. Nella vita reale è diverso: qualsiasi perdita di sangue reale dopo la menopausa va fatta vedere a un medico senza aspettare."]
+      ],
+      "p": [
+        "<strong>Senti un calore improvviso, abbassi lo sguardo e capisci che non hai niente con te e che il bagno è dall'altra parte dell'edificio.</strong> Le mestruazioni in sogno vengono spesso associate ai cicli, a ciò che arriva alla sua ora e alla paura che l'intimo diventi visibile. È un'associazione frequente, non una regola. Un ciclo in arrivo o in ritardo, dei crampi nella notte, un desiderio o un timore di gravidanza, la menopausa che si avvicina o il primo ciclo di una figlia bastano a farle arrivare.",
+        "<strong>Qualcuno poteva vedere, e come hai reagito?</strong> Le mestruazioni che arrivano all'improvviso parlano del farsi trovare impreparati da qualcosa che sapevi sarebbe arrivato. Una macchia sui vestiti porta la paura che l'intimo diventi visibile. Il ciclo dopo la menopausa parla spesso del tempo che passa e di ciò che credevi concluso. Un ciclo molto abbondante fa eco a una perdita di energia, alla sensazione di essere senza forze. Le mestruazioni in gravidanza portano quasi sempre una preoccupazione, non un avvertimento. Le mestruazioni di un'altra persona spostano la domanda su di lei e su ciò che condividete. Nessuna di queste scene prevede una gravidanza, una malattia o un aborto.",
+        "<strong>Le mestruazioni, non solo il sangue:</strong> il [[s:blood|sangue]] in generale parla di energia vitale e di legami; le mestruazioni aggiungono il ritmo e il fatto che tornano. Il [[s:bleeding|sanguinamento]] di una ferita dice che qualcosa è stato colpito, mentre il ciclo non ferisce nulla. La [[s:pregnancy|gravidanza]] guarda a ciò che arriva, le mestruazioni a un ciclo che si chiude e ricomincia. La [[s:moon|luna]] condivide lo stesso ritorno mensile, visto da lontano. E la [[s:nudity|nudità]] espone tutta la persona, mentre una macchia espone un solo fatto intimo. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Le mestruazioni che arrivano all'improvviso", "Avevi qualcosa con te? Un ciclo che sorprende parla del farsi trovare impreparati da ciò che sapevi sarebbe arrivato: una scadenza, una conversazione, un cambiamento. Il sogno può anche seguire dei crampi veri durante la notte. Qualcuno ti ha aiutato?"],
+        ["Una macchia sui vestiti", "Qualcuno se n'è accorto, o lo sapevi solo tu? La macchia porta la paura che l'intimo diventi visibile: un'emozione, una debolezza, un segreto. Questo sogno arriva spesso prima di una giornata in cui sarai sotto gli occhi di tutti. Che cosa cercavi di tenere per te?"],
+        ["Le mestruazioni dopo la menopausa", "Hai provato sorpresa, preoccupazione o gioia? In sogno, un ciclo che ritorna parla spesso del tempo che passa, di una parte di te che credevi conclusa o di un'energia che torna. Non annuncia malattie. Una perdita di sangue reale dopo la menopausa, invece, va fatta vedere a un medico."],
+        ["Un ciclo molto abbondante", "Riuscivi a fermarlo o continuava? Un ciclo molto abbondante fa spesso eco a una perdita di energia, alla sensazione di essere senza forze per un lavoro, una relazione o un periodo passato a occuparti degli altri. Non dice nulla sulla tua salute. Dove dai più di quanto ricevi?"],
+        ["Le mestruazioni in gravidanza", "Sei incinta nella vita reale o solo nel sogno? Questa scena porta quasi sempre una preoccupazione, molto comune in gravidanza, non un avvertimento. Un sogno non può dire come sta andando una gravidanza. Se ti preoccupano sintomi reali, chiama il tuo medico o la tua ostetrica."],
+        ["Le mestruazioni di un'altra persona", "Di chi erano: di una figlia, di un'amica, di una sconosciuta? Quando sono di un'altra persona, la domanda si sposta su di lei e su ciò che condividi con lei. Il sogno può accompagnare una figlia che cresce, una confidenza ricevuta o la voglia di proteggere. Ti ha chiesto aiuto?"]
+      ]
+    },
+    "pt": {
+      "slug": "menstruacao",
+      "name": "Menstruação",
+      "seoTitle": "menstruação, menstruação inesperada, uma mancha ou depois da menopausa",
+      "documentTitle": "Sonhar com menstruação: mancha e surpresa",
+      "documentMetaDescription": "Sonhar com menstruação que desce de surpresa, uma mancha na roupa, menstruação depois da menopausa ou na gravidez: o que a cena pode dizer dos ciclos.",
+      "shortDescription": "Menstruação em sonho é um calor repentino, uma marca em um vestido claro, um banheiro longe demais. Esse sonho costuma ser associado aos ciclos, ao que chega na própria hora sem pedir licença, e ao medo de que o íntimo fique visível. Observe primeiro se alguém podia ver e como você reagiu.",
+      "askYourself": [
+        "A menstruação veio de surpresa ou eu já estava esperando?",
+        "Alguém podia ver, e eu senti vergonha, alívio ou nada?",
+        "O que na minha vida segue agora um ritmo que eu não controlo?"
+      ],
+      "faq": [
+        ["O que significa sonhar com menstruação?", "Menstruação em sonho costuma ser associada aos ciclos, ao que chega na própria hora e ao medo de que o íntimo fique visível. O sonho também pode simplesmente seguir o corpo: uma menstruação prestes a descer, cólicas, um atraso que ocupa a cabeça. Ele não prevê nada. Observe como você reagiu e se mais alguém percebia."],
+        ["Sonhar com menstruação significa que ela vai descer?", "Não de forma confiável. Sensações como cólica ou tensão na barriga podem entrar no sonho, que às vezes vem logo antes da menstruação. Mas ele também aparece em qualquer outro momento do ciclo, ou quando você simplesmente pensa em uma data. Um sonho não é um calendário. Se o seu ciclo preocupa você, um médico ou uma enfermeira obstétrica pode ajudar."],
+        ["Sonhar com menstruação significa que não estou grávida?", "Não. Um sonho não pode dizer se você está grávida ou não. Esses sonhos são comuns quando a menstruação atrasa, quando você está tentando engravidar ou quando teme uma gravidez, porque a pergunta ocupa a cabeça. Só um teste pode responder. O sonho mostra que a pergunta importa para você, não qual é a resposta."],
+        ["O que significa sonhar com menstruação depois da menopausa?", "Em sonho, uma menstruação que volta depois da menopausa costuma falar do tempo que passa, de uma parte de você que parecia encerrada ou de uma energia que retorna. Ela não anuncia doença. Na vida real é diferente: qualquer sangramento real depois da menopausa deve ser avaliado por um médico sem demora."]
+      ],
+      "p": [
+        "<strong>Você sente um calor repentino, olha para baixo e entende que não tem nada com você e que o banheiro fica do outro lado do prédio.</strong> Menstruação em sonho costuma ser associada aos ciclos, ao que chega na própria hora e ao medo de que o íntimo fique visível. É uma associação frequente, não uma regra. Uma menstruação prestes a descer ou atrasada, cólicas durante a noite, um desejo ou um medo de gravidez, a menopausa chegando ou a primeira menstruação de uma filha bastam para trazê-la.",
+        "<strong>Alguém podia ver, e como você reagiu?</strong> Uma menstruação que desce de surpresa fala de algo que você sabia que viria e que mesmo assim encontra você sem preparo. Uma mancha na roupa traz o medo de que o íntimo fique visível. A menstruação depois da menopausa costuma falar do tempo que passa e do que parecia encerrado. Uma menstruação muito intensa ecoa uma perda de energia, a sensação de ficar sem forças. A menstruação na gravidez quase sempre traz uma preocupação, não um aviso. A menstruação de outra pessoa leva a pergunta para ela e para o que vocês dividem. Nenhuma dessas cenas prevê gravidez, doença ou aborto.",
+        "<strong>A menstruação, não só o sangue:</strong> o sangue em geral fala de energia vital e de laços; a menstruação acrescenta o ritmo e o fato de que ela volta. O sangramento de um ferimento diz que algo foi atingido, enquanto a menstruação não fere nada. A gravidez olha para o que está chegando, a menstruação para um ciclo que se fecha e recomeça. A lua divide o mesmo retorno mensal, visto de longe. E a nudez expõe a pessoa inteira, enquanto uma mancha expõe um único fato íntimo. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Uma menstruação que desce de surpresa", "Você tinha alguma coisa na bolsa? Uma menstruação que surpreende fala de algo que você sabia que viria e que mesmo assim encontra você sem preparo: um prazo, uma conversa, uma mudança. O sonho também pode vir de cólicas reais durante a noite. Alguém ajudou você?"],
+        ["Uma mancha na roupa", "Alguém percebeu, ou só você sabia? A mancha traz o medo de que o íntimo fique visível: uma emoção, uma fraqueza, um segredo. Esse sonho costuma aparecer antes de um dia em que você vai estar sob os olhares dos outros. O que você tentava guardar só para si?"],
+        ["Menstruação depois da menopausa", "Você sentiu surpresa, preocupação ou alegria? Em sonho, uma menstruação que volta costuma falar do tempo que passa, de uma parte de você que parecia encerrada ou de uma energia que retorna. Ela não anuncia doença. Já um sangramento real depois da menopausa deve ser avaliado por um médico."],
+        ["Uma menstruação muito intensa", "Dava para conter ou o fluxo continuava? Uma menstruação muito intensa costuma ecoar uma perda de energia, a sensação de ficar sem forças por causa de um trabalho, de uma relação ou de uma fase cuidando dos outros. Ela não diz nada sobre a sua saúde. Onde você dá mais do que recebe?"],
+        ["Menstruação na gravidez", "Você está grávida na vida real ou só no sonho? Essa cena quase sempre traz uma preocupação, muito comum na gravidez, não um aviso. Um sonho não pode dizer como vai uma gravidez. Se sintomas reais preocupam você, ligue para o seu médico ou para a equipe que acompanha o seu pré-natal."],
+        ["A menstruação de outra pessoa", "De quem era a menstruação: de uma filha, de uma amiga, de uma desconhecida? Quando é de outra pessoa, a pergunta vai para ela e para o que você divide com ela. O sonho pode acompanhar uma filha que cresce, uma confidência recebida ou a vontade de proteger. Ela pediu a sua ajuda?"]
+      ]
+    }
+  }
+}
