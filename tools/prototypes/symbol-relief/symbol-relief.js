@@ -12,6 +12,12 @@
  *     déjà clairs et accroche les arêtes tournées vers elle.
  *   - la caméra avance dans la scène (à l'arrivée, au défilement) : le premier plan grandit plus
  *     vite que le fond ; les points clairs scintillent ; des poussières flottent sur trois plans.
+ *   - rendu « cinéma » (setCine) : la scène est d'abord peinte hors écran avec sa profondeur, puis
+ *     recomposée : mise au point qui suit le regard (ce qui s'éloigne du plan visé devient flou),
+ *     halo des lumières, vignette, grain ;
+ *   - scène vivante (config.life) : gerbes peintes qui s'embrasent par vagues et gerbes nouvelles
+ *     qui éclatent, éclairent la fumée, l'eau et le contour des silhouettes ; lampes qui vacillent ;
+ *     rayons de lumière ; surfaces qui ondulent (eau, voile) ; onde de lumière au clic.
  * Sources de mouvement, une seule à la fois : pointeur (ordinateur), doigt et défilement
  * (téléphone), dérive lente au repos. Aucun capteur, aucune permission.
  * Amélioration progressive : sans WebGL, image ou carte en échec, mouvement réduit → l'image
@@ -19,10 +25,18 @@
  * Le rendu s'arrête hors écran et dans un onglet masqué, et baisse seul sa résolution si
  * l'appareil ne tient pas la cadence.
  *
- * API : SymbolRelief.mount(hero, config) → { setEnabled, setIntensity, destroy, state }
+ * API : SymbolRelief.mount(hero, config) → { setEnabled, setIntensity, setCine, drive, destroy, state }
+ *   drive({ dolly, zoom, focus }) : la page pilote la caméra (défilement) ; null rend la main au moteur.
  *   config = { img: HTMLImageElement, position: [x, y] (object-position, 0..1),
  *              depth: url, focus: 0..1, layers: [layer…], pivot?: [x, y] (sujet, en fractions de peinture),
- *              spark?: [seuil, force, finesse, vitesse], motes?: { density, fall, alpha, radius, color } }
+ *              spark?: [seuil, force, finesse, vitesse], motes?: { density, fall, alpha, radius, color },
+ *              cine?: 0..1, dofFocus?: plan net au repos, life?: { bursts, burstK, sky, skyR, water, lamps, rays, flows } }
+ *   life.bursts = [[x, y, rayon (hauteurs de peinture), période, phase, r, g, b]…] gerbes ou guirlandes peintes
+ *   life.burstK = [niveau éteint, éclat, vitesse du front, éclair], life.warm : seuls les tons chauds s'embrasent (guirlande)
+ *   life.sky = [x0, y0, x1, y1] où naissent les gerbes nouvelles, life.skyR leur rayon, life.skyHide la profondeur qui les masque
+ *   life.water = [ligne d'horizon y, colonne de référence x, force des reflets]
+ *   life.lamps = [[x, y, rayon, force, r, g, b, vitesse]…], life.rays = { from, angle, spread, strength, z, count, reach, color }
+ *   life.flows = [{ box: [x0, y0, x1, y1], amp: [x, y], scale, speed, ref: colonne ou -1, lum: [bas, haut], kind: 1 eau | 2 étoffe }]
  *   layer = { src, box: [x, y, w, h] (fractions de la peinture), motion: 'drift'|'flow'|'pulse',
  *             move?: [dx, dy] (en boîtes), dur, op: [min, max], copies?, blend?: 'screen',
  *             z?: distance du plan (0 loin … 1 proche), attach?: true (fixé à la surface),
@@ -64,6 +78,25 @@
       'uniform vec4 uSpark;',       // scintillement des points clairs : seuil, force, finesse, vitesse
       'uniform vec4 uPart;',        // poussières en suspension : densité, vitesse de chute, opacité, rayon
       'uniform vec3 uPartCol;',
+      'uniform float uZoom;',       // la caméra se rapproche : zoom autour de uZoomAt (en coordonnées de peinture)
+      'uniform vec2 uZoomAt;',
+      'uniform float uFx;',         // force de la scène vivante (0 = aucune)
+      'uniform vec4 uBurst[6];',    // gerbes peintes : x, y, rayon (hauteurs de peinture), période
+      'uniform vec4 uBurstC[6];',   // couleur de l'éclat, phase
+      'uniform vec4 uBurstK;',      // niveau éteint, éclat au passage du front, vitesse du front, éclair
+      'uniform vec4 uShot[3];',     // gerbes nouvelles : x, y, départ, graine
+      'uniform vec4 uSky;',         // leur plan : z, masqué au-delà de, rayon ; w = 1 si seuls les tons chauds s'embrasent (guirlande)
+      'uniform vec4 uWater;',       // ligne d'horizon y, colonne de référence x, force des reflets
+      'uniform vec4 uLamp[4];',     // lampes : x, y, rayon, force
+      'uniform vec4 uLampC[4];',    // couleur, vitesse du vacillement
+      'uniform vec4 uRay;',         // rayons : source x, y, angle central (0 = vers le bas), demi-ouverture
+      'uniform vec4 uRayB;',        // force, plan z, nombre de faisceaux, portée
+      'uniform vec3 uRayC;',
+      'uniform vec4 uFlowBox[2];',  // surfaces qui ondulent : x0, y0, x1, y1
+      'uniform vec4 uFlowP[2];',    // amplitude x, y, échelle, vitesse
+      'uniform vec4 uFlowG[2];',    // colonne de référence (ou -1), luminance basse, haute, genre (1 eau, 2 étoffe, 0 = sans)
+      'uniform vec4 uWave;',        // onde au clic : x, y, profondeur, départ
+      '#define LW vec3(.299,.587,.114)',
       'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
       'float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}',
       // Poussières sur un plan à la distance zp : elles glissent avec lui et passent derrière ce qui est peint plus près.
@@ -80,6 +113,31 @@
       'float edge(vec2 q){vec2 e=smoothstep(vec2(0.),vec2(.055),q)*smoothstep(vec2(0.),vec2(.055),1.-q);return e.x*e.y;}',
       'float hgt(vec2 q){return (texture2D(uDepth,q).r-uFocus)*edge(q);}',
       'float bhgt(vec2 q){return ((texture2D(uBack,q).a*255.-64.)/191.-uFocus)*edge(q);}',
+      'float rimOf(vec2 dq,vec2 gr){return clamp(-dot(gr,normalize(dq+1e-4))*9.,-.6,1.);}',
+      // Une couronne de traits qui s'écartent du centre : chaque trait a sa portée, sa tête vive et sa traîne.
+      'float ring(vec2 d,float tb,float R,float K,float seed){',
+      '  float r0=min(length(d),R*1.15);d.y-=.3*r0*r0/R*smoothstep(0.,1.6,tb);',   // les traits retombent en arc, comme sous leur poids
+      '  float r=length(d),an=atan(d.y,d.x);',
+      '  float a=an/6.2831853*K+seed;float id=mod(floor(a),K),fr=fract(a)-.5;',
+      '  float head=R*(.5+.55*hash(vec2(id,seed)))*(1.-exp(-tb*2.7));',
+      '  float tail=head*smoothstep(.5,3.4,tb)*.85;',
+      '  float along=smoothstep(tail,head,r)*(1.-smoothstep(head,head+R*.03,r));',
+      '  float wid=fr*6.2831853/K*r,th=R*.004+r*.022;',          // fin au centre, plus large vers la tête
+      '  float across=exp(-wid*wid/(th*th));',
+      '  float hg=(r-head)/(R*.035);',
+      '  float tw=tb>1.4?.5+.5*hash(vec2(id+floor(uTime*20.),seed)):1.;',
+      '  float grain=.65+.35*vnoise(vec2(r/R*26.,id*3.7+seed));', // matière du trait, pour qu'il ne soit pas un bâton lisse
+      '  return (along*sqrt(along)*across*grain+exp(-hg*hg)*across*1.6)*exp(-tb*.95)*tw;',
+      '}',
+      // Ce qu'une gerbe éclaire autour d'elle : la fumée, le contour des silhouettes proches, son reflet sur l'eau.
+      'vec3 glowOf(vec3 tint,vec2 at,float R,float fl,vec2 q,vec2 gr,float z,float lum,float wm){',
+      '  vec2 dq=(at-q)*vec2(uAspect,1.);float d2=dot(dq,dq);',
+      '  vec3 o=tint*fl*exp(-d2/(R*R*5.))*.2*(.2+lum);',
+      '  o+=tint*fl*max(rimOf(dq,gr),0.)*exp(-d2*1.2)*.28*smoothstep(uSky.y-.05,uSky.y+.1,z);',
+      '  if(wm>0.){float wx=dq.x/R,dep=q.y-uWater.x;',
+      '    o+=tint*fl*exp(-wx*wx*.7)*exp(-dep*3.5)*(.5+.5*sin(q.y*300.-uTime*2.5+vnoise(q*vec2(30.,90.))*7.))*uWater.z*wm*(.25+lum*1.6);}',
+      '  return o;',
+      '}',
       'vec4 layer(sampler2D t,vec4 box,vec4 lay,vec4 c0,vec4 c1,vec2 gate,vec2 uv,vec2 sh,vec2 q,float z,float lum){',
       '  if(lay.w<.5) return vec4(0.);',
       '  vec2 at=lay.x<0.?q:uv-sh*(lay.x-uFocus)*edge(uv);',
@@ -94,6 +152,7 @@
       '}',
       'void main(){',
       '  vec2 uv=uCrop.xy+v*uCrop.zw;',
+      '  uv=uZoomAt+(uv-uZoomAt)/uZoom;',
       '  float hi=1.-uFocus,lo=-uFocus,dl=(hi-lo)/float(STEPS);',
       '  vec2 sh=uShift+(uv-uPivot)*uDolly;',
       '  float L=hi;vec2 q=uv-sh*L;float s=hgt(q);float pL=L;',
@@ -123,27 +182,70 @@
       '      col=mix(col,texture2D(uImg,qm,1.5).rgb,wall);z=mix(z,texture2D(uDepth,qm).r,wall);',
       '    }',
       '  }',
-      '  float lum0=dot(col,vec3(.299,.587,.114));',
+      '  float lum0=dot(col,LW);',
+      // Surfaces vivantes : l'eau et les reflets ondulent, l'étoffe claire respire.
+      '  vec2 fd=vec2(0.);',
+      '  for(int i=0;i<2;i++){',
+      '    vec4 g=uFlowG[i];if(g.w<.5)continue;',
+      '    vec4 bx=uFlowBox[i],fp=uFlowP[i];',
+      '    vec2 rel=(q-bx.xy)/(bx.zw-bx.xy);',
+      '    float m=smoothstep(0.,.12,rel.x)*smoothstep(0.,.12,rel.y)*smoothstep(0.,.12,1.-rel.x)*smoothstep(0.,.06,1.-rel.y);',
+      '    if(g.x>=0.)m*=1.-smoothstep(.03,.09,z-texture2D(uDepth,vec2(g.x,q.y)).r);',
+      '    if(g.z>0.)m*=smoothstep(g.y,g.z,lum0);',
+      '    vec2 pn=q*vec2(uAspect,1.)*fp.z*(g.w<1.5?vec2(.22,3.2):vec2(1.));float ft=uTime*fp.w;',
+      '    vec2 n=vec2(vnoise(pn+vec2(ft,-ft*.6)),vnoise(pn*1.3+vec2(-ft*.7,ft)+17.))-.5;',
+      '    fd+=n*fp.xy*m*(g.w<1.5?.35+rel.y:1.);',
+      '  }',
+      '  fd*=uFx*(1.-wall);',
+      '  if(dot(fd,fd)>1e-10){col=mix(texture2D(uImg,q+fd).rgb,col,wall);lum0=dot(col,LW);}',
+      // Pente du relief sous le pixel : elle dit vers où la surface est tournée, pour toutes les lumières.
+      '  vec2 gr=vec2(texture2D(uDepth,q+vec2(uTexel.x*1.5,0.)).r-texture2D(uDepth,q-vec2(uTexel.x*1.5,0.)).r,texture2D(uDepth,q+vec2(0.,uTexel.y*1.5)).r-texture2D(uDepth,q-vec2(0.,uTexel.y*1.5)).r);',
+      '  float wm=uWater.z>0.?(1.-smoothstep(.03,.09,z-texture2D(uDepth,vec2(uWater.y,q.y)).r))*smoothstep(uWater.x,uWater.x+.03,q.y):0.;',
+      '  vec3 add=vec3(0.);',
+      // Les points et les traits fins (plus clairs que leur voisinage) : eux seuls s'embrasent ou scintillent, pas les plages claires.
+      '  vec2 o3=uTexel*3.;',
+      '  float nb=(dot(texture2D(uImg,q+vec2(o3.x,0.)).rgb,LW)+dot(texture2D(uImg,q-vec2(o3.x,0.)).rgb,LW)+dot(texture2D(uImg,q+vec2(0.,o3.y)).rgb,LW)+dot(texture2D(uImg,q-vec2(0.,o3.y)).rgb,LW))*.25;',
+      '  if(uFx>0.){',
+      // Gerbes peintes : un front de lumière part du centre et embrase les traits ; elles s'éteignent avant la suivante.
+      '  for(int i=0;i<6;i++){',
+      '    vec4 bu=uBurst[i];if(bu.z<=0.)continue;',
+      '    vec4 c=uBurstC[i];',
+      '    float tau=mod(uTime+c.a,bu.w);',
+      '    float r=length((q-bu.xy)*vec2(uAspect,1.))/bu.z;',
+      '    float age=tau+log(1.-min(r,.96))/uBurstK.z;',
+      '    float die=1.-smoothstep(bu.w*.5,bu.w*.92,tau);',
+      '    float gain=mix(uBurstK.x,uBurstK.x+(1.-uBurstK.x)*die+uBurstK.y*exp(-max(age,0.)*1.6),smoothstep(-.3,.05,age));',
+      // Éteinte, une gerbe garde la clarté d'une traînée de fumée : jamais plus sombre que le ciel autour.
+      '    float gn=mix(1.,gain,smoothstep(.2,.5,lum0)*smoothstep(.02,.12,lum0-nb)*mix(1.,smoothstep(.02,.14,col.r-col.b),uSky.w)*(1.-smoothstep(.9,1.15,r))*uFx);',
+      '    col*=gn<1.?max(gn,min(1.,.3/max(lum0,.001))):gn;',
+      '    float fl=exp(-tau*2.2)*uBurstK.w;',
+      '    add+=c.rgb*exp(-r*r*34.)*exp(-tau*5.)*uBurstK.w*.4+glowOf(c.rgb,bu.xy,bu.z,fl+die*.06*uBurstK.w,q,gr,z,lum0,wm);',
+      '  }',
+      '  }',
       // Lumière : halo doux, éclat des points clairs, arêtes tournées vers elle.
       '  if(uLight.z>0.){',
       '    vec2 dq=(uLight.xy-q)*vec2(uAspect,1.);',
       '    float d2=dot(dq,dq);',
       '    float halo=exp(-d2*7.);',
-      '    float gx=texture2D(uDepth,q+vec2(uTexel.x*1.5,0.)).r-texture2D(uDepth,q-vec2(uTexel.x*1.5,0.)).r;',
-      '    float gy=texture2D(uDepth,q+vec2(0.,uTexel.y*1.5)).r-texture2D(uDepth,q-vec2(0.,uTexel.y*1.5)).r;',
-      '    float rim=clamp(-dot(vec2(gx,gy),normalize(dq+1e-4))*9.,-.6,1.);',
-      '    float lum=dot(col,vec3(.299,.587,.114));',
+      '    float rim=rimOf(dq,gr);',
+      '    float lum=dot(col,LW);',
       '    vec3 warm=vec3(1.,.9,.74);',
       '    col*=1.+uLight.z*(halo*.2+rim*exp(-d2*3.2)*.55);',
       '    col+=warm*smoothstep(.36,.9,lum)*(1.-lum*.7)*halo*.3*uLight.z;',
+      '  }',
+      // Lampes de la scène : elles vacillent autour de leur éclat peint et accrochent les arêtes voisines.
+      '  for(int i=0;i<4;i++){',
+      '    vec4 l=uLamp[i];if(l.w<=0.)continue;',
+      '    vec2 dq=(l.xy-q)*vec2(uAspect,1.);float fi=float(i);',
+      '    float f=(vnoise(vec2(uTime*uLampC[i].a+fi*7.3,fi*3.1))-.5)*1.6+sin(uTime*uLampC[i].a*6.3+fi)*.12;',
+      '    float g=exp(-dot(dq,dq)/(l.z*l.z))*l.w*uFx;',
+      '    col*=1.+g*(f*.8+max(rimOf(dq,gr),0.)*.5);',
+      '    col+=uLampC[i].rgb*g*(.06+f*.05)*(.3+lum0);',
       '  }',
       // Scintillement : les points déjà clairs (guirlande, gerbes, reflets) s'avivent chacun à son rythme.
       '  if(uSpark.y>0.){',
       '    float tt=uTime*uSpark.w,ft=floor(tt);vec2 qs=q*vec2(uAspect,1.)*uSpark.z;',
       '    float tw=smoothstep(.5,.85,mix(vnoise(qs+ft*17.3),vnoise(qs+(ft+1.)*17.3),smoothstep(0.,1.,fract(tt))));',
-      // Seuls les points et les traits fins s'avivent (plus clairs que leur voisinage), pas les grandes plages claires.
-      '    vec2 o=uTexel*3.;vec3 lw=vec3(.299,.587,.114);',
-      '    float nb=(dot(texture2D(uImg,q+vec2(o.x,0.)).rgb,lw)+dot(texture2D(uImg,q-vec2(o.x,0.)).rgb,lw)+dot(texture2D(uImg,q+vec2(0.,o.y)).rgb,lw)+dot(texture2D(uImg,q-vec2(0.,o.y)).rgb,lw))*.25;',
       '    float sp=smoothstep(uSpark.x,uSpark.x+.22,lum0)*smoothstep(.03,.15,lum0-nb)*tw*uSpark.y;',
       '    col+=col*sp+vec3(1.,.9,.74)*sp*.22;',
       '  }',
@@ -152,14 +254,91 @@
       '  vec4 lb=layer(uTex1,uBox[1],uLay[1],uCopy[2],uCopy[3],uGate[1],uv,sh,q,z,lum0);',
       '  col=uLay[1].z>.5?1.-(1.-col)*(1.-lb.rgb):col*(1.-lb.a)+lb.rgb;',
       // Poussières sur trois plans : derrière le sujet, devant lui, et tout près de l'œil.
+      // Rayons : des faisceaux tombent de la source, entre le fond et ce qui est peint plus près.
+      '  float shaft=0.;',
+      '  if(uRayB.x>0.){',
+      '    vec2 dr=(uv-sh*(uRayB.y-uFocus)*edge(uv)-uRay.xy)*vec2(uAspect,1.);float rr=length(dr),an=atan(dr.x,dr.y);',
+      '    float cone=1.-smoothstep(.5,1.,abs(an-uRay.z)/uRay.w);',
+      '    float n=vnoise(vec2(an*uRayB.z+uTime*.03,uTime*.06))*.6+vnoise(vec2(an*uRayB.z*2.7-uTime*.05,3.))*.4;',
+      '    shaft=smoothstep(.4,.78,n)*cone*exp(-rr*uRayB.w)*smoothstep(.02,.22,rr)*(1.-smoothstep(uRayB.y-.04,uRayB.y+.06,z))*uFx;',
+      '    col+=uRayC*shaft*uRayB.x;',
+      '  }',
       '  if(uPart.z>0.){',
       '    float m=motes(uv,sh,uFocus-.1,uPart.x,1.,z)+motes(uv,sh,uFocus+.28,uPart.x*.62,2.,z)*.85+motes(uv,sh,1.14,uPart.x*.34,3.,z)*.6;',
-      '    col+=uPartCol*m*uPart.z;',
+      '    col+=uPartCol*m*uPart.z*(1.+shaft*4.);',
       '  }',
-      '  gl_FragColor=vec4(col,1.);',
+      // Gerbes nouvelles : une fusée monte, éclate en couronne, retombe et s'éteint, sur le plan du ciel.
+      '  if(uSky.z>0.){',
+      '    vec2 pu=uv-sh*(uSky.x-uFocus)*edge(uv);float occ=1.-smoothstep(uSky.y-.03,uSky.y+.03,z);',
+      '    for(int i=0;i<3;i++){',
+      '      vec4 sv=uShot[i];float tau=uTime-sv.z;if(sv.w<=0.||tau<0.||tau>4.4)continue;',
+      '      float hs=hash(vec2(sv.w,3.3));',
+      '      vec3 tint=hs<.4?vec3(1.,.8,.5):hs<.7?vec3(1.,.62,.78):vec3(.82,.8,1.);',
+      '      vec2 d0=(pu-sv.xy)*vec2(uAspect,1.);float R=uSky.z*(.7+.6*hash(vec2(sv.w,1.7)));',
+      '      if(tau<.7){',
+      '        float tr=tau/.7,yy=.5*(1.-tr)*(1.-tr),w=.0022+.002*R;',
+      '        vec2 dh=d0-vec2(sin(yy*14.+sv.w)*.003,yy);',
+      '        add+=vec3(1.,.86,.62)*(exp(-dh.x*dh.x/(w*w))*(1.-smoothstep(0.,.11,dh.y))*step(0.,dh.y)*.7+exp(-dot(dh,dh)/(w*w*4.))*1.6)*occ;',
+      '      }else{',
+      '        float tb=tau-.7;vec2 d=d0-vec2(0.,.03*tb*tb);float r=length(d);',
+      '        float k=ring(d,tb,R,26.+floor(hs*14.),sv.w)+ring(d,tb,R*.55,14.,sv.w+3.1)*.8;',
+      '        float fl=exp(-tb*3.);',
+      '        add+=(mix(tint,vec3(1.),min(k,1.)*.55)*k*2.1+tint*exp(-r*r/(R*R*.03))*fl*1.2)*occ+glowOf(tint,sv.xy,R,fl*.9,q,gr,z,lum0,wm);',
+      '      }',
+      '    }',
+      '  }',
+      '  col+=add*uFx;',
+      // Onde au clic : un anneau de lumière traverse la scène en suivant son relief.
+      '  if(uWave.w>0.){',
+      '    float tw=uTime-uWave.w;',
+      '    if(tw>0.&&tw<3.2){',
+      '      float dw=(length(vec3((q.x-uWave.x)*uAspect,q.y-uWave.y,(z-uWave.z)*.7))-tw*.5)/.035;',
+      '      float rg=exp(-dw*dw)*exp(-tw*1.2);',
+      '      col*=1.+rg*1.3;col+=vec3(1.,.9,.74)*rg*.22*(.3+lum0);',
+      '    }',
+      '  }',
+      // La profondeur de ce qui est visible part avec la couleur : la mise au point s'en sert.
+      '  gl_FragColor=vec4(col,z);',
       '}'
     ].join('\n');
   }
+
+  var HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;';
+  // Flou en deux passes (horizontale puis verticale), à résolution réduite.
+  var BLUR = HEAD + [
+    'uniform sampler2D uSrc;uniform vec2 uDir;',
+    'void main(){',
+    '  vec2 t=vec2(v.x,1.-v.y);',
+    '  vec4 c=texture2D(uSrc,t)*.227027;',
+    '  c+=(texture2D(uSrc,t+uDir*1.384615)+texture2D(uSrc,t-uDir*1.384615))*.316216;',
+    '  c+=(texture2D(uSrc,t+uDir*3.230769)+texture2D(uSrc,t-uDir*3.230769))*.07027;',
+    '  gl_FragColor=c;',
+    '}'
+  ].join('\n');
+  // Recomposition : mise au point (ce qui s'écarte du plan visé prend le flou), halo, vignette, grain.
+  var COMP = HEAD + [
+    'uniform sampler2D uScene,uB1,uB2,uB3;',
+    'uniform vec4 uDof;',     // plan net, force, tolérance autour du plan, flou maximal
+    'uniform vec4 uGrade;',   // seuil du halo, force du halo, vignette, grain
+    'uniform vec2 uRes;uniform float uTime;',
+    'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+    'void main(){',
+    '  vec2 t=vec2(v.x,1.-v.y);',
+    '  vec4 s=texture2D(uScene,t);',
+    '  vec3 b1=texture2D(uB1,t).rgb,b3=texture2D(uB3,t).rgb;vec4 b2=texture2D(uB2,t);',
+      // Un premier plan flou déborde sur ce qui l'entoure (profondeur floutée) ; le lointain se voile moins que lui.
+    '  float zn=max(max(s.a,b2.a)-uDof.x,0.),zf=max(uDof.x-s.a,0.)*.55;',
+    '  float coc=clamp((max(zn,zf)-uDof.z)*uDof.y,0.,uDof.w);',
+    '  vec3 col=mix(s.rgb,b1,smoothstep(0.,.5,coc));',
+    '  col=mix(col,b2.rgb,smoothstep(.4,1.,coc)*.85);',
+    '  col+=(max(b2.rgb-uGrade.x,0.)*.7+max(b3-uGrade.x,0.)*1.1)*uGrade.y;',
+    '  vec3 hi=max(col-.82,0.);col=col-hi+hi/(1.+hi*1.5);',   // les hautes lumières se tassent au lieu de brûler
+    '  vec2 c=v-.5;',
+    '  col*=1.-dot(c,c)*uGrade.z;',
+    '  col+=(hash(v*uRes+fract(uTime)*91.7)-.5)*uGrade.w;',
+    '  gl_FragColor=vec4(col,1.);',
+    '}'
+  ].join('\n');
 
   function mql(q) { return root.matchMedia ? root.matchMedia(q) : null; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -184,7 +363,7 @@
     });
   }
 
-  function program(gl, steps) {
+  function program(gl, source, names) {
     function sh(type, src) {
       var s = gl.createShader(type);
       gl.shaderSource(s, src);
@@ -194,16 +373,19 @@
     }
     var pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, frag(steps)));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, source));
     gl.bindAttribLocation(pr, 0, 'p');
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     var u = {};
-    ['uImg', 'uDepth', 'uTex0', 'uTex1', 'uCrop', 'uShift', 'uFocus', 'uTexel', 'uAspect', 'uLight', 'uBox', 'uLay', 'uCopy', 'uGate', 'uDolly', 'uPivot', 'uTime', 'uSpark', 'uPart', 'uPartCol', 'uBack', 'uBackOn'].forEach(function (n) {
+    names.forEach(function (n) {
       u[n] = gl.getUniformLocation(pr, n);
     });
     return { pr: pr, u: u };
   }
+
+  var SCENE_UNIFORMS = ['uImg', 'uDepth', 'uTex0', 'uTex1', 'uCrop', 'uShift', 'uFocus', 'uTexel', 'uAspect', 'uLight', 'uBox', 'uLay', 'uCopy', 'uGate', 'uDolly', 'uPivot', 'uTime', 'uSpark', 'uPart', 'uPartCol', 'uBack', 'uBackOn',
+    'uZoom', 'uZoomAt', 'uFx', 'uBurst', 'uBurstC', 'uBurstK', 'uShot', 'uSky', 'uWater', 'uLamp', 'uLampC', 'uRay', 'uRayB', 'uRayC', 'uFlowBox', 'uFlowP', 'uFlowG', 'uWave'];
 
   function texture(gl, unit, source) {
     var t = gl.createTexture();
@@ -287,7 +469,13 @@
     canvas.className = 'srl-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .9s ease';
-    var gl = null, prog = null, textures = [], destroyed = false, enabled = true;
+    var gl = null, prog = null, blur = null, comp = null, targets = null, textures = [], destroyed = false, enabled = true;
+    // Rendu cinéma et scène vivante : 0 = sans (rendu direct, comme avant), 1 = tout.
+    var cine = config.cine == null ? 0 : config.cine, life = config.life || {};
+    var depthMap = null, focusZ = config.dofFocus == null ? (config.focus == null ? 0.4 : config.focus) : config.dofFocus;
+    var zoom = 1, zoomAt = [0.5, 0.5], drive = { dolly: null, zoom: null, focus: null };
+    var aimed = -9;
+    var shots = new Float32Array(12), shotN = 0, nextShot = 1.6, seed = 20261219, wave = [0, 0, 0, 0];
     var intensity = config.intensity == null ? 1 : config.intensity;
     var layers = (config.layers || []).slice(0, MAX_LAYERS);
     var backImage = null;   // fond prolongé derrière les silhouettes (facultatif)
@@ -329,7 +517,60 @@
       // Amplitude en pixels d'écran pour une unité de profondeur, convertie en fractions de peinture.
       var amp = clamp(W * 0.024, 15, 42) * intensity;
       pxToUv = [amp / dw, amp / dh];
+      // La caméra se rapproche du sujet, sans jamais sortir du cadre visible.
+      var pv = config.pivot || [0.5, 0.5];
+      zoomAt = [clamp(pv[0], crop[0], crop[0] + crop[2]), clamp(pv[1], crop[1], crop[1] + crop[3])];
+      if (gl && cine > 0) resizeTargets(cw, ch);
       return true;
+    }
+
+    // Images hors écran : la scène (couleur et profondeur), puis trois niveaux de flou de plus en plus larges.
+    function resizeTargets(cw, ch) {
+      if (targets && targets.w === cw && targets.h === ch) return;
+      dropTargets();
+      function make(w, h) {
+        var t = texture(gl, 5, null);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        var f = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        var ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        return { t: t, f: f, w: w, h: h, ok: ok };
+      }
+      var size = function (d) { return [Math.max(2, Math.round(cw / d)), Math.max(2, Math.round(ch / d))]; };
+      var list = [make(cw, ch)];
+      [2, 2, 4, 4, 8, 8].forEach(function (d) { var z = size(d); list.push(make(z[0], z[1])); });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      targets = { w: cw, h: ch, list: list, ok: list.every(function (x) { return x.ok; }) };
+      state.post = targets.ok;
+    }
+    function dropTargets() {
+      if (!targets) return;
+      targets.list.forEach(function (x) { gl.deleteFramebuffer(x.f); gl.deleteTexture(x.t); });
+      targets = null;
+    }
+    function bind(unit, tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); }
+    function pass(dst, src, dx, dy) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f);
+      gl.viewport(0, 0, dst.w, dst.h);
+      bind(5, src.t);
+      gl.uniform2f(blur.u.uDir, dx / dst.w, dy / dst.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // Tirage reproductible (les films image par image donnent toujours la même scène).
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function launch(x, y) { var o = (shotN++ % 3) * 4; shots[o] = x; shots[o + 1] = y; shots[o + 2] = clock; shots[o + 3] = 1 + rnd() * 9; }
+    function depthAt(x, y) {
+      if (!depthMap) return config.focus == null ? 0.4 : config.focus;
+      var px = clamp(Math.round(x * (depthMap.width - 1)), 0, depthMap.width - 1), py = clamp(Math.round(y * (depthMap.height - 1)), 0, depthMap.height - 1);
+      return depthMap.data[py * depthMap.width + px];
+    }
+    // Le point de la peinture sous un point de l'écran (cadrage et zoom compris, décalage du relief négligé).
+    function paintAt(clientX, clientY) {
+      var r = hero.getBoundingClientRect();
+      var x = crop[0] + clamp((clientX - r.left) / r.width, 0, 1) * crop[2], y = crop[1] + clamp((clientY - r.top) / r.height, 0, 1) * crop[3];
+      return [zoomAt[0] + (x - zoomAt[0]) / zoom, zoomAt[1] + (y - zoomAt[1]) / zoom];
     }
 
     function draw(now) {
@@ -357,7 +598,7 @@
       var gx = target[0] * (1 - idle) + dx * idle - sweep * 1.5 * (config.introSide || 1);
       var gy = target[1] * (1 - idle) + dy * idle - scroll * 1.15;
       // La caméra s'avance à l'arrivée, respire au repos, et entre dans la scène au défilement.
-      var gd = ease(Math.min(1, introT / 3.2)) * 0.4 + Math.sin(tt * 2 * Math.PI / 23) * 0.14 * idle + scroll * 0.8 + (held ? 0.12 : 0);
+      var gd = (drive.dolly == null ? ease(Math.min(1, introT / 3.2)) * 0.4 + scroll * 0.8 : drive.dolly) + Math.sin(tt * 2 * Math.PI / 23) * 0.14 * idle + (held ? 0.12 : 0);
       dolly += (gd - dolly) * (1 - Math.exp(-dt / 0.35));
       var kf = 1 - Math.exp(-dt / (held ? 0.11 : 0.3));
       cam[0] += (gx - cam[0]) * kf;
@@ -368,8 +609,26 @@
       state.lx = state.lx == null ? lx : state.lx + (lx - state.lx) * (1 - Math.exp(-dt / 0.16));
       state.ly = state.ly == null ? ly : state.ly + (ly - state.ly) * (1 - Math.exp(-dt / 0.16));
       lightK += ((held ? 1 : 0.42) - lightK) * (1 - Math.exp(-dt / 0.5));
+      zoom += ((drive.zoom == null ? 1 : drive.zoom) - zoom) * (1 - Math.exp(-dt / 0.3));
+      // Mise au point : sur ce que vise le pointeur, sinon sur le plan choisi par la page ou sur le sujet.
+      var fz = held && clock - aimed < 1.6 ? depthAt(light[0], light[1]) : drive.focus == null ? (config.dofFocus == null ? (config.focus == null ? 0.4 : config.focus) : config.dofFocus) : drive.focus;
+      focusZ += (fz - focusZ) * (1 - Math.exp(-dt / (held ? 0.28 : 0.6)));
+      state.focusZ = focusZ;
+      // Gerbes nouvelles : une de temps en temps, quelque part dans le ciel libre.
+      if (cine > 0 && life.sky && clock >= nextShot) {
+        launch(life.sky[0] + rnd() * (life.sky[2] - life.sky[0]), life.sky[1] + rnd() * (life.sky[3] - life.sky[1]));
+        nextShot = clock + 1.7 + rnd() * 2.6;
+      }
 
+      var post = cine > 0 && targets && targets.ok;
+      gl.useProgram(prog.pr);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, post ? targets.list[0].f : null);
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(prog.u.uZoom, zoom);
+      gl.uniform2f(prog.u.uZoomAt, zoomAt[0], zoomAt[1]);
+      gl.uniform1f(prog.u.uFx, cine);
+      gl.uniform4fv(prog.u.uShot, shots);
+      gl.uniform4f(prog.u.uWave, wave[0], wave[1], wave[2], wave[3]);
       gl.uniform4f(prog.u.uCrop, crop[0], crop[1], crop[2], crop[3]);
       // Regard déplacé vers la droite : le premier plan glisse vers la gauche.
       gl.uniform2f(prog.u.uShift, -cam[0] * pxToUv[0], -cam[1] * pxToUv[1]);
@@ -379,8 +638,28 @@
       for (var i = 0; i < layers.length; i++) copies(layers[i], clock + (layers[i].phase || 0), copyState, i * MAX_COPIES);
       gl.uniform4fv(prog.u.uCopy, copyState);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (post) {
+        var T = targets.list;
+        gl.useProgram(blur.pr);
+        pass(T[1], T[0], 1, 0); pass(T[2], T[1], 0, 1);
+        pass(T[3], T[2], 1, 0); pass(T[4], T[3], 0, 1);
+        pass(T[5], T[4], 1, 0); pass(T[6], T[5], 0, 1);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(comp.pr);
+        bind(5, T[0].t); bind(6, T[2].t); bind(7, T[4].t); bind(4, T[6].t);
+        var look = config.look || {};
+        gl.uniform4f(comp.u.uDof, focusZ, (look.dof == null ? 1.7 : look.dof) * cine, look.band == null ? 0.13 : look.band, look.maxBlur == null ? 0.62 : look.maxBlur);
+        gl.uniform4f(comp.u.uGrade, look.bloomAt == null ? 0.7 : look.bloomAt, (look.bloom == null ? 0.55 : look.bloom) * cine, (look.vignette == null ? 0.55 : look.vignette) * cine, (look.grain == null ? 0.035 : look.grain) * cine);
+        gl.uniform2f(comp.u.uRes, canvas.width, canvas.height);
+        gl.uniform1f(comp.u.uTime, clock);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        bind(4, textures[4]);
+      }
       state.cam = [cam[0], cam[1]];
-      if (state.status === 'ready' && running() && !manual) raf = root.requestAnimationFrame(draw);
+      // Lire reduced.matches ici peut devancer l'événement « change » du navigateur, qui ne part alors plus :
+      // c'est donc la boucle elle-même qui s'arrête et rend l'image d'origine.
+      if (state.status === 'ready' && !manual) { if (running()) raf = root.requestAnimationFrame(draw); else stop(); }
     }
 
     function running() { return enabled && visible && pageVisible && !(reduced && reduced.matches) && !destroyed; }
@@ -406,8 +685,16 @@
       // Au doigt, seul l'axe horizontal pilote le regard : le vertical appartient au défilement.
       target[1] = e.pointerType === 'touch' ? 0 : y * 2 - 1;
       // La lumière se pose là où pointe le regard, en coordonnées de peinture.
-      light[0] = crop[0] + x * crop[2]; light[1] = crop[1] + y * crop[3];
-      held = true;
+      var at = paintAt(e.clientX, e.clientY);
+      light[0] = at[0]; light[1] = at[1];
+      held = true; aimed = clock;   // la mise au point suit le pointeur tant qu'il bouge, puis revient au plan de la scène
+    }
+    // Clic ou tape : une onde de lumière part du point touché ; dans le ciel libre, une gerbe y éclate.
+    function onClick(e) {
+      if (state.status !== 'ready' || cine <= 0 || !running()) return;
+      var at = paintAt(e.clientX, e.clientY), z = depthAt(at[0], at[1]);
+      wave = [at[0], at[1], z, clock + 1e-3];
+      if (life.sky && z < (life.skyHide == null ? 0.2 : life.skyHide) && at[1] < (life.water ? life.water[0] - 0.04 : 1)) launch(at[0], at[1]);
     }
     function onLeave() { held = false; }
     function onScroll() {
@@ -425,6 +712,7 @@
       hero.addEventListener('pointerleave', onLeave, { passive: true });
       hero.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') onLeave(); }, { passive: true });
       hero.addEventListener('pointercancel', onLeave, { passive: true });
+      hero.addEventListener('click', onClick);
       root.addEventListener('scroll', onScroll, { passive: true });
       root.addEventListener('resize', onResize, { passive: true });
       document.addEventListener('visibilitychange', onVisibility);
@@ -449,7 +737,14 @@
       if (!gl) return fail('webgl');
       var coarse = mql('(pointer: coarse)');
       steps = coarse && coarse.matches ? 14 : 20;
-      try { prog = program(gl, steps); } catch (e) { return fail('shader'); }
+      try { prog = program(gl, frag(steps), SCENE_UNIFORMS); } catch (e) { state.error = String(e && e.message || e).slice(0, 400); return fail('shader'); }
+      // Recomposition : si elle ne compile pas, le relief reste, sans le rendu cinéma.
+      try {
+        blur = program(gl, BLUR, ['uSrc', 'uDir']);
+        comp = program(gl, COMP, ['uScene', 'uB1', 'uB2', 'uB3', 'uDof', 'uGrade', 'uRes', 'uTime']);
+        gl.useProgram(blur.pr); gl.uniform1i(blur.u.uSrc, 5);
+        gl.useProgram(comp.pr); gl.uniform1i(comp.u.uScene, 5); gl.uniform1i(comp.u.uB1, 6); gl.uniform1i(comp.u.uB2, 7); gl.uniform1i(comp.u.uB3, 4);
+      } catch (e) { blur = comp = null; state.error = String(e && e.message || e).slice(0, 400); }
       gl.useProgram(prog.pr);
       var buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -464,7 +759,7 @@
           gl.generateMipmap(gl.TEXTURE_2D);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         }
-        var depth = smoothDepth(assets[0]);
+        var depth = depthMap = smoothDepth(assets[0]);
         textures.push(texture(gl, 1, null));
         if (gl2) {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, depth.width, depth.height, 0, gl.RED, gl.FLOAT, depth.data);
@@ -499,6 +794,31 @@
       gl.uniform4f(prog.u.uSpark, spark[0], spark[1], spark[2], spark[3]);
       gl.uniform4f(prog.u.uPart, dust.density, dust.fall, dust.alpha, dust.radius);
       gl.uniform3f(prog.u.uPartCol, dust.color[0], dust.color[1], dust.color[2]);
+      // Scène vivante.
+      var far = config.far == null ? 0 : config.far;
+      var bursts = new Float32Array(24), burstC = new Float32Array(24), lamps = new Float32Array(16), lampC = new Float32Array(16);
+      (life.bursts || []).slice(0, 6).forEach(function (b, i) { bursts.set([b[0], b[1], b[2], b[3]], i * 4); burstC.set([b[5] == null ? 1 : b[5], b[6] == null ? 0.85 : b[6], b[7] == null ? 0.6 : b[7], b[4] || 0], i * 4); });
+      (life.lamps || []).slice(0, 4).forEach(function (l, i) { lamps.set([l[0], l[1], l[2], l[3]], i * 4); lampC.set([l[4] == null ? 1 : l[4], l[5] == null ? 0.85 : l[5], l[6] == null ? 0.6 : l[6], l[7] || 1], i * 4); });
+      gl.uniform4fv(prog.u.uBurst, bursts); gl.uniform4fv(prog.u.uBurstC, burstC);
+      var bk = life.burstK || [0.4, 1.6, 3, 1];
+      gl.uniform4f(prog.u.uBurstK, bk[0], bk[1], bk[2], bk[3]);
+      gl.uniform4fv(prog.u.uLamp, lamps); gl.uniform4fv(prog.u.uLampC, lampC);
+      gl.uniform4f(prog.u.uSky, far + 0.02, life.skyHide == null ? far + 0.2 : life.skyHide, life.sky ? (life.skyR || 0.16) : 0, life.warm ? 1 : 0);
+      var water = life.water || [2, 0, 0];
+      gl.uniform4f(prog.u.uWater, water[0], water[1], water[2], 0);
+      var rays = life.rays;
+      gl.uniform4f(prog.u.uRay, rays ? rays.from[0] : 0, rays ? rays.from[1] : 0, rays ? rays.angle : 0, rays ? rays.spread : 1);
+      gl.uniform4f(prog.u.uRayB, rays ? rays.strength : 0, rays ? rays.z : 0, rays ? (rays.count || 9) : 1, rays ? (rays.reach == null ? 1.2 : rays.reach) : 1);
+      var rc = rays && rays.color || [1, 1, 1];
+      gl.uniform3f(prog.u.uRayC, rc[0], rc[1], rc[2]);
+      var fBox = new Float32Array(8), fP = new Float32Array(8), fG = new Float32Array(8);
+      (life.flows || []).slice(0, 2).forEach(function (f, i) {
+        fBox.set(f.box, i * 4);
+        fP.set([f.amp[0], f.amp[1], f.scale || 6, f.speed || 0.3], i * 4);
+        fG.set([f.ref == null ? -1 : f.ref, f.lum ? f.lum[0] : 0, f.lum ? f.lum[1] : 0, f.kind || 1], i * 4);
+      });
+      gl.uniform4fv(prog.u.uFlowBox, fBox); gl.uniform4fv(prog.u.uFlowP, fP); gl.uniform4fv(prog.u.uFlowG, fG);
+      if (!blur) cine = 0;
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); fail('context'); });
       if (!measure()) return fail('size');
       (config.host || img.parentNode).appendChild(canvas);
@@ -529,13 +849,17 @@
       canvas: canvas,
       setEnabled: function (on) { enabled = !!on; if (enabled) start(); else stop(); },
       setIntensity: function (k) { intensity = k; if (state.status === 'ready') measure(); },
+      // Rendu cinéma et scène vivante, de 0 (sans) à 1.
+      setCine: function (k) { cine = blur ? clamp(k, 0, 1) : 0; if (state.status === 'ready') { measure(); if (!raf && running() && !manual) raf = root.requestAnimationFrame(draw); } },
+      // La page pilote la caméra : avancée, zoom, plan net. Une valeur nulle rend la main au moteur.
+      drive: function (o) { drive.dolly = o && o.dolly != null ? o.dolly : null; drive.zoom = o && o.zoom != null ? o.zoom : null; drive.focus = o && o.focus != null ? o.focus : null; },
       // Pour les captures : avance l'horloge d'un pas et rend une image.
       tick: function (ms) { if (state.status !== 'ready' || !manual) return; fake += ms; draw(fake); },
       // Pour les captures : impose le regard, l'heure des textures et la lumière, puis rend une image.
       pose: function (c, time, lightAt) {
         if (state.status !== 'ready' || !manual) return;
         held = true; idle = 0; clock = time || 0; scroll = 0; introT = 1e3;
-        cam = [c[0], c[1]]; target = [c[0], c[1]]; dolly = c[2] || 0;
+        cam = [c[0], c[1]]; target = [c[0], c[1]]; dolly = c[2] || 0; drive.dolly = dolly; nextShot = 1e9;
         if (lightAt) { light = [lightAt[0], lightAt[1]]; state.lx = lightAt[0]; state.ly = lightAt[1]; lightK = lightAt[2] == null ? 1 : lightAt[2]; }
         canvas.style.transition = 'none'; canvas.style.opacity = '1';
         last = 0; fake += 1e-3; draw(fake);
@@ -543,7 +867,7 @@
       destroy: function () {
         destroyed = true; stop();
         hero.removeEventListener('pointermove', onPointer); hero.removeEventListener('pointerdown', onPointer);
-        hero.removeEventListener('pointerleave', onLeave); hero.removeEventListener('pointercancel', onLeave);
+        hero.removeEventListener('pointerleave', onLeave); hero.removeEventListener('pointercancel', onLeave); hero.removeEventListener('click', onClick);
         root.removeEventListener('scroll', onScroll); root.removeEventListener('resize', onResize);
         document.removeEventListener('visibilitychange', onVisibility);
         if (io) io.disconnect(); if (ro) ro.disconnect();

@@ -15,6 +15,20 @@ Les peintures et les deux textures viennent du CDN (version épinglée dans `sit
 cartes de profondeur et les fonds prolongés sont dans `depth/`. `build.mjs --bundle <dossier>` produit une copie autonome
 (peintures téléchargées), celle qui sert à la page de démonstration montrée à Thanh.
 
+## La page (`index.html`)
+
+- **Le tableau en scène.** Le héros occupe tout l'écran et y reste pendant deux écrans et demi de
+  défilement. La page pilote la caméra (`drive`) : elle avance, se rapproche du sujet, et la mise au
+  point voyage du plan de repos au premier plan, puis au lointain. Trois textes se succèdent sur le
+  tableau : le titre et le résumé, la phrase qui ouvre la fiche, la question qui ouvre sa lecture.
+- **La fiche.** Sous le tableau, la fiche du symbole telle que le site la publie
+  (`renderAtlasArticle` dans `generate-symbol-pages.js`) : même ordre, mêmes titres, mêmes textes,
+  lus par `build.mjs` dans le lot et les configurations. Signification à côté de la plaque, scènes
+  courantes à choisir, questions à se poser, lecture détaillée, variations, FAQ, symboles associés.
+  Les blocs d'appel vers l'application ne sont pas repris.
+- **Les scènes.** La peinture de la scène choisie prend le relief elle aussi (carte de profondeur à
+  512 px dans `depth/<symbole>-scene-<scène>.png`, réglages dans `relief.json`, clé `scenes`).
+
 ## Ce que fait le moteur (`symbol-relief.js`)
 
 Un canevas WebGL posé sur l'image du héros. Le tableau reste une seule image : c'est une carte de
@@ -40,12 +54,25 @@ profondeur en niveaux de gris (blanc = proche) qui dit de combien chaque pixel s
   s'avivent chacun à son rythme (`spark`). Des poussières lumineuses flottent sur trois plans,
   derrière le sujet, devant lui et tout près de l'œil, et passent derrière ce qui est peint plus près
   (`motes`).
+- **Rendu cinéma** (`setCine`, niveau « Cinéma »). La scène est peinte hors écran avec sa profondeur,
+  puis recomposée : ce qui s'écarte du plan net devient flou (le premier plan déborde sur ce qui
+  l'entoure), les lumières prennent un halo, les hautes lumières se tassent, une vignette et un grain
+  léger ferment l'image. Le plan net suit le pointeur tant qu'il bouge, puis revient au plan de la
+  scène (`dofFocus`) ou à celui que la page impose. Sans cette recomposition (niveaux inférieurs,
+  cible hors écran refusée), le rendu est direct, comme avant.
+- **Scène vivante** (`life`, par cadrage). Gerbes peintes qui s'embrasent par vagues depuis leur
+  centre puis s'éteignent, gerbes nouvelles qui montent et éclatent dans le ciel libre, chacune
+  éclairant la fumée, l'eau et le contour des silhouettes ; guirlande qui s'allume par vagues (tons
+  chauds seulement) ; lampes qui vacillent autour de leur éclat peint ; rayons de lumière entre le
+  fond et le sujet, où les poussières ressortent ; eau, reflets et voile qui ondulent. Un clic ou une
+  tape lance une onde de lumière qui suit le relief, et une gerbe si le point visé est dans le ciel.
 - **Sources de mouvement.** Pointeur sur ordinateur, défilement et glissé horizontal du doigt sur
   téléphone, dérive lente au repos. Une seule pilote le cadre à la fois. Aucun capteur.
 - **Garde-fous.** Au réglage « À l'arrêt », l'image est seule à l'écran. Sans WebGL ou si un fichier manque,
   l'image reste seule. Rien n'est rendu hors écran, dans un onglet masqué ou avec la réduction des
   animations (prise en compte en cours de visite, et aucun fichier chargé si elle est active à
-  l'arrivée). La résolution du rendu baisse seule si la cadence passe sous 44 images par seconde.
+  l'arrivée ; la boucle de rendu s'arrête d'elle-même, sans dépendre de l'événement du navigateur).
+  La résolution du rendu baisse seule si la cadence passe sous 44 images par seconde.
 - **Paliers.** La carte est lue en 8 bits puis lissée dans les zones presque plates et envoyée en
   texture à virgule (WebGL 2). Sans ce lissage, des bandes apparaissent dans les aplats sombres.
 
@@ -53,9 +80,12 @@ profondeur en niveaux de gris (blanc = proche) qui dit de combien chaque pixel s
 
 `relief.json` donne par symbole et par cadrage le point net (`subject` → `focus`), le fond (`far`),
 la position de la lumière au repos et le rôle de chaque texture, et par symbole le scintillement
-(`spark`) et les poussières (`motes`). La page propose quatre niveaux : À l'arrêt, Doux (0,55),
-Marqué (1) et Spectaculaire (1,8, celui par défaut depuis la demande de Thanh du 19 décembre). Les valeurs `focus` et `far` se
-lisent dans la carte : `python depth.py --sample depth/christmas-hero.png 0.84,0.45`.
+(`spark`) et les poussières (`motes`), et par cadrage le plan net au repos (`dofFocus`) et la scène
+vivante (`life`, décrite en tête de `symbol-relief.js`). La page propose quatre niveaux : À l'arrêt,
+Doux (0,55), Spectaculaire (1,8, sans recomposition) et Cinéma (2, avec le rendu cinéma et la scène
+vivante, celui par défaut depuis la demande de Thanh du 19 décembre : « c'est bien mais sois plus
+ambitieux »). Les valeurs `focus` et `far` se lisent dans la carte :
+`python depth.py --sample depth/christmas-hero.png 0.84,0.45`.
 
 Les cartes ont été calculées avec `depth.py` (Depth Anything V2 Small, licence Apache 2.0) sur les
 fichiers `hero-1672` et `portrait-941` publiés. Elles pèsent 22 à 31 Ko chacune.
@@ -74,4 +104,9 @@ repeint par Codex prendra sa place dans le même fichier.
   [handoff Codex](../../../doc_web_interne/docs/symboles-relief-handoff-codex.md).
 - La fluidité n'a pas été mesurée sur un vrai processeur graphique (conteneur sans carte). La page
   affiche la cadence mesurée sur l'appareil.
-- Seul le héros est traité. La plaque latérale et les trois scènes gardent le moteur actuel.
+- La plaque latérale reste une image fixe. Les scènes n'ont ni fond prolongé ni scène vivante.
+- Les effets de la scène vivante sont placés à la main, par cadrage (centres des gerbes, lampes,
+  source des rayons, zones qui ondulent). Les généraliser aux vingt symboles demande ce réglage pour
+  chacun, ou des repères fournis avec les packs.
+- Le niveau Cinéma coûte plus cher que les autres (six passes de flou à résolution réduite et une
+  recomposition). Il n'a pas été mesuré sur téléphone.
