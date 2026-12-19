@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relief des symboles Noctalia</title>
+<meta name="claude:search" content="Prototype interactif du relief 3D des tableaux de symboles Noctalia : Noël, Danser et Feu d'artifice. On bouge le pointeur ou on fait défiler la page pour voir les plans du tableau glisser en profondeur, avec la neige, les étoffes et les lumières. Page sombre indigo et champagne, sélecteur de symbole en haut et réglage de l'intensité en bas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=Outfit:wght@300..600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Un seul univers, celui du site : encre, ivoire, champagne. Héros identique aux fiches symboles, texte en colonne de lecture. */
+  color-scheme: dark;
+  --ink: #03040d;
+  --ink-raised: #14131a;
+  --ivory: #fff9ef;
+  --ivory-muted: #b7aec9;
+  --champagne: #ead4b4;
+  --champagne-light: #f6ebda;
+  --rule: rgba(234, 212, 180, 0.18);
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --reading: 47.5rem;
+  --gutter: clamp(1.25rem, 4vw, 4.75rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body { margin: 0; background: var(--ink); color: var(--ivory); font: 400 1.0625rem/1.65 var(--font-body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; }
+
+/* Barre du haut : les trois tableaux. */
+.bar { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem var(--gutter); pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.brand { font: 500 .75rem/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--champagne); text-shadow: 0 1px 6px var(--ink); white-space: nowrap; }
+.seg { display: inline-flex; padding: .25rem; gap: .125rem; border: 1px solid var(--rule); border-radius: 999px; background: rgba(3, 4, 13, .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.seg button { min-height: 2.5rem; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--ivory-muted); font-size: .875rem; white-space: nowrap; cursor: pointer; transition: color .2s, background-color .2s; }
+.seg button:hover { color: var(--ivory); }
+.seg button[aria-pressed="true"] { background: var(--champagne); color: #1b1426; font-weight: 500; }
+
+/* Héros : mêmes règles que les fiches symboles du site. */
+.symbol-hero { position: relative; width: 100%; max-width: 2560px; aspect-ratio: 16 / 9; max-height: calc(100vh - 10rem); max-height: calc(100svh - 10rem); min-height: 20rem; margin: 0 auto; isolation: isolate; overflow: hidden; background: #090413;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 4px), transparent); mask-image: linear-gradient(#000 calc(100% - 4px), transparent); }
+.symbol-hero-figure { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; margin: 0; transform: translate3d(0, var(--slp-y, 0px), 0); }
+.symbol-hero-media { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.symbol-hero-media img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 30%; }
+.symbol-hero::after { content: ''; position: absolute; inset: -1px; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 4, 13, .78) 0%, rgba(3, 4, 13, .38) 14%, rgba(8, 3, 15, .02) 32%, rgba(8, 3, 15, .02) 55%, rgba(9, 4, 19, .82) 88%, var(--ink) 98%); }
+.symbol-hero-overlay { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; width: min(90vw, 2304px); height: 100%; margin: 0 auto; padding: 6.5rem 0 clamp(3rem, 7vh, 5rem); pointer-events: none; }
+.symbol-hero-copy { margin-top: auto; }
+.symbol-chip { display: inline-flex; align-items: center; gap: 1rem; min-height: 2.75rem; font-size: .75rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--champagne); text-shadow: 0 1px 5px var(--ink); margin: 0; }
+.symbol-chip::before { content: ''; width: .75rem; aspect-ratio: 1; background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.symbol-chip::after { content: ''; width: 4rem; height: 1px; background: linear-gradient(90deg, currentColor, transparent); }
+.symbol-heading { margin: 0; width: min(100%, 19ch); color: var(--champagne-light); font-family: var(--font-display); font-style: italic; font-variation-settings: 'opsz' 144; font-weight: 300; font-size: clamp(3rem, min(8vw, 13svh), 7rem); line-height: 1; letter-spacing: -.045em; text-wrap: balance; text-shadow: 0 3px 28px rgba(8, 3, 15, .78); }
+@media (max-width: 767px) and (orientation: portrait) {
+  .symbol-hero { aspect-ratio: auto; height: 75vh; height: 75svh; max-height: none; }
+  .symbol-hero .symbol-hero-media img { object-position: var(--symbol-portrait-position, 50% 50%); }
+  .symbol-hero-overlay { width: 100%; padding: 5rem var(--gutter) 1.25rem; }
+  .brand { display: none; }
+  .bar { justify-content: center; padding-inline: .75rem; }
+  .seg button { padding: 0 .8rem; font-size: .8125rem; }
+}
+
+/* Texte de la fiche. */
+main { width: min(100% - 2 * var(--gutter), var(--reading)); margin: 0 auto; padding: 2rem 0 9rem; }
+.lead { font-size: 1.1875rem; line-height: 1.6; color: var(--ivory); margin: 0 0 2.5rem; }
+h2 { font: 400 1.75rem/1.15 var(--font-display); letter-spacing: -.02em; color: var(--champagne-light); margin: 2.75rem 0 1rem; text-wrap: balance; }
+.ask { margin: 0; padding: 0; list-style: none; display: grid; gap: .75rem; }
+.ask li { padding: 1rem 1.25rem; border: 1px solid var(--rule); border-radius: .875rem; background: var(--ink-raised); color: var(--ivory); }
+.notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+.notes li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--ivory-muted); }
+.notes strong { color: var(--champagne); font-weight: 500; font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; padding-top: .2rem; }
+.meter { margin: 2.5rem 0 0; color: var(--ivory-muted); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .notes li { grid-template-columns: 1fr; gap: .25rem; } }
+
+/* Réglage du relief, en bas. */
+.dock { position: fixed; z-index: 10; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: .25rem; max-width: calc(100% - 1.5rem); padding: .25rem; border: 1px solid var(--rule); border-radius: 999px; background: rgba(3, 4, 13, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.dock .seg { border: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dock-label { padding: 0 .5rem 0 1rem; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne); }
+@media (max-width: 520px) { .dock-label { display: none; } .dock .seg button { padding: 0 .7rem; font-size: .8125rem; } }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Tableaux">
+  <span class="brand">Noctalia · relief des symboles</span>
+  <div class="seg" id="tabs" role="group" aria-label="Choisir un tableau"></div>
+</nav>
+
+<header class="symbol-hero" id="hero">
+  <figure class="symbol-hero-figure">
+    <picture class="symbol-hero-media" id="media"></picture>
+  </figure>
+  <div class="symbol-hero-overlay">
+    <div class="symbol-hero-copy">
+      <p class="symbol-chip">Atlas des rêves</p>
+      <h1 class="symbol-heading" id="name"></h1>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="lead" id="intro"></p>
+  <h2>Ce qui bouge dans ce tableau</h2>
+  <ul class="notes" id="notes"></ul>
+  <h2>Questions à se poser</h2>
+  <ul class="ask" id="ask"></ul>
+  <p class="meter" id="meter" aria-live="off"></p>
+</main>
+
+<div class="dock">
+  <span class="dock-label" id="dock-label">Relief</span>
+  <div class="seg" id="levels" role="group" aria-labelledby="dock-label"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="symbol-relief.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = window.RELIEF_DATA;
+  var ORDER = ['christmas', 'dancing', 'fireworks'];
+  var LEVELS = [['off', 'À l\u2019arrêt', 0], ['soft', 'Doux', 0.55], ['marked', 'Marqué', 1], ['wide', 'Spectaculaire', 1.45]];
+  // Ce que chaque tableau met en jeu : plans, textures, lumière.
+  var NOTES = {
+    christmas: [['Plans', 'La porte passe devant le salon, la fenêtre recule. Le sapin et le fauteuil restent fixes : ce sont eux le point net.'],
+      ['Texture', 'La neige tombe derrière la vitre. Le sapin et les rideaux la cachent, elle ne traverse jamais la pièce.'],
+      ['Lumière', 'La guirlande reste posée sur les branches et s\u2019éclaire davantage là où passe le regard.']],
+    dancing: [['Plans', 'Le parquet avance vers toi, les arcades reculent. Les danseurs restent fixes et entiers.'],
+      ['Texture', 'Le ruban de lumière passe devant le couple. La poussière des rayons de lune passe derrière lui.'],
+      ['Lumière', 'Les reflets du sol et la robe prennent la lumière du côté où tu regardes.']],
+    fireworks: [['Plans', 'Le garde-corps et les spectateurs glissent devant le port, le ciel recule. L\u2019eau reste le point net.'],
+      ['Texture', 'Les retombées d\u2019étincelles restent dans le ciel, derrière les têtes et le lampadaire.'],
+      ['Lumière', 'Le reflet reste collé à l\u2019eau et s\u2019arrête au pied du garde-corps.']]
+  };
+  var portraitMq = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
+  var hero = document.getElementById('hero'), media = document.getElementById('media');
+  var figure = hero.querySelector('.symbol-hero-figure');
+  var current = null, relief = null, level = 'marked';
+  try { level = localStorage.getItem('relief-level') || level; } catch (e) {}
+  if (!LEVELS.some(function (l) { return l[0] === level; })) level = 'marked';
+
+  function el(tag, text) { var n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+  function intensity() { return LEVELS.filter(function (l) { return l[0] === level; })[0][2]; }
+  function parsePos(s) { var p = s.split(' ').map(function (v) { return parseFloat(v) / 100; }); return [p[0], p[1]]; }
+
+  function mountRelief() {
+    if (relief) { relief.destroy(); relief = null; }
+    var s = DATA[current], view = portraitMq.matches ? 'portrait' : 'landscape', v = s.views[view];
+    media.textContent = '';
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.alt = 'Tableau du symbole ' + s.name;
+    img.width = v.size[0]; img.height = v.size[1];
+    img.decoding = 'async';
+    img.src = v.img;
+    media.appendChild(img);
+    hero.style.setProperty('--symbol-portrait-position', s.portraitPosition);
+    hero.setAttribute('data-view', view);
+    if (!window.SymbolRelief) return;
+    relief = window.SymbolRelief.mount(hero, {
+      img: img, host: media, depth: v.depth, focus: v.focus, light: v.light, layers: v.layers,
+      position: view === 'portrait' ? parsePos(s.portraitPosition) : [0.5, 0.3],
+      intensity: intensity() || 1, capture: /[?&]capture/.test(location.search)
+    });
+    relief.setEnabled(level !== 'off');
+    window.__relief = relief;
+  }
+
+  function show(id, push) {
+    current = id;
+    var s = DATA[id];
+    document.getElementById('name').textContent = s.name;
+    document.getElementById('intro').textContent = s.intro;
+    var ask = document.getElementById('ask'); ask.textContent = '';
+    s.ask.forEach(function (q) { ask.appendChild(el('li', q)); });
+    var notes = document.getElementById('notes'); notes.textContent = '';
+    NOTES[id].forEach(function (n) { var li = el('li'); li.appendChild(el('strong', n[0])); li.appendChild(el('span', n[1])); notes.appendChild(li); });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === id)); });
+    document.title = s.name + ' · relief des symboles Noctalia';
+    if (push) { try { location.hash = s.slug; } catch (e) {} window.scrollTo(0, 0); }
+    mountRelief();
+  }
+
+  ORDER.forEach(function (id) {
+    var b = el('button', DATA[id].name); b.type = 'button'; b.dataset.id = id;
+    b.addEventListener('click', function () { show(id, true); });
+    document.getElementById('tabs').appendChild(b);
+  });
+  LEVELS.forEach(function (l) {
+    var b = el('button', l[1]); b.type = 'button'; b.dataset.level = l[0];
+    b.setAttribute('aria-pressed', String(l[0] === level));
+    b.addEventListener('click', function () {
+      level = l[0];
+      try { localStorage.setItem('relief-level', level); } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll('#levels button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      if (relief) { if (l[2]) relief.setIntensity(l[2]); relief.setEnabled(level !== 'off'); }
+    });
+    document.getElementById('levels').appendChild(b);
+  });
+
+  // Profondeur au défilement, comme sur le site : le héros descend moins vite que la page.
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var y = reduced || level === 'off' ? 0 : Math.min(window.scrollY, hero.offsetHeight) * DATA[current].scroll;
+      figure.style.setProperty('--slp-y', Math.round(y) + 'px');
+    });
+  }, { passive: true });
+
+  function fromHash() {
+    var slug = location.hash.replace('#', '');
+    var id = ORDER.filter(function (k) { return DATA[k].slug === slug; })[0];
+    return id || ORDER[0];
+  }
+  window.addEventListener('hashchange', function () { var id = fromHash(); if (id !== current) show(id, false); });
+  if (portraitMq.addEventListener) portraitMq.addEventListener('change', mountRelief);
+
+  var meter = document.getElementById('meter');
+  setInterval(function () {
+    if (!relief) return;
+    var st = relief.state;
+    meter.textContent = st.status === 'ready' && level !== 'off' && st.fps
+      ? 'Cadence mesurée sur cet appareil : ' + st.fps + ' images par seconde' + (st.scale < 1 ? ', résolution du relief ramenée à ' + Math.round(st.scale * 100) + ' %.' : '.')
+      : st.status === 'off' ? 'Le relief n\u2019a pas pu démarrer ici (' + st.reason + ') : le tableau reste fixe, comme sur un appareil ancien.' : '';
+  }, 1000);
+
+  show(fromHash(), false);
+})();
+</script>
+</body>
+</html>
