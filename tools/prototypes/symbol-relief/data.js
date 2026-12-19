@@ -10,6 +10,23 @@ window.RELIEF_DATA = {
    "Qu'est-ce que j'attends de la fin de l'année, et qu'est-ce que je redoute ?"
   ],
   "portraitPosition": "50% 50%",
+  "spark": [
+   0.6,
+   1.6,
+   70,
+   1.6
+  ],
+  "motes": {
+   "density": 8,
+   "fall": -0.012,
+   "alpha": 0.15,
+   "radius": 0.075,
+   "color": [
+    1,
+    0.88,
+    0.68
+   ]
+  },
   "scroll": 0.4,
   "views": {
    "landscape": {
@@ -19,11 +36,16 @@ window.RELIEF_DATA = {
      941
     ],
     "depth": "depth/christmas-hero.png",
+    "back": "depth/christmas-hero-back.webp",
     "focus": 0.298,
     "far": 0.035,
     "light": [
      0.84,
      0.42
+    ],
+    "pivot": [
+     0.84,
+     0.45
     ],
     "layers": [
      {
@@ -78,9 +100,14 @@ window.RELIEF_DATA = {
      1672
     ],
     "depth": "depth/christmas-portrait.png",
+    "back": "depth/christmas-portrait-back.webp",
     "focus": 0.231,
     "far": 0.071,
     "light": [
+     0.78,
+     0.4
+    ],
+    "pivot": [
      0.78,
      0.4
     ],
@@ -143,6 +170,23 @@ window.RELIEF_DATA = {
    "Avec qui suis-je en rythme en ce moment, et avec qui est-ce que je marche sur les pieds ?"
   ],
   "portraitPosition": "50% 50%",
+  "spark": [
+   0.7,
+   0.8,
+   55,
+   1.2
+  ],
+  "motes": {
+   "density": 8,
+   "fall": -0.008,
+   "alpha": 0.16,
+   "radius": 0.08,
+   "color": [
+    0.93,
+    0.88,
+    1
+   ]
+  },
   "scroll": 0.4,
   "views": {
    "landscape": {
@@ -152,11 +196,16 @@ window.RELIEF_DATA = {
      941
     ],
     "depth": "depth/dancing-hero.png",
+    "back": "depth/dancing-hero-back.webp",
     "focus": 0.494,
     "far": 0.178,
     "light": [
      0.8,
      0.14
+    ],
+    "pivot": [
+     0.7,
+     0.36
     ],
     "layers": [
      {
@@ -210,11 +259,16 @@ window.RELIEF_DATA = {
      1672
     ],
     "depth": "depth/dancing-portrait.png",
+    "back": "depth/dancing-portrait-back.webp",
     "focus": 0.333,
     "far": 0.082,
     "light": [
      0.74,
      0.2
+    ],
+    "pivot": [
+     0.65,
+     0.33
     ],
     "layers": [
      {
@@ -274,6 +328,23 @@ window.RELIEF_DATA = {
    "Quel moment fort est-ce que j'attends, ou viens de vivre, en ce moment ?"
   ],
   "portraitPosition": "50% 50%",
+  "spark": [
+   0.6,
+   1.1,
+   80,
+   2.4
+  ],
+  "motes": {
+   "density": 9,
+   "fall": 0.035,
+   "alpha": 0.22,
+   "radius": 0.05,
+   "color": [
+    1,
+    0.82,
+    0.55
+   ]
+  },
   "scroll": 0.4,
   "views": {
    "landscape": {
@@ -283,11 +354,16 @@ window.RELIEF_DATA = {
      941
     ],
     "depth": "depth/fireworks-hero.png",
+    "back": "depth/fireworks-hero-back.webp",
     "focus": 0.292,
     "far": 0,
     "light": [
      0.73,
      0.2
+    ],
+    "pivot": [
+     0.3,
+     0.72
     ],
     "layers": [
      {
@@ -339,11 +415,16 @@ window.RELIEF_DATA = {
      1672
     ],
     "depth": "depth/fireworks-portrait.png",
+    "back": "depth/fireworks-portrait-back.webp",
     "focus": 0.175,
     "far": 0,
     "light": [
      0.66,
      0.26
+    ],
+    "pivot": [
+     0.3,
+     0.5
     ],
     "layers": [
      {

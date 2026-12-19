@@ -77,6 +77,10 @@ Soit 12 fichiers obligatoires (3 symboles × 2 cadrages × 2 calques) et 3 facul
 3. Rendu en deux passes dans le prototype (fond, puis premier plan à sa propre distance) et
    nouvelle démonstration à Thanh, avec et sans ces calques.
 
+En attendant, le prototype utilise un fond calculé (`depth.py --back` : fond voisin repris en miroir,
+puis teinte fondue). Il supprime l'étirement mais laisse une brume sans détail derrière les têtes
+proches au réglage le plus fort. Ton `back` peint prend sa place dans le même emplacement du moteur.
+
 ## Et pour les 17 autres symboles
 
 Ne rien produire avant le retour de Thanh sur les trois prototypes. S'il généralise, chaque

@@ -120,25 +120,28 @@ h2 { font: 400 1.75rem/1.15 var(--font-display); letter-spacing: -.02em; color: 
   'use strict';
   var DATA = window.RELIEF_DATA;
   var ORDER = ['christmas', 'dancing', 'fireworks'];
-  var LEVELS = [['off', 'À l\u2019arrêt', 0], ['soft', 'Doux', 0.55], ['marked', 'Marqué', 1], ['wide', 'Spectaculaire', 1.45]];
-  // Ce que chaque tableau met en jeu : plans, textures, lumière.
+  var LEVELS = [['off', 'À l\u2019arrêt', 0], ['soft', 'Doux', 0.55], ['marked', 'Marqué', 1], ['wide', 'Spectaculaire', 1.8]];
+  // Ce que chaque tableau met en jeu : plans, textures, lumière, caméra.
   var NOTES = {
     christmas: [['Plans', 'La porte passe devant le salon, la fenêtre recule. Le sapin et le fauteuil restent fixes : ce sont eux le point net.'],
       ['Texture', 'La neige tombe derrière la vitre. Le sapin et les rideaux la cachent, elle ne traverse jamais la pièce.'],
-      ['Lumière', 'La guirlande reste posée sur les branches et s\u2019éclaire davantage là où passe le regard.']],
+      ['Lumière', 'La guirlande reste posée sur les branches et s\u2019éclaire davantage là où passe le regard.'],
+      ['Caméra', 'À l\u2019arrivée et au défilement, le regard avance vers le sapin. Des poussières dorées flottent dans la pièce et la guirlande scintille.']],
     dancing: [['Plans', 'Le parquet avance vers toi, les arcades reculent. Les danseurs restent fixes et entiers.'],
       ['Texture', 'Le ruban de lumière passe devant le couple. La poussière des rayons de lune passe derrière lui.'],
-      ['Lumière', 'Les reflets du sol et la robe prennent la lumière du côté où tu regardes.']],
+      ['Lumière', 'Les reflets du sol et la robe prennent la lumière du côté où tu regardes.'],
+      ['Caméra', 'Le regard avance vers le couple. Des grains de lumière flottent dans la salle, devant et derrière les danseurs.']],
     fireworks: [['Plans', 'Le garde-corps et les spectateurs glissent devant le port, le ciel recule. L\u2019eau reste le point net.'],
       ['Texture', 'Les retombées d\u2019étincelles restent dans le ciel, derrière les têtes et le lampadaire.'],
-      ['Lumière', 'Le reflet reste collé à l\u2019eau et s\u2019arrête au pied du garde-corps.']]
+      ['Lumière', 'Le reflet reste collé à l\u2019eau et s\u2019arrête au pied du garde-corps.'],
+      ['Caméra', 'Le regard avance vers le port. Des braises retombent devant toi et les gerbes scintillent.']]
   };
   var portraitMq = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
   var hero = document.getElementById('hero'), media = document.getElementById('media');
   var figure = hero.querySelector('.symbol-hero-figure');
-  var current = null, relief = null, level = 'marked';
-  try { level = localStorage.getItem('relief-level') || level; } catch (e) {}
-  if (!LEVELS.some(function (l) { return l[0] === level; })) level = 'marked';
+  var current = null, relief = null, level = 'wide';
+  try { level = localStorage.getItem('relief-level-2') || level; } catch (e) {}
+  if (!LEVELS.some(function (l) { return l[0] === level; })) level = 'wide';
 
   function el(tag, text) { var n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
   function intensity() { return LEVELS.filter(function (l) { return l[0] === level; })[0][2]; }
@@ -159,7 +162,8 @@ h2 { font: 400 1.75rem/1.15 var(--font-display); letter-spacing: -.02em; color: 
     hero.setAttribute('data-view', view);
     if (!window.SymbolRelief) return;
     relief = window.SymbolRelief.mount(hero, {
-      img: img, host: media, depth: v.depth, focus: v.focus, light: v.light, layers: v.layers,
+      img: img, host: media, depth: v.depth, back: v.back, focus: v.focus, light: v.light, layers: v.layers,
+      pivot: v.pivot, spark: s.spark, motes: s.motes, introSide: v.pivot[0] > 0.5 ? 1 : -1,
       position: view === 'portrait' ? parsePos(s.portraitPosition) : [0.5, 0.3],
       intensity: intensity() || 1, capture: /[?&]capture/.test(location.search)
     });
@@ -192,7 +196,7 @@ h2 { font: 400 1.75rem/1.15 var(--font-display); letter-spacing: -.02em; color: 
     b.setAttribute('aria-pressed', String(l[0] === level));
     b.addEventListener('click', function () {
       level = l[0];
-      try { localStorage.setItem('relief-level', level); } catch (e) {}
+      try { localStorage.setItem('relief-level-2', level); } catch (e) {}
       Array.prototype.forEach.call(document.querySelectorAll('#levels button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       if (relief) { if (l[2]) relief.setIntensity(l[2]); relief.setEnabled(level !== 'off'); }
     });

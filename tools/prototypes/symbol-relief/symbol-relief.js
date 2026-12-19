@@ -10,6 +10,8 @@
  *     leur propre distance, masquées par ce qui est peint devant elles, ou fixées à la surface ;
  *   - une lumière chaude suit le pointeur (ou la dérive au repos) : elle réveille les points
  *     déjà clairs et accroche les arêtes tournées vers elle.
+ *   - la caméra avance dans la scène (à l'arrivée, au défilement) : le premier plan grandit plus
+ *     vite que le fond ; les points clairs scintillent ; des poussières flottent sur trois plans.
  * Sources de mouvement, une seule à la fois : pointeur (ordinateur), doigt et défilement
  * (téléphone), dérive lente au repos. Aucun capteur, aucune permission.
  * Amélioration progressive : sans WebGL, image ou carte en échec, mouvement réduit → l'image
@@ -19,7 +21,8 @@
  *
  * API : SymbolRelief.mount(hero, config) → { setEnabled, setIntensity, destroy, state }
  *   config = { img: HTMLImageElement, position: [x, y] (object-position, 0..1),
- *              depth: url, focus: 0..1, layers: [layer…] }
+ *              depth: url, focus: 0..1, layers: [layer…], pivot?: [x, y] (sujet, en fractions de peinture),
+ *              spark?: [seuil, force, finesse, vitesse], motes?: { density, fall, alpha, radius, color } }
  *   layer = { src, box: [x, y, w, h] (fractions de la peinture), motion: 'drift'|'flow'|'pulse',
  *             move?: [dx, dy] (en boîtes), dur, op: [min, max], copies?, blend?: 'screen',
  *             z?: distance du plan (0 loin … 1 proche), attach?: true (fixé à la surface),
@@ -43,7 +46,8 @@
       '#endif',
       '#define STEPS ' + steps,
       'varying vec2 v;',
-      'uniform sampler2D uImg,uDepth,uTex0,uTex1;',
+      'uniform sampler2D uImg,uDepth,uTex0,uTex1,uBack;',
+      'uniform float uBackOn;',      // 1 si le fond prolongé (config.back) est chargé
       'uniform vec4 uCrop;',        // peinture = uCrop.xy + écran * uCrop.zw
       'uniform vec2 uShift;',       // décalage de la caméra, en fractions de peinture par unité de profondeur
       'uniform float uFocus;',
@@ -54,12 +58,31 @@
       'uniform vec4 uLay[2];',      // x: plan z (ou -1 = fixé à la surface), y: masque au-delà de, z: fondu (1 = screen), w: actif
       'uniform vec4 uCopy[4];',     // par copie : xy décalage (en boîtes), z opacité
       'uniform vec2 uGate[2];',     // visible seulement là où la peinture est claire (vitre) : seuils de luminance, x<0 = sans
+      'uniform float uDolly;',      // avancée de la caméra : ce qui est proche grandit plus vite que le fond
+      'uniform vec2 uPivot;',       // point vers lequel la caméra avance (le sujet)
+      'uniform float uTime;',
+      'uniform vec4 uSpark;',       // scintillement des points clairs : seuil, force, finesse, vitesse
+      'uniform vec4 uPart;',        // poussières en suspension : densité, vitesse de chute, opacité, rayon
+      'uniform vec3 uPartCol;',
+      'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+      'float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}',
+      // Poussières sur un plan à la distance zp : elles glissent avec lui et passent derrière ce qui est peint plus près.
+      'float motes(vec2 uv,vec2 sh,float zp,float dens,float seed,float z){',
+      '  vec2 p=(uv-sh*(zp-uFocus))*vec2(uAspect,1.)*dens+vec2(seed*7.1+sin(uTime*.11+seed)*.3,seed*3.7-uTime*uPart.y*dens*(.7+seed*.2));',
+      '  vec2 i=floor(p),f=fract(p);',
+      '  float h=hash(i+seed*13.);',
+      '  vec2 c=vec2(.25)+.5*vec2(hash(i+seed*5.+.37),hash(i+seed*9.+.71));',
+      '  float rad=uPart.w*(.5+h);',
+      '  float a=(1.-smoothstep(rad*.15,rad,length(f-c)))*step(.45,h)*(.55+.45*sin(uTime*(.6+h)+h*40.));',
+      '  return a*(1.-smoothstep(zp-.03,zp+.03,z));',
+      '}',
       // Hauteur au-dessus du plan de netteté, ramenée à zéro sur les bords : rien ne sort du cadre.
       'float edge(vec2 q){vec2 e=smoothstep(vec2(0.),vec2(.055),q)*smoothstep(vec2(0.),vec2(.055),1.-q);return e.x*e.y;}',
       'float hgt(vec2 q){return (texture2D(uDepth,q).r-uFocus)*edge(q);}',
-      'vec4 layer(sampler2D t,vec4 box,vec4 lay,vec4 c0,vec4 c1,vec2 gate,vec2 uv,vec2 q,float z,float lum){',
+      'float bhgt(vec2 q){return ((texture2D(uBack,q).a*255.-64.)/191.-uFocus)*edge(q);}',
+      'vec4 layer(sampler2D t,vec4 box,vec4 lay,vec4 c0,vec4 c1,vec2 gate,vec2 uv,vec2 sh,vec2 q,float z,float lum){',
       '  if(lay.w<.5) return vec4(0.);',
-      '  vec2 at=lay.x<0.?q:uv-uShift*(lay.x-uFocus)*edge(uv);',
+      '  vec2 at=lay.x<0.?q:uv-sh*(lay.x-uFocus)*edge(uv);',
       '  vec2 b=(at-box.xy)/box.zw;',
       '  if(b.x<0.||b.y<0.||b.x>1.||b.y>1.) return vec4(0.);',
       '  vec4 s=vec4(0.);',
@@ -72,13 +95,34 @@
       'void main(){',
       '  vec2 uv=uCrop.xy+v*uCrop.zw;',
       '  float hi=1.-uFocus,lo=-uFocus,dl=(hi-lo)/float(STEPS);',
-      '  float L=hi;vec2 q=uv-uShift*L;float s=hgt(q);float pL=L,ps=s;',
-      '  for(int i=0;i<STEPS;i++){if(s>=L)break;pL=L;ps=s;L-=dl;q=uv-uShift*L;s=hgt(q);}',
-      '  float f0=ps-pL,f1=s-L;',
-      '  float Lr=mix(L,pL,clamp(f1/(f1-f0+1e-5),0.,1.));',
-      '  q=uv-uShift*Lr;',
+      '  vec2 sh=uShift+(uv-uPivot)*uDolly;',
+      '  float L=hi;vec2 q=uv-sh*L;float s=hgt(q);float pL=L;',
+      '  for(int i=0;i<STEPS;i++){if(s>=L)break;pL=L;L-=dl;q=uv-sh*L;s=hgt(q);}',
+      // Entre le dernier niveau manqué (b) et le premier touché (a), on resserre le point d'impact.
+      '  float a=L,b=pL;',
+      '  for(int i=0;i<5;i++){float m=.5*(a+b);if(hgt(uv-sh*m)>=m)a=m;else b=m;}',
+      // Surface continue : on garde l'impact. Silhouette (saut de profondeur) : ce que l'objet proche
+      // cachait n'existe pas, on prolonge le fond en miroir depuis le contour au lieu de l'étirer.
+      // La pente du relief le long du regard dit de combien l'image s'étire (1 = pas du tout) ; au-delà de 2 c'est un flanc.
+      '  float len=length(sh/uTexel)+1e-4,e=1.5/len;',
+      '  float st=(hgt(uv-sh*(a-e))-hgt(uv-sh*(a+e)))/(2.*e);',
+      '  float wall=smoothstep(1.,2.6,st);',
+      '  q=uv-sh*a;',
       '  vec3 col=texture2D(uImg,q).rgb;',
       '  float z=texture2D(uDepth,q).r;',
+      // Sur un flanc, ce que l'objet proche cachait n'existe pas dans la peinture.
+      '  if(wall>0.){',
+      '    if(uBackOn>.5){',
+      // Fond prolongé fourni : on cherche où le regard le touche, il reste fixe sous l'objet qui glisse.
+      '      float lb=a;for(int i=0;i<4;i++){lb=bhgt(uv-sh*lb);}',
+      '      vec4 bk=texture2D(uBack,uv-sh*lb);',
+      '      col=mix(col,bk.rgb,wall);z=mix(z,(bk.a*255.-64.)/191.,wall);',
+      '    }else{',
+      // Sans lui : le fond voisin, repris en miroir depuis le contour et adouci, plutôt que d'étirer le contour.
+      '      float ls=a+6./len,sb=hgt(uv-sh*ls);vec2 qm=uv-sh*(2.*ls-sb);',
+      '      col=mix(col,texture2D(uImg,qm,1.5).rgb,wall);z=mix(z,texture2D(uDepth,qm).r,wall);',
+      '    }',
+      '  }',
       '  float lum0=dot(col,vec3(.299,.587,.114));',
       // Lumière : halo doux, éclat des points clairs, arêtes tournées vers elle.
       '  if(uLight.z>0.){',
@@ -93,10 +137,25 @@
       '    col*=1.+uLight.z*(halo*.2+rim*exp(-d2*3.2)*.55);',
       '    col+=warm*smoothstep(.36,.9,lum)*(1.-lum*.7)*halo*.3*uLight.z;',
       '  }',
-      '  vec4 a=layer(uTex0,uBox[0],uLay[0],uCopy[0],uCopy[1],uGate[0],uv,q,z,lum0);',
-      '  col=uLay[0].z>.5?1.-(1.-col)*(1.-a.rgb):col*(1.-a.a)+a.rgb;',
-      '  vec4 b=layer(uTex1,uBox[1],uLay[1],uCopy[2],uCopy[3],uGate[1],uv,q,z,lum0);',
-      '  col=uLay[1].z>.5?1.-(1.-col)*(1.-b.rgb):col*(1.-b.a)+b.rgb;',
+      // Scintillement : les points déjà clairs (guirlande, gerbes, reflets) s'avivent chacun à son rythme.
+      '  if(uSpark.y>0.){',
+      '    float tt=uTime*uSpark.w,ft=floor(tt);vec2 qs=q*vec2(uAspect,1.)*uSpark.z;',
+      '    float tw=smoothstep(.5,.85,mix(vnoise(qs+ft*17.3),vnoise(qs+(ft+1.)*17.3),smoothstep(0.,1.,fract(tt))));',
+      // Seuls les points et les traits fins s'avivent (plus clairs que leur voisinage), pas les grandes plages claires.
+      '    vec2 o=uTexel*3.;vec3 lw=vec3(.299,.587,.114);',
+      '    float nb=(dot(texture2D(uImg,q+vec2(o.x,0.)).rgb,lw)+dot(texture2D(uImg,q-vec2(o.x,0.)).rgb,lw)+dot(texture2D(uImg,q+vec2(0.,o.y)).rgb,lw)+dot(texture2D(uImg,q-vec2(0.,o.y)).rgb,lw))*.25;',
+      '    float sp=smoothstep(uSpark.x,uSpark.x+.22,lum0)*smoothstep(.03,.15,lum0-nb)*tw*uSpark.y;',
+      '    col+=col*sp+vec3(1.,.9,.74)*sp*.22;',
+      '  }',
+      '  vec4 la=layer(uTex0,uBox[0],uLay[0],uCopy[0],uCopy[1],uGate[0],uv,sh,q,z,lum0);',
+      '  col=uLay[0].z>.5?1.-(1.-col)*(1.-la.rgb):col*(1.-la.a)+la.rgb;',
+      '  vec4 lb=layer(uTex1,uBox[1],uLay[1],uCopy[2],uCopy[3],uGate[1],uv,sh,q,z,lum0);',
+      '  col=uLay[1].z>.5?1.-(1.-col)*(1.-lb.rgb):col*(1.-lb.a)+lb.rgb;',
+      // Poussières sur trois plans : derrière le sujet, devant lui, et tout près de l'œil.
+      '  if(uPart.z>0.){',
+      '    float m=motes(uv,sh,uFocus-.1,uPart.x,1.,z)+motes(uv,sh,uFocus+.28,uPart.x*.62,2.,z)*.85+motes(uv,sh,1.14,uPart.x*.34,3.,z)*.6;',
+      '    col+=uPartCol*m*uPart.z;',
+      '  }',
       '  gl_FragColor=vec4(col,1.);',
       '}'
     ].join('\n');
@@ -140,7 +199,7 @@
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     var u = {};
-    ['uImg', 'uDepth', 'uTex0', 'uTex1', 'uCrop', 'uShift', 'uFocus', 'uTexel', 'uAspect', 'uLight', 'uBox', 'uLay', 'uCopy', 'uGate'].forEach(function (n) {
+    ['uImg', 'uDepth', 'uTex0', 'uTex1', 'uCrop', 'uShift', 'uFocus', 'uTexel', 'uAspect', 'uLight', 'uBox', 'uLay', 'uCopy', 'uGate', 'uDolly', 'uPivot', 'uTime', 'uSpark', 'uPart', 'uPartCol', 'uBack', 'uBackOn'].forEach(function (n) {
       u[n] = gl.getUniformLocation(pr, n);
     });
     return { pr: pr, u: u };
@@ -231,11 +290,14 @@
     var gl = null, prog = null, textures = [], destroyed = false, enabled = true;
     var intensity = config.intensity == null ? 1 : config.intensity;
     var layers = (config.layers || []).slice(0, MAX_LAYERS);
+    var backImage = null;   // fond prolongé derrière les silhouettes (facultatif)
     var W = 0, H = 0, dpr = 1, quality = 1, steps = 0;
     var raf = 0, last = 0, t0 = 0, clock = 0;
     var visible = false, pageVisible = !document.hidden;
     // Caméra : cible (pointeur ou doigt), valeur lissée, poids de la dérive au repos, défilement.
     var cam = [0, 0], target = [0, 0], held = false, idle = 0, scroll = 0, lightK = 0, light = [0.5, 0.4];
+    // Avancée de la caméra et entrée en scène : un balayage qui part de l'image fixe et y revient.
+    var dolly = 0, introT = 0, DOLLY = 0.03;
     var copyState = new Float32Array(MAX_LAYERS * MAX_COPIES * 4);
     var slow = 0, frames = 0, acc = 0;
     var crop = [0, 0, 1, 1], pxToUv = [0, 0];
@@ -290,8 +352,13 @@
       var tt = clock;
       var dx = Math.sin(tt * 2 * Math.PI / 19) * 0.55 + Math.sin(tt * 2 * Math.PI / 7.3 + 1.2) * 0.1;
       var dy = Math.sin(tt * 2 * Math.PI / 13 + 0.8) * 0.3;
-      var gx = target[0] * (1 - idle) + dx * idle;
+      introT += dt;
+      var it = Math.min(1, introT / 3.6), sweep = Math.sin(Math.PI * it) * (1 - it);
+      var gx = target[0] * (1 - idle) + dx * idle - sweep * 1.5 * (config.introSide || 1);
       var gy = target[1] * (1 - idle) + dy * idle - scroll * 1.15;
+      // La caméra s'avance à l'arrivée, respire au repos, et entre dans la scène au défilement.
+      var gd = ease(Math.min(1, introT / 3.2)) * 0.4 + Math.sin(tt * 2 * Math.PI / 23) * 0.14 * idle + scroll * 0.8 + (held ? 0.12 : 0);
+      dolly += (gd - dolly) * (1 - Math.exp(-dt / 0.35));
       var kf = 1 - Math.exp(-dt / (held ? 0.11 : 0.3));
       cam[0] += (gx - cam[0]) * kf;
       cam[1] += (gy - cam[1]) * kf;
@@ -306,6 +373,8 @@
       gl.uniform4f(prog.u.uCrop, crop[0], crop[1], crop[2], crop[3]);
       // Regard déplacé vers la droite : le premier plan glisse vers la gauche.
       gl.uniform2f(prog.u.uShift, -cam[0] * pxToUv[0], -cam[1] * pxToUv[1]);
+      gl.uniform1f(prog.u.uDolly, dolly * DOLLY * intensity);
+      gl.uniform1f(prog.u.uTime, clock);
       gl.uniform3f(prog.u.uLight, state.lx, state.ly, lightK * Math.min(1, intensity) * (config.lightGain == null ? 1 : config.lightGain));
       for (var i = 0; i < layers.length; i++) copies(layers[i], clock + (layers[i].phase || 0), copyState, i * MAX_COPIES);
       gl.uniform4fv(prog.u.uCopy, copyState);
@@ -391,6 +460,10 @@
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       try {
         textures.push(texture(gl, 0, img));
+        if (gl2) {   // niveaux réduits de la peinture : rendu plus propre quand elle est affichée en petit, et fond adouci sur les flancs
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        }
         var depth = smoothDepth(assets[0]);
         textures.push(texture(gl, 1, null));
         if (gl2) {
@@ -405,8 +478,10 @@
         state.depth = gl2 ? 'float' : 'byte';
         textures.push(texture(gl, 2, assets[1] || null));
         textures.push(texture(gl, 3, assets[2] || null));
+        textures.push(texture(gl, 4, backImage));
       } catch (e) { return fail('texture'); }
-      gl.uniform1i(prog.u.uImg, 0); gl.uniform1i(prog.u.uDepth, 1); gl.uniform1i(prog.u.uTex0, 2); gl.uniform1i(prog.u.uTex1, 3);
+      gl.uniform1i(prog.u.uImg, 0); gl.uniform1i(prog.u.uDepth, 1); gl.uniform1i(prog.u.uTex0, 2); gl.uniform1i(prog.u.uTex1, 3); gl.uniform1i(prog.u.uBack, 4);
+      gl.uniform1f(prog.u.uBackOn, backImage ? 1 : 0);
       gl.uniform1f(prog.u.uFocus, config.focus == null ? 0.4 : config.focus);
       gl.uniform2f(prog.u.uTexel, 1 / assets[0].naturalWidth, 1 / assets[0].naturalHeight);
       gl.uniform1f(prog.u.uAspect, img.naturalWidth / img.naturalHeight);
@@ -419,6 +494,11 @@
       gl.uniform4fv(prog.u.uBox, box);
       gl.uniform4fv(prog.u.uLay, lay);
       gl.uniform2fv(prog.u.uGate, gate);
+      var pivot = config.pivot || [0.5, 0.5], spark = config.spark || [1, 0, 60, 1], dust = config.motes || { density: 8, fall: 0, alpha: 0, radius: 0.08, color: [1, 1, 1] };
+      gl.uniform2f(prog.u.uPivot, pivot[0], pivot[1]);
+      gl.uniform4f(prog.u.uSpark, spark[0], spark[1], spark[2], spark[3]);
+      gl.uniform4f(prog.u.uPart, dust.density, dust.fall, dust.alpha, dust.radius);
+      gl.uniform3f(prog.u.uPartCol, dust.color[0], dust.color[1], dust.color[2]);
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); fail('context'); });
       if (!measure()) return fail('size');
       (config.host || img.parentNode).appendChild(canvas);
@@ -438,8 +518,9 @@
     } else boot();
 
     function boot() {
-      Promise.all([ready(img), load(config.depth)].concat(layers.map(function (l) { return load(l.src).catch(function () { return null; }); })))
-        .then(function (r) { init(r.slice(1)); })
+      var backLoad = config.back ? load(config.back).then(function (im) { backImage = im; }, function () {}) : null;
+      Promise.all([backLoad, ready(img), load(config.depth)].concat(layers.map(function (l) { return load(l.src).catch(function () { return null; }); })))
+        .then(function (r) { init(r.slice(2)); })
         .catch(function () { fail('load'); });
     }
 
@@ -453,8 +534,8 @@
       // Pour les captures : impose le regard, l'heure des textures et la lumière, puis rend une image.
       pose: function (c, time, lightAt) {
         if (state.status !== 'ready' || !manual) return;
-        held = true; idle = 0; clock = time || 0; scroll = 0;
-        cam = [c[0], c[1]]; target = [c[0], c[1]];
+        held = true; idle = 0; clock = time || 0; scroll = 0; introT = 1e3;
+        cam = [c[0], c[1]]; target = [c[0], c[1]]; dolly = c[2] || 0;
         if (lightAt) { light = [lightAt[0], lightAt[1]]; state.lx = lightAt[0]; state.ly = lightAt[1]; lightK = lightAt[2] == null ? 1 : lightAt[2]; }
         canvas.style.transition = 'none'; canvas.style.opacity = '1';
         last = 0; fake += 1e-3; draw(fake);

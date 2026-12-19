@@ -1,21 +1,81 @@
 {
   "schema": "noctalia.symbol-relief-prototype/1",
-  "note": "Réglages de relief des trois prototypes. focus et far sont lus dans les cartes de profondeur (depth.py --sample) ; les points sont en fractions de la peinture, depuis son coin supérieur gauche.",
+  "note": "Réglages de relief des trois prototypes. focus et far sont lus dans les cartes de profondeur (depth.py --sample) ; les points sont en fractions de la peinture, depuis son coin supérieur gauche. spark = [seuil de luminance, force, finesse, vitesse] du scintillement ; motes = poussières en suspension (fall positif : elles tombent).",
   "symbols": {
     "christmas": {
       "layers": ["beyond", "attach"],
-      "landscape": { "subject": [0.84, 0.45], "focus": 0.298, "farAt": [0.6, 0.3], "far": 0.035, "light": [0.84, 0.42] },
-      "portrait": { "subject": [0.78, 0.4], "focus": 0.231, "farAt": [0.6, 0.22], "far": 0.071, "light": [0.78, 0.4] }
+      "landscape": {
+        "subject": [0.84, 0.45],
+        "focus": 0.298,
+        "farAt": [0.6, 0.3],
+        "far": 0.035,
+        "light": [0.84, 0.42]
+      },
+      "portrait": {
+        "subject": [0.78, 0.4],
+        "focus": 0.231,
+        "farAt": [0.6, 0.22],
+        "far": 0.071,
+        "light": [0.78, 0.4]
+      },
+      "spark": [0.6, 1.6, 70, 1.6],
+      "motes": {
+        "density": 8,
+        "fall": -0.012,
+        "alpha": 0.15,
+        "radius": 0.075,
+        "color": [1, 0.88, 0.68]
+      }
     },
     "dancing": {
       "layers": ["front", "mid"],
-      "landscape": { "subject": [0.7, 0.36], "focus": 0.494, "farAt": [0.45, 0.3], "far": 0.178, "light": [0.8, 0.14] },
-      "portrait": { "subject": [0.65, 0.33], "focus": 0.333, "farAt": [0.28, 0.28], "far": 0.082, "light": [0.74, 0.2] }
+      "landscape": {
+        "subject": [0.7, 0.36],
+        "focus": 0.494,
+        "farAt": [0.45, 0.3],
+        "far": 0.178,
+        "light": [0.8, 0.14]
+      },
+      "portrait": {
+        "subject": [0.65, 0.33],
+        "focus": 0.333,
+        "farAt": [0.28, 0.28],
+        "far": 0.082,
+        "light": [0.74, 0.2]
+      },
+      "spark": [0.7, 0.8, 55, 1.2],
+      "motes": {
+        "density": 8,
+        "fall": -0.008,
+        "alpha": 0.16,
+        "radius": 0.08,
+        "color": [0.93, 0.88, 1]
+      }
     },
     "fireworks": {
       "layers": ["far", "surface"],
-      "landscape": { "subject": [0.3, 0.72], "focus": 0.292, "farAt": [0.7, 0.2], "far": 0, "light": [0.73, 0.2] },
-      "portrait": { "subject": [0.3, 0.5], "focus": 0.175, "farAt": [0.6, 0.15], "far": 0, "light": [0.66, 0.26] }
+      "landscape": {
+        "subject": [0.3, 0.72],
+        "focus": 0.292,
+        "farAt": [0.7, 0.2],
+        "far": 0,
+        "light": [0.73, 0.2]
+      },
+      "portrait": {
+        "subject": [0.3, 0.5],
+        "focus": 0.175,
+        "farAt": [0.6, 0.15],
+        "far": 0,
+        "light": [0.66, 0.26]
+      },
+      "spark": [0.6, 1.1, 80, 2.4],
+      "motes": {
+        "density": 9,
+        "fall": 0.035,
+        "alpha": 0.22,
+        "radius": 0.05,
+        "color": [1, 0.82, 0.55]
+      }
     }
   }
 }

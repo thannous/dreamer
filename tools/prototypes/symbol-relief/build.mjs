@@ -63,9 +63,11 @@ for (const [id, settings] of Object.entries(relief.symbols)) {
       img: source(id, role),
       size: [painting.width, painting.height],
       depth: `depth/${id}-${role}.png`,
+      back: `depth/${id}-${role}-back.webp`,
       focus: view.focus,
       far: view.far,
       light: view.light,
+      pivot: view.subject,
       layers: pilot.motion.hero[name].map((layer, index) => {
         const texture = assets[id][layer.texture];
         const out = { src: source(id, layer.texture), box: atlasSixBox(layer.place, painting, texture), motion: layer.motion, dur: layer.dur, op: layer.op };
@@ -74,7 +76,7 @@ for (const [id, settings] of Object.entries(relief.symbols)) {
       }),
     };
   }
-  data[id] = { id, slug: text.slug, name: text.name, intro: text.shortDescription, ask: text.askYourself, portraitPosition: pilot.portraitPosition || '50% 50%', scroll: pilot.motion.parallax ?? 0.4, views };
+  data[id] = { id, slug: text.slug, name: text.name, intro: text.shortDescription, ask: text.askYourself, portraitPosition: pilot.portraitPosition || '50% 50%', spark: settings.spark, motes: settings.motes, scroll: pilot.motion.parallax ?? 0.4, views };
 }
 
 const out = bundle || here;
