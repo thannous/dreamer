@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   ALPHA_LIMITS, CATALOG, ID_PATTERN, IMAGE_PREFIX, OUTPUT_FORMATS, PACK_SCHEMA, PILOTS_CONFIG,
-  RECEIPT_SCHEMA, SHARED_MANIFEST, SOURCE_FORMATS, outputUrl, rolesOf, ruleOf,
+  RECEIPT_SCHEMA, SCENE_ID_PATTERN, SHARED_MANIFEST, SOURCE_FORMATS, outputUrl, rolesOf, ruleOf,
 } from './lib/atlas-pack-contract.mjs';
 import { inside, unsafeDestination } from './lib/atlas-paths.mjs';
 
@@ -84,7 +84,7 @@ function validateShape(pack, problems) {
   if (typeof pack.symbolId !== 'string' || !ID_PATTERN.test(pack.symbolId)) problems.push(`symbolId must match ${ID_PATTERN}`);
   if (!Array.isArray(pack.sceneIds) || pack.sceneIds.length !== 3) problems.push('sceneIds must list exactly three scenes');
   else {
-    pack.sceneIds.forEach((id) => { if (typeof id !== 'string' || !ID_PATTERN.test(id)) problems.push(`scene id "${id}" must match ${ID_PATTERN}`); });
+    pack.sceneIds.forEach((id) => { if (typeof id !== 'string' || !SCENE_ID_PATTERN.test(id)) problems.push(`scene id "${id}" must match ${SCENE_ID_PATTERN}`); });
     if (new Set(pack.sceneIds).size !== 3) problems.push('sceneIds must be distinct');
   }
   const provenance = pack.provenance;

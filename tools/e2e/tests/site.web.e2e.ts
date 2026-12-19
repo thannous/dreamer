@@ -195,7 +195,7 @@ function readMotionLoads() {
 }
 
 test('at a phone viewport a missing motion script keeps the dedicated portrait readable', async ({ app, browser, screen }) => {
-  // All 240 symbols have packs. Exercise actual degradation instead of expecting the former
+  // All symbols have packs. Exercise actual degradation instead of expecting the former
   // unpacked deer. The generator's missing-pack branch remains covered by the atlas fixture.
   await browser.setViewport({ width: 390, height: 844 });
   await browser.route(/\/js\/symbol-living\/.*\.js$/, route => route.fulfill({ status: 404, body: '' }));
@@ -505,7 +505,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await app.screenshot('tiger-atlas-390-variant');
 
   // Deer now has its complete pack too: its own content stays in the article,
-  // with the three scenes, side painting and common engine after the 240-pack rollout.
+  // with the three scenes, side painting and common engine.
   await app.open('/fr/symboles/cerf.html');
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await browser.evaluate(() => ({
@@ -1212,11 +1212,11 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   const filtered = await results();
   expect(filtered.shown).toContain('wasser');
   expect(filtered.shown).not.toContain('hund');
-  expect(filtered.shown.length).toBeLessThan(240);
+  expect(filtered.shown.length).toBeLessThan(260);
 
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).first().tap();
   await expect.poll(results).toMatchObject({ hero: '', sticky: '', emptyShown: false });
-  expect((await results()).shown).toHaveLength(240);
+  expect((await results()).shown).toHaveLength(260);
 
   // The intended entry appears first even if other descriptions contain all the words.
   for (const [query, slug] of [['Zahnausfall', 'zaehne'], ['verfolgt werden', 'verfolgung'], ['freier Fall', 'fallen'], ['Wasser im Haus', 'ueberschwemmung']]) {
@@ -1227,7 +1227,7 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
         .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.dataset.symbol ?? null,
     )).toBe(slug);
     await screen.getByRole('button', { name: 'Suche löschen', exact: true }).last().tap();
-    await expect.poll(() => results().then(state => state.shown.length)).toBe(240);
+    await expect.poll(() => results().then(state => state.shown.length)).toBe(260);
   }
 
   // A subsequent search can reach the empty state and be cleared too.
@@ -1235,7 +1235,7 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   await browser.keyboard.type('zzzxqz');
   await expect.poll(results).toMatchObject({ sticky: 'zzzxqz', shown: [], emptyShown: true });
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).last().tap();
-  await expect.poll(() => results().then(state => [state.sticky, state.shown.length, state.emptyShown])).toEqual(['', 240, false]);
+  await expect.poll(() => results().then(state => [state.sticky, state.shown.length, state.emptyShown])).toEqual(['', 260, false]);
   await app.screenshot('dictionary-de-search-cleared-390');
 
   // On desktop focus stays in the original field and its own clear button works.
@@ -1245,7 +1245,7 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   await browser.keyboard.type('Wasser');
   await expect.poll(results).toMatchObject({ focus: 'heroSearch', hero: 'Wasser', sticky: 'Wasser' });
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).first().tap();
-  await expect.poll(() => results().then(state => [state.hero, state.shown.length])).toEqual(['', 240]);
+  await expect.poll(() => results().then(state => [state.hero, state.shown.length])).toEqual(['', 260]);
 });
 
 test('the pt-br dictionary links every pt-br symbol, searches and filters in Portuguese, and its translations link to each other', { timeout: 180_000 }, async ({ app, browser, screen }) => {
@@ -1264,8 +1264,8 @@ test('the pt-br dictionary links every pt-br symbol, searches and filters in Por
     };
   });
   const dictionary = await links();
-  // 240 symbols and 8 categories, nothing outside pt-br, no blog.
-  expect([dictionary.lang, dictionary.symbols, dictionary.foreign, dictionary.blog]).toEqual(['pt-BR', 248, [], []]);
+  // 260 symbols and 8 categories, nothing outside pt-br, no blog.
+  expect([dictionary.lang, dictionary.symbols, dictionary.foreign, dictionary.blog]).toEqual(['pt-BR', 268, [], []]);
   expect(dictionary.alternates).toEqual({
     en: '/en/guides/dream-symbols-dictionary', fr: '/fr/guides/dictionnaire-symboles-reves', es: '/es/guides/diccionario-simbolos-suenos',
     de: '/de/guides/traumsymbole-lexikon', it: '/it/guides/dizionario-simboli-sogni', 'pt-BR': '/pt-br/guides/dicionario-simbolos-sonhos',
@@ -1308,7 +1308,7 @@ test('the pt-br dictionary links every pt-br symbol, searches and filters in Por
   await expect.poll(results).toMatchObject({ sticky: 'cemiterio', shown: ['caixao', 'cemiterio', 'igreja'] });
   await search.fill('');
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect.poll(() => results().then(read => read.shown.length)).toBe(240);
+  await expect.poll(() => results().then(read => read.shown.length)).toBe(260);
   await screen.getByRole('link', { name: /^Lugares/ }).tap();
   await expect(screen.getByRole('heading', { level: 1, name: 'Símbolos dos sonhos: Lugares' })).toBeVisible();
   expect(await browser.evaluate(() => {

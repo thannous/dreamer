@@ -1,4 +1,5 @@
 import { FRAGMENT } from './coast';
+import { createInterior } from './interiors';
 import type { FilmId } from './copy';
 
 const VERTEX = `
@@ -18,7 +19,8 @@ function noiseTile() {
   return tile;
 }
 
-export function createCoast(canvas: HTMLCanvasElement, film: FilmId) {
+export function createScene(canvas: HTMLCanvasElement, film: FilmId) {
+  if (film === 'exam' || film === 'awakening') return createInterior(canvas, film);
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
   if (!gl) throw new Error('WebGL unavailable');
   const program = gl.createProgram();

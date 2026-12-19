@@ -5,26 +5,28 @@ const groups = {
   water: `
     water flood rain river lake waterfall tsunami ice waves frog crocodile
     bridge bathroom toilet swimming-pool lighthouse mirror broken-glass
-    crying drowning abandonment breakup cheating ex-partner`,
+    crying drowning abandonment breakup cheating ex-partner urinating cleaning`,
   forest: `
     forest tree fog snake dog cat spider lion wolf horse cow rabbit mouse rat
     bear elephant ant worms cockroach lice scorpion wasp tiger deer pig monkey
     lizard fox fly house path road cave tunnel door key shoes bicycle running
-    lost hiding searching eating witch neighbor`,
+    lost hiding searching eating witch neighbor meat insects fruit bull`,
   sky: `
     mountain wind bird owl eagle crow bat cliff airport tower window plane
-    flying climbing moving-house rainbow angel sky clouds`,
+    flying climbing moving-house rainbow angel sky clouds travel`,
   ember: `
     fire lightning volcano dragon kitchen desert city street car train
-    gold candle driving stage sun light`,
+    gold candle driving stage sun light party fireworks alcohol dancing smoking`,
   petals: `
     rose flowers snow butterfly bee unicorn pregnancy hair heart garden
     ring gift doll clothes wedding birth kissing baby child mother father
-    sibling partner friend grandmother grandfather crush twins`,
+    sibling partner friend grandmother grandfather crush twins christmas family
+    cake jewelry eggs wedding-dress`,
   book: `
     school classroom workplace hotel mall castle train-station library maze
     money phone bus suitcase passport watch book letter wallet clock bag
-    exam late missing-train teacher coworker boss royalty celebrity stars outer-space`,
+    exam late missing-train teacher coworker boss royalty celebrity stars outer-space
+    lottery`,
   // Keep the most difficult scenes quiet. Only a distant star crosses the sky.
   night: `
     storm apocalypse earthquake tornado teeth nudity blood mouth eyes hands
@@ -33,7 +35,7 @@ const groups = {
     gun knife coffin falling death chase accident arguing funeral surgery
     bleeding trapped unable-to-speak paralysis screaming sex attack killing
     fighting kidnapping war explosion deceased-person stranger police doctor
-    shadow ghost demon monster zombie alien clown burglar crowd moon night god`,
+    shadow ghost demon monster zombie alien clown burglar crowd moon night god period`,
 };
 
 const symbols = new Map(Object.entries(groups).flatMap(([motif, names]) =>

@@ -1,0 +1,200 @@
+{
+  "id": "fireworks",
+  "category": "objects",
+  "priority": 2,
+  "relatedSymbols": ["explosion", "party", "sky", "fire", "stars"],
+  "locales": {
+    "fr": {
+      "slug": "feu-d-artifice",
+      "name": "Feu d'artifice",
+      "seoTitle": "feu d'artifice, de fusées dans le ciel ou dans la maison",
+      "documentTitle": "Rêver de feu d'artifice : ciel, maison, danger",
+      "documentMetaDescription": "Rêver d'un feu d'artifice dans le ciel, dans la maison, qui vous retombe dessus ou qui ne part pas : ce que la scène peut dire d'un moment fort.",
+      "shortDescription": "Un feu d'artifice en rêve, c'est un sifflement, une seconde de noir, puis une gerbe de lumière qui s'éteint presque aussitôt. Ce rêve est souvent associé à un moment fort, à une tension qui se libère et à ce qui ne dure pas. Regardez d'abord si vous étiez à bonne distance, ébloui ou en danger.",
+      "askYourself": [
+        "Étais-je émerveillé, surpris par le bruit, ou inquiet de voir les fusées trop près ?",
+        "Avec qui regardais-je le ciel, et qui avait allumé la mèche ?",
+        "Quel moment fort est-ce que j'attends, ou viens de vivre, en ce moment ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'un feu d'artifice ?", "Un feu d'artifice est souvent associé à un moment fort, à une joie partagée et à une tension qui se libère d'un coup. Il peut aussi accompagner l'idée que ce qui brille ne dure pas. Le rêve n'annonce ni réussite ni fête : regardez à quelle distance vous étiez et ce que vous ressentiez quand le ciel est redevenu noir."],
+        ["Pourquoi rêver d'un feu d'artifice dans la maison ?", "Des fusées qui partent dans le salon mettent quelque chose de spectaculaire dans un lieu qui n'est pas fait pour cela. La scène peut faire écho à une émotion ou à une nouvelle trop grande pour le cadre du foyer, ou à une dispute qui a éclaté. Demandez-vous ce qui a pris trop de place chez vous récemment."],
+        ["Que signifie rêver qu'un feu d'artifice me retombe dessus ?", "Voir les étincelles retomber sur soi fait passer la scène de la fête au danger. Le rêve peut accompagner un projet ou une joie dont on craint les retombées, ou un bruit réel entendu pendant le sommeil. Il ne prédit pas d'accident. Notez si vous cherchiez à fuir ou à protéger quelqu'un."],
+        ["Que signifie rêver d'un feu d'artifice qui ne part pas ?", "Une fusée qui fait long feu, ou un ciel qui reste noir, rejoint souvent une attente déçue : une annonce, une fête ou un résultat dont on espérait beaucoup. Le rêve peut aussi accompagner la peur de ne pas être à la hauteur d'un moment. Demandez-vous ce que vous attendiez de voir éclater."]
+      ],
+      "p": [
+        "<strong>Un sifflement monte, la foule retient son souffle, puis le ciel s'ouvre en rouge et or au-dessus de vos têtes.</strong> Un feu d'artifice en rêve est souvent associé à un moment fort, à une joie partagée et à une tension qui se libère. C'est une association fréquente, pas une règle. Le réveillon qui approche, une fête nationale, des pétards entendus dans la rue, un projet qui touche à sa fin ou une annonce que vous attendez suffisent à allumer la mèche.",
+        "<strong>Regardiez-vous le ciel de loin, ou les fusées partaient-elles trop près de vous ?</strong> Un feu d'artifice admiré à bonne distance peut accompagner une réussite, un passage d'année ou l'envie de marquer un moment. Dans la maison, il met une émotion trop grande dans un cadre trop petit. Quand les étincelles vous retombent dessus, la fête devient menace, comme une joie dont on craint les suites. Une fusée qui ne part pas rejoint une attente déçue. Regarder avec quelqu'un met en avant le lien, et allumer vous-même la mèche, votre part dans ce qui va éclater. Aucune de ces scènes ne prédit une fête ni un accident.",
+        "<strong>Un feu d'artifice, pas une explosion :</strong> une [[s:explosion|explosion]] surprend, détruit et laisse des dégâts ; un feu d'artifice est prévu, cadré et fait pour être regardé, même quand il déraille. Le [[s:fire|feu]] dure, chauffe ou dévore, alors que la fusée ne laisse que de la fumée. Les [[s:stars|étoiles]] restent quand le bouquet final s'éteint, ce qui peut opposer le durable au spectaculaire. Et la [[s:party|fête]] pose la question du groupe, là où le feu d'artifice pose celle de l'instant. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Un feu d'artifice dans le ciel", "D'où regardiez-vous, et avec qui ? Un ciel qui s'illumine peut accompagner une réussite, un passage d'année ou une joie que l'on veut marquer. Il rappelle aussi que le moment est bref. Qu'avez-vous ressenti quand la dernière gerbe s'est éteinte ?"],
+        ["Un feu d'artifice dans la maison", "Dans quelle pièce les fusées partaient-elles ? Un feu d'artifice en intérieur met quelque chose de trop grand dans un cadre trop petit : une nouvelle, une colère, une joie débordante. Il peut suivre une dispute ou une annonce à la maison. Quelque chose a-t-il brûlé ?"],
+        ["Un feu d'artifice qui vous retombe dessus", "Cherchiez-vous à fuir, ou à protéger quelqu'un ? Des étincelles qui retombent font passer la scène de la fête au danger. Le rêve peut accompagner une joie ou un projet dont on craint les retombées. Il ne prédit pas d'accident. Y avait-il un bruit réel dans la nuit ?"],
+        ["Un feu d'artifice qui ne part pas", "Qu'attendiez-vous de voir éclater ? Une fusée qui fait long feu ou un ciel qui reste noir rejoint souvent une attente déçue : une fête, une annonce, un résultat. Le rêve peut aussi accompagner la crainte de ne pas être à la hauteur d'un moment. Qui attendait avec vous ?"],
+        ["Regarder un feu d'artifice avec quelqu'un", "Qui se tenait à côté de vous, et vous regardiez-vous l'un l'autre ou le ciel ? Partager ce spectacle peut accompagner un lien qui compte, un souvenir de vacances ou l'envie de vivre un moment à deux. Si la personne est absente de votre vie, notez ce qui vous manque d'elle."],
+        ["Allumer la fusée soi-même", "Étiez-vous sûr de vous, ou la mèche brûlait-elle trop vite ? Allumer vous-même le feu d'artifice met en avant votre part dans ce qui va éclater : une annonce à faire, une décision à lancer. Il peut y avoir de la fierté et de la crainte. Qui regardait ?"]
+      ]
+    },
+    "en": {
+      "slug": "fireworks",
+      "name": "Fireworks",
+      "seoTitle": "fireworks, rockets in the night sky or inside the house",
+      "documentTitle": "Dreaming About Fireworks: Sky, House, Danger",
+      "documentMetaDescription": "Dreaming of fireworks in the night sky, going off inside the house, falling on you or failing to go off: what the scene may say about a big moment.",
+      "shortDescription": "Fireworks in a dream are a whistle, a second of darkness, then a burst of light that fades almost at once. They are often associated with a big moment, tension being released and things that do not last. Look first at whether you were at a safe distance, dazzled or in danger.",
+      "askYourself": [
+        "Was I amazed, startled by the noise, or worried to see the rockets so close?",
+        "Who was I watching the sky with, and who had lit the fuse?",
+        "Which big moment am I waiting for, or have I just been through?"
+      ],
+      "faq": [
+        ["What does it mean to dream about fireworks?", "Fireworks are often associated with a big moment, shared joy and tension released all at once. They can also go with the idea that what shines does not last. The dream does not predict success or a celebration: look at how far away you were and how you felt when the sky went dark again."],
+        ["Why do I dream of fireworks inside the house?", "Rockets going off in the living room put something spectacular in a place that is not made for it. The scene can echo an emotion or a piece of news too big for the home, or an argument that blew up. Ask yourself what has taken up too much room at home recently."],
+        ["What does it mean to dream of fireworks falling on me?", "Seeing sparks fall back onto you turns the scene from celebration to danger. The dream can go with a project or a joy whose fallout you fear, or with a real noise heard in your sleep. It does not predict an accident. Note whether you were trying to run or to protect someone."],
+        ["What does it mean to dream of fireworks that fail to go off?", "A rocket that fizzles out, or a sky that stays dark, often joins a disappointed expectation: an announcement, a party or a result you were counting on. The dream can also go with a fear of not living up to a moment. Ask yourself what you were waiting to see burst open."]
+      ],
+      "p": [
+        "<strong>A whistle rises, the crowd holds its breath, then the sky opens in red and gold above your heads.</strong> Fireworks in a dream are often associated with a big moment, shared joy and tension being released. That is a common association, not a rule. New Year's Eve coming up, a national holiday, firecrackers heard in the street, a project nearing its end or an announcement you are waiting for are enough to light the fuse.",
+        "<strong>Were you watching the sky from a distance, or were the rockets going off too close?</strong> Fireworks admired from a safe distance can go with a success, the turn of the year or a wish to mark a moment. Inside the house, they put an emotion that is too big into a frame that is too small. When the sparks fall on you, the celebration turns into a threat, like a joy whose consequences you fear. A rocket that fails to go off joins a disappointed expectation. Watching with someone brings the bond forward, and lighting the fuse yourself, your own part in what is about to burst. None of these scenes predicts a celebration or an accident.",
+        "<strong>Fireworks, not an explosion:</strong> an [[s:explosion|explosion]] takes you by surprise, destroys and leaves damage; fireworks are planned, framed and made to be watched, even when they go wrong. [[s:fire|Fire]] lasts, warms or devours, whereas a rocket leaves only smoke. The [[s:stars|stars]] are still there when the finale fades, which can set the lasting against the spectacular. And a [[s:party|party]] raises the question of the group, where fireworks raise the question of the moment. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Fireworks in the night sky", "Where were you watching from, and with whom? A sky lighting up can go with a success, the turn of the year or a joy you want to mark. It is also a reminder that the moment is brief. How did you feel when the last burst faded?"],
+        ["Fireworks going off inside the house", "Which room were the rockets going off in? Indoor fireworks put something too big into a frame too small: a piece of news, anger, overflowing joy. They can follow an argument or an announcement at home. Did anything catch fire?"],
+        ["Fireworks falling on you", "Were you trying to run, or to protect someone? Sparks falling back turn the scene from celebration to danger. The dream can go with a joy or a project whose fallout you fear. It does not predict an accident. Was there a real noise in the night?"],
+        ["Fireworks that fail to go off", "What were you waiting to see burst open? A rocket that fizzles or a sky that stays dark often joins a disappointed expectation: a party, an announcement, a result. The dream can also go with a fear of not living up to a moment. Who was waiting with you?"],
+        ["Watching fireworks with someone", "Who was standing next to you, and were you looking at each other or at the sky? Sharing the display can go with a bond that matters, a holiday memory or a wish to live a moment together. If this person is no longer in your life, note what you miss about them."],
+        ["Lighting the rocket yourself", "Were you sure of yourself, or was the fuse burning too fast? Lighting the fireworks yourself brings forward your own part in what is about to burst: news to announce, a decision to launch. There can be pride and fear in it. Who was watching?"]
+      ]
+    },
+    "es": {
+      "slug": "fuegos-artificiales",
+      "name": "Fuegos artificiales",
+      "seoTitle": "fuegos artificiales, cohetes en el cielo o dentro de casa",
+      "documentTitle": "Soñar con fuegos artificiales: cielo o casa",
+      "documentMetaDescription": "Soñar con fuegos artificiales en el cielo, dentro de casa, que te caen encima o que no estallan: qué puede decir la escena de un momento importante.",
+      "shortDescription": "Los fuegos artificiales en sueños son un silbido, un segundo de oscuridad y luego un estallido de luz que se apaga casi enseguida. Se asocian a menudo con un momento intenso, una tensión que se libera y lo que no dura. Fíjate primero en si estabas a buena distancia, deslumbrado o en peligro.",
+      "askYourself": [
+        "¿Estaba maravillado, sobresaltado por el ruido, o inquieto al ver los cohetes tan cerca?",
+        "¿Con quién miraba el cielo, y quién había encendido la mecha?",
+        "¿Qué momento importante estoy esperando, o acabo de vivir?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con fuegos artificiales?", "Los fuegos artificiales se asocian a menudo con un momento intenso, una alegría compartida y una tensión que se libera de golpe. También pueden acompañar la idea de que lo que brilla no dura. El sueño no anuncia éxitos ni fiestas: fíjate en a qué distancia estabas y en qué sentiste cuando el cielo volvió a quedar oscuro."],
+        ["¿Por qué sueño con fuegos artificiales dentro de casa?", "Unos cohetes que estallan en el salón meten algo espectacular en un lugar que no está hecho para eso. La escena puede hacer eco de una emoción o una noticia demasiado grande para el hogar, o de una discusión que estalló. Pregúntate qué ha ocupado demasiado sitio en tu casa últimamente."],
+        ["¿Qué significa soñar que los fuegos artificiales me caen encima?", "Ver caer las chispas sobre ti hace pasar la escena de la fiesta al peligro. El sueño puede acompañar un proyecto o una alegría cuyas consecuencias temes, o un ruido real oído mientras dormías. No anuncia un accidente. Anota si intentabas huir o proteger a alguien."],
+        ["¿Qué significa soñar con fuegos artificiales que no estallan?", "Un cohete que se apaga, o un cielo que sigue oscuro, suele unirse a una expectativa frustrada: un anuncio, una fiesta o un resultado del que esperabas mucho. El sueño también puede acompañar el miedo a no estar a la altura de un momento. Pregúntate qué esperabas ver estallar."]
+      ],
+      "p": [
+        "<strong>Sube un silbido, la gente contiene la respiración, y el cielo se abre en rojo y oro sobre vuestras cabezas.</strong> Los fuegos artificiales en sueños se asocian a menudo con un momento intenso, una alegría compartida y una tensión que se libera. Es una asociación frecuente, no una regla. La Nochevieja que se acerca, las fiestas del pueblo, unos petardos oídos en la calle, un proyecto que llega a su fin o un anuncio que esperas bastan para encender la mecha.",
+        "<strong>¿Mirabas el cielo desde lejos, o los cohetes estallaban demasiado cerca?</strong> Unos fuegos admirados a buena distancia pueden acompañar un logro, un cambio de año o las ganas de marcar un momento. Dentro de casa, meten una emoción demasiado grande en un marco demasiado pequeño. Cuando las chispas te caen encima, la fiesta se vuelve amenaza, como una alegría cuyas consecuencias temes. Un cohete que no estalla se une a una expectativa frustrada. Mirarlos con alguien pone delante el vínculo, y encender tú la mecha, tu parte en lo que va a estallar. Ninguna de estas escenas anuncia una fiesta ni un accidente.",
+        "<strong>Fuegos artificiales, no una explosión:</strong> una [[s:explosion|explosión]] sorprende, destruye y deja daños; los fuegos artificiales están previstos, enmarcados y hechos para ser mirados, incluso cuando se tuercen. El [[s:fire|fuego]] dura, calienta o devora, mientras que el cohete solo deja humo. Las [[s:stars|estrellas]] siguen ahí cuando se apaga la traca final, lo que puede oponer lo duradero a lo espectacular. Y la [[s:party|fiesta]] plantea la pregunta del grupo, donde los fuegos plantean la del instante. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Fuegos artificiales en el cielo", "¿Desde dónde mirabas, y con quién? Un cielo que se ilumina puede acompañar un logro, un cambio de año o una alegría que quieres marcar. También recuerda que el momento es breve. ¿Qué sentiste cuando se apagó el último estallido?"],
+        ["Fuegos artificiales dentro de casa", "¿En qué habitación estallaban los cohetes? Unos fuegos en el interior meten algo demasiado grande en un marco demasiado pequeño: una noticia, un enfado, una alegría desbordada. Pueden seguir a una discusión o a un anuncio en casa. ¿Se quemó algo?"],
+        ["Fuegos artificiales que te caen encima", "¿Intentabas huir, o proteger a alguien? Unas chispas que caen hacen pasar la escena de la fiesta al peligro. El sueño puede acompañar una alegría o un proyecto cuyas consecuencias temes. No anuncia un accidente. ¿Hubo algún ruido real durante la noche?"],
+        ["Fuegos artificiales que no estallan", "¿Qué esperabas ver estallar? Un cohete que se apaga o un cielo que sigue oscuro suele unirse a una expectativa frustrada: una fiesta, un anuncio, un resultado. El sueño también puede acompañar el miedo a no estar a la altura de un momento. ¿Quién esperaba contigo?"],
+        ["Ver fuegos artificiales con alguien", "¿Quién estaba a tu lado, y os mirabais el uno al otro o al cielo? Compartir el espectáculo puede acompañar un vínculo que importa, un recuerdo de vacaciones o las ganas de vivir un momento juntos. Si esa persona ya no está en tu vida, anota qué echas de menos de ella."],
+        ["Encender tú mismo el cohete", "¿Estabas seguro, o la mecha ardía demasiado rápido? Encender tú los fuegos pone delante tu parte en lo que va a estallar: una noticia que dar, una decisión que lanzar. Puede haber orgullo y miedo a la vez. ¿Quién miraba?"]
+      ]
+    },
+    "de": {
+      "slug": "feuerwerk",
+      "name": "Feuerwerk",
+      "seoTitle": "einem Feuerwerk, Raketen am Nachthimmel oder im Haus",
+      "documentTitle": "Von Feuerwerk träumen: Himmel, Haus, Gefahr",
+      "documentMetaDescription": "Von einem Feuerwerk am Nachthimmel, im Haus, das auf dich herabfällt oder nicht zündet, träumen: was die Szene über einen großen Moment sagen kann.",
+      "shortDescription": "Ein Feuerwerk im Traum ist ein Pfeifen, eine Sekunde Dunkelheit und dann ein Lichtstrauß, der fast sofort erlischt. Der Traum wird oft mit einem großen Moment, sich lösender Spannung und dem Vergänglichen verbunden. Achte zuerst darauf, ob du in sicherem Abstand, geblendet oder in Gefahr warst.",
+      "askYourself": [
+        "War ich begeistert, vom Knall erschrocken oder besorgt, weil die Raketen so nah waren?",
+        "Mit wem habe ich in den Himmel geschaut, und wer hatte die Lunte angezündet?",
+        "Auf welchen großen Moment warte ich gerade, oder welchen habe ich eben erlebt?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von einem Feuerwerk zu träumen?", "Ein Feuerwerk wird oft mit einem großen Moment, geteilter Freude und einer Spannung verbunden, die sich auf einmal löst. Es kann auch den Gedanken begleiten, dass das Glänzende nicht bleibt. Der Traum sagt weder Erfolg noch ein Fest voraus: Achte darauf, wie weit du entfernt warst und wie du dich gefühlt hast, als der Himmel wieder dunkel wurde."],
+        ["Warum träume ich von einem Feuerwerk im Haus?", "Raketen, die im Wohnzimmer losgehen, bringen etwas Spektakuläres an einen Ort, der nicht dafür gemacht ist. Die Szene kann ein Gefühl oder eine Nachricht aufgreifen, die zu groß für das Zuhause ist, oder einen Streit, der eskaliert ist. Frag dich, was bei dir zu Hause zuletzt zu viel Raum eingenommen hat."],
+        ["Was bedeutet es, wenn im Traum ein Feuerwerk auf mich herabfällt?", "Wenn die Funken auf dich zurückfallen, kippt die Szene vom Fest zur Gefahr. Der Traum kann ein Vorhaben oder eine Freude begleiten, deren Folgen du fürchtest, oder ein echtes Geräusch im Schlaf. Er sagt keinen Unfall voraus. Notiere, ob du fliehen oder jemanden schützen wolltest."],
+        ["Was bedeutet ein Feuerwerk, das im Traum nicht zündet?", "Eine Rakete, die verpufft, oder ein Himmel, der dunkel bleibt, hängt oft mit einer enttäuschten Erwartung zusammen: einer Ankündigung, einem Fest oder einem Ergebnis, von dem du viel erhofft hast. Der Traum kann auch die Angst begleiten, einem Moment nicht gewachsen zu sein. Frag dich, was du aufleuchten sehen wolltest."]
+      ],
+      "p": [
+        "<strong>Ein Pfeifen steigt auf, die Menge hält den Atem an, und dann öffnet sich der Himmel in Rot und Gold über euren Köpfen.</strong> Ein Feuerwerk im Traum wird oft mit einem großen Moment, geteilter Freude und sich lösender Spannung verbunden. Das ist eine häufige Verbindung, keine Regel. Das nahende Silvester, ein Volksfest, Böller auf der Straße, ein Projekt kurz vor dem Abschluss oder eine Nachricht, auf die du wartest, reichen, um die Lunte anzuzünden.",
+        "<strong>Hast du von Weitem in den Himmel geschaut, oder gingen die Raketen zu nah bei dir los?</strong> Ein Feuerwerk aus sicherem Abstand kann einen Erfolg begleiten, den Jahreswechsel oder den Wunsch, einen Moment zu feiern. Im Haus bringt es ein zu großes Gefühl in einen zu kleinen Rahmen. Wenn die Funken auf dich fallen, wird das Fest zur Bedrohung, wie eine Freude, deren Folgen du fürchtest. Eine Rakete, die nicht zündet, hängt mit einer enttäuschten Erwartung zusammen. Mit jemandem zuzusehen rückt die Bindung nach vorn, selbst die Lunte anzuzünden deinen Anteil an dem, was gleich losgeht. Keine dieser Szenen sagt ein Fest oder einen Unfall voraus.",
+        "<strong>Ein Feuerwerk, keine Explosion:</strong> Eine [[s:explosion|Explosion]] überrascht, zerstört und hinterlässt Schäden; ein Feuerwerk ist geplant, eingerahmt und zum Anschauen gemacht, auch wenn es schiefgeht. [[s:fire|Feuer]] dauert an, wärmt oder verschlingt, während die Rakete nur Rauch hinterlässt. Die [[s:stars|Sterne]] bleiben, wenn das Finale erlischt, was das Dauerhafte gegen das Spektakuläre stellen kann. Und die [[s:party|Feier]] stellt die Frage nach der Gruppe, wo das Feuerwerk die nach dem Augenblick stellt. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Feuerwerk am Nachthimmel", "Von wo aus hast du zugesehen, und mit wem? Ein aufleuchtender Himmel kann einen Erfolg begleiten, den Jahreswechsel oder eine Freude, die du feiern willst. Er erinnert auch daran, dass der Moment kurz ist. Wie hast du dich gefühlt, als der letzte Lichtstrauß erlosch?"],
+        ["Feuerwerk, das im Haus losgeht", "In welchem Zimmer gingen die Raketen los? Ein Feuerwerk in der Wohnung bringt etwas zu Großes in einen zu kleinen Rahmen: eine Nachricht, Wut, überschäumende Freude. Es kann auf einen Streit oder eine Ankündigung zu Hause folgen. Hat etwas Feuer gefangen?"],
+        ["Feuerwerk, das auf dich herabfällt", "Wolltest du fliehen oder jemanden schützen? Herabfallende Funken lassen die Szene vom Fest zur Gefahr kippen. Der Traum kann eine Freude oder ein Vorhaben begleiten, dessen Folgen du fürchtest. Er sagt keinen Unfall voraus. Gab es in der Nacht ein echtes Geräusch?"],
+        ["Feuerwerk, das nicht zündet", "Was wolltest du aufleuchten sehen? Eine Rakete, die verpufft, oder ein dunkler Himmel hängt oft mit einer enttäuschten Erwartung zusammen: einem Fest, einer Ankündigung, einem Ergebnis. Der Traum kann auch die Angst begleiten, einem Moment nicht gewachsen zu sein. Wer hat mit dir gewartet?"],
+        ["Mit jemandem ein Feuerwerk ansehen", "Wer stand neben dir, und habt ihr einander oder den Himmel angesehen? Das Schauspiel zu teilen kann eine wichtige Bindung begleiten, eine Urlaubserinnerung oder den Wunsch, einen Moment zu zweit zu erleben. Wenn dieser Mensch nicht mehr in deinem Leben ist, notiere, was dir an ihm fehlt."],
+        ["Die Rakete selbst anzünden", "Warst du dir sicher, oder brannte die Lunte zu schnell? Das Feuerwerk selbst zu zünden rückt deinen Anteil an dem nach vorn, was gleich losgeht: eine Nachricht, die du verkünden willst, eine Entscheidung, die du anstößt. Darin können Stolz und Angst liegen. Wer hat zugesehen?"]
+      ]
+    },
+    "it": {
+      "slug": "fuochi-d-artificio",
+      "name": "Fuochi d'artificio",
+      "seoTitle": "i fuochi d'artificio, razzi nel cielo o dentro casa",
+      "documentTitle": "Sognare i fuochi d'artificio: cielo o casa",
+      "documentMetaDescription": "Sognare i fuochi d'artificio nel cielo, dentro casa, che ti ricadono addosso o che non partono: cosa può dire la scena di un momento importante.",
+      "shortDescription": "I fuochi d'artificio in sogno sono un fischio, un secondo di buio e poi un fiore di luce che si spegne quasi subito. Vengono spesso associati a un momento forte, a una tensione che si scioglie e a ciò che non dura. Guarda prima di tutto se eri a distanza di sicurezza, abbagliato o in pericolo.",
+      "askYourself": [
+        "Ero incantato, spaventato dal botto, o preoccupato di vedere i razzi così vicini?",
+        "Con chi guardavo il cielo, e chi aveva acceso la miccia?",
+        "Quale momento importante sto aspettando, o ho appena vissuto?"
+      ],
+      "faq": [
+        ["Cosa significa sognare i fuochi d'artificio?", "I fuochi d'artificio vengono spesso associati a un momento forte, a una gioia condivisa e a una tensione che si scioglie di colpo. Possono anche accompagnare l'idea che ciò che brilla non dura. Il sogno non annuncia successi né feste: guarda a che distanza eri e cosa hai provato quando il cielo è tornato buio."],
+        ["Perché sogno i fuochi d'artificio dentro casa?", "Dei razzi che partono in salotto mettono qualcosa di spettacolare in un luogo che non è fatto per questo. La scena può riprendere un'emozione o una notizia troppo grande per la casa, o una lite che è esplosa. Chiediti cosa ha occupato troppo spazio a casa tua di recente."],
+        ["Cosa significa sognare i fuochi d'artificio che mi ricadono addosso?", "Vedere le scintille ricadere su di te fa passare la scena dalla festa al pericolo. Il sogno può accompagnare un progetto o una gioia di cui temi le conseguenze, o un rumore vero sentito nel sonno. Non annuncia un incidente. Annota se cercavi di scappare o di proteggere qualcuno."],
+        ["Cosa significa sognare fuochi d'artificio che non partono?", "Un razzo che fa cilecca, o un cielo che resta buio, si lega spesso a un'attesa delusa: un annuncio, una festa o un risultato da cui speravi molto. Il sogno può anche accompagnare la paura di non essere all'altezza di un momento. Chiediti cosa aspettavi di veder esplodere."]
+      ],
+      "p": [
+        "<strong>Sale un fischio, la folla trattiene il respiro, poi il cielo si apre in rosso e oro sopra le vostre teste.</strong> I fuochi d'artificio in sogno vengono spesso associati a un momento forte, a una gioia condivisa e a una tensione che si scioglie. È un'associazione frequente, non una regola. Il Capodanno in arrivo, la festa del patrono, dei petardi sentiti per strada, un progetto che sta per chiudersi o un annuncio che aspetti bastano ad accendere la miccia.",
+        "<strong>Guardavi il cielo da lontano, o i razzi partivano troppo vicino a te?</strong> Dei fuochi ammirati a distanza di sicurezza possono accompagnare un successo, un passaggio d'anno o la voglia di segnare un momento. Dentro casa mettono un'emozione troppo grande in una cornice troppo piccola. Quando le scintille ti ricadono addosso, la festa diventa minaccia, come una gioia di cui temi le conseguenze. Un razzo che non parte si lega a un'attesa delusa. Guardarli con qualcuno mette avanti il legame, e accendere tu la miccia la tua parte in ciò che sta per esplodere. Nessuna di queste scene prevede una festa o un incidente.",
+        "<strong>Fuochi d'artificio, non un'esplosione:</strong> un'[[s:explosion|esplosione]] sorprende, distrugge e lascia danni; i fuochi d'artificio sono previsti, incorniciati e fatti per essere guardati, anche quando vanno storti. Il [[s:fire|fuoco]] dura, scalda o divora, mentre il razzo lascia solo fumo. Le [[s:stars|stelle]] restano quando il gran finale si spegne, e questo può opporre il duraturo allo spettacolare. E la [[s:party|festa]] pone la domanda del gruppo, là dove i fuochi pongono quella dell'istante. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Fuochi d'artificio nel cielo", "Da dove guardavi, e con chi? Un cielo che si illumina può accompagnare un successo, un passaggio d'anno o una gioia che vuoi segnare. Ricorda anche che il momento è breve. Cosa hai provato quando l'ultimo fiore di luce si è spento?"],
+        ["Fuochi d'artificio dentro casa", "In quale stanza partivano i razzi? Dei fuochi al chiuso mettono qualcosa di troppo grande in una cornice troppo piccola: una notizia, una rabbia, una gioia che trabocca. Possono seguire una lite o un annuncio in casa. Qualcosa ha preso fuoco?"],
+        ["Fuochi d'artificio che ti ricadono addosso", "Cercavi di scappare, o di proteggere qualcuno? Delle scintille che ricadono fanno passare la scena dalla festa al pericolo. Il sogno può accompagnare una gioia o un progetto di cui temi le conseguenze. Non annuncia un incidente. C'è stato un rumore vero nella notte?"],
+        ["Fuochi d'artificio che non partono", "Cosa aspettavi di veder esplodere? Un razzo che fa cilecca o un cielo che resta buio si lega spesso a un'attesa delusa: una festa, un annuncio, un risultato. Il sogno può anche accompagnare la paura di non essere all'altezza di un momento. Chi aspettava con te?"],
+        ["Guardare i fuochi d'artificio con qualcuno", "Chi c'era accanto a te, e guardavate l'un l'altro o il cielo? Condividere lo spettacolo può accompagnare un legame che conta, un ricordo di vacanza o la voglia di vivere un momento in due. Se questa persona non è più nella tua vita, annota cosa ti manca di lei."],
+        ["Accendere il razzo da soli", "Eri sicuro di te, o la miccia bruciava troppo in fretta? Accendere tu i fuochi mette avanti la tua parte in ciò che sta per esplodere: una notizia da dare, una decisione da lanciare. Ci possono essere orgoglio e paura insieme. Chi guardava?"]
+      ]
+    },
+    "pt": {
+      "slug": "fogos-de-artificio",
+      "name": "Fogos de artifício",
+      "seoTitle": "fogos de artifício, rojões no céu ou dentro de casa",
+      "documentTitle": "Sonhar com fogos de artifício: céu ou casa",
+      "documentMetaDescription": "Sonhou com fogos de artifício no céu, dentro de casa, caindo em você ou que não estouram? Veja o que a cena pode dizer sobre um momento importante.",
+      "shortDescription": "Fogos de artifício em sonho são um assobio, um segundo de escuro e depois um clarão que se apaga quase na hora. Eles costumam ser associados a um momento forte, a uma tensão que se solta e ao que não dura. Observe primeiro se você estava a uma distância segura, deslumbrado ou em perigo.",
+      "askYourself": [
+        "Eu estava encantado, assustado com o barulho ou preocupado de ver os rojões tão perto?",
+        "Com quem eu olhava o céu, e quem tinha acendido o pavio?",
+        "Que momento importante eu estou esperando, ou acabei de viver?"
+      ],
+      "faq": [
+        ["O que significa sonhar com fogos de artifício?", "Fogos de artifício costumam ser associados a um momento forte, a uma alegria compartilhada e a uma tensão que se solta de uma vez. Eles também podem acompanhar a ideia de que o que brilha não dura. O sonho não anuncia sucesso nem festa: observe a que distância você estava e o que sentiu quando o céu voltou a ficar escuro."],
+        ["Por que sonhei com fogos de artifício dentro de casa?", "Rojões estourando na sala colocam algo espetacular em um lugar que não foi feito para isso. A cena pode fazer eco a uma emoção ou a uma notícia grande demais para a casa, ou a uma briga que estourou. Pergunte-se o que ocupou espaço demais na sua casa nos últimos tempos."],
+        ["O que significa sonhar com fogos de artifício caindo em mim?", "Ver as faíscas caindo em você faz a cena passar da festa para o perigo. O sonho pode acompanhar um projeto ou uma alegria cujas consequências você teme, ou um barulho real ouvido durante o sono. Ele não anuncia acidente. Anote se você tentava fugir ou proteger alguém."],
+        ["O que significa sonhar com fogos de artifício que não estouram?", "Um rojão que falha, ou um céu que continua escuro, costuma se ligar a uma expectativa frustrada: um anúncio, uma festa ou um resultado de que você esperava muito. O sonho também pode acompanhar o medo de não estar à altura de um momento. Pergunte-se o que você esperava ver estourar."]
+      ],
+      "p": [
+        "<strong>Um assobio sobe, a multidão prende a respiração, e então o céu se abre em vermelho e dourado sobre a cabeça de vocês.</strong> Fogos de artifício em sonho costumam ser associados a um momento forte, a uma alegria compartilhada e a uma tensão que se solta. É uma associação frequente, não uma regra. O réveillon chegando, uma festa junina, rojões ouvidos na rua, um projeto que está no fim ou um anúncio que você espera bastam para acender o pavio.",
+        "<strong>Você olhava o céu de longe, ou os rojões estouravam perto demais?</strong> Fogos admirados a uma distância segura podem acompanhar uma conquista, uma virada de ano ou a vontade de marcar um momento. Dentro de casa, eles colocam uma emoção grande demais em um espaço pequeno demais. Quando as faíscas caem em você, a festa vira ameaça, como uma alegria cujas consequências você teme. Um rojão que não estoura se liga a uma expectativa frustrada. Olhar com alguém põe o vínculo na frente, e acender o pavio você mesmo, a sua parte no que vai estourar. Nenhuma dessas cenas prevê festa ou acidente.",
+        "<strong>Fogos de artifício, não uma explosão:</strong> uma explosão pega de surpresa, destrói e deixa estragos; os fogos são planejados, têm hora e lugar e foram feitos para ser olhados, mesmo quando dão errado. O fogo dura, aquece ou devora, enquanto o rojão só deixa fumaça. As estrelas continuam lá quando o final se apaga, o que pode opor o duradouro ao espetacular. E a festa levanta a pergunta do grupo, enquanto os fogos levantam a do instante. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Fogos de artifício no céu", "De onde você olhava, e com quem? Um céu que se ilumina pode acompanhar uma conquista, uma virada de ano ou uma alegria que você quer marcar. Ele também lembra que o momento é curto. O que você sentiu quando o último clarão se apagou?"],
+        ["Fogos de artifício dentro de casa", "Em que cômodo os rojões estouravam? Fogos em ambiente fechado colocam algo grande demais em um espaço pequeno demais: uma notícia, uma raiva, uma alegria que transborda. Eles podem vir depois de uma briga ou de um anúncio em casa. Alguma coisa pegou fogo?"],
+        ["Fogos de artifício caindo em você", "Você tentava fugir, ou proteger alguém? Faíscas caindo fazem a cena passar da festa para o perigo. O sonho pode acompanhar uma alegria ou um projeto cujas consequências você teme. Ele não anuncia acidente. Houve algum barulho real durante a noite?"],
+        ["Fogos de artifício que não estouram", "O que você esperava ver estourar? Um rojão que falha ou um céu que continua escuro costuma se ligar a uma expectativa frustrada: uma festa, um anúncio, um resultado. O sonho também pode acompanhar o medo de não estar à altura de um momento. Quem esperava com você?"],
+        ["Ver fogos de artifício com alguém", "Quem estava ao seu lado, e vocês olhavam um para o outro ou para o céu? Dividir o espetáculo pode acompanhar um vínculo que importa, uma lembrança de férias ou a vontade de viver um momento a dois. Se essa pessoa não está mais na sua vida, anote do que você sente falta nela."],
+        ["Acender o rojão você mesmo", "Você estava seguro, ou o pavio queimava rápido demais? Acender os fogos você mesmo põe na frente a sua parte no que vai estourar: uma notícia para dar, uma decisão para lançar. Pode haver orgulho e medo ao mesmo tempo. Quem estava olhando?"]
+      ]
+    }
+  }
+}

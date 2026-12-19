@@ -426,7 +426,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   onAnalysisRead: () => void;
   dream?: DreamAnalysis; folio?: number; onDeletingChange?: (deleting: boolean) => void;
 }) {
-  const { id, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam, edit: editParam } = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string }>();
+  const { id, returnTo, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam, edit: editParam } = useLocalSearchParams<{ id: string; returnTo?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string }>();
   const recallRequested = isJournalSavedConfirmationParam(recallParam);
   const firstGuestAutoAnalysis = autoAnalyzeParam === 'firstGuest';
   const hasAutoAnalysisIntent = autoAnalyzeParam === '1' || firstGuestAutoAnalysis;
@@ -1636,6 +1636,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         router.dismissTo({ pathname: '/(tabs)/statistics', params: { star, ...identity } });
         return;
       }
+      // Pop the detail to keep the same Trends instance, including its scroll and filters.
+      // A fresh star arrival would reset the sky and the selected period.
+      if (returnTo === 'trends' && !opensOnSavedMoment) {
+        if (router.canGoBack()) router.back();
+        else router.dismissTo('/(tabs)/statistics');
+        return;
+      }
       // Reuse the journal beneath this detail, preserving its filters and scroll.
       router.dismissTo('/(tabs)/journal');
     };
@@ -1649,7 +1656,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       return;
     }
     leave();
-  }, [dream, onboardingState.pendingRecordingIntent, opensOnSavedMoment, transitionOnboarding]);
+  }, [dream, onboardingState.pendingRecordingIntent, opensOnSavedMoment, returnTo, transitionOnboarding]);
   const handleBackPress = useCallback(() => leaveDream('journal'), [leaveDream]);
   const openStar = useCallback(() => leaveDream('sky'), [leaveDream]);
 

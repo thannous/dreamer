@@ -32,6 +32,10 @@ const ARC_RADIUS = 101;
 const ORBIT_RADIUS = 128;
 const MEDAL = 40;
 const MEDAL_TARGET = 44;
+const SIGN_WIDTH = 84;
+// Keep the label clear of the inner arc when its medal reaches twelve o'clock.
+const NAME_OFFSET = 31;
+const SIGN_HALF_HEIGHT = NAME_OFFSET + 18;
 const SIGN = 22;
 const STEP = 360 / DREAM_THEMES.length;
 /** Half of the longest arc: the busiest theme's arc spans 48 degrees, leaving its neighbours a gap. */
@@ -113,8 +117,9 @@ function Glow({ size, color, id }: { size: number; color: string; id: string }) 
  * A sign on the orbit, in its engraved medal, with its count. Drawn again only when its
  * own state changes: turning the ring to another sign redraws the two that trade places.
  */
-const SealSign = memo(function SealSign({ theme, count, chosen, selected, label, ink, onSelect }: {
+const SealSign = memo(function SealSign({ theme, count, chosen, selected, name, label, ink, onSelect }: {
   theme: DreamTheme;
+  name: string;
   count: number;
   chosen: boolean;
   selected: boolean;
@@ -130,33 +135,41 @@ const SealSign = memo(function SealSign({ theme, count, chosen, selected, label,
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      className="items-center justify-center"
-      style={{ width: MEDAL_TARGET, height: MEDAL_TARGET }}
+      className="items-center"
+      style={{ width: SIGN_WIDTH, marginTop: SIGN_HALF_HEIGHT - MEDAL_TARGET / 2 }}
     >
-      {chosen ? (
-        <View className="absolute" pointerEvents="none" style={{ width: MEDAL * 2, height: MEDAL * 2 }}>
-          <Glow size={MEDAL * 2} color={SEAL_GOLD} id={`periodSealGlow${theme}`} />
+      <View className="items-center justify-center" style={{ width: MEDAL_TARGET, height: MEDAL_TARGET }}>
+        {chosen ? (
+          <View className="absolute" pointerEvents="none" style={{ width: MEDAL * 2, height: MEDAL * 2 }}>
+            <Glow size={MEDAL * 2} color={SEAL_GOLD} id={`periodSealGlow${theme}`} />
+          </View>
+        ) : null}
+        <View className="items-center justify-center" style={{ width: MEDAL, height: MEDAL, opacity: count > 0 ? 1 : 0.42 }}>
+          <Svg width={MEDAL} height={MEDAL} style={{ position: 'absolute', left: 0, top: 0 }}>
+            <Circle cx={MEDAL / 2} cy={MEDAL / 2} r={MEDAL / 2 - 0.9} fill={chosen ? ink : 'none'}
+              fillOpacity={chosen ? 0.14 : 0} stroke={ink} strokeOpacity={chosen ? 1 : 0.72}
+              strokeWidth={chosen ? 1.5 : 0.9} />
+            <Circle cx={MEDAL / 2} cy={MEDAL / 2} r={MEDAL / 2 - 3} fill="none" stroke={ink}
+              strokeOpacity={0.42} strokeWidth={0.6} strokeDasharray="0.8 2.4" />
+          </Svg>
+          <Image source={SEAL_EMBLEMS[theme]} tintColor={ink} resizeMode="contain"
+            style={{ width: SIGN, height: SIGN }} />
         </View>
-      ) : null}
-      <View className="items-center justify-center" style={{ width: MEDAL, height: MEDAL, opacity: count > 0 ? 1 : 0.42 }}>
-        <Svg width={MEDAL} height={MEDAL} style={{ position: 'absolute', left: 0, top: 0 }}>
-          <Circle cx={MEDAL / 2} cy={MEDAL / 2} r={MEDAL / 2 - 0.9} fill={chosen ? ink : 'none'}
-            fillOpacity={chosen ? 0.14 : 0} stroke={ink} strokeOpacity={chosen ? 1 : 0.72}
-            strokeWidth={chosen ? 1.5 : 0.9} />
-          <Circle cx={MEDAL / 2} cy={MEDAL / 2} r={MEDAL / 2 - 3} fill="none" stroke={ink}
-            strokeOpacity={0.42} strokeWidth={0.6} strokeDasharray="0.8 2.4" />
-        </Svg>
-        <Image source={SEAL_EMBLEMS[theme]} tintColor={ink} resizeMode="contain"
-          style={{ width: SIGN, height: SIGN }} />
+        {count > 0 ? (
+          <View className="absolute items-center justify-center rounded-full bg-champagne"
+            style={{ minWidth: 18, height: 18, paddingHorizontal: 4, right: -3, top: -3 }}>
+            <Text allowFontScaling={false} className="font-sans-bold text-[11px] leading-[13px] text-on-champagne">
+              {count}
+            </Text>
+          </View>
+        ) : null}
       </View>
-      {count > 0 ? (
-        <View className="absolute items-center justify-center rounded-full bg-champagne"
-          style={{ minWidth: 18, height: 18, paddingHorizontal: 4, right: -3, top: -3 }}>
-          <Text allowFontScaling={false} className="font-sans-bold text-[11px] leading-[13px] text-on-champagne">
-            {count}
-          </Text>
-        </View>
-      ) : null}
+      <Text testID={`trends.seal.name.${theme}`} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}
+        maxFontSizeMultiplier={1.1} className={chosen ? 'font-sans-bold' : 'font-sans-medium'}
+        style={{ color: ink, fontSize: 12, lineHeight: 16, textAlign: 'center', width: SIGN_WIDTH,
+          marginTop: NAME_OFFSET - MEDAL_TARGET / 2 }}>
+        {name}
+      </Text>
     </PressableScale>
   );
 });
@@ -170,6 +183,7 @@ export type PeriodSealProps = {
   onSelect: (theme: DreamTheme) => void;
   /** Engraved along the foot: the period's dates. */
   dates: string;
+  themeName: (theme: DreamTheme) => string;
   medalLabel: (theme: DreamTheme) => string;
   /** The ink of the rim, the arcs and the signs (the page's accent). */
   ink: string;
@@ -191,7 +205,7 @@ export type PeriodSealProps = {
  * the ring. Under reduced motion the seal is drawn at rest.
  */
 export function PeriodSeal({
-  counts, shown, selected, onSelect, dates, medalLabel, ink, glow, star, entrance, reduced,
+  counts, shown, selected, onSelect, dates, themeName, medalLabel, ink, glow, star, entrance, reduced,
   size = PERIOD_SEAL_SIZE,
 }: PeriodSealProps) {
   const animate = entrance && !reduced;
@@ -299,16 +313,17 @@ export function PeriodSeal({
   }) as CSSStyle<ViewStyle>;
   const scale = size / PERIOD_SEAL_SIZE;
   const square = { width: PERIOD_SEAL_SIZE, height: PERIOD_SEAL_SIZE };
+  const side = (ORBIT_RADIUS + SIGN_WIDTH / 2 - CENTER) * scale;
+  const bottom = (ORBIT_RADIUS + SIGN_HALF_HEIGHT - CENTER) * scale;
 
   return (
-    // Everything drawn stays inside the seal's circle; clipping to its square keeps the
-    // turning ring's corners from widening the page on the web.
-    <View className="overflow-hidden" style={{ width: size, height: size }}>
+    // Leave room for the upright names even as a medal passes the side of the ring.
+    <View className="overflow-hidden" style={{ width: size + side * 2, height: size + bottom }}>
       <View
         className="absolute"
         style={{
           ...square,
-          left: (size - PERIOD_SEAL_SIZE) / 2,
+          left: (size - PERIOD_SEAL_SIZE) / 2 + side,
           top: (size - PERIOD_SEAL_SIZE) / 2,
           transform: [{ scale }],
         }}
@@ -366,15 +381,15 @@ export function PeriodSeal({
               const at = point(ORBIT_RADIUS, angle);
               return (
                 <Animated.View key={theme} className="absolute" style={[{
-                  left: at.x - MEDAL_TARGET / 2,
-                  top: at.y - MEDAL_TARGET / 2,
-                  width: MEDAL_TARGET,
-                  height: MEDAL_TARGET,
+                  left: at.x - SIGN_WIDTH / 2,
+                  top: at.y - SIGN_HALF_HEIGHT,
+                  width: SIGN_WIDTH,
+                  height: SIGN_HALF_HEIGHT * 2,
                 }, turn(-rotation)] as StyleProp<ViewStyle>}>
-                  <Animated.View style={motion.uprightSpin as StyleProp<ViewStyle>}>
+                  <Animated.View className="absolute inset-0" style={motion.uprightSpin as StyleProp<ViewStyle>}>
                     <Animated.View style={motion.medals[index] as StyleProp<ViewStyle>}>
                       <SealSign theme={theme} count={counts[theme]} chosen={theme === top} selected={selected === theme}
-                        label={medalLabel(theme)} ink={ink} onSelect={onSelect} />
+                        name={themeName(theme)} label={medalLabel(theme)} ink={ink} onSelect={onSelect} />
                     </Animated.View>
                   </Animated.View>
                 </Animated.View>

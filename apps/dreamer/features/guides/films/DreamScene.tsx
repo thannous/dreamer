@@ -2,7 +2,7 @@
 
 import type { DOMProps } from 'expo/dom';
 import React, { useEffect, useRef } from 'react';
-import { createCoast } from './renderer';
+import { createScene } from './renderer';
 import type { FilmId } from './copy';
 
 type Props = {
@@ -18,7 +18,7 @@ type Props = {
 // in the local canvas, independent of scrolling and the native React tree.
 export default function DreamScene({ film, offsetMs, playing, onReady, onFailure }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<ReturnType<typeof createCoast> | null>(null);
+  const scene = useRef<ReturnType<typeof createScene> | null>(null);
   const events = useRef({ onReady, onFailure });
   useEffect(() => { events.current = { onReady, onFailure }; }, [onReady, onFailure]);
 
@@ -27,16 +27,16 @@ export default function DreamScene({ film, offsetMs, playing, onReady, onFailure
     if (!element) return;
     const failed = () => { void events.current.onFailure(); };
     try {
-      const coast = createCoast(element, film);
-      scene.current = coast;
+      const animation = createScene(element, film);
+      scene.current = animation;
       element.addEventListener('webglcontextlost', failed);
-      coast.resize();
-      coast.draw(0);
+      animation.resize();
+      animation.draw(0);
       void events.current.onReady();
       return () => {
         element.removeEventListener('webglcontextlost', failed);
         scene.current = null;
-        coast.dispose();
+        animation.dispose();
       };
     } catch {
       failed();
@@ -44,9 +44,9 @@ export default function DreamScene({ film, offsetMs, playing, onReady, onFailure
   }, [film]);
 
   useEffect(() => {
-    const coast = scene.current;
+    const animation = scene.current;
     const element = canvas.current;
-    if (!coast || !element) return;
+    if (!animation || !element) return;
     const start = performance.now() - offsetMs;
     let request = 0;
     let previous = -Infinity;
@@ -54,17 +54,17 @@ export default function DreamScene({ film, offsetMs, playing, onReady, onFailure
       // Cap the GPU load at cinematic cadence even on a 120 Hz screen.
       if (now - previous >= 1000 / 30 - 1) {
         previous = now;
-        coast?.draw(Math.min(now - start, 24000));
+        animation?.draw(Math.min(now - start, 24000));
       }
       if (now - start < 24000) request = requestAnimationFrame(frame);
     }
     const resize = () => {
-      coast.resize();
-      coast.draw(playing ? Math.min(performance.now() - start, 24000) : offsetMs);
+      animation.resize();
+      animation.draw(playing ? Math.min(performance.now() - start, 24000) : offsetMs);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
-    coast.draw(offsetMs);
+    animation.draw(offsetMs);
     if (playing) request = requestAnimationFrame(frame);
     return () => {
       observer.disconnect();

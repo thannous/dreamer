@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "release": "c3eb35388cb4a9acfde81103d84e7af9e193d2d564293ab950e0db07f356e9a7",
+  "release": "6aa397f9e319520f2db22e574ebe3e7dcd1138f137ea6bff97715452bf3f034b",
   "origin": "https://media.noctalia.app",
-  "checked": 14239,
-  "bytes": 1121125192,
+  "checked": 15190,
+  "bytes": 1191492928,
   "method": "full GET, MIME, length and SHA-256 for every object",
-  "checkedAt": "2026-10-22T00:32:24.142Z"
+  "checkedAt": "2026-12-19T02:33:09.717Z"
 }

@@ -1,0 +1,200 @@
+{
+  "id": "lottery",
+  "category": "actions",
+  "priority": 2,
+  "relatedSymbols": ["money", "gold", "wallet", "gift", "exam"],
+  "locales": {
+    "fr": {
+      "slug": "gagner-au-loto",
+      "name": "Gagner au loto",
+      "seoTitle": "gagner au loto, du gros lot ou des numéros gagnants",
+      "documentTitle": "Rêver de gagner au loto : gros lot et numéros",
+      "documentMetaDescription": "Rêver de gagner au loto, du gros lot, de numéros gagnants ou de perdre son ticket : ce que la scène peut dire de vos espoirs, sans rien prédire.",
+      "shortDescription": "Gagner au loto en rêve, c'est un ticket que l'on relit trois fois, des chiffres qui s'alignent et une vie qui bascule en une seconde. Ce rêve est souvent associé à l'espoir d'un soulagement, à l'envie que quelque chose change sans effort, et à la chance. Regardez d'abord ce que vous faisiez de l'argent, et à qui vous l'annonciez.",
+      "askYourself": [
+        "Qu'est-ce que je faisais en premier avec cet argent, et pour qui ?",
+        "À qui l'annonçais-je, et à qui le cachais-je ?",
+        "De quel poids est-ce que j'aimerais être délivré d'un seul coup en ce moment ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de gagner au loto ?", "Gagner au loto est souvent associé à l'espoir d'un soulagement, à l'envie d'un changement rapide et à la question de ce que l'on mérite. Le rêve revient volontiers quand l'argent pèse ou quand on se sent coincé. Il n'annonce pas un gain : regardez ce que vous faisiez de la somme, c'est là que se lit votre besoin."],
+        ["Faut-il jouer les numéros vus en rêve ?", "Rien ne montre qu'un rêve puisse donner des numéros gagnants : un tirage est un hasard que le sommeil ne connaît pas. Les chiffres rêvés viennent le plus souvent de dates, d'âges ou d'adresses qui comptent pour vous. Si vous jouez, que ce soit pour le plaisir et avec une somme que vous pouvez perdre."],
+        ["Que signifie rêver de perdre le ticket gagnant ?", "Chercher partout un ticket gagnant que l'on a égaré est un rêve d'occasion manquée. Il peut faire écho à une chance réelle que vous craignez de laisser passer, ou à l'impression de ne pas savoir garder ce qui vous arrive de bon. Demandez-vous ce que vous avez peur de laisser filer en ce moment."],
+        ["Pourquoi rêver que quelqu'un d'autre gagne au loto ?", "Voir un proche, un collègue ou un inconnu gagner met en jeu la comparaison : la joie pour l'autre, l'envie, le sentiment que la chance tombe toujours à côté. Le rêve peut suivre la bonne nouvelle de quelqu'un. Notez ce que vous avez ressenti en premier, sans vous juger."]
+      ],
+      "p": [
+        "<strong>Vous relisez le ticket une troisième fois, les numéros sont bien les mêmes, et votre cœur bat avant même que vous ayez pensé à quoi que ce soit.</strong> Gagner au loto en rêve est souvent associé à l'espoir d'un soulagement, à l'envie que quelque chose change d'un coup, et à la chance. C'est une association fréquente, pas une règle. Une facture en attente, une super cagnotte annoncée à la radio, un ticket acheté pour les fêtes, la réussite d'un proche ou une fin de mois serrée suffisent à faire tourner les boules.",
+        "<strong>Que faisiez-vous de l'argent, et à qui l'annonciez-vous ?</strong> Gagner le gros lot met moins en jeu la somme que ce qu'elle permettrait : payer une dette, arrêter un travail, aider quelqu'un, partir. Rêver de numéros précis attire l'attention sur des chiffres qui comptent déjà pour vous, sans rien dire du prochain tirage. Voir quelqu'un d'autre gagner ramène la comparaison. Un ticket à gratter concentre l'attente sur un geste, perdre le ticket gagnant sur l'occasion manquée, et le casino sur le risque que l'on prend. Aucune de ces scènes ne prédit un gain, et aucun rêve ne donne de numéros.",
+        "<strong>Le loto, pas simplement l'argent :</strong> rêver d'[[s:money|argent]] parle de valeur, de sécurité et de ce que l'on doit ; le loto ajoute le hasard, l'idée que tout pourrait changer sans effort ni mérite. L'[[s:gold|or]] se trouve ou se garde, alors que le gros lot tombe d'un coup. Le [[s:gift|cadeau]] vient de quelqu'un, le gain ne vient de personne. Et là où l'[[s:exam|examen]] récompense un travail, le tirage ne récompense rien, ce qui peut faire du bien quand on se sent toujours évalué. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Gagner le gros lot", "Qu'avez-vous fait en premier avec l'argent ? Le gros lot met moins en jeu la somme que ce qu'elle permettrait : payer une dette, quitter un travail, aider quelqu'un. Ce premier geste dit souvent le besoin du moment. Le rêve n'annonce pas un gain. Étiez-vous heureux, ou déjà inquiet ?"],
+        ["Rêver des numéros gagnants", "Vous souvenez-vous des chiffres, et vous rappellent-ils quelque chose ? Les numéros rêvés viennent le plus souvent de dates, d'âges ou d'adresses qui comptent pour vous. Rien ne montre qu'un rêve donne un tirage. Si vous les jouez, que ce soit pour le plaisir et avec une petite somme."],
+        ["Quelqu'un d'autre gagne", "Qui gagnait, et qu'avez-vous ressenti en premier ? Voir un autre décrocher le lot met en jeu la comparaison : la joie, l'envie, l'impression que la chance tombe toujours à côté. Le rêve peut suivre la bonne nouvelle de quelqu'un. Partageait-il son gain avec vous ?"],
+        ["Un ticket à gratter", "Grattiez-vous vite, ou faisiez-vous durer ? Le ticket à gratter concentre tout dans un geste et une seconde d'attente. Le rêve peut accompagner une réponse que vous attendez, un résultat ou une décision qui ne dépend plus de vous. Que découvriez-vous sous la pellicule ?"],
+        ["Perdre le ticket gagnant", "Où le cherchiez-vous, et qui pouvait l'avoir pris ? Égarer un ticket gagnant est un rêve d'occasion manquée. Il peut faire écho à une chance réelle que vous craignez de laisser passer, ou à l'idée que le bon ne dure pas pour vous. Que craignez-vous de laisser filer ?"],
+        ["Un casino", "Gagniez-vous, perdiez-vous, ou regardiez-vous jouer ? Le casino met en jeu le risque et le moment où l'on s'arrête. Le rêve peut accompagner un pari dans votre vie, pas forcément d'argent. Si le jeu vous pèse dans la journée, cette inquiétude peut être ce qui remonte : parlez-en à quelqu'un de confiance."]
+      ]
+    },
+    "en": {
+      "slug": "lottery",
+      "name": "Winning the lottery",
+      "seoTitle": "winning the lottery, the jackpot or the winning numbers",
+      "documentTitle": "Dreaming of Winning the Lottery: Numbers",
+      "documentMetaDescription": "Dreaming of winning the lottery, hitting the jackpot, seeing winning numbers or losing your ticket: what the scene may say about your hopes, with no prediction.",
+      "shortDescription": "Winning the lottery in a dream is a ticket you read three times, numbers lining up and a life turned over in a second. It is often associated with hoping for relief, wanting something to change without effort, and luck. Look first at what you did with the money, and who you told.",
+      "askYourself": [
+        "What was the first thing I did with the money, and who was it for?",
+        "Who did I tell, and who did I hide it from?",
+        "Which weight would I like to be rid of in one go right now?"
+      ],
+      "faq": [
+        ["What does it mean to dream of winning the lottery?", "Winning the lottery is often associated with hoping for relief, wanting a quick change, and the question of what you deserve. The dream tends to come back when money is a burden or when you feel stuck. It does not predict a win: look at what you did with the sum, because that is where your need shows."],
+        ["Should I play the numbers I saw in a dream?", "Nothing shows that a dream can give winning numbers: a draw is chance, and sleep has no access to it. Dreamed numbers most often come from dates, ages or addresses that matter to you. If you play, let it be for fun and with money you can afford to lose."],
+        ["What does it mean to dream of losing the winning ticket?", "Searching everywhere for a winning ticket you have mislaid is a missed-opportunity dream. It can echo a real chance you are afraid of letting slip, or a feeling that you cannot hold on to the good things that come to you. Ask yourself what you are afraid of letting slip away right now."],
+        ["Why do I dream that someone else wins the lottery?", "Seeing a relative, a colleague or a stranger win brings up comparison: joy for them, envy, the feeling that luck always lands next door. The dream can follow someone's good news. Note what you felt first, without judging yourself."]
+      ],
+      "p": [
+        "<strong>You read the ticket a third time, the numbers really are the same, and your heart is pounding before you have had a single thought.</strong> Winning the lottery in a dream is often associated with hoping for relief, wanting something to change all at once, and luck. That is a common association, not a rule. A bill waiting to be paid, a record jackpot announced on the radio, a ticket bought for the holidays, a friend's success or a tight end to the month are enough to set the balls spinning.",
+        "<strong>What did you do with the money, and who did you tell?</strong> Hitting the jackpot is less about the sum than about what it would allow: paying off a debt, leaving a job, helping someone, going away. Dreaming of specific numbers draws attention to figures that already matter to you, and says nothing about the next draw. Seeing someone else win brings back comparison. A scratch card narrows the waiting down to one gesture, losing the winning ticket to the missed chance, and a casino to the risk you take. None of these scenes predicts a win, and no dream gives numbers.",
+        "<strong>The lottery, not simply money:</strong> dreaming of [[s:money|money]] is about worth, security and what you owe; the lottery adds chance, the idea that everything could change with no effort and no merit. [[s:gold|Gold]] is found or kept, whereas a jackpot drops all at once. A [[s:gift|gift]] comes from someone; a win comes from no one. And where an [[s:exam|exam]] rewards work, a draw rewards nothing, which can be a relief when you feel constantly assessed. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Winning the jackpot", "What was the first thing you did with the money? A jackpot is less about the sum than about what it would allow: paying off a debt, leaving a job, helping someone. That first gesture often names the need of the moment. The dream does not predict a win. Were you happy, or already worried?"],
+        ["Dreaming of the winning numbers", "Do you remember the figures, and do they remind you of anything? Dreamed numbers most often come from dates, ages or addresses that matter to you. Nothing shows that a dream can give a draw. If you play them, let it be for fun and with a small amount."],
+        ["Someone else wins", "Who won, and what did you feel first? Seeing another person take the prize brings up comparison: joy, envy, the feeling that luck always lands next door. The dream can follow someone's good news. Were they sharing their winnings with you?"],
+        ["A scratch card", "Were you scratching fast, or making it last? A scratch card packs everything into one gesture and a second of waiting. The dream can go with an answer you are expecting, a result or a decision that is out of your hands. What did you find under the coating?"],
+        ["Losing the winning ticket", "Where were you looking, and who could have taken it? Mislaying a winning ticket is a missed-opportunity dream. It can echo a real chance you are afraid of letting slip, or the idea that good things do not last for you. What are you afraid of letting slip away?"],
+        ["A casino", "Were you winning, losing, or watching others play? A casino brings up risk and the moment you stop. The dream can go with a gamble in your life, not necessarily with money. If gambling weighs on you in the daytime, that worry may be what is surfacing: talk about it with someone you trust."]
+      ]
+    },
+    "es": {
+      "slug": "loteria",
+      "name": "Lotería",
+      "seoTitle": "ganar la lotería, el premio gordo o los números ganadores",
+      "documentTitle": "Soñar con ganar la lotería: premio y números",
+      "documentMetaDescription": "Soñar con ganar la lotería, el premio gordo, ver números ganadores o perder el boleto: qué puede decir la escena de tus esperanzas, sin predecir nada.",
+      "shortDescription": "Ganar la lotería en sueños es un boleto que relees tres veces, números que coinciden y una vida que da un vuelco en un segundo. Se asocia a menudo con la esperanza de un alivio, las ganas de que algo cambie sin esfuerzo y la suerte. Fíjate primero en qué hacías con el dinero y a quién se lo contabas.",
+      "askYourself": [
+        "¿Qué era lo primero que hacía con ese dinero, y para quién?",
+        "¿A quién se lo contaba, y a quién se lo ocultaba?",
+        "¿De qué peso me gustaría librarme de golpe ahora mismo?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con ganar la lotería?", "Ganar la lotería se asocia a menudo con la esperanza de un alivio, las ganas de un cambio rápido y la pregunta por lo que uno merece. El sueño suele volver cuando el dinero pesa o cuando te sientes atascado. No anuncia un premio: fíjate en qué hacías con la suma, porque ahí se lee tu necesidad."],
+        ["¿Debo jugar los números que vi en un sueño?", "Nada demuestra que un sueño pueda dar números ganadores: un sorteo es azar, y el sueño no tiene acceso a él. Los números soñados vienen casi siempre de fechas, edades o direcciones que te importan. Si juegas, que sea por diversión y con un dinero que puedas permitirte perder."],
+        ["¿Qué significa soñar que pierdo el boleto premiado?", "Buscar por todas partes un boleto premiado que has extraviado es un sueño de oportunidad perdida. Puede hacer eco de una ocasión real que temes dejar pasar, o de la sensación de no saber conservar lo bueno que te llega. Pregúntate qué temes dejar escapar ahora mismo."],
+        ["¿Por qué sueño que otra persona gana la lotería?", "Ver ganar a un familiar, un compañero o un desconocido pone en juego la comparación: la alegría por el otro, la envidia, la sensación de que la suerte siempre cae al lado. El sueño puede seguir a la buena noticia de alguien. Anota qué sentiste primero, sin juzgarte."]
+      ],
+      "p": [
+        "<strong>Relees el boleto por tercera vez, los números son los mismos, y el corazón te late antes de haber pensado nada.</strong> Ganar la lotería en sueños se asocia a menudo con la esperanza de un alivio, las ganas de que algo cambie de golpe y la suerte. Es una asociación frecuente, no una regla. Una factura pendiente, el sorteo de Navidad en todas las conversaciones, un décimo compartido en el trabajo, el éxito de alguien cercano o un fin de mes apretado bastan para que giren los bombos.",
+        "<strong>¿Qué hacías con el dinero, y a quién se lo contabas?</strong> Ganar el premio gordo pone en juego menos la suma que lo que permitiría: pagar una deuda, dejar un trabajo, ayudar a alguien, irte. Soñar con números concretos llama la atención sobre cifras que ya te importan, y no dice nada del próximo sorteo. Ver ganar a otra persona trae la comparación. Un rasca concentra la espera en un gesto, perder el boleto premiado en la ocasión perdida, y el casino en el riesgo que asumes. Ninguna de estas escenas anuncia un premio, y ningún sueño da números.",
+        "<strong>La lotería, no simplemente el dinero:</strong> soñar con [[s:money|dinero]] habla de valor, de seguridad y de lo que debes; la lotería añade el azar, la idea de que todo podría cambiar sin esfuerzo ni mérito. El [[s:gold|oro]] se encuentra o se guarda, mientras que el premio gordo cae de golpe. El [[s:gift|regalo]] viene de alguien; el premio no viene de nadie. Y donde el [[s:exam|examen]] recompensa un trabajo, el sorteo no recompensa nada, lo que puede aliviar cuando te sientes evaluado a todas horas. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Ganar el premio gordo", "¿Qué fue lo primero que hiciste con el dinero? El premio gordo pone en juego menos la suma que lo que permitiría: pagar una deuda, dejar un trabajo, ayudar a alguien. Ese primer gesto suele nombrar la necesidad del momento. El sueño no anuncia un premio. ¿Estabas feliz, o ya preocupado?"],
+        ["Soñar con los números ganadores", "¿Recuerdas las cifras, y te suenan de algo? Los números soñados vienen casi siempre de fechas, edades o direcciones que te importan. Nada demuestra que un sueño pueda dar un sorteo. Si los juegas, que sea por diversión y con una cantidad pequeña."],
+        ["Otra persona gana", "¿Quién ganaba, y qué sentiste primero? Ver a otro llevarse el premio pone en juego la comparación: la alegría, la envidia, la sensación de que la suerte siempre cae al lado. El sueño puede seguir a la buena noticia de alguien. ¿Compartía el premio contigo?"],
+        ["Un rasca", "¿Rascabas deprisa, o lo alargabas? El rasca lo concentra todo en un gesto y un segundo de espera. El sueño puede acompañar una respuesta que esperas, un resultado o una decisión que ya no depende de ti. ¿Qué aparecía debajo?"],
+        ["Perder el boleto premiado", "¿Dónde lo buscabas, y quién podía habérselo llevado? Extraviar un boleto premiado es un sueño de oportunidad perdida. Puede hacer eco de una ocasión real que temes dejar pasar, o de la idea de que lo bueno no te dura. ¿Qué temes dejar escapar?"],
+        ["Un casino", "¿Ganabas, perdías o mirabas jugar a otros? El casino pone en juego el riesgo y el momento de parar. El sueño puede acompañar una apuesta en tu vida, no necesariamente de dinero. Si el juego te pesa durante el día, esa preocupación puede ser lo que aflora: háblalo con alguien de confianza."]
+      ]
+    },
+    "de": {
+      "slug": "lottogewinn",
+      "name": "Lottogewinn",
+      "seoTitle": "einem Lottogewinn, dem Jackpot oder den Gewinnzahlen",
+      "documentTitle": "Vom Lottogewinn träumen: Jackpot und Zahlen",
+      "documentMetaDescription": "Von einem Lottogewinn, dem Jackpot, Gewinnzahlen oder einem verlorenen Los träumen: was die Szene über deine Hoffnungen sagen kann, ohne Vorhersage.",
+      "shortDescription": "Ein Lottogewinn im Traum ist ein Schein, den du dreimal liest, Zahlen, die übereinstimmen, und ein Leben, das in einer Sekunde kippt. Der Traum wird oft mit der Hoffnung auf Erleichterung, dem Wunsch nach müheloser Veränderung und dem Glück verbunden. Achte zuerst darauf, was du mit dem Geld gemacht und wem du es erzählt hast.",
+      "askYourself": [
+        "Was habe ich als Erstes mit dem Geld gemacht, und für wen?",
+        "Wem habe ich es erzählt, und vor wem habe ich es verborgen?",
+        "Welche Last würde ich gerade am liebsten auf einen Schlag loswerden?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von einem Lottogewinn zu träumen?", "Ein Lottogewinn wird oft mit der Hoffnung auf Erleichterung, dem Wunsch nach schneller Veränderung und der Frage verbunden, was man verdient. Der Traum kommt gern wieder, wenn Geld drückt oder du dich festgefahren fühlst. Er sagt keinen Gewinn voraus: Achte darauf, was du mit der Summe gemacht hast, denn dort zeigt sich dein Bedürfnis."],
+        ["Soll ich die Zahlen spielen, die ich im Traum gesehen habe?", "Nichts belegt, dass ein Traum Gewinnzahlen liefern kann: Eine Ziehung ist Zufall, und der Schlaf hat keinen Zugang dazu. Geträumte Zahlen stammen meist aus Daten, Altersangaben oder Adressen, die dir wichtig sind. Wenn du spielst, dann zum Spaß und mit Geld, dessen Verlust du verkraftest."],
+        ["Was bedeutet es, im Traum den Gewinnschein zu verlieren?", "Überall nach einem verlegten Gewinnschein zu suchen ist ein Traum von der verpassten Gelegenheit. Er kann eine echte Chance aufgreifen, die du zu verpassen fürchtest, oder das Gefühl, das Gute nicht festhalten zu können. Frag dich, was du gerade zu verlieren fürchtest."],
+        ["Warum träume ich, dass jemand anderes im Lotto gewinnt?", "Einen Angehörigen, einen Kollegen oder einen Fremden gewinnen zu sehen bringt den Vergleich ins Spiel: die Freude für den anderen, den Neid, das Gefühl, dass das Glück immer nebenan landet. Der Traum kann auf die gute Nachricht eines anderen folgen. Notiere, was du zuerst gefühlt hast, ohne dich zu verurteilen."]
+      ],
+      "p": [
+        "<strong>Du liest den Schein zum dritten Mal, die Zahlen sind wirklich dieselben, und dein Herz klopft, bevor du überhaupt etwas gedacht hast.</strong> Ein Lottogewinn im Traum wird oft mit der Hoffnung auf Erleichterung, dem Wunsch nach plötzlicher Veränderung und dem Glück verbunden. Das ist eine häufige Verbindung, keine Regel. Eine offene Rechnung, ein Rekordjackpot im Radio, ein Los zu den Feiertagen, der Erfolg eines nahen Menschen oder ein knappes Monatsende reichen, um die Kugeln rollen zu lassen.",
+        "<strong>Was hast du mit dem Geld gemacht, und wem hast du es erzählt?</strong> Beim Jackpot geht es weniger um die Summe als um das, was sie ermöglichen würde: Schulden bezahlen, eine Stelle aufgeben, jemandem helfen, weggehen. Von bestimmten Zahlen zu träumen lenkt den Blick auf Ziffern, die dir schon wichtig sind, und sagt nichts über die nächste Ziehung. Einen anderen gewinnen zu sehen bringt den Vergleich zurück. Ein Rubbellos verdichtet das Warten auf eine Geste, der verlorene Gewinnschein auf die verpasste Chance und das Casino auf das Risiko, das du eingehst. Keine dieser Szenen sagt einen Gewinn voraus, und kein Traum liefert Zahlen.",
+        "<strong>Lotto, nicht einfach Geld:</strong> Von [[s:money|Geld]] zu träumen handelt von Wert, Sicherheit und dem, was du schuldest; das Lotto bringt den Zufall dazu, die Vorstellung, dass sich alles ohne Mühe und Verdienst ändern könnte. [[s:gold|Gold]] findet oder hütet man, während der Jackpot auf einen Schlag kommt. Ein [[s:gift|Geschenk]] kommt von jemandem, der Gewinn von niemandem. Und wo die [[s:exam|Prüfung]] Arbeit belohnt, belohnt die Ziehung nichts, was guttun kann, wenn du dich ständig bewertet fühlst. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Den Jackpot gewinnen", "Was hast du als Erstes mit dem Geld gemacht? Beim Jackpot geht es weniger um die Summe als um das, was sie ermöglichen würde: Schulden bezahlen, eine Stelle aufgeben, jemandem helfen. Diese erste Geste benennt oft das Bedürfnis des Moments. Der Traum sagt keinen Gewinn voraus. Warst du glücklich oder schon besorgt?"],
+        ["Von den Gewinnzahlen träumen", "Erinnerst du dich an die Ziffern, und sagen sie dir etwas? Geträumte Zahlen stammen meist aus Daten, Altersangaben oder Adressen, die dir wichtig sind. Nichts belegt, dass ein Traum eine Ziehung liefern kann. Wenn du sie spielst, dann zum Spaß und mit einem kleinen Betrag."],
+        ["Jemand anderes gewinnt", "Wer hat gewonnen, und was hast du zuerst gefühlt? Einen anderen den Gewinn holen zu sehen bringt den Vergleich ins Spiel: Freude, Neid, das Gefühl, dass das Glück immer nebenan landet. Der Traum kann auf die gute Nachricht eines anderen folgen. Hat er seinen Gewinn mit dir geteilt?"],
+        ["Ein Rubbellos", "Hast du schnell gerubbelt oder es hinausgezögert? Ein Rubbellos verdichtet alles auf eine Geste und eine Sekunde des Wartens. Der Traum kann eine Antwort begleiten, auf die du wartest, ein Ergebnis oder eine Entscheidung, die nicht mehr in deiner Hand liegt. Was kam unter der Schicht zum Vorschein?"],
+        ["Den Gewinnschein verlieren", "Wo hast du gesucht, und wer hätte ihn nehmen können? Einen Gewinnschein zu verlegen ist ein Traum von der verpassten Gelegenheit. Er kann eine echte Chance aufgreifen, die du zu verpassen fürchtest, oder die Vorstellung, dass das Gute bei dir nicht bleibt. Was fürchtest du zu verlieren?"],
+        ["Ein Casino", "Hast du gewonnen, verloren oder anderen zugesehen? Ein Casino bringt das Risiko ins Spiel und den Moment, in dem man aufhört. Der Traum kann eine Wette in deinem Leben begleiten, nicht unbedingt um Geld. Wenn dich das Spielen am Tag belastet, kann diese Sorge das sein, was hochkommt: Sprich mit jemandem, dem du vertraust."]
+      ]
+    },
+    "it": {
+      "slug": "lotteria",
+      "name": "Lotteria",
+      "seoTitle": "vincere alla lotteria, il jackpot o i numeri vincenti",
+      "documentTitle": "Sognare di vincere alla lotteria: numeri e premi",
+      "documentMetaDescription": "Sognare di vincere alla lotteria, il primo premio, i numeri vincenti o di perdere il biglietto: cosa può dire la scena delle tue speranze, senza previsioni.",
+      "shortDescription": "Vincere alla lotteria in sogno è un biglietto che rileggi tre volte, numeri che coincidono e una vita che si ribalta in un secondo. Viene spesso associato alla speranza di un sollievo, alla voglia che qualcosa cambi senza fatica e alla fortuna. Guarda prima di tutto cosa facevi con i soldi e a chi lo dicevi.",
+      "askYourself": [
+        "Qual era la prima cosa che facevo con quei soldi, e per chi?",
+        "A chi lo dicevo, e a chi lo nascondevo?",
+        "Di quale peso vorrei liberarmi in un colpo solo in questo periodo?"
+      ],
+      "faq": [
+        ["Cosa significa sognare di vincere alla lotteria?", "Vincere alla lotteria viene spesso associato alla speranza di un sollievo, alla voglia di un cambiamento rapido e alla domanda su ciò che si merita. Il sogno torna volentieri quando i soldi pesano o quando ti senti bloccato. Non annuncia una vincita: guarda cosa facevi con la somma, perché è lì che si legge il tuo bisogno."],
+        ["Devo giocare i numeri che ho visto in sogno?", "Nulla dimostra che un sogno possa dare numeri vincenti: un'estrazione è caso, e il sonno non vi ha accesso. I numeri sognati vengono quasi sempre da date, età o indirizzi che contano per te. Se giochi, che sia per divertimento e con una cifra che puoi permetterti di perdere."],
+        ["Cosa significa sognare di perdere il biglietto vincente?", "Cercare dappertutto un biglietto vincente che hai smarrito è un sogno di occasione mancata. Può riprendere una possibilità reale che temi di lasciarti sfuggire, o la sensazione di non saper trattenere le cose buone che ti arrivano. Chiediti cosa hai paura di lasciar scappare in questo periodo."],
+        ["Perché sogno che qualcun altro vince alla lotteria?", "Vedere vincere un parente, un collega o uno sconosciuto mette in gioco il confronto: la gioia per l'altro, l'invidia, la sensazione che la fortuna cada sempre accanto. Il sogno può seguire la buona notizia di qualcuno. Annota cosa hai provato per primo, senza giudicarti."]
+      ],
+      "p": [
+        "<strong>Rileggi il biglietto per la terza volta, i numeri sono proprio gli stessi, e il cuore ti batte prima ancora di aver pensato qualcosa.</strong> Vincere alla lotteria in sogno viene spesso associato alla speranza di un sollievo, alla voglia che qualcosa cambi di colpo e alla fortuna. È un'associazione frequente, non una regola. Una bolletta in attesa, un montepremi record annunciato alla radio, un biglietto comprato per le feste, il successo di una persona vicina o una fine del mese stretta bastano a far girare le palline.",
+        "<strong>Cosa facevi con i soldi, e a chi lo dicevi?</strong> Vincere il primo premio mette in gioco meno la somma che ciò che permetterebbe: pagare un debito, lasciare un lavoro, aiutare qualcuno, partire. Sognare numeri precisi richiama l'attenzione su cifre che per te contano già, e non dice nulla della prossima estrazione. Vedere vincere un altro riporta il confronto. Un gratta e vinci concentra l'attesa in un gesto, perdere il biglietto vincente nell'occasione mancata, e il casinò nel rischio che ti prendi. Nessuna di queste scene prevede una vincita, e nessun sogno dà i numeri.",
+        "<strong>La lotteria, non semplicemente i soldi:</strong> sognare i [[s:money|soldi]] parla di valore, di sicurezza e di ciò che devi; la lotteria aggiunge il caso, l'idea che tutto possa cambiare senza fatica né merito. L'[[s:gold|oro]] si trova o si custodisce, mentre il primo premio arriva tutto in una volta. Il [[s:gift|regalo]] viene da qualcuno; la vincita non viene da nessuno. E dove l'[[s:exam|esame]] premia un lavoro, l'estrazione non premia nulla, e questo può fare bene quando ti senti sempre valutato. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Vincere il primo premio", "Qual è la prima cosa che hai fatto con i soldi? Il primo premio mette in gioco meno la somma che ciò che permetterebbe: pagare un debito, lasciare un lavoro, aiutare qualcuno. Quel primo gesto nomina spesso il bisogno del momento. Il sogno non annuncia una vincita. Eri felice, o già preoccupato?"],
+        ["Sognare i numeri vincenti", "Ricordi le cifre, e ti dicono qualcosa? I numeri sognati vengono quasi sempre da date, età o indirizzi che contano per te. Nulla dimostra che un sogno possa dare un'estrazione. Se li giochi, che sia per divertimento e con una piccola cifra."],
+        ["Qualcun altro vince", "Chi vinceva, e cosa hai provato per primo? Vedere un altro portarsi a casa il premio mette in gioco il confronto: la gioia, l'invidia, la sensazione che la fortuna cada sempre accanto. Il sogno può seguire la buona notizia di qualcuno. Divideva la vincita con te?"],
+        ["Un gratta e vinci", "Grattavi in fretta, o la facevi durare? Il gratta e vinci concentra tutto in un gesto e in un secondo di attesa. Il sogno può accompagnare una risposta che aspetti, un risultato o una decisione che non dipende più da te. Cosa compariva sotto la patina?"],
+        ["Perdere il biglietto vincente", "Dove lo cercavi, e chi poteva averlo preso? Smarrire un biglietto vincente è un sogno di occasione mancata. Può riprendere una possibilità reale che temi di lasciarti sfuggire, o l'idea che le cose buone con te non durino. Cosa hai paura di lasciar scappare?"],
+        ["Un casinò", "Vincevi, perdevi, o guardavi giocare gli altri? Il casinò mette in gioco il rischio e il momento in cui ci si ferma. Il sogno può accompagnare una scommessa nella tua vita, non per forza di soldi. Se il gioco ti pesa durante il giorno, quella preoccupazione può essere ciò che riaffiora: parlane con qualcuno di cui ti fidi."]
+      ]
+    },
+    "pt": {
+      "slug": "loteria",
+      "name": "Loteria",
+      "seoTitle": "ganhar na loteria, o prêmio principal ou os números sorteados",
+      "documentTitle": "Sonhar que ganhou na loteria: prêmio e números",
+      "documentMetaDescription": "Sonhou que ganhou na loteria, com o prêmio principal, com números sorteados ou que perdeu o bilhete? Veja o que a cena pode dizer, sem prever nada.",
+      "shortDescription": "Ganhar na loteria em sonho é um bilhete que você relê três vezes, números que batem e uma vida que vira em um segundo. Costuma ser associado à esperança de um alívio, à vontade de que algo mude sem esforço e à sorte. Observe primeiro o que você fazia com o dinheiro e para quem contava.",
+      "askYourself": [
+        "Qual era a primeira coisa que eu fazia com esse dinheiro, e para quem?",
+        "Para quem eu contava, e de quem eu escondia?",
+        "De que peso eu gostaria de me livrar de uma vez só neste momento?"
+      ],
+      "faq": [
+        ["O que significa sonhar que ganhei na loteria?", "Ganhar na loteria costuma ser associado à esperança de um alívio, à vontade de uma mudança rápida e à pergunta sobre o que a gente merece. O sonho volta com frequência quando o dinheiro pesa ou quando você se sente travado. Ele não anuncia prêmio: observe o que você fazia com o valor, porque é ali que aparece a sua necessidade."],
+        ["Devo jogar os números que vi no sonho?", "Nada mostra que um sonho possa dar números sorteados: um sorteio é acaso, e o sono não tem acesso a ele. Os números sonhados vêm quase sempre de datas, idades ou endereços que importam para você. Se for jogar, que seja por diversão e com um valor que você pode perder."],
+        ["O que significa sonhar que perdi o bilhete premiado?", "Procurar por toda parte um bilhete premiado que sumiu é um sonho de oportunidade perdida. Ele pode fazer eco a uma chance real que você tem medo de deixar passar, ou à sensação de não conseguir segurar as coisas boas que chegam. Pergunte-se o que você tem medo de deixar escapar neste momento."],
+        ["Por que sonhei que outra pessoa ganhou na loteria?", "Ver um parente, um colega ou um desconhecido ganhar põe em jogo a comparação: a alegria pelo outro, a inveja, a sensação de que a sorte sempre cai ao lado. O sonho pode vir depois da notícia boa de alguém. Anote o que você sentiu primeiro, sem se julgar."]
+      ],
+      "p": [
+        "<strong>Você relê o bilhete pela terceira vez, os números são mesmo iguais, e o coração dispara antes de você pensar em qualquer coisa.</strong> Ganhar na loteria em sonho costuma ser associado à esperança de um alívio, à vontade de que algo mude de uma vez e à sorte. É uma associação frequente, não uma regra. Um boleto atrasado, um prêmio acumulado anunciado no rádio, um bolão de fim de ano no trabalho, o sucesso de alguém próximo ou um fim de mês apertado bastam para fazer as bolinhas girarem.",
+        "<strong>O que você fazia com o dinheiro, e para quem contava?</strong> Ganhar o prêmio principal põe em jogo menos o valor do que aquilo que ele permitiria: pagar uma dívida, largar um emprego, ajudar alguém, ir embora. Sonhar com números específicos chama a atenção para números que já importam para você, e não diz nada sobre o próximo sorteio. Ver outra pessoa ganhar traz a comparação. Uma raspadinha concentra a espera em um gesto, perder o bilhete premiado na chance perdida, e o cassino no risco que você assume. Nenhuma dessas cenas prevê prêmio, e nenhum sonho dá números.",
+        "<strong>A loteria, não simplesmente o dinheiro:</strong> sonhar com dinheiro fala de valor, de segurança e do que você deve; a loteria acrescenta o acaso, a ideia de que tudo poderia mudar sem esforço nem mérito. O ouro se acha ou se guarda, enquanto o prêmio cai de uma vez. O presente vem de alguém; o prêmio não vem de ninguém. E onde a prova recompensa um trabalho, o sorteio não recompensa nada, o que pode aliviar quando você se sente avaliado o tempo todo. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Ganhar o prêmio principal", "Qual foi a primeira coisa que você fez com o dinheiro? O prêmio principal põe em jogo menos o valor do que aquilo que ele permitiria: pagar uma dívida, largar um emprego, ajudar alguém. Esse primeiro gesto costuma dar nome à necessidade do momento. O sonho não anuncia prêmio. Você estava feliz, ou já preocupado?"],
+        ["Sonhar com os números sorteados", "Você lembra dos números, e eles lembram alguma coisa? Os números sonhados vêm quase sempre de datas, idades ou endereços que importam para você. Nada mostra que um sonho possa dar um sorteio. Se for jogar esses números, que seja por diversão e com um valor pequeno."],
+        ["Outra pessoa ganha", "Quem ganhava, e o que você sentiu primeiro? Ver outra pessoa levar o prêmio põe em jogo a comparação: a alegria, a inveja, a sensação de que a sorte sempre cai ao lado. O sonho pode vir depois da notícia boa de alguém. Essa pessoa dividia o prêmio com você?"],
+        ["Uma raspadinha", "Você raspava rápido, ou fazia durar? A raspadinha concentra tudo em um gesto e em um segundo de espera. O sonho pode acompanhar uma resposta que você espera, um resultado ou uma decisão que não depende mais de você. O que aparecia debaixo da tinta?"],
+        ["Perder o bilhete premiado", "Onde você procurava, e quem poderia ter pegado? Perder um bilhete premiado é um sonho de oportunidade perdida. Ele pode fazer eco a uma chance real que você tem medo de deixar passar, ou à ideia de que o que é bom não dura com você. O que você tem medo de deixar escapar?"],
+        ["Um cassino", "Você ganhava, perdia ou olhava os outros jogarem? O cassino põe em jogo o risco e a hora de parar. O sonho pode acompanhar uma aposta na sua vida, não necessariamente de dinheiro. Se o jogo pesa no seu dia a dia, essa preocupação pode ser o que está vindo à tona: converse com alguém de confiança."]
+      ]
+    }
+  }
+}

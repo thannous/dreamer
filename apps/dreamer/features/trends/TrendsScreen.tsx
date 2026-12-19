@@ -25,11 +25,11 @@ import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRo
 import { PeriodSeal, PERIOD_SEAL_SIZE } from '@/apps/dreamer/features/trends/PeriodSeal';
 import { TrendsConstellations } from '@/apps/dreamer/features/trends/TrendsConstellations';
 import { TrendsDreamPreview } from '@/apps/dreamer/features/trends/TrendsDreamPreview';
+import { TrendsFold } from './TrendsFold';
 import { TrendsFigures } from '@/apps/dreamer/features/trends/TrendsFigures';
 import { TrendsMoonLetters } from '@/apps/dreamer/features/trends/TrendsMoonLetters';
 import { TrendsNights } from '@/apps/dreamer/features/trends/TrendsNights';
 import { TrendsPeriodSwitch } from '@/apps/dreamer/features/trends/TrendsPeriodSwitch';
-import { TrendsReturns } from '@/apps/dreamer/features/trends/TrendsReturns';
 import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
 import { SkyPreviewOpen } from '@/apps/dreamer/features/trends/useSkyVisible';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
@@ -165,19 +165,21 @@ export function TrendsScreen() {
       </SkyPreviewOpen.Provider>
       {dreamPreview && (
         <TrendsDreamPreview dreams={dreamPreview.dreams} together={dreamPreview.together} onClose={closePreview}
-          onOpenDream={openPreviewDream} onOpenWeek={week ? () => openWeek(week) : undefined} />
+          onOpenDream={dream => openDream(dream, true)} onOpenWeek={week ? () => openWeek(week) : undefined} />
       )}
     </>
   );
 }
 
-function openDream(dream: DreamAnalysis) {
-  router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) });
-}
-
-function openPreviewDream(dream: DreamAnalysis) {
-  const params = getDreamRouteParams(dream);
-  router.push({ pathname: '/journal/[id]', params: Platform.OS === 'ios' ? { ...params, fromTrendsPreview: '1' } : params });
+function openDream(dream: DreamAnalysis, previewed = false) {
+  router.push({
+    pathname: '/journal/[id]',
+    params: {
+      ...getDreamRouteParams(dream),
+      returnTo: 'trends',
+      ...(previewed && Platform.OS === 'ios' ? { fromTrendsPreview: '1' } : {}),
+    },
+  });
 }
 
 /**
@@ -283,7 +285,8 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   );
   const sky = useMemo(() => buildDreamSky(dreams, trends.range, periodSymbols, focusedDream ?? page),
     [dreams, focusedDream, page, periodSymbols, trends.range]);
-  const skyFirst = trends.count > 0 && (Boolean(arrival) || trends.activeNights <= CONSTELLATION_NIGHTS);
+  // Keep the period switch still when its result shrinks to a handful of nights.
+  const skyFirst = Boolean(arrival) || (dreams.length > 0 && dreams.length <= 3);
   const focusIndex = focusedDream ? sky.stars.findIndex(star => star.dream === focusedDream) : -1;
   const pair = useMemo(() => {
     // A selected constellation supplies its own pair. Look elsewhere only for an
@@ -310,7 +313,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
     start: shortDate(week.start), end: shortDate(week.end - 1),
   }), [shortDate, t]);
 
-  const { nightsRef, returnsRef, skyRef, nightsLit, returnsLit, skyLit, onRevealLayout, onRevealScroll } =
+  const { nightsRef, skyRef, nightsLit, skyLit, onRevealLayout, onRevealScroll } =
     useTrendsReveal(loaded && !trends.empty, !trends.empty);
   const handleScroll = useHeaderScroll(onRevealScroll);
 
@@ -455,13 +458,14 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   );
 
   const sealSection = (
-    <View className="items-center gap-4" testID="trends.section.seal" accessible={false} accessibilityRole="none">
+    <View className="-mx-4 items-center gap-4 px-4" testID="trends.section.seal" accessible={false} accessibilityRole="none">
       <PeriodSeal
         counts={trends.themes.counts}
         shown={shownTheme}
         selected={selectedTheme}
         onSelect={chooseTheme}
         dates={sealDates}
+        themeName={(theme) => getDreamThemeLabel(theme, t) ?? theme}
         medalLabel={(theme) => {
           const count = trends.themes.counts[theme];
           return t(count === 0 ? 'trends.seal.medal_zero' : count === 1 ? 'trends.seal.medal_one' : 'trends.seal.medal', {
@@ -497,38 +501,40 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   );
 
   const nightsSection = (
-    <View ref={nightsRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
-      <TrendsNights trends={trends} lit={nightsLit} reduced={reduced} ink={ink} onAccent={noctalia.action.primaryText}
-        t={t} formatDate={formatDate} formatNumber={formatNumber} locale={locale}
-        onOpenDream={openDream} onCapture={capture} />
+    <View ref={nightsRef} collapsable={false} onLayout={onRevealLayout}>
+      <TrendsFold id="nights" title={t('trends.section.nights')} ink={ink}>
+        <TrendsNights trends={trends} lit={nightsLit} reduced={reduced} ink={ink} onAccent={noctalia.action.primaryText}
+          t={t} formatDate={formatDate} formatNumber={formatNumber} locale={locale}
+          onOpenDream={openDream} onCapture={capture} />
+      </TrendsFold>
     </View>
   );
 
-  const returnsSection = (
-    <View ref={returnsRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
-      <TrendsReturns trends={trends} symbols={periodSymbols} lit={returnsLit || reduced} ink={ink} t={t}
-        formatNumber={formatNumber}
-        onOpenUnanalyzed={() => openJournal(trends, { analysis: 'unanalyzed' })}
-        onOpenType={(type: DreamType) => openJournal(trends, { dreamType: type, analysis: 'analyzed' })}
-        onOpenSymbol={setOpenSymbol}
-        plusHint={analysesUsedUp && trends.patterns.unrequested > 0 ? {
-          text: t(trends.patterns.unrequested === 1 ? 'trends.returns.plus_hint_one' : 'trends.returns.plus_hint', {
-            date: formatQuotaResetDate(locale),
-            count: formatNumber(trends.patterns.unrequested),
-          }),
-          cta: t('trends.returns.plus_cta'),
-          onPress: () => router.push(buildPaywallHref('stats_profile')),
-        } : undefined} />
-    </View>
-  );
+  const unreadCount = trends.patterns.unrequested;
+  const analysisHint = analysesUsedUp && unreadCount > 0 ? (
+    <PressableScale testID="trends.sky.plusHint" accessibilityRole="button"
+      onPress={() => router.push(buildPaywallHref('stats_profile'))}
+      className="min-h-[60px] flex-row items-center gap-3 border-y border-line py-3">
+      <IconSymbol name="sparkles" size={18} color={ink} />
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text className="text-body-sm leading-[20px] font-sans text-ivory">
+          {t(unreadCount === 1 ? 'trends.returns.plus_hint_one' : 'trends.returns.plus_hint', {
+            date: formatQuotaResetDate(locale), count: formatNumber(unreadCount),
+          })}
+        </Text>
+        <Text className="text-body-sm font-sans-medium text-champagne-on">{t('trends.returns.plus_cta')}</Text>
+      </View>
+      <IconSymbol name="chevron.right" size={14} color={ink} />
+    </PressableScale>
+  ) : null;
 
   const skySection = (
-    <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className={skyFirst ? '' : 'border-t border-line pt-7'}>
+    <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="pb-2">
       <SkyJourney sky={sky} journal={dreams} lit={skyLit || skyFirst} onScreen={onScreen && openSymbol === null} reduced={reduced}
         language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
         skyTitleInHeader={skyFirst} firstDream={dreams.length === 1} periodUnread={trends.patterns.unanalyzed}
         firstNights={skyFirst && sky.stars.length <= 3} focusIndex={focusIndex} onChangePage={switchPage}
-        pair={pair} onReadTogether={previewPair}
+        pair={pair} onReadTogether={previewPair} analysisHint={analysisHint}
         t={t} formatNumber={formatNumber}
         formatDate={formatDate} onOpenDream={previewDream}
         onOpenUnanalyzed={() => openJournal(trends, { analysis: 'unanalyzed' })}
@@ -540,8 +546,8 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   );
 
   const constellationsSection = (
-    <View className="gap-5 border-t border-line pt-7">
-      <TrendsConstellations weeks={formedWeeks} goal={CONSTELLATION_NIGHTS}
+    <View className="gap-2">
+      <TrendsConstellations weeks={formedWeeks} goal={CONSTELLATION_NIGHTS} ink={ink}
         t={t} formatNumber={formatNumber} nameOf={nameOfWeek} datesOf={datesOfWeek} onOpenWeek={previewWeek} />
       <AtlasEntryRow count={atlasCount} t={t} formatNumber={formatNumber} chevron={noctalia.text.tertiary} onOpen={openAtlas} />
     </View>
@@ -590,38 +596,26 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
               </PressableScale>
             </View>
           ) : (
-            <View className="gap-8 px-5 pb-5 pt-2">
+            <View className="gap-4 px-5 pb-5 pt-2">
               <View className="gap-5">
                 {skyFirst ? <View pointerEvents={catchingUp ? 'none' : 'auto'}>{skySection}</View> : null}
                 {periodSection}
                 <TrendsFigures trends={trends} entrance reduced={reduced} stacked={largeText}
                   t={t} formatNumber={formatNumber} formatDate={formatDate} />
+                <View pointerEvents={catchingUp ? 'none' : 'auto'}>{sealSection}</View>
               </View>
-              {tabletLayout.twoColumns ? (
-                // On a tablet on its side the period's seal faces its nights, and each
-                // reading faces the next instead of trailing down one long column.
-                <View className="flex-row items-start gap-10" pointerEvents={catchingUp ? 'none' : 'auto'}>
-                  <View className="min-w-0 flex-1 gap-8">
-                    {sealSection}
-                    {returnsSection}
-                    {constellationsSection}
-                  </View>
-                  <View className="min-w-0 flex-1 gap-8">
+              <View pointerEvents={catchingUp ? 'none' : 'auto'}>
+                {!skyFirst ? skySection : null}
+                <View className={tabletLayout.twoColumns ? 'flex-row items-start gap-10' : ''}>
+                  <View className={tabletLayout.twoColumns ? 'min-w-0 flex-1' : ''}>
                     {nightsSection}
-                    {!skyFirst ? skySection : null}
+                  </View>
+                  <View className={tabletLayout.twoColumns ? 'min-w-0 flex-1 gap-5' : 'gap-5'}>
+                    {constellationsSection}
                     {moonLettersSection}
                   </View>
                 </View>
-              ) : (
-                <View className="gap-8" pointerEvents={catchingUp ? 'none' : 'auto'}>
-                  {sealSection}
-                  {nightsSection}
-                  {returnsSection}
-                  {!skyFirst ? skySection : null}
-                  {constellationsSection}
-                  {moonLettersSection}
-                </View>
-              )}
+              </View>
               {compact ? <View testID="trends.layout.compact" /> : null}
             </View>
           )}
@@ -629,7 +623,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
       </HeaderScrollView>
       {symbolIndex ? (
         <DreamSymbolSheet index={symbolIndex} dream={null} linkKey={openSymbol} onSelect={setOpenSymbol}
-          onClose={() => setOpenSymbol(null)} />
+          onClose={() => setOpenSymbol(null)} onOpenDream={openDream} />
       ) : null}
     </View>
   );

@@ -1,0 +1,200 @@
+{
+  "id": "eggs",
+  "category": "objects",
+  "priority": 2,
+  "relatedSymbols": ["bird", "pregnancy", "birth", "baby", "eating"],
+  "locales": {
+    "fr": {
+      "slug": "oeufs",
+      "name": "Œufs",
+      "seoTitle": "œufs, d'œufs cassés, d'œufs dans un nid ou qui éclosent",
+      "documentTitle": "Rêver d'œufs : cassés, dans un nid, éclosion",
+      "documentMetaDescription": "Rêver d'œufs cassés, d'œufs dans un nid, d'œufs qui éclosent, d'en ramasser ou d'en manger : ce que la scène peut dire d'un projet fragile qui se prépare.",
+      "shortDescription": "Des œufs en rêve, c'est une coquille tiède dans la main, un nid que l'on découvre, une fissure qui s'élargit ou un jaune qui s'étale au sol. Ce rêve est souvent associé à ce qui est en préparation, à un potentiel fragile et à la patience. Regardez d'abord si les œufs étaient intacts, cassés ou en train d'éclore.",
+      "askYourself": [
+        "Les œufs étaient-ils intacts, fêlés, cassés ou en train d'éclore ?",
+        "Est-ce que je les portais, les protégeais, les cherchais ou les cuisinais ?",
+        "Quel projet ou quelle idée ai-je en ce moment qui demande encore du temps et de la précaution ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'œufs ?", "Les œufs sont souvent associés à ce qui n'est pas encore né : un projet, une idée, une relation à ses débuts. Ils mettent en jeu la fragilité et le temps qu'il faut laisser. Le rêve n'annonce ni grossesse ni argent : regardez l'état des œufs et ce que vous en faisiez."],
+        ["Que signifie rêver d'œufs cassés ?", "Des œufs cassés rejoignent souvent la crainte d'avoir abîmé quelque chose de fragile par maladresse ou par précipitation : un projet lancé trop tôt, une parole de trop. Ils peuvent aussi dire qu'il faut bien casser la coquille pour avancer. Notez si vous les aviez cassés exprès ou par accident."],
+        ["Rêver d'œufs veut-il dire que je suis enceinte ?", "Non. Aucun rêve ne peut indiquer une grossesse, même si les œufs et les nids reviennent souvent chez les personnes qui y pensent, qui la désirent ou qui la redoutent. Le rêve reflète une préoccupation, pas un état du corps. Seul un test peut répondre à cette question."],
+        ["Que signifie rêver d'œufs qui éclosent ?", "Une coquille qui se fend met en scène le moment où ce qui se préparait devient visible. Le rêve peut accompagner un projet qui aboutit, une annonce ou une part de vous qui se montre. Regardez ce qui sortait de l'œuf, et si vous étiez prêt à vous en occuper."]
+      ],
+      "p": [
+        "<strong>Vous écartez la paille, il y a là trois œufs encore tièdes, et vous n'osez pas les prendre de peur de les fêler.</strong> Les œufs en rêve sont souvent associés à ce qui est en préparation, à un potentiel fragile et à la patience. C'est une association fréquente, pas une règle. Un projet que vous couvez, un désir d'enfant ou sa crainte, une boîte d'œufs sur le plan de travail, une recette des fêtes ou une idée dont vous n'avez encore parlé à personne suffisent à remplir le nid.",
+        "<strong>Les œufs étaient-ils intacts, et qu'en faisiez-vous ?</strong> Des œufs cassés rejoignent la crainte d'avoir abîmé quelque chose de fragile, ou l'idée qu'il faut briser la coquille pour avancer. Des œufs dans un nid mettent en avant ce que l'on protège et que l'on laisse mûrir. Des œufs qui éclosent montrent le moment où ce qui se préparait devient visible. En ramasser ou en acheter accompagne une récolte de possibilités, en manger ou en cuire le fait de se nourrir d'une idée ou de la mettre en œuvre. Des œufs pourris ramènent ce que l'on a laissé trop attendre. Aucune de ces scènes ne prédit une naissance ni un gain.",
+        "<strong>Les œufs, pas l'oiseau ni le bébé :</strong> l'[[s:bird|oiseau]] vole déjà, le [[s:baby|bébé]] est déjà là ; l'œuf est l'étape d'avant, quand tout est possible et rien n'est sûr. La [[s:pregnancy|grossesse]] en rêve se vit dans le corps, alors que l'œuf se tient à l'extérieur, dans la main ou dans un nid, et peut se perdre. La [[s:birth|naissance]] est le passage lui-même, l'œuf en est l'attente. Et [[s:eating|manger]] l'œuf fait passer du possible au concret : on ne couve plus, on se nourrit. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Des œufs cassés", "Les aviez-vous cassés exprès ou par accident ? Des œufs cassés rejoignent souvent la crainte d'avoir abîmé quelque chose de fragile par précipitation : un projet, une confiance. Ils peuvent aussi dire qu'il faut casser la coquille pour avancer. Qu'y avait-il à l'intérieur ?"],
+        ["Des œufs dans un nid", "Combien y en avait-il, et un oiseau veillait-il ? Des œufs dans un nid mettent en avant ce que l'on protège et que l'on laisse mûrir : un projet, une famille, une idée. Le rêve peut accompagner une période d'attente. Aviez-vous envie de les toucher, ou de les laisser tranquilles ?"],
+        ["Des œufs qui éclosent", "Qu'est-ce qui sortait de l'œuf ? Une coquille qui se fend met en scène le moment où ce qui se préparait devient visible : un projet qui aboutit, une annonce, une part de vous. Un animal inattendu peut dire une surprise. Étiez-vous prêt à vous en occuper ?"],
+        ["Ramasser ou acheter des œufs", "En aviez-vous beaucoup, et les portiez-vous avec précaution ? Ramasser des œufs peut accompagner une période où les possibilités s'accumulent. Les porter tous dans le même panier rejoint parfois la crainte de tout miser sur une seule chose. En avez-vous fait tomber ?"],
+        ["Manger ou cuire des œufs", "Pour qui cuisiniez-vous ? Cuire un œuf, c'est transformer un potentiel en quelque chose de concret et de nourrissant. Le rêve peut accompagner une idée que vous mettez enfin en œuvre. Il peut aussi venir d'une simple faim. L'œuf était-il cuit comme vous le vouliez ?"],
+        ["Des œufs pourris", "Depuis quand étaient-ils là ? Des œufs pourris ramènent souvent ce que l'on a laissé trop attendre : un projet abandonné, une occasion passée, une promesse qui a tourné. L'odeur dit qu'on ne peut plus l'ignorer. Qu'avez-vous laissé de côté et qui demande à être tranché ?"]
+      ]
+    },
+    "en": {
+      "slug": "eggs",
+      "name": "Eggs",
+      "seoTitle": "eggs, broken eggs, eggs in a nest or eggs hatching",
+      "documentTitle": "Dreaming About Eggs: Broken, Nest, Hatching",
+      "documentMetaDescription": "Dreaming of broken eggs, eggs in a nest, eggs hatching, collecting or eating eggs: what the scene may say about something fragile that is in the making.",
+      "shortDescription": "Eggs in a dream are a warm shell in your hand, a nest you come across, a crack that widens or a yolk spreading on the floor. They are often associated with what is in the making, fragile potential and patience. Look first at whether the eggs were whole, broken or hatching.",
+      "askYourself": [
+        "Were the eggs whole, cracked, broken or hatching?",
+        "Was I carrying them, protecting them, looking for them or cooking them?",
+        "Which project or idea of mine still needs time and careful handling?"
+      ],
+      "faq": [
+        ["What does it mean to dream about eggs?", "Eggs are often associated with what is not yet born: a project, an idea, a relationship in its early days. They bring up fragility and the time things need. The dream does not predict a pregnancy or money: look at the state of the eggs and what you were doing with them."],
+        ["What does it mean to dream of broken eggs?", "Broken eggs often join a fear of having damaged something fragile through clumsiness or haste: a project launched too soon, a word too many. They can also say that a shell has to break for things to move on. Note whether you broke them on purpose or by accident."],
+        ["Does dreaming of eggs mean I am pregnant?", "No. No dream can indicate a pregnancy, even though eggs and nests often come up for people who are thinking about one, hoping for one or dreading one. The dream reflects a concern, not a state of the body. Only a test can answer that question."],
+        ["What does it mean to dream of eggs hatching?", "A shell splitting open stages the moment when what was in the making becomes visible. The dream can go with a project coming to fruition, an announcement, or a side of you showing itself. Look at what came out of the egg, and whether you were ready to look after it."]
+      ],
+      "p": [
+        "<strong>You part the straw, there are three eggs still warm, and you do not dare pick them up for fear of cracking them.</strong> Eggs in a dream are often associated with what is in the making, fragile potential and patience. That is a common association, not a rule. A project you are nursing, a wish for a child or the fear of one, a box of eggs on the worktop, a holiday recipe or an idea you have not yet told anyone about are enough to fill the nest.",
+        "<strong>Were the eggs whole, and what were you doing with them?</strong> Broken eggs join the fear of having damaged something fragile, or the idea that a shell has to break for things to move on. Eggs in a nest bring forward what you protect and leave to mature. Eggs hatching show the moment when what was in the making becomes visible. Collecting or buying them goes with gathering possibilities, eating or cooking them with feeding on an idea or putting it to work. Rotten eggs bring back what was left waiting too long. None of these scenes predicts a birth or a windfall.",
+        "<strong>Eggs, not the bird or the baby:</strong> the [[s:bird|bird]] already flies, the [[s:baby|baby]] is already here; the egg is the stage before, when everything is possible and nothing is certain. [[s:pregnancy|Pregnancy]] in a dream is lived inside the body, whereas an egg is held outside, in a hand or a nest, and can be lost. [[s:birth|Birth]] is the passage itself; the egg is the waiting. And [[s:eating|eating]] the egg moves from the possible to the concrete: you are no longer brooding, you are feeding yourself. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Broken eggs", "Did you break them on purpose or by accident? Broken eggs often join a fear of having damaged something fragile through haste: a project, someone's trust. They can also say that a shell has to break for things to move on. What was inside?"],
+        ["Eggs in a nest", "How many were there, and was a bird keeping watch? Eggs in a nest bring forward what you protect and leave to mature: a project, a family, an idea. The dream can go with a period of waiting. Did you want to touch them, or to leave them alone?"],
+        ["Eggs hatching", "What came out of the egg? A shell splitting open stages the moment when what was in the making becomes visible: a project coming to fruition, an announcement, a side of you. An unexpected animal can point to a surprise. Were you ready to look after it?"],
+        ["Collecting or buying eggs", "Did you have a lot, and were you carrying them carefully? Collecting eggs can go with a time when possibilities are piling up. Carrying them all in one basket sometimes joins a fear of staking everything on one thing. Did you drop any?"],
+        ["Eating or cooking eggs", "Who were you cooking for? Cooking an egg turns potential into something concrete and nourishing. The dream can go with an idea you are finally putting to work. It can also come from plain hunger. Was the egg done the way you wanted?"],
+        ["Rotten eggs", "How long had they been there? Rotten eggs often bring back what was left waiting too long: an abandoned project, a missed chance, a promise that went sour. The smell says it can no longer be ignored. What have you set aside that now needs a decision?"]
+      ]
+    },
+    "es": {
+      "slug": "huevos",
+      "name": "Huevos",
+      "seoTitle": "huevos, huevos rotos, huevos en un nido o que eclosionan",
+      "documentTitle": "Soñar con huevos: rotos, en un nido, eclosión",
+      "documentMetaDescription": "Soñar con huevos rotos, huevos en un nido, huevos que eclosionan, recogerlos o comerlos: qué puede decir la escena de algo frágil que se está gestando.",
+      "shortDescription": "Los huevos en sueños son una cáscara tibia en la mano, un nido que descubres, una grieta que se abre o una yema que se extiende por el suelo. Se asocian a menudo con lo que está en preparación, un potencial frágil y la paciencia. Fíjate primero en si los huevos estaban enteros, rotos o eclosionando.",
+      "askYourself": [
+        "¿Los huevos estaban enteros, agrietados, rotos o eclosionando?",
+        "¿Los llevaba, los protegía, los buscaba o los cocinaba?",
+        "¿Qué proyecto o idea tengo ahora mismo que aún pide tiempo y cuidado?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con huevos?", "Los huevos se asocian a menudo con lo que aún no ha nacido: un proyecto, una idea, una relación en sus comienzos. Ponen en juego la fragilidad y el tiempo que hay que dejar. El sueño no anuncia embarazo ni dinero: fíjate en el estado de los huevos y en qué hacías con ellos."],
+        ["¿Qué significa soñar con huevos rotos?", "Los huevos rotos suelen unirse al miedo a haber estropeado algo frágil por torpeza o por prisa: un proyecto lanzado demasiado pronto, una palabra de más. También pueden decir que hay que romper la cáscara para avanzar. Anota si los habías roto a propósito o sin querer."],
+        ["¿Soñar con huevos significa que estoy embarazada?", "No. Ningún sueño puede indicar un embarazo, aunque los huevos y los nidos aparezcan a menudo en personas que piensan en ello, lo desean o lo temen. El sueño refleja una preocupación, no un estado del cuerpo. Solo una prueba puede responder a esa pregunta."],
+        ["¿Qué significa soñar con huevos que eclosionan?", "Una cáscara que se abre pone en escena el momento en que lo que se preparaba se hace visible. El sueño puede acompañar un proyecto que cuaja, un anuncio o una parte de ti que se muestra. Fíjate en qué salía del huevo, y en si estabas preparado para cuidarlo."]
+      ],
+      "p": [
+        "<strong>Apartas la paja, hay tres huevos todavía tibios, y no te atreves a cogerlos por miedo a agrietarlos.</strong> Los huevos en sueños se asocian a menudo con lo que está en preparación, un potencial frágil y la paciencia. Es una asociación frecuente, no una regla. Un proyecto que estás incubando, el deseo de un hijo o el miedo a tenerlo, una huevera en la encimera, una receta de las fiestas o una idea que aún no le has contado a nadie bastan para llenar el nido.",
+        "<strong>¿Los huevos estaban enteros, y qué hacías con ellos?</strong> Los huevos rotos se unen al miedo a haber estropeado algo frágil, o a la idea de que hay que romper la cáscara para avanzar. Los huevos en un nido ponen delante lo que proteges y dejas madurar. Los huevos que eclosionan muestran el momento en que lo que se preparaba se hace visible. Recogerlos o comprarlos acompaña una cosecha de posibilidades, comerlos o cocinarlos el alimentarte de una idea o ponerla en práctica. Los huevos podridos traen lo que dejaste esperar demasiado. Ninguna de estas escenas anuncia un nacimiento ni una ganancia.",
+        "<strong>Los huevos, no el pájaro ni el bebé:</strong> el [[s:bird|pájaro]] ya vuela, el [[s:baby|bebé]] ya está aquí; el huevo es la etapa anterior, cuando todo es posible y nada es seguro. El [[s:pregnancy|embarazo]] en sueños se vive dentro del cuerpo, mientras que el huevo se sostiene fuera, en la mano o en un nido, y puede perderse. El [[s:birth|nacimiento]] es el paso mismo; el huevo es la espera. Y [[s:eating|comer]] el huevo pasa de lo posible a lo concreto: ya no incubas, te alimentas. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Huevos rotos", "¿Los habías roto a propósito o sin querer? Los huevos rotos suelen unirse al miedo a haber estropeado algo frágil por prisa: un proyecto, una confianza. También pueden decir que hay que romper la cáscara para avanzar. ¿Qué había dentro?"],
+        ["Huevos en un nido", "¿Cuántos había, y vigilaba algún pájaro? Los huevos en un nido ponen delante lo que proteges y dejas madurar: un proyecto, una familia, una idea. El sueño puede acompañar una época de espera. ¿Tenías ganas de tocarlos, o de dejarlos tranquilos?"],
+        ["Huevos que eclosionan", "¿Qué salía del huevo? Una cáscara que se abre pone en escena el momento en que lo que se preparaba se hace visible: un proyecto que cuaja, un anuncio, una parte de ti. Un animal inesperado puede señalar una sorpresa. ¿Estabas preparado para cuidarlo?"],
+        ["Recoger o comprar huevos", "¿Tenías muchos, y los llevabas con cuidado? Recoger huevos puede acompañar una época en la que se acumulan las posibilidades. Llevarlos todos en la misma cesta se une a veces al miedo a apostarlo todo a una sola cosa. ¿Se te cayó alguno?"],
+        ["Comer o cocinar huevos", "¿Para quién cocinabas? Cocinar un huevo convierte un potencial en algo concreto y que alimenta. El sueño puede acompañar una idea que por fin pones en práctica. También puede venir de simple hambre. ¿Estaba el huevo como tú querías?"],
+        ["Huevos podridos", "¿Cuánto tiempo llevaban ahí? Los huevos podridos suelen traer lo que dejaste esperar demasiado: un proyecto abandonado, una ocasión perdida, una promesa que se torció. El olor dice que ya no se puede ignorar. ¿Qué has dejado de lado y pide ahora una decisión?"]
+      ]
+    },
+    "de": {
+      "slug": "eier",
+      "name": "Eier",
+      "seoTitle": "Eiern, zerbrochenen Eiern, Eiern im Nest oder schlüpfenden Küken",
+      "documentTitle": "Von Eiern träumen: zerbrochen, Nest, Schlüpfen",
+      "documentMetaDescription": "Von zerbrochenen Eiern, Eiern im Nest, schlüpfenden Eiern, vom Eiersammeln oder Eieressen träumen: was die Szene über etwas Zerbrechliches sagen kann.",
+      "shortDescription": "Eier im Traum sind eine warme Schale in der Hand, ein Nest, das du entdeckst, ein Riss, der breiter wird, oder ein Dotter, der sich auf dem Boden ausbreitet. Der Traum wird oft mit etwas verbunden, das im Entstehen ist, mit zerbrechlichem Potenzial und Geduld. Achte zuerst darauf, ob die Eier heil, zerbrochen oder am Schlüpfen waren.",
+      "askYourself": [
+        "Waren die Eier heil, angeknackst, zerbrochen oder am Schlüpfen?",
+        "Habe ich sie getragen, beschützt, gesucht oder zubereitet?",
+        "Welches Vorhaben oder welche Idee von mir braucht noch Zeit und Vorsicht?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Eiern zu träumen?", "Eier werden oft mit dem verbunden, was noch nicht geboren ist: einem Vorhaben, einer Idee, einer Beziehung in ihren Anfängen. Sie bringen Zerbrechlichkeit ins Spiel und die Zeit, die etwas braucht. Der Traum sagt weder eine Schwangerschaft noch Geld voraus: Achte auf den Zustand der Eier und darauf, was du mit ihnen gemacht hast."],
+        ["Was bedeutet es, von zerbrochenen Eiern zu träumen?", "Zerbrochene Eier hängen oft mit der Angst zusammen, durch Ungeschick oder Eile etwas Zerbrechliches beschädigt zu haben: ein zu früh gestartetes Vorhaben, ein Wort zu viel. Sie können auch sagen, dass eine Schale brechen muss, damit es weitergeht. Notiere, ob du sie absichtlich oder aus Versehen zerbrochen hast."],
+        ["Bedeutet ein Traum von Eiern, dass ich schwanger bin?", "Nein. Kein Traum kann eine Schwangerschaft anzeigen, auch wenn Eier und Nester oft bei Menschen auftauchen, die daran denken, sie sich wünschen oder sie fürchten. Der Traum spiegelt eine Beschäftigung wider, keinen Zustand des Körpers. Nur ein Test kann diese Frage beantworten."],
+        ["Was bedeutet es, von schlüpfenden Eiern zu träumen?", "Eine aufbrechende Schale zeigt den Moment, in dem sichtbar wird, was im Entstehen war. Der Traum kann ein Vorhaben begleiten, das gelingt, eine Ankündigung oder eine Seite an dir, die sich zeigt. Achte darauf, was aus dem Ei kam und ob du bereit warst, dich darum zu kümmern."]
+      ],
+      "p": [
+        "<strong>Du schiebst das Stroh beiseite, da liegen drei noch warme Eier, und du traust dich nicht, sie aufzuheben, aus Angst, sie anzuknacksen.</strong> Eier im Traum werden oft mit etwas verbunden, das im Entstehen ist, mit zerbrechlichem Potenzial und Geduld. Das ist eine häufige Verbindung, keine Regel. Ein Vorhaben, das du ausbrütest, ein Kinderwunsch oder die Angst davor, ein Eierkarton auf der Arbeitsplatte, ein Rezept für die Feiertage oder eine Idee, von der du noch niemandem erzählt hast, reichen, um das Nest zu füllen.",
+        "<strong>Waren die Eier heil, und was hast du mit ihnen gemacht?</strong> Zerbrochene Eier hängen mit der Angst zusammen, etwas Zerbrechliches beschädigt zu haben, oder mit dem Gedanken, dass eine Schale brechen muss, damit es weitergeht. Eier im Nest rücken nach vorn, was du beschützt und reifen lässt. Schlüpfende Eier zeigen den Moment, in dem sichtbar wird, was im Entstehen war. Sie zu sammeln oder zu kaufen begleitet eine Ernte von Möglichkeiten, sie zu essen oder zuzubereiten, dass du dich von einer Idee nährst oder sie umsetzt. Faule Eier bringen zurück, was zu lange warten musste. Keine dieser Szenen sagt eine Geburt oder einen Gewinn voraus.",
+        "<strong>Eier, nicht der Vogel und nicht das Baby:</strong> Der [[s:bird|Vogel]] fliegt schon, das [[s:baby|Baby]] ist schon da; das Ei ist die Stufe davor, wenn alles möglich und nichts sicher ist. Eine [[s:pregnancy|Schwangerschaft]] wird im Traum im Körper erlebt, während das Ei außen gehalten wird, in der Hand oder im Nest, und verloren gehen kann. Die [[s:birth|Geburt]] ist der Übergang selbst, das Ei ist das Warten. Und das Ei zu [[s:eating|essen]] führt vom Möglichen zum Greifbaren: Du brütest nicht mehr, du nährst dich. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Zerbrochene Eier", "Hast du sie absichtlich oder aus Versehen zerbrochen? Zerbrochene Eier hängen oft mit der Angst zusammen, durch Eile etwas Zerbrechliches beschädigt zu haben: ein Vorhaben, ein Vertrauen. Sie können auch sagen, dass eine Schale brechen muss, damit es weitergeht. Was war darin?"],
+        ["Eier im Nest", "Wie viele waren es, und hat ein Vogel gewacht? Eier im Nest rücken nach vorn, was du beschützt und reifen lässt: ein Vorhaben, eine Familie, eine Idee. Der Traum kann eine Zeit des Wartens begleiten. Wolltest du sie berühren oder in Ruhe lassen?"],
+        ["Schlüpfende Eier", "Was kam aus dem Ei? Eine aufbrechende Schale zeigt den Moment, in dem sichtbar wird, was im Entstehen war: ein Vorhaben, das gelingt, eine Ankündigung, eine Seite an dir. Ein unerwartetes Tier kann auf eine Überraschung deuten. Warst du bereit, dich darum zu kümmern?"],
+        ["Eier sammeln oder kaufen", "Hattest du viele, und hast du sie vorsichtig getragen? Eier zu sammeln kann eine Zeit begleiten, in der sich Möglichkeiten häufen. Alle in einem Korb zu tragen hängt manchmal mit der Angst zusammen, alles auf eine Karte zu setzen. Ist dir eines heruntergefallen?"],
+        ["Eier essen oder zubereiten", "Für wen hast du gekocht? Ein Ei zuzubereiten verwandelt ein Potenzial in etwas Greifbares und Nährendes. Der Traum kann eine Idee begleiten, die du endlich umsetzt. Er kann auch schlicht vom Hunger kommen. War das Ei so, wie du es wolltest?"],
+        ["Faule Eier", "Wie lange lagen sie schon da? Faule Eier bringen oft zurück, was zu lange warten musste: ein aufgegebenes Vorhaben, eine verpasste Gelegenheit, ein Versprechen, das gekippt ist. Der Geruch sagt, dass es sich nicht mehr übergehen lässt. Was hast du liegen lassen, das jetzt eine Entscheidung braucht?"]
+      ]
+    },
+    "it": {
+      "slug": "uova",
+      "name": "Uova",
+      "seoTitle": "le uova, uova rotte, uova in un nido o che si schiudono",
+      "documentTitle": "Sognare uova: rotte, in un nido, che si schiudono",
+      "documentMetaDescription": "Sognare uova rotte, uova in un nido, uova che si schiudono, raccoglierle o mangiarle: cosa può dire la scena di qualcosa di fragile che si prepara.",
+      "shortDescription": "Le uova in sogno sono un guscio tiepido in mano, un nido che scopri, una crepa che si allarga o un tuorlo che si spande per terra. Vengono spesso associate a ciò che è in preparazione, a un potenziale fragile e alla pazienza. Guarda prima di tutto se le uova erano intere, rotte o in procinto di schiudersi.",
+      "askYourself": [
+        "Le uova erano intere, incrinate, rotte o si stavano schiudendo?",
+        "Le portavo, le proteggevo, le cercavo o le cucinavo?",
+        "Quale progetto o quale idea ho in questo periodo che chiede ancora tempo e cautela?"
+      ],
+      "faq": [
+        ["Cosa significa sognare le uova?", "Le uova vengono spesso associate a ciò che non è ancora nato: un progetto, un'idea, una relazione agli inizi. Mettono in gioco la fragilità e il tempo che bisogna lasciare. Il sogno non annuncia gravidanze né soldi: guarda lo stato delle uova e cosa ne facevi."],
+        ["Cosa significa sognare uova rotte?", "Le uova rotte si legano spesso alla paura di aver rovinato qualcosa di fragile per goffaggine o per fretta: un progetto lanciato troppo presto, una parola di troppo. Possono anche dire che bisogna rompere il guscio per andare avanti. Annota se le avevi rotte apposta o per sbaglio."],
+        ["Sognare le uova significa che sono incinta?", "No. Nessun sogno può indicare una gravidanza, anche se uova e nidi compaiono spesso in chi ci pensa, la desidera o la teme. Il sogno riflette una preoccupazione, non uno stato del corpo. Solo un test può rispondere a questa domanda."],
+        ["Cosa significa sognare uova che si schiudono?", "Un guscio che si apre mette in scena il momento in cui ciò che si preparava diventa visibile. Il sogno può accompagnare un progetto che va in porto, un annuncio o una parte di te che si mostra. Guarda cosa usciva dall'uovo, e se eri pronto a occupartene."]
+      ],
+      "p": [
+        "<strong>Scosti la paglia, ci sono tre uova ancora tiepide, e non osi prenderle per paura di incrinarle.</strong> Le uova in sogno vengono spesso associate a ciò che è in preparazione, a un potenziale fragile e alla pazienza. È un'associazione frequente, non una regola. Un progetto che stai covando, il desiderio di un figlio o la sua paura, una confezione di uova sul piano della cucina, una ricetta delle feste o un'idea di cui non hai ancora parlato a nessuno bastano a riempire il nido.",
+        "<strong>Le uova erano intere, e cosa ne facevi?</strong> Le uova rotte si legano alla paura di aver rovinato qualcosa di fragile, o all'idea che bisogna rompere il guscio per andare avanti. Le uova in un nido mettono avanti ciò che proteggi e lasci maturare. Le uova che si schiudono mostrano il momento in cui ciò che si preparava diventa visibile. Raccoglierle o comprarle accompagna una raccolta di possibilità, mangiarle o cucinarle il nutrirsi di un'idea o metterla in pratica. Le uova marce riportano ciò che hai lasciato aspettare troppo. Nessuna di queste scene prevede una nascita o un guadagno.",
+        "<strong>Le uova, non l'uccello né il bambino:</strong> l'[[s:bird|uccello]] vola già, il [[s:baby|neonato]] è già qui; l'uovo è la fase prima, quando tutto è possibile e niente è certo. La [[s:pregnancy|gravidanza]] in sogno si vive dentro il corpo, mentre l'uovo si tiene fuori, in mano o in un nido, e si può perdere. La [[s:birth|nascita]] è il passaggio stesso; l'uovo è l'attesa. E [[s:eating|mangiare]] l'uovo fa passare dal possibile al concreto: non covi più, ti nutri. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Uova rotte", "Le avevi rotte apposta o per sbaglio? Le uova rotte si legano spesso alla paura di aver rovinato qualcosa di fragile per fretta: un progetto, una fiducia. Possono anche dire che bisogna rompere il guscio per andare avanti. Cosa c'era dentro?"],
+        ["Uova in un nido", "Quante erano, e c'era un uccello a vegliare? Le uova in un nido mettono avanti ciò che proteggi e lasci maturare: un progetto, una famiglia, un'idea. Il sogno può accompagnare un periodo di attesa. Avevi voglia di toccarle, o di lasciarle tranquille?"],
+        ["Uova che si schiudono", "Cosa usciva dall'uovo? Un guscio che si apre mette in scena il momento in cui ciò che si preparava diventa visibile: un progetto che va in porto, un annuncio, una parte di te. Un animale inatteso può indicare una sorpresa. Eri pronto a occupartene?"],
+        ["Raccogliere o comprare uova", "Ne avevi tante, e le portavi con attenzione? Raccogliere uova può accompagnare un periodo in cui le possibilità si accumulano. Portarle tutte nello stesso paniere si lega a volte alla paura di puntare tutto su una cosa sola. Te ne è caduta qualcuna?"],
+        ["Mangiare o cucinare uova", "Per chi cucinavi? Cuocere un uovo trasforma un potenziale in qualcosa di concreto e nutriente. Il sogno può accompagnare un'idea che finalmente metti in pratica. Può anche nascere da semplice fame. L'uovo era cotto come volevi?"],
+        ["Uova marce", "Da quanto erano lì? Le uova marce riportano spesso ciò che hai lasciato aspettare troppo: un progetto abbandonato, un'occasione passata, una promessa andata a male. L'odore dice che non si può più ignorare. Cosa hai messo da parte che ora chiede una decisione?"]
+      ]
+    },
+    "pt": {
+      "slug": "ovos",
+      "name": "Ovos",
+      "seoTitle": "ovos, ovos quebrados, ovos no ninho ou chocando",
+      "documentTitle": "Sonhar com ovos: quebrados, no ninho, chocando",
+      "documentMetaDescription": "Sonhou com ovos quebrados, ovos no ninho, ovos chocando, que recolhia ou comia ovos? Veja o que a cena pode dizer sobre algo frágil que está se formando.",
+      "shortDescription": "Ovos em sonho são uma casca morna na mão, um ninho que você descobre, uma rachadura que aumenta ou uma gema que se espalha pelo chão. Eles costumam ser associados ao que está em preparação, a um potencial frágil e à paciência. Observe primeiro se os ovos estavam inteiros, quebrados ou chocando.",
+      "askYourself": [
+        "Os ovos estavam inteiros, rachados, quebrados ou chocando?",
+        "Eu carregava, protegia, procurava ou cozinhava esses ovos?",
+        "Que projeto ou ideia eu tenho agora que ainda pede tempo e cuidado?"
+      ],
+      "faq": [
+        ["O que significa sonhar com ovos?", "Ovos costumam ser associados ao que ainda não nasceu: um projeto, uma ideia, um relacionamento no começo. Eles põem em jogo a fragilidade e o tempo que é preciso dar. O sonho não anuncia gravidez nem dinheiro: observe o estado dos ovos e o que você fazia com eles."],
+        ["O que significa sonhar com ovos quebrados?", "Ovos quebrados costumam se ligar ao medo de ter estragado algo frágil por descuido ou por pressa: um projeto lançado cedo demais, uma palavra a mais. Eles também podem dizer que é preciso quebrar a casca para avançar. Anote se você quebrou de propósito ou sem querer."],
+        ["Sonhar com ovos quer dizer que estou grávida?", "Não. Nenhum sonho pode indicar uma gravidez, mesmo que ovos e ninhos apareçam muito para quem pensa nisso, deseja ou teme engravidar. O sonho reflete uma preocupação, não um estado do corpo. Só um teste pode responder a essa pergunta."],
+        ["O que significa sonhar com ovos chocando?", "Uma casca que se abre encena o momento em que aquilo que estava em preparação fica visível. O sonho pode acompanhar um projeto que dá certo, um anúncio ou um lado seu que aparece. Observe o que saía do ovo, e se você estava pronto para cuidar daquilo."]
+      ],
+      "p": [
+        "<strong>Você afasta a palha, há três ovos ainda mornos, e você não tem coragem de pegar com medo de rachar.</strong> Ovos em sonho costumam ser associados ao que está em preparação, a um potencial frágil e à paciência. É uma associação frequente, não uma regra. Um projeto que você está chocando, o desejo de um filho ou o medo de ter um, uma caixa de ovos na bancada, uma receita das festas ou uma ideia que você ainda não contou a ninguém bastam para encher o ninho.",
+        "<strong>Os ovos estavam inteiros, e o que você fazia com eles?</strong> Ovos quebrados se ligam ao medo de ter estragado algo frágil, ou à ideia de que é preciso quebrar a casca para avançar. Ovos no ninho põem na frente o que você protege e deixa amadurecer. Ovos chocando mostram o momento em que aquilo que estava em preparação fica visível. Recolher ou comprar ovos acompanha uma colheita de possibilidades, comer ou cozinhar ovos o alimentar-se de uma ideia ou colocá-la em prática. Ovos podres trazem de volta o que você deixou esperando tempo demais. Nenhuma dessas cenas prevê nascimento ou ganho.",
+        "<strong>Os ovos, não o pássaro nem o bebê:</strong> o pássaro já voa, o bebê já está aqui; o ovo é a etapa anterior, quando tudo é possível e nada é certo. A gravidez em sonho é vivida dentro do corpo, enquanto o ovo fica do lado de fora, na mão ou em um ninho, e pode se perder. O nascimento é a passagem em si; o ovo é a espera, com tudo o que ela tem de incerto. E comer o ovo passa do possível para o concreto: você não choca mais, você se alimenta. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Ovos quebrados", "Você quebrou de propósito ou sem querer? Ovos quebrados costumam se ligar ao medo de ter estragado algo frágil por pressa: um projeto, uma confiança. Eles também podem dizer que é preciso quebrar a casca para avançar. O que havia dentro?"],
+        ["Ovos no ninho", "Quantos eram, e havia um pássaro vigiando? Ovos no ninho põem na frente o que você protege e deixa amadurecer: um projeto, uma família, uma ideia. O sonho pode acompanhar uma fase de espera. Você tinha vontade de tocar nos ovos, ou de deixá-los quietos?"],
+        ["Ovos chocando", "O que saía do ovo? Uma casca que se abre encena o momento em que aquilo que estava em preparação fica visível: um projeto que dá certo, um anúncio, um lado seu. Um animal inesperado pode apontar para uma surpresa. Você estava pronto para cuidar daquilo?"],
+        ["Recolher ou comprar ovos", "Você tinha muitos, e carregava com cuidado? Recolher ovos pode acompanhar uma fase em que as possibilidades se acumulam. Levar todos na mesma cesta às vezes se liga ao medo de apostar tudo em uma coisa só. Você deixou algum cair?"],
+        ["Comer ou cozinhar ovos", "Para quem você cozinhava? Cozinhar um ovo transforma um potencial em algo concreto e que alimenta. O sonho pode acompanhar uma ideia que você finalmente coloca em prática. Ele também pode vir de simples fome. O ovo estava do jeito que você queria?"],
+        ["Ovos podres", "Há quanto tempo eles estavam ali? Ovos podres costumam trazer de volta o que você deixou esperando tempo demais: um projeto abandonado, uma chance perdida, uma promessa que azedou. O cheiro diz que não dá mais para ignorar. O que você deixou de lado e agora pede uma decisão?"]
+      ]
+    }
+  }
+}

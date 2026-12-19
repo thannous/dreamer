@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Rollout report of the 240 dream symbols: for each id, its lot (docs-src/config/symbol-rollout.json),
+// Rollout report for the dream dictionary: for each id, its lot (docs-src/config/symbol-rollout.json),
 // then what the repository shows: the catalog in each published language, the atlas (tiger or pilot)
 // and the languages that have its words (symbol-atlas-locales.json), each scene's card in each
 // language, the eight paintings of the shared manifest, then three recorded stages: QA and approval

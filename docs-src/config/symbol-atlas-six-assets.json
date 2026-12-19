@@ -24854,5 +24854,2085 @@
         "960": "/img/symbols/atlas-six-v2/witch/accent-960-9d441373efc0.webp"
       }
     }
+  },
+  "alcohol": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/alcohol/hero-400-ce844d01b99e.avif",
+        "800": "/img/symbols/atlas-six-v2/alcohol/hero-800-8e50e58121e2.avif",
+        "1200": "/img/symbols/atlas-six-v2/alcohol/hero-1200-4700400f4a7a.avif",
+        "1672": "/img/symbols/atlas-six-v2/alcohol/hero-1672-3ebc397d66e8.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/alcohol/hero-400-47576cd2c961.webp",
+        "800": "/img/symbols/atlas-six-v2/alcohol/hero-800-3899715d9fc1.webp",
+        "1200": "/img/symbols/atlas-six-v2/alcohol/hero-1200-bb0ca1e74b06.webp",
+        "1672": "/img/symbols/atlas-six-v2/alcohol/hero-1672-69fa0e43f803.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/alcohol/portrait-480-9c274d587d80.avif",
+        "800": "/img/symbols/atlas-six-v2/alcohol/portrait-800-b467938141e8.avif",
+        "941": "/img/symbols/atlas-six-v2/alcohol/portrait-941-9355c1d943a3.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/alcohol/portrait-480-79fbb35e48f5.webp",
+        "800": "/img/symbols/atlas-six-v2/alcohol/portrait-800-554578956caf.webp",
+        "941": "/img/symbols/atlas-six-v2/alcohol/portrait-941-575e953c55cf.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/alcohol/plate-700-227b0b998f4b.avif",
+        "1254": "/img/symbols/atlas-six-v2/alcohol/plate-1254-73aec3724ffa.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/alcohol/plate-700-99b43ac5bea7.webp",
+        "1254": "/img/symbols/atlas-six-v2/alcohol/plate-1254-ad9aed07df0a.webp"
+      }
+    },
+    "scene-being-drunk": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/alcohol/scene-being-drunk-320-6c40f4a23cda.avif",
+        "640": "/img/symbols/atlas-six-v2/alcohol/scene-being-drunk-640-0034488e8894.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/alcohol/scene-being-drunk-320-2b4edbcbf799.webp",
+        "640": "/img/symbols/atlas-six-v2/alcohol/scene-being-drunk-640-d03497a97f3a.webp"
+      }
+    },
+    "scene-drinking-again-after-quitting": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/alcohol/scene-drinking-again-after-quitting-320-8f668d8ac116.avif",
+        "640": "/img/symbols/atlas-six-v2/alcohol/scene-drinking-again-after-quitting-640-ea765685dfce.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/alcohol/scene-drinking-again-after-quitting-320-5d4da57b9307.webp",
+        "640": "/img/symbols/atlas-six-v2/alcohol/scene-drinking-again-after-quitting-640-15f6c4de9eb4.webp"
+      }
+    },
+    "scene-a-drunk-relative": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/alcohol/scene-a-drunk-relative-320-41347f5e4ece.avif",
+        "640": "/img/symbols/atlas-six-v2/alcohol/scene-a-drunk-relative-640-c5f224239eb7.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/alcohol/scene-a-drunk-relative-320-25f12a8aa3ef.webp",
+        "640": "/img/symbols/atlas-six-v2/alcohol/scene-a-drunk-relative-640-5b843ef67f4e.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/alcohol/layer-480-d59e7443b9a0.avif",
+        "960": "/img/symbols/atlas-six-v2/alcohol/layer-960-c73f82f38fca.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/alcohol/layer-480-e46c787da4f5.webp",
+        "960": "/img/symbols/atlas-six-v2/alcohol/layer-960-a1c0ec8f5974.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/alcohol/accent-480-98cfbbac2909.avif",
+        "960": "/img/symbols/atlas-six-v2/alcohol/accent-960-6e57ed4a5488.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/alcohol/accent-480-79181ead8ec5.webp",
+        "960": "/img/symbols/atlas-six-v2/alcohol/accent-960-9dfbd1be756c.webp"
+      }
+    }
+  },
+  "bull": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/bull/hero-400-6cad0bd99ffd.avif",
+        "800": "/img/symbols/atlas-six-v2/bull/hero-800-8f0f776730d2.avif",
+        "1200": "/img/symbols/atlas-six-v2/bull/hero-1200-547729bee9ff.avif",
+        "1672": "/img/symbols/atlas-six-v2/bull/hero-1672-0e0853af2031.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/bull/hero-400-2fe38a35e869.webp",
+        "800": "/img/symbols/atlas-six-v2/bull/hero-800-663532dda2ee.webp",
+        "1200": "/img/symbols/atlas-six-v2/bull/hero-1200-d780783469cc.webp",
+        "1672": "/img/symbols/atlas-six-v2/bull/hero-1672-b00dd12e61c6.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/bull/portrait-480-65e2ed20fa0c.avif",
+        "800": "/img/symbols/atlas-six-v2/bull/portrait-800-e0f9504141df.avif",
+        "941": "/img/symbols/atlas-six-v2/bull/portrait-941-314c02cf2466.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/bull/portrait-480-cc2d6a6eb6cb.webp",
+        "800": "/img/symbols/atlas-six-v2/bull/portrait-800-0ea8e55a850e.webp",
+        "941": "/img/symbols/atlas-six-v2/bull/portrait-941-3e019e33a8b1.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/bull/plate-700-dd04d1848009.avif",
+        "1254": "/img/symbols/atlas-six-v2/bull/plate-1254-7e92981351f3.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/bull/plate-700-c6787899ea6b.webp",
+        "1254": "/img/symbols/atlas-six-v2/bull/plate-1254-c5ca36675c17.webp"
+      }
+    },
+    "scene-a-bull-chasing-you": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/bull/scene-a-bull-chasing-you-320-5c8e25ce932a.avif",
+        "640": "/img/symbols/atlas-six-v2/bull/scene-a-bull-chasing-you-640-21bd20c7a42f.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/bull/scene-a-bull-chasing-you-320-b536a601870c.webp",
+        "640": "/img/symbols/atlas-six-v2/bull/scene-a-bull-chasing-you-640-23fa8f0180ad.webp"
+      }
+    },
+    "scene-a-black-bull": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/bull/scene-a-black-bull-320-45c7058aee5f.avif",
+        "640": "/img/symbols/atlas-six-v2/bull/scene-a-black-bull-640-301ff0cb2c53.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/bull/scene-a-black-bull-320-85b7b5c2920b.webp",
+        "640": "/img/symbols/atlas-six-v2/bull/scene-a-black-bull-640-0ab83f66ea06.webp"
+      }
+    },
+    "scene-bulls-loose-in-the-street": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/bull/scene-bulls-loose-in-the-street-320-51871a5a82bb.avif",
+        "640": "/img/symbols/atlas-six-v2/bull/scene-bulls-loose-in-the-street-640-37c14c4129d4.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/bull/scene-bulls-loose-in-the-street-320-0488612615f6.webp",
+        "640": "/img/symbols/atlas-six-v2/bull/scene-bulls-loose-in-the-street-640-13bf2933a1df.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/bull/layer-480-758cfba41d30.avif",
+        "960": "/img/symbols/atlas-six-v2/bull/layer-960-daffec1a29cd.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/bull/layer-480-e8b6c085dd19.webp",
+        "960": "/img/symbols/atlas-six-v2/bull/layer-960-6e909a00ea2a.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/bull/accent-480-dfabd94d7df3.avif",
+        "960": "/img/symbols/atlas-six-v2/bull/accent-960-881447b53655.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/bull/accent-480-08c0e3918ed1.webp",
+        "960": "/img/symbols/atlas-six-v2/bull/accent-960-677eb189854d.webp"
+      }
+    }
+  },
+  "cake": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/cake/hero-400-5b0b169938a5.avif",
+        "800": "/img/symbols/atlas-six-v2/cake/hero-800-b42be3d55e33.avif",
+        "1200": "/img/symbols/atlas-six-v2/cake/hero-1200-9662cc1e4981.avif",
+        "1672": "/img/symbols/atlas-six-v2/cake/hero-1672-99def46cb817.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/cake/hero-400-ee0202ca87a5.webp",
+        "800": "/img/symbols/atlas-six-v2/cake/hero-800-80681a40084d.webp",
+        "1200": "/img/symbols/atlas-six-v2/cake/hero-1200-d604a7607f02.webp",
+        "1672": "/img/symbols/atlas-six-v2/cake/hero-1672-74b3490adbc8.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/cake/portrait-480-99bbc263dda9.avif",
+        "800": "/img/symbols/atlas-six-v2/cake/portrait-800-8ae6e9895aaf.avif",
+        "941": "/img/symbols/atlas-six-v2/cake/portrait-941-3340302ac54e.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/cake/portrait-480-7cb845740491.webp",
+        "800": "/img/symbols/atlas-six-v2/cake/portrait-800-474d0eb79c56.webp",
+        "941": "/img/symbols/atlas-six-v2/cake/portrait-941-ffaf5bd11334.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/cake/plate-700-cdda01b6fe97.avif",
+        "1254": "/img/symbols/atlas-six-v2/cake/plate-1254-6440f5d9c2cb.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/cake/plate-700-707ee39371b9.webp",
+        "1254": "/img/symbols/atlas-six-v2/cake/plate-1254-1aad7a3f14ae.webp"
+      }
+    },
+    "scene-a-birthday-cake": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/cake/scene-a-birthday-cake-320-9fa20323a330.avif",
+        "640": "/img/symbols/atlas-six-v2/cake/scene-a-birthday-cake-640-f560b0eb9e8c.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/cake/scene-a-birthday-cake-320-665bb31902c8.webp",
+        "640": "/img/symbols/atlas-six-v2/cake/scene-a-birthday-cake-640-27506a5bef92.webp"
+      }
+    },
+    "scene-baking-a-cake": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/cake/scene-baking-a-cake-320-2aec818e8123.avif",
+        "640": "/img/symbols/atlas-six-v2/cake/scene-baking-a-cake-640-94bedfe8b468.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/cake/scene-baking-a-cake-320-e3629a3eaf28.webp",
+        "640": "/img/symbols/atlas-six-v2/cake/scene-baking-a-cake-640-f17425125fde.webp"
+      }
+    },
+    "scene-a-cake-you-cannot-eat": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/cake/scene-a-cake-you-cannot-eat-320-95601efde1b8.avif",
+        "640": "/img/symbols/atlas-six-v2/cake/scene-a-cake-you-cannot-eat-640-66e1eaba514a.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/cake/scene-a-cake-you-cannot-eat-320-7b8e3bff06e2.webp",
+        "640": "/img/symbols/atlas-six-v2/cake/scene-a-cake-you-cannot-eat-640-c8941d94f5c8.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/cake/layer-480-93af802ad80e.avif",
+        "960": "/img/symbols/atlas-six-v2/cake/layer-960-4b037f3a3217.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/cake/layer-480-a894f90f9443.webp",
+        "960": "/img/symbols/atlas-six-v2/cake/layer-960-4f3eb746c3e8.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/cake/accent-480-a24c1136b2b5.avif",
+        "960": "/img/symbols/atlas-six-v2/cake/accent-960-4b7488db9b9d.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/cake/accent-480-17378bb41e45.webp",
+        "960": "/img/symbols/atlas-six-v2/cake/accent-960-3c4ec8172419.webp"
+      }
+    }
+  },
+  "christmas": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/christmas/hero-400-612ab0d7e95f.avif",
+        "800": "/img/symbols/atlas-six-v2/christmas/hero-800-c709106ad43f.avif",
+        "1200": "/img/symbols/atlas-six-v2/christmas/hero-1200-ffbd89f36561.avif",
+        "1672": "/img/symbols/atlas-six-v2/christmas/hero-1672-aa909c31a6e3.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/christmas/hero-400-4d6d797ae70e.webp",
+        "800": "/img/symbols/atlas-six-v2/christmas/hero-800-0caea89a690a.webp",
+        "1200": "/img/symbols/atlas-six-v2/christmas/hero-1200-fa1c176d7772.webp",
+        "1672": "/img/symbols/atlas-six-v2/christmas/hero-1672-76aacadf5899.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/christmas/portrait-480-abd4fc487839.avif",
+        "800": "/img/symbols/atlas-six-v2/christmas/portrait-800-322e78ad9444.avif",
+        "941": "/img/symbols/atlas-six-v2/christmas/portrait-941-172a7b4601aa.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/christmas/portrait-480-e7bc9726c99c.webp",
+        "800": "/img/symbols/atlas-six-v2/christmas/portrait-800-e229a1f83090.webp",
+        "941": "/img/symbols/atlas-six-v2/christmas/portrait-941-f8b428013452.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/christmas/plate-700-ef39bbaeec89.avif",
+        "1254": "/img/symbols/atlas-six-v2/christmas/plate-1254-78eccede4df1.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/christmas/plate-700-58d4b973c8bb.webp",
+        "1254": "/img/symbols/atlas-six-v2/christmas/plate-1254-7a9c277a8cda.webp"
+      }
+    },
+    "scene-a-decorated-christmas-tree": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/christmas/scene-a-decorated-christmas-tree-320-fba8594b274a.avif",
+        "640": "/img/symbols/atlas-six-v2/christmas/scene-a-decorated-christmas-tree-640-fea499836f01.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/christmas/scene-a-decorated-christmas-tree-320-46fe5c67326a.webp",
+        "640": "/img/symbols/atlas-six-v2/christmas/scene-a-decorated-christmas-tree-640-be302525fd4e.webp"
+      }
+    },
+    "scene-christmas-with-a-loved-one-who-has-died": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/christmas/scene-christmas-with-a-loved-one-who-has-died-320-0b080d5e24ce.avif",
+        "640": "/img/symbols/atlas-six-v2/christmas/scene-christmas-with-a-loved-one-who-has-died-640-809c03c76cd0.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/christmas/scene-christmas-with-a-loved-one-who-has-died-320-0fda2a61f9fe.webp",
+        "640": "/img/symbols/atlas-six-v2/christmas/scene-christmas-with-a-loved-one-who-has-died-640-ac4f8aba2f3e.webp"
+      }
+    },
+    "scene-christmas-out-of-season": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/christmas/scene-christmas-out-of-season-320-8d33a140385a.avif",
+        "640": "/img/symbols/atlas-six-v2/christmas/scene-christmas-out-of-season-640-7144cda59bcc.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/christmas/scene-christmas-out-of-season-320-de1fae2d2130.webp",
+        "640": "/img/symbols/atlas-six-v2/christmas/scene-christmas-out-of-season-640-13c9d760b312.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/christmas/layer-480-01fc913bbd59.avif",
+        "960": "/img/symbols/atlas-six-v2/christmas/layer-960-59f896afc1be.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/christmas/layer-480-f371d38c7d53.webp",
+        "960": "/img/symbols/atlas-six-v2/christmas/layer-960-db089b0b54c9.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/christmas/accent-480-f27a66f994a9.avif",
+        "960": "/img/symbols/atlas-six-v2/christmas/accent-960-62d151be1a06.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/christmas/accent-480-5dd5be5eb298.webp",
+        "960": "/img/symbols/atlas-six-v2/christmas/accent-960-20efcc7db04c.webp"
+      }
+    }
+  },
+  "cleaning": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/cleaning/hero-400-56b79a3f5b68.avif",
+        "800": "/img/symbols/atlas-six-v2/cleaning/hero-800-716643e70a1f.avif",
+        "1200": "/img/symbols/atlas-six-v2/cleaning/hero-1200-6bac95f37ca2.avif",
+        "1672": "/img/symbols/atlas-six-v2/cleaning/hero-1672-34c53b9e89c0.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/cleaning/hero-400-fbae714e44e5.webp",
+        "800": "/img/symbols/atlas-six-v2/cleaning/hero-800-a876e7987393.webp",
+        "1200": "/img/symbols/atlas-six-v2/cleaning/hero-1200-34a80c1e0e21.webp",
+        "1672": "/img/symbols/atlas-six-v2/cleaning/hero-1672-e32c80956e65.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/cleaning/portrait-480-1b597115b170.avif",
+        "800": "/img/symbols/atlas-six-v2/cleaning/portrait-800-5e1c22bd7322.avif",
+        "941": "/img/symbols/atlas-six-v2/cleaning/portrait-941-b42462d87bea.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/cleaning/portrait-480-8771e1a58b5f.webp",
+        "800": "/img/symbols/atlas-six-v2/cleaning/portrait-800-fda51172728f.webp",
+        "941": "/img/symbols/atlas-six-v2/cleaning/portrait-941-71eb3cfd7087.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/cleaning/plate-700-7df148015d28.avif",
+        "1254": "/img/symbols/atlas-six-v2/cleaning/plate-1254-029caf90bc38.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/cleaning/plate-700-51648ff8ab80.webp",
+        "1254": "/img/symbols/atlas-six-v2/cleaning/plate-1254-cca39139194d.webp"
+      }
+    },
+    "scene-cleaning-the-house": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-the-house-320-1a691766321c.avif",
+        "640": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-the-house-640-12aa8a661b50.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-the-house-320-f7cefda52db8.webp",
+        "640": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-the-house-640-9e4935730dca.webp"
+      }
+    },
+    "scene-cleaning-someone-elses-home": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-someone-elses-home-320-1f0c20705f01.avif",
+        "640": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-someone-elses-home-640-f89c6ed5e092.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-someone-elses-home-320-80a46b98a39c.webp",
+        "640": "/img/symbols/atlas-six-v2/cleaning/scene-cleaning-someone-elses-home-640-ea6ac8a2bb63.webp"
+      }
+    },
+    "scene-dirt-that-keeps-coming-back": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/cleaning/scene-dirt-that-keeps-coming-back-320-24358acac981.avif",
+        "640": "/img/symbols/atlas-six-v2/cleaning/scene-dirt-that-keeps-coming-back-640-16855f7d21f3.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/cleaning/scene-dirt-that-keeps-coming-back-320-e7c4da541532.webp",
+        "640": "/img/symbols/atlas-six-v2/cleaning/scene-dirt-that-keeps-coming-back-640-952e7c1653b3.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/cleaning/layer-480-77de91974125.avif",
+        "960": "/img/symbols/atlas-six-v2/cleaning/layer-960-68a201e7a980.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/cleaning/layer-480-3a2024fd7d7d.webp",
+        "960": "/img/symbols/atlas-six-v2/cleaning/layer-960-3ae2755b0031.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/cleaning/accent-480-2a588f04c3fa.avif",
+        "960": "/img/symbols/atlas-six-v2/cleaning/accent-960-5ff4b5be5ca8.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/cleaning/accent-480-12fe4898598b.webp",
+        "960": "/img/symbols/atlas-six-v2/cleaning/accent-960-6088d96c13ed.webp"
+      }
+    }
+  },
+  "dancing": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/dancing/hero-400-43e23cf5ade7.avif",
+        "800": "/img/symbols/atlas-six-v2/dancing/hero-800-d9cd186b96a2.avif",
+        "1200": "/img/symbols/atlas-six-v2/dancing/hero-1200-6dddf7583812.avif",
+        "1672": "/img/symbols/atlas-six-v2/dancing/hero-1672-37684bcf31fa.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/dancing/hero-400-d73bdaf3445b.webp",
+        "800": "/img/symbols/atlas-six-v2/dancing/hero-800-5688af288860.webp",
+        "1200": "/img/symbols/atlas-six-v2/dancing/hero-1200-10a786e98aa8.webp",
+        "1672": "/img/symbols/atlas-six-v2/dancing/hero-1672-171961fea12f.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/dancing/portrait-480-629f55becfc4.avif",
+        "800": "/img/symbols/atlas-six-v2/dancing/portrait-800-a61aebb3c9da.avif",
+        "941": "/img/symbols/atlas-six-v2/dancing/portrait-941-c311062da802.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/dancing/portrait-480-5aed6034a78c.webp",
+        "800": "/img/symbols/atlas-six-v2/dancing/portrait-800-5aa8fbf96ae1.webp",
+        "941": "/img/symbols/atlas-six-v2/dancing/portrait-941-e7ce5cf093d1.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/dancing/plate-700-5c29d85e36ce.avif",
+        "1254": "/img/symbols/atlas-six-v2/dancing/plate-1254-7a8e4ab5491e.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/dancing/plate-700-85a5cffd2974.webp",
+        "1254": "/img/symbols/atlas-six-v2/dancing/plate-1254-8c5ed51833fa.webp"
+      }
+    },
+    "scene-dancing-with-someone": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-320-a9420d809899.avif",
+        "640": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-640-c9eb3631a2e3.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-320-6c63280256ac.webp",
+        "640": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-640-338be936d0fd.webp"
+      }
+    },
+    "scene-dancing-alone": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/dancing/scene-dancing-alone-320-e4de07130741.avif",
+        "640": "/img/symbols/atlas-six-v2/dancing/scene-dancing-alone-640-a40f2a3af29a.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/dancing/scene-dancing-alone-320-b089d49cdcb7.webp",
+        "640": "/img/symbols/atlas-six-v2/dancing/scene-dancing-alone-640-9649d9b76207.webp"
+      }
+    },
+    "scene-dancing-with-someone-who-has-died": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-who-has-died-320-0d1d8e917579.avif",
+        "640": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-who-has-died-640-95a8fc9d19d4.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-who-has-died-320-4abe3a67fb39.webp",
+        "640": "/img/symbols/atlas-six-v2/dancing/scene-dancing-with-someone-who-has-died-640-ff2b132bf063.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/dancing/layer-480-9fed0ce4bca4.avif",
+        "960": "/img/symbols/atlas-six-v2/dancing/layer-960-0f2d864f5193.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/dancing/layer-480-502a353382f7.webp",
+        "960": "/img/symbols/atlas-six-v2/dancing/layer-960-0ac8acf26fd3.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/dancing/accent-480-6ba3ce67df35.avif",
+        "960": "/img/symbols/atlas-six-v2/dancing/accent-960-9fe5ca8e62c3.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/dancing/accent-480-7f15663ce005.webp",
+        "960": "/img/symbols/atlas-six-v2/dancing/accent-960-f76e4d28b382.webp"
+      }
+    }
+  },
+  "eggs": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/eggs/hero-400-55c53371152b.avif",
+        "800": "/img/symbols/atlas-six-v2/eggs/hero-800-98140ab6facc.avif",
+        "1200": "/img/symbols/atlas-six-v2/eggs/hero-1200-d36ce320109f.avif",
+        "1672": "/img/symbols/atlas-six-v2/eggs/hero-1672-a43cb7070865.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/eggs/hero-400-cddfd662831e.webp",
+        "800": "/img/symbols/atlas-six-v2/eggs/hero-800-f7ef73a8876e.webp",
+        "1200": "/img/symbols/atlas-six-v2/eggs/hero-1200-481ee5e0cf59.webp",
+        "1672": "/img/symbols/atlas-six-v2/eggs/hero-1672-0743e9bb0077.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/eggs/portrait-480-c06d257dacae.avif",
+        "800": "/img/symbols/atlas-six-v2/eggs/portrait-800-3d92a335f429.avif",
+        "941": "/img/symbols/atlas-six-v2/eggs/portrait-941-c75c0d711af1.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/eggs/portrait-480-f6dad0ac7991.webp",
+        "800": "/img/symbols/atlas-six-v2/eggs/portrait-800-675c12dc3f7a.webp",
+        "941": "/img/symbols/atlas-six-v2/eggs/portrait-941-7f1ef500b47d.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/eggs/plate-700-644a770c7c04.avif",
+        "1254": "/img/symbols/atlas-six-v2/eggs/plate-1254-c5ccc207d735.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/eggs/plate-700-394739f39d43.webp",
+        "1254": "/img/symbols/atlas-six-v2/eggs/plate-1254-03a0fbdd0f54.webp"
+      }
+    },
+    "scene-broken-eggs": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/eggs/scene-broken-eggs-320-71aba2bcc087.avif",
+        "640": "/img/symbols/atlas-six-v2/eggs/scene-broken-eggs-640-85424fafef93.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/eggs/scene-broken-eggs-320-076c5eebf559.webp",
+        "640": "/img/symbols/atlas-six-v2/eggs/scene-broken-eggs-640-9d0a2b11d6d7.webp"
+      }
+    },
+    "scene-eggs-in-a-nest": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/eggs/scene-eggs-in-a-nest-320-aa6bf21e427c.avif",
+        "640": "/img/symbols/atlas-six-v2/eggs/scene-eggs-in-a-nest-640-880fbfb9054c.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/eggs/scene-eggs-in-a-nest-320-55350a0f15d0.webp",
+        "640": "/img/symbols/atlas-six-v2/eggs/scene-eggs-in-a-nest-640-59398458999d.webp"
+      }
+    },
+    "scene-eggs-hatching": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/eggs/scene-eggs-hatching-320-47940d9ee2e3.avif",
+        "640": "/img/symbols/atlas-six-v2/eggs/scene-eggs-hatching-640-7f8b266b28dc.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/eggs/scene-eggs-hatching-320-88ad63b2a4d7.webp",
+        "640": "/img/symbols/atlas-six-v2/eggs/scene-eggs-hatching-640-7660b722f450.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/eggs/layer-480-967233664b9f.avif",
+        "960": "/img/symbols/atlas-six-v2/eggs/layer-960-6f00eee07bb5.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/eggs/layer-480-3df97576c602.webp",
+        "960": "/img/symbols/atlas-six-v2/eggs/layer-960-a7a7f70c77d0.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/eggs/accent-480-d328cbfd6f01.avif",
+        "960": "/img/symbols/atlas-six-v2/eggs/accent-960-c9c5e67e6434.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/eggs/accent-480-1741b6667e23.webp",
+        "960": "/img/symbols/atlas-six-v2/eggs/accent-960-5709676849da.webp"
+      }
+    }
+  },
+  "family": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/family/hero-400-cd62374b307e.avif",
+        "800": "/img/symbols/atlas-six-v2/family/hero-800-94e2defd3e87.avif",
+        "1200": "/img/symbols/atlas-six-v2/family/hero-1200-328a0b128de1.avif",
+        "1672": "/img/symbols/atlas-six-v2/family/hero-1672-f90d2547e49b.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/family/hero-400-2c44ece547c0.webp",
+        "800": "/img/symbols/atlas-six-v2/family/hero-800-8030c7e01c03.webp",
+        "1200": "/img/symbols/atlas-six-v2/family/hero-1200-93372d6672b9.webp",
+        "1672": "/img/symbols/atlas-six-v2/family/hero-1672-ee8fb2259640.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/family/portrait-480-b6ddb193593c.avif",
+        "800": "/img/symbols/atlas-six-v2/family/portrait-800-d104dffcceac.avif",
+        "941": "/img/symbols/atlas-six-v2/family/portrait-941-49536ef8aa83.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/family/portrait-480-9ed17094a21e.webp",
+        "800": "/img/symbols/atlas-six-v2/family/portrait-800-0cf7089f2b35.webp",
+        "941": "/img/symbols/atlas-six-v2/family/portrait-941-250622686c06.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/family/plate-700-355969424775.avif",
+        "1254": "/img/symbols/atlas-six-v2/family/plate-1254-f8522845e4f3.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/family/plate-700-149b35ddad93.webp",
+        "1254": "/img/symbols/atlas-six-v2/family/plate-1254-cb428f8b7d48.webp"
+      }
+    },
+    "scene-a-family-meal-around-one-table": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/family/scene-a-family-meal-around-one-table-320-b1db543049e5.avif",
+        "640": "/img/symbols/atlas-six-v2/family/scene-a-family-meal-around-one-table-640-3612d6250695.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/family/scene-a-family-meal-around-one-table-320-07fe01e2f76a.webp",
+        "640": "/img/symbols/atlas-six-v2/family/scene-a-family-meal-around-one-table-640-128ed4274e60.webp"
+      }
+    },
+    "scene-a-relative-who-has-died-sits-at-the-table": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/family/scene-a-relative-who-has-died-sits-at-the-table-320-8943a0f7f64a.avif",
+        "640": "/img/symbols/atlas-six-v2/family/scene-a-relative-who-has-died-sits-at-the-table-640-e9ae24c513a9.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/family/scene-a-relative-who-has-died-sits-at-the-table-320-421369011dd7.webp",
+        "640": "/img/symbols/atlas-six-v2/family/scene-a-relative-who-has-died-sits-at-the-table-640-961e6825500e.webp"
+      }
+    },
+    "scene-an-argument-during-the-family-meal": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/family/scene-an-argument-during-the-family-meal-320-dbb96a1e1d06.avif",
+        "640": "/img/symbols/atlas-six-v2/family/scene-an-argument-during-the-family-meal-640-5779e2c62893.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/family/scene-an-argument-during-the-family-meal-320-eae17b4c72a7.webp",
+        "640": "/img/symbols/atlas-six-v2/family/scene-an-argument-during-the-family-meal-640-fabc227f6533.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/family/layer-480-02c22e06ec05.avif",
+        "960": "/img/symbols/atlas-six-v2/family/layer-960-6efd045dcf2b.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/family/layer-480-95616b038410.webp",
+        "960": "/img/symbols/atlas-six-v2/family/layer-960-ae50d1c54273.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/family/accent-480-a61c9cf423e6.avif",
+        "960": "/img/symbols/atlas-six-v2/family/accent-960-5b7343d6e09b.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/family/accent-480-858f39d028e6.webp",
+        "960": "/img/symbols/atlas-six-v2/family/accent-960-bedd45e0854b.webp"
+      }
+    }
+  },
+  "fireworks": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/fireworks/hero-400-79d71a0becd5.avif",
+        "800": "/img/symbols/atlas-six-v2/fireworks/hero-800-c0b18e698eba.avif",
+        "1200": "/img/symbols/atlas-six-v2/fireworks/hero-1200-1a2476f601d7.avif",
+        "1672": "/img/symbols/atlas-six-v2/fireworks/hero-1672-3c1a9a235fab.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/fireworks/hero-400-60dbef4d0419.webp",
+        "800": "/img/symbols/atlas-six-v2/fireworks/hero-800-fa2d7ce05902.webp",
+        "1200": "/img/symbols/atlas-six-v2/fireworks/hero-1200-c4c697cf05f6.webp",
+        "1672": "/img/symbols/atlas-six-v2/fireworks/hero-1672-ed416daa6524.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/fireworks/portrait-480-44c92cab0c1e.avif",
+        "800": "/img/symbols/atlas-six-v2/fireworks/portrait-800-4132704f71cd.avif",
+        "941": "/img/symbols/atlas-six-v2/fireworks/portrait-941-3d495238ddc9.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/fireworks/portrait-480-0bdba049c4f9.webp",
+        "800": "/img/symbols/atlas-six-v2/fireworks/portrait-800-8ab728c4e331.webp",
+        "941": "/img/symbols/atlas-six-v2/fireworks/portrait-941-f48a4c90cdb7.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/fireworks/plate-700-4a7efdbdd2e9.avif",
+        "1254": "/img/symbols/atlas-six-v2/fireworks/plate-1254-bd9695aaebb7.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/fireworks/plate-700-e3f5e3ff55be.webp",
+        "1254": "/img/symbols/atlas-six-v2/fireworks/plate-1254-8618f5980603.webp"
+      }
+    },
+    "scene-fireworks-in-the-night-sky": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-in-the-night-sky-320-d2ebbc0c36aa.avif",
+        "640": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-in-the-night-sky-640-f7aabda7c1d8.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-in-the-night-sky-320-4a223d73e325.webp",
+        "640": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-in-the-night-sky-640-a08fd5d20ba5.webp"
+      }
+    },
+    "scene-fireworks-going-off-inside-the-house": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-going-off-inside-the-house-320-21f3555f5251.avif",
+        "640": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-going-off-inside-the-house-640-8c233f559949.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-going-off-inside-the-house-320-071c7ada3b4b.webp",
+        "640": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-going-off-inside-the-house-640-16789eb5b095.webp"
+      }
+    },
+    "scene-fireworks-falling-on-you": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-falling-on-you-320-8ca16501b846.avif",
+        "640": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-falling-on-you-640-0f7e7df75a5e.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-falling-on-you-320-ed7192c81712.webp",
+        "640": "/img/symbols/atlas-six-v2/fireworks/scene-fireworks-falling-on-you-640-ebb038619e49.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/fireworks/layer-480-7de66f0985a7.avif",
+        "960": "/img/symbols/atlas-six-v2/fireworks/layer-960-209cf7fd48e8.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/fireworks/layer-480-17ef9f6473ee.webp",
+        "960": "/img/symbols/atlas-six-v2/fireworks/layer-960-a0d35f977a90.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/fireworks/accent-480-176947a8d789.avif",
+        "960": "/img/symbols/atlas-six-v2/fireworks/accent-960-22c3c1bab39f.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/fireworks/accent-480-fb1fd0f7d8d1.webp",
+        "960": "/img/symbols/atlas-six-v2/fireworks/accent-960-2eaea3d101f6.webp"
+      }
+    }
+  },
+  "fruit": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/fruit/hero-400-58ce2a262c31.avif",
+        "800": "/img/symbols/atlas-six-v2/fruit/hero-800-cb2a029a5abd.avif",
+        "1200": "/img/symbols/atlas-six-v2/fruit/hero-1200-467291315d70.avif",
+        "1672": "/img/symbols/atlas-six-v2/fruit/hero-1672-daddd2969010.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/fruit/hero-400-ad089a8227d5.webp",
+        "800": "/img/symbols/atlas-six-v2/fruit/hero-800-1a1c12fea8cd.webp",
+        "1200": "/img/symbols/atlas-six-v2/fruit/hero-1200-39140ebbee48.webp",
+        "1672": "/img/symbols/atlas-six-v2/fruit/hero-1672-aad69a99b085.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/fruit/portrait-480-fdbcd2fc2d1f.avif",
+        "800": "/img/symbols/atlas-six-v2/fruit/portrait-800-cb23a2138dbd.avif",
+        "941": "/img/symbols/atlas-six-v2/fruit/portrait-941-1a220b8522eb.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/fruit/portrait-480-ff2aaf31ce17.webp",
+        "800": "/img/symbols/atlas-six-v2/fruit/portrait-800-1ca68925b436.webp",
+        "941": "/img/symbols/atlas-six-v2/fruit/portrait-941-33accf231b4d.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/fruit/plate-700-cfcad1aae7ec.avif",
+        "1254": "/img/symbols/atlas-six-v2/fruit/plate-1254-c3efc39dd344.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/fruit/plate-700-1e98e7016f3a.webp",
+        "1254": "/img/symbols/atlas-six-v2/fruit/plate-1254-50e2ade137e7.webp"
+      }
+    },
+    "scene-ripe-fruit": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/fruit/scene-ripe-fruit-320-7ac625704b2a.avif",
+        "640": "/img/symbols/atlas-six-v2/fruit/scene-ripe-fruit-640-a922060b7e03.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/fruit/scene-ripe-fruit-320-d38d11f0e5c2.webp",
+        "640": "/img/symbols/atlas-six-v2/fruit/scene-ripe-fruit-640-5e43f9db624e.webp"
+      }
+    },
+    "scene-rotten-fruit": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/fruit/scene-rotten-fruit-320-e7d0f441714b.avif",
+        "640": "/img/symbols/atlas-six-v2/fruit/scene-rotten-fruit-640-39c2b9db743e.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/fruit/scene-rotten-fruit-320-c93de0846a0e.webp",
+        "640": "/img/symbols/atlas-six-v2/fruit/scene-rotten-fruit-640-eb74e0d98183.webp"
+      }
+    },
+    "scene-picking-fruit-from-the-tree": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/fruit/scene-picking-fruit-from-the-tree-320-8aae809f8ab9.avif",
+        "640": "/img/symbols/atlas-six-v2/fruit/scene-picking-fruit-from-the-tree-640-b98ee7f91b4b.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/fruit/scene-picking-fruit-from-the-tree-320-5cb60e8f9ebe.webp",
+        "640": "/img/symbols/atlas-six-v2/fruit/scene-picking-fruit-from-the-tree-640-78215ab48028.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/fruit/layer-480-6249ef97791a.avif",
+        "960": "/img/symbols/atlas-six-v2/fruit/layer-960-c8060064f040.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/fruit/layer-480-cade1abd6f72.webp",
+        "960": "/img/symbols/atlas-six-v2/fruit/layer-960-7f59e7bf0d3d.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/fruit/accent-480-31c44f021692.avif",
+        "960": "/img/symbols/atlas-six-v2/fruit/accent-960-986ab4e27614.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/fruit/accent-480-a08cbed648c1.webp",
+        "960": "/img/symbols/atlas-six-v2/fruit/accent-960-3283639d9fe0.webp"
+      }
+    }
+  },
+  "insects": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/insects/hero-400-b53fab5a3dd4.avif",
+        "800": "/img/symbols/atlas-six-v2/insects/hero-800-474263942fdb.avif",
+        "1200": "/img/symbols/atlas-six-v2/insects/hero-1200-a11043086820.avif",
+        "1672": "/img/symbols/atlas-six-v2/insects/hero-1672-df85b2d8aad4.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/insects/hero-400-bf38cd191a1b.webp",
+        "800": "/img/symbols/atlas-six-v2/insects/hero-800-c5b22e84ef9d.webp",
+        "1200": "/img/symbols/atlas-six-v2/insects/hero-1200-f3f23b134256.webp",
+        "1672": "/img/symbols/atlas-six-v2/insects/hero-1672-2cf30de9c63c.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/insects/portrait-480-412c74c554c0.avif",
+        "800": "/img/symbols/atlas-six-v2/insects/portrait-800-37d04718ea9c.avif",
+        "941": "/img/symbols/atlas-six-v2/insects/portrait-941-3db41db6b6e5.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/insects/portrait-480-76da3026b166.webp",
+        "800": "/img/symbols/atlas-six-v2/insects/portrait-800-e7394fa39299.webp",
+        "941": "/img/symbols/atlas-six-v2/insects/portrait-941-63266ffad741.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/insects/plate-700-ced69f4bd2bf.avif",
+        "1254": "/img/symbols/atlas-six-v2/insects/plate-1254-0b3c904d1460.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/insects/plate-700-af21029860a8.webp",
+        "1254": "/img/symbols/atlas-six-v2/insects/plate-1254-594d58097bcd.webp"
+      }
+    },
+    "scene-insects-crawling-on-you": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/insects/scene-insects-crawling-on-you-320-2f9e3c24dccc.avif",
+        "640": "/img/symbols/atlas-six-v2/insects/scene-insects-crawling-on-you-640-2ae02872a733.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/insects/scene-insects-crawling-on-you-320-ea4209758f9b.webp",
+        "640": "/img/symbols/atlas-six-v2/insects/scene-insects-crawling-on-you-640-611089fb4edc.webp"
+      }
+    },
+    "scene-insects-in-the-house": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/insects/scene-insects-in-the-house-320-36911c6cfbcb.avif",
+        "640": "/img/symbols/atlas-six-v2/insects/scene-insects-in-the-house-640-3a6b3c04f910.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/insects/scene-insects-in-the-house-320-cb00df52e47e.webp",
+        "640": "/img/symbols/atlas-six-v2/insects/scene-insects-in-the-house-640-8bec7c52aeb8.webp"
+      }
+    },
+    "scene-insects-in-your-bed": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/insects/scene-insects-in-your-bed-320-ab42cdb78d0c.avif",
+        "640": "/img/symbols/atlas-six-v2/insects/scene-insects-in-your-bed-640-e1fab9648d76.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/insects/scene-insects-in-your-bed-320-15fccb512548.webp",
+        "640": "/img/symbols/atlas-six-v2/insects/scene-insects-in-your-bed-640-cb43502678d1.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/insects/layer-480-b64b79100aaa.avif",
+        "960": "/img/symbols/atlas-six-v2/insects/layer-960-f5322e648909.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/insects/layer-480-8a488e7c7b60.webp",
+        "960": "/img/symbols/atlas-six-v2/insects/layer-960-33b27cfff85a.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/insects/accent-480-4543dfff08e4.avif",
+        "960": "/img/symbols/atlas-six-v2/insects/accent-960-1490419adbd0.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/insects/accent-480-5d1a55bc8279.webp",
+        "960": "/img/symbols/atlas-six-v2/insects/accent-960-f07a1427b21c.webp"
+      }
+    }
+  },
+  "jewelry": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/jewelry/hero-400-04da90431a7c.avif",
+        "800": "/img/symbols/atlas-six-v2/jewelry/hero-800-49d85758a7ab.avif",
+        "1200": "/img/symbols/atlas-six-v2/jewelry/hero-1200-d8b339fb542c.avif",
+        "1672": "/img/symbols/atlas-six-v2/jewelry/hero-1672-74efc00d4ed9.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/jewelry/hero-400-b31ce786ba65.webp",
+        "800": "/img/symbols/atlas-six-v2/jewelry/hero-800-5254c828f804.webp",
+        "1200": "/img/symbols/atlas-six-v2/jewelry/hero-1200-220cba917da4.webp",
+        "1672": "/img/symbols/atlas-six-v2/jewelry/hero-1672-f93d5f40548e.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/jewelry/portrait-480-eec069577994.avif",
+        "800": "/img/symbols/atlas-six-v2/jewelry/portrait-800-539c006027c4.avif",
+        "941": "/img/symbols/atlas-six-v2/jewelry/portrait-941-a2ff3cca50f8.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/jewelry/portrait-480-30354549c13a.webp",
+        "800": "/img/symbols/atlas-six-v2/jewelry/portrait-800-0dcb2a5de66f.webp",
+        "941": "/img/symbols/atlas-six-v2/jewelry/portrait-941-086842dc1370.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/jewelry/plate-700-baeca43adc17.avif",
+        "1254": "/img/symbols/atlas-six-v2/jewelry/plate-1254-907e713f97dc.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/jewelry/plate-700-2cb2dae18f6f.webp",
+        "1254": "/img/symbols/atlas-six-v2/jewelry/plate-1254-da9aaa1a4e44.webp"
+      }
+    },
+    "scene-gold-jewellery": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/jewelry/scene-gold-jewellery-320-e6a63095794d.avif",
+        "640": "/img/symbols/atlas-six-v2/jewelry/scene-gold-jewellery-640-cadb4c95527b.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/jewelry/scene-gold-jewellery-320-fe501b48d84a.webp",
+        "640": "/img/symbols/atlas-six-v2/jewelry/scene-gold-jewellery-640-53c63dc9f76d.webp"
+      }
+    },
+    "scene-losing-a-piece-of-jewellery": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/jewelry/scene-losing-a-piece-of-jewellery-320-33f89e929b75.avif",
+        "640": "/img/symbols/atlas-six-v2/jewelry/scene-losing-a-piece-of-jewellery-640-1eca3e1f7c45.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/jewelry/scene-losing-a-piece-of-jewellery-320-a0e1db2bd10a.webp",
+        "640": "/img/symbols/atlas-six-v2/jewelry/scene-losing-a-piece-of-jewellery-640-5e2da20f6a7f.webp"
+      }
+    },
+    "scene-finding-jewellery": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/jewelry/scene-finding-jewellery-320-ffe8642ef409.avif",
+        "640": "/img/symbols/atlas-six-v2/jewelry/scene-finding-jewellery-640-ab777b535d0e.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/jewelry/scene-finding-jewellery-320-7612217cd67f.webp",
+        "640": "/img/symbols/atlas-six-v2/jewelry/scene-finding-jewellery-640-5e2a506800d5.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/jewelry/layer-480-f28bc3f7c2a9.avif",
+        "960": "/img/symbols/atlas-six-v2/jewelry/layer-960-dc3ae5ad5372.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/jewelry/layer-480-23a0ada1e066.webp",
+        "960": "/img/symbols/atlas-six-v2/jewelry/layer-960-9cab5a0e31f6.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/jewelry/accent-480-e55018334946.avif",
+        "960": "/img/symbols/atlas-six-v2/jewelry/accent-960-18128eee0467.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/jewelry/accent-480-7740110d9e9d.webp",
+        "960": "/img/symbols/atlas-six-v2/jewelry/accent-960-969e3c3a6c5c.webp"
+      }
+    }
+  },
+  "lottery": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/lottery/hero-400-fb3460c8029c.avif",
+        "800": "/img/symbols/atlas-six-v2/lottery/hero-800-0fdd7542890e.avif",
+        "1200": "/img/symbols/atlas-six-v2/lottery/hero-1200-57a3a04ee144.avif",
+        "1672": "/img/symbols/atlas-six-v2/lottery/hero-1672-0e8110c9d9de.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/lottery/hero-400-71cb6833c342.webp",
+        "800": "/img/symbols/atlas-six-v2/lottery/hero-800-1a6cb6d9afbd.webp",
+        "1200": "/img/symbols/atlas-six-v2/lottery/hero-1200-53f302ecfac7.webp",
+        "1672": "/img/symbols/atlas-six-v2/lottery/hero-1672-8788ced999b6.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/lottery/portrait-480-880c889c7e74.avif",
+        "800": "/img/symbols/atlas-six-v2/lottery/portrait-800-182e34ce7a8e.avif",
+        "941": "/img/symbols/atlas-six-v2/lottery/portrait-941-c444d448448f.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/lottery/portrait-480-adb4bf6dd6a5.webp",
+        "800": "/img/symbols/atlas-six-v2/lottery/portrait-800-544c722c8bbd.webp",
+        "941": "/img/symbols/atlas-six-v2/lottery/portrait-941-7897208d9bdf.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/lottery/plate-700-b7e27cec6c8f.avif",
+        "1254": "/img/symbols/atlas-six-v2/lottery/plate-1254-ac604646e9f6.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/lottery/plate-700-10fd17949fc6.webp",
+        "1254": "/img/symbols/atlas-six-v2/lottery/plate-1254-44d7732c8a85.webp"
+      }
+    },
+    "scene-winning-the-jackpot": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/lottery/scene-winning-the-jackpot-320-365cffbc3362.avif",
+        "640": "/img/symbols/atlas-six-v2/lottery/scene-winning-the-jackpot-640-ae746cc67e56.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/lottery/scene-winning-the-jackpot-320-c5fc302bc577.webp",
+        "640": "/img/symbols/atlas-six-v2/lottery/scene-winning-the-jackpot-640-0dfd4d817e45.webp"
+      }
+    },
+    "scene-dreaming-of-the-winning-numbers": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/lottery/scene-dreaming-of-the-winning-numbers-320-004a51940d8b.avif",
+        "640": "/img/symbols/atlas-six-v2/lottery/scene-dreaming-of-the-winning-numbers-640-76810297aa0d.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/lottery/scene-dreaming-of-the-winning-numbers-320-50f2cae0675a.webp",
+        "640": "/img/symbols/atlas-six-v2/lottery/scene-dreaming-of-the-winning-numbers-640-66f3c32ba319.webp"
+      }
+    },
+    "scene-someone-else-wins": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/lottery/scene-someone-else-wins-320-5b602dcc5580.avif",
+        "640": "/img/symbols/atlas-six-v2/lottery/scene-someone-else-wins-640-9df3915df739.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/lottery/scene-someone-else-wins-320-7e193e745dd8.webp",
+        "640": "/img/symbols/atlas-six-v2/lottery/scene-someone-else-wins-640-d2c148d58cbb.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/lottery/layer-480-06089a4125ce.avif",
+        "960": "/img/symbols/atlas-six-v2/lottery/layer-960-030854c7563f.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/lottery/layer-480-a373a774e425.webp",
+        "960": "/img/symbols/atlas-six-v2/lottery/layer-960-2d8b65b7ca88.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/lottery/accent-480-73052af50df9.avif",
+        "960": "/img/symbols/atlas-six-v2/lottery/accent-960-eda506744b4e.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/lottery/accent-480-10eac2364ba5.webp",
+        "960": "/img/symbols/atlas-six-v2/lottery/accent-960-5833653c0bf9.webp"
+      }
+    }
+  },
+  "meat": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/meat/hero-400-18f479463736.avif",
+        "800": "/img/symbols/atlas-six-v2/meat/hero-800-7535fb359267.avif",
+        "1200": "/img/symbols/atlas-six-v2/meat/hero-1200-ce93b2aec2b5.avif",
+        "1672": "/img/symbols/atlas-six-v2/meat/hero-1672-fcbec7683925.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/meat/hero-400-2037468f1350.webp",
+        "800": "/img/symbols/atlas-six-v2/meat/hero-800-e5aa2e21dbec.webp",
+        "1200": "/img/symbols/atlas-six-v2/meat/hero-1200-509d61c53f76.webp",
+        "1672": "/img/symbols/atlas-six-v2/meat/hero-1672-e21526454911.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/meat/portrait-480-e9e1da1f2e98.avif",
+        "800": "/img/symbols/atlas-six-v2/meat/portrait-800-25f3d4423db0.avif",
+        "941": "/img/symbols/atlas-six-v2/meat/portrait-941-237dcd9ee49c.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/meat/portrait-480-abd9eba7a0fb.webp",
+        "800": "/img/symbols/atlas-six-v2/meat/portrait-800-0df7a096248a.webp",
+        "941": "/img/symbols/atlas-six-v2/meat/portrait-941-af674facd957.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/meat/plate-700-8d5d7e26b264.avif",
+        "1254": "/img/symbols/atlas-six-v2/meat/plate-1254-30927f06d405.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/meat/plate-700-a4c161bdb73a.webp",
+        "1254": "/img/symbols/atlas-six-v2/meat/plate-1254-d84980907dc6.webp"
+      }
+    },
+    "scene-raw-meat": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/meat/scene-raw-meat-320-cd3074002456.avif",
+        "640": "/img/symbols/atlas-six-v2/meat/scene-raw-meat-640-139164b1f1f3.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/meat/scene-raw-meat-320-80db2e0fbf9f.webp",
+        "640": "/img/symbols/atlas-six-v2/meat/scene-raw-meat-640-b97e69477393.webp"
+      }
+    },
+    "scene-cooking-or-grilling-meat": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/meat/scene-cooking-or-grilling-meat-320-0394e0008afc.avif",
+        "640": "/img/symbols/atlas-six-v2/meat/scene-cooking-or-grilling-meat-640-164dd1b8ffd8.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/meat/scene-cooking-or-grilling-meat-320-3384ddabe50c.webp",
+        "640": "/img/symbols/atlas-six-v2/meat/scene-cooking-or-grilling-meat-640-9cb8bb54623c.webp"
+      }
+    },
+    "scene-buying-meat": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/meat/scene-buying-meat-320-4c2b1cd7a88c.avif",
+        "640": "/img/symbols/atlas-six-v2/meat/scene-buying-meat-640-c728af2d0b3b.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/meat/scene-buying-meat-320-e7bfc9898953.webp",
+        "640": "/img/symbols/atlas-six-v2/meat/scene-buying-meat-640-48cb0c77e0ab.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/meat/layer-480-e4a0bcfffe81.avif",
+        "960": "/img/symbols/atlas-six-v2/meat/layer-960-96a4a54ca5b7.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/meat/layer-480-b823ed28916b.webp",
+        "960": "/img/symbols/atlas-six-v2/meat/layer-960-f5d8013fe414.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/meat/accent-480-29f30506192b.avif",
+        "960": "/img/symbols/atlas-six-v2/meat/accent-960-1b1651a594d3.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/meat/accent-480-5f26b0cc6b07.webp",
+        "960": "/img/symbols/atlas-six-v2/meat/accent-960-47cee5860c55.webp"
+      }
+    }
+  },
+  "party": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/party/hero-400-a6337c9def00.avif",
+        "800": "/img/symbols/atlas-six-v2/party/hero-800-52af665fb938.avif",
+        "1200": "/img/symbols/atlas-six-v2/party/hero-1200-2843b060d5dd.avif",
+        "1672": "/img/symbols/atlas-six-v2/party/hero-1672-3bb5ef5db5ac.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/party/hero-400-1a62377ee648.webp",
+        "800": "/img/symbols/atlas-six-v2/party/hero-800-d40fda489ed8.webp",
+        "1200": "/img/symbols/atlas-six-v2/party/hero-1200-2e2045b2658d.webp",
+        "1672": "/img/symbols/atlas-six-v2/party/hero-1672-751a532da7d2.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/party/portrait-480-dcf6872e70a5.avif",
+        "800": "/img/symbols/atlas-six-v2/party/portrait-800-3a3b613e08ee.avif",
+        "941": "/img/symbols/atlas-six-v2/party/portrait-941-83125f7aed8f.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/party/portrait-480-a2758937364c.webp",
+        "800": "/img/symbols/atlas-six-v2/party/portrait-800-05cd929e9797.webp",
+        "941": "/img/symbols/atlas-six-v2/party/portrait-941-9ce595b07ed1.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/party/plate-700-abea6b509e3c.avif",
+        "1254": "/img/symbols/atlas-six-v2/party/plate-1254-3bdb5d4b78d4.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/party/plate-700-d1826f49936c.webp",
+        "1254": "/img/symbols/atlas-six-v2/party/plate-1254-3c5570e301c9.webp"
+      }
+    },
+    "scene-a-party-full-of-strangers": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/party/scene-a-party-full-of-strangers-320-3e918ac7fd3f.avif",
+        "640": "/img/symbols/atlas-six-v2/party/scene-a-party-full-of-strangers-640-b30bc4d5cf48.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/party/scene-a-party-full-of-strangers-320-5ac0725f69bc.webp",
+        "640": "/img/symbols/atlas-six-v2/party/scene-a-party-full-of-strangers-640-bf975a464144.webp"
+      }
+    },
+    "scene-a-birthday-party": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/party/scene-a-birthday-party-320-d4ebe4e32014.avif",
+        "640": "/img/symbols/atlas-six-v2/party/scene-a-birthday-party-640-72a3c278e4b1.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/party/scene-a-birthday-party-320-928914ee8c04.webp",
+        "640": "/img/symbols/atlas-six-v2/party/scene-a-birthday-party-640-bcca046e0c04.webp"
+      }
+    },
+    "scene-nobody-comes-to-your-party": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/party/scene-nobody-comes-to-your-party-320-f1020a7e6540.avif",
+        "640": "/img/symbols/atlas-six-v2/party/scene-nobody-comes-to-your-party-640-d2c66cd54363.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/party/scene-nobody-comes-to-your-party-320-bebd2d4becff.webp",
+        "640": "/img/symbols/atlas-six-v2/party/scene-nobody-comes-to-your-party-640-58b241f677ac.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/party/layer-480-980efd7cba62.avif",
+        "960": "/img/symbols/atlas-six-v2/party/layer-960-f5d444252279.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/party/layer-480-b920824db07c.webp",
+        "960": "/img/symbols/atlas-six-v2/party/layer-960-5bf8b875ad70.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/party/accent-480-4ca1a668025e.avif",
+        "960": "/img/symbols/atlas-six-v2/party/accent-960-98dc4d24f86a.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/party/accent-480-6d7574dbf5e6.webp",
+        "960": "/img/symbols/atlas-six-v2/party/accent-960-2b5fc06e75c0.webp"
+      }
+    }
+  },
+  "period": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/period/hero-400-51f77ad8da40.avif",
+        "800": "/img/symbols/atlas-six-v2/period/hero-800-1199277f9b93.avif",
+        "1200": "/img/symbols/atlas-six-v2/period/hero-1200-c4a55eecd07e.avif",
+        "1672": "/img/symbols/atlas-six-v2/period/hero-1672-8bb932a59bdc.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/period/hero-400-fee046690895.webp",
+        "800": "/img/symbols/atlas-six-v2/period/hero-800-16686c2aad8f.webp",
+        "1200": "/img/symbols/atlas-six-v2/period/hero-1200-7c5b85a4312e.webp",
+        "1672": "/img/symbols/atlas-six-v2/period/hero-1672-942a0758f7b7.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/period/portrait-480-c1953aca9b4b.avif",
+        "800": "/img/symbols/atlas-six-v2/period/portrait-800-079abfa1d216.avif",
+        "941": "/img/symbols/atlas-six-v2/period/portrait-941-05e8dd0e6e2b.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/period/portrait-480-08daf993b329.webp",
+        "800": "/img/symbols/atlas-six-v2/period/portrait-800-e4b0c120884a.webp",
+        "941": "/img/symbols/atlas-six-v2/period/portrait-941-f6a342468c54.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/period/plate-700-a1116819d2d7.avif",
+        "1254": "/img/symbols/atlas-six-v2/period/plate-1254-1a7eecb7f893.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/period/plate-700-65a122ce447c.webp",
+        "1254": "/img/symbols/atlas-six-v2/period/plate-1254-e97dc6edbe11.webp"
+      }
+    },
+    "scene-a-period-that-starts-unexpectedly": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/period/scene-a-period-that-starts-unexpectedly-320-4e444d5e0353.avif",
+        "640": "/img/symbols/atlas-six-v2/period/scene-a-period-that-starts-unexpectedly-640-27f85a4719ed.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/period/scene-a-period-that-starts-unexpectedly-320-c683c75e252e.webp",
+        "640": "/img/symbols/atlas-six-v2/period/scene-a-period-that-starts-unexpectedly-640-0f28c208ca11.webp"
+      }
+    },
+    "scene-a-stain-on-your-clothes": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/period/scene-a-stain-on-your-clothes-320-06acf6f47f86.avif",
+        "640": "/img/symbols/atlas-six-v2/period/scene-a-stain-on-your-clothes-640-bcc53b2e32f0.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/period/scene-a-stain-on-your-clothes-320-01202a23f4ac.webp",
+        "640": "/img/symbols/atlas-six-v2/period/scene-a-stain-on-your-clothes-640-040fa7d1a988.webp"
+      }
+    },
+    "scene-a-period-after-the-menopause": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/period/scene-a-period-after-the-menopause-320-aae4cb01ca1f.avif",
+        "640": "/img/symbols/atlas-six-v2/period/scene-a-period-after-the-menopause-640-2b0734c4d4c6.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/period/scene-a-period-after-the-menopause-320-0e59825e16cd.webp",
+        "640": "/img/symbols/atlas-six-v2/period/scene-a-period-after-the-menopause-640-8ce8ff6eb720.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/period/layer-480-d608eba3098c.avif",
+        "960": "/img/symbols/atlas-six-v2/period/layer-960-7a3a4659f2bf.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/period/layer-480-deb35b8effc0.webp",
+        "960": "/img/symbols/atlas-six-v2/period/layer-960-e01daff86d6b.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/period/accent-480-68487d992501.avif",
+        "960": "/img/symbols/atlas-six-v2/period/accent-960-e5b67c1ec8ee.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/period/accent-480-92b4bd3d16d4.webp",
+        "960": "/img/symbols/atlas-six-v2/period/accent-960-8c3cfbe85349.webp"
+      }
+    }
+  },
+  "smoking": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/smoking/hero-400-c517975b976e.avif",
+        "800": "/img/symbols/atlas-six-v2/smoking/hero-800-a8d5dca020cb.avif",
+        "1200": "/img/symbols/atlas-six-v2/smoking/hero-1200-0d0eb450c64e.avif",
+        "1672": "/img/symbols/atlas-six-v2/smoking/hero-1672-dbf85062c2c9.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/smoking/hero-400-00f84adefaf2.webp",
+        "800": "/img/symbols/atlas-six-v2/smoking/hero-800-d334afc58595.webp",
+        "1200": "/img/symbols/atlas-six-v2/smoking/hero-1200-aa458b017407.webp",
+        "1672": "/img/symbols/atlas-six-v2/smoking/hero-1672-cfda0003e213.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/smoking/portrait-480-931115335114.avif",
+        "800": "/img/symbols/atlas-six-v2/smoking/portrait-800-5c7e64e3645c.avif",
+        "941": "/img/symbols/atlas-six-v2/smoking/portrait-941-b7686e4d0f10.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/smoking/portrait-480-97276cd91aab.webp",
+        "800": "/img/symbols/atlas-six-v2/smoking/portrait-800-a0acc293d5f6.webp",
+        "941": "/img/symbols/atlas-six-v2/smoking/portrait-941-afbfed169a0c.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/smoking/plate-700-9c3cd69d7cfe.avif",
+        "1254": "/img/symbols/atlas-six-v2/smoking/plate-1254-e66158392d50.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/smoking/plate-700-48dda4ae4b38.webp",
+        "1254": "/img/symbols/atlas-six-v2/smoking/plate-1254-110960179958.webp"
+      }
+    },
+    "scene-smoking-after-you-have-quit": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/smoking/scene-smoking-after-you-have-quit-320-ccc9ecd352b2.avif",
+        "640": "/img/symbols/atlas-six-v2/smoking/scene-smoking-after-you-have-quit-640-54d68a9ba5e2.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/smoking/scene-smoking-after-you-have-quit-320-ead5f6536c38.webp",
+        "640": "/img/symbols/atlas-six-v2/smoking/scene-smoking-after-you-have-quit-640-89b057583493.webp"
+      }
+    },
+    "scene-smoking-when-you-have-never-smoked": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/smoking/scene-smoking-when-you-have-never-smoked-320-465105805a5d.avif",
+        "640": "/img/symbols/atlas-six-v2/smoking/scene-smoking-when-you-have-never-smoked-640-fa5d9cef5277.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/smoking/scene-smoking-when-you-have-never-smoked-320-2373168ef1d4.webp",
+        "640": "/img/symbols/atlas-six-v2/smoking/scene-smoking-when-you-have-never-smoked-640-c015872217c4.webp"
+      }
+    },
+    "scene-smoking-a-cigar": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/smoking/scene-smoking-a-cigar-320-623ca451aac5.avif",
+        "640": "/img/symbols/atlas-six-v2/smoking/scene-smoking-a-cigar-640-a714565eae94.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/smoking/scene-smoking-a-cigar-320-8831ece2c065.webp",
+        "640": "/img/symbols/atlas-six-v2/smoking/scene-smoking-a-cigar-640-7c86aed9da6f.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/smoking/layer-480-55822a548c17.avif",
+        "960": "/img/symbols/atlas-six-v2/smoking/layer-960-65f0c1e50937.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/smoking/layer-480-b5e1fbc182a8.webp",
+        "960": "/img/symbols/atlas-six-v2/smoking/layer-960-16d0b6ef519d.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/smoking/accent-480-b31e9a09f084.avif",
+        "960": "/img/symbols/atlas-six-v2/smoking/accent-960-5c53a6cd56f1.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/smoking/accent-480-61cfde1819e8.webp",
+        "960": "/img/symbols/atlas-six-v2/smoking/accent-960-a396b46421e4.webp"
+      }
+    }
+  },
+  "travel": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/travel/hero-400-ec7965ada445.avif",
+        "800": "/img/symbols/atlas-six-v2/travel/hero-800-9ecf95f7eaa5.avif",
+        "1200": "/img/symbols/atlas-six-v2/travel/hero-1200-07e33f2fe433.avif",
+        "1672": "/img/symbols/atlas-six-v2/travel/hero-1672-8c6eb1eec79f.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/travel/hero-400-ba2af6f1d284.webp",
+        "800": "/img/symbols/atlas-six-v2/travel/hero-800-7781093cb442.webp",
+        "1200": "/img/symbols/atlas-six-v2/travel/hero-1200-5e197142c70a.webp",
+        "1672": "/img/symbols/atlas-six-v2/travel/hero-1672-987efdf2c9a4.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/travel/portrait-480-da4ba8bb70aa.avif",
+        "800": "/img/symbols/atlas-six-v2/travel/portrait-800-6678fce10a01.avif",
+        "941": "/img/symbols/atlas-six-v2/travel/portrait-941-c0499cef5d56.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/travel/portrait-480-bb4d46e06d56.webp",
+        "800": "/img/symbols/atlas-six-v2/travel/portrait-800-fdd37a00f98c.webp",
+        "941": "/img/symbols/atlas-six-v2/travel/portrait-941-f3fe828c2317.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/travel/plate-700-bbb67d7050c7.avif",
+        "1254": "/img/symbols/atlas-six-v2/travel/plate-1254-cbb0a9e11004.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/travel/plate-700-c541aab7e887.webp",
+        "1254": "/img/symbols/atlas-six-v2/travel/plate-1254-041a48637838.webp"
+      }
+    },
+    "scene-travelling-to-another-country": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/travel/scene-travelling-to-another-country-320-5ac2740e3da9.avif",
+        "640": "/img/symbols/atlas-six-v2/travel/scene-travelling-to-another-country-640-9dd80727823f.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/travel/scene-travelling-to-another-country-320-9c8a6375c493.webp",
+        "640": "/img/symbols/atlas-six-v2/travel/scene-travelling-to-another-country-640-8cce10f5f62f.webp"
+      }
+    },
+    "scene-travelling-by-train": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/travel/scene-travelling-by-train-320-a39d26a9fb4b.avif",
+        "640": "/img/symbols/atlas-six-v2/travel/scene-travelling-by-train-640-fe364874d6a3.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/travel/scene-travelling-by-train-320-dcbb04c90a7d.webp",
+        "640": "/img/symbols/atlas-six-v2/travel/scene-travelling-by-train-640-01b76e0ff054.webp"
+      }
+    },
+    "scene-travelling-with-your-family": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/travel/scene-travelling-with-your-family-320-d94f8f6de435.avif",
+        "640": "/img/symbols/atlas-six-v2/travel/scene-travelling-with-your-family-640-b151fc723338.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/travel/scene-travelling-with-your-family-320-83db9b3f719d.webp",
+        "640": "/img/symbols/atlas-six-v2/travel/scene-travelling-with-your-family-640-afea84848e72.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/travel/layer-480-881a1131ee40.avif",
+        "960": "/img/symbols/atlas-six-v2/travel/layer-960-24996fcd281a.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/travel/layer-480-146dc780c785.webp",
+        "960": "/img/symbols/atlas-six-v2/travel/layer-960-684b0403a92d.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/travel/accent-480-29f64fcfe630.avif",
+        "960": "/img/symbols/atlas-six-v2/travel/accent-960-e35637301394.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/travel/accent-480-6758ad954206.webp",
+        "960": "/img/symbols/atlas-six-v2/travel/accent-960-6a1070338bd2.webp"
+      }
+    }
+  },
+  "urinating": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/urinating/hero-400-52beac5606b8.avif",
+        "800": "/img/symbols/atlas-six-v2/urinating/hero-800-e5ec7f1b4b67.avif",
+        "1200": "/img/symbols/atlas-six-v2/urinating/hero-1200-6e643ca1aafd.avif",
+        "1672": "/img/symbols/atlas-six-v2/urinating/hero-1672-cfe3db70b138.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/urinating/hero-400-c34ccd6cd1fc.webp",
+        "800": "/img/symbols/atlas-six-v2/urinating/hero-800-394dcbdf48d2.webp",
+        "1200": "/img/symbols/atlas-six-v2/urinating/hero-1200-e76ab3d58cae.webp",
+        "1672": "/img/symbols/atlas-six-v2/urinating/hero-1672-9cd3c338368e.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/urinating/portrait-480-0bac10afe3c7.avif",
+        "800": "/img/symbols/atlas-six-v2/urinating/portrait-800-2cc3390bb481.avif",
+        "941": "/img/symbols/atlas-six-v2/urinating/portrait-941-3b8aab7eb743.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/urinating/portrait-480-b1f025da8559.webp",
+        "800": "/img/symbols/atlas-six-v2/urinating/portrait-800-b93764498210.webp",
+        "941": "/img/symbols/atlas-six-v2/urinating/portrait-941-54731400361a.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/urinating/plate-700-c141628047a8.avif",
+        "1254": "/img/symbols/atlas-six-v2/urinating/plate-1254-152bdc286fb5.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/urinating/plate-700-dfd7808e7848.webp",
+        "1254": "/img/symbols/atlas-six-v2/urinating/plate-1254-f3ff23a736fe.webp"
+      }
+    },
+    "scene-urinating-in-public": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/urinating/scene-urinating-in-public-320-8aa8a521eb2b.avif",
+        "640": "/img/symbols/atlas-six-v2/urinating/scene-urinating-in-public-640-43f88ab93f0d.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/urinating/scene-urinating-in-public-320-38389e5570fa.webp",
+        "640": "/img/symbols/atlas-six-v2/urinating/scene-urinating-in-public-640-fe2e4b674c7e.webp"
+      }
+    },
+    "scene-wetting-the-bed": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/urinating/scene-wetting-the-bed-320-d4fd18348899.avif",
+        "640": "/img/symbols/atlas-six-v2/urinating/scene-wetting-the-bed-640-7fd0d4d118a7.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/urinating/scene-wetting-the-bed-320-8ee5940857b6.webp",
+        "640": "/img/symbols/atlas-six-v2/urinating/scene-wetting-the-bed-640-46d49ce0ae5f.webp"
+      }
+    },
+    "scene-being-unable-to-stop": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/urinating/scene-being-unable-to-stop-320-b23a00ffc123.avif",
+        "640": "/img/symbols/atlas-six-v2/urinating/scene-being-unable-to-stop-640-c3ed3d8647a4.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/urinating/scene-being-unable-to-stop-320-5ba97d352e0c.webp",
+        "640": "/img/symbols/atlas-six-v2/urinating/scene-being-unable-to-stop-640-7e9f562862ea.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/urinating/layer-480-7864bc8a6b15.avif",
+        "960": "/img/symbols/atlas-six-v2/urinating/layer-960-556ee3696bbd.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/urinating/layer-480-159f4a6ecfef.webp",
+        "960": "/img/symbols/atlas-six-v2/urinating/layer-960-cd807780fc8d.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/urinating/accent-480-c6008b18151e.avif",
+        "960": "/img/symbols/atlas-six-v2/urinating/accent-960-e2da7f959d3d.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/urinating/accent-480-2410842910c0.webp",
+        "960": "/img/symbols/atlas-six-v2/urinating/accent-960-a864c4c8e628.webp"
+      }
+    }
+  },
+  "wedding-dress": {
+    "hero": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "400": "/img/symbols/atlas-six-v2/wedding-dress/hero-400-0355a7bf5579.avif",
+        "800": "/img/symbols/atlas-six-v2/wedding-dress/hero-800-6360a50bbfb0.avif",
+        "1200": "/img/symbols/atlas-six-v2/wedding-dress/hero-1200-75f46646c8a6.avif",
+        "1672": "/img/symbols/atlas-six-v2/wedding-dress/hero-1672-1f6eb37488e5.avif"
+      },
+      "webp": {
+        "400": "/img/symbols/atlas-six-v2/wedding-dress/hero-400-b40dfe0d18e8.webp",
+        "800": "/img/symbols/atlas-six-v2/wedding-dress/hero-800-834b5868017d.webp",
+        "1200": "/img/symbols/atlas-six-v2/wedding-dress/hero-1200-7c3dcd86af47.webp",
+        "1672": "/img/symbols/atlas-six-v2/wedding-dress/hero-1672-b597f2922b45.webp"
+      }
+    },
+    "portrait": {
+      "width": 941,
+      "height": 1672,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/wedding-dress/portrait-480-20f6416b36d3.avif",
+        "800": "/img/symbols/atlas-six-v2/wedding-dress/portrait-800-9e2e20a926b6.avif",
+        "941": "/img/symbols/atlas-six-v2/wedding-dress/portrait-941-44554d597357.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/wedding-dress/portrait-480-21639e01990d.webp",
+        "800": "/img/symbols/atlas-six-v2/wedding-dress/portrait-800-924acfc3f88f.webp",
+        "941": "/img/symbols/atlas-six-v2/wedding-dress/portrait-941-efc83e36b407.webp"
+      }
+    },
+    "plate": {
+      "width": 1254,
+      "height": 1254,
+      "avif": {
+        "700": "/img/symbols/atlas-six-v2/wedding-dress/plate-700-11685f64f130.avif",
+        "1254": "/img/symbols/atlas-six-v2/wedding-dress/plate-1254-8c88ad917a72.avif"
+      },
+      "webp": {
+        "700": "/img/symbols/atlas-six-v2/wedding-dress/plate-700-83af779a0d17.webp",
+        "1254": "/img/symbols/atlas-six-v2/wedding-dress/plate-1254-991d5e4087cb.webp"
+      }
+    },
+    "scene-wearing-a-wedding-dress": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/wedding-dress/scene-wearing-a-wedding-dress-320-14c6d5c1eef3.avif",
+        "640": "/img/symbols/atlas-six-v2/wedding-dress/scene-wearing-a-wedding-dress-640-9565e17d1996.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/wedding-dress/scene-wearing-a-wedding-dress-320-319b69ef1879.webp",
+        "640": "/img/symbols/atlas-six-v2/wedding-dress/scene-wearing-a-wedding-dress-640-61c5ed6ff28d.webp"
+      }
+    },
+    "scene-a-stained-or-torn-wedding-dress": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/wedding-dress/scene-a-stained-or-torn-wedding-dress-320-850d549c50d1.avif",
+        "640": "/img/symbols/atlas-six-v2/wedding-dress/scene-a-stained-or-torn-wedding-dress-640-cc3bf9573893.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/wedding-dress/scene-a-stained-or-torn-wedding-dress-320-b744a5d3c685.webp",
+        "640": "/img/symbols/atlas-six-v2/wedding-dress/scene-a-stained-or-torn-wedding-dress-640-7572ffaa2908.webp"
+      }
+    },
+    "scene-choosing-a-wedding-dress": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "320": "/img/symbols/atlas-six-v2/wedding-dress/scene-choosing-a-wedding-dress-320-eb9daedb03d3.avif",
+        "640": "/img/symbols/atlas-six-v2/wedding-dress/scene-choosing-a-wedding-dress-640-2388a7214680.avif"
+      },
+      "webp": {
+        "320": "/img/symbols/atlas-six-v2/wedding-dress/scene-choosing-a-wedding-dress-320-76c02abdc7c0.webp",
+        "640": "/img/symbols/atlas-six-v2/wedding-dress/scene-choosing-a-wedding-dress-640-0c2b30be5fed.webp"
+      }
+    },
+    "layer": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/wedding-dress/layer-480-2ec9668d6a21.avif",
+        "960": "/img/symbols/atlas-six-v2/wedding-dress/layer-960-ccf22bc923be.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/wedding-dress/layer-480-7c8982fac79d.webp",
+        "960": "/img/symbols/atlas-six-v2/wedding-dress/layer-960-95aac2402419.webp"
+      }
+    },
+    "accent": {
+      "width": 1672,
+      "height": 941,
+      "avif": {
+        "480": "/img/symbols/atlas-six-v2/wedding-dress/accent-480-c4493589a286.avif",
+        "960": "/img/symbols/atlas-six-v2/wedding-dress/accent-960-dfd560488f58.avif"
+      },
+      "webp": {
+        "480": "/img/symbols/atlas-six-v2/wedding-dress/accent-480-81873da9ddae.webp",
+        "960": "/img/symbols/atlas-six-v2/wedding-dress/accent-960-01947ac393f3.webp"
+      }
+    }
   }
 }

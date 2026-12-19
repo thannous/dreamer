@@ -1,0 +1,200 @@
+{
+  "id": "cake",
+  "category": "objects",
+  "priority": 2,
+  "relatedSymbols": ["eating", "party", "gift", "kitchen", "wedding"],
+  "locales": {
+    "fr": {
+      "slug": "gateau",
+      "name": "Gâteau",
+      "seoTitle": "gâteau, d'un gâteau d'anniversaire ou d'un gâteau à préparer",
+      "documentTitle": "Rêver de gâteau : anniversaire, part, plaisir",
+      "documentMetaDescription": "Rêver d'un gâteau d'anniversaire, de préparer un gâteau, d'en manger ou de ne pas pouvoir y goûter : ce que la scène peut dire du plaisir et du partage.",
+      "shortDescription": "Un gâteau en rêve, c'est une odeur de four, des bougies, un couteau qui hésite et des parts qui ne sont pas toujours égales. Ce rêve est souvent associé au plaisir que l'on s'accorde, à la récompense et à ce que l'on partage. Regardez d'abord si vous le prépariez, le coupiez, ou si vous attendiez votre part.",
+      "askYourself": [
+        "Est-ce que je préparais ce gâteau, le coupais, ou attendais qu'on me serve ?",
+        "Ai-je pu y goûter, et quelque chose ou quelqu'un m'en empêchait-il ?",
+        "Quel plaisir ou quelle récompense est-ce que je m'accorde, ou me refuse, en ce moment ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'un gâteau ?", "Un gâteau est souvent associé au plaisir, à la récompense et au partage. La scène peut accompagner une fête qui approche, une envie que l'on se refuse ou la question de sa part dans un groupe. Elle n'annonce ni chance ni bonne nouvelle : regardez qui servait, qui recevait et ce que vous ressentiez."],
+        ["Pourquoi rêver d'un gâteau que je ne peux pas manger ?", "Un gâteau derrière une vitrine, qui disparaît ou qu'on vous retire revient souvent pendant un régime, une période de privation ou quand on se refuse un plaisir. Il peut aussi faire écho à une récompense promise qui n'arrive pas. Demandez-vous ce que vous attendez sans oser le prendre."],
+        ["Que signifie rêver de préparer un gâteau ?", "Préparer un gâteau met en avant le soin, la patience et l'envie de faire plaisir. Le rêve peut accompagner un événement à organiser, ou une période où vous donnez beaucoup. Un gâteau brûlé ou raté rejoint souvent la peur de décevoir. Notez pour qui vous le prépariez."],
+        ["Que signifie rêver d'un gâteau d'anniversaire ?", "Les bougies ramènent l'âge, le temps qui passe et l'attention que l'on reçoit. Souffler ses bougies peut accompagner un cap à franchir ; un gâteau sans personne autour, la crainte d'être oublié. Comptez les bougies si vous vous en souvenez : le nombre renvoie parfois à un âge précis."]
+      ],
+      "p": [
+        "<strong>On éteint la lumière, quelqu'un avance avec un gâteau couvert de bougies, et tout le monde vous regarde prendre votre souffle.</strong> Un gâteau en rêve est souvent associé au plaisir que l'on s'accorde, à la récompense et au partage. C'est une association fréquente, pas une règle. Un anniversaire à venir, une vitrine de pâtisserie, un régime commencé lundi, une recette vue la veille ou le souvenir d'un goûter d'enfance suffisent à le poser sur la table.",
+        "<strong>Le prépariez-vous, le coupiez-vous, ou attendiez-vous qu'on vous serve ?</strong> Un gâteau d'anniversaire ramène l'âge et l'attention reçue. Le préparer met en avant le soin et l'envie de faire plaisir, avec la peur de le rater. Un gâteau que l'on ne peut pas manger rejoint souvent une privation ou une récompense qui se fait attendre. En manger avec gourmandise peut accompagner un plaisir enfin permis, ou une pointe de culpabilité. Le partager pose la question des parts : qui reçoit la plus grande, qui n'en a pas. Aucune de ces scènes ne prédit une fête ni une rentrée d'argent.",
+        "<strong>Un gâteau, pas n'importe quel repas :</strong> [[s:eating|manger]] parle de ce que l'on absorbe au quotidien ; le gâteau est un supplément, que l'on mérite, que l'on offre ou que l'on se refuse. Le [[s:gift|cadeau]] se donne à une seule personne, alors que le gâteau se coupe et se distribue, ce qui en fait un rêve de partage. La [[s:party|fête]] met le groupe au centre, le gâteau en est le moment où tout le monde regarde la même chose. Les [[s:fruit|fruits]] viennent tels quels, quand le gâteau demande du travail. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Un gâteau d'anniversaire", "Était-ce votre gâteau, et combien y avait-il de bougies ? Un gâteau d'anniversaire ramène l'âge, le temps qui passe et l'attention reçue. Souffler les bougies peut accompagner un cap à franchir. Un gâteau que personne ne regarde rejoint la crainte d'être oublié. Qui chantait ?"],
+        ["Préparer un gâteau", "Pour qui le prépariez-vous, et aviez-vous tous les ingrédients ? Faire un gâteau met en avant le soin et l'envie de faire plaisir. Un gâteau brûlé, qui retombe ou qui n'est jamais prêt fait souvent écho à la peur de décevoir. Suiviez-vous une recette de famille ?"],
+        ["Un gâteau qu'on ne peut pas manger", "Qu'est-ce qui vous en empêchait : une vitrine, une règle, quelqu'un ? Ce rêve revient souvent pendant un régime ou une période où l'on se prive. Il peut aussi faire écho à une récompense promise qui tarde. Que vous refusez-vous en ce moment sans l'avoir vraiment décidé ?"],
+        ["Manger du gâteau", "Le savouriez-vous, ou le mangiez-vous en cachette ? Manger du gâteau peut accompagner un plaisir enfin permis, une récompense après un effort ou une envie de douceur. Avec de la honte ou trop vite, il rejoint parfois une culpabilité autour du plaisir. Quel goût avait-il ?"],
+        ["Partager un gâteau", "Qui tenait le couteau, et les parts étaient-elles égales ? Partager un gâteau pose la question de ce qui revient à chacun : dans une famille, une équipe, un héritage. Recevoir la plus petite part, ou aucune, fait souvent écho à un sentiment d'injustice. Qui a été servi en premier ?"],
+        ["Un gâteau au chocolat", "Était-il pour vous seul, ou à partager ? Le chocolat ajoute la gourmandise, le réconfort et parfois l'interdit. Ce rêve peut accompagner une envie de douceur après une période tendue, ou une vraie fringale nocturne. Vous sentiez-vous libre d'en reprendre ?"]
+      ]
+    },
+    "en": {
+      "slug": "cake",
+      "name": "Cake",
+      "seoTitle": "cake, a birthday cake or baking a cake",
+      "documentTitle": "Dreaming About Cake: Birthday, Share, Treat",
+      "documentMetaDescription": "Dreaming of a birthday cake, baking a cake, eating cake or not being able to taste it: what the scene may say about pleasure, sharing and your share.",
+      "shortDescription": "A cake in a dream is the smell of an oven, candles, a knife that hesitates and slices that are not always equal. It is often associated with the pleasure you allow yourself, reward and what gets shared. Look first at whether you were baking it, cutting it, or waiting for your slice.",
+      "askYourself": [
+        "Was I baking this cake, cutting it, or waiting to be served?",
+        "Did I get to taste it, and was something or someone stopping me?",
+        "Which pleasure or reward am I allowing myself, or denying myself, right now?"
+      ],
+      "faq": [
+        ["What does it mean to dream about cake?", "Cake is often associated with pleasure, reward and sharing. The scene can go with a celebration coming up, a craving you are denying yourself, or the question of your share in a group. It does not predict luck or good news: look at who was serving, who was receiving and how you felt."],
+        ["Why do I dream of a cake I cannot eat?", "A cake behind glass, one that vanishes or is taken away often comes back during a diet, a time of going without, or when you deny yourself a pleasure. It can also echo a promised reward that is not arriving. Ask yourself what you are waiting for without daring to take it."],
+        ["What does it mean to dream of baking a cake?", "Baking a cake brings forward care, patience and a wish to please. The dream can go with an event to organize, or a time when you are giving a lot. A burnt or failed cake often joins a fear of letting people down. Note who you were baking it for."],
+        ["What does it mean to dream of a birthday cake?", "The candles bring back age, time passing and the attention you receive. Blowing them out can go with a milestone to get past; a cake with nobody around it, with a fear of being forgotten. Count the candles if you remember them: the number sometimes points to a specific age."]
+      ],
+      "p": [
+        "<strong>The lights go out, someone walks in with a cake covered in candles, and everyone watches you take a breath.</strong> A cake in a dream is often associated with the pleasure you allow yourself, with reward and with sharing. That is a common association, not a rule. A birthday coming up, a bakery window, a diet started on Monday, a recipe seen the day before or the memory of a childhood teatime are enough to put it on the table.",
+        "<strong>Were you baking it, cutting it, or waiting to be served?</strong> A birthday cake brings back age and the attention you receive. Baking one brings forward care and a wish to please, with the fear of getting it wrong. A cake you cannot eat often joins going without, or a reward that is slow to come. Eating it with relish can go with a pleasure finally allowed, or a touch of guilt. Sharing it out raises the question of slices: who gets the biggest, who gets none. None of these scenes predicts a celebration or money coming in.",
+        "<strong>Cake, not just any meal:</strong> [[s:eating|eating]] is about what you take in every day; cake is an extra, something you earn, offer or deny yourself. A [[s:gift|gift]] goes to one person, whereas a cake is cut and handed round, which makes it a dream about sharing and about who gets what. A [[s:party|party]] puts the group at the center, and the cake is the moment when everyone looks at the same thing. [[s:fruit|Fruit]] comes as it is, where a cake takes work. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["A birthday cake", "Was it your cake, and how many candles were on it? A birthday cake brings back age, time passing and the attention you receive. Blowing out the candles can go with a milestone to get past. A cake nobody looks at joins a fear of being forgotten. Who was singing?"],
+        ["Baking a cake", "Who were you baking it for, and did you have all the ingredients? Making a cake brings forward care and a wish to please. A cake that burns, sinks or is never ready often echoes a fear of letting people down. Were you following a family recipe?"],
+        ["A cake you cannot eat", "What was stopping you: a pane of glass, a rule, a person? This dream often comes back during a diet or a time of going without. It can also echo a promised reward that is slow to come. What are you denying yourself right now without having really decided to?"],
+        ["Eating cake", "Were you savoring it, or eating it in secret? Eating cake can go with a pleasure finally allowed, a reward after an effort or a wish for comfort. With shame, or eaten too fast, it sometimes joins guilt about pleasure. What did it taste like?"],
+        ["Sharing out a cake", "Who was holding the knife, and were the slices equal? Sharing out a cake raises the question of what is due to each person: in a family, a team, an inheritance. Getting the smallest slice, or none, often echoes a sense of unfairness. Who was served first?"],
+        ["Chocolate cake", "Was it all for you, or to be shared? Chocolate adds indulgence, comfort and sometimes the forbidden. This dream can go with a wish for something sweet after a tense period, or with real hunger in the night. Did you feel free to have a second slice?"]
+      ]
+    },
+    "es": {
+      "slug": "pastel",
+      "name": "Pastel",
+      "seoTitle": "un pastel, una tarta de cumpleaños o preparar un pastel",
+      "documentTitle": "Soñar con un pastel o tarta: cumpleaños y trozo",
+      "documentMetaDescription": "Soñar con un pastel o una tarta de cumpleaños, prepararlo, comerlo o no poder probarlo: qué puede decir la escena del placer, del reparto y de tu parte.",
+      "shortDescription": "Un pastel en sueños es olor a horno, velas, un cuchillo que duda y trozos que no siempre son iguales. Se asocia a menudo con el placer que te permites, la recompensa y lo que se comparte. Fíjate primero en si lo preparabas, lo cortabas o esperabas tu trozo de tarta.",
+      "askYourself": [
+        "¿Preparaba yo ese pastel, lo cortaba, o esperaba a que me sirvieran?",
+        "¿Llegué a probarlo, y había algo o alguien que me lo impedía?",
+        "¿Qué placer o qué recompensa me permito, o me niego, ahora mismo?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con un pastel?", "Un pastel se asocia a menudo con el placer, la recompensa y el reparto. La escena puede acompañar una celebración próxima, un antojo que te niegas o la pregunta por tu parte dentro de un grupo. No anuncia suerte ni buenas noticias: fíjate en quién servía, quién recibía y cómo te sentías."],
+        ["¿Por qué sueño con una tarta que no puedo comer?", "Una tarta tras un escaparate, que desaparece o que te quitan vuelve a menudo durante una dieta, una época de privaciones o cuando te niegas un placer. También puede hacer eco de una recompensa prometida que no llega. Pregúntate qué esperas sin atreverte a tomarlo."],
+        ["¿Qué significa soñar que preparo un pastel?", "Preparar un pastel pone delante el cuidado, la paciencia y las ganas de agradar. El sueño puede acompañar algo que tienes que organizar, o una época en la que das mucho. Un pastel quemado o que sale mal suele unirse al miedo a decepcionar. Anota para quién lo preparabas."],
+        ["¿Qué significa soñar con una tarta de cumpleaños?", "Las velas traen la edad, el paso del tiempo y la atención que recibes. Soplarlas puede acompañar una etapa que superar; una tarta sin nadie alrededor, el miedo a que te olviden. Cuenta las velas si las recuerdas: el número remite a veces a una edad concreta."]
+      ],
+      "p": [
+        "<strong>Apagan la luz, alguien avanza con una tarta cubierta de velas, y todos te miran coger aire.</strong> Un pastel en sueños se asocia a menudo con el placer que te permites, la recompensa y el reparto. Es una asociación frecuente, no una regla. Un cumpleaños cercano, el escaparate de una pastelería, una dieta empezada el lunes, una receta vista el día anterior o el recuerdo de una merienda de la infancia bastan para ponerlo en la mesa.",
+        "<strong>¿Lo preparabas, lo cortabas o esperabas a que te sirvieran?</strong> Una tarta de cumpleaños trae la edad y la atención recibida. Prepararla pone delante el cuidado y las ganas de agradar, con el miedo a que salga mal. Un pastel que no puedes comer suele unirse a una privación o a una recompensa que se hace esperar. Comerlo con gusto puede acompañar un placer por fin permitido, o un punto de culpa. Repartirlo plantea la pregunta de los trozos: quién recibe el más grande, quién se queda sin él. Ninguna de estas escenas anuncia una fiesta ni una entrada de dinero.",
+        "<strong>Un pastel, no una comida cualquiera:</strong> [[s:eating|comer]] habla de lo que tomas a diario; el pastel es un extra, algo que te ganas, que ofreces o que te niegas. El [[s:gift|regalo]] se da a una sola persona, mientras que el pastel se corta y se reparte, y por eso es un sueño de reparto. La [[s:party|fiesta]] pone al grupo en el centro, y el pastel es el momento en que todos miran lo mismo. La [[s:fruit|fruta]] viene tal cual, cuando el pastel pide trabajo. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Una tarta de cumpleaños", "¿Era tu tarta, y cuántas velas tenía? Una tarta de cumpleaños trae la edad, el paso del tiempo y la atención recibida. Soplar las velas puede acompañar una etapa que superar. Una tarta que nadie mira se une al miedo a que te olviden. ¿Quién cantaba?"],
+        ["Preparar un pastel", "¿Para quién lo preparabas, y tenías todos los ingredientes? Hacer un pastel pone delante el cuidado y las ganas de agradar. Un pastel que se quema, se hunde o nunca está listo suele hacer eco del miedo a decepcionar. ¿Seguías una receta de familia?"],
+        ["Un pastel que no puedes comer", "¿Qué te lo impedía: un cristal, una norma, alguien? Este sueño vuelve a menudo durante una dieta o una época de privaciones. También puede hacer eco de una recompensa prometida que tarda. ¿Qué te estás negando ahora mismo sin haberlo decidido del todo?"],
+        ["Comer pastel", "¿Lo saboreabas, o lo comías a escondidas? Comer pastel puede acompañar un placer por fin permitido, una recompensa tras un esfuerzo o unas ganas de consuelo. Con vergüenza, o demasiado deprisa, a veces se une a una culpa en torno al placer. ¿A qué sabía?"],
+        ["Repartir un pastel", "¿Quién tenía el cuchillo, y eran iguales los trozos? Repartir un pastel plantea la pregunta de lo que le toca a cada uno: en una familia, un equipo, una herencia. Recibir el trozo más pequeño, o ninguno, suele hacer eco de una sensación de injusticia. ¿A quién sirvieron primero?"],
+        ["Un pastel de chocolate", "¿Era solo para ti, o para compartir? El chocolate añade el capricho, el consuelo y a veces lo prohibido. Este sueño puede acompañar unas ganas de dulzura tras una época tensa, o un hambre real en mitad de la noche. ¿Te sentías libre de repetir?"]
+      ]
+    },
+    "de": {
+      "slug": "kuchen",
+      "name": "Kuchen",
+      "seoTitle": "Kuchen, einer Geburtstagstorte oder vom Kuchenbacken",
+      "documentTitle": "Von Kuchen träumen: Geburtstag, Stück, Genuss",
+      "documentMetaDescription": "Von einer Geburtstagstorte, vom Kuchenbacken, vom Kuchenessen oder einem Kuchen, den du nicht probieren kannst, träumen: was die Szene sagen kann.",
+      "shortDescription": "Ein Kuchen im Traum ist der Duft aus dem Ofen, Kerzen, ein zögerndes Messer und Stücke, die nicht immer gleich groß sind. Der Traum wird oft mit dem Genuss verbunden, den du dir erlaubst, mit Belohnung und dem Teilen. Achte zuerst darauf, ob du gebacken, angeschnitten oder auf dein Stück gewartet hast.",
+      "askYourself": [
+        "Habe ich diesen Kuchen gebacken, angeschnitten oder darauf gewartet, bedient zu werden?",
+        "Konnte ich davon probieren, und hat mich etwas oder jemand daran gehindert?",
+        "Welchen Genuss oder welche Belohnung erlaube oder verbiete ich mir gerade?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Kuchen zu träumen?", "Kuchen wird oft mit Genuss, Belohnung und Teilen verbunden. Die Szene kann ein bevorstehendes Fest begleiten, eine Lust, die du dir versagst, oder die Frage nach deinem Anteil in einer Gruppe. Sie sagt weder Glück noch gute Nachrichten voraus: Achte darauf, wer ausgeteilt hat, wer bekommen hat und wie du dich gefühlt hast."],
+        ["Warum träume ich von einem Kuchen, den ich nicht essen kann?", "Ein Kuchen hinter Glas, der verschwindet oder dir weggenommen wird, kommt oft während einer Diät, einer Zeit des Verzichts oder dann wieder, wenn du dir einen Genuss versagst. Er kann auch eine versprochene Belohnung aufgreifen, die ausbleibt. Frag dich, worauf du wartest, ohne dich zu trauen, es zu nehmen."],
+        ["Was bedeutet es, im Traum einen Kuchen zu backen?", "Einen Kuchen zu backen rückt Sorgfalt, Geduld und den Wunsch, Freude zu machen, nach vorn. Der Traum kann etwas begleiten, das du organisieren musst, oder eine Zeit, in der du viel gibst. Ein verbrannter oder misslungener Kuchen hängt oft mit der Angst zusammen zu enttäuschen. Notiere, für wen du gebacken hast."],
+        ["Was bedeutet es, von einer Geburtstagstorte zu träumen?", "Die Kerzen bringen das Alter, die vergehende Zeit und die Aufmerksamkeit zurück, die du bekommst. Sie auszupusten kann eine Schwelle begleiten, die du nehmen musst; eine Torte, um die niemand steht, die Angst, vergessen zu werden. Zähl die Kerzen, wenn du dich erinnerst: Die Zahl verweist manchmal auf ein bestimmtes Alter."]
+      ],
+      "p": [
+        "<strong>Das Licht geht aus, jemand kommt mit einer Torte voller Kerzen herein, und alle sehen dir zu, wie du Luft holst.</strong> Ein Kuchen im Traum wird oft mit dem Genuss verbunden, den du dir erlaubst, mit Belohnung und mit dem Teilen. Das ist eine häufige Verbindung, keine Regel. Ein nahender Geburtstag, das Schaufenster einer Konditorei, eine am Montag begonnene Diät, ein Rezept vom Vortag oder die Erinnerung an einen Kindergeburtstag reichen, um ihn auf den Tisch zu stellen.",
+        "<strong>Hast du ihn gebacken, angeschnitten oder darauf gewartet, bedient zu werden?</strong> Eine Geburtstagstorte bringt das Alter und die Aufmerksamkeit zurück, die du bekommst. Sie zu backen rückt Sorgfalt und den Wunsch, Freude zu machen, nach vorn, samt der Angst, dass sie misslingt. Ein Kuchen, den du nicht essen kannst, hängt oft mit Verzicht oder einer Belohnung zusammen, die auf sich warten lässt. Ihn mit Appetit zu essen kann einen endlich erlaubten Genuss begleiten oder einen Hauch Schuld. Ihn aufzuteilen stellt die Frage nach den Stücken: Wer bekommt das größte, wer geht leer aus. Keine dieser Szenen sagt ein Fest oder einen Geldsegen voraus.",
+        "<strong>Kuchen, nicht irgendeine Mahlzeit:</strong> [[s:eating|Essen]] handelt von dem, was du täglich zu dir nimmst; Kuchen ist eine Zugabe, etwas, das du dir verdienst, anbietest oder versagst. Ein [[s:gift|Geschenk]] geht an einen einzelnen Menschen, ein Kuchen wird angeschnitten und verteilt, und das macht ihn zu einem Traum vom Teilen. Die [[s:party|Feier]] stellt die Gruppe in die Mitte, und der Kuchen ist der Moment, in dem alle auf dasselbe schauen. [[s:fruit|Obst]] kommt, wie es ist, während ein Kuchen Arbeit verlangt. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Eine Geburtstagstorte", "War es deine Torte, und wie viele Kerzen standen darauf? Eine Geburtstagstorte bringt das Alter, die vergehende Zeit und die Aufmerksamkeit zurück, die du bekommst. Die Kerzen auszupusten kann eine Schwelle begleiten. Eine Torte, die niemand ansieht, greift die Angst auf, vergessen zu werden. Wer hat gesungen?"],
+        ["Einen Kuchen backen", "Für wen hast du gebacken, und hattest du alle Zutaten? Einen Kuchen zu machen rückt Sorgfalt und den Wunsch, Freude zu machen, nach vorn. Ein Kuchen, der verbrennt, zusammenfällt oder nie fertig wird, greift oft die Angst auf zu enttäuschen. Hast du ein Familienrezept benutzt?"],
+        ["Ein Kuchen, den du nicht essen kannst", "Was hat dich gehindert: eine Glasscheibe, eine Regel, ein Mensch? Dieser Traum kommt oft während einer Diät oder einer Zeit des Verzichts wieder. Er kann auch eine versprochene Belohnung aufgreifen, die auf sich warten lässt. Was versagst du dir gerade, ohne es wirklich entschieden zu haben?"],
+        ["Kuchen essen", "Hast du ihn genossen oder heimlich gegessen? Kuchen zu essen kann einen endlich erlaubten Genuss begleiten, eine Belohnung nach einer Anstrengung oder den Wunsch nach Trost. Mit Scham oder zu hastig gegessen, hängt er manchmal mit Schuld rund um Genuss zusammen. Wie hat er geschmeckt?"],
+        ["Einen Kuchen aufteilen", "Wer hielt das Messer, und waren die Stücke gleich groß? Einen Kuchen aufzuteilen stellt die Frage, was jedem zusteht: in einer Familie, einem Team, bei einem Erbe. Das kleinste Stück oder gar keines zu bekommen greift oft ein Gefühl von Ungerechtigkeit auf. Wer wurde zuerst bedient?"],
+        ["Schokoladenkuchen", "War er für dich allein oder zum Teilen? Schokolade bringt Naschlust, Trost und manchmal das Verbotene dazu. Dieser Traum kann den Wunsch nach etwas Süßem nach einer angespannten Zeit begleiten oder echten Hunger in der Nacht. Hast du dich frei gefühlt, ein zweites Stück zu nehmen?"]
+      ]
+    },
+    "it": {
+      "slug": "torta",
+      "name": "Torta",
+      "seoTitle": "una torta, una torta di compleanno o preparare una torta",
+      "documentTitle": "Sognare una torta: compleanno, fetta, piacere",
+      "documentMetaDescription": "Sognare una torta di compleanno, preparare una torta, mangiarla o non riuscire ad assaggiarla: cosa può dire la scena del piacere e della tua parte.",
+      "shortDescription": "Una torta in sogno è profumo di forno, candeline, un coltello che esita e fette che non sono sempre uguali. Viene spesso associata al piacere che ti concedi, alla ricompensa e a ciò che si condivide. Guarda prima di tutto se la preparavi, la tagliavi o aspettavi la tua fetta.",
+      "askYourself": [
+        "Preparavo io quella torta, la tagliavo, o aspettavo che mi servissero?",
+        "Sono riuscito ad assaggiarla, e qualcosa o qualcuno me lo impediva?",
+        "Quale piacere o quale ricompensa mi concedo, o mi nego, in questo periodo?"
+      ],
+      "faq": [
+        ["Cosa significa sognare una torta?", "Una torta viene spesso associata al piacere, alla ricompensa e alla condivisione. La scena può accompagnare una festa in arrivo, una voglia che ti neghi o la domanda sulla tua parte in un gruppo. Non annuncia fortuna né buone notizie: guarda chi serviva, chi riceveva e come ti sentivi."],
+        ["Perché sogno una torta che non riesco a mangiare?", "Una torta dietro una vetrina, che sparisce o che ti viene tolta torna spesso durante una dieta, un periodo di rinunce o quando ti neghi un piacere. Può anche riprendere una ricompensa promessa che non arriva. Chiediti cosa stai aspettando senza osare prenderlo."],
+        ["Cosa significa sognare di preparare una torta?", "Preparare una torta mette avanti la cura, la pazienza e la voglia di far piacere. Il sogno può accompagnare qualcosa da organizzare, o un periodo in cui dai molto. Una torta bruciata o venuta male si lega spesso alla paura di deludere. Annota per chi la stavi preparando."],
+        ["Cosa significa sognare una torta di compleanno?", "Le candeline riportano l'età, il tempo che passa e l'attenzione che ricevi. Spegnerle può accompagnare un traguardo da superare; una torta senza nessuno intorno, la paura di essere dimenticati. Conta le candeline se te le ricordi: il numero rimanda a volte a un'età precisa."]
+      ],
+      "p": [
+        "<strong>Si spegne la luce, qualcuno entra con una torta piena di candeline, e tutti ti guardano mentre prendi fiato.</strong> Una torta in sogno viene spesso associata al piacere che ti concedi, alla ricompensa e alla condivisione. È un'associazione frequente, non una regola. Un compleanno in arrivo, la vetrina di una pasticceria, una dieta iniziata lunedì, una ricetta vista il giorno prima o il ricordo di una merenda dell'infanzia bastano a metterla in tavola.",
+        "<strong>La preparavi, la tagliavi, o aspettavi che ti servissero?</strong> Una torta di compleanno riporta l'età e l'attenzione ricevuta. Prepararla mette avanti la cura e la voglia di far piacere, con la paura di sbagliarla. Una torta che non riesci a mangiare si lega spesso a una rinuncia o a una ricompensa che si fa attendere. Mangiarla con gusto può accompagnare un piacere finalmente permesso, o un filo di senso di colpa. Dividerla pone la domanda delle fette: chi riceve la più grande, chi resta senza. Nessuna di queste scene prevede una festa o soldi in arrivo.",
+        "<strong>Una torta, non un pasto qualsiasi:</strong> [[s:eating|mangiare]] parla di ciò che prendi ogni giorno; la torta è un di più, qualcosa che ti guadagni, che offri o che ti neghi. Il [[s:gift|regalo]] si dà a una sola persona, mentre la torta si taglia e si distribuisce, e per questo è un sogno di condivisione. La [[s:party|festa]] mette il gruppo al centro, e la torta è il momento in cui tutti guardano la stessa cosa. La [[s:fruit|frutta]] arriva così com'è, mentre la torta chiede lavoro. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Una torta di compleanno", "Era la tua torta, e quante candeline c'erano? Una torta di compleanno riporta l'età, il tempo che passa e l'attenzione ricevuta. Spegnere le candeline può accompagnare un traguardo da superare. Una torta che nessuno guarda si lega alla paura di essere dimenticati. Chi cantava?"],
+        ["Preparare una torta", "Per chi la preparavi, e avevi tutti gli ingredienti? Fare una torta mette avanti la cura e la voglia di far piacere. Una torta che si brucia, si sgonfia o non è mai pronta riprende spesso la paura di deludere. Seguivi una ricetta di famiglia?"],
+        ["Una torta che non puoi mangiare", "Cosa te lo impediva: una vetrina, una regola, qualcuno? Questo sogno torna spesso durante una dieta o un periodo di rinunce. Può anche riprendere una ricompensa promessa che tarda. Cosa ti stai negando in questo periodo senza averlo davvero deciso?"],
+        ["Mangiare la torta", "La assaporavi, o la mangiavi di nascosto? Mangiare la torta può accompagnare un piacere finalmente permesso, una ricompensa dopo una fatica o una voglia di conforto. Con vergogna, o troppo in fretta, si lega a volte a un senso di colpa intorno al piacere. Che sapore aveva?"],
+        ["Dividere una torta", "Chi teneva il coltello, e le fette erano uguali? Dividere una torta pone la domanda di ciò che spetta a ciascuno: in una famiglia, in una squadra, in un'eredità. Ricevere la fetta più piccola, o nessuna, riprende spesso un senso di ingiustizia. Chi è stato servito per primo?"],
+        ["Una torta al cioccolato", "Era tutta per te, o da condividere? Il cioccolato aggiunge la golosità, il conforto e a volte il proibito. Questo sogno può accompagnare una voglia di dolcezza dopo un periodo teso, o una fame vera nel cuore della notte. Ti sentivi libero di prenderne ancora?"]
+      ]
+    },
+    "pt": {
+      "slug": "bolo",
+      "name": "Bolo",
+      "seoTitle": "bolo, bolo de aniversário ou fazer um bolo",
+      "documentTitle": "Sonhar com bolo: aniversário, fatia e prazer",
+      "documentMetaDescription": "Sonhou com bolo de aniversário, fazer um bolo, comer bolo ou não conseguir provar? Veja o que a cena pode dizer sobre prazer, partilha e a sua parte.",
+      "shortDescription": "Um bolo em sonho é cheiro de forno, velinhas, uma faca que hesita e fatias que nem sempre são iguais. Ele costuma ser associado ao prazer que você se permite, à recompensa e ao que se divide. Observe primeiro se você fazia o bolo, cortava ou esperava a sua fatia.",
+      "askYourself": [
+        "Eu estava fazendo esse bolo, cortando, ou esperando me servirem?",
+        "Consegui provar, e alguma coisa ou alguém me impedia?",
+        "Que prazer ou que recompensa eu me permito, ou me nego, neste momento?"
+      ],
+      "faq": [
+        ["O que significa sonhar com bolo?", "Um bolo costuma ser associado ao prazer, à recompensa e à partilha. A cena pode acompanhar uma comemoração que se aproxima, uma vontade que você se nega ou a pergunta sobre a sua parte em um grupo. Ela não anuncia sorte nem notícia boa: observe quem servia, quem recebia e como você se sentia."],
+        ["Por que sonhei com um bolo que não consigo comer?", "Um bolo atrás de uma vitrine, que some ou que tiram de você volta com frequência durante uma dieta, uma fase de privação ou quando você se nega um prazer. Ele também pode fazer eco a uma recompensa prometida que não chega. Pergunte-se o que você espera sem ter coragem de pegar."],
+        ["O que significa sonhar que estou fazendo um bolo?", "Fazer um bolo põe na frente o cuidado, a paciência e a vontade de agradar. O sonho pode acompanhar algo que você precisa organizar, ou uma fase em que você dá muito. Um bolo queimado ou que deu errado costuma se ligar ao medo de decepcionar. Anote para quem você fazia o bolo."],
+        ["O que significa sonhar com bolo de aniversário?", "As velinhas trazem a idade, o tempo que passa e a atenção que você recebe. Soprar as velas pode acompanhar uma etapa a vencer; um bolo sem ninguém em volta, o medo de ser esquecido. Conte as velas se você lembrar: o número às vezes remete a uma idade específica."]
+      ],
+      "p": [
+        "<strong>Apagam a luz, alguém entra com um bolo cheio de velinhas, e todo mundo olha você puxar o ar.</strong> Um bolo em sonho costuma ser associado ao prazer que você se permite, à recompensa e à partilha. É uma associação frequente, não uma regra. Um aniversário chegando, a vitrine de uma confeitaria, uma dieta começada na segunda, uma receita vista na véspera ou a lembrança de um lanche de infância bastam para colocá-lo na mesa.",
+        "<strong>Você fazia o bolo, cortava ou esperava que servissem você?</strong> Um bolo de aniversário traz a idade e a atenção recebida. Fazer o bolo põe na frente o cuidado e a vontade de agradar, com o medo de errar. Um bolo que você não consegue comer costuma se ligar a uma privação ou a uma recompensa que demora. Comer com gosto pode acompanhar um prazer finalmente permitido, ou uma ponta de culpa. Dividir o bolo levanta a pergunta das fatias: quem recebe a maior, quem fica sem. Nenhuma dessas cenas prevê festa ou dinheiro entrando.",
+        "<strong>Um bolo, não uma refeição qualquer:</strong> comer fala do que você consome no dia a dia; o bolo é um extra, algo que você merece, oferece ou se nega. O presente vai para uma pessoa só, enquanto o bolo é cortado e distribuído, e por isso é um sonho de partilha. A festa põe o grupo no centro, e o bolo é o momento em que todo mundo olha para a mesma coisa. As frutas vêm como são, enquanto o bolo pede trabalho. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Um bolo de aniversário", "Era o seu bolo, e quantas velas havia? Um bolo de aniversário traz a idade, o tempo que passa e a atenção recebida. Soprar as velas pode acompanhar uma etapa a vencer. Um bolo para o qual ninguém olha se liga ao medo de ser esquecido. Quem cantava?"],
+        ["Fazer um bolo", "Para quem você fazia o bolo, e tinha todos os ingredientes? Fazer um bolo põe na frente o cuidado e a vontade de agradar. Um bolo que queima, sola ou nunca fica pronto costuma fazer eco ao medo de decepcionar. Você seguia uma receita de família?"],
+        ["Um bolo que você não consegue comer", "O que impedia você: um vidro, uma regra, alguém? Esse sonho volta com frequência durante uma dieta ou uma fase de privação. Ele também pode fazer eco a uma recompensa prometida que demora. O que você está se negando neste momento sem ter decidido de verdade?"],
+        ["Comer bolo", "Você saboreava, ou comia escondido? Comer bolo pode acompanhar um prazer finalmente permitido, uma recompensa depois de um esforço ou uma vontade de aconchego. Com vergonha, ou rápido demais, ele às vezes se liga a uma culpa em torno do prazer. Que gosto tinha?"],
+        ["Dividir um bolo", "Quem segurava a faca, e as fatias eram iguais? Dividir um bolo levanta a pergunta do que cabe a cada um: em uma família, uma equipe, uma herança. Receber a menor fatia, ou nenhuma, costuma fazer eco a um sentimento de injustiça. Quem foi servido primeiro?"],
+        ["Um bolo de chocolate", "Era só para você, ou para dividir? O chocolate acrescenta a gula, o aconchego e às vezes o proibido. Esse sonho pode acompanhar uma vontade de doçura depois de uma fase tensa, ou uma fome de verdade no meio da noite. Você se sentia livre para repetir?"]
+      ]
+    }
+  }
+}

@@ -168,5 +168,35 @@
       "de": "Eine Person sitzt am Schreibtisch vor einer Wand voller sanft beleuchteter Skizzen.",
       "it": "Una persona alla scrivania davanti a una parete di disegni illuminati."
     }
+  },
+  "blog.deceased-loved-ones-holiday-dreams": {
+    "symbol": "candle",
+    "alt": {
+      "fr": "Une bougie allumée sur une balustrade, face à un jardin sous la lune.",
+      "en": "A lit candle on a stone balustrade, facing a moonlit garden.",
+      "es": "Una vela encendida sobre una balaustrada, frente a un jardín bajo la luna.",
+      "de": "Eine brennende Kerze auf einer Steinbrüstung vor einem Garten im Mondlicht.",
+      "it": "Una candela accesa su una balaustra, davanti a un giardino sotto la luna."
+    }
+  },
+  "blog.alcohol-dreams-sleep": {
+    "symbol": "fog",
+    "alt": {
+      "fr": "Une route mouillée s’enfonce dans la brume, la nuit, près d’un arbre nu.",
+      "en": "A wet road disappearing into fog at night, beside a bare tree.",
+      "es": "Una carretera mojada se pierde en la niebla, de noche, junto a un árbol desnudo.",
+      "de": "Eine nasse Straße verliert sich nachts im Nebel, daneben ein kahler Baum.",
+      "it": "Una strada bagnata si perde nella nebbia, di notte, accanto a un albero spoglio."
+    }
+  },
+  "blog.dreaming-a-lot-lately": {
+    "symbol": "bedroom",
+    "alt": {
+      "fr": "Une chambre éclairée par une lampe de chevet, le lit défait, la lune derrière un voilage.",
+      "en": "A bedroom lit by a bedside lamp, the bed unmade, the moon behind a sheer curtain.",
+      "es": "Un dormitorio iluminado por una lámpara de noche, la cama deshecha y la luna tras un visillo.",
+      "de": "Ein Schlafzimmer im Licht einer Nachttischlampe, das Bett ungemacht, der Mond hinter einem Vorhang.",
+      "it": "Una camera da letto illuminata da un’abat-jour, il letto disfatto, la luna dietro una tenda leggera."
+    }
   }
 }

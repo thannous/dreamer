@@ -47,7 +47,8 @@ for (const theme of ['light', 'dark'] as const) {
     expect(searchBox.y).toBeLessThan((await modes.boundingBox())!.y);
     await page.getByTestId('symbol-letter-D').click();
     await expect(page.getByTestId('symbol-letter-D')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./)).toHaveCount(9);
+    await expect(page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./)).toHaveCount(10);
+    await expect(page.getByTestId('symbol.item.dancing')).toContainText('Danser');
     for (const [id, name] of [['deceased-person', 'Défunt / Personne décédée'], ['teeth', 'Dents (perdre ses dents)']]) {
       const row = page.getByTestId(`symbol.item.${id}`);
       await completeTitle(row.getByText(name, { exact: true }), row);
@@ -57,8 +58,14 @@ for (const theme of ['light', 'dark'] as const) {
     await page.screenshot({ path: info.outputPath(`dictionary-${theme}-390-D.png`) });
     await page.getByTestId('symbol.item.deceased-person').click();
     await expect(page).toHaveURL(/symbol-detail\/deceased-person.*source=dictionary/);
-    await expect(page.getByText('Interprétation', { exact: true })).toBeVisible();
+    const detail = page.getByTestId('screen.symbolDetail').filter({ visible: true });
+    await expect(detail).toHaveCSS('background-color', 'rgb(13, 9, 25)');
+    const heading = detail.getByRole('heading', { name: 'Interprétation', exact: true });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveCSS('color', 'rgb(255, 249, 239)');
+    await page.screenshot({ path: info.outputPath(`symbol-night-from-${theme}.png`) });
     await page.goBack();
+    await expect(screen).toHaveCSS('background-color', theme === 'light' ? 'rgb(240, 228, 212)' : 'rgb(3, 4, 13)');
     await page.getByTestId('symbol-letter-D').click();
     await expect(page.getByTestId('symbol-letter-D')).toHaveAttribute('aria-pressed', 'false');
     await page.getByTestId('symbol-popular').getByTestId('symbol.popular.water').click();
@@ -233,7 +240,8 @@ test('dictionary keeps the visible symbol across compact and illustrated layouts
   const items = page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./);
   // Move past the header to a known symbol. The first scroll lets FlatList
   // mount the following batch before it lines up the second destination.
-  for (const id of ['bee', 'apocalypse']) {
+  // Araignée is tenth in French, so it must land in the right column.
+  for (const id of ['bee', 'spider']) {
     const symbol = page.getByTestId(`symbol.item.${id}`);
     await expect.poll(async () => {
       await symbol.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
@@ -244,7 +252,7 @@ test('dictionary keeps the visible symbol across compact and illustrated layouts
     id: el.getAttribute('data-testid')!, rect: el.getBoundingClientRect().toJSON() as DOMRect,
   })).filter(({ rect }) => rect.bottom > 12 && rect.top < innerHeight)
     .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left));
-  await expect.poll(async () => (await topRow())[0]?.id).toBe('symbol.item.apocalypse');
+  await expect.poll(async () => (await topRow())[0]?.id).toBe('symbol.item.spider');
   const compact = await topRow();
   const anchor = page.getByTestId(compact[0].id);
   await page.setViewportSize({ width: 951, height: 669 });

@@ -211,19 +211,13 @@ jest.mock('@/apps/dreamer/features/trends/TrendsPeriodSwitch', () => ({
 jest.mock('@/apps/dreamer/features/trends/TrendsNights', () => ({
   TrendsNights: () => <div data-testid="trends.section.nights" />,
 }));
-jest.mock('@/apps/dreamer/features/trends/TrendsReturns', () => ({
-  TrendsReturns: ({ onOpenUnanalyzed, onOpenType, plusHint }: any) => (
-    <div data-testid="trends.section.returns">
-      <button type="button" data-testid="returns.unanalyzed" onClick={onOpenUnanalyzed} />
-      <button type="button" data-testid="returns.type" onClick={() => onOpenType('Nightmare')} />
-      {plusHint ? <button type="button" data-testid="returns.plusHint" onClick={plusHint.onPress}>{plusHint.text}</button> : null}
-    </div>
-  ),
-}));
 jest.mock('@/apps/dreamer/features/trends/SkyJourney', () => ({
-  SkyJourney: ({ sky, onOpenDream, focusIndex, onReadTogether, pair, firstDream, periodUnread, period, onChangePage }: any) => (
+  SkyJourney: ({ sky, onOpenUnanalyzed, onOpenType, analysisHint, onOpenDream, focusIndex, onReadTogether, pair, firstDream, periodUnread, period, onChangePage }: any) => (
     <div data-testid="trends.section.sky" data-stars={sky.stars.length} data-selected={sky.stars[focusIndex]?.dream.title}
       data-first={firstDream} data-unread={periodUnread} data-period={period}>
+      <button type="button" data-testid="sky.unanalyzed" onClick={onOpenUnanalyzed} />
+      <button type="button" data-testid="sky.type" onClick={() => onOpenType('Nightmare')} />
+      {analysisHint}
       <button type="button" data-testid="sky.older" onClick={() => onChangePage(1)} />
       <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
       {pair ? <button type="button" data-testid="sky.pair"
@@ -377,6 +371,23 @@ describe('Tendances screen', () => {
     expect(screen.queryByTestId(TID.Tab.Settings)).toBeNull();
   });
 
+  it('goes straight from the wheel to the sky, even with recurring emotions', () => {
+    const feelings = { emotions: [{ name: 'joy', insight: '' }] };
+    renderJournal([analyzed(nightsAgo(1), feelings), analyzed(nightsAgo(3), feelings),
+      analyzed(nightsAgo(8)), analyzed(nightsAgo(9))]);
+    const wheel = screen.getByTestId('trends.section.seal');
+    expect(wheel.compareDocumentPosition(screen.getByTestId('trends.section.sky')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByTestId('trends.expand.patterns')).toBeNull();
+    expect(screen.queryByTestId('trends.section.returns')).toBeNull();
+    expect(screen.queryByTestId('trends.section.nights')).toBeNull();
+    fireEvent.click(screen.getByTestId('trends.period.7'));
+    expect(screen.getByTestId('trends.section.seal')).toBe(wheel);
+    fireEvent.click(screen.getByTestId('trends.expand.nights'));
+    expect(screen.getByTestId('trends.section.nights')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('trends.expand.nights'));
+    expect(screen.queryByTestId('trends.section.nights')).toBeNull();
+  });
+
   it('says where the month leans, against the 30 nights before, and opens those dreams', () => {
     renderJournal([
       analyzed(nightsAgo(0), { theme: 'mystical' }),
@@ -388,6 +399,7 @@ describe('Tendances screen', () => {
 
     expect(screen.getByTestId('trends.range').textContent).toBe('trends.range:start=2026-07-31|end=2026-08-29 · trends.compare.30');
     expect(lastSeal()).toMatchObject({ shown: 'mystical', selected: null });
+    expect(lastSeal().themeName('mystical')).toBe('dream.theme.mystical');
     expect(sentence()).toBe(
       'trends.seal.leans:scope=trends.scope.30|toward=trends.seal.toward.mystical|count=3|total=4, '
       + 'trends.compare.more:count=2|previous=trends.previous.30.',
@@ -439,7 +451,7 @@ describe('Tendances screen', () => {
 
     fireEvent.click(screen.getByTestId('trends.period.7'));
     expect(sentence()).toBe('trends.seal.quiet');
-    fireEvent.click(screen.getByTestId('returns.unanalyzed'));
+    fireEvent.click(screen.getByTestId('sky.unanalyzed'));
     expect(mockNavigate).toHaveBeenLastCalledWith({
       pathname: '/(tabs)/journal',
       params: { filter: expect.any(String), analysis: 'unanalyzed', from: '2026-08-23', to: '2026-08-29' },
@@ -447,7 +459,7 @@ describe('Tendances screen', () => {
 
     fireEvent.click(screen.getByTestId('trends.period.all'));
     expect(screen.getByTestId('trends.range').textContent).toBe('trends.range.since:date=2026-08-09 · trends.compare.all:count=3');
-    fireEvent.click(screen.getByTestId('returns.type'));
+    fireEvent.click(screen.getByTestId('sky.type'));
     expect(mockNavigate).toHaveBeenLastCalledWith({
       pathname: '/(tabs)/journal',
       params: { filter: expect.any(String), type: 'Nightmare', analysis: 'analyzed' },
@@ -489,7 +501,7 @@ describe('Tendances screen', () => {
     }
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/journal/[id]',
-      params: { id: String(newest.id), ...(platform === 'ios' ? { fromTrendsPreview: '1' } : {}) },
+      params: { id: String(newest.id), returnTo: 'trends', ...(platform === 'ios' ? { fromTrendsPreview: '1' } : {}) },
     });
     expect(screen.queryByTestId('trends.preview.dreamTitle')).toBeNull();
   });
@@ -526,15 +538,15 @@ describe('Tendances screen', () => {
     expect(screen.getByText(transcript)).toBe(screen.getByTestId('trends.preview.transcript'));
   });
 
-  it('moves a single sky above the dates without calling a filtered dream the first', () => {
+  it('keeps the period control in place when only one dream matches', () => {
     renderJournal([0, 8, 10, 12, 16, 19].map(days => analyzed(nightsAgo(days))));
     expect(screen.getByText('trends.title')).toBeTruthy();
     fireEvent.click(screen.getByTestId('trends.period.7'));
-    expect(screen.getByText('trends.sky.header')).toBeTruthy();
+    expect(screen.getByText('trends.title')).toBeTruthy();
     const sky = screen.getByTestId('trends.section.sky');
     expect(sky.getAttribute('data-first')).toBe('false');
     expect(sky.getAttribute('data-stars')).toBe('1');
-    expect(sky.compareDocumentPosition(screen.getByTestId('trends.section.period')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(sky.compareDocumentPosition(screen.getByTestId('trends.section.period')) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     fireEvent.click(screen.getByTestId('trends.period.all'));
     expect(screen.getByText('trends.title')).toBeTruthy();
     expect(screen.getByTestId('trends.section.sky').getAttribute('data-stars')).toBe('6');
@@ -584,7 +596,7 @@ describe('Tendances screen', () => {
     expect(screen.getByTestId('trends.preview.story.0').textContent).toBe(a.transcript);
     expect(screen.getByTestId('trends.preview.story.1').textContent).toBe(b.transcript);
     fireEvent.click(screen.getByTestId('trends.preview.open.1'));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: String(b.id), remoteId: '55' } });
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: String(b.id), remoteId: '55', returnTo: 'trends' } });
   });
 
   it('reads on the new day once midnight passes with the page open', () => {
@@ -655,9 +667,10 @@ describe('Tendances screen', () => {
     mockWindow.width = 320;
     renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
 
+    fireEvent.click(screen.getByTestId('trends.expand.nights'));
     expect(lastSeal().size).toBe(280);
     expect(mockFiguresProps.mock.calls.at(-1)?.[0]).toMatchObject({ stacked: false });
-    for (const id of ['trends.section.period', 'trends.section.seal', 'trends.section.nights', 'trends.section.returns', 'trends.section.sky', 'trends.layout.compact']) {
+    for (const id of ['trends.section.period', 'trends.section.seal', 'trends.section.nights', 'trends.section.sky', 'trends.layout.compact']) {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
   });
@@ -667,8 +680,8 @@ describe('Tendances screen', () => {
     const unread = { isAnalyzed: false, analysisStatus: 'none', interpretation: '', analyzedAt: undefined } as Partial<DreamAnalysis>;
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(2), unread), analyzed(nightsAgo(3), unread)]);
 
-    const hint = screen.getByTestId('returns.plusHint');
-    expect(hint.textContent).toMatch(/^trends\.returns\.plus_hint:date=.+\|count=2$/);
+    const hint = screen.getByTestId('trends.sky.plusHint');
+    expect(hint.textContent).toMatch(/^trends\.returns\.plus_hint:date=.+\|count=2trends\.returns\.plus_cta$/);
     fireEvent.click(hint);
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/paywall', params: { trigger: 'stats_profile' } });
   });
@@ -683,11 +696,11 @@ describe('Tendances screen', () => {
       analysisRequestId: '8f14e45f-ceea-4e6b-9a3c-2b1d0f6a7c11',
     } as Partial<DreamAnalysis>;
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(2), unread), analyzed(nightsAgo(3), pending)]);
-    expect(screen.getByTestId('returns.plusHint').textContent).toMatch(/^trends\.returns\.plus_hint_one:date=.+$/);
+    expect(screen.getByTestId('trends.sky.plusHint').textContent).toMatch(/^trends\.returns\.plus_hint_one:date=.+$/);
 
     cleanup();
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(3), pending)]);
-    expect(screen.queryByTestId('returns.plusHint')).toBeNull();
+    expect(screen.queryByTestId('trends.sky.plusHint')).toBeNull();
   });
 
   it('says nothing about Plus while free analyses remain', () => {
@@ -696,6 +709,6 @@ describe('Tendances screen', () => {
     const unread = { isAnalyzed: false, analysisStatus: 'none', interpretation: '', analyzedAt: undefined } as Partial<DreamAnalysis>;
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(2), unread)]);
 
-    expect(screen.queryByTestId('returns.plusHint')).toBeNull();
+    expect(screen.queryByTestId('trends.sky.plusHint')).toBeNull();
   });
 });

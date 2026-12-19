@@ -25141,6 +25141,2086 @@
           }
         }
       }
+    },
+    "christmas": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "a-decorated-christmas-tree": {
+            "variation": "Un sapin de Noël décoré",
+            "anchor": "a-decorated-christmas-tree"
+          },
+          "christmas-with-a-loved-one-who-has-died": {
+            "variation": "Noël avec un proche disparu",
+            "anchor": "christmas-with-a-loved-one-who-has-died"
+          },
+          "christmas-out-of-season": {
+            "variation": "Noël hors saison",
+            "anchor": "christmas-out-of-season"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "a-decorated-christmas-tree": {
+            "variation": "A decorated Christmas tree",
+            "anchor": "a-decorated-christmas-tree"
+          },
+          "christmas-with-a-loved-one-who-has-died": {
+            "variation": "Christmas with a loved one who has died",
+            "anchor": "christmas-with-a-loved-one-who-has-died"
+          },
+          "christmas-out-of-season": {
+            "variation": "Christmas out of season",
+            "anchor": "christmas-out-of-season"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "a-decorated-christmas-tree": {
+            "variation": "Un árbol de Navidad decorado",
+            "anchor": "a-decorated-christmas-tree"
+          },
+          "christmas-with-a-loved-one-who-has-died": {
+            "variation": "Navidad con un ser querido que murió",
+            "anchor": "christmas-with-a-loved-one-who-has-died"
+          },
+          "christmas-out-of-season": {
+            "variation": "Navidad fuera de temporada",
+            "anchor": "christmas-out-of-season"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "a-decorated-christmas-tree": {
+            "variation": "Ein geschmückter Weihnachtsbaum",
+            "anchor": "a-decorated-christmas-tree"
+          },
+          "christmas-with-a-loved-one-who-has-died": {
+            "variation": "Weihnachten mit einem verstorbenen Menschen",
+            "anchor": "christmas-with-a-loved-one-who-has-died"
+          },
+          "christmas-out-of-season": {
+            "variation": "Weihnachten außerhalb der Saison",
+            "anchor": "christmas-out-of-season"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "a-decorated-christmas-tree": {
+            "variation": "Un albero di Natale addobbato",
+            "anchor": "a-decorated-christmas-tree"
+          },
+          "christmas-with-a-loved-one-who-has-died": {
+            "variation": "Natale con una persona cara che non c’è più",
+            "anchor": "christmas-with-a-loved-one-who-has-died"
+          },
+          "christmas-out-of-season": {
+            "variation": "Natale fuori stagione",
+            "anchor": "christmas-out-of-season"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "a-decorated-christmas-tree": {
+            "variation": "Uma árvore de Natal enfeitada",
+            "anchor": "a-decorated-christmas-tree"
+          },
+          "christmas-with-a-loved-one-who-has-died": {
+            "variation": "Natal com alguém querido que já morreu",
+            "anchor": "christmas-with-a-loved-one-who-has-died"
+          },
+          "christmas-out-of-season": {
+            "variation": "Natal fora de época",
+            "anchor": "christmas-out-of-season"
+          }
+        }
+      }
+    },
+    "party": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "a-party-full-of-strangers": {
+            "variation": "Une fête pleine d'inconnus",
+            "anchor": "a-party-full-of-strangers"
+          },
+          "a-birthday-party": {
+            "variation": "Une fête d'anniversaire",
+            "anchor": "a-birthday-party"
+          },
+          "nobody-comes-to-your-party": {
+            "variation": "Personne ne vient à votre fête",
+            "anchor": "nobody-comes-to-your-party"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "a-party-full-of-strangers": {
+            "variation": "A party full of strangers",
+            "anchor": "a-party-full-of-strangers"
+          },
+          "a-birthday-party": {
+            "variation": "A birthday party",
+            "anchor": "a-birthday-party"
+          },
+          "nobody-comes-to-your-party": {
+            "variation": "Nobody comes to your party",
+            "anchor": "nobody-comes-to-your-party"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "a-party-full-of-strangers": {
+            "variation": "Una fiesta llena de desconocidos",
+            "anchor": "a-party-full-of-strangers"
+          },
+          "a-birthday-party": {
+            "variation": "Una fiesta de cumpleaños",
+            "anchor": "a-birthday-party"
+          },
+          "nobody-comes-to-your-party": {
+            "variation": "Nadie viene a tu fiesta",
+            "anchor": "nobody-comes-to-your-party"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "a-party-full-of-strangers": {
+            "variation": "Eine Party voller Fremder",
+            "anchor": "a-party-full-of-strangers"
+          },
+          "a-birthday-party": {
+            "variation": "Eine Geburtstagsfeier",
+            "anchor": "a-birthday-party"
+          },
+          "nobody-comes-to-your-party": {
+            "variation": "Niemand kommt zu deiner Feier",
+            "anchor": "nobody-comes-to-your-party"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "a-party-full-of-strangers": {
+            "variation": "Una festa piena di sconosciuti",
+            "anchor": "a-party-full-of-strangers"
+          },
+          "a-birthday-party": {
+            "variation": "Una festa di compleanno",
+            "anchor": "a-birthday-party"
+          },
+          "nobody-comes-to-your-party": {
+            "variation": "Nessuno viene alla tua festa",
+            "anchor": "nobody-comes-to-your-party"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "a-party-full-of-strangers": {
+            "variation": "Uma festa cheia de desconhecidos",
+            "anchor": "a-party-full-of-strangers"
+          },
+          "a-birthday-party": {
+            "variation": "Uma festa de aniversário",
+            "anchor": "a-birthday-party"
+          },
+          "nobody-comes-to-your-party": {
+            "variation": "Ninguém vai à sua festa",
+            "anchor": "nobody-comes-to-your-party"
+          }
+        }
+      }
+    },
+    "family": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "a-family-meal-around-one-table": {
+            "variation": "Un repas de famille autour d'une table",
+            "anchor": "a-family-meal-around-one-table"
+          },
+          "a-relative-who-has-died-sits-at-the-table": {
+            "variation": "Un proche décédé assis à table",
+            "anchor": "a-relative-who-has-died-sits-at-the-table"
+          },
+          "an-argument-during-the-family-meal": {
+            "variation": "Une dispute pendant le repas",
+            "anchor": "an-argument-during-the-family-meal"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "a-family-meal-around-one-table": {
+            "variation": "A family meal around one table",
+            "anchor": "a-family-meal-around-one-table"
+          },
+          "a-relative-who-has-died-sits-at-the-table": {
+            "variation": "A relative who has died sits at the table",
+            "anchor": "a-relative-who-has-died-sits-at-the-table"
+          },
+          "an-argument-during-the-family-meal": {
+            "variation": "An argument during the family meal",
+            "anchor": "an-argument-during-the-family-meal"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "a-family-meal-around-one-table": {
+            "variation": "Una comida familiar en torno a una mesa",
+            "anchor": "a-family-meal-around-one-table"
+          },
+          "a-relative-who-has-died-sits-at-the-table": {
+            "variation": "Un familiar fallecido sentado a la mesa",
+            "anchor": "a-relative-who-has-died-sits-at-the-table"
+          },
+          "an-argument-during-the-family-meal": {
+            "variation": "Una discusión durante la comida",
+            "anchor": "an-argument-during-the-family-meal"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "a-family-meal-around-one-table": {
+            "variation": "Ein Familienessen an einem Tisch",
+            "anchor": "a-family-meal-around-one-table"
+          },
+          "a-relative-who-has-died-sits-at-the-table": {
+            "variation": "Ein verstorbener Angehöriger sitzt am Tisch",
+            "anchor": "a-relative-who-has-died-sits-at-the-table"
+          },
+          "an-argument-during-the-family-meal": {
+            "variation": "Ein Streit beim Familienessen",
+            "anchor": "an-argument-during-the-family-meal"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "a-family-meal-around-one-table": {
+            "variation": "Un pranzo di famiglia intorno a una tavola",
+            "anchor": "a-family-meal-around-one-table"
+          },
+          "a-relative-who-has-died-sits-at-the-table": {
+            "variation": "Un parente morto seduto a tavola",
+            "anchor": "a-relative-who-has-died-sits-at-the-table"
+          },
+          "an-argument-during-the-family-meal": {
+            "variation": "Una lite durante il pranzo",
+            "anchor": "an-argument-during-the-family-meal"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "a-family-meal-around-one-table": {
+            "variation": "Um almoço de família em volta da mesa",
+            "anchor": "a-family-meal-around-one-table"
+          },
+          "a-relative-who-has-died-sits-at-the-table": {
+            "variation": "Um parente falecido sentado à mesa",
+            "anchor": "a-relative-who-has-died-sits-at-the-table"
+          },
+          "an-argument-during-the-family-meal": {
+            "variation": "Uma briga durante o almoço",
+            "anchor": "an-argument-during-the-family-meal"
+          }
+        }
+      }
+    },
+    "fireworks": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "fireworks-in-the-night-sky": {
+            "variation": "Un feu d'artifice dans le ciel",
+            "anchor": "fireworks-in-the-night-sky"
+          },
+          "fireworks-going-off-inside-the-house": {
+            "variation": "Un feu d'artifice dans la maison",
+            "anchor": "fireworks-going-off-inside-the-house"
+          },
+          "fireworks-falling-on-you": {
+            "variation": "Un feu d'artifice qui vous retombe dessus",
+            "anchor": "fireworks-falling-on-you"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "fireworks-in-the-night-sky": {
+            "variation": "Fireworks in the night sky",
+            "anchor": "fireworks-in-the-night-sky"
+          },
+          "fireworks-going-off-inside-the-house": {
+            "variation": "Fireworks going off inside the house",
+            "anchor": "fireworks-going-off-inside-the-house"
+          },
+          "fireworks-falling-on-you": {
+            "variation": "Fireworks falling on you",
+            "anchor": "fireworks-falling-on-you"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "fireworks-in-the-night-sky": {
+            "variation": "Fuegos artificiales en el cielo",
+            "anchor": "fireworks-in-the-night-sky"
+          },
+          "fireworks-going-off-inside-the-house": {
+            "variation": "Fuegos artificiales dentro de casa",
+            "anchor": "fireworks-going-off-inside-the-house"
+          },
+          "fireworks-falling-on-you": {
+            "variation": "Fuegos artificiales que te caen encima",
+            "anchor": "fireworks-falling-on-you"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "fireworks-in-the-night-sky": {
+            "variation": "Feuerwerk am Nachthimmel",
+            "anchor": "fireworks-in-the-night-sky"
+          },
+          "fireworks-going-off-inside-the-house": {
+            "variation": "Feuerwerk, das im Haus losgeht",
+            "anchor": "fireworks-going-off-inside-the-house"
+          },
+          "fireworks-falling-on-you": {
+            "variation": "Feuerwerk, das auf dich herabfällt",
+            "anchor": "fireworks-falling-on-you"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "fireworks-in-the-night-sky": {
+            "variation": "Fuochi d’artificio nel cielo",
+            "anchor": "fireworks-in-the-night-sky"
+          },
+          "fireworks-going-off-inside-the-house": {
+            "variation": "Fuochi d’artificio dentro casa",
+            "anchor": "fireworks-going-off-inside-the-house"
+          },
+          "fireworks-falling-on-you": {
+            "variation": "Fuochi d’artificio che ti ricadono addosso",
+            "anchor": "fireworks-falling-on-you"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "fireworks-in-the-night-sky": {
+            "variation": "Fogos de artifício no céu",
+            "anchor": "fireworks-in-the-night-sky"
+          },
+          "fireworks-going-off-inside-the-house": {
+            "variation": "Fogos de artifício dentro de casa",
+            "anchor": "fireworks-going-off-inside-the-house"
+          },
+          "fireworks-falling-on-you": {
+            "variation": "Fogos de artifício caindo em você",
+            "anchor": "fireworks-falling-on-you"
+          }
+        }
+      }
+    },
+    "cake": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "a-birthday-cake": {
+            "variation": "Un gâteau d'anniversaire",
+            "anchor": "a-birthday-cake"
+          },
+          "baking-a-cake": {
+            "variation": "Préparer un gâteau",
+            "anchor": "baking-a-cake"
+          },
+          "a-cake-you-cannot-eat": {
+            "variation": "Un gâteau qu'on ne peut pas manger",
+            "anchor": "a-cake-you-cannot-eat"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "a-birthday-cake": {
+            "variation": "A birthday cake",
+            "anchor": "a-birthday-cake"
+          },
+          "baking-a-cake": {
+            "variation": "Baking a cake",
+            "anchor": "baking-a-cake"
+          },
+          "a-cake-you-cannot-eat": {
+            "variation": "A cake you cannot eat",
+            "anchor": "a-cake-you-cannot-eat"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "a-birthday-cake": {
+            "variation": "Una tarta de cumpleaños",
+            "anchor": "a-birthday-cake"
+          },
+          "baking-a-cake": {
+            "variation": "Preparar un pastel",
+            "anchor": "baking-a-cake"
+          },
+          "a-cake-you-cannot-eat": {
+            "variation": "Un pastel que no puedes comer",
+            "anchor": "a-cake-you-cannot-eat"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "a-birthday-cake": {
+            "variation": "Eine Geburtstagstorte",
+            "anchor": "a-birthday-cake"
+          },
+          "baking-a-cake": {
+            "variation": "Einen Kuchen backen",
+            "anchor": "baking-a-cake"
+          },
+          "a-cake-you-cannot-eat": {
+            "variation": "Ein Kuchen, den du nicht essen kannst",
+            "anchor": "a-cake-you-cannot-eat"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "a-birthday-cake": {
+            "variation": "Una torta di compleanno",
+            "anchor": "a-birthday-cake"
+          },
+          "baking-a-cake": {
+            "variation": "Preparare una torta",
+            "anchor": "baking-a-cake"
+          },
+          "a-cake-you-cannot-eat": {
+            "variation": "Una torta che non puoi mangiare",
+            "anchor": "a-cake-you-cannot-eat"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "a-birthday-cake": {
+            "variation": "Um bolo de aniversário",
+            "anchor": "a-birthday-cake"
+          },
+          "baking-a-cake": {
+            "variation": "Fazer um bolo",
+            "anchor": "baking-a-cake"
+          },
+          "a-cake-you-cannot-eat": {
+            "variation": "Um bolo que você não consegue comer",
+            "anchor": "a-cake-you-cannot-eat"
+          }
+        }
+      }
+    },
+    "alcohol": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "being-drunk": {
+            "variation": "Être ivre",
+            "anchor": "being-drunk"
+          },
+          "drinking-again-after-quitting": {
+            "variation": "Reboire après avoir arrêté",
+            "anchor": "drinking-again-after-quitting"
+          },
+          "a-drunk-relative": {
+            "variation": "Un proche ivre",
+            "anchor": "a-drunk-relative"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "being-drunk": {
+            "variation": "Being drunk",
+            "anchor": "being-drunk"
+          },
+          "drinking-again-after-quitting": {
+            "variation": "Drinking again after quitting",
+            "anchor": "drinking-again-after-quitting"
+          },
+          "a-drunk-relative": {
+            "variation": "A drunk relative",
+            "anchor": "a-drunk-relative"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "being-drunk": {
+            "variation": "Estar borracho",
+            "anchor": "being-drunk"
+          },
+          "drinking-again-after-quitting": {
+            "variation": "Volver a beber después de dejarlo",
+            "anchor": "drinking-again-after-quitting"
+          },
+          "a-drunk-relative": {
+            "variation": "Un familiar borracho",
+            "anchor": "a-drunk-relative"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "being-drunk": {
+            "variation": "Betrunken sein",
+            "anchor": "being-drunk"
+          },
+          "drinking-again-after-quitting": {
+            "variation": "Wieder trinken, nachdem du aufgehört hast",
+            "anchor": "drinking-again-after-quitting"
+          },
+          "a-drunk-relative": {
+            "variation": "Ein betrunkener Angehöriger",
+            "anchor": "a-drunk-relative"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "being-drunk": {
+            "variation": "Essere ubriachi",
+            "anchor": "being-drunk"
+          },
+          "drinking-again-after-quitting": {
+            "variation": "Ricominciare a bere dopo aver smesso",
+            "anchor": "drinking-again-after-quitting"
+          },
+          "a-drunk-relative": {
+            "variation": "Un familiare ubriaco",
+            "anchor": "a-drunk-relative"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "being-drunk": {
+            "variation": "Estar bêbado",
+            "anchor": "being-drunk"
+          },
+          "drinking-again-after-quitting": {
+            "variation": "Voltar a beber depois de parar",
+            "anchor": "drinking-again-after-quitting"
+          },
+          "a-drunk-relative": {
+            "variation": "Um parente bêbado",
+            "anchor": "a-drunk-relative"
+          }
+        }
+      }
+    },
+    "travel": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "travelling-to-another-country": {
+            "variation": "Voyager dans un autre pays",
+            "anchor": "travelling-to-another-country"
+          },
+          "travelling-by-train": {
+            "variation": "Voyager en train",
+            "anchor": "travelling-by-train"
+          },
+          "travelling-with-your-family": {
+            "variation": "Voyager en famille",
+            "anchor": "travelling-with-your-family"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "travelling-to-another-country": {
+            "variation": "Traveling to another country",
+            "anchor": "travelling-to-another-country"
+          },
+          "travelling-by-train": {
+            "variation": "Traveling by train",
+            "anchor": "travelling-by-train"
+          },
+          "travelling-with-your-family": {
+            "variation": "Traveling with your family",
+            "anchor": "travelling-with-your-family"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "travelling-to-another-country": {
+            "variation": "Viajar a otro país",
+            "anchor": "travelling-to-another-country"
+          },
+          "travelling-by-train": {
+            "variation": "Viajar en tren",
+            "anchor": "travelling-by-train"
+          },
+          "travelling-with-your-family": {
+            "variation": "Viajar en familia",
+            "anchor": "travelling-with-your-family"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "travelling-to-another-country": {
+            "variation": "In ein anderes Land reisen",
+            "anchor": "travelling-to-another-country"
+          },
+          "travelling-by-train": {
+            "variation": "Mit dem Zug reisen",
+            "anchor": "travelling-by-train"
+          },
+          "travelling-with-your-family": {
+            "variation": "Mit der Familie reisen",
+            "anchor": "travelling-with-your-family"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "travelling-to-another-country": {
+            "variation": "Viaggiare in un altro paese",
+            "anchor": "travelling-to-another-country"
+          },
+          "travelling-by-train": {
+            "variation": "Viaggiare in treno",
+            "anchor": "travelling-by-train"
+          },
+          "travelling-with-your-family": {
+            "variation": "Viaggiare con la famiglia",
+            "anchor": "travelling-with-your-family"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "travelling-to-another-country": {
+            "variation": "Viajar para outro país",
+            "anchor": "travelling-to-another-country"
+          },
+          "travelling-by-train": {
+            "variation": "Viajar de trem",
+            "anchor": "travelling-by-train"
+          },
+          "travelling-with-your-family": {
+            "variation": "Viajar com a família",
+            "anchor": "travelling-with-your-family"
+          }
+        }
+      }
+    },
+    "dancing": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "dancing-with-someone": {
+            "variation": "Danser avec quelqu'un",
+            "anchor": "dancing-with-someone"
+          },
+          "dancing-alone": {
+            "variation": "Danser seul",
+            "anchor": "dancing-alone"
+          },
+          "dancing-with-someone-who-has-died": {
+            "variation": "Danser avec un proche décédé",
+            "anchor": "dancing-with-someone-who-has-died"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "dancing-with-someone": {
+            "variation": "Dancing with someone",
+            "anchor": "dancing-with-someone"
+          },
+          "dancing-alone": {
+            "variation": "Dancing alone",
+            "anchor": "dancing-alone"
+          },
+          "dancing-with-someone-who-has-died": {
+            "variation": "Dancing with someone who has died",
+            "anchor": "dancing-with-someone-who-has-died"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "dancing-with-someone": {
+            "variation": "Bailar con alguien",
+            "anchor": "dancing-with-someone"
+          },
+          "dancing-alone": {
+            "variation": "Bailar a solas",
+            "anchor": "dancing-alone"
+          },
+          "dancing-with-someone-who-has-died": {
+            "variation": "Bailar con un ser querido que murió",
+            "anchor": "dancing-with-someone-who-has-died"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "dancing-with-someone": {
+            "variation": "Mit jemandem tanzen",
+            "anchor": "dancing-with-someone"
+          },
+          "dancing-alone": {
+            "variation": "Allein tanzen",
+            "anchor": "dancing-alone"
+          },
+          "dancing-with-someone-who-has-died": {
+            "variation": "Mit einem verstorbenen Menschen tanzen",
+            "anchor": "dancing-with-someone-who-has-died"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "dancing-with-someone": {
+            "variation": "Ballare con qualcuno",
+            "anchor": "dancing-with-someone"
+          },
+          "dancing-alone": {
+            "variation": "Ballare da soli",
+            "anchor": "dancing-alone"
+          },
+          "dancing-with-someone-who-has-died": {
+            "variation": "Ballare con una persona cara che non c’è più",
+            "anchor": "dancing-with-someone-who-has-died"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "dancing-with-someone": {
+            "variation": "Dançar com alguém",
+            "anchor": "dancing-with-someone"
+          },
+          "dancing-alone": {
+            "variation": "Dançar sozinho",
+            "anchor": "dancing-alone"
+          },
+          "dancing-with-someone-who-has-died": {
+            "variation": "Dançar com alguém que já morreu",
+            "anchor": "dancing-with-someone-who-has-died"
+          }
+        }
+      }
+    },
+    "lottery": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "winning-the-jackpot": {
+            "variation": "Gagner le gros lot",
+            "anchor": "winning-the-jackpot"
+          },
+          "dreaming-of-the-winning-numbers": {
+            "variation": "Rêver des numéros gagnants",
+            "anchor": "dreaming-of-the-winning-numbers"
+          },
+          "someone-else-wins": {
+            "variation": "Quelqu'un d'autre gagne",
+            "anchor": "someone-else-wins"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "winning-the-jackpot": {
+            "variation": "Winning the jackpot",
+            "anchor": "winning-the-jackpot"
+          },
+          "dreaming-of-the-winning-numbers": {
+            "variation": "Dreaming of the winning numbers",
+            "anchor": "dreaming-of-the-winning-numbers"
+          },
+          "someone-else-wins": {
+            "variation": "Someone else wins",
+            "anchor": "someone-else-wins"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "winning-the-jackpot": {
+            "variation": "Ganar el premio gordo",
+            "anchor": "winning-the-jackpot"
+          },
+          "dreaming-of-the-winning-numbers": {
+            "variation": "Soñar con los números ganadores",
+            "anchor": "dreaming-of-the-winning-numbers"
+          },
+          "someone-else-wins": {
+            "variation": "Otra persona gana",
+            "anchor": "someone-else-wins"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "winning-the-jackpot": {
+            "variation": "Den Jackpot gewinnen",
+            "anchor": "winning-the-jackpot"
+          },
+          "dreaming-of-the-winning-numbers": {
+            "variation": "Von den Gewinnzahlen träumen",
+            "anchor": "dreaming-of-the-winning-numbers"
+          },
+          "someone-else-wins": {
+            "variation": "Jemand anderes gewinnt",
+            "anchor": "someone-else-wins"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "winning-the-jackpot": {
+            "variation": "Vincere il primo premio",
+            "anchor": "winning-the-jackpot"
+          },
+          "dreaming-of-the-winning-numbers": {
+            "variation": "Sognare i numeri vincenti",
+            "anchor": "dreaming-of-the-winning-numbers"
+          },
+          "someone-else-wins": {
+            "variation": "Qualcun altro vince",
+            "anchor": "someone-else-wins"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "winning-the-jackpot": {
+            "variation": "Ganhar o prêmio principal",
+            "anchor": "winning-the-jackpot"
+          },
+          "dreaming-of-the-winning-numbers": {
+            "variation": "Sonhar com os números sorteados",
+            "anchor": "dreaming-of-the-winning-numbers"
+          },
+          "someone-else-wins": {
+            "variation": "Outra pessoa ganha",
+            "anchor": "someone-else-wins"
+          }
+        }
+      }
+    },
+    "jewelry": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "gold-jewellery": {
+            "variation": "Des bijoux en or",
+            "anchor": "gold-jewellery"
+          },
+          "losing-a-piece-of-jewellery": {
+            "variation": "Perdre un bijou",
+            "anchor": "losing-a-piece-of-jewellery"
+          },
+          "finding-jewellery": {
+            "variation": "Trouver des bijoux",
+            "anchor": "finding-jewellery"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "gold-jewellery": {
+            "variation": "Gold jewelry",
+            "anchor": "gold-jewellery"
+          },
+          "losing-a-piece-of-jewellery": {
+            "variation": "Losing a piece of jewelry",
+            "anchor": "losing-a-piece-of-jewellery"
+          },
+          "finding-jewellery": {
+            "variation": "Finding jewelry",
+            "anchor": "finding-jewellery"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "gold-jewellery": {
+            "variation": "Joyas de oro",
+            "anchor": "gold-jewellery"
+          },
+          "losing-a-piece-of-jewellery": {
+            "variation": "Perder una joya",
+            "anchor": "losing-a-piece-of-jewellery"
+          },
+          "finding-jewellery": {
+            "variation": "Encontrar joyas",
+            "anchor": "finding-jewellery"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "gold-jewellery": {
+            "variation": "Goldschmuck",
+            "anchor": "gold-jewellery"
+          },
+          "losing-a-piece-of-jewellery": {
+            "variation": "Ein Schmuckstück verlieren",
+            "anchor": "losing-a-piece-of-jewellery"
+          },
+          "finding-jewellery": {
+            "variation": "Schmuck finden",
+            "anchor": "finding-jewellery"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "gold-jewellery": {
+            "variation": "Gioielli d’oro",
+            "anchor": "gold-jewellery"
+          },
+          "losing-a-piece-of-jewellery": {
+            "variation": "Perdere un gioiello",
+            "anchor": "losing-a-piece-of-jewellery"
+          },
+          "finding-jewellery": {
+            "variation": "Trovare gioielli",
+            "anchor": "finding-jewellery"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "gold-jewellery": {
+            "variation": "Joias de ouro",
+            "anchor": "gold-jewellery"
+          },
+          "losing-a-piece-of-jewellery": {
+            "variation": "Perder uma joia",
+            "anchor": "losing-a-piece-of-jewellery"
+          },
+          "finding-jewellery": {
+            "variation": "Achar joias",
+            "anchor": "finding-jewellery"
+          }
+        }
+      }
+    },
+    "urinating": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "urinating-in-public": {
+            "variation": "Uriner en public",
+            "anchor": "urinating-in-public"
+          },
+          "wetting-the-bed": {
+            "variation": "Faire pipi au lit",
+            "anchor": "wetting-the-bed"
+          },
+          "being-unable-to-stop": {
+            "variation": "Ne plus pouvoir s'arrêter",
+            "anchor": "being-unable-to-stop"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "urinating-in-public": {
+            "variation": "Urinating in public",
+            "anchor": "urinating-in-public"
+          },
+          "wetting-the-bed": {
+            "variation": "Wetting the bed",
+            "anchor": "wetting-the-bed"
+          },
+          "being-unable-to-stop": {
+            "variation": "Being unable to stop",
+            "anchor": "being-unable-to-stop"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "urinating-in-public": {
+            "variation": "Orinar en público",
+            "anchor": "urinating-in-public"
+          },
+          "wetting-the-bed": {
+            "variation": "Hacerse pis en la cama",
+            "anchor": "wetting-the-bed"
+          },
+          "being-unable-to-stop": {
+            "variation": "No poder parar",
+            "anchor": "being-unable-to-stop"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "urinating-in-public": {
+            "variation": "In der Öffentlichkeit urinieren",
+            "anchor": "urinating-in-public"
+          },
+          "wetting-the-bed": {
+            "variation": "Ins Bett machen",
+            "anchor": "wetting-the-bed"
+          },
+          "being-unable-to-stop": {
+            "variation": "Nicht aufhören können",
+            "anchor": "being-unable-to-stop"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "urinating-in-public": {
+            "variation": "Urinare in pubblico",
+            "anchor": "urinating-in-public"
+          },
+          "wetting-the-bed": {
+            "variation": "Fare pipì a letto",
+            "anchor": "wetting-the-bed"
+          },
+          "being-unable-to-stop": {
+            "variation": "Non riuscire a fermarsi",
+            "anchor": "being-unable-to-stop"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "urinating-in-public": {
+            "variation": "Urinar em público",
+            "anchor": "urinating-in-public"
+          },
+          "wetting-the-bed": {
+            "variation": "Fazer xixi na cama",
+            "anchor": "wetting-the-bed"
+          },
+          "being-unable-to-stop": {
+            "variation": "Não conseguir parar",
+            "anchor": "being-unable-to-stop"
+          }
+        }
+      }
+    },
+    "eggs": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "broken-eggs": {
+            "variation": "Des œufs cassés",
+            "anchor": "broken-eggs"
+          },
+          "eggs-in-a-nest": {
+            "variation": "Des œufs dans un nid",
+            "anchor": "eggs-in-a-nest"
+          },
+          "eggs-hatching": {
+            "variation": "Des œufs qui éclosent",
+            "anchor": "eggs-hatching"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "broken-eggs": {
+            "variation": "Broken eggs",
+            "anchor": "broken-eggs"
+          },
+          "eggs-in-a-nest": {
+            "variation": "Eggs in a nest",
+            "anchor": "eggs-in-a-nest"
+          },
+          "eggs-hatching": {
+            "variation": "Eggs hatching",
+            "anchor": "eggs-hatching"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "broken-eggs": {
+            "variation": "Huevos rotos",
+            "anchor": "broken-eggs"
+          },
+          "eggs-in-a-nest": {
+            "variation": "Huevos en un nido",
+            "anchor": "eggs-in-a-nest"
+          },
+          "eggs-hatching": {
+            "variation": "Huevos que eclosionan",
+            "anchor": "eggs-hatching"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "broken-eggs": {
+            "variation": "Zerbrochene Eier",
+            "anchor": "broken-eggs"
+          },
+          "eggs-in-a-nest": {
+            "variation": "Eier im Nest",
+            "anchor": "eggs-in-a-nest"
+          },
+          "eggs-hatching": {
+            "variation": "Schlüpfende Eier",
+            "anchor": "eggs-hatching"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "broken-eggs": {
+            "variation": "Uova rotte",
+            "anchor": "broken-eggs"
+          },
+          "eggs-in-a-nest": {
+            "variation": "Uova in un nido",
+            "anchor": "eggs-in-a-nest"
+          },
+          "eggs-hatching": {
+            "variation": "Uova che si schiudono",
+            "anchor": "eggs-hatching"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "broken-eggs": {
+            "variation": "Ovos quebrados",
+            "anchor": "broken-eggs"
+          },
+          "eggs-in-a-nest": {
+            "variation": "Ovos no ninho",
+            "anchor": "eggs-in-a-nest"
+          },
+          "eggs-hatching": {
+            "variation": "Ovos chocando",
+            "anchor": "eggs-hatching"
+          }
+        }
+      }
+    },
+    "meat": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "raw-meat": {
+            "variation": "De la viande crue",
+            "anchor": "raw-meat"
+          },
+          "cooking-or-grilling-meat": {
+            "variation": "Cuire ou griller de la viande",
+            "anchor": "cooking-or-grilling-meat"
+          },
+          "buying-meat": {
+            "variation": "Acheter de la viande",
+            "anchor": "buying-meat"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "raw-meat": {
+            "variation": "Raw meat",
+            "anchor": "raw-meat"
+          },
+          "cooking-or-grilling-meat": {
+            "variation": "Cooking or grilling meat",
+            "anchor": "cooking-or-grilling-meat"
+          },
+          "buying-meat": {
+            "variation": "Buying meat",
+            "anchor": "buying-meat"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "raw-meat": {
+            "variation": "Carne cruda",
+            "anchor": "raw-meat"
+          },
+          "cooking-or-grilling-meat": {
+            "variation": "Cocinar o asar carne",
+            "anchor": "cooking-or-grilling-meat"
+          },
+          "buying-meat": {
+            "variation": "Comprar carne",
+            "anchor": "buying-meat"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "raw-meat": {
+            "variation": "Rohes Fleisch",
+            "anchor": "raw-meat"
+          },
+          "cooking-or-grilling-meat": {
+            "variation": "Fleisch braten oder grillen",
+            "anchor": "cooking-or-grilling-meat"
+          },
+          "buying-meat": {
+            "variation": "Fleisch kaufen",
+            "anchor": "buying-meat"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "raw-meat": {
+            "variation": "Carne cruda",
+            "anchor": "raw-meat"
+          },
+          "cooking-or-grilling-meat": {
+            "variation": "Cuocere o grigliare la carne",
+            "anchor": "cooking-or-grilling-meat"
+          },
+          "buying-meat": {
+            "variation": "Comprare la carne",
+            "anchor": "buying-meat"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "raw-meat": {
+            "variation": "Carne crua",
+            "anchor": "raw-meat"
+          },
+          "cooking-or-grilling-meat": {
+            "variation": "Assar ou grelhar carne",
+            "anchor": "cooking-or-grilling-meat"
+          },
+          "buying-meat": {
+            "variation": "Comprar carne",
+            "anchor": "buying-meat"
+          }
+        }
+      }
+    },
+    "insects": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "insects-crawling-on-you": {
+            "variation": "Des insectes sur le corps",
+            "anchor": "insects-crawling-on-you"
+          },
+          "insects-in-the-house": {
+            "variation": "Des insectes dans la maison",
+            "anchor": "insects-in-the-house"
+          },
+          "insects-in-your-bed": {
+            "variation": "Des insectes dans le lit",
+            "anchor": "insects-in-your-bed"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "insects-crawling-on-you": {
+            "variation": "Insects crawling on you",
+            "anchor": "insects-crawling-on-you"
+          },
+          "insects-in-the-house": {
+            "variation": "Insects in the house",
+            "anchor": "insects-in-the-house"
+          },
+          "insects-in-your-bed": {
+            "variation": "Insects in your bed",
+            "anchor": "insects-in-your-bed"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "insects-crawling-on-you": {
+            "variation": "Insectos sobre el cuerpo",
+            "anchor": "insects-crawling-on-you"
+          },
+          "insects-in-the-house": {
+            "variation": "Insectos en la casa",
+            "anchor": "insects-in-the-house"
+          },
+          "insects-in-your-bed": {
+            "variation": "Insectos en la cama",
+            "anchor": "insects-in-your-bed"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "insects-crawling-on-you": {
+            "variation": "Insekten, die auf dir krabbeln",
+            "anchor": "insects-crawling-on-you"
+          },
+          "insects-in-the-house": {
+            "variation": "Insekten im Haus",
+            "anchor": "insects-in-the-house"
+          },
+          "insects-in-your-bed": {
+            "variation": "Insekten im Bett",
+            "anchor": "insects-in-your-bed"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "insects-crawling-on-you": {
+            "variation": "Insetti addosso",
+            "anchor": "insects-crawling-on-you"
+          },
+          "insects-in-the-house": {
+            "variation": "Insetti in casa",
+            "anchor": "insects-in-the-house"
+          },
+          "insects-in-your-bed": {
+            "variation": "Insetti nel letto",
+            "anchor": "insects-in-your-bed"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "insects-crawling-on-you": {
+            "variation": "Insetos no corpo",
+            "anchor": "insects-crawling-on-you"
+          },
+          "insects-in-the-house": {
+            "variation": "Insetos em casa",
+            "anchor": "insects-in-the-house"
+          },
+          "insects-in-your-bed": {
+            "variation": "Insetos na cama",
+            "anchor": "insects-in-your-bed"
+          }
+        }
+      }
+    },
+    "wedding-dress": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "wearing-a-wedding-dress": {
+            "variation": "Porter une robe de mariée",
+            "anchor": "wearing-a-wedding-dress"
+          },
+          "a-stained-or-torn-wedding-dress": {
+            "variation": "Une robe de mariée tachée ou déchirée",
+            "anchor": "a-stained-or-torn-wedding-dress"
+          },
+          "choosing-a-wedding-dress": {
+            "variation": "Choisir une robe de mariée",
+            "anchor": "choosing-a-wedding-dress"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "wearing-a-wedding-dress": {
+            "variation": "Wearing a wedding dress",
+            "anchor": "wearing-a-wedding-dress"
+          },
+          "a-stained-or-torn-wedding-dress": {
+            "variation": "A stained or torn wedding dress",
+            "anchor": "a-stained-or-torn-wedding-dress"
+          },
+          "choosing-a-wedding-dress": {
+            "variation": "Choosing a wedding dress",
+            "anchor": "choosing-a-wedding-dress"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "wearing-a-wedding-dress": {
+            "variation": "Llevar un vestido de novia",
+            "anchor": "wearing-a-wedding-dress"
+          },
+          "a-stained-or-torn-wedding-dress": {
+            "variation": "Un vestido de novia manchado o roto",
+            "anchor": "a-stained-or-torn-wedding-dress"
+          },
+          "choosing-a-wedding-dress": {
+            "variation": "Elegir un vestido de novia",
+            "anchor": "choosing-a-wedding-dress"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "wearing-a-wedding-dress": {
+            "variation": "Ein Brautkleid tragen",
+            "anchor": "wearing-a-wedding-dress"
+          },
+          "a-stained-or-torn-wedding-dress": {
+            "variation": "Ein beflecktes oder zerrissenes Brautkleid",
+            "anchor": "a-stained-or-torn-wedding-dress"
+          },
+          "choosing-a-wedding-dress": {
+            "variation": "Ein Brautkleid aussuchen",
+            "anchor": "choosing-a-wedding-dress"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "wearing-a-wedding-dress": {
+            "variation": "Indossare un abito da sposa",
+            "anchor": "wearing-a-wedding-dress"
+          },
+          "a-stained-or-torn-wedding-dress": {
+            "variation": "Un abito da sposa macchiato o strappato",
+            "anchor": "a-stained-or-torn-wedding-dress"
+          },
+          "choosing-a-wedding-dress": {
+            "variation": "Scegliere un abito da sposa",
+            "anchor": "choosing-a-wedding-dress"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "wearing-a-wedding-dress": {
+            "variation": "Usar um vestido de noiva",
+            "anchor": "wearing-a-wedding-dress"
+          },
+          "a-stained-or-torn-wedding-dress": {
+            "variation": "Um vestido de noiva manchado ou rasgado",
+            "anchor": "a-stained-or-torn-wedding-dress"
+          },
+          "choosing-a-wedding-dress": {
+            "variation": "Escolher um vestido de noiva",
+            "anchor": "choosing-a-wedding-dress"
+          }
+        }
+      }
+    },
+    "fruit": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "ripe-fruit": {
+            "variation": "Des fruits mûrs",
+            "anchor": "ripe-fruit"
+          },
+          "rotten-fruit": {
+            "variation": "Des fruits pourris",
+            "anchor": "rotten-fruit"
+          },
+          "picking-fruit-from-the-tree": {
+            "variation": "Cueillir des fruits sur l'arbre",
+            "anchor": "picking-fruit-from-the-tree"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "ripe-fruit": {
+            "variation": "Ripe fruit",
+            "anchor": "ripe-fruit"
+          },
+          "rotten-fruit": {
+            "variation": "Rotten fruit",
+            "anchor": "rotten-fruit"
+          },
+          "picking-fruit-from-the-tree": {
+            "variation": "Picking fruit from the tree",
+            "anchor": "picking-fruit-from-the-tree"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "ripe-fruit": {
+            "variation": "Frutas maduras",
+            "anchor": "ripe-fruit"
+          },
+          "rotten-fruit": {
+            "variation": "Frutas podridas",
+            "anchor": "rotten-fruit"
+          },
+          "picking-fruit-from-the-tree": {
+            "variation": "Recoger fruta del árbol",
+            "anchor": "picking-fruit-from-the-tree"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "ripe-fruit": {
+            "variation": "Reifes Obst",
+            "anchor": "ripe-fruit"
+          },
+          "rotten-fruit": {
+            "variation": "Faules Obst",
+            "anchor": "rotten-fruit"
+          },
+          "picking-fruit-from-the-tree": {
+            "variation": "Obst vom Baum pflücken",
+            "anchor": "picking-fruit-from-the-tree"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "ripe-fruit": {
+            "variation": "Frutta matura",
+            "anchor": "ripe-fruit"
+          },
+          "rotten-fruit": {
+            "variation": "Frutta marcia",
+            "anchor": "rotten-fruit"
+          },
+          "picking-fruit-from-the-tree": {
+            "variation": "Raccogliere frutta dall’albero",
+            "anchor": "picking-fruit-from-the-tree"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "ripe-fruit": {
+            "variation": "Frutas maduras",
+            "anchor": "ripe-fruit"
+          },
+          "rotten-fruit": {
+            "variation": "Frutas podres",
+            "anchor": "rotten-fruit"
+          },
+          "picking-fruit-from-the-tree": {
+            "variation": "Colher frutas do pé",
+            "anchor": "picking-fruit-from-the-tree"
+          }
+        }
+      }
+    },
+    "cleaning": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "cleaning-the-house": {
+            "variation": "Nettoyer la maison",
+            "anchor": "cleaning-the-house"
+          },
+          "cleaning-someone-elses-home": {
+            "variation": "Faire le ménage chez quelqu'un d'autre",
+            "anchor": "cleaning-someone-elses-home"
+          },
+          "dirt-that-keeps-coming-back": {
+            "variation": "Une saleté qui revient toujours",
+            "anchor": "dirt-that-keeps-coming-back"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "cleaning-the-house": {
+            "variation": "Cleaning the house",
+            "anchor": "cleaning-the-house"
+          },
+          "cleaning-someone-elses-home": {
+            "variation": "Cleaning someone else's home",
+            "anchor": "cleaning-someone-elses-home"
+          },
+          "dirt-that-keeps-coming-back": {
+            "variation": "Dirt that keeps coming back",
+            "anchor": "dirt-that-keeps-coming-back"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "cleaning-the-house": {
+            "variation": "Limpiar la casa",
+            "anchor": "cleaning-the-house"
+          },
+          "cleaning-someone-elses-home": {
+            "variation": "Limpiar en casa de otra persona",
+            "anchor": "cleaning-someone-elses-home"
+          },
+          "dirt-that-keeps-coming-back": {
+            "variation": "Una suciedad que siempre vuelve",
+            "anchor": "dirt-that-keeps-coming-back"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "cleaning-the-house": {
+            "variation": "Das Haus putzen",
+            "anchor": "cleaning-the-house"
+          },
+          "cleaning-someone-elses-home": {
+            "variation": "Bei jemand anderem putzen",
+            "anchor": "cleaning-someone-elses-home"
+          },
+          "dirt-that-keeps-coming-back": {
+            "variation": "Schmutz, der immer wiederkommt",
+            "anchor": "dirt-that-keeps-coming-back"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "cleaning-the-house": {
+            "variation": "Pulire casa",
+            "anchor": "cleaning-the-house"
+          },
+          "cleaning-someone-elses-home": {
+            "variation": "Pulire a casa di un altro",
+            "anchor": "cleaning-someone-elses-home"
+          },
+          "dirt-that-keeps-coming-back": {
+            "variation": "Uno sporco che torna sempre",
+            "anchor": "dirt-that-keeps-coming-back"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "cleaning-the-house": {
+            "variation": "Limpar a casa",
+            "anchor": "cleaning-the-house"
+          },
+          "cleaning-someone-elses-home": {
+            "variation": "Limpar a casa de outra pessoa",
+            "anchor": "cleaning-someone-elses-home"
+          },
+          "dirt-that-keeps-coming-back": {
+            "variation": "Uma sujeira que sempre volta",
+            "anchor": "dirt-that-keeps-coming-back"
+          }
+        }
+      }
+    },
+    "smoking": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "smoking-after-you-have-quit": {
+            "variation": "Fumer alors qu'on a arrêté",
+            "anchor": "smoking-after-you-have-quit"
+          },
+          "smoking-when-you-have-never-smoked": {
+            "variation": "Fumer sans avoir jamais fumé",
+            "anchor": "smoking-when-you-have-never-smoked"
+          },
+          "smoking-a-cigar": {
+            "variation": "Fumer un cigare",
+            "anchor": "smoking-a-cigar"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "smoking-after-you-have-quit": {
+            "variation": "Smoking after you have quit",
+            "anchor": "smoking-after-you-have-quit"
+          },
+          "smoking-when-you-have-never-smoked": {
+            "variation": "Smoking when you have never smoked",
+            "anchor": "smoking-when-you-have-never-smoked"
+          },
+          "smoking-a-cigar": {
+            "variation": "Smoking a cigar",
+            "anchor": "smoking-a-cigar"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "smoking-after-you-have-quit": {
+            "variation": "Fumar después de haberlo dejado",
+            "anchor": "smoking-after-you-have-quit"
+          },
+          "smoking-when-you-have-never-smoked": {
+            "variation": "Fumar sin haber fumado nunca",
+            "anchor": "smoking-when-you-have-never-smoked"
+          },
+          "smoking-a-cigar": {
+            "variation": "Fumar un puro",
+            "anchor": "smoking-a-cigar"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "smoking-after-you-have-quit": {
+            "variation": "Rauchen, obwohl du aufgehört hast",
+            "anchor": "smoking-after-you-have-quit"
+          },
+          "smoking-when-you-have-never-smoked": {
+            "variation": "Rauchen, obwohl du nie geraucht hast",
+            "anchor": "smoking-when-you-have-never-smoked"
+          },
+          "smoking-a-cigar": {
+            "variation": "Eine Zigarre rauchen",
+            "anchor": "smoking-a-cigar"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "smoking-after-you-have-quit": {
+            "variation": "Fumare dopo aver smesso",
+            "anchor": "smoking-after-you-have-quit"
+          },
+          "smoking-when-you-have-never-smoked": {
+            "variation": "Fumare senza aver mai fumato",
+            "anchor": "smoking-when-you-have-never-smoked"
+          },
+          "smoking-a-cigar": {
+            "variation": "Fumare un sigaro",
+            "anchor": "smoking-a-cigar"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "smoking-after-you-have-quit": {
+            "variation": "Fumar depois de ter parado",
+            "anchor": "smoking-after-you-have-quit"
+          },
+          "smoking-when-you-have-never-smoked": {
+            "variation": "Fumar sem nunca ter fumado",
+            "anchor": "smoking-when-you-have-never-smoked"
+          },
+          "smoking-a-cigar": {
+            "variation": "Fumar um charuto",
+            "anchor": "smoking-a-cigar"
+          }
+        }
+      }
+    },
+    "period": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "a-period-that-starts-unexpectedly": {
+            "variation": "Des règles qui arrivent par surprise",
+            "anchor": "a-period-that-starts-unexpectedly"
+          },
+          "a-stain-on-your-clothes": {
+            "variation": "Une tache sur les vêtements",
+            "anchor": "a-stain-on-your-clothes"
+          },
+          "a-period-after-the-menopause": {
+            "variation": "Des règles après la ménopause",
+            "anchor": "a-period-after-the-menopause"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "a-period-that-starts-unexpectedly": {
+            "variation": "A period that starts unexpectedly",
+            "anchor": "a-period-that-starts-unexpectedly"
+          },
+          "a-stain-on-your-clothes": {
+            "variation": "A stain on your clothes",
+            "anchor": "a-stain-on-your-clothes"
+          },
+          "a-period-after-the-menopause": {
+            "variation": "A period after the menopause",
+            "anchor": "a-period-after-the-menopause"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "a-period-that-starts-unexpectedly": {
+            "variation": "Una regla que llega por sorpresa",
+            "anchor": "a-period-that-starts-unexpectedly"
+          },
+          "a-stain-on-your-clothes": {
+            "variation": "Una mancha en la ropa",
+            "anchor": "a-stain-on-your-clothes"
+          },
+          "a-period-after-the-menopause": {
+            "variation": "La regla después de la menopausia",
+            "anchor": "a-period-after-the-menopause"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "a-period-that-starts-unexpectedly": {
+            "variation": "Eine Periode, die überraschend einsetzt",
+            "anchor": "a-period-that-starts-unexpectedly"
+          },
+          "a-stain-on-your-clothes": {
+            "variation": "Ein Fleck auf der Kleidung",
+            "anchor": "a-stain-on-your-clothes"
+          },
+          "a-period-after-the-menopause": {
+            "variation": "Eine Periode nach den Wechseljahren",
+            "anchor": "a-period-after-the-menopause"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "a-period-that-starts-unexpectedly": {
+            "variation": "Le mestruazioni che arrivano all’improvviso",
+            "anchor": "a-period-that-starts-unexpectedly"
+          },
+          "a-stain-on-your-clothes": {
+            "variation": "Una macchia sui vestiti",
+            "anchor": "a-stain-on-your-clothes"
+          },
+          "a-period-after-the-menopause": {
+            "variation": "Le mestruazioni dopo la menopausa",
+            "anchor": "a-period-after-the-menopause"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "a-period-that-starts-unexpectedly": {
+            "variation": "Uma menstruação que desce de surpresa",
+            "anchor": "a-period-that-starts-unexpectedly"
+          },
+          "a-stain-on-your-clothes": {
+            "variation": "Uma mancha na roupa",
+            "anchor": "a-stain-on-your-clothes"
+          },
+          "a-period-after-the-menopause": {
+            "variation": "Menstruação depois da menopausa",
+            "anchor": "a-period-after-the-menopause"
+          }
+        }
+      }
+    },
+    "bull": {
+      "fr": {
+        "caveat": null,
+        "scenes": {
+          "a-bull-chasing-you": {
+            "variation": "Un taureau qui vous court après",
+            "anchor": "a-bull-chasing-you"
+          },
+          "a-black-bull": {
+            "variation": "Un taureau noir",
+            "anchor": "a-black-bull"
+          },
+          "bulls-loose-in-the-street": {
+            "variation": "Des taureaux lâchés dans la rue",
+            "anchor": "bulls-loose-in-the-street"
+          }
+        }
+      },
+      "en": {
+        "caveat": null,
+        "scenes": {
+          "a-bull-chasing-you": {
+            "variation": "A bull chasing you",
+            "anchor": "a-bull-chasing-you"
+          },
+          "a-black-bull": {
+            "variation": "A black bull",
+            "anchor": "a-black-bull"
+          },
+          "bulls-loose-in-the-street": {
+            "variation": "Bulls loose in the street",
+            "anchor": "bulls-loose-in-the-street"
+          }
+        }
+      },
+      "es": {
+        "caveat": null,
+        "scenes": {
+          "a-bull-chasing-you": {
+            "variation": "Un toro que te persigue",
+            "anchor": "a-bull-chasing-you"
+          },
+          "a-black-bull": {
+            "variation": "Un toro negro",
+            "anchor": "a-black-bull"
+          },
+          "bulls-loose-in-the-street": {
+            "variation": "Toros sueltos por la calle",
+            "anchor": "bulls-loose-in-the-street"
+          }
+        }
+      },
+      "de": {
+        "caveat": null,
+        "scenes": {
+          "a-bull-chasing-you": {
+            "variation": "Ein Stier, der dich verfolgt",
+            "anchor": "a-bull-chasing-you"
+          },
+          "a-black-bull": {
+            "variation": "Ein schwarzer Stier",
+            "anchor": "a-black-bull"
+          },
+          "bulls-loose-in-the-street": {
+            "variation": "Stiere, die frei durch die Straße laufen",
+            "anchor": "bulls-loose-in-the-street"
+          }
+        }
+      },
+      "it": {
+        "caveat": null,
+        "scenes": {
+          "a-bull-chasing-you": {
+            "variation": "Un toro che ti insegue",
+            "anchor": "a-bull-chasing-you"
+          },
+          "a-black-bull": {
+            "variation": "Un toro nero",
+            "anchor": "a-black-bull"
+          },
+          "bulls-loose-in-the-street": {
+            "variation": "Tori liberi per strada",
+            "anchor": "bulls-loose-in-the-street"
+          }
+        }
+      },
+      "pt-br": {
+        "caveat": null,
+        "scenes": {
+          "a-bull-chasing-you": {
+            "variation": "Um touro correndo atrás de você",
+            "anchor": "a-bull-chasing-you"
+          },
+          "a-black-bull": {
+            "variation": "Um touro preto",
+            "anchor": "a-black-bull"
+          },
+          "bulls-loose-in-the-street": {
+            "variation": "Touros soltos na rua",
+            "anchor": "bulls-loose-in-the-street"
+          }
+        }
+      }
     }
   }
 }

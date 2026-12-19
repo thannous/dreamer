@@ -1,5 +1,5 @@
 {
-  "version": "2026-10-20",
+  "version": "2026-12-19",
   "promptVersion": "noctalia-symbol-editorial-j27",
   "generatedWith": "OpenAI image_gen built-in tool",
   "responsiveBase": "/img/seo/symbols-v2",
@@ -1551,6 +1551,146 @@
       "height": 941,
       "category": "actions",
       "subject": "Being on stage"
+    },
+    "christmas": {
+      "src": "/img/symbols/atlas-six-v2/christmas/hero-1672-76aacadf5899.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "actions",
+      "subject": "Christmas"
+    },
+    "party": {
+      "src": "/img/symbols/atlas-six-v2/party/hero-1672-751a532da7d2.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "actions",
+      "subject": "Party"
+    },
+    "family": {
+      "src": "/img/symbols/atlas-six-v2/family/hero-1672-ee8fb2259640.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "people",
+      "subject": "Family gathering"
+    },
+    "fireworks": {
+      "src": "/img/symbols/atlas-six-v2/fireworks/hero-1672-ed416daa6524.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "objects",
+      "subject": "Fireworks"
+    },
+    "cake": {
+      "src": "/img/symbols/atlas-six-v2/cake/hero-1672-74b3490adbc8.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "objects",
+      "subject": "Cake"
+    },
+    "alcohol": {
+      "src": "/img/symbols/atlas-six-v2/alcohol/hero-1672-69fa0e43f803.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "objects",
+      "subject": "Alcohol"
+    },
+    "travel": {
+      "src": "/img/symbols/atlas-six-v2/travel/hero-1672-987efdf2c9a4.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "actions",
+      "subject": "Travelling"
+    },
+    "dancing": {
+      "src": "/img/symbols/atlas-six-v2/dancing/hero-1672-171961fea12f.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "actions",
+      "subject": "Dancing"
+    },
+    "lottery": {
+      "src": "/img/symbols/atlas-six-v2/lottery/hero-1672-8788ced999b6.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "actions",
+      "subject": "Winning the lottery"
+    },
+    "jewelry": {
+      "src": "/img/symbols/atlas-six-v2/jewelry/hero-1672-f93d5f40548e.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "objects",
+      "subject": "Jewellery"
+    },
+    "urinating": {
+      "src": "/img/symbols/atlas-six-v2/urinating/hero-1672-9cd3c338368e.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "body",
+      "subject": "Urinating"
+    },
+    "eggs": {
+      "src": "/img/symbols/atlas-six-v2/eggs/hero-1672-0743e9bb0077.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "objects",
+      "subject": "Eggs"
+    },
+    "meat": {
+      "src": "/img/symbols/atlas-six-v2/meat/hero-1672-e21526454911.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "objects",
+      "subject": "Meat"
+    },
+    "insects": {
+      "src": "/img/symbols/atlas-six-v2/insects/hero-1672-2cf30de9c63c.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "animals",
+      "subject": "Insects"
+    },
+    "wedding-dress": {
+      "src": "/img/symbols/atlas-six-v2/wedding-dress/hero-1672-b597f2922b45.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "objects",
+      "subject": "Wedding dress"
+    },
+    "fruit": {
+      "src": "/img/symbols/atlas-six-v2/fruit/hero-1672-aad69a99b085.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "nature",
+      "subject": "Fruit"
+    },
+    "cleaning": {
+      "src": "/img/symbols/atlas-six-v2/cleaning/hero-1672-e32c80956e65.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "actions",
+      "subject": "Cleaning"
+    },
+    "smoking": {
+      "src": "/img/symbols/atlas-six-v2/smoking/hero-1672-cfda0003e213.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "actions",
+      "subject": "Smoking"
+    },
+    "period": {
+      "src": "/img/symbols/atlas-six-v2/period/hero-1672-942a0758f7b7.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "body",
+      "subject": "Period"
+    },
+    "bull": {
+      "src": "/img/symbols/atlas-six-v2/bull/hero-1672-b00dd12e61c6.webp",
+      "width": 1672,
+      "height": 941,
+      "category": "animals",
+      "subject": "Bull"
     }
   }
 }

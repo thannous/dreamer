@@ -4,7 +4,7 @@ import { FlatList, Text, View, type ListRenderItem } from 'react-native';
 import { PressableScale } from '@/shared/ui/motion';
 import type { WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 
-import { TrendsSectionHead } from './TrendsSectionHead';
+import { TrendsFold } from './TrendsFold';
 import { WeekConstellationFigure } from './WeekConstellationFigure';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -48,9 +48,10 @@ const WeekTile = memo(function WeekTile({ week, name, dates, nights, label, onOp
  * its figure, its name and its dates, previewing that week's dreams. Before the first, what
  * makes a week form one.
  */
-export const TrendsConstellations = memo(function TrendsConstellations({ weeks, goal, t, formatNumber, nameOf, datesOf, onOpenWeek }: {
+export const TrendsConstellations = memo(function TrendsConstellations({ weeks, goal, ink, t, formatNumber, nameOf, datesOf, onOpenWeek }: {
   weeks: readonly WeekNights[];
   goal: number;
+  ink: string;
   t: Translate;
   formatNumber: (value: number) => string;
   /** The week's symbol or theme, or its first day when it has neither. */
@@ -68,15 +69,18 @@ export const TrendsConstellations = memo(function TrendsConstellations({ weeks, 
   }, [datesOf, formatNumber, nameOf, onOpenWeek, t]);
   return (
     <View className="gap-5" testID="trends.section.constellations" accessible={false} accessibilityRole="none">
-      <TrendsSectionHead title={t('trends.section.constellations')}
-        subtitle={count === 0 ? t('trends.constellations.empty', { goal: formatNumber(goal) })
-          : t(count === 1 ? 'trends.constellations.count_one' : 'trends.constellations.count', { count: formatNumber(count) })} />
-      {count > 0 ? (
-        // A long journal forms many weeks: only the tiles in view are drawn.
-        <FlatList horizontal data={weeks} keyExtractor={weekKey} showsHorizontalScrollIndicator={false}
-          contentContainerStyle={listSpacing} initialNumToRender={4} windowSize={5} testID="trends.constellations.list"
-          renderItem={renderWeek} />
-      ) : null}
+      <TrendsFold id="weeks" title={t('trends.section.constellations')} ink={ink}>
+        <Text className="font-sans text-body-sm text-ivory-muted">
+          {count === 0 ? t('trends.constellations.empty', { goal: formatNumber(goal) })
+            : t(count === 1 ? 'trends.constellations.count_one' : 'trends.constellations.count', { count: formatNumber(count) })}
+        </Text>
+        {count > 0 ? (
+          // A long journal forms many weeks: only the tiles in view are drawn.
+          <FlatList horizontal data={weeks} keyExtractor={weekKey} showsHorizontalScrollIndicator={false}
+            contentContainerStyle={listSpacing} initialNumToRender={4} windowSize={5} testID="trends.constellations.list"
+            renderItem={renderWeek} />
+        ) : null}
+      </TrendsFold>
     </View>
   );
 });

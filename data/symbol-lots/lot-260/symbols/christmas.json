@@ -1,0 +1,200 @@
+{
+  "id": "christmas",
+  "category": "actions",
+  "priority": 2,
+  "relatedSymbols": ["gift", "family", "party", "snow", "deceased-person"],
+  "locales": {
+    "fr": {
+      "slug": "noel",
+      "name": "Noël",
+      "seoTitle": "Noël, d'un sapin décoré, du père Noël ou de Noël en été",
+      "documentTitle": "Rêver de Noël : sapin, cadeaux ou proche disparu",
+      "documentMetaDescription": "Rêver de Noël, d'un sapin décoré, du père Noël, d'un réveillon avec un proche disparu ou de Noël en plein été : ce que la scène peut dire de vos attentes.",
+      "shortDescription": "Noël en rêve, c'est souvent une pièce éclairée par un sapin, une table qui attend et quelqu'un qui manque ou qui revient. Ce rêve est souvent associé à la famille, aux attentes et au temps qui passe. Regardez d'abord qui était là, qui manquait, et si vous étiez prêt ou en retard.",
+      "askYourself": [
+        "Qui était présent à ce Noël, et qui manquait autour de la table ou du sapin ?",
+        "Étais-je prêt, en retard, sans cadeaux, ou simplement spectateur de la fête ?",
+        "Qu'est-ce que j'attends de la fin de l'année, et qu'est-ce que je redoute ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de Noël ?", "Noël est souvent associé à la famille, aux traditions et aux attentes que l'on place dans une date. La scène peut accompagner la joie de se retrouver, la pression de tout réussir ou le manque de quelqu'un. Elle ne prédit ni cadeau ni événement heureux : regardez qui était là et ce que vous ressentiez."],
+        ["Pourquoi rêver de Noël en plein été ?", "Un Noël hors saison peut surgir autour d'un anniversaire, d'une réunion de famille ou d'un souvenir d'enfance réveillé par une odeur ou une chanson. Il peut aussi accompagner l'impression qu'une chose attendue arrive au mauvais moment. Notez ce qui, la veille, vous a ramené vers cette période."],
+        ["Que signifie rêver de fêter Noël avec une personne décédée ?", "Ces rêves sont fréquents à l'approche des fêtes, quand la place vide se remarque le plus. Beaucoup de personnes les trouvent réconfortants, d'autres douloureux. Le rêve ne prouve pas une visite et n'annonce rien : notez ce que vous faisiez ensemble et ce que vous avez ressenti au réveil."],
+        ["Que signifie rêver d'avoir oublié les cadeaux de Noël ?", "Arriver au réveillon sans cadeaux, ou découvrir que c'est déjà le 24, est un rêve de retard très courant en décembre. Il peut faire écho à une liste trop longue, à la peur de décevoir ou à des attentes familiales pesantes. Demandez-vous ce qui vous semble impossible à boucler à temps en ce moment."]
+      ],
+      "p": [
+        "<strong>Le sapin clignote dans un salon que vous connaissez par cœur, la table est mise pour douze, et vous cherchez encore un paquet que vous n'avez pas emballé.</strong> Noël en rêve est souvent associé à la famille, aux traditions et à ce que l'on attend d'une date précise. C'est une association fréquente, pas une règle. Les vitrines de décembre, une chanson entendue au supermarché, la liste de cadeaux à finir, un billet de train à réserver ou la photo d'un réveillon d'autrefois suffisent à installer le décor.",
+        "<strong>Étiez-vous attendu, en retard, ou seul devant le sapin ?</strong> Un Noël chaleureux, où tout le monde est là, peut accompagner un besoin de réunion ou le souvenir d'une époque où c'était simple. Un Noël raté, avec des cadeaux oubliés, un repas brûlé ou des invités qui n'arrivent pas, rejoint souvent la pression de tout réussir pour les autres. Fêter Noël avec un proche disparu est fréquent à l'approche des fêtes, quand la place vide se remarque. Un Noël en plein été peut dire qu'une chose attendue tombe au mauvais moment. Passer Noël seul peut accompagner une vraie solitude, ou l'envie d'échapper aux obligations. Aucune de ces scènes ne prédit comment se passeront vos fêtes.",
+        "<strong>Noël, pas n'importe quelle fête :</strong> une [[s:party|fête]] ordinaire met en jeu les autres, le bruit et votre place dans un groupe ; Noël ajoute une date, des rites et plusieurs générations, ce qui en fait un rêve de famille plus que de sortie. Le [[s:gift|cadeau]] concentre la scène sur ce que l'on donne et reçoit, et le [[s:family|repas de famille]] sur la place de chacun à table. Quand la [[s:snow|neige]] recouvre tout, le rêve peut tirer vers le calme ou vers l'isolement. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Un sapin de Noël décoré", "Qui décorait le sapin, et était-il fini ? Un sapin illuminé peut accompagner l'envie de rassembler, ou la nostalgie d'un salon d'enfance. Un sapin nu, qui penche ou qui tombe peut faire écho à des préparatifs qui vous dépassent. Reconnaissiez-vous les décorations ?"],
+        ["Noël avec un proche disparu", "Que faisait cette personne : elle cuisinait, riait, vous tendait un paquet ? Ces rêves viennent souvent en décembre, quand la place vide se voit le plus. Ils peuvent consoler ou raviver le manque. Ce n'est pas la preuve d'une visite : notez ce que vous avez ressenti au réveil."],
+        ["Noël hors saison", "Faisait-il chaud, étiez-vous en maillot devant un sapin ? Un Noël en juillet peut suivre un souvenir réveillé par une odeur ou une chanson, ou accompagner l'impression qu'une chose attendue arrive trop tôt ou trop tard. Qu'est-ce qui, dans votre vie, n'est pas à sa place dans le calendrier ?"],
+        ["Oublier Noël ou les cadeaux", "À quel moment avez-vous compris qu'il était trop tard ? Arriver les mains vides ou découvrir que c'est déjà le 24 est un rêve de retard courant. Il peut faire écho à une liste trop longue ou à la peur de décevoir. Qui attendait quelque chose de vous ?"],
+        ["Le père Noël", "Le voyiez-vous de loin, ou vous parlait-il ? Le père Noël peut ramener une croyance d'enfance, l'attente d'une récompense ou le moment où l'on a cessé d'y croire. Pour un parent, il peut aussi accompagner le souci de préserver la magie. Quel âge aviez-vous dans le rêve ?"],
+        ["Passer Noël seul", "Étiez-vous triste, soulagé, ou les deux ? Un Noël solitaire peut accompagner un isolement réel, un éloignement familial, ou au contraire l'envie d'échapper à des obligations pesantes. Y avait-il quelqu'un que vous espériez voir arriver ?"]
+      ]
+    },
+    "en": {
+      "slug": "christmas",
+      "name": "Christmas",
+      "seoTitle": "Christmas, a decorated tree, Santa Claus or Christmas in summer",
+      "documentTitle": "Dreaming About Christmas: Tree, Gifts or Loss",
+      "documentMetaDescription": "Dreaming of Christmas, a decorated tree, Santa Claus, a Christmas dinner with someone who has died or Christmas in summer: what the scene may say.",
+      "shortDescription": "Christmas in a dream is often a room lit by a tree, a table waiting, and someone who is missing or who comes back. It is often associated with family, expectations and time passing. Look first at who was there, who was missing, and whether you were ready or running late.",
+      "askYourself": [
+        "Who was at this Christmas, and who was missing from the table or from around the tree?",
+        "Was I ready, late, without presents, or simply watching the celebration from the side?",
+        "What am I expecting from the end of the year, and what am I dreading?"
+      ],
+      "faq": [
+        ["What does it mean to dream about Christmas?", "Christmas is often associated with family, tradition and the expectations people load onto a single date. The scene can go with the joy of being together, the pressure to get everything right, or missing someone. It does not predict a gift or a happy event: look at who was there and how you felt."],
+        ["Why am I dreaming about Christmas in summer?", "An out-of-season Christmas can turn up around a birthday, a family reunion, or a childhood memory stirred by a smell or a song. It can also go with the sense that something you are waiting for is arriving at the wrong time. Note what, the day before, took you back to that time of year."],
+        ["What does it mean to dream of Christmas with someone who has died?", "These dreams are common as the holidays approach, when the empty chair is most noticeable. Many people find them comforting, others painful. The dream does not prove a visit and predicts nothing: note what you were doing together and how you felt when you woke up."],
+        ["What does it mean to dream of forgetting the Christmas presents?", "Turning up on Christmas Eve with no presents, or finding out it is already the 24th, is a very common lateness dream in December. It can echo a list that is too long, a fear of letting people down, or heavy family expectations. Ask yourself what feels impossible to finish on time right now."]
+      ],
+      "p": [
+        "<strong>The tree is blinking in a living room you know by heart, the table is laid for twelve, and you are still hunting for a parcel you never wrapped.</strong> Christmas in a dream is often associated with family, tradition and what people expect of one particular date. That is a common association, not a rule. December shop windows, a song playing in the supermarket, a present list to finish, a train ticket to book or a photo of a Christmas long ago are enough to set the scene.",
+        "<strong>Were you expected, late, or alone in front of the tree?</strong> A warm Christmas with everyone present can go with a need to gather, or with the memory of a time when it was simple. A Christmas that goes wrong, with forgotten presents, a burnt dinner or guests who never arrive, often joins the pressure to make everything perfect for others. Spending Christmas with someone who has died is common as the holidays approach, when the empty chair shows. Christmas in midsummer can say that something you are waiting for is landing at the wrong time. Spending Christmas alone can go with real loneliness, or with a wish to escape obligations. None of these scenes predicts how your holidays will go.",
+        "<strong>Christmas, not just any party:</strong> an ordinary [[s:party|party]] is about other people, noise and your place in a group; Christmas adds a date, rituals and several generations, which makes it a family dream more than a night out. A [[s:gift|gift]] narrows the scene to what is given and received, and a [[s:family|family gathering]] to each person's place at the table. When [[s:snow|snow]] covers everything, the dream can lean towards calm or towards isolation. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["A decorated Christmas tree", "Who was decorating the tree, and was it finished? A lit tree can go with a wish to bring people together, or with nostalgia for a childhood living room. A bare, leaning or falling tree can echo preparations that are getting on top of you. Did you recognise the decorations?"],
+        ["Christmas with a loved one who has died", "What was this person doing: cooking, laughing, handing you a parcel? These dreams often come in December, when the empty chair is most visible. They can comfort you or sharpen the loss. This is not proof of a visit: note how you felt when you woke up."],
+        ["Christmas out of season", "Was it hot, were you in a swimsuit in front of a tree? Christmas in July can follow a memory stirred by a smell or a song, or go with the sense that something expected is coming too early or too late. What in your life is out of place in the calendar?"],
+        ["Forgetting Christmas or the presents", "When did you realise it was too late? Arriving empty-handed, or finding out it is already the 24th, is a common lateness dream. It can echo a list that is too long or a fear of letting people down. Who was expecting something from you?"],
+        ["Santa Claus", "Did you see him from a distance, or did he speak to you? Santa Claus can bring back a childhood belief, the hope of a reward, or the moment you stopped believing. For a parent, he can also go with the worry of keeping the magic alive. How old were you in the dream?"],
+        ["Spending Christmas alone", "Were you sad, relieved, or both? A solitary Christmas can go with real isolation, distance from family, or on the contrary a wish to escape heavy obligations. Was there someone you were hoping would turn up?"]
+      ]
+    },
+    "es": {
+      "slug": "navidad",
+      "name": "Navidad",
+      "seoTitle": "la Navidad, un árbol decorado, Papá Noel o Navidad en verano",
+      "documentTitle": "Soñar con la Navidad: árbol, regalos o ausencia",
+      "documentMetaDescription": "Soñar con la Navidad, un árbol decorado, Papá Noel, una Nochebuena con alguien que murió o Navidad en verano: qué puede decir la escena de tus expectativas.",
+      "shortDescription": "La Navidad en sueños suele ser una sala iluminada por un árbol, una mesa que espera y alguien que falta o que vuelve. Se asocia a menudo con la familia, las expectativas y el paso del tiempo. Fíjate primero en quién estaba, quién faltaba y si ibas preparado o con retraso.",
+      "askYourself": [
+        "¿Quién estaba en esa Navidad, y quién faltaba en la mesa o junto al árbol?",
+        "¿Iba preparado, con retraso, sin regalos, o solo miraba la fiesta desde fuera?",
+        "¿Qué espero del final del año, y qué es lo que temo?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con la Navidad?", "La Navidad se asocia a menudo con la familia, las tradiciones y las expectativas que se ponen en una fecha. La escena puede acompañar la alegría de reunirse, la presión de que todo salga bien o la falta de alguien. No anuncia regalos ni buenas noticias: fíjate en quién estaba y en cómo te sentías."],
+        ["¿Por qué sueño con la Navidad en pleno verano?", "Una Navidad fuera de temporada puede aparecer cerca de un cumpleaños, de una reunión familiar o de un recuerdo de infancia despertado por un olor o una canción. También puede acompañar la sensación de que algo esperado llega en mal momento. Anota qué te llevó el día anterior hacia esa época."],
+        ["¿Qué significa soñar que celebro la Navidad con alguien que murió?", "Estos sueños son frecuentes cuando se acercan las fiestas, que es cuando más se nota la silla vacía. A muchas personas las reconfortan y a otras les duelen. El sueño no prueba una visita ni anuncia nada: anota qué hacíais juntos y qué sentiste al despertar."],
+        ["¿Qué significa soñar que olvido los regalos de Navidad?", "Llegar a la cena sin regalos, o descubrir que ya es 24, es un sueño de retraso muy común en diciembre. Puede hacer eco de una lista demasiado larga, del miedo a decepcionar o de unas expectativas familiares que pesan. Pregúntate qué te parece imposible terminar a tiempo ahora mismo."]
+      ],
+      "p": [
+        "<strong>El árbol parpadea en un salón que conoces de memoria, la mesa está puesta para doce y sigues buscando un paquete que no llegaste a envolver.</strong> La Navidad en sueños se asocia a menudo con la familia, las tradiciones y lo que se espera de una fecha concreta. Es una asociación frecuente, no una regla. Los escaparates de diciembre, un villancico en el supermercado, la lista de regalos por terminar, un billete de tren por reservar o la foto de una Nochebuena de hace años bastan para montar el decorado.",
+        "<strong>¿Te esperaban, llegabas tarde o estabas solo ante el árbol?</strong> Una Navidad cálida, con todos presentes, puede acompañar una necesidad de reunión o el recuerdo de una época en que era sencillo. Una Navidad que sale mal, con regalos olvidados, la cena quemada o invitados que no llegan, suele unirse a la presión de que todo salga perfecto para los demás. Celebrarla con alguien que murió es frecuente cuando se acercan las fiestas y se nota la silla vacía. Una Navidad en pleno verano puede decir que algo esperado cae en mal momento. Pasar la Navidad solo puede acompañar una soledad real, o las ganas de escapar de las obligaciones. Ninguna de estas escenas anuncia cómo irán tus fiestas.",
+        "<strong>Navidad, no una fiesta cualquiera:</strong> una [[s:party|fiesta]] corriente pone en juego a los demás, el ruido y tu sitio en un grupo; la Navidad añade una fecha, unos ritos y varias generaciones, y por eso es más un sueño de familia que de salida. El [[s:gift|regalo]] concentra la escena en lo que se da y se recibe, y la [[s:family|reunión familiar]] en el lugar de cada uno en la mesa. Cuando la [[s:snow|nieve]] lo cubre todo, el sueño puede tirar hacia la calma o hacia el aislamiento. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Un árbol de Navidad decorado", "¿Quién decoraba el árbol, y estaba terminado? Un árbol iluminado puede acompañar las ganas de reunir a los tuyos, o la nostalgia de un salón de la infancia. Un árbol desnudo, torcido o que se cae puede hacer eco de unos preparativos que te superan. ¿Reconocías los adornos?"],
+        ["Navidad con un ser querido que murió", "¿Qué hacía esa persona: cocinaba, reía, te daba un paquete? Estos sueños llegan a menudo en diciembre, cuando más se ve la silla vacía. Pueden consolar o avivar la falta. No es la prueba de una visita: anota qué sentiste al despertar."],
+        ["Navidad fuera de temporada", "¿Hacía calor, estabas en bañador delante de un árbol? Una Navidad en julio puede venir de un recuerdo despertado por un olor o una canción, o acompañar la sensación de que algo esperado llega demasiado pronto o demasiado tarde. ¿Qué hay en tu vida fuera de su sitio en el calendario?"],
+        ["Olvidar la Navidad o los regalos", "¿En qué momento entendiste que ya era tarde? Llegar con las manos vacías, o descubrir que ya es 24, es un sueño de retraso habitual. Puede hacer eco de una lista demasiado larga o del miedo a decepcionar. ¿Quién esperaba algo de ti?"],
+        ["Papá Noel", "¿Lo veías de lejos, o te hablaba? Papá Noel puede traer de vuelta una creencia de la infancia, la espera de una recompensa o el momento en que dejaste de creer. Para una madre o un padre, también puede acompañar el empeño en mantener la magia. ¿Qué edad tenías en el sueño?"],
+        ["Pasar la Navidad solo", "¿Estabas triste, aliviado, o las dos cosas? Una Navidad en soledad puede acompañar un aislamiento real, una distancia con la familia o, al contrario, las ganas de escapar de unas obligaciones pesadas. ¿Había alguien a quien esperabas ver llegar?"]
+      ]
+    },
+    "de": {
+      "slug": "weihnachten",
+      "name": "Weihnachten",
+      "seoTitle": "Weihnachten, Weihnachtsbaum, Weihnachtsmann oder Weihnachten im Sommer",
+      "documentTitle": "Von Weihnachten träumen: Baum oder Geschenke",
+      "documentMetaDescription": "Von Weihnachten, einem geschmückten Baum, dem Weihnachtsmann, einem Fest mit Verstorbenen oder Weihnachten im Sommer träumen: was die Szene sagen kann.",
+      "shortDescription": "Weihnachten im Traum ist oft ein Zimmer im Licht eines Baums, ein gedeckter Tisch und jemand, der fehlt oder zurückkommt. Der Traum wird oft mit Familie, Erwartungen und vergehender Zeit verbunden. Achte zuerst darauf, wer da war, wer fehlte und ob du vorbereitet oder zu spät warst.",
+      "askYourself": [
+        "Wer war an diesem Weihnachten dabei, und wer fehlte am Tisch oder am Baum?",
+        "War ich vorbereitet, zu spät, ohne Geschenke, oder habe ich dem Fest nur zugesehen?",
+        "Was erwarte ich vom Jahresende, und wovor graut mir?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Weihnachten zu träumen?", "Weihnachten wird oft mit Familie, Ritualen und den Erwartungen verbunden, die an einem einzigen Datum hängen. Die Szene kann die Freude am Zusammensein begleiten, den Druck, dass alles gelingen muss, oder das Fehlen eines Menschen. Sie sagt weder Geschenke noch ein frohes Ereignis voraus: Achte darauf, wer da war und wie du dich gefühlt hast."],
+        ["Warum träume ich mitten im Sommer von Weihnachten?", "Weihnachten außerhalb der Saison kann rund um einen Geburtstag, ein Familientreffen oder eine Kindheitserinnerung auftauchen, die ein Geruch oder ein Lied geweckt hat. Es kann auch das Gefühl begleiten, dass etwas Erwartetes zur falschen Zeit kommt. Notiere, was dich am Vortag in diese Zeit zurückgeführt hat."],
+        ["Was bedeutet es, im Traum mit Verstorbenen Weihnachten zu feiern?", "Solche Träume sind vor den Feiertagen häufig, wenn der leere Stuhl am meisten auffällt. Viele empfinden sie als tröstlich, andere als schmerzhaft. Der Traum beweist keinen Besuch und kündigt nichts an: Notiere, was ihr zusammen gemacht habt und wie du dich beim Aufwachen gefühlt hast."],
+        ["Was bedeutet es, im Traum die Weihnachtsgeschenke zu vergessen?", "Ohne Geschenke am Heiligabend zu erscheinen oder zu merken, dass schon der 24. ist, ist im Dezember ein sehr verbreiteter Traum vom Zuspätkommen. Er kann eine zu lange Liste, die Angst zu enttäuschen oder drückende Erwartungen der Familie aufgreifen. Frag dich, was dir gerade unmöglich rechtzeitig zu schaffen scheint."]
+      ],
+      "p": [
+        "<strong>Der Baum blinkt in einem Wohnzimmer, das du auswendig kennst, der Tisch ist für zwölf gedeckt, und du suchst noch immer ein Päckchen, das du nie eingepackt hast.</strong> Weihnachten im Traum wird oft mit Familie, Ritualen und dem verbunden, was man von einem bestimmten Datum erwartet. Das ist eine häufige Verbindung, keine Regel. Die Schaufenster im Dezember, ein Lied im Supermarkt, die unfertige Geschenkeliste, eine Zugfahrkarte, die noch gebucht werden muss, oder ein Foto von einem Heiligabend von früher reichen, um die Kulisse aufzubauen.",
+        "<strong>Wurdest du erwartet, kamst du zu spät, oder standest du allein vor dem Baum?</strong> Ein warmes Weihnachten, bei dem alle da sind, kann den Wunsch nach Zusammensein begleiten oder die Erinnerung an eine Zeit, in der es einfach war. Ein misslungenes Fest mit vergessenen Geschenken, verbranntem Essen oder Gästen, die nicht kommen, hängt oft mit dem Druck zusammen, es allen recht zu machen. Mit Verstorbenen zu feiern ist vor den Feiertagen häufig, wenn der leere Stuhl auffällt. Weihnachten im Hochsommer kann heißen, dass etwas Erwartetes zur falschen Zeit kommt. Allein zu feiern kann echte Einsamkeit begleiten oder den Wunsch, den Pflichten zu entkommen. Keine dieser Szenen sagt voraus, wie deine Feiertage verlaufen.",
+        "<strong>Weihnachten, nicht irgendeine Feier:</strong> Bei einer gewöhnlichen [[s:party|Feier]] geht es um die anderen, den Lärm und deinen Platz in der Gruppe; Weihnachten bringt ein Datum, Rituale und mehrere Generationen dazu und ist deshalb eher ein Familientraum als ein Ausgehtraum. Das [[s:gift|Geschenk]] lenkt die Szene auf das, was man gibt und bekommt, die [[s:family|Familienfeier]] auf den Platz jedes Einzelnen am Tisch. Wenn [[s:snow|Schnee]] alles bedeckt, kann der Traum zur Ruhe oder zur Abgeschiedenheit hin kippen. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Ein geschmückter Weihnachtsbaum", "Wer hat den Baum geschmückt, und war er fertig? Ein leuchtender Baum kann den Wunsch begleiten, alle zusammenzubringen, oder die Sehnsucht nach dem Wohnzimmer der Kindheit. Ein kahler, schiefer oder umfallender Baum kann Vorbereitungen aufgreifen, die dir über den Kopf wachsen. Hast du den Schmuck erkannt?"],
+        ["Weihnachten mit einem verstorbenen Menschen", "Was hat dieser Mensch getan: gekocht, gelacht, dir ein Päckchen gereicht? Solche Träume kommen oft im Dezember, wenn der leere Stuhl am meisten auffällt. Sie können trösten oder das Vermissen verstärken. Das ist kein Beweis für einen Besuch: Notiere, wie du dich beim Aufwachen gefühlt hast."],
+        ["Weihnachten außerhalb der Saison", "War es heiß, standest du in Badesachen vor einem Baum? Weihnachten im Juli kann auf eine Erinnerung folgen, die ein Geruch oder ein Lied geweckt hat, oder das Gefühl begleiten, dass etwas Erwartetes zu früh oder zu spät kommt. Was steht in deinem Leben gerade am falschen Platz im Kalender?"],
+        ["Weihnachten oder die Geschenke vergessen", "Wann hast du gemerkt, dass es zu spät war? Mit leeren Händen zu kommen oder festzustellen, dass schon der 24. ist, ist ein verbreiteter Traum vom Zuspätkommen. Er kann eine zu lange Liste oder die Angst zu enttäuschen aufgreifen. Wer hat etwas von dir erwartet?"],
+        ["Der Weihnachtsmann", "Hast du ihn von Weitem gesehen, oder hat er mit dir gesprochen? Der Weihnachtsmann kann einen Kinderglauben zurückbringen, die Hoffnung auf eine Belohnung oder den Moment, in dem du aufgehört hast zu glauben. Bei Eltern kann er auch die Sorge begleiten, den Zauber zu bewahren. Wie alt warst du im Traum?"],
+        ["Weihnachten allein verbringen", "Warst du traurig, erleichtert oder beides? Ein einsames Weihnachten kann echte Isolation begleiten, Abstand zur Familie oder im Gegenteil den Wunsch, drückenden Pflichten zu entkommen. Gab es jemanden, auf dessen Kommen du gehofft hast?"]
+      ]
+    },
+    "it": {
+      "slug": "natale",
+      "name": "Natale",
+      "seoTitle": "il Natale, un albero addobbato, Babbo Natale o il Natale d'estate",
+      "documentTitle": "Sognare il Natale: albero, regali o assenze",
+      "documentMetaDescription": "Sognare il Natale, un albero addobbato, Babbo Natale, una vigilia con una persona che non c'è più o il Natale in piena estate: cosa può dire la scena.",
+      "shortDescription": "Il Natale in sogno è spesso una stanza illuminata da un albero, una tavola che aspetta e qualcuno che manca o che ritorna. Viene spesso associato alla famiglia, alle aspettative e al tempo che passa. Guarda prima di tutto chi c'era, chi mancava e se eri pronto o in ritardo.",
+      "askYourself": [
+        "Chi c'era a quel Natale, e chi mancava a tavola o accanto all'albero?",
+        "Ero pronto, in ritardo, senza regali, o guardavo la festa da fuori?",
+        "Cosa mi aspetto dalla fine dell'anno, e di cosa ho paura?"
+      ],
+      "faq": [
+        ["Cosa significa sognare il Natale?", "Il Natale viene spesso associato alla famiglia, alle tradizioni e alle aspettative che si caricano su una data. La scena può accompagnare la gioia di ritrovarsi, la pressione di far riuscire tutto o la mancanza di qualcuno. Non annuncia regali né eventi felici: guarda chi c'era e come ti sentivi."],
+        ["Perché sogno il Natale in piena estate?", "Un Natale fuori stagione può comparire vicino a un compleanno, a una riunione di famiglia o a un ricordo d'infanzia risvegliato da un odore o da una canzone. Può anche accompagnare la sensazione che qualcosa di atteso arrivi nel momento sbagliato. Annota cosa, il giorno prima, ti ha riportato a quel periodo."],
+        ["Cosa significa sognare di festeggiare il Natale con una persona morta?", "Questi sogni sono frequenti quando si avvicinano le feste, perché è allora che il posto vuoto si nota di più. Molti li trovano confortanti, altri dolorosi. Il sogno non prova una visita e non annuncia nulla: annota cosa facevate insieme e cosa hai provato al risveglio."],
+        ["Cosa significa sognare di aver dimenticato i regali di Natale?", "Arrivare alla vigilia senza regali, o scoprire che è già il 24, è un sogno di ritardo molto comune a dicembre. Può riprendere una lista troppo lunga, la paura di deludere o aspettative familiari pesanti. Chiediti cosa ti sembra impossibile finire in tempo in questo periodo."]
+      ],
+      "p": [
+        "<strong>L'albero lampeggia in un salotto che conosci a memoria, la tavola è apparecchiata per dodici e tu stai ancora cercando un pacchetto che non hai mai incartato.</strong> Il Natale in sogno viene spesso associato alla famiglia, alle tradizioni e a ciò che ci si aspetta da una data precisa. È un'associazione frequente, non una regola. Le vetrine di dicembre, una canzone al supermercato, la lista dei regali da finire, un biglietto del treno da prenotare o la foto di una vigilia di tanti anni fa bastano a montare la scena.",
+        "<strong>Eri atteso, in ritardo, o solo davanti all'albero?</strong> Un Natale caldo, con tutti presenti, può accompagnare un bisogno di ritrovarsi o il ricordo di un tempo in cui era semplice. Un Natale che va storto, con i regali dimenticati, la cena bruciata o gli invitati che non arrivano, si lega spesso alla pressione di far riuscire tutto per gli altri. Festeggiare con una persona che non c'è più è frequente quando si avvicinano le feste e il posto vuoto si nota. Un Natale in piena estate può dire che qualcosa di atteso cade nel momento sbagliato. Passare il Natale da soli può accompagnare una solitudine reale, o la voglia di sfuggire agli obblighi. Nessuna di queste scene prevede come andranno le tue feste.",
+        "<strong>Natale, non una festa qualsiasi:</strong> una [[s:party|festa]] normale mette in gioco gli altri, il rumore e il tuo posto in un gruppo; il Natale aggiunge una data, dei riti e più generazioni, e per questo è un sogno di famiglia più che di serata fuori. Il [[s:gift|regalo]] concentra la scena su ciò che si dà e si riceve, e la [[s:family|riunione di famiglia]] sul posto di ciascuno a tavola. Quando la [[s:snow|neve]] copre tutto, il sogno può andare verso la calma o verso l'isolamento. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Un albero di Natale addobbato", "Chi addobbava l'albero, ed era finito? Un albero illuminato può accompagnare la voglia di riunire le persone, o la nostalgia di un salotto dell'infanzia. Un albero spoglio, storto o che cade può riprendere preparativi che ti stanno sfuggendo di mano. Riconoscevi gli addobbi?"],
+        ["Natale con una persona cara che non c'è più", "Cosa faceva questa persona: cucinava, rideva, ti porgeva un pacchetto? Questi sogni arrivano spesso a dicembre, quando il posto vuoto si vede di più. Possono consolare o riaccendere la mancanza. Non è la prova di una visita: annota cosa hai provato al risveglio."],
+        ["Natale fuori stagione", "Faceva caldo, eri in costume davanti a un albero? Un Natale a luglio può seguire un ricordo risvegliato da un odore o da una canzone, o accompagnare la sensazione che qualcosa di atteso arrivi troppo presto o troppo tardi. Cosa, nella tua vita, è fuori posto nel calendario?"],
+        ["Dimenticare il Natale o i regali", "In quale momento hai capito che era troppo tardi? Arrivare a mani vuote, o scoprire che è già il 24, è un sogno di ritardo comune. Può riprendere una lista troppo lunga o la paura di deludere. Chi si aspettava qualcosa da te?"],
+        ["Babbo Natale", "Lo vedevi da lontano, o ti parlava? Babbo Natale può riportare una credenza dell'infanzia, l'attesa di una ricompensa o il momento in cui hai smesso di crederci. Per un genitore può anche accompagnare la preoccupazione di proteggere la magia. Quanti anni avevi nel sogno?"],
+        ["Passare il Natale da soli", "Eri triste, sollevato, o tutte e due le cose? Un Natale in solitudine può accompagnare un isolamento reale, una distanza dalla famiglia o, al contrario, la voglia di sfuggire a obblighi pesanti. C'era qualcuno che speravi di veder arrivare?"]
+      ]
+    },
+    "pt": {
+      "slug": "natal",
+      "name": "Natal",
+      "seoTitle": "Natal, árvore enfeitada, Papai Noel ou Natal fora de época",
+      "documentTitle": "Sonhar com Natal: árvore, presentes ou saudade",
+      "documentMetaDescription": "Sonhou com Natal, árvore enfeitada, Papai Noel, ceia com alguém que já morreu ou Natal fora de época? Veja o que a cena pode dizer sobre suas expectativas.",
+      "shortDescription": "O Natal em sonho costuma ser uma sala iluminada pela árvore, uma mesa posta e alguém que falta ou que volta. Ele costuma ser associado à família, às expectativas e ao tempo que passa. Observe primeiro quem estava lá, quem faltava e se você estava pronto ou atrasado.",
+      "askYourself": [
+        "Quem estava nesse Natal, e quem faltava à mesa ou perto da árvore?",
+        "Eu estava pronto, atrasado, sem presentes ou só olhando a festa de fora?",
+        "O que eu espero do fim do ano, e do que tenho medo?"
+      ],
+      "faq": [
+        ["O que significa sonhar com Natal?", "O Natal costuma ser associado à família, às tradições e às expectativas que a gente coloca em uma data. A cena pode acompanhar a alegria de se reunir, a pressão de fazer tudo dar certo ou a falta de alguém. Ela não anuncia presente nem notícia boa: observe quem estava lá e como você se sentia."],
+        ["Por que sonhei com Natal fora de época?", "Um Natal fora de época pode aparecer perto de um aniversário, de uma reunião de família ou de uma lembrança de infância despertada por um cheiro ou uma música. Também pode acompanhar a sensação de que algo esperado está chegando na hora errada. Anote o que, no dia anterior, levou você de volta a essa época."],
+        ["O que significa sonhar que passo o Natal com alguém que já morreu?", "Esses sonhos são frequentes quando as festas se aproximam, porque é quando o lugar vazio mais aparece. Muita gente acha reconfortante, outras pessoas acham doloroso. O sonho não prova uma visita nem anuncia nada: anote o que vocês faziam juntos e o que você sentiu ao acordar."],
+        ["O que significa sonhar que esqueci os presentes de Natal?", "Chegar à ceia sem presentes, ou descobrir que já é dia 24, é um sonho de atraso muito comum em dezembro. Ele pode fazer eco a uma lista grande demais, ao medo de decepcionar ou a expectativas pesadas da família. Pergunte-se o que parece impossível de terminar a tempo neste momento."]
+      ],
+      "p": [
+        "<strong>A árvore pisca numa sala que você conhece de cor, a mesa está posta para doze e você ainda procura um pacote que nunca chegou a embrulhar.</strong> O Natal em sonho costuma ser associado à família, às tradições e ao que se espera de uma data específica. É uma associação frequente, não uma regra. As vitrines de dezembro, uma música no supermercado, a lista de presentes por terminar, uma passagem para comprar ou a foto de uma ceia de muitos anos atrás bastam para montar o cenário.",
+        "<strong>Você era esperado, estava atrasado ou sozinho diante da árvore?</strong> Um Natal acolhedor, com todo mundo presente, pode acompanhar uma vontade de reunir a família ou a lembrança de um tempo em que era simples. Um Natal que dá errado, com presentes esquecidos, ceia queimada ou convidados que não chegam, costuma se ligar à pressão de fazer tudo perfeito para os outros. Passar o Natal com alguém que já morreu é frequente quando as festas se aproximam e o lugar vazio aparece. Um Natal fora de época pode dizer que algo esperado está caindo na hora errada. Passar o Natal sozinho pode acompanhar uma solidão real ou a vontade de fugir das obrigações. Nenhuma dessas cenas prevê como serão as suas festas.",
+        "<strong>Natal, não uma festa qualquer:</strong> uma festa comum põe em jogo os outros, o barulho e o seu lugar no grupo; o Natal acrescenta uma data, rituais e várias gerações, e por isso é mais um sonho de família do que de balada. O presente concentra a cena no que se dá e se recebe, e a reunião de família no lugar de cada um à mesa. Quando a neve cobre tudo, o sonho pode puxar para a calma ou para o isolamento. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Uma árvore de Natal enfeitada", "Quem estava enfeitando a árvore, e ela estava pronta? Uma árvore iluminada pode acompanhar a vontade de reunir as pessoas ou a saudade de uma sala da infância. Uma árvore sem enfeites, torta ou caindo pode fazer eco a preparativos que estão saindo do controle. Você reconhecia os enfeites?"],
+        ["Natal com alguém querido que já morreu", "O que essa pessoa fazia: cozinhava, ria, entregava um pacote a você? Esses sonhos costumam vir em dezembro, quando o lugar vazio mais aparece. Eles podem consolar ou aumentar a saudade. Não é prova de visita: anote o que você sentiu ao acordar."],
+        ["Natal fora de época", "Fazia calor, você estava de roupa de banho diante da árvore? Um Natal em julho pode vir de uma lembrança despertada por um cheiro ou uma música, ou acompanhar a sensação de que algo esperado chega cedo ou tarde demais. O que, na sua vida, está fora do lugar no calendário?"],
+        ["Esquecer o Natal ou os presentes", "Em que momento você percebeu que era tarde demais? Chegar de mãos vazias, ou descobrir que já é dia 24, é um sonho de atraso comum. Ele pode fazer eco a uma lista grande demais ou ao medo de decepcionar. Quem esperava alguma coisa de você?"],
+        ["Papai Noel", "Você o via de longe, ou ele falava com você? O Papai Noel pode trazer de volta uma crença de infância, a espera por uma recompensa ou o momento em que você deixou de acreditar. Para quem tem filhos, ele também pode acompanhar a preocupação de manter a magia. Que idade você tinha no sonho?"],
+        ["Passar o Natal sozinho", "Você estava triste, aliviado ou as duas coisas? Um Natal solitário pode acompanhar um isolamento real, um afastamento da família ou, ao contrário, a vontade de fugir de obrigações pesadas. Havia alguém que você esperava ver chegar?"]
+      ]
+    }
+  }
+}

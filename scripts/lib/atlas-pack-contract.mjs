@@ -11,6 +11,8 @@ export const SHARED_MANIFEST = 'docs-src/config/symbol-atlas-six-assets.json';
 export const PILOTS_CONFIG = 'docs-src/config/symbol-atlas-pilots.json';
 export const CATALOG = 'data/dream-symbols.json';
 export const ID_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+// Scene slugs are derived from complete variation titles, unlike symbol IDs.
+export const SCENE_ID_PATTERN = /^[a-z][a-z0-9-]{0,79}$/;
 
 // Served widths ('native' = the source width); a width above the source is left out, never upscaled.
 // `ratio` is an orientation range (width / height), not a reference size: sources keep their native
