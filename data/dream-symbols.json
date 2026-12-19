@@ -5152,6 +5152,36 @@
         "name": "Árbol",
         "documentTitle": "Soñar con árboles: grandes, caídos o cortados",
         "documentMetaDescription": "Soñar con árboles grandes, caídos o cortados: compara raíces, estado, entorno y emoción para explorar el sueño sin imponer una predicción.",
+        "documentIntro": {
+          "lead": "Un árbol enorme puede darte sombra o taparte el cielo. Para entender qué significó en tu sueño, recuerda dónde estabas y cómo te sentías al mirarlo.",
+          "heading": "¿Qué significa soñar con un árbol?",
+          "text": "Quizá te recordó un lugar donde te sentías a salvo. Si cayó o alguien lo cortó, fíjate en lo que cambió a tu alrededor. ¿Echaste de menos la sombra o agradeciste la luz?",
+          "scenePrompt": "¿Qué pasó con el árbol?",
+          "scenes": [
+            {
+              "label": "Era enorme",
+              "variation": "Árbol grande y saludable",
+              "question": "¿Qué veías desde debajo de sus ramas?",
+              "excerpt": "Si te quedaste a descansar, quizá recuerdes la sensación de refugio. Si buscabas una salida, ese mismo árbol podía ocupar demasiado espacio."
+            },
+            {
+              "label": "Se cayó",
+              "variation": "Soñar que un árbol se cae",
+              "anchor": "arbol-caido",
+              "question": "¿Qué hiciste al verlo caer?",
+              "excerpt": "Tal vez corriste a avisar a alguien o te quedaste mirando el hueco que dejó. Intenta ponerle nombre a la primera emoción que recuerdas.",
+              "meaning": "Si el árbol cayó de repente, quizá te sorprendió ver cómo cedía algo que parecía firme. Recuerda qué quedó a la vista. Una casa al descubierto y un camino que por fin se abre pueden despertar emociones muy distintas."
+            },
+            {
+              "label": "Alguien lo cortó",
+              "variation": "Soñar que alguien corta un árbol",
+              "anchor": "arbol-cortado",
+              "question": "¿Querías que esa persona se detuviera?",
+              "excerpt": "Recuerda quién tomó la decisión y si pudiste decir algo. Tal vez te dolió perder la sombra del árbol o sentiste alivio al ver que ya no amenazaba la casa.",
+              "meaning": "Cuando alguien corta el árbol, importa qué relación tenías con esa persona y con el lugar. Si querías conservarlo, ¿qué recuerdo te unía a él? Si sentiste alivio, anota qué podías hacer ahora en ese espacio."
+            }
+          ]
+        },
         "shortDescription": "Soñar con un árbol suele relacionarse con crecimiento, estabilidad, raíces y ciclos vitales: un árbol grande, sus ramas o raíces, un árbol seco o uno que cae pueden reflejar apoyo, cambio, desgaste o la necesidad de renovar una base importante.",
         "askYourself": [
           "¿El árbol estaba vivo, seco, caído, cortado o lleno de frutos?",
@@ -5188,7 +5218,7 @@
           "button": "Ver el análisis en Android",
           "href": "/es/app-analisis-suenos-android"
         },
-        "modifiedAt": "2026-07-10"
+        "modifiedAt": "2026-12-19"
       },
       "de": {
         "slug": "baum",
@@ -10750,6 +10780,33 @@
       "it": {
         "slug": "incidente",
         "name": "Incidente",
+        "documentIntro": {
+          "lead": "Sognare un incidente in auto può lasciarti la paura di non aver fatto in tempo a reagire. Riparti dall’istante prima dello scontro.",
+          "heading": "Cosa significa sognare un incidente in auto?",
+          "text": "Se guidavi, forse ricordi il pedale del freno. Se eri accanto a chi guidava, magari ti è rimasta in mente una frase che volevi dire. La scena può anche riprendere un viaggio recente. Non è un presagio.",
+          "scenePrompt": "Dov’eri al momento dell’incidente?",
+          "scenes": [
+            {
+              "label": "Guidavo",
+              "variation": "Fare un incidente in auto mentre guidi",
+              "question": "Quando hai capito che dovevi frenare?",
+              "excerpt": "Prova a ricordare quel gesto. Se il pedale non rispondeva, forse a spaventarti era proprio la distanza tra quello che volevi fare e quello che riuscivi a fare."
+            },
+            {
+              "label": "Ero in auto ma non guidavo",
+              "variation": "Essere passeggero durante l’incidente",
+              "anchor": "passeggero",
+              "question": "Che cosa avresti voluto dire a chi guidava?",
+              "excerpt": "Forse hai gridato o hai stretto il bordo del sedile. Ricordi se chi guidava ti ha sentito? Anche solo uno sguardo può aver cambiato il modo in cui hai vissuto la scena."
+            },
+            {
+              "label": "Ho visto lo scontro",
+              "variation": "Assistere a un incidente stradale altrui",
+              "question": "Qual è stata la prima cosa che hai fatto?",
+              "excerpt": "Se cercavi qualcuno tra le auto, riparti da quel volto. Se la scena era lontana, prova a ricordare cosa ti ha fatto fermare a guardare."
+            }
+          ]
+        },
         "shortDescription": "Sognare un incidente in auto può evocare paura, sorpresa o perdita di controllo. Guidare, essere passeggero o assistere allo scontro cambia la lettura: conta anche come finisce. Il sogno non è una previsione.",
         "askYourself": [
           "Guidavo, ero passeggero o guardavo da fuori? Che cosa potevo fare nella scena?",
@@ -10777,7 +10834,7 @@
             "answer": "Il sogno non è una prova che accadrà una morte o un incidente. Puoi annotare la paura e il contesto recente senza attribuirgli un messaggio predittivo. Se gli incubi si ripetono e compromettono il sonno o la vita quotidiana, parlane con un medico."
           }
         ],
-        "modifiedAt": "2026-10-03"
+        "modifiedAt": "2026-12-19"
       },
       "pt": {
         "slug": "acidente",
