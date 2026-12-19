@@ -32,11 +32,12 @@
   "alternativesTableCaption": "Comparación de funciones de 11 apps de diario de sueños",
   "alternativesTableHint": "En pantallas más pequeñas, cada app se presenta como una ficha con los criterios repetidos.",
   "alternativesTableSource": "Fuente oficial",
+  "alternativesTableSourceNote": "Nota sobre la fuente",
   "alternativesTableReviewed": "Revisado el",
   "alternativesTableJump": "Ir a una app",
   "alternativesChart": {
     "title": "11 apps de diario de sueños",
-    "scope": "Funciones anunciadas en fuentes públicas, incluida la antigua ficha de DreamKit.",
+    "scope": "Funciones anunciadas, incluidas las fichas antiguas de DreamKit y DreamMirror.",
     "labels": ["Interpretación con IA", "Entrada por voz", "Imágenes generadas", "Sueños lúcidos"]
   },
   "navHowItWorks": "Cómo funciona",

@@ -100,6 +100,49 @@ ressources. Les navigateurs ayant déjà mis l’ancien 302 en cache peuvent le 
 jusqu’à son expiration : une purge Cloudflare ne vide pas leur cache local.
 La modification de la génération des pages demande toujours un déploiement autorisé.
 
+## Accès R2 pour les envois
+
+Sur un Mac configuré, `upload` et `app-upload` lisent le document 1Password
+une fois par lancement. Tester la lecture sans requête vers Cloudflare avec
+`mise exec -- npm run docs:media -- credentials-check`. Ce contrôle valide
+la présence des deux champs. Il ne vérifie ni les droits R2 ni la date
+d’expiration. Le build, la restauration et la vérification CDN restent publics
+et ne consultent jamais le coffre.
+
+Installer la [CLI 1Password officielle](https://www.1password.dev/cli/get-started)
+dans `/opt/homebrew/bin/op` ou `/usr/local/bin/op`. Conserver dans 1Password un
+document JSON contenant `accessKeyId` et `secretAccessKey`. Renseigner uniquement
+les identifiants de liaison dans `~/.config/noctalia/r2-1password.json`,
+hors du dépôt et réservé au propriétaire (mode 600).
+
+```json
+{
+  "accountId": "<même compte Cloudflare que site-media-storage.json>",
+  "bucket": "noctalia-site-media",
+  "vault": "<identifiant du coffre 1Password>",
+  "document": "<identifiant du document 1Password>",
+  "auth": "keychain"
+}
+```
+
+Le mode `keychain` utilise un [compte de service 1Password](https://www.1password.dev/service-accounts/get-started)
+en lecture seule sur un coffre dédié à ce seul document. Après autorisation,
+enregistrer son jeton dans le trousseau de session du Mac comme mot de passe
+générique du service `app.noctalia.media.1password`, compte `noctalia-site-media`.
+Ne jamais le passer en argument ou le mettre dans le fichier de liaison.
+La session macOS doit avoir accès au trousseau. Le coffre Personnel est exclu
+des comptes de service. Le mode `desktop` prend en charge les coffres personnels
+via [l’intégration de l’application](https://www.1password.dev/cli/app-integration)
+et peut demander une validation interactive.
+
+En cas de rotation, mettre à jour le document en conservant son identifiant ou
+corriger la liaison, puis contrôler la lecture. Vérifier également l’échéance
+du compte de service. Un échec arrête l’envoi sans nouvel essai avec une autre
+source. Pour une exécution explicitement configurée, le fichier désigné par
+`NOCTALIA_MEDIA_CREDENTIALS` garde la priorité, puis la paire
+`R2_ACCESS_KEY_ID` et `R2_SECRET_ACCESS_KEY`. Les laisser absents pour utiliser
+1Password. L’accès technique ne change pas les règles d’autorisation des envois.
+
 ## Ajouter ou remplacer des illustrations
 
 ```sh
@@ -107,8 +150,7 @@ La modification de la génération des pages demande toujours un déploiement au
 # Utiliser le packer habituel pour les peintures et leurs variantes.
 mise exec -- npm run docs:media -- refresh
 mise exec -- npm run docs:media -- status
-# Les identifiants sont dans un fichier privé ignoré ou dans l'environnement.
-NOCTALIA_MEDIA_CREDENTIALS=/chemin/prive/credentials.json mise exec -- npm run docs:media -- upload
+mise exec -- npm run docs:media -- upload
 mise exec -- npm run docs:media -- verify
 mise exec -- npm run docs:build
 mise exec -- npm run docs:check
@@ -269,7 +311,7 @@ dossier `public/` de Vercel (réponse HTML 200 pour un fichier absent) ont été
 ```sh
 # Après une nouvelle peinture ou un réexport (node scripts/export-badge-artwork.mjs) :
 mise exec -- npm run docs:media -- app-inventory
-NOCTALIA_MEDIA_CREDENTIALS=/chemin/prive/credentials.json mise exec -- npm run docs:media -- app-upload
+mise exec -- npm run docs:media -- app-upload
 mise exec -- npm run docs:media -- app-verify
 # Committer l'inventaire et le reçu ensemble.
 ```

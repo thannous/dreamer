@@ -38,7 +38,12 @@ if (['200', '5000'].includes(process.env.E2E_PERF_FIXTURE_COUNT ?? '')) {
     await screen.scrollUntilVisible(all, { direction: 'up' });
     await all.tap();
     await expect(screen.getByTestId('trends.figure.dreams.value')).toHaveText(count);
-    for (const section of ['nights', 'returns', 'sky']) {
+    for (const section of ['seal', 'sky', 'nights']) {
+      if (section === 'nights') {
+        const toggle = screen.getByTestId('trends.expand.nights');
+        await screen.scrollUntilVisible(toggle);
+        await toggle.tap();
+      }
       const target = screen.getByTestId(`trends.section.${section}`);
       await screen.scrollUntilVisible(target);
       await expect(target).toBeVisible();

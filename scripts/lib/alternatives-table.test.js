@@ -59,7 +59,7 @@ describe('alternatives comparison table build contract', () => {
 
   it('rejects impossible calendar dates in last_reviewed', () => {
     const source = fs.readFileSync(COMPARISON_DATA_PATH, 'utf8');
-    const impossibleDate = source.replace('2026-07-12', '2026-02-31');
+    const impossibleDate = source.replace(/"\d{4}-\d{2}-\d{2}"$/m, '"2026-02-31"');
 
     expect(() => parseComparisonData(impossibleDate)).toThrow(
       'Comparison CSV contains an invalid last_reviewed'
@@ -75,6 +75,7 @@ describe('alternatives comparison table build contract', () => {
       expect(locale.alternativesTableHint).toBeTruthy();
       expect(locale.alternativesTableJump).toBeTruthy();
       expect(locale.alternativesTableSource).toBeTruthy();
+      expect(locale.alternativesTableSourceNote).toBeTruthy();
       expect(locale.alternativesTableReviewed).toBeTruthy();
     }
   });
@@ -124,7 +125,19 @@ describe('alternatives comparison table build contract', () => {
         expect(cells).toHaveLength(11);
         expect(rowHeader).toMatch(/^<th\b[^>]*scope="row"/i);
         expect(record).toBeDefined();
-        expect(decodeAttribute(sourceUrl)).toBe(record.source_url);
+        if (app === 'DreamMirror') {
+          expect(record.source_url).toBe('https://noctalia.app/en/dream-journal-apps#source-dreammirror');
+          expect(record.last_reviewed).toBe('2026-08-09');
+          expect(sourceUrl).toBe('#source-dreammirror');
+          expect(rowHeader).toContain(`>${locale.alternativesTableSourceNote}</a>`);
+          expect(rowHeader).not.toContain('target="_blank"');
+          expect(html.match(/id="source-dreammirror"/g)).toHaveLength(1);
+          expect(html).not.toContain('https://dreammirror.app/');
+        } else {
+          expect(decodeAttribute(sourceUrl)).toBe(record.source_url);
+          expect(rowHeader).toContain(`>${locale.alternativesTableSource}</a>`);
+          expect(rowHeader).toContain('rel="nofollow noopener noreferrer" target="_blank"');
+        }
         expect(reviewed).toBe(record.last_reviewed);
         for (const cell of cells) expect(cell[2]).toMatch(/\bdata-label="[^"]+"/i);
       }

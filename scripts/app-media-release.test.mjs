@@ -16,6 +16,6 @@ test('every app media object is published and read back from the CDN', () => {
   verifyAppLocal(ROOT);
   const missing = missingFromAppReceipt(ROOT);
   assert.deepEqual(missing, [], `${missing.length} keys of ${APP_MEDIA} are not in ${APP_RECEIPT}. ` +
-    'Run `NOCTALIA_MEDIA_CREDENTIALS=<private file> mise exec -- npm run docs:media -- app-upload`, ' +
+    'Run `mise exec -- npm run docs:media -- app-upload` with authorized media credentials, ' +
     'then `mise exec -- npm run docs:media -- app-verify`, and commit the receipt.');
 });

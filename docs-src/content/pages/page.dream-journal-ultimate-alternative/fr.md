@@ -23,13 +23,13 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-fr-1200x630.jpg",
   "twitterImageAlt": "Application de journal de rêves Noctalia",
   "publishedTime": "2026-08-09T00:00:00+02:00",
-  "modifiedTime": "2026-12-17T00:00:00+01:00",
+  "modifiedTime": "2026-12-19T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Dream Journal Ultimate ou Noctalia ?\",\"description\":\"Comparez Dream Journal Ultimate et Noctalia sur iPhone et Android pour le partage de rêves, la voix, les images, les rappels et la confidentialité.\",\"url\":\"https://noctalia.app/fr/alternative-dream-journal-ultimate\",\"inLanguage\":\"fr\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"datePublished\":\"2026-08-09T00:00:00+02:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Dream Journal Ultimate ou Noctalia ?\",\"description\":\"Comparez Dream Journal Ultimate et Noctalia sur iPhone et Android pour le partage de rêves, la voix, les images, les rappels et la confidentialité.\",\"url\":\"https://noctalia.app/fr/alternative-dream-journal-ultimate\",\"inLanguage\":\"fr\",\"dateModified\":\"2026-12-19T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"datePublished\":\"2026-08-09T00:00:00+02:00\"}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Accueil\",\"item\":\"https://noctalia.app/fr/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Alternative à Dream Journal Ultimate\",\"item\":\"https://noctalia.app/fr/alternative-dream-journal-ultimate\"}]}",
     "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Dois-je partager mes rêves ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Le partage sur le Dream Wall est facultatif. Si vous y échangez avec d’autres personnes, vous pouvez garder cet espace. Le journal de Noctalia ne contient pas de fil communautaire public.\"}},{\"@type\":\"Question\",\"name\":\"Comment vérifier ce qui restera privé ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Relisez les réglages de partage et la politique de chaque service. Avant de publier un rêve, retirez les noms et les lieux qui permettraient d’identifier une autre personne.\"}},{\"@type\":\"Question\",\"name\":\"Puis-je essayer Noctalia sans abonnement ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Oui. Avec un compte gratuit, vous pouvez enregistrer vos rêves sans limite, en analyser trois par mois et envoyer jusqu’à 10 messages de suivi par rêve analysé. Vérifiez le montant et la période de renouvellement avant de choisir Plus.\"}}]}"
   ],
@@ -37,7 +37,7 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream Journal Ultimate ou Noctalia ?</h1>
-<p class="text-sm text-purple-300/70 mb-6">Mis à jour le 17 décembre 2026</p>
+<p class="text-sm text-purple-300/70 mb-6">Mis à jour le 19 décembre 2026</p>
 <p class="text-lg text-purple-200/80 leading-relaxed mb-10">Vous venez de rêver d’une ville que vous ne connaissez pas. Sur le Dream Wall de Dream Journal Ultimate, vous pouvez lire les récits d’autres personnes. Dans Noctalia, dictez le nom d’une rue ou la forme d’un toit et retrouvez ces détails dans votre propre journal.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
@@ -47,8 +47,8 @@
       <caption class="sr-only">Dream Journal Ultimate ou Noctalia ?</caption>
       <thead><tr><th scope="col">Critère</th><th scope="col">Dream Journal Ultimate</th><th scope="col">Noctalia</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Disponibilité</th><td data-label="Dream Journal Ultimate">iPhone et Android</td><td data-label="Noctalia">iPhone, Android et journal dans le navigateur</td></tr>
-        <tr><th scope="row">Au réveil</th><td data-label="Dream Journal Ultimate">Récit dans le journal et possibilité de rechercher des rêves similaires.</td><td data-label="Noctalia">Dictez le souvenir ou tapez quelques mots, puis revenez compléter le récit.</td></tr>
+        <tr><th scope="row">Disponibilité</th><td data-label="Dream Journal Ultimate">iPhone, iPad, Apple Watch et Android</td><td data-label="Noctalia">iPhone, Android et journal dans le navigateur</td></tr>
+        <tr><th scope="row">Au réveil</th><td data-label="Dream Journal Ultimate">Écrivez ou dictez votre rêve et recherchez des rêves similaires.</td><td data-label="Noctalia">Dictez le souvenir ou tapez quelques mots, puis revenez compléter le récit.</td></tr>
         <tr><th scope="row">Pour aller plus loin</th><td data-label="Dream Journal Ultimate">Dream Wall, dictionnaire de symboles, tests de réalité et rappels de rêve lucide.</td><td data-label="Noctalia">Retrouvez vos symboles, demandez une image et poursuivez la réflexion avec des questions sur ce rêve.</td></tr>
         <tr><th scope="row">Vie privée</th><td data-label="Dream Journal Ultimate">Les rêves sont privés par défaut selon l’éditeur. Vous choisissez les récits à publier sur le Dream Wall.</td><td data-label="Noctalia">Journal hébergé dans l’UE. L’audio sert à la transcription et Noctalia ne le conserve pas durablement.</td></tr>
         <tr><th scope="row">Prix</th><td data-label="Dream Journal Ultimate">Téléchargement gratuit avec achats intégrés. Consultez les conditions du forfait sur votre appareil.</td><td data-label="Noctalia">Compte Rêveur gratuit. Abonnement Plus facultatif au prix indiqué par l’App Store ou Google Play.</td></tr>

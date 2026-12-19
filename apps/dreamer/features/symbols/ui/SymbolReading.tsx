@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Text, View, type TextStyle } from 'react-native';
 
 import { PressableScale, Reveal } from '@/shared/ui/motion';
+import { StarGlyph } from '@/apps/dreamer/features/trends/ConstellationStars';
 import { TrendsSectionHead } from '@/apps/dreamer/features/trends/TrendsSectionHead';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
@@ -109,18 +110,33 @@ function useReadingStyles(ink: NoctaliaDesignTokens) {
   }, [ink]);
 }
 
-/** A section of the symbol's page: the dictionary's champagne mark and serif title over a rule. */
-export function SymbolSection({ label, aside, testID, children }: {
+export function SymbolSection({ label, testID, children }: {
   label: string;
-  /** A quiet line under the title, such as the reading time. */
-  aside?: string;
   testID?: string;
   children: React.ReactNode;
 }) {
   return (
     <View testID={testID} className="mt-9 border-t border-line pt-7">
-      <TrendsSectionHead title={label} subtitle={aside} />
+      <TrendsSectionHead title={label} />
       <View className="mt-5">{children}</View>
+    </View>
+  );
+}
+
+/** Shared opening for the downloaded interpretation and its offline placeholder. */
+function InterpretationSection({ children }: React.PropsWithChildren) {
+  const { t } = useTranslation();
+  return (
+    <View testID={TID.Component.SymbolInterpretation}>
+      <View className="my-5 flex-row items-center gap-3.5" aria-hidden>
+        <View className="h-px flex-1 bg-champagne opacity-25" />
+        <StarGlyph analyzed size={19} />
+        <View className="h-px flex-1 bg-champagne opacity-25" />
+      </View>
+      <Text accessibilityRole="header" className="mb-3 text-h1 font-display-semibold text-ivory">
+        {t('symbols.interpretation')}
+      </Text>
+      {children}
     </View>
   );
 }
@@ -213,11 +229,8 @@ export function SymbolInterpretation({ html, ink }: { html: string; ink: Noctali
   const shown = open || !closable ? chapters : chapters.slice(0, 1);
 
   return (
-    <SymbolSection
-      label={t('symbols.interpretation')}
-      aside={t('symbols.reading_time', { minutes })}
-      testID={TID.Component.SymbolInterpretation}
-    >
+    <InterpretationSection>
+      {open && <Text className="mb-3 font-sans text-body-sm text-ivory-muted">{t('symbols.reading_time', { minutes })}</Text>}
       {shown.map((chapter, index) => (
         <View key={index} className={index > 0 ? 'mt-7 gap-2' : 'gap-2'}>
           {chapter.heading ? (
@@ -226,11 +239,13 @@ export function SymbolInterpretation({ html, ink }: { html: string; ink: Noctali
             </Text>
           ) : null}
           {chapter.kicker ? (
-            <Text selectable className="font-display-semibold text-h3 leading-7 text-ivory">{chapter.kicker}</Text>
+            <Text selectable className="font-display text-h3 leading-7 text-ivory">{chapter.kicker}</Text>
           ) : null}
-          <MarkdownText style={index === 0 ? styles.lead : styles.body}>
-            {index === 0 && !open && preview ? preview : chapter.body}
-          </MarkdownText>
+          {open || !closable || !chapter.kicker ? (
+            <MarkdownText style={index === 0 ? styles.lead : styles.body}>
+              {index === 0 && !open && preview ? preview : chapter.body}
+            </MarkdownText>
+          ) : null}
         </View>
       ))}
       {closable ? (
@@ -240,7 +255,7 @@ export function SymbolInterpretation({ html, ink }: { html: string; ink: Noctali
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
           testID={TID.Component.SymbolInterpretationToggle}
-          className="mt-5 min-h-11 flex-row items-center gap-1.5 self-start rounded-full border border-line px-4 py-2"
+          className="mt-2 min-h-11 flex-row items-center gap-3 self-start py-2"
         >
           <Text className="font-sans-medium text-body text-champagne-on">
             {t(open ? 'symbols.read_less' : 'symbols.read_more')}
@@ -248,7 +263,7 @@ export function SymbolInterpretation({ html, ink }: { html: string; ink: Noctali
           <IconSymbol name={open ? 'chevron.up' : 'chevron.down'} size={18} color={ink.accent.text} />
         </PressableScale>
       ) : null}
-    </SymbolSection>
+    </InterpretationSection>
   );
 }
 
@@ -256,8 +271,8 @@ export function SymbolInterpretation({ html, ink }: { html: string; ink: Noctali
 export function SymbolInterpretationUnavailable() {
   const { t } = useTranslation();
   return (
-    <SymbolSection label={t('symbols.interpretation')} testID={TID.Component.SymbolInterpretation}>
+    <InterpretationSection>
       <Text className="font-sans text-body text-ivory-muted">{t('symbols.interpretation_offline')}</Text>
-    </SymbolSection>
+    </InterpretationSection>
   );
 }

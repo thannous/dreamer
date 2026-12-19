@@ -159,7 +159,12 @@ test('five nights noted from Monday form the week constellation, which Trends ke
   await expect(row).toContainText('4 nights noted since Monday. At 5, your week forms its constellation.');
   await row.click();
   const section = page.getByTestId('trends.section.constellations');
-  await section.scrollIntoViewIfNeeded();
+  const openWeeks = async () => {
+    const toggle = section.getByTestId('trends.expand.weeks');
+    await toggle.scrollIntoViewIfNeeded();
+    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  };
+  await openWeeks();
   await expect(section).toContainText('Your starry weeks');
   await expect(section).toContainText('Note 5 nights in the same week and it will form its constellation here.');
   await expect(section.getByTestId(/^trends\.constellations\.week\./)).toHaveCount(0);
@@ -170,7 +175,7 @@ test('five nights noted from Monday form the week constellation, which Trends ke
   await row.scrollIntoViewIfNeeded();
   await info.attach('home-formed-week', { body: await row.screenshot(), contentType: 'image/png' });
   await row.click();
-  await section.scrollIntoViewIfNeeded();
+  await openWeeks();
   await expect(section).toContainText('1 week formed its constellation.');
   const week = section.getByTestId(/^trends\.constellations\.week\./);
   await expect(week).toHaveCount(1);

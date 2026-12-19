@@ -1,5 +1,9 @@
 import React, { memo } from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import type { DreamType } from '@/apps/dreamer/core/types';
+import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
+import { STAR_COLORS, starCrystal } from './starCrystal';
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 
 import { PressableScale } from '@/shared/ui/motion';
@@ -55,10 +59,20 @@ export const TrendsSkyLenses = memo(function TrendsSkyLenses({ lens, onChange, r
   );
 });
 
-/**
- * One chip per emotion or dream type of the period, its dream count beside it; the chosen
- * one lit, and chosen again, let go. Text only: neither has a colour or an icon of its own.
- */
+const StarSample = memo(function StarSample({ lens, value }: { lens: 'emotions' | 'types'; value: string }) {
+  const emotion = lens === 'emotions';
+  const hue = emotion ? STAR_COLORS[value as EmotionFamilyId] : '#FFDA99';
+  const gem = starCrystal(emotion ? 'Unknown' : value as DreamType, 0, 11, 11, 8.5);
+  return (
+    <View accessible={false} pointerEvents="none" className="rounded-full" style={{ backgroundColor: '#090F25' }}>
+      <Svg width={22} height={22}>
+        <Path d={gem.outline} fill={hue} />
+        <Path d={gem.faces.filter(face => face.shade >= 4).map(face => face.path).join('')} fill="#FFFFFF" fillOpacity={0.7} />
+      </Svg>
+    </View>
+  );
+});
+
 export const TrendsSkyFacetChips = memo(function TrendsSkyFacetChips({ lens, facets, selected, onChoose, labelOf, t, formatNumber }: {
   lens: Exclude<SkyLens, 'symbols'>;
   facets: readonly SkyFacet[];
@@ -81,7 +95,8 @@ export const TrendsSkyFacetChips = memo(function TrendsSkyFacetChips({ lens, fac
             accessibilityLabel={t(stars.length === 1 ? 'trends.sky.facet.label_one' : 'trends.sky.facet.label', {
               label, count: formatNumber(stars.length),
             })}
-            className={`min-h-[44px] max-w-full flex-row items-center gap-2 rounded-full border px-4 ${on ? 'border-champagne bg-champagne-dim' : 'border-line'}`}>
+            className={`min-h-[44px] max-w-full flex-row items-center gap-1.5 rounded-full border pl-1.5 pr-3 ${on ? 'border-champagne bg-champagne-dim' : 'border-line'}`}>
+            <StarSample lens={lens} value={value} />
             <Text numberOfLines={1} className="min-w-0 shrink text-body-sm leading-[19px] font-sans-medium text-ivory">{label}</Text>
             <Text className="text-caption font-sans text-ivory-muted">{formatNumber(stars.length)}</Text>
           </PressableScale>

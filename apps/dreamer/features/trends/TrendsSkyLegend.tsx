@@ -1,12 +1,13 @@
 import React, { memo } from 'react';
 import { Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { PressableScale } from '@/shared/ui/motion';
 import type { DreamSky } from '@/apps/dreamer/features/trends/sky';
 
 import { EmptyStarGlyph, StarGlyph } from './ConstellationStars';
 import { SKY_PALETTE } from './DreamSkyBackdrop';
+import { starCrystal, STAR_COLORS } from './starCrystal';
 import { RAIL_EMPTY } from './TrendsSkyRail';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -57,6 +58,17 @@ const OnSky = ({ children }: { children: React.ReactNode }) => (
     style={{ width: PATCH, height: PATCH, backgroundColor: SKY_PALETTE.background }}>
     {children}
   </View>
+);
+
+const sample = starCrystal('Unknown', 0, 8, 8, 7);
+const hues = [STAR_COLORS.joy, STAR_COLORS.tenderness, STAR_COLORS.fear, STAR_COLORS.serenity];
+const AnalyzedStar = () => (
+  <Svg width={16} height={16}>
+    {sample.faces.map(({ path }, i) => (
+      <Path key={i} d={path} fill={hues[Math.floor(i / 2)]} stroke={hues[Math.floor(i / 2)]} strokeWidth={0.6} />
+    ))}
+    <Circle cx={sample.centre.x} cy={sample.centre.y} r={1.5} fill="#FFFFFF" />
+  </Svg>
 );
 
 const Ring = () => (
@@ -113,7 +125,7 @@ export const TrendsSkyLegend = memo(function TrendsSkyLegend({
   const hidden = { 'aria-hidden': true, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
   return (
     <View className="flex-row flex-wrap items-center gap-x-4" testID="trends.sky.legend" accessible={false}>
-      {analyzed ? <View {...hidden}><Item glyph={<OnSky><StarGlyph analyzed size={GLYPH} /></OnSky>} label={t('trends.sky.legend.analyzed')} testID="trends.sky.legend.analyzed" /></View> : null}
+      {analyzed ? <View {...hidden}><Item glyph={<OnSky><AnalyzedStar /></OnSky>} label={t('trends.sky.legend.analyzed')} testID="trends.sky.legend.analyzed" /></View> : null}
       {unread > 0 ? (
         <PressableScale testID="trends.sky.legend.toAnalyze" onPress={onOpenUnanalyzed} accessibilityRole="button"
           accessibilityLabel={sky.page !== undefined ? `${unreadLabel}, ${formatNumber(unread)}` : t(unread === 1 ? 'trends.returns.to_analyze_label_one' : 'trends.returns.to_analyze_label', {

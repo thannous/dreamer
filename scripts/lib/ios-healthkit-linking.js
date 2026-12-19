@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const HEALTHKIT_PACKAGE = '@kingstinct/react-native-healthkit';
+const HEALTHKIT_CORE = '@react-native-healthkit/core';
 const HEALTH_PURPOSE_KEYS = ['NSHealthShareUsageDescription', 'NSHealthUpdateUsageDescription'];
 
 // Whether the iOS build of an app variant links HealthKit. Apple rejects an upload
@@ -21,7 +22,10 @@ function iosLinksHealthKit(projectRoot, variant) {
   const configModule = { exports: {} };
   vm.runInNewContext(fs.readFileSync(configPath, 'utf8'), { module: configModule, exports: configModule.exports, process: { env } },
     { filename: configPath });
-  return configModule.exports.dependencies?.[HEALTHKIT_PACKAGE]?.platforms?.ios !== null;
+  // HealthKit 16 ships a second native dependency. Either target can pull
+  // HealthKit into a binary even when the other one is disabled.
+  const native = configModule.exports.dependencies;
+  return [HEALTHKIT_PACKAGE, HEALTHKIT_CORE].some(name => native?.[name]?.platforms?.ios !== null);
 }
 
 function missingHealthPurposeKeys(infoPlist) {
