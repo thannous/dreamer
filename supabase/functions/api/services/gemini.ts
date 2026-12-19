@@ -2,7 +2,7 @@ import { GEMINI_IMAGE_MODEL, RETIRED_TEXT_PREVIEW_MODELS } from '../lib/models.t
 import {
   ApiError as GoogleGenAiApiError,
   GoogleGenAI,
-} from 'https://esm.sh/@google/genai@2.12.0?target=deno';
+} from 'npm:@google/genai@3.12.0';
 
 export type GeminiInlineData = {
   data: string;

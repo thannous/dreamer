@@ -9,17 +9,17 @@ diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/Lo
 diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
 --- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
 +++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
-@@ -45,3 +45,3 @@
+@@ -47,3 +47,3 @@
    override var lockScreenOptions: AudioLockScreenOptions? = null
--  override var mediaSession: MediaSession = buildBasicMediaSession(context, ref) { requestPlay() }
-+  override var mediaSession: MediaSession? = buildBasicMediaSession(context, ref) { requestPlay() }
-   override val serviceConnection = AudioPlaybackServiceConnection(WeakReference(this), appContext)
-@@ -199,3 +199,3 @@
+-  override var mediaSession: MediaSession = module.runOnMain { buildBasicMediaSession(androidContext, ref) { requestPlay() } }
++  override var mediaSession: MediaSession? = module.runOnMain { buildBasicMediaSession(androidContext, ref) { requestPlay() } }
+   override val serviceConnection = AudioPlaybackServiceConnection(WeakReference(this), legacyAppContext)
+@@ -385,3 +385,3 @@
    override fun assignBasicMediaSession() {
 -    mediaSession.release()
 +    mediaSession?.release()
      mediaSession = buildBasicMediaSession(appContext?.reactContext ?: return, ref) { requestPlay() }
-@@ -251,3 +251,3 @@
+@@ -436,3 +436,3 @@
      serviceConnection.release()
 -    mediaSession.release()
 +    mediaSession?.release()
@@ -27,20 +27,20 @@ diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/Au
 diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
 --- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
 +++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
-@@ -68,3 +68,4 @@
+@@ -61,3 +61,4 @@
    override var lockScreenOptions: AudioLockScreenOptions? = null
--  override var mediaSession: MediaSession = buildBasicMediaSession(context, ref) { requestPlay() }
+-  override var mediaSession: MediaSession = module.runOnMain { buildBasicMediaSession(androidContext, ref) { requestPlay() } }
 +  // Only the primary, explicitly registered lock-screen player owns media buttons.
 +  override var mediaSession: MediaSession? = null
-   override val serviceConnection = AudioPlaybackServiceConnection(WeakReference(this), appContext)
-@@ -203,4 +204,4 @@
+   override val serviceConnection = AudioPlaybackServiceConnection(WeakReference(this), legacyAppContext)
+@@ -358,4 +359,4 @@
    override fun assignBasicMediaSession() {
 -    mediaSession.release()
--    mediaSession = buildBasicMediaSession(context, ref) { requestPlay() }
+-    mediaSession = buildBasicMediaSession(androidContext, ref) { requestPlay() }
 +    mediaSession?.release()
 +    mediaSession = null
    }
-@@ -260,3 +261,3 @@
+@@ -415,3 +416,3 @@
    override fun releasePlayer() {
 -    mediaSession.release()
 +    mediaSession?.release()

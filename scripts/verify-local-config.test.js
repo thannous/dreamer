@@ -58,7 +58,7 @@ function outsideBatch(scopes) {
 const checkNamed = (name) => config.checks.find((check) => check.name === name);
 
 async function typecheckInputs(project, files, run = execFileAsync) {
-  const tsc = path.join(ROOT, 'node_modules/typescript/bin/tsc');
+  const tsc = path.join(ROOT, 'node_modules/typescript7/bin/tsc');
   const args = [tsc, '-p', project, '--listFilesOnly', '--pretty', 'false', '--locale', 'en'];
   const { stdout } = await run(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
     .catch((error) => {

@@ -1,9 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    '../../docs/**/*.html'
-  ],
-  safelist: ['leading-normal', 'md:leading-normal'],
   theme: {
     extend: {
       colors: {

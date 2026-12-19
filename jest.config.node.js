@@ -4,8 +4,15 @@ module.exports = {
   roots: ['<rootDir>/scripts'],
   testEnvironment: 'node',
   testMatch: ['<rootDir>/scripts/**/*.test.js'],
-  // These CommonJS CLI tests need neither Babel transforms nor Expo setup files.
-  transform: {},
+  // Only the ESM dependencies of the portable Android launcher need a transform.
+  transformIgnorePatterns: ['node_modules/(?!(cross-spawn|path-key)/)'],
+  transform: {
+    '[/\\\\]node_modules[/\\\\](cross-spawn|path-key)[/\\\\].+\\.js$': ['babel-jest', {
+      babelrc: false,
+      configFile: false,
+      plugins: ['@babel/plugin-transform-modules-commonjs'],
+    }],
+  },
   setupFiles: [],
   setupFilesAfterEnv: [],
 };

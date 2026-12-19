@@ -1,12 +1,12 @@
 {
   "name": "@noctalia/image-size-compat",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "Preserve Metro CommonJS image-size calls using the patched upstream 2.0.4 parser",
+  "description": "Preserve Metro CommonJS image-size calls using the patched upstream 2.4.0 parser",
   "main": "index.js",
   "type": "commonjs",
   "license": "MIT",
   "dependencies": {
-    "image-size-patched": "npm:image-size@2.0.4"
+    "image-size-patched": "npm:image-size@2.4.0"
   }
 }

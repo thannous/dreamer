@@ -362,7 +362,7 @@ function internalSubmitArgs(platform, id) {
   if (!['android', 'ios'].includes(platform)) throw new Error('Internal submission needs --platform android|ios');
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id ?? '')) throw new Error('Internal submission needs an explicit EAS build ID');
   // EAS CLI 25 sets up an internal TestFlight group on every iOS submit; keep submit as it was on 21.
-  return ['--yes', 'eas-cli@25.1.1', 'submit', '--platform', platform,
+  return ['--yes', 'eas-cli@28.5.0', 'submit', '--platform', platform,
     '--profile', platform === 'android' ? 'internal' : 'production', '--id', id, '--non-interactive',
     ...(platform === 'ios' ? ['--no-auto-testflight-setup'] : [])];
 }
@@ -429,7 +429,7 @@ function assertNoEnvOverlap(profile, remote) {
 function updateArgs(platform, message) {
   if (!['android', 'ios'].includes(platform)) throw new Error('An update needs --platform android|ios');
   if (typeof message !== 'string' || !message.trim()) throw new Error('An update needs --message "what it changes"');
-  return ['--yes', 'eas-cli@25.1.1', 'update', '--channel', 'production', '--environment', 'production',
+  return ['--yes', 'eas-cli@28.5.0', 'update', '--channel', 'production', '--environment', 'production',
     '--platform', platform, '--message', message.trim(), '--non-interactive'];
 }
 
@@ -496,14 +496,14 @@ function main(args = process.argv.slice(2), root = ROOT) {
     if (proof.error || proof.status !== 0) throw new Error(`No update published: ${proof.error?.message || 'the release proof of this commit is missing or not passed (see above)'}`);
     const env = updateEnv(readJson(root, 'eas.json'));
     const command = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-    const inspected = spawnSync(command, ['--yes', 'eas-cli@25.1.1', 'build:view', options.id, '--json'], {
+    const inspected = spawnSync(command, ['--yes', 'eas-cli@28.5.0', 'build:view', options.id, '--json'], {
       cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024,
     });
     if (inspected.error || inspected.status !== 0) throw new Error(`Could not inspect EAS build before the update: ${inspected.error?.message || inspected.status}`);
     let build;
     try { build = JSON.parse(inspected.stdout); }
     catch { throw new Error('EAS build inspection returned invalid JSON; no update published'); }
-    const listed = spawnSync(command, ['--yes', 'eas-cli@25.1.1', 'env:list', 'production', '--format', 'short', '--include-sensitive'], {
+    const listed = spawnSync(command, ['--yes', 'eas-cli@28.5.0', 'env:list', 'production', '--format', 'short', '--include-sensitive'], {
       cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024,
     });
     if (listed.error || listed.status !== 0) throw new Error(`Could not list the EAS production environment: ${listed.error?.message || listed.status}`);
@@ -545,7 +545,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
     }
     const command = process.platform === 'win32' ? 'npx.cmd' : 'npx';
     const env = { ...process.env, EXPO_NO_DOTENV: '1', NOCTALIA_APP_VARIANT: 'noctalia', EXPO_PUBLIC_APP_VARIANT: 'noctalia' };
-    const inspected = spawnSync(command, ['--yes', 'eas-cli@25.1.1', 'build:view', options.id, '--json'], {
+    const inspected = spawnSync(command, ['--yes', 'eas-cli@28.5.0', 'build:view', options.id, '--json'], {
       cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024,
     });
     if (inspected.error || inspected.status !== 0) throw new Error(`Could not inspect EAS build before submission: ${inspected.error?.message || inspected.status}`);
@@ -559,7 +559,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
     assertBuildSource(root, build);
     if (options.platform === 'android') checkSubmission(build, options.id);
     const submissionLookup = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', [
-      'exec', '--yes', '--package=eas-cli@25.1.1', '--', 'node',
+      'exec', '--yes', '--package=eas-cli@28.5.0', '--', 'node',
       path.join(root, 'scripts/check-eas-internal-submission.js'),
       '--project-id', appConfig.extra.eas.projectId,
       '--platform', options.platform,
@@ -586,7 +586,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
   const env = buildEnv(app, profile);
   const preflight = spawnSync(process.execPath, [path.join(root, 'scripts/check-eas-build-inputs.js'), '--app', app, '--platform', options.platform], { cwd: root, env, stdio: 'inherit' });
   if (preflight.error || preflight.status !== 0) throw new Error(`Local EAS build preflight failed; no build started: ${preflight.error?.message || preflight.status}`);
-  const result = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', 'eas-cli@25.1.1', 'build', '--platform', options.platform, '--profile', profile], {
+  const result = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', 'eas-cli@28.5.0', 'build', '--platform', options.platform, '--profile', profile], {
     cwd: app === 'meditation' ? path.join(root, 'apps/meditation') : root,
     env,
     stdio: 'inherit',
