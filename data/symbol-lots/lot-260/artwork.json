@@ -6,7 +6,7 @@
     "sources": {
       "file": "noctalia-lot-260-sources.zip",
       "bytes": 339909653,
-      "sha256": "0d895bd166415819f222bd1422ac8b5be738365506181f8811b83c40efd4f289"
+      "sha256": "d1adb973ac8f37f2f71f8c4f2457c0fb57d385aa81f51b96be56d02e5f198228"
     },
     "media": {
       "file": "noctalia-lot-260-medias.zip",
@@ -283,7 +283,7 @@
         ],
         "scenes": {
           "baking-a-cake": [
-            {"texture":"layer","place":{"fit":"width","zoom":0.11,"at":[0.79,0.24]},"motion":"pulse","dur":3.7,"op":[0.121,0.484],"blend":"screen"},
+            {"texture":"layer","place":{"fit":"width","zoom":0.14,"at":[0.79,0.24]},"motion":"pulse","dur":3.7,"op":[0.121,0.484],"blend":"screen"},
             {"texture":"accent","place":{"fit":"width","zoom":0.34,"at":[0.39,0.28]},"motion":"flow","move":[-0.065,0.124],"dur":12,"op":[0.165,0.374],"copies":2}
           ],
           "a-cake-you-cannot-eat": [
