@@ -176,12 +176,12 @@ describe('content hub registry', () => {
     ]);
   });
 
-  it('selects the existing 8 categories and 240 symbols without rendering them', () => {
+  it('selects the existing 8 categories and 260 symbols without rendering them', () => {
     const registry = loadContentHubRegistry({ rootDir: ROOT_DIR });
     const members = registry.selectMembers('dream-symbols');
 
     expect(members.filter((pageId) => pageId.startsWith('symbolCategory.'))).toHaveLength(8);
-    expect(members.filter((pageId) => pageId.startsWith('symbol.'))).toHaveLength(240);
+    expect(members.filter((pageId) => pageId.startsWith('symbol.'))).toHaveLength(260);
     expect(registry.getHubByPageId('guide.dictionary')?.renderMode).toBe('validateOnly');
   });
 

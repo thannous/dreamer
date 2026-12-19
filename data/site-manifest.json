@@ -2522,6 +2522,38 @@
               "path": "/pt-br/guides/lugares-nos-sonhos"
             }
           }
+        },
+        "guide.holiday-winter-dream-symbols": {
+          "id": "guide.holiday-winter-dream-symbols",
+          "type": "guideCuration",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "holiday-winter-dream-symbols",
+          "locales": {
+            "en": {
+              "slug": "holiday-winter-dream-symbols",
+              "path": "/en/guides/holiday-winter-dream-symbols"
+            },
+            "fr": {
+              "slug": "reves-fin-annee",
+              "path": "/fr/guides/reves-fin-annee"
+            },
+            "es": {
+              "slug": "suenos-fin-de-ano",
+              "path": "/es/guides/suenos-fin-de-ano"
+            },
+            "de": {
+              "slug": "traeume-jahresende",
+              "path": "/de/guides/traeume-jahresende"
+            },
+            "it": {
+              "slug": "sogni-fine-anno",
+              "path": "/it/guides/sogni-fine-anno"
+            },
+            "pt-br": {
+              "slug": "sonhos-fim-de-ano",
+              "path": "/pt-br/guides/sonhos-fim-de-ano"
+            }
+          }
         }
       }
     },
@@ -10205,6 +10237,646 @@
             "pt-br": {
               "slug": "palco",
               "path": "/pt-br/simbolos/palco"
+            }
+          }
+        },
+        "symbol.christmas": {
+          "id": "symbol.christmas",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "christmas",
+          "locales": {
+            "en": {
+              "slug": "christmas",
+              "path": "/en/symbols/christmas"
+            },
+            "fr": {
+              "slug": "noel",
+              "path": "/fr/symboles/noel"
+            },
+            "es": {
+              "slug": "navidad",
+              "path": "/es/simbolos/navidad"
+            },
+            "de": {
+              "slug": "weihnachten",
+              "path": "/de/traumsymbole/weihnachten"
+            },
+            "it": {
+              "slug": "natale",
+              "path": "/it/simboli/natale"
+            },
+            "pt-br": {
+              "slug": "natal",
+              "path": "/pt-br/simbolos/natal"
+            }
+          }
+        },
+        "symbol.party": {
+          "id": "symbol.party",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "party",
+          "locales": {
+            "en": {
+              "slug": "party",
+              "path": "/en/symbols/party"
+            },
+            "fr": {
+              "slug": "fete",
+              "path": "/fr/symboles/fete"
+            },
+            "es": {
+              "slug": "fiesta",
+              "path": "/es/simbolos/fiesta"
+            },
+            "de": {
+              "slug": "feier",
+              "path": "/de/traumsymbole/feier"
+            },
+            "it": {
+              "slug": "festa",
+              "path": "/it/simboli/festa"
+            },
+            "pt-br": {
+              "slug": "festa",
+              "path": "/pt-br/simbolos/festa"
+            }
+          }
+        },
+        "symbol.family": {
+          "id": "symbol.family",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "family-gathering",
+          "locales": {
+            "en": {
+              "slug": "family-gathering",
+              "path": "/en/symbols/family-gathering"
+            },
+            "fr": {
+              "slug": "repas-de-famille",
+              "path": "/fr/symboles/repas-de-famille"
+            },
+            "es": {
+              "slug": "reunion-familiar",
+              "path": "/es/simbolos/reunion-familiar"
+            },
+            "de": {
+              "slug": "familienfeier",
+              "path": "/de/traumsymbole/familienfeier"
+            },
+            "it": {
+              "slug": "riunione-di-famiglia",
+              "path": "/it/simboli/riunione-di-famiglia"
+            },
+            "pt-br": {
+              "slug": "reuniao-de-familia",
+              "path": "/pt-br/simbolos/reuniao-de-familia"
+            }
+          }
+        },
+        "symbol.fireworks": {
+          "id": "symbol.fireworks",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "fireworks",
+          "locales": {
+            "en": {
+              "slug": "fireworks",
+              "path": "/en/symbols/fireworks"
+            },
+            "fr": {
+              "slug": "feu-d-artifice",
+              "path": "/fr/symboles/feu-d-artifice"
+            },
+            "es": {
+              "slug": "fuegos-artificiales",
+              "path": "/es/simbolos/fuegos-artificiales"
+            },
+            "de": {
+              "slug": "feuerwerk",
+              "path": "/de/traumsymbole/feuerwerk"
+            },
+            "it": {
+              "slug": "fuochi-d-artificio",
+              "path": "/it/simboli/fuochi-d-artificio"
+            },
+            "pt-br": {
+              "slug": "fogos-de-artificio",
+              "path": "/pt-br/simbolos/fogos-de-artificio"
+            }
+          }
+        },
+        "symbol.cake": {
+          "id": "symbol.cake",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "cake",
+          "locales": {
+            "en": {
+              "slug": "cake",
+              "path": "/en/symbols/cake"
+            },
+            "fr": {
+              "slug": "gateau",
+              "path": "/fr/symboles/gateau"
+            },
+            "es": {
+              "slug": "pastel",
+              "path": "/es/simbolos/pastel"
+            },
+            "de": {
+              "slug": "kuchen",
+              "path": "/de/traumsymbole/kuchen"
+            },
+            "it": {
+              "slug": "torta",
+              "path": "/it/simboli/torta"
+            },
+            "pt-br": {
+              "slug": "bolo",
+              "path": "/pt-br/simbolos/bolo"
+            }
+          }
+        },
+        "symbol.alcohol": {
+          "id": "symbol.alcohol",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "alcohol",
+          "locales": {
+            "en": {
+              "slug": "alcohol",
+              "path": "/en/symbols/alcohol"
+            },
+            "fr": {
+              "slug": "alcool",
+              "path": "/fr/symboles/alcool"
+            },
+            "es": {
+              "slug": "alcohol",
+              "path": "/es/simbolos/alcohol"
+            },
+            "de": {
+              "slug": "alkohol",
+              "path": "/de/traumsymbole/alkohol"
+            },
+            "it": {
+              "slug": "alcol",
+              "path": "/it/simboli/alcol"
+            },
+            "pt-br": {
+              "slug": "bebida-alcoolica",
+              "path": "/pt-br/simbolos/bebida-alcoolica"
+            }
+          }
+        },
+        "symbol.travel": {
+          "id": "symbol.travel",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "travel",
+          "locales": {
+            "en": {
+              "slug": "travel",
+              "path": "/en/symbols/travel"
+            },
+            "fr": {
+              "slug": "voyage",
+              "path": "/fr/symboles/voyage"
+            },
+            "es": {
+              "slug": "viaje",
+              "path": "/es/simbolos/viaje"
+            },
+            "de": {
+              "slug": "reise",
+              "path": "/de/traumsymbole/reise"
+            },
+            "it": {
+              "slug": "viaggio",
+              "path": "/it/simboli/viaggio"
+            },
+            "pt-br": {
+              "slug": "viagem",
+              "path": "/pt-br/simbolos/viagem"
+            }
+          }
+        },
+        "symbol.dancing": {
+          "id": "symbol.dancing",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "dancing",
+          "locales": {
+            "en": {
+              "slug": "dancing",
+              "path": "/en/symbols/dancing"
+            },
+            "fr": {
+              "slug": "danser",
+              "path": "/fr/symboles/danser"
+            },
+            "es": {
+              "slug": "bailar",
+              "path": "/es/simbolos/bailar"
+            },
+            "de": {
+              "slug": "tanzen",
+              "path": "/de/traumsymbole/tanzen"
+            },
+            "it": {
+              "slug": "ballare",
+              "path": "/it/simboli/ballare"
+            },
+            "pt-br": {
+              "slug": "dancar",
+              "path": "/pt-br/simbolos/dancar"
+            }
+          }
+        },
+        "symbol.lottery": {
+          "id": "symbol.lottery",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "lottery",
+          "locales": {
+            "en": {
+              "slug": "lottery",
+              "path": "/en/symbols/lottery"
+            },
+            "fr": {
+              "slug": "gagner-au-loto",
+              "path": "/fr/symboles/gagner-au-loto"
+            },
+            "es": {
+              "slug": "loteria",
+              "path": "/es/simbolos/loteria"
+            },
+            "de": {
+              "slug": "lottogewinn",
+              "path": "/de/traumsymbole/lottogewinn"
+            },
+            "it": {
+              "slug": "lotteria",
+              "path": "/it/simboli/lotteria"
+            },
+            "pt-br": {
+              "slug": "loteria",
+              "path": "/pt-br/simbolos/loteria"
+            }
+          }
+        },
+        "symbol.jewelry": {
+          "id": "symbol.jewelry",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "jewelry",
+          "locales": {
+            "en": {
+              "slug": "jewelry",
+              "path": "/en/symbols/jewelry"
+            },
+            "fr": {
+              "slug": "bijoux",
+              "path": "/fr/symboles/bijoux"
+            },
+            "es": {
+              "slug": "joyas",
+              "path": "/es/simbolos/joyas"
+            },
+            "de": {
+              "slug": "schmuck",
+              "path": "/de/traumsymbole/schmuck"
+            },
+            "it": {
+              "slug": "gioielli",
+              "path": "/it/simboli/gioielli"
+            },
+            "pt-br": {
+              "slug": "joias",
+              "path": "/pt-br/simbolos/joias"
+            }
+          }
+        },
+        "symbol.urinating": {
+          "id": "symbol.urinating",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "urinating",
+          "locales": {
+            "en": {
+              "slug": "urinating",
+              "path": "/en/symbols/urinating"
+            },
+            "fr": {
+              "slug": "uriner",
+              "path": "/fr/symboles/uriner"
+            },
+            "es": {
+              "slug": "orinar",
+              "path": "/es/simbolos/orinar"
+            },
+            "de": {
+              "slug": "urinieren",
+              "path": "/de/traumsymbole/urinieren"
+            },
+            "it": {
+              "slug": "urinare",
+              "path": "/it/simboli/urinare"
+            },
+            "pt-br": {
+              "slug": "urinar",
+              "path": "/pt-br/simbolos/urinar"
+            }
+          }
+        },
+        "symbol.eggs": {
+          "id": "symbol.eggs",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "eggs",
+          "locales": {
+            "en": {
+              "slug": "eggs",
+              "path": "/en/symbols/eggs"
+            },
+            "fr": {
+              "slug": "oeufs",
+              "path": "/fr/symboles/oeufs"
+            },
+            "es": {
+              "slug": "huevos",
+              "path": "/es/simbolos/huevos"
+            },
+            "de": {
+              "slug": "eier",
+              "path": "/de/traumsymbole/eier"
+            },
+            "it": {
+              "slug": "uova",
+              "path": "/it/simboli/uova"
+            },
+            "pt-br": {
+              "slug": "ovos",
+              "path": "/pt-br/simbolos/ovos"
+            }
+          }
+        },
+        "symbol.meat": {
+          "id": "symbol.meat",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "meat",
+          "locales": {
+            "en": {
+              "slug": "meat",
+              "path": "/en/symbols/meat"
+            },
+            "fr": {
+              "slug": "viande",
+              "path": "/fr/symboles/viande"
+            },
+            "es": {
+              "slug": "carne",
+              "path": "/es/simbolos/carne"
+            },
+            "de": {
+              "slug": "fleisch",
+              "path": "/de/traumsymbole/fleisch"
+            },
+            "it": {
+              "slug": "carne",
+              "path": "/it/simboli/carne"
+            },
+            "pt-br": {
+              "slug": "carne",
+              "path": "/pt-br/simbolos/carne"
+            }
+          }
+        },
+        "symbol.insects": {
+          "id": "symbol.insects",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "insects",
+          "locales": {
+            "en": {
+              "slug": "insects",
+              "path": "/en/symbols/insects"
+            },
+            "fr": {
+              "slug": "insectes",
+              "path": "/fr/symboles/insectes"
+            },
+            "es": {
+              "slug": "insectos",
+              "path": "/es/simbolos/insectos"
+            },
+            "de": {
+              "slug": "insekten",
+              "path": "/de/traumsymbole/insekten"
+            },
+            "it": {
+              "slug": "insetti",
+              "path": "/it/simboli/insetti"
+            },
+            "pt-br": {
+              "slug": "insetos",
+              "path": "/pt-br/simbolos/insetos"
+            }
+          }
+        },
+        "symbol.wedding-dress": {
+          "id": "symbol.wedding-dress",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "wedding-dress",
+          "locales": {
+            "en": {
+              "slug": "wedding-dress",
+              "path": "/en/symbols/wedding-dress"
+            },
+            "fr": {
+              "slug": "robe-de-mariee",
+              "path": "/fr/symboles/robe-de-mariee"
+            },
+            "es": {
+              "slug": "vestido-de-novia",
+              "path": "/es/simbolos/vestido-de-novia"
+            },
+            "de": {
+              "slug": "brautkleid",
+              "path": "/de/traumsymbole/brautkleid"
+            },
+            "it": {
+              "slug": "abito-da-sposa",
+              "path": "/it/simboli/abito-da-sposa"
+            },
+            "pt-br": {
+              "slug": "vestido-de-noiva",
+              "path": "/pt-br/simbolos/vestido-de-noiva"
+            }
+          }
+        },
+        "symbol.fruit": {
+          "id": "symbol.fruit",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "fruit",
+          "locales": {
+            "en": {
+              "slug": "fruit",
+              "path": "/en/symbols/fruit"
+            },
+            "fr": {
+              "slug": "fruits",
+              "path": "/fr/symboles/fruits"
+            },
+            "es": {
+              "slug": "frutas",
+              "path": "/es/simbolos/frutas"
+            },
+            "de": {
+              "slug": "obst",
+              "path": "/de/traumsymbole/obst"
+            },
+            "it": {
+              "slug": "frutta",
+              "path": "/it/simboli/frutta"
+            },
+            "pt-br": {
+              "slug": "frutas",
+              "path": "/pt-br/simbolos/frutas"
+            }
+          }
+        },
+        "symbol.cleaning": {
+          "id": "symbol.cleaning",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "cleaning",
+          "locales": {
+            "en": {
+              "slug": "cleaning",
+              "path": "/en/symbols/cleaning"
+            },
+            "fr": {
+              "slug": "faire-le-menage",
+              "path": "/fr/symboles/faire-le-menage"
+            },
+            "es": {
+              "slug": "limpiar",
+              "path": "/es/simbolos/limpiar"
+            },
+            "de": {
+              "slug": "putzen",
+              "path": "/de/traumsymbole/putzen"
+            },
+            "it": {
+              "slug": "pulire",
+              "path": "/it/simboli/pulire"
+            },
+            "pt-br": {
+              "slug": "limpar",
+              "path": "/pt-br/simbolos/limpar"
+            }
+          }
+        },
+        "symbol.smoking": {
+          "id": "symbol.smoking",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "smoking",
+          "locales": {
+            "en": {
+              "slug": "smoking",
+              "path": "/en/symbols/smoking"
+            },
+            "fr": {
+              "slug": "fumer",
+              "path": "/fr/symboles/fumer"
+            },
+            "es": {
+              "slug": "fumar",
+              "path": "/es/simbolos/fumar"
+            },
+            "de": {
+              "slug": "rauchen",
+              "path": "/de/traumsymbole/rauchen"
+            },
+            "it": {
+              "slug": "fumare",
+              "path": "/it/simboli/fumare"
+            },
+            "pt-br": {
+              "slug": "fumar",
+              "path": "/pt-br/simbolos/fumar"
+            }
+          }
+        },
+        "symbol.period": {
+          "id": "symbol.period",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "period",
+          "locales": {
+            "en": {
+              "slug": "period",
+              "path": "/en/symbols/period"
+            },
+            "fr": {
+              "slug": "regles",
+              "path": "/fr/symboles/regles"
+            },
+            "es": {
+              "slug": "menstruacion",
+              "path": "/es/simbolos/menstruacion"
+            },
+            "de": {
+              "slug": "periode",
+              "path": "/de/traumsymbole/periode"
+            },
+            "it": {
+              "slug": "mestruazioni",
+              "path": "/it/simboli/mestruazioni"
+            },
+            "pt-br": {
+              "slug": "menstruacao",
+              "path": "/pt-br/simbolos/menstruacao"
+            }
+          }
+        },
+        "symbol.bull": {
+          "id": "symbol.bull",
+          "type": "symbol",
+          "canonicalLanguage": "en",
+          "canonicalSlug": "bull",
+          "locales": {
+            "en": {
+              "slug": "bull",
+              "path": "/en/symbols/bull"
+            },
+            "fr": {
+              "slug": "taureau",
+              "path": "/fr/symboles/taureau"
+            },
+            "es": {
+              "slug": "toro",
+              "path": "/es/simbolos/toro"
+            },
+            "de": {
+              "slug": "stier",
+              "path": "/de/traumsymbole/stier"
+            },
+            "it": {
+              "slug": "toro",
+              "path": "/it/simboli/toro"
+            },
+            "pt-br": {
+              "slug": "touro",
+              "path": "/pt-br/simbolos/touro"
             }
           }
         },

@@ -45,6 +45,9 @@
     },
     "lot-14": {
       "label": "lot-14, 10 packs"
+    },
+    "lot-260": {
+      "label": "Lot 260, fin d’année 2026"
     }
   },
   "symbols": {
@@ -767,6 +770,66 @@
     },
     "zombie": {
       "lot": "lot-11"
+    },
+    "christmas": {
+      "lot": "lot-260"
+    },
+    "party": {
+      "lot": "lot-260"
+    },
+    "family": {
+      "lot": "lot-260"
+    },
+    "fireworks": {
+      "lot": "lot-260"
+    },
+    "cake": {
+      "lot": "lot-260"
+    },
+    "alcohol": {
+      "lot": "lot-260"
+    },
+    "travel": {
+      "lot": "lot-260"
+    },
+    "dancing": {
+      "lot": "lot-260"
+    },
+    "lottery": {
+      "lot": "lot-260"
+    },
+    "jewelry": {
+      "lot": "lot-260"
+    },
+    "urinating": {
+      "lot": "lot-260"
+    },
+    "eggs": {
+      "lot": "lot-260"
+    },
+    "meat": {
+      "lot": "lot-260"
+    },
+    "insects": {
+      "lot": "lot-260"
+    },
+    "wedding-dress": {
+      "lot": "lot-260"
+    },
+    "fruit": {
+      "lot": "lot-260"
+    },
+    "cleaning": {
+      "lot": "lot-260"
+    },
+    "smoking": {
+      "lot": "lot-260"
+    },
+    "period": {
+      "lot": "lot-260"
+    },
+    "bull": {
+      "lot": "lot-260"
     }
   },
   "recordArchives": [
