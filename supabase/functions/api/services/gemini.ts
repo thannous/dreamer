@@ -1,8 +1,9 @@
 import { GEMINI_IMAGE_MODEL, RETIRED_TEXT_PREVIEW_MODELS } from '../lib/models.ts';
+// Use the fetch client on Deno. The Node entry reads process.env even in offline previews.
 import {
   ApiError as GoogleGenAiApiError,
   GoogleGenAI,
-} from 'https://esm.sh/@google/genai@2.12.0?target=deno';
+} from 'npm:@google/genai@3.12.0/web';
 
 export type GeminiInlineData = {
   data: string;
