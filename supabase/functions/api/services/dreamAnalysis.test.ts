@@ -183,7 +183,7 @@ const claudeMessage = (text: string, stopReason = 'end_turn') => new Response(JS
 
 const geminiAnalysis = (title: string) => new Response(JSON.stringify({ status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ title, interpretation: 'A remembered scene.' }) }] }] }), { headers: { 'Content-Type': 'application/json' } });
 
-Deno.test('Hydrogen uses a single private, low-thinking interaction with the requested illustration schema', async () => {
+Deno.test('Helium uses a single private, low-thinking interaction with the requested illustration schema', async () => {
   const original = globalThis.fetch;
   const calls: Request[] = [];
   globalThis.fetch = async (input, init) => {
@@ -199,7 +199,7 @@ Deno.test('Hydrogen uses a single private, low-thinking interaction with the req
       const request = calls.at(-1)!;
       const body = await request.json();
       assertEquals(new URL(request.url).hostname, 'generativelanguage.googleapis.com');
-      assertEquals(body.model, 'gemini-4-hydrogen');
+      assertEquals(body.model, 'gemini-helium');
       assertEquals(body.generation_config, { thinking_level: 'low', max_output_tokens: 8192 });
       assertEquals(body.store, false);
       assertStringIncludes(body.system_instruction, 'knitting a ladder');
@@ -215,7 +215,7 @@ Deno.test('Hydrogen uses a single private, low-thinking interaction with the req
   } finally { globalThis.fetch = original; }
 });
 
-Deno.test('Hydrogen failures expose only refundable codes, with no second call or provider change', async () => {
+Deno.test('Helium failures expose only refundable codes, with no second call or provider change', async () => {
   const original = globalThis.fetch;
   const hosts: string[] = [];
   const replies: [number, unknown, string][] = [
@@ -243,7 +243,7 @@ Deno.test('Hydrogen failures expose only refundable codes, with no second call o
   } finally { globalThis.fetch = original; }
 });
 
-Deno.test('Hydrogen cancels stalled I/O without an automatic retry', async () => {
+Deno.test('Helium cancels stalled I/O without an automatic retry', async () => {
   const original = globalThis.fetch;
   let attempts = 0;
   globalThis.fetch = (input, init) => {
