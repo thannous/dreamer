@@ -3,6 +3,7 @@
   "category": "objects",
   "priority": 2,
   "relatedSymbols": ["party", "smoking", "vomiting", "driving", "christmas"],
+  "relatedArticles": {"en": "alcohol-and-dreams", "fr": "alcool-et-reves", "es": "alcohol-y-suenos", "de": "alkohol-und-traeume", "it": "alcol-e-sogni"},
   "locales": {
     "fr": {
       "slug": "alcool",

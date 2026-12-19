@@ -293,11 +293,12 @@ Tant que cette entrée n'existe pas, la page du guide s'affiche sans illustratio
 
 1. Claude livre les textes dans la PR du fil (branche `claude/project-thread-eblnh8`) : 3 articles,
    le guide, et les 20 fiches en six langues rangées dans `data/symbol-lots/lot-260/`. Elles ne sont
-   pas encore branchées au catalogue : sans leurs images, `docs:build` refuserait les 20 fiches
+   pas encore branchées au catalogue : sans leurs images, `docs:check` refuserait les 20 fiches
    (« missing dedicated image in symbol-image-assets.json »).
 2. Codex crée les 20 packs et l'illustration du guide d'après ce document, archive les sources,
-   puis lance l'intégration du lot (script et mode d'emploi fournis dans le même dossier) : catalogue,
-   textes longs, scènes, cartes du guide.
+   puis lance l'intégration du lot avec `node scripts/integrate-symbol-lot.mjs data/symbol-lots/lot-260`
+   (catalogue, textes longs, guide). Le mode d'emploi et la liste des compteurs à mettre à jour sont
+   dans [data/symbol-lots/lot-260/README.md](../../data/symbol-lots/lot-260/README.md).
 3. Envoi des images sur le stockage Cloudflare : il faut une clé d'accès en écriture, et
    [site-media-storage.md](site-media-storage.md) rappelle que celle d'octobre ne vaut plus
    autorisation. **Demander l'accord de Thanh avant tout envoi.**
