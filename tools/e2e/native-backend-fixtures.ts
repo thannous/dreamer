@@ -3,7 +3,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { test as base, type Device } from '@e2e-dev/mobile';
 import { credentials, expect, type TestFixtures } from 'e2e';
 import { readNativeBackendState, type NativeBackendState } from './native-backend-state';
-import { tapWhenStill } from './native-settle';
+import { tapWhenStill, waitUntilStill } from './native-settle';
+import { chooseReadLater, openFloatingTab } from './dreamer-native-fixtures';
 
 const { Client } = createRequire(import.meta.url)('pg');
 
@@ -95,12 +96,26 @@ export async function nativeHome(screen: TestFixtures['screen']) {
   }
   // The detail header scrolls with its page; its absence from the viewport
   // does not mean the tab bar is available. Reach its back control first.
+  const home = screen.getByTestId('screen.home', { visible: true });
+  const journal = screen.getByTestId('screen.journal', { visible: true });
   if (await screen.getByTestId('screen.dreamDetail', { visible: true }).count()) {
     await nativeTap(screen, 'btn.navigateJournal', 'up');
+    if (process.env.E2E_PLATFORM === 'ios') {
+      // The tap resolves before the destination is mounted. Wait for the
+      // return route before selecting a tab or the capture's Home control.
+      const recording = screen.getByTestId('btn.recording.home', { visible: true });
+      await expect.poll(async () => (await journal.count()) + (await home.count())
+        + (await recording.count())).toBeGreaterThan(0);
+    }
   }
   const settingsBack = screen.getByTestId('settings.back', { visible: true });
   if (await settingsBack.count()) await settingsBack.tap();
-  const home = screen.getByTestId('screen.home', { visible: true });
+  // Back from Settings can already be revealing Today. Only navigate by
+  // measured tab from the Journal, where its footer sits behind the tab.
+  if (process.env.E2E_PLATFORM === 'ios' && await journal.count() && !await home.count()) {
+    await openFloatingTab(screen, 'ios', 'tab.home');
+    return;
+  }
   // Native Modal can leave its accessibility tree before its fade finishes.
   // Home navigation is idempotent, so confirm arrival instead of sleeping.
   await expect.poll(async () => {
@@ -161,6 +176,30 @@ export async function nativeRecordingAfterAuth(screen: TestFixtures['screen'], p
   await expect(recording).toBeVisible();
 }
 
+export async function iosAccountAction(screen: TestFixtures['screen'], id: 'btn.auth.signOut' | 'settings-delete-account') {
+  const action = screen.getByTestId(id, { visible: true });
+  // Settings may appear in the tree before the drawer has finished
+  // closing. Drag within the page, away from the back and home controls.
+  await expect(screen.getByTestId('quick-settings.all', { visible: true })).toHaveCount(0);
+  const page = await waitUntilStill(screen.getByTestId('screen.settings', { visible: true }));
+  const back = await waitUntilStill(screen.getByTestId('settings.back', { visible: true }));
+  if (!page || !back) throw new Error('No usable Settings page for account actions.');
+  const x = page.x + page.width / 2;
+  const top = back.y + back.height + 24;
+  const bottom = page.y + page.height - 64;
+  if (bottom - top < 100) throw new Error('No room to scroll to the account controls.');
+  for (let swipe = 0; swipe < 12; swipe += 1) {
+    const row = await action.count() ? await waitUntilStill(action) : null;
+    if (row && row.y + row.height <= bottom + 32) break;
+    await screen.swipe({ from: { x, y: bottom }, to: { x, y: top + (bottom - top) / 3 }, duration: 650 });
+  }
+  await expect(action).toHaveCount(1);
+  await expect(action).toBeEnabled();
+  const row = await waitUntilStill(action);
+  if (!row || row.y < top || row.y + row.height > bottom + 32) throw new Error('The account action is clipped.');
+  return action;
+}
+
 export async function nativeGuest({ app, screen, platform }: Pick<NativeFixtures, 'app' | 'screen' | 'platform'>) {
   await app.open();
   // iOS clearing an app container preserves SecureStore's Keychain entry. Use
@@ -200,10 +239,11 @@ export async function nativeGuest({ app, screen, platform }: Pick<NativeFixtures
   // login. Reach Settings before clearing the container, including on iOS.
   if (await onboarding.count()) await nativeRecordingAfterAuth(screen, platform);
   await nativeSettings(screen);
-  const signOut = screen.getByTestId('btn.auth.signOut', { visible: true });
   // Settings is scrollable: locate the account action even if below the viewport.
   if (await screen.getByTestId('text.auth.email').count()) {
-    await screen.scrollUntilVisible(signOut);
+    const signOut = platform === 'ios' ? await iosAccountAction(screen, 'btn.auth.signOut')
+      : screen.getByTestId('btn.auth.signOut', { visible: true });
+    if (platform !== 'ios') await screen.scrollUntilVisible(signOut);
     await signOut.tap();
     await nativeRecordingAfterAuth(screen, platform);
   }
@@ -282,7 +322,10 @@ export async function nativeLogin(fixtures: NativeFixtures, account: NativeAccou
 
 export async function nativeSignOut(fixtures: NativeFixtures) {
   await nativeSettings(fixtures.screen);
-  await nativeTap(fixtures.screen, 'btn.auth.signOut');
+  if (fixtures.platform === 'ios') {
+    const signOut = await iosAccountAction(fixtures.screen, 'btn.auth.signOut');
+    await tapWhenStill(signOut);
+  } else await nativeTap(fixtures.screen, 'btn.auth.signOut');
   await nativeRecordingAfterAuth(fixtures.screen, fixtures.platform);
 }
 
@@ -291,7 +334,8 @@ export async function nativeJournal(screen: TestFixtures['screen']) {
     await nativeTap(screen, 'btn.navigateJournal', 'up');
   } else if (!(await screen.getByTestId('screen.journal', { visible: true }).count())) {
     await nativeHome(screen);
-    await screen.getByTestId('tab.journal', { visible: true }).tap();
+    if (process.env.E2E_PLATFORM === 'ios') await openFloatingTab(screen, 'ios', 'tab.journal');
+    else await screen.getByTestId('tab.journal', { visible: true }).tap();
   }
   await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
 }
@@ -337,7 +381,7 @@ export async function nativeSave(fixtures: NativeFixtures, story: string) {
   const later = screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true });
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   await expect.poll(async () => (await later.count()) + (await detail.count())).toBeGreaterThan(0);
-  if (await later.count()) await later.tap();
+  if (await later.count()) await chooseReadLater(screen, fixtures.platform);
   await nativeTranscript(screen, story);
 }
 

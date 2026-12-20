@@ -45,6 +45,32 @@ export function controlCenter(box: Box) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/** Reject an ambiguous touch before choosing one of two opposing actions. */
+export function choiceCenter(choice: Box, other: Box) {
+  const point = controlCenter(choice);
+  controlCenter(other);
+  if (other && point.x >= other.x && point.x <= other.x + other.width
+    && point.y >= other.y && point.y <= other.y + other.height) {
+    throw new Error('The two choices overlap at the touch point.');
+  }
+  return point;
+}
+
+/** iOS Capture takes touches above its frame. Leave a full target clear, as in account restore. */
+export function trendsClearanceSwipe(control: Box, tab: Box, page: Box) {
+  if (!tab || !page) throw new Error('Missing Trends navigation geometry.');
+  const center = controlCenter(control);
+  controlCenter(tab);
+  controlCenter(page);
+  const limit = tab.y - 44;
+  if (center.y < limit) return null;
+  const x = page.x + page.width * 0.85;
+  const from = Math.min(limit, page.y + page.height) - 24;
+  const to = Math.max(page.y + 64, from - (center.y - limit) - 80);
+  if (to >= from) throw new Error('No room to scroll above Capture.');
+  return { from: { x, y: from }, to: { x, y: to }, duration: 700 };
+}
+
 /**
  * Taps a control once it holds still. iOS takes a tap on a page that still glides after a scroll
  * for a touch that only stops it, and agent-device refuses a control on an Android sheet still
@@ -54,6 +80,43 @@ export function controlCenter(box: Box) {
 export async function tapWhenStill(control: Locator, quietMs = 400) {
   await waitUntilStill(control, quietMs);
   await control.tap();
+}
+
+/** A long chat can still expose a folded topic behind the compact iOS
+ * header. Pull down inside the thread until the whole toggle is reachable. */
+export function chatTopicsSwipe(topics: Box, viewport: Box, back: Box, input: Box) {
+  if (!viewport || !back || !input) throw new Error('Missing chat geometry.');
+  const x = controlCenter(viewport).x;
+  controlCenter(back);
+  controlCenter(input);
+  const top = Math.max(viewport.y, back.y + back.height) + 16;
+  const bottom = Math.min(viewport.y + viewport.height, input.y) - 16;
+  if (bottom <= top) throw new Error('No space to scroll the conversation.');
+  if (topics && topics.height > 0 && topics.y >= top && topics.y + topics.height <= bottom) return null;
+  const distance = bottom - top;
+  return { from: { x, y: top + distance / 5 }, to: { x, y: bottom - distance / 5 }, duration: 600 };
+}
+
+/** Today can expose a sliver of the next tile behind the tab bar. Move one axis
+ * at a time and let the caller measure the tile again after each swipe. */
+export function homeTileSwipe(tile: Box, tab: Box, page: Box) {
+  if (!tile || !tab || !page) throw new Error('Missing Home carousel geometry.');
+  const center = controlCenter(tile);
+  const x = controlCenter(page).x;
+  controlCenter(tab);
+  if (tile.y + tile.height > tab.y) {
+    // Start above the nested carousel so the vertical scroll belongs to Today.
+    const from = Math.min(tile.y, tab.y) - 48;
+    const to = Math.max(page.y + 100, from - (tile.y + tile.height - tab.y) - 64);
+    if (to >= from) throw new Error('No room above the Home carousel.');
+    return { from: { x, y: from }, to: { x, y: to }, duration: 600 };
+  }
+  if (tile.x + tile.width >= page.x + page.width - 1) {
+    // AX sometimes clips a tile at the right edge instead of giving its full width.
+    const y = center.y;
+    return { from: { x: x + page.width / 4, y }, to: { x: x - page.width / 6, y }, duration: 650 };
+  }
+  return null;
 }
 
 /** A disappearing iOS modal can still intercept taps after it leaves the tree. */

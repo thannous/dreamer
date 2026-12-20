@@ -1,6 +1,6 @@
 import { type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { controlCenter, tapWhenStill, waitUntilStill } from './native-settle';
+import { choiceCenter, controlCenter, readingScrollArea, sameBox, tapWhenStill, waitForNativeDismissal, waitUntilStill } from './native-settle';
 import { openApp } from './test-support/open-app';
 
 export type NativeBackgroundFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
@@ -49,6 +49,22 @@ export async function billingHome(screen: TestFixtures['screen']) {
     else await home.tap();
   }
   await expect(screen.getByTestId('screen.home', { visible: true })).toBeVisible();
+}
+
+/** iOS lists content behind the floating tab bar as the receiver of the tab's tap. */
+export async function openFloatingTab(screen: TestFixtures['screen'], platform: TestFixtures['platform'],
+  id: 'tab.home' | 'tab.journal' | 'tab.stats' | 'tab.explore') {
+  const tab = screen.getByTestId(id, { visible: true });
+  if (platform !== 'ios') return tab.tap();
+  const to = { 'tab.home': 'screen.home', 'tab.journal': 'screen.journal', 'tab.stats': 'screen.trends', 'tab.explore': 'screen.explore' };
+  const page = screen.getByTestId(to[id], { visible: true });
+  const capture = screen.getByTestId('tab.addDream', { visible: true });
+  await expect(page).toHaveCount(0);
+  await expect(capture).toHaveCount(1);
+  await expect(tab).toHaveCount(1);
+  await expect(tab).toBeEnabled();
+  await screen.tapAt(choiceCenter(await waitUntilStill(tab), await capture.boundingBox()));
+  await expect(page).toBeVisible();
 }
 
 export async function billingSettings(screen: TestFixtures['screen']) {
@@ -148,10 +164,38 @@ export async function acceptAiConsent(screen: TestFixtures['screen'], platform: 
     await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
     return;
   }
-  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toBeVisible();
-  // The card slides in: a tap while it moves is lost (2026-11-05, iOS core loop).
-  await tapWhenStill(screen.getByTestId('btn.aiConsent.accept', { visible: true }));
-  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
+  const modal = screen.getByTestId('modal.aiConsent', { visible: true });
+  await expect(modal).toBeVisible();
+  await expect(screen.getByTestId('component.aiConsent.card', { visible: true })).toBeVisible();
+  // agent-device 0.22.7 rejects the exposed button on this iOS modal before dispatch.
+  // Never swipe the backdrop (it declines). The caller also checks the requested AI result.
+  await tapIosChoice(screen, 'btn.aiConsent.accept');
+  await expect(modal).toHaveCount(0);
+  await waitForNativeDismissal(modal);
+}
+
+async function tapIosChoice(screen: TestFixtures['screen'], id: 'btn.aiConsent.accept' | 'btn.dreamCaptureSeal.readLater') {
+  const otherId = id === 'btn.aiConsent.accept' ? 'btn.aiConsent.decline' : 'btn.dreamCaptureSeal.readNow';
+  const choice = screen.getByTestId(id, { visible: true });
+  const other = screen.getByTestId(otherId, { visible: true });
+  await expect(choice).toHaveCount(1);
+  await expect(choice).toBeEnabled();
+  await expect(other).toHaveCount(1);
+  const otherFrame = await waitUntilStill(other);
+  const frame = await waitUntilStill(choice);
+  await expect(choice).toBeEnabled();
+  expect(sameBox(otherFrame, await other.boundingBox())).toBe(true);
+  await screen.tapAt(choiceCenter(frame, otherFrame));
+}
+
+export async function chooseReadLater(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
+  if (platform === 'ios') {
+    // The seal exposes the "Later" text as a separate receiver over its own button.
+    await tapIosChoice(screen, 'btn.dreamCaptureSeal.readLater');
+    await expect(screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true })).toHaveCount(0);
+  } else {
+    await screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true }).tap();
+  }
 }
 
 /**
@@ -183,6 +227,29 @@ export async function acceptDreamerLink({ screen }: Pick<TestFixtures, 'screen'>
 export async function openBackgroundRoute(fixtures: NativeBackgroundFixtures, route: string) {
   await fixtures.device.openLink(`noctalia:///${route}`);
   await acceptDreamerLink(fixtures);
+}
+
+/** The fixed panel can intercept the first viewport scroll before Edit even mounts. */
+export async function openReadingEditor(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
+  const dream = screen.getByTestId('screen.dreamDetail', { visible: true });
+  await expect(dream).toBeVisible();
+  const edit = screen.getByTestId('btn.editDream', { visible: true });
+  const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+  for (let scroll = 0; scroll <= 6; scroll += 1) {
+    const { top, bottom, x } = await readingScrollArea(dream, dock);
+    const rect = await edit.count() ? await edit.boundingBox() : null;
+    if (rect && rect.y >= top && rect.y + rect.height <= bottom) break;
+    if (scroll === 6) throw new Error('Edit never entered the clear reading area.');
+    // Without a dock, starting near the bottom can trigger Android Home.
+    const fromY = platform === 'android' ? bottom - (bottom - top) / 4 : bottom - 24;
+    const toY = top + 100;
+    if (fromY - toY < 80) throw new Error('Journal has no clear scroll region above its dock.');
+    await screen.swipe({ from: { x, y: fromY }, to: { x, y: toY }, duration: 350 });
+  }
+  await expect(edit).toBeVisible();
+  await expect(edit).toBeEnabled();
+  await tapWhenStill(edit);
+  await expect(screen.getByTestId('component.dreamEditor', { visible: true })).toBeVisible();
 }
 
 /**

@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { expect } from 'e2e';
-import { tapWhenStill, waitForNativeDismissal } from '../native-settle';
+import { controlCenter, tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { test, nativeLogin, nativeSignOut, nativeJournal, nativeCapture, nativeDismissCaptureKeyboard, nativeSave, nativeTap, nativeTranscript,
-  nativeRecordingAfterAuth, nativeSettings, type NativeFixtures } from '../native-backend-fixtures';
+  iosAccountAction, nativeRecordingAfterAuth, nativeSettings, type NativeFixtures } from '../native-backend-fixtures';
 
 const options = { platforms: ['ios', 'android'], tags: ['native-real-backend'], timeout: 360_000 };
 const IOS_TAB_TOUCH_CLEARANCE = 44;
@@ -174,7 +174,25 @@ test('Dreamer native guest dream and draft survive real sign-in, reconnect and a
         console.info('[native-account-card-geometry]', JSON.stringify({ stage: 'after', ...afterScroll }));
         if (afterScroll.covered) throw new Error('Navigation still covers the restored dream card after one native scroll.');
       }
-      await card.tap();
+      if (platform === 'ios' && beforeScroll.covered) {
+        // After the scroll, XCTest reports this button clipped to the
+        // viewport, with its longer cover "in front" of the button.
+        const cover = card.getByTestId(/^journal\.cover\.dream\.item\.\d+$/, { visible: true });
+        await expect(card).toHaveCount(1);
+        await expect(card).toBeEnabled();
+        await expect(cover).toHaveCount(1);
+        await waitUntilStill(card);
+        const box = await waitUntilStill(cover);
+        const current = await geometry();
+        const point = controlCenter(current.button);
+        if (!box || current.covered || point.x <= box.x || point.x >= box.x + box.width
+            || point.y <= box.y + IOS_TAB_TOUCH_CLEARANCE || point.y >= box.y + box.height) {
+          throw new Error('The restored story has no clear touch point inside its own cover.');
+        }
+        await screen.tapAt(point);
+      } else {
+        await card.tap();
+      }
       await nativeTranscript(screen, transcript);
     }
     const after = await backend.owner.from('dreams').select('id,transcript').order('id');
@@ -203,8 +221,12 @@ async function removeDeletionAccounts(admin: SupabaseClient) {
 
 // iOS lists the alert's buttons; Android's dialog answers to the device's own accept and dismiss.
 async function answerAlert({ screen, device, platform }: NativeFixtures, button: RegExp, action: 'accept' | 'dismiss') {
-  if (platform === 'ios') await screen.getByRole('button', button, { visible: true }).tap();
-  else await device.alert(action);
+  if (platform === 'ios') {
+    const target = screen.getByRole('button', button, { visible: true });
+    await expect(target).toHaveCount(1);
+    await expect(target).toBeEnabled();
+    await tapWhenStill(target);
+  } else await device.alert(action);
 }
 
 // App Store guideline 5.1.1(v): an account made in the app can be deleted in the app. A mock
@@ -240,8 +262,9 @@ test('Dreamer native account deletion asks twice, then removes the new account a
       await expect.poll(dreams).toBe(1);
 
       await nativeSettings(screen);
-      const row = screen.getByTestId('settings-delete-account', { visible: true });
-      await screen.scrollUntilVisible(row);
+      const row = platform === 'ios' ? await iosAccountAction(screen, 'settings-delete-account')
+        : screen.getByTestId('settings-delete-account', { visible: true });
+      if (platform !== 'ios') await screen.scrollUntilVisible(row);
       const confirm = screen.getByText(/^This action is irreversible\./, { visible: true });
       await tapWhenStill(row);
       await expect(confirm).toBeVisible();
@@ -254,6 +277,9 @@ test('Dreamer native account deletion asks twice, then removes the new account a
       await tapWhenStill(row);
       await expect(confirm).toBeVisible();
       await answerAlert(fixtures, /^Delete permanently$/i, 'accept');
+      // Both alerts have an identically labelled destructive button. Let the
+      // first one finish dismissing before identifying the next one. No retry.
+      if (platform === 'ios') await waitForNativeDismissal(confirm);
       // The second question warns that a Store subscription goes on until cancelled there; each platform names its own store.
       await expect(screen.getByText(/^Deleting your account doesn.t cancel your (?:App Store|Google Play|store) subscription/, { visible: true })).toBeVisible();
       await answerAlert(fixtures, /^Delete permanently$/i, 'accept');

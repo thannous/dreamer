@@ -1,7 +1,8 @@
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { openApp } from '../test-support/open-app';
-import { type NativeBackgroundFixtures, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute } from '../dreamer-native-fixtures';
+import { homeTileSwipe, waitUntilStill } from '../native-settle';
+import { type NativeBackgroundFixtures, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch } from '../dreamer-native-fixtures';
 
 async function prepareBackgrounds({ app, screen, platform }: NativeBackgroundFixtures, mode: 'light' | 'dark') {
   await openApp(app);
@@ -44,6 +45,16 @@ test('Dreamer native contextual backgrounds pilot captures both appearances', {
     // first-capture onboarding intent, which this synthetic guest has not completed.
     const sleepEntry = screen.getByTestId('btn.home.sleepSounds', { visible: true });
     await screen.scrollUntilVisible(sleepEntry);
+    if (platform === 'ios') {
+      const page = screen.getByTestId('screen.home', { visible: true });
+      const tab = screen.getByTestId('tab.addDream', { visible: true });
+      for (let move = 0; ; move += 1) {
+        const swipe = homeTileSwipe(await waitUntilStill(sleepEntry), await tab.boundingBox(), await page.boundingBox());
+        if (!swipe) break;
+        if (move === 4) throw new Error('Sleep Sounds never cleared the Home carousel and tabs.');
+        await screen.swipe(swipe);
+      }
+    }
     await sleepEntry.tap();
     await expect(screen.getByTestId('screen.sleepSounds', { visible: true })).toBeVisible();
     await app.screenshot(`native-pilot-sleep-${mode}`);
@@ -67,11 +78,12 @@ for (const mode of ['light', 'dark'] as const) {
       ['home', 'screen.home', 'home'],
       ['explore', 'screen.explore', 'explorer'],
     ]) {
-      await screen.getByTestId(`tab.${tab}`, { visible: true }).tap();
+      if (tab === 'explore') await openFloatingTab(screen, platform, 'tab.explore');
+      else await screen.getByTestId(`tab.${tab}`, { visible: true }).tap();
       await expect(screen.getByTestId(root, { visible: true })).toBeVisible();
       await app.screenshot(`native-${label}-${mode}`);
     }
-    await screen.getByTestId('tab.stats', { visible: true }).tap();
+    await openFloatingTab(screen, platform, 'tab.stats');
     await expect(screen.getByTestId('screen.trends', { visible: true })).toBeVisible();
     await app.screenshot(`native-trends-${mode}`);
     // These are the installed app's supported routes, including the notification
@@ -104,7 +116,7 @@ for (const mode of ['light', 'dark'] as const) {
     await screen.scrollUntilVisible(signin, { direction: 'up' }); await signin.tap();
     await screen.getByTestId('btn.mockProfile.plus', { visible: true }).tap();
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
-    await screen.getByTestId('tab.journal', { visible: true }).tap();
+    await openFloatingTab(screen, platform, 'tab.journal');
     await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
     await app.screenshot(`native-journal-${mode}`);
     // The first French showcase entry already has exchanges and resumes Chat
@@ -114,7 +126,7 @@ for (const mode of ['light', 'dark'] as const) {
     const title = frenchShowcase ? 'Je volais au-dessus des nuages' : 'The Infinite Library';
     const search = screen.getByTestId('input.searchDreams', { visible: true });
     await search.fill(title);
-    if (platform === 'ios') await search.press('Enter');
+    if (platform === 'ios') await submitIosSearch(screen);
     else await device.dismissKeyboard();
     await expect(search).toHaveValue(title);
     const library = screen.getByTestId(/^dream\.item\./, { visible: true }).filter({

@@ -1,8 +1,8 @@
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
-import { tapWhenStill } from '../native-settle';
+import { tapWhenStill, waitUntilStill } from '../native-settle';
 import { openApp } from '../test-support/open-app';
-import { submitIosSearch, settingsScrollUp, leaveGuidedStories, acceptAiConsent, tapClearOfActionDock, dismissCaptureKeyboard } from '../dreamer-native-fixtures';
+import { submitIosSearch, settingsScrollUp, leaveGuidedStories, acceptAiConsent, openReadingEditor, tapClearOfActionDock, dismissCaptureKeyboard } from '../dreamer-native-fixtures';
 
 // The persistent mock profile seeds this entry. Explicit expectations keep
 // Node collection independent of the app's React Native/media imports.
@@ -34,7 +34,31 @@ for (const editor of ['metadata', 'transcript'] as const) {
     // On iOS the whole permission row is the switch, as VoiceOver activates it: its inner
     // Switch is no longer an element of its own there.
     const ai = screen.getByTestId(platform === 'ios' ? 'settings-ai-consent' : 'btn.settings.aiConsent', { visible: true });
-    await screen.scrollUntilVisible(ai);
+    if (platform === 'ios') {
+      // The drawer can disappear before XCTest resolves a scrollable frame.
+      // Drag inside Settings, below its sticky header and clear of the home bar.
+      const page = screen.getByTestId('screen.settings', { visible: true });
+      const back = screen.getByTestId('settings.back', { visible: true });
+      await expect(page).toBeVisible();
+      await expect(all).toHaveCount(0);
+      const bounds = await waitUntilStill(page);
+      const header = await waitUntilStill(back);
+      if (!bounds || !header) throw new Error('Settings have no usable frame.');
+      const x = bounds.x + bounds.width / 2;
+      const top = header.y + header.height + 24;
+      const bottom = bounds.y + bounds.height - 64;
+      if (bottom - top < 100) throw new Error('Settings have no clear scroll region.');
+      for (let swipe = 0; swipe < 12; swipe += 1) {
+        const row = await ai.count() ? await waitUntilStill(ai) : null;
+        if (row && row.y + row.height <= bottom) break;
+        await screen.swipe({ from: { x, y: bottom }, to: { x, y: top + (bottom - top) / 3 }, duration: 650 });
+      }
+      await expect(ai).toHaveCount(1);
+      await settingsScrollUp({ screen, platform }, ai);
+      const clear = await waitUntilStill(ai);
+      if (!clear || clear.y < top || clear.y + clear.height > bottom) throw new Error('AI settings row is clipped.');
+      await expect(ai).toBeEnabled();
+    } else await screen.scrollUntilVisible(ai);
     // One tap only: a second one turns AI off again. iOS asks in a sheet, Android allows at once.
     await tapWhenStill(ai);
     await acceptAiConsent(screen, platform);
@@ -47,8 +71,17 @@ for (const editor of ['metadata', 'transcript'] as const) {
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await screen.getByTestId('btn.recording.inputMode.text', { visible: true }).tap();
     const story = 'E2E sapphire lighthouse above the quiet ocean.';
-    await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
+    const storyInput = screen.getByTestId('input.dreamTranscript', { visible: true });
+    await storyInput.fill(story);
+    if (platform === 'ios') {
+      // A tap while the keyboard is rising can stop the scroll, then hit the
+      // editor as the title moves away. Let both frames settle before dismissal.
+      await expect(storyInput).toHaveValue(story);
+      await waitUntilStill(storyInput);
+      await waitUntilStill(screen.getByText(/^(Capture|Capturer)$/, { visible: true }).first());
+    }
     await dismissCaptureKeyboard({ screen, device, platform });
+    if (platform === 'ios') await expect(storyInput).toHaveValue(story);
     await screen.getByTestId('btn.saveDream', { visible: true }).tap();
     // The real loading indicator witnesses that the response is still pending.
     // No device clock/evaluation API, fixed sleep or injected UI control is used.
@@ -109,7 +142,7 @@ for (const editor of ['metadata', 'transcript'] as const) {
       const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
       await screen.scrollUntilVisible(transcript); await expect(transcript).toContainText(draft.slice(1));
     }
-    await tapClearOfActionDock(screen, button);
+    await openReadingEditor(screen, platform);
     await input.tap(); await expect(input).toBeFocused();
     if (platform === 'ios' && editor === 'transcript') {
       // A fill once kept a suffix of the long multiline story: empty it first and check.
@@ -137,7 +170,7 @@ for (const editor of ['metadata', 'transcript'] as const) {
     await tapWhenStill(other);
     await expect(detail).toBeVisible();
     await expect(input).toHaveCount(0);
-    await tapClearOfActionDock(screen, button);
+    await openReadingEditor(screen, platform);
     await expect(input).toHaveValue(editor === 'metadata' ? SEEDED_OTHER_DREAM.title : SEEDED_OTHER_DREAM.transcript);
     await app.screenshot(`release-${editor}-other-entry-isolated`);
   });
