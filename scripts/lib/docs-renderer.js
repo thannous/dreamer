@@ -17,6 +17,7 @@ const { renderFooter: renderSharedFooter } = require('./docs-components/footer')
 const { renderPageHero } = require('./docs-components/hero');
 const { blogScene } = require('./docs-components/guide-scenes');
 const { renderLanding } = require('./docs-components/landing');
+const { renderStoreLinks } = require('./docs-components/store-links');
 const { renderReading } = require('./docs-components/reading');
 const { renderNavigation } = require('./docs-components/navigation');
 const { observatoryEdition, observatoryHeader, renderObservatory } = require('./docs-components/observatory');
@@ -1108,6 +1109,7 @@ function renderManagedPage({
   const header = edition ? observatoryHeader(renderMeta) : null;
   const navHtml = renderNavigation(context, header?.actions);
   let renderedBodyHtml = synchronizeVisibleArticleDate(bodyHtml, renderMeta);
+  renderedBodyHtml = renderedBodyHtml.replaceAll('<!-- page:stores -->', () => renderStoreLinks(context.lang));
   if (renderMeta.layout === 'landing') renderedBodyHtml = renderLanding(renderedBodyHtml, context);
   renderedBodyHtml = protectMailtoLinksFromCloudflareObfuscation(renderedBodyHtml);
   if (renderMeta.layout === 'blogIndex') {

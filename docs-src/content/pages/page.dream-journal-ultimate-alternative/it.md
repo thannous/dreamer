@@ -75,7 +75,6 @@
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Prova Noctalia gratis</h2>
-    <p>L’IA ti aiuta a esplorare le tue associazioni personali. Non formula diagnosi.</p>
     <div class="store-pair">
       <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
       <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>

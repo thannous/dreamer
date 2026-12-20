@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const fs = require('fs');
-const { conversionLinkAttributes } = require('./lib/docs-components/conversion-link');
+const { renderStoreLinks } = require('./lib/docs-components/store-links');
 const path = require('path');
 const { imageSize } = require('../apps/site/dependencies')('image-size');
 const { renderAhrefsAnalyticsScript } = require('./lib/ahrefs-analytics');
@@ -9,7 +9,6 @@ const { createRenderContext } = require('./lib/docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./lib/docs-components/footer');
 const { renderNavigation } = require('./lib/docs-components/navigation');
 const {
-  getAndroidStoreUrl,
   getCollectionLanguages,
   getLanguageTag,
   siteConfig,
@@ -485,9 +484,8 @@ const DICTIONARY_UI_COPY = {
     resultNames: ['result', 'results'],
     backToTop: 'Back to top',
     methodologyLink: 'How this catalog is maintained',
-    storeCta: 'Install Noctalia free',
     detailsCta: 'See how Noctalia adds your context',
-    platformNote: 'Android 13+ · Free account · Optional in-app purchases',
+    platformNote: 'Free account · Optional in-app purchases',
     proofItems: [
       { icon: 'mic-2', title: 'Voice or text', text: 'Capture a dream in seconds.' },
       { icon: 'sparkles', title: 'Personal reading', text: 'Symbols, emotions and context together.' },
@@ -505,9 +503,8 @@ const DICTIONARY_UI_COPY = {
     resultNames: ['résultat', 'résultats'],
     backToTop: 'Revenir en haut',
     methodologyLink: 'Comment ce catalogue est maintenu',
-    storeCta: 'Installer Noctalia gratuitement',
     detailsCta: 'Voir comment Noctalia relie votre contexte',
-    platformNote: 'Android 13+ · Compte gratuit · Achats intégrés facultatifs',
+    platformNote: 'Compte gratuit · Achats intégrés facultatifs',
     proofItems: [
       { icon: 'mic-2', title: 'Enregistrement par voix ou texte', text: 'Capturez un rêve en quelques secondes.' },
       { icon: 'sparkles', title: 'Lecture personnelle', text: 'Symboles, émotions et contexte réunis.' },
@@ -525,9 +522,8 @@ const DICTIONARY_UI_COPY = {
     resultNames: ['resultado', 'resultados'],
     backToTop: 'Volver arriba',
     methodologyLink: 'Cómo se mantiene este catálogo',
-    storeCta: 'Instalar Noctalia gratis',
     detailsCta: 'Ver cómo Noctalia añade tu contexto',
-    platformNote: 'Android 13+ · Cuenta gratuita · Compras opcionales en la app',
+    platformNote: 'Cuenta gratuita · Compras opcionales en la app',
     proofItems: [
       { icon: 'mic-2', title: 'Voz o texto', text: 'Captura un sueño en segundos.' },
       { icon: 'sparkles', title: 'Interpretación personal', text: 'Símbolos, emociones y contexto unidos.' },
@@ -545,9 +541,8 @@ const DICTIONARY_UI_COPY = {
     resultNames: ['Treffer', 'Treffer'],
     backToTop: 'Nach oben',
     methodologyLink: 'So wird dieser Katalog gepflegt',
-    storeCta: 'Bei Google Play installieren',
     detailsCta: 'So bezieht Noctalia deinen Kontext ein',
-    platformNote: 'Android 13+ · Kostenloses Konto · Optionale In-App-Käufe',
+    platformNote: 'Kostenloses Konto · Optionale In-App-Käufe',
     proofItems: [
       { icon: 'mic-2', title: 'Sprache oder Text', text: 'Erfasse einen Traum in Sekunden.' },
       { icon: 'sparkles', title: 'Persönliche Deutung', text: 'Symbole, Gefühle und Kontext zusammen.' },
@@ -565,9 +560,8 @@ const DICTIONARY_UI_COPY = {
     resultNames: ['risultato', 'risultati'],
     backToTop: 'Torna su',
     methodologyLink: 'Come viene mantenuto questo catalogo',
-    storeCta: 'Installa Noctalia gratis',
     detailsCta: 'Scopri come Noctalia usa il tuo contesto',
-    platformNote: 'Android 13+ · Account gratuito · Acquisti in-app facoltativi',
+    platformNote: 'Account gratuito · Acquisti in-app facoltativi',
     proofItems: [
       { icon: 'mic-2', title: 'Voce o testo', text: 'Cattura un sogno in pochi secondi.' },
       { icon: 'sparkles', title: 'Lettura personale', text: 'Simboli, emozioni e contesto insieme.' },
@@ -585,9 +579,8 @@ const DICTIONARY_UI_COPY = {
     resultNames: ['resultado', 'resultados'],
     backToTop: 'Voltar ao topo',
     methodologyLink: 'Como este catálogo é mantido',
-    storeCta: 'Instalar o Noctalia grátis',
     detailsCta: 'Veja como o Noctalia usa o seu contexto',
-    platformNote: 'Android 13+ · Conta gratuita · Compras opcionais no aplicativo',
+    platformNote: 'Conta gratuita · Compras opcionais no aplicativo',
     proofItems: [
       { icon: 'mic-2', title: 'Voz ou texto', text: 'Registre um sonho em segundos.' },
       { icon: 'sparkles', title: 'Leitura pessoal', text: 'Símbolos, emoções e contexto juntos.' },
@@ -1282,13 +1275,11 @@ ${priorityLinks.map((item) => `                    <a href="${escapeHtml(item.hr
   const conversionPanelHtml = `
             <section id="dictionaryConversion" class="dictionary-conversion dictionary-discovery-only" aria-labelledby="dictionaryConversionTitle">
                 <div class="dictionary-conversion-copy">
-                    <span class="dictionary-conversion-kicker">Noctalia · Android</span>
+                    <span class="dictionary-conversion-kicker">Noctalia · iPhone &amp; Android</span>
                     <h2 id="dictionaryConversionTitle">${escapeHtml(dc.cta_title || dc.analyze_heading)}</h2>
                     <p>${escapeHtml(dc.cta_subtitle || dc.analyze_text)}</p>
                     <div class="dictionary-conversion-actions">
-                        <a${conversionLinkAttributes(currentPaths[lang], 'inline', 'play')} href="${getAndroidStoreUrl(lang)}" class="dictionary-store-cta" rel="nofollow noopener noreferrer" target="_blank">
-                            ${escapeHtml(uiCopy.storeCta)} <i data-lucide="external-link" class="w-4 h-4"></i>
-                        </a>
+                        ${renderStoreLinks(lang, { pagePath: currentPaths[lang], placement: 'inline' })}
                         <a href="${escapeHtml(productDetailsPath)}" class="dictionary-details-cta">
                             ${escapeHtml(uiCopy.detailsCta)} <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </a>
@@ -1542,9 +1533,7 @@ ${faqHtml}
                     ${escapeHtml(dc.analyze_text)}
                 </p>
                 <div class="dictionary-conversion-actions justify-center">
-                    <a${conversionLinkAttributes(currentPaths[lang], 'final', 'play')} href="${getAndroidStoreUrl(lang)}" class="dictionary-store-cta" rel="nofollow noopener noreferrer" target="_blank">
-                        ${escapeHtml(uiCopy.storeCta)} <i data-lucide="external-link" class="w-4 h-4"></i>
-                    </a>
+                    ${renderStoreLinks(lang, { pagePath: currentPaths[lang], placement: 'final' })}
                     <a href="${escapeHtml(productDetailsPath)}" class="dictionary-details-cta">
                         ${escapeHtml(uiCopy.detailsCta)} <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </a>

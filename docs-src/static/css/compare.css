@@ -73,8 +73,8 @@ body:has(> main.app-guide)::before { opacity: .68; }
 }
 .app-guide .plan-list li + li { margin-top: .48rem; }
 .app-guide .install-app { text-align: center; }
+.app-guide .store-pair { display: flex; justify-content: flex-start; margin-block: 1.25rem; }
 .app-guide .install-app .store-pair { justify-content: center; }
-.app-guide .store-pair,
 .app-guide .guide-links {
   display: flex;
   flex-wrap: wrap;
@@ -85,28 +85,6 @@ body:has(> main.app-guide)::before { opacity: .68; }
 .app-guide .guide-links a { text-decoration: underline; text-underline-offset: .2em; }
 .app-guide .comparison-intro strong a { text-decoration: underline; text-underline-offset: .2em; }
 .app-guide .comparison-intro li + li { margin-top: .75rem; }
-.app-guide .store-pair { margin-block: 1.25rem; }
-.app-guide .store-pair a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55rem;
-  padding: .8rem 1.25rem;
-  min-height: var(--oh-control);
-  border-radius: 999px;
-  color: var(--oh-on-champagne);
-  background: var(--oh-champagne);
-  font-weight: 600;
-  line-height: 1.4;
-}
-.app-guide .store-pair a:hover { background: var(--oh-champagne-light); }
-.app-guide .store-pair svg { width: 1.2em; height: 1.2em; }
-.app-guide .store-pair a span {
-  padding-left: .55rem;
-  border-left: 1px solid rgb(56 45 53 / .3);
-  font-size: .91em;
-  font-weight: 400;
-}
 .app-guide .billing-help a {
   display: inline-block;
   padding: .6rem 0;

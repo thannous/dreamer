@@ -40,7 +40,7 @@
         <div class="space-y-8 text-gray-300 leading-relaxed">
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
                 <h2 class="text-2xl font-serif text-white mb-4">Quiénes somos</h2>
-                <p><strong>Noctalia</strong> es un diario privado de sueños para guardar los detalles frágiles de un sueño y explorar símbolos, emociones y patrones sin tratar una respuesta de IA como diagnóstico.</p>
+                <p><strong>Noctalia</strong> es un diario privado de sueños para guardar los detalles frágiles de un sueño y explorar símbolos, emociones y patrones.</p>
                 <ul class="list-disc pl-5 mt-4 space-y-1">
                     <li><strong>Editor:</strong> TiMax (empresario individual en Francia)</li>
                     <li><strong>Director de publicación:</strong> Thanh Chau</li>
@@ -91,12 +91,11 @@
                     <div class="flex items-start gap-3">
                         <i data-lucide="shield-check" class="w-5 h-5 text-dream-salmon mt-0.5 flex-shrink-0"></i>
                         <div>
-                            <h3 class="text-white font-medium mb-1">Límites claros</h3>
-                            <p class="text-sm">Nuestro contenido informa; no da consejo médico. Los artículos llevan un aviso que lo recuerda, y los que tratan temas de salud indican cuándo acudir a un profesional cualificado.</p>
+                            <h3 class="text-white font-medium mb-1">Artículos sobre salud</h3>
+                            <p class="text-sm">En los artículos sobre salud explicamos cuándo consultar a un profesional.</p>
                         </div>
                     </div>
                 </div>
-                <p class="mt-6 text-sm text-purple-200/70"><strong>Importante:</strong> el contenido es informativo y no sustituye asesoramiento médico.</p>
             </section>
 
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">

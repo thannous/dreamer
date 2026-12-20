@@ -1069,29 +1069,121 @@ test('the Portuguese landing opens the illustrated symbol on a phone with reduce
   expect(await browser.evaluate(() => location.pathname)).toBe('/pt-br/simbolos/voar');
 });
 
+for (const [platform, ua, primary, secondary] of [
+  ['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'apps.apple.com', 'play.google.com'],
+  ['Android', 'Mozilla/5.0 (Linux; Android 15; Pixel 9)', 'play.google.com', 'apps.apple.com'],
+] as const) {
+  test(`the ${platform} store leads and the other store stays accessible`, async ({ app, browser }) => {
+    await browser.addInitScript(value => Object.defineProperty(navigator, 'userAgent', { value }), ua);
+    await browser.emulateMedia({ reducedMotion: 'reduce' });
+    await browser.setViewport(phone);
+    for (const [path, selector, count] of [
+      ['/fr/', '.oh-hero-cta', 2],
+      ['/fr/journal-de-reves-vocal.html', 'main .store-pair', 1],
+      ['/fr/symboles/tigre.html', '.atlas-keep .store-pair', 2],
+    ] as const) {
+      await app.open(path);
+      if (path === '/fr/') {
+        await browser.locator('[data-consent="denied"]').tap();
+        await app.screenshot('homepage-' + platform);
+        const shell = await browser.evaluate(() => Array.from(
+          document.querySelectorAll('.mobile-menu-surface, .footer-downloads'), group =>
+            Array.from(group.querySelectorAll<HTMLAnchorElement>('a[href*="apps.apple.com"], a[href*="play.google.com"]'),
+              link => [link.hostname, link.classList.contains('store-secondary')])
+        ));
+        expect(shell).toEqual(Array(2).fill([[primary, false], [secondary, true]]));
+      }
+      const groups = await browser.evaluate(css => Array.from(document.querySelectorAll(css), group =>
+        Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), a => {
+          const style = getComputedStyle(a);
+          const badge = a.querySelector<HTMLImageElement>('img.store-badge');
+          return {
+            host: a.hostname,
+            badge: badge?.getAttribute('src') ?? null,
+            secondary: style.textDecorationLine.includes('underline') && style.backgroundImage === 'none'
+              && style.backgroundColor === 'rgba(0, 0, 0, 0)',
+            usable: a.getBoundingClientRect().height >= 44 && (badge
+              ? badge.naturalWidth > 0 && !!badge.alt && badge.getBoundingClientRect().height >= 40
+              : !!a.textContent.trim()),
+          };
+        })), selector);
+      expect(groups, path).toEqual(Array.from({ length: count }, () => [
+        { host: primary, badge: platform === 'iPhone' ? '/logo/stores/apple-fr.svg' : '/logo/stores/google-fr.png', secondary: false, usable: true },
+        { host: secondary, badge: null, secondary: true, usable: true },
+      ]));
+    }
+  });
+}
+
+test('the English Google Play badge fits its frame at 320px', async ({ app, browser }) => {
+  await browser.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 15)' }));
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 320, height: 812 });
+  await app.open('/');
+  await browser.locator('[data-consent="denied"]').tap();
+  const badge = browser.locator('header .oh-hero-cta .store-badge--play');
+  await expect(badge).toBeVisible();
+  const fits = await browser.evaluate(() => {
+    const image = document.querySelector<HTMLImageElement>('header .store-badge--play')!;
+    const link = image.closest('a')!;
+    const box = link.getBoundingClientRect();
+    const ray = parseFloat(getComputedStyle(link, '::before').width);
+    // The official English PNG includes transparent pixels on both sides.
+    const art = image.getBoundingClientRect().width * 564 / 646;
+    return image.naturalWidth === 646 && Math.abs(art - link.clientWidth) <= 5
+      && box.left >= ray && box.right + ray <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+  });
+  expect(fits).toBe(true);
+  await app.screenshot('homepage-English-320');
+});
+
+test('desktop store badges stay side by side and readable on the French homepage', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open('/fr/');
+  await browser.locator('[data-consent="denied"]').tap();
+  const badges = await browser.evaluate(() => Array.from(
+    document.querySelectorAll<HTMLImageElement>('header .oh-hero-cta .store-badge'), image => {
+      const link = image.closest('a')!;
+      const box = link.getBoundingClientRect();
+      return {
+        host: link.hostname, top: box.top, left: box.left, right: box.right,
+        readable: image.naturalWidth > 0 && image.getBoundingClientRect().height >= 40 && box.height >= 44,
+      };
+    },
+  ));
+  expect(badges.map(item => item.host)).toEqual(['apps.apple.com', 'play.google.com']);
+  expect(badges.every(item => item.readable)).toBe(true);
+  expect(badges[0].top).toBe(badges[1].top);
+  expect(badges[0].right).toBeLessThan(badges[1].left);
+  await app.screenshot('homepage-desktop-stores');
+});
+
 test('the French homepage offers iPhone and Android downloads at both ends of the page', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport(phone);
   await app.open('/fr/');
   await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
   const primary = browser.locator('.oh-hero-cta .oh-btn-primary');
+  // A narrow window alone says nothing about the visitor's operating system.
+  await expect(browser.locator('.oh-hero-cta .store-secondary')).toHaveCount(0);
+  await expect(browser.locator('main')).not.toContainText('diagnostic');
   await expect(primary.first()).toBeVisible();
-  await expect(primary.first()).toContainText('Android');
+  await expect(screen.getByRole('link', { name: 'Télécharger dans l’App Store', exact: true }).first()).toBeVisible();
   // The ending is animated into view only when the visitor reaches it.
   const labels = await browser.evaluate(() => Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('.oh-hero-cta a[href*="play.google.com"]'), link => link.textContent.trim(),
+    document.querySelectorAll<HTMLImageElement>('.oh-hero-cta a[href*="play.google.com"] img'), image => image.alt,
   ));
-  expect(labels).toEqual(['Télécharger pour Android', 'Télécharger pour Android']);
+  expect(labels).toEqual(['Disponible sur Google Play', 'Disponible sur Google Play']);
   const iphone = browser.locator('header .oh-iphone');
   await expect(iphone).toBeVisible();
-  await expect(iphone).toContainText('iPhone');
   const destinations = await browser.evaluate(() => Array.from(
     document.querySelectorAll('.oh-hero-cta .oh-iphone'),
-    item => [item.tagName, item.getAttribute('href'), item.textContent?.trim()],
+    item => [item.tagName, item.getAttribute('href'), item.querySelector('img')?.alt ?? null],
   ));
   expect(destinations).toHaveLength(2);
   expect(destinations[0]).toEqual(destinations[1]);
-  expect(destinations[0]).toEqual(['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger pour iPhone']);
+  expect(destinations[0]).toEqual(['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger dans l’App Store']);
   await app.screenshot('homepage-fr-stores-390');
   await browser.locator('.oh-plan--free .oh-plan-cta').tap();
   await expect.poll(() => browser.evaluate(() => {

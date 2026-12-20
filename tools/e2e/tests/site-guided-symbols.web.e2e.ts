@@ -27,7 +27,9 @@ describe('Guided symbol readings', () => {
           return {
             inOrder: !!(scenes.compareDocumentPosition(invitation) & Node.DOCUMENT_POSITION_FOLLOWING),
             before: scenes.getBoundingClientRect().bottom <= invitation.getBoundingClientRect().top,
-            invitations: document.querySelectorAll('.atlas-keep .atlas-primary:not(.symbol-webapp-cta)').length,
+            invitations: Array.from(document.querySelectorAll('.atlas-keep'), group =>
+              Array.from(group.querySelectorAll<HTMLAnchorElement>('.atlas-primary:not(.symbol-webapp-cta)'), link =>
+                link.getAttribute('href')?.startsWith('/') ? 'guide' : link.hostname).sort()),
             pictures, overflow: document.documentElement.scrollWidth > innerWidth,
           };
         });
@@ -37,7 +39,11 @@ describe('Guided symbol readings', () => {
         await expect(screen.getByRole('radio', { name: choices[1].label })).toBeChecked();
         await expect(screen.getByText(choices[1].question, { exact: true })).toBeVisible();
         expect(layout).toEqual({
-          inOrder: true, before: true, invitations: 2, overflow: false,
+          inOrder: true, before: true, overflow: false,
+          invitations: [
+            italian ? ['apps.apple.com', 'play.google.com'] : ['guide'],
+            ['apps.apple.com', 'play.google.com'],
+          ],
           pictures: italian
             ? ['variante-car-accident-while-driving', 'variante-witnessing-an-accident', 'variante-a-plane-crash']
             : ['variante-large-healthy-tree', 'variante-dead-or-dying-tree', 'variante-climbing-a-tree'],

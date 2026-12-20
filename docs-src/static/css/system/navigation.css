@@ -243,7 +243,7 @@ body.mobile-menu-lock { overflow: hidden; }
 @media (max-width: 23rem) {
   .noctalia-destination svg { display: none; }
 }
-.mobile-menu-surface > a.text-dream-salmon {
+.mobile-menu-surface > a.text-dream-salmon:where(:not(.store-secondary)) {
   justify-content: center;
   margin-block: var(--oh-space-3) var(--oh-space-4);
   border-radius: var(--oh-radius-pill);

@@ -692,7 +692,8 @@ async function readPackContent({ paths, guided }: { paths: string[]; guided: typ
     // Validate each placement independently, including the final download.
     const actions = Array.from(doc.querySelectorAll('.atlas-actions'), group =>
       Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), link => ({
-        href: link.getAttribute('href') ?? '', labelled: !!words(link),
+        href: link.getAttribute('href') ?? '',
+        labelled: !!(words(link) || link.querySelector<HTMLImageElement>('img.store-badge')?.alt.trim()),
         web: link.classList.contains('symbol-webapp-cta'), primary: link.classList.contains('atlas-primary'),
       })));
     return {
@@ -826,7 +827,14 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
     expect(text.actions.length, path).toBe(2);
     for (const [placement, links] of text.actions.entries()) {
       const calls = links.filter(link => link.primary && !link.web);
-      expect(calls.length, path).toBe(1);
+      // The inline action can be a guide. Every download offers both stores,
+      // including when the page is read without running the site script.
+      const guide = placement === 0 && calls.some(link => link.href.startsWith('/'));
+      expect(calls.length, path).toBe(guide ? 1 : 2);
+      if (!guide) {
+        expect(calls.map(link => new URL(link.href).hostname).sort(), path)
+          .toEqual(['apps.apple.com', 'play.google.com']);
+      }
       if (placement === 1) expect(links.filter(link => link.web).length, path).toBe(1);
       for (const { href, labelled, web, primary } of links) {
         expect(labelled, path).toBe(true);
@@ -834,7 +842,9 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
         if (web) {
           expect([url.origin, url.pathname, url.searchParams.get('utm_content')], path)
             .toEqual(['https://dream.noctalia.app', '/', page.id]);
-        } else if (primary && (placement === 1 || !href.startsWith('/'))) {
+        } else if (primary && !guide && url.hostname === 'apps.apple.com') {
+          expect(href, path).toBe('https://apps.apple.com/app/id6805876363');
+        } else if (primary && !guide) {
           expect([url.origin, url.pathname, url.searchParams.get('id')], path)
             .toEqual(['https://play.google.com', '/store/apps/details', 'com.tanuki75.noctalia']);
         } else {

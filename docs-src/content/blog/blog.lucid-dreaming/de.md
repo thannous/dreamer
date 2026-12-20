@@ -95,7 +95,7 @@ Du rennst einer S-Bahn hinterher, die immer wieder anfährt, die Bahnhofsuhr zei
       <li><strong>Plan für heute:</strong> „Jedes Mal, wenn ich das Handy entsperre, lese ich den Bildschirm zweimal und frage mich: Träume ich?“</li>
     </ul>
     <p>Ein wiederkehrendes Detail ist ein Hinweis zum Aufmerksamwerden, kein Beweis für eine feste Traumbedeutung. Die öffentlichen Symbolseiten von Noctalia sind redaktionelle Inhalte und keine Sammlung privater Nutzerträume; wie sie entstehen, steht in der <a class="text-dream-salmon hover:underline" href="/de/methodik-trauminhalte">Methodik für Trauminhalte</a>.</p>
-    <p>Damit du deine eigenen Träume festhältst, bevor die Details verblassen, kannst du im <a class="text-dream-salmon hover:underline" href="/de/traumtagebuch-spracheingabe">Sprach-Traumtagebuch für Android</a> deinen Traum direkt nach dem Aufwachen erzählen. Er wird transkribiert und gespeichert, und du kannst deine Einträge nebeneinander lesen, um zu sehen, welche Orte und Details wiederkehren.</p>
+    <p>Damit du deine eigenen Träume festhältst, bevor die Details verblassen, kannst du im <a class="text-dream-salmon hover:underline" href="/de/traumtagebuch-spracheingabe">Sprach-Traumtagebuch</a> deinen Traum direkt nach dem Aufwachen erzählen. Er wird transkribiert und gespeichert, und du kannst deine Einträge nebeneinander lesen, um zu sehen, welche Orte und Details wiederkehren.</p>
   </div>
 </section>
 

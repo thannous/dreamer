@@ -11,7 +11,7 @@ jest.mock('../docs-site-config', () => ({
 }));
 const manifest = require('../../../data/site-manifest.json');
 const { readSourceDocument } = require('../docs-source-utils');
-const { DOCS_SRC_DIR } = require('../docs-site-config');
+const { DOCS_SRC_DIR, siteConfig } = require('../docs-site-config');
 const { renderManagedPage } = require('../docs-renderer');
 const { readingPicture, fillCovers } = require('./atlas-covers');
 
@@ -189,6 +189,16 @@ it.each([
   expect(page.querySelectorAll('.reading-header img[fetchpriority="high"]')).toHaveLength(1);
   expect(page.querySelector('.reading-region').hash).toBe(territory === 'observatory' ? '#atlas' : '#atlas-' + territory);
   expect(page.querySelectorAll('.reading > [data-reading-answer]')).toHaveLength(1);
+  // Only the standalone download label changes. Verify both destinations
+  // before comparing the rest of the original paragraphs verbatim.
+  for (const link of original.querySelectorAll('article p > a[href^="https://play.google.com/"]:only-child')) {
+    const pair = Array.from(page.querySelectorAll('article p > .store-pair'))
+      .find(group => group.querySelector('a[href^="https://play.google.com/"]')?.href === link.href);
+    expect(pair?.querySelector('a[href^="https://apps.apple.com/"]')?.href).toBe(siteConfig.storeLinks.iphoneBase);
+    expect(Array.from(pair.querySelectorAll('a img'), image => image.alt))
+      .toEqual([expect.stringContaining('App Store'), expect.stringContaining('Google Play')]);
+    pair.replaceWith(link.textContent);
+  }
   // The shared renderer localizes the legacy modification stamp separately.
   const paragraphs = doc => Array.from(doc.querySelectorAll('article p:not(.mt-6.text-xs)'), flat);
   if (original.querySelector('article p.mt-6.text-xs')) {

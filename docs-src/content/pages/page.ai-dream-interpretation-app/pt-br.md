@@ -31,14 +31,14 @@
   "jsonLd": [
     "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"App de interpretação de sonhos com IA\",\"description\":\"Dite um sonho no iPhone ou no Android. Explore os símbolos, crie uma imagem e volte ao diário do Noctalia para refletir com perguntas guiadas.\",\"url\":\"https://noctalia.app/pt-br/app-interpretacao-de-sonhos-ia\",\"inLanguage\":\"pt-BR\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Início\",\"item\":\"https://noctalia.app/pt-br/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"App de interpretação de sonhos com IA\",\"item\":\"https://noctalia.app/pt-br/app-interpretacao-de-sonhos-ia\"}]}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"O que uma IA pode analisar em um sonho?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Uma IA pode comparar o relato, as emoções, os lugares, os personagens e os símbolos do sonho para propor pistas de interpretação. Ela deve continuar sendo um apoio à reflexão, não uma verdade final.\"}},{\"@type\":\"Question\",\"name\":\"Por que um dicionário de sonhos nem sempre basta?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Um dicionário dá referências simbólicas, mas o sentido depende do contexto pessoal, da emoção ao acordar e dos padrões que se repetem no seu diário de sonhos.\"}},{\"@type\":\"Question\",\"name\":\"O Noctalia dá um significado definitivo?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Não. O Noctalia formula pistas de interpretação e perguntas de reflexão. Você mantém o controle sobre o sentido, principalmente nos sonhos sensíveis ou recorrentes.\"}},{\"@type\":\"Question\",\"name\":\"Como proteger a privacidade dos seus sonhos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Verifique a política de privacidade, as opções de exclusão, o papel dos fornecedores de IA e os dados realmente necessários. Os sonhos são íntimos e devem ser tratados como tal.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"O que uma IA pode analisar em um sonho?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Uma IA pode comparar o relato, as emoções, os lugares, os personagens e os símbolos do sonho para propor pistas de interpretação.\"}},{\"@type\":\"Question\",\"name\":\"Por que um dicionário de sonhos nem sempre basta?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Um dicionário dá referências simbólicas, mas o sentido depende do contexto pessoal, da emoção ao acordar e dos padrões que se repetem no seu diário de sonhos.\"}},{\"@type\":\"Question\",\"name\":\"O Noctalia dá um significado definitivo?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Não. O Noctalia formula pistas de interpretação e perguntas de reflexão. Você mantém o controle sobre o sentido, principalmente nos sonhos sensíveis ou recorrentes.\"}},{\"@type\":\"Question\",\"name\":\"Como proteger a privacidade dos seus sonhos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Verifique a política de privacidade, as opções de exclusão, o papel dos fornecedores de IA e os dados realmente necessários. Os sonhos são íntimos e devem ser tratados como tal.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">App de interpretação de sonhos com IA</h1>
 <p class="text-sm text-purple-300/70 mb-6">Atualizado em 17 de dezembro de 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Ao acordar, muitas vezes sobram só uma cena e uma emoção. O Noctalia permite anotá-las na hora e depois tirar do relato pistas de interpretação com IA: símbolos, emoções, lugares, personagens, imagens e perguntas para você se fazer. A interpretação de sonhos com IA só faz sentido quando parte do seu contexto, não de um significado imposto.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Ao acordar, muitas vezes sobram só uma cena e uma emoção. O Noctalia permite anotá-las na hora e depois tirar do relato pistas de interpretação com IA: símbolos, emoções, lugares, personagens, imagens e perguntas para você se fazer.</p>
 
 <div class="grid md:grid-cols-3 gap-4 mb-10 text-sm">
   <div class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors">
@@ -145,12 +145,6 @@
     </ul>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Limites e precauções</h2>
-    <p>O Noctalia é uma ferramenta de reflexão. Ele não substitui orientação médica, psicológica, jurídica ou financeira, e não prevê o futuro. Sonhos recorrentes, assustadores ou ligados a um sofrimento persistente merecem a escuta de um profissional qualificado.</p>
-    <p class="mt-4">A melhor interpretação continua sendo uma conversa entre o sonho, o seu diário e o seu contexto. A IA pode estruturar essa conversa, mas não deve tirar de você a sua própria leitura.</p>
-  </section>
-
   <section class="grid md:grid-cols-2 gap-6">
     <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
       <h2 class="text-2xl font-serif text-white mb-4">Quando escolher o Noctalia</h2>
@@ -167,7 +161,7 @@
     <div class="space-y-4">
       <details class="rounded-xl border border-white/10 bg-white/5 p-4">
         <summary class="text-dream-cream font-medium cursor-pointer">O que uma IA pode analisar em um sonho?</summary>
-        <p class="mt-3 text-sm text-gray-400">Uma IA pode comparar o relato, as emoções, os lugares, os personagens e os símbolos do sonho para propor pistas de interpretação. Ela deve continuar sendo um apoio à reflexão, não uma verdade final.</p>
+        <p class="mt-3 text-sm text-gray-400">Uma IA pode comparar o relato, as emoções, os lugares, os personagens e os símbolos do sonho para propor pistas de interpretação.</p>
       </details>
       <details class="rounded-xl border border-white/10 bg-white/5 p-4">
         <summary class="text-dream-cream font-medium cursor-pointer">Por que um dicionário de sonhos nem sempre basta?</summary>
@@ -188,7 +182,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Continuar a leitura</h2>
     <ul class="list-disc pl-5 space-y-2">
       <li><a href="/pt-br/diario-de-sonhos-por-voz" class="text-dream-salmon hover:underline">Diário de sonhos por voz: registre o sonho antes que ele se apague</a></li>
-      <li><a href="/pt-br/app-android-analise-de-sonhos" class="text-dream-salmon hover:underline">App Android de análise de sonhos: o percurso completo</a></li>
+      <li><a href="/pt-br/app-android-analise-de-sonhos" class="text-dream-salmon hover:underline">App de análise de sonhos: o percurso completo</a></li>
       <li><a href="/pt-br/app-dicionario-de-sonhos" class="text-dream-salmon hover:underline">Dicionário de símbolos dos sonhos</a></li>
     </ul>
   </section>
