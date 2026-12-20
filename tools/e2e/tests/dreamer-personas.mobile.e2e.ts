@@ -1,7 +1,7 @@
 import { test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { acceptAiConsent, leaveGuidedStories } from '../dreamer-native-fixtures';
-import { readingScrollArea } from '../native-settle';
+import { acceptAiConsent, leaveGuidedStories, settingsScrollUp } from '../dreamer-native-fixtures';
+import { readingScrollArea, tapWhenStill } from '../native-settle';
 
 // e2e 0.23 throws ACTION_FAILED when a button exposes no value; read that as collapsed.
 const collapsedWithoutValue = (error: unknown) => {
@@ -37,6 +37,17 @@ if (process.env.E2E_PERSONAS === '1') {
     if (await returnTab.isVisible()) await returnTab.tap();
     else await back.tap();
     await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
+  }
+
+  // Writing folds the suggestions. The thinking indicator disappears before
+  // streaming ends, so wait for the real Symboles action before typing again.
+  async function waitForIosTopics(screen: NativeFixtures['screen']) {
+    const topics = screen.getByTestId('btn.chat.quickTopics', { visible: true });
+    await screen.scrollUntilVisible(topics, { direction: 'up' });
+    if (await topics.inputValue() !== 'expanded') await tapWhenStill(topics);
+    await expect(topics).toHaveValue('expanded');
+    await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
+    await expect(screen.getByRole('button', 'Symboles', { exact: true, visible: true })).toBeVisible();
   }
 
   async function settings(screen: NativeFixtures['screen']) {
@@ -264,29 +275,32 @@ if (process.env.E2E_PERSONAS === '1') {
       const savedQuestion = screen.getByText(question, { exact: true, visible: true });
       await expect(savedQuestion).toBeVisible();
       const latest = screen.getByRole('button', 'Aller au dernier message', { exact: true, visible: true });
-      if (await latest.isVisible()) await latest.tap();
+      // iOS reports two nested jump buttons even when the answer is already
+      // visible. Navigate to the reply itself, including on the second visit.
+      if (platform !== 'ios' && await latest.isVisible()) await latest.tap();
       const answer = screen.getByText(/^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/, { visible: true });
+      if (platform === 'ios') await screen.scrollUntilVisible(answer);
       await expect(answer).toBeVisible();
       await expect(screen.getByTestId('chat.loading')).toBeHidden();
-      // The thinking indicator disappears as soon as streaming begins, and
-      // iOS AX reports the microphone's child enabled before its parent.
-      // The quick topic becomes a button only when the send lock is released.
       if (platform === 'ios') {
-        const topic = screen.getByRole('button', 'Symboles', { exact: true, visible: true });
-        await screen.scrollUntilVisible(topic, { direction: 'up' });
-        await expect(topic).toBeVisible();
+        await waitForIosTopics(screen);
         await screen.scrollUntilVisible(answer);
+        await expect(answer).toBeVisible();
       }
       await expect(input).toBeEnabled();
       const response = await answer.textContent();
       if (!response) throw new Error('The conversation has no readable assistant reply.');
-      await screen.getByRole('button', 'Retour', { exact: true, visible: true }).tap();
-      await screen.getByRole('button', 'Retour', { exact: true, visible: true }).tap();
+      const back = screen.getByRole('button', 'Retour', { exact: true, visible: true });
+      await back.tap();
+      if (platform === 'ios') await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
+      await back.tap();
+      if (platform === 'ios') await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
       await journal(screen);
       await agent.act('Reopen your existing conversation about The Infinite Library, with the earlier question and reply on screen. Do not send another message.');
       await screen.scrollUntilVisible(title, { direction: 'up' });
       await expect(title).toBeVisible();
-      if (await latest.isVisible()) await latest.tap();
+      if (platform === 'ios') await screen.scrollUntilVisible(answer);
+      else if (await latest.isVisible()) await latest.tap();
       await expect(savedQuestion).toHaveCount(1);
       await expect(screen.getByText(response, { exact: true, visible: true })).toBeVisible();
       // A native input being enabled alone does not prove that it is editable.
@@ -314,7 +328,14 @@ if (process.env.E2E_PERSONAS === '1') {
       await readableStory(screen, story);
       await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeHidden();
       await app.screenshot('free-dream-preserved-after-offer');
-      await journal(screen);
+      if (platform === 'ios') {
+        // This freshly saved dream has a return action in the dock. Its
+        // alternative in the running head can overlap the story title.
+        const dockBack = screen.getByTestId('btn.savedDream.returnToJournal', { visible: true });
+        await expect(dockBack).toBeEnabled();
+        await tapWhenStill(dockBack);
+        await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
+      } else await journal(screen);
       await settings(screen);
       const quota = screen.getByTestId('quota.analysisValue', { visible: true });
       await screen.scrollUntilVisible(quota);
@@ -323,7 +344,11 @@ if (process.env.E2E_PERSONAS === '1') {
       await screen.scrollUntilVisible(toggle);
       // Android does not expose RN's expanded value; Settings just opened with
       // the QA panel collapsed. iOS exposes that state as an accessibility value.
-      if (platform === 'android' || await toggle.inputValue().catch(collapsedWithoutValue) !== 'expanded') await toggle.tap();
+      if (platform === 'ios') {
+        await settingsScrollUp(fixtures, toggle);
+        if (await toggle.inputValue().catch(collapsedWithoutValue) !== 'expanded') await tapWhenStill(toggle);
+        await expect(toggle).toHaveValue('expanded');
+      } else await toggle.tap();
       for (const id of ['purchaseCalls', 'restoreCalls']) {
         const count = screen.getByTestId(`text.subscription.qa.${id}`, { visible: true });
         await screen.scrollUntilVisible(count);
@@ -345,11 +370,7 @@ if (process.env.E2E_PERSONAS === '1') {
         // The counter advances on acceptance, before the streamed reply has
         // finished and the iOS composer becomes editable again. A quick topic
         // is exposed as a button only after the send lock is released.
-        if (platform === 'ios' && sent > 0) {
-          const topic = screen.getByRole('button', 'Symboles', { exact: true, visible: true });
-          await screen.scrollUntilVisible(topic, { direction: 'up' });
-          await expect(topic).toBeVisible();
-        }
+        if (platform === 'ios' && sent > 0) await waitForIosTopics(screen);
         await input.fill(`Personas limite native ${sent + 1}`);
         if (platform === 'android') await device.dismissKeyboard();
         await tap(screen, 'chat.button.send');

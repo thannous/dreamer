@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sameBox, readingScrollArea, controlCenter, choiceCenter, trendsClearanceSwipe } from './native-settle.ts';
+import { sameBox, readingScrollArea, controlCenter, choiceCenter, trendsClearanceSwipe, homeTileSwipe } from './native-settle.ts';
 
 test('a native control holds still only at the same place and size, within a pixel', () => {
   const box = { x: 16, y: 412.33, width: 343, height: 62 };
@@ -45,6 +45,25 @@ test('a Trends control must clear the raised iOS Capture tab before a semantic t
   assert.ok(trendsClearanceSwipe({ ...control, y: 670 }, tab, page));
   assert.throws(() => trendsClearanceSwipe(control, null, page), /geometry/);
   assert.throws(() => trendsClearanceSwipe(control, { ...tab, y: 60 }, page), /room/);
+});
+
+test('Home first clears the floating bar, then reveals the partly visible sleep tile', () => {
+  const page = { x: 0, y: 0, width: 402, height: 874 };
+  const tab = { x: 172, y: 741, width: 58, height: 58 };
+  const tile = { x: 344, y: 743, width: 148, height: 164 };
+  const up = homeTileSwipe(tile, tab, page);
+  assert.equal(up.from.x, up.to.x);
+  assert.ok(up.from.y < tab.y && up.from.y > up.to.y && up.to.y > page.y);
+  const row = { ...tile, y: 525 };
+  for (const width of [tile.width, page.width - tile.x]) {
+    const left = homeTileSwipe({ ...row, width }, tab, page);
+    assert.ok(left.from.x > left.to.x && left.from.x < tile.x && left.to.x > page.x);
+    assert.equal(left.from.y, left.to.y);
+    assert.ok(left.from.y > row.y && left.from.y < row.y + row.height);
+  }
+  assert.equal(homeTileSwipe({ ...row, x: 175 }, tab, page), null);
+  assert.throws(() => homeTileSwipe(null, tab, page), /geometry/);
+  assert.throws(() => homeTileSwipe(tile, { ...tab, y: 60 }, page), /room/);
 });
 
 test('the first swipe on a dream cover needs no dock and the next swipe stays above it', async () => {

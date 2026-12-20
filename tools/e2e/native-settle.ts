@@ -82,6 +82,28 @@ export async function tapWhenStill(control: Locator, quietMs = 400) {
   await control.tap();
 }
 
+/** Today can expose a sliver of the next tile behind the tab bar. Move one axis
+ * at a time and let the caller measure the tile again after each swipe. */
+export function homeTileSwipe(tile: Box, tab: Box, page: Box) {
+  if (!tile || !tab || !page) throw new Error('Missing Home carousel geometry.');
+  const center = controlCenter(tile);
+  const x = controlCenter(page).x;
+  controlCenter(tab);
+  if (tile.y + tile.height > tab.y) {
+    // Start above the nested carousel so the vertical scroll belongs to Today.
+    const from = Math.min(tile.y, tab.y) - 48;
+    const to = Math.max(page.y + 100, from - (tile.y + tile.height - tab.y) - 64);
+    if (to >= from) throw new Error('No room above the Home carousel.');
+    return { from: { x, y: from }, to: { x, y: to }, duration: 600 };
+  }
+  if (tile.x + tile.width >= page.x + page.width - 1) {
+    // AX sometimes clips a tile at the right edge instead of giving its full width.
+    const y = center.y;
+    return { from: { x: x + page.width / 4, y }, to: { x: x - page.width / 6, y }, duration: 650 };
+  }
+  return null;
+}
+
 /** A disappearing iOS modal can still intercept taps after it leaves the tree. */
 export async function waitForNativeDismissal(modal: Locator) {
   let hiddenSince: number | undefined;
