@@ -336,18 +336,21 @@ when publication is explicitly requested:
 npm run docs:deploy:prod
 ```
 
-`docs:deploy:prod` is the manual production publish. It first runs the publish
-guard (`scripts/check-site-publish-proof.mjs`): it refuses unless `HEAD` is
-`origin/master` after `git fetch`, the checkout is clean, and
-`npm run verify:release:site` passed on that `master` SHA (the proof covers
-the `site` target; `npm run verify:release` alone does not). There is no override. It
-then runs `docs:release-check` and uploads an allowlisted directory with
-`wrangler pages deploy --project-name noctalia --branch master --commit-hash <HEAD>`.
-Right before the upload it fetches and runs every check again, and must
-accept the same `HEAD`, which labels the upload. Run `npm run verify:release:site`
-first, from a clean checkout of the approved `master` SHA: it runs the
-TesterArmy site campaign and leaves out the app checks (`build:web`, the native
-backend journey, the TesterArmy app campaigns), which the static site does not ship. `docs:deploy:preview`
+Run `npm run verify:release:site` on the approved `master` SHA. It builds once
+in an isolated copy, checks the full site, content depth and allowed upload
+surface, then runs the browser campaign against the same generated files.
+The checkout retains only the checked public directory under
+`.cache/noctalia-site-release`. Its SHA-256 digest is part of the site proof.
+`docs:release-check` remains a standalone rehearsal and cannot issue that proof.
+
+Use the same checkout for `docs:deploy:prod`. The [publish guard](../scripts/check-site-publish-proof.mjs)
+fetches `origin/master` and requires clean `HEAD` at that exact commit with a
+passed site release. A PR proof, app proof or identical tree at another SHA
+cannot authorize an upload. The publisher verifies a private copy, checks
+internal and external links on it, then repeats the guard and checks its
+digest again before `wrangler pages deploy --commit-hash <HEAD>`. Missing,
+changed or replaced files require a new site qualification. There is no override.
+`docs:deploy:preview`
 is not guarded, but accepts only the exact preview branch `preview` (compared
 byte for byte) and refuses any other value. The token and account
 id stay in the environment (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).

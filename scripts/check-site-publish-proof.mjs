@@ -141,7 +141,12 @@ export async function assertSitePublishProof({ label = DEFAULT_LABEL, targets = 
     throw new Error(`${PREFIX} production publish of ${label} refused: the guard could not run (${String(error?.message || error).split('\n')[0]}).`);
   }
   if (!result.ok) throw new Error(formatRefusal(result, label, targets));
-  return { head: result.head, tree: result.tree, message: formatAccepted(result, targets) };
+  const campaign = result.proof?.checks?.find(check => check.name === 'testerarmy-site');
+  return {
+    head: result.head, tree: result.tree, message: formatAccepted(result, targets),
+    ...(targets.includes('site') && campaign?.result === 'passed' && !campaign.reused && !campaign.external
+      ? { siteArtifact: campaign.siteArtifact } : {}),
+  };
 }
 
 /** The release target a store build needs: the app checks of `npm run verify:release`. */

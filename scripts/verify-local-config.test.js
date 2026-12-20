@@ -318,6 +318,16 @@ describe('verify-local.config.mjs', () => {
     expect(config.stripEnv).toEqual(['VERIFY_LOCAL_KEEP_FAILED']);
   });
 
+  it('keeps security, platform and shared checks exhaustive on site releases', () => {
+    const scoped = config.checks.filter(check => check.siteWhen);
+    expect(scoped.map(check => check.name)).toEqual(['time-budgets', 'meditation', 'parcours-touches', 'smoke-journeys']);
+    for (const check of scoped) {
+      expect(check.when.length).toBeGreaterThan(0);
+      expect(check.targets).toBeUndefined();
+      expect(check.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
+    }
+  });
+
   it('limits only local site release shards on larger Macs and leaves explicit budgets alone', () => {
     const budgets = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
       `import config, { siteShardEnv } from './verify-local.config.mjs';

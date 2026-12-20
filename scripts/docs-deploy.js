@@ -11,6 +11,8 @@ const {
   summarizeDeployStaging,
 } = require('./lib/docs-deploy-staging');
 
+const { openStage, verifyStage } = require('./lib/site-release');
+
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join('docs-src', 'config', 'cloudflare-pages.json');
 
@@ -115,7 +117,7 @@ function run(command, args, options = {}) {
 function printHelp() {
   console.log(`Usage: node scripts/docs-deploy.js <preview|prod>
 
-Runs the docs checks, creates a clean allowlisted staging directory, and uploads
+Uses the verified allowlisted site for prod, builds and checks preview, and uploads
 that runtime-only directory to Cloudflare Pages. The upload records git HEAD
 with --commit-hash. Configuration lives in ${CONFIG_PATH}.
 
@@ -148,6 +150,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     runCommand = run,
     loadConfig = loadCloudflarePagesConfig,
     createStaging = createDeployStaging,
+    loadStage = openStage,
+    checkStage = verifyStage,
     summarizeStaging = summarizeDeployStaging,
     readHead = readHeadCommit,
     log = console.log,
@@ -172,12 +176,16 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   if (target === 'preview') {
     runCommand('npm', ['run', 'docs:build']);
     runCommand('npm', ['run', 'docs:check']);
-  } else {
-    runCommand('npm', ['run', 'docs:release-check']);
+  } else if (!/^[0-9a-f]{64}$/.test(accepted.siteArtifact)) {
+    throw new Error('No verified runtime files. Run npm run verify:release:site again in this checkout.');
   }
 
-  const staging = createStaging();
+  const staging = accepted ? loadStage(accepted.siteArtifact) : createStaging();
   try {
+    if (accepted) {
+      // Recheck live links on exactly the bytes about to go to Cloudflare.
+      runCommand('node', ['scripts/check-docs-links.js', '--external', '--docs-dir=' + staging.deployDir]);
+    }
     const summary = summarizeStaging(staging.deployDir);
     log(
       `[docs-deploy] Clean staging: ${summary.files} runtime files, ${summary.bytes} bytes.`
@@ -186,7 +194,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     if (target === 'prod') {
       // Right before the irreversible upload: fetch origin/master again and
       // rerun every check, which must accept the same HEAD. origin/master may
-      // have moved, or HEAD or the tree changed, during docs:release-check.
+      // have moved, or HEAD or the tree changed, during live link checks.
       const recheck = await guardProduction();
       if (recheck.head !== accepted.head) {
         throw new Error(
@@ -199,6 +207,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           `production publish of noctalia.app refused: HEAD is ${head}, not the guarded ${accepted.head}. There is no override.`
         );
       }
+      if (recheck.siteArtifact !== accepted.siteArtifact)
+        throw new Error('The verified site artifact changed before upload.');
+      checkStage(staging.deployDir, accepted.siteArtifact);
       log(recheck.message);
       commitHash = accepted.head;
     } else {

@@ -13,6 +13,8 @@ const {
   createDeployStaging,
 } = require('./lib/docs-deploy-staging');
 
+const { directoryDigest, retainStage, verifyStage, openStage } = require('./lib/site-release');
+
 describe('docs-deploy helpers', () => {
   let tmpRoot: string;
 
@@ -183,6 +185,24 @@ describe('docs-deploy helpers', () => {
     }
     expect(fs.readdirSync(path.join(staging.deployDir, 'data')).sort())
       .toEqual([path.basename(dataset), path.basename(symbolIndex)]);
+    const digest = directoryDigest(staging.deployDir);
+    expect(() => openStage(digest, tmpRoot)).toThrow('Missing site artifact');
+    retainStage(tmpRoot, staging.deployDir, digest);
+    const copy = openStage(digest, tmpRoot);
+    try {
+      verifyStage(copy.deployDir, digest);
+      fs.writeFileSync(path.join(copy.deployDir, 'index.html'), 'modified');
+      expect(() => verifyStage(copy.deployDir, digest)).toThrow('differs');
+      fs.copyFileSync(path.join(staging.deployDir, 'index.html'), path.join(copy.deployDir, 'index.html'));
+      fs.renameSync(path.join(copy.deployDir, 'en/about.html'), path.join(copy.deployDir, 'en/new.html'));
+      expect(() => verifyStage(copy.deployDir, digest)).toThrow('differs');
+      if (process.platform !== 'win32') {
+        fs.symlinkSync('index.html', path.join(copy.deployDir, 'link'));
+        expect(() => verifyStage(copy.deployDir, digest)).toThrow('non-file');
+      }
+    } finally { copy.cleanup(); }
+    expect(fs.existsSync(copy.deployDir)).toBe(false);
+    expect(() => openStage('c'.repeat(64), tmpRoot)).toThrow('differs');
     // A public CSV exception must not allow another data export into an upload.
     fs.writeFileSync(path.join(staging.deployDir, 'data', 'private-feedback.csv'), 'private');
     expect(() => assertDeployStaging(staging.deployDir)).toThrow('internal artifact in deployment: data/private-feedback.csv');
@@ -209,7 +229,7 @@ describe('docs-deploy production guard', () => {
     buildCommand: 'npm run docs:build && npm run docs:check',
     buildOutputDirectory: 'docs',
   };
-  const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[site-publish-proof] OK: HEAD ${head}` });
+  const accepted = (head = HEAD) => ({ head, siteArtifact: 'f'.repeat(64), tree: 'b'.repeat(40), message: `[site-publish-proof] OK: HEAD ${head}` });
 
   function deps(guardProduction: () => Promise<{ head: string; tree: string; message: string }>, overrides: Record<string, unknown> = {}) {
     const calls: string[][] = [];
@@ -223,6 +243,8 @@ describe('docs-deploy production guard', () => {
           calls.push([command, ...args]);
         },
         loadConfig: () => config,
+        loadStage: jest.fn(() => ({ deployDir: '/tmp/staging', cleanup })),
+        checkStage: jest.fn(),
         createStaging: jest.fn(() => ({ deployDir: '/tmp/staging', cleanup })),
         summarizeStaging: () => ({ files: 1, bytes: 1 }),
         readHead: () => HEAD,
@@ -247,9 +269,27 @@ describe('docs-deploy production guard', () => {
     const setup = deps(async () => accepted());
     await main(['prod'], setup.deps);
     expect(setup.deps.guardProduction).toHaveBeenCalledTimes(2);
-    expect(setup.calls[0]).toEqual(['npm', 'run', 'docs:release-check']);
+    expect(setup.calls[0]).toEqual(['node', 'scripts/check-docs-links.js', '--external', '--docs-dir=/tmp/staging']);
+    expect(setup.deps.loadStage).toHaveBeenCalledWith(accepted().siteArtifact);
+    expect(setup.deps.checkStage).toHaveBeenCalledWith('/tmp/staging', accepted().siteArtifact);
+    expect(setup.deps.createStaging).not.toHaveBeenCalled();
     expect(setup.calls[1]).toEqual(expect.arrayContaining(['npx', 'wrangler', 'pages', 'deploy', '--branch', 'master', '--commit-hash', HEAD]));
     expect(setup.cleanup).toHaveBeenCalled();
+  });
+
+  it('refuses missing or replaced proof bytes, live link failures and a modified stage', async () => {
+    const absent = deps(async () => ({ ...accepted(), siteArtifact: '' }));
+    await expect(main(['prod'], absent.deps)).rejects.toThrow('No verified runtime');
+    expect(absent.calls).toEqual([]);
+    const changed = deps(jest.fn().mockResolvedValueOnce(accepted()).mockResolvedValueOnce({ ...accepted(), siteArtifact: 'e'.repeat(64) }));
+    await expect(main(['prod'], changed.deps)).rejects.toThrow('artifact changed');
+    expect(wranglerCalls(changed.calls)).toEqual([]);
+    for (const step of ['runCommand', 'checkStage']) {
+      const setup = deps(async () => accepted(), { [step]: () => { throw new Error(step); } });
+      await expect(main(['prod'], setup.deps)).rejects.toThrow(step);
+      expect(wranglerCalls(setup.calls)).toEqual([]);
+      expect(setup.cleanup).toHaveBeenCalled();
+    }
   });
 
   it('refuses the upload when origin/master moved or the tree changed during the build (recheck refuses)', async () => {
@@ -259,7 +299,7 @@ describe('docs-deploy production guard', () => {
       .mockRejectedValueOnce(new Error('[site-publish-proof] production publish of noctalia.app refused: HEAD a is not origin/master c. There is no override.'));
     const setup = deps(guard);
     await expect(main(['prod'], setup.deps)).rejects.toThrow('is not origin/master');
-    expect(setup.calls).toEqual([['npm', 'run', 'docs:release-check']]);
+    expect(setup.calls).toEqual([['node', 'scripts/check-docs-links.js', '--external', '--docs-dir=/tmp/staging']]);
     expect(wranglerCalls(setup.calls)).toEqual([]);
     expect(setup.cleanup).toHaveBeenCalled();
   });
@@ -343,7 +383,7 @@ describe('docs-deploy production guard', () => {
     const calls = path.join(tmpRoot, 'calls.log');
     for (const file of [
       'scripts/docs-deploy.js', 'scripts/check-site-publish-proof.mjs', 'scripts/verify-local.mjs',
-      'scripts/lib/docs-deploy-staging.js', 'scripts/lib/docs-site-config.js',
+      'scripts/lib/docs-deploy-staging.js', 'scripts/lib/site-release.js', 'scripts/lib/docs-site-config.js',
       'scripts/lib/docs-source-utils.js', 'scripts/lib/site-media.js', 'verify-local.config.mjs',
       'docs-src/config/cloudflare-pages.json', 'docs-src/config/site.config.json',
       'docs-src/config/static-pages.json',

@@ -26,8 +26,9 @@
 // A check without `when` runs on every PR unless a run with identical inputs
 // already passed in this clone; only node-runtime, repository-hygiene, boundaries,
 // source-contracts, migration-grants and test-collection are in that case. A release reuses nothing. A `when` check runs only
-// when the commit changes those paths since origin/master. A release runs
-// every check for its target, including those with `when` on a clean master.
+// when the commit changes those paths since origin/master. Only the app checks
+// marked siteWhen retain this scope for site-only releases. Security, platform,
+// shared contracts, full Jest and the complete site run on the delivered SHA.
 
 import { availableParallelism } from 'node:os';
 
@@ -163,7 +164,7 @@ const SITE_LIBS = [
   'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',
   'image-build-cache', 'image-seo-assets', 'landing-stylesheet', 'lucide-inline',
   'minify-static-stylesheets', 'page-illustrations', 'pages-redirect-contract', 'site-manifest',
-  'site-media', 'symbol-image-assets', 'symbol-locales',
+  'site-media', 'site-release', 'symbol-image-assets', 'symbol-locales',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [
   'assets/images/icon-transparent.webp',
@@ -486,7 +487,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  '22999d1ecff0d5088adebf8968770e274e7b5602d03fc4cebf7d7454ebd92f85';
+  '3a9572ea1275ec02c5f9d712f912d23a697fdf79d2db026b6f06145188b8f131';
 
 export default {
   mainBranch: 'master',
@@ -580,6 +581,10 @@ export default {
     // The noctalia.app production publish and its guard (site-publish-guard).
     'scripts/docs-deploy.js',
     'scripts/docs-deploy.test.ts',
+    'scripts/lib/site-release.js',
+    'scripts/check-docs-deploy-surface.js',
+    'tools/e2e/site-pack-profile.ts',
+    'tools/e2e/site-pack-reference.json',
     // The Cloudflare Pages project, production and preview branches docs-deploy.js reads.
     'docs-src/config/cloudflare-pages.json',
     'scripts/check-site-publish-proof.mjs',
@@ -692,7 +697,7 @@ export default {
         // docs-deploy.test.ts reads the real Cloudflare Pages config.
         'docs-src/config/cloudflare-pages.json',
         // Reached through the imports of the files above.
-        'scripts/lib/docs-deploy-staging.js', 'scripts/lib/docs-site-config.js', 'scripts/lib/docs-source-utils.js', 'scripts/lib/site-media.js',
+        'scripts/lib/docs-deploy-staging.js', 'scripts/lib/site-release.js', 'scripts/lib/docs-site-config.js', 'scripts/lib/docs-source-utils.js', 'scripts/lib/site-media.js',
       ], JEST_SETTINGS),
     },
     // The test-login guard: refuses the production Supabase project and any
@@ -952,7 +957,7 @@ export default {
     // engine asks every PR check of a release): about 2 s. Serial: measured beside the parallel
     // step, a budget would be the machine's.
     {
-      name: 'time-budgets',
+      name: 'time-budgets', siteWhen: true,
       command: 'npx vitest run --config vitest.config.mts tests/perf',
       when: ['apps/dreamer/', 'apps/lucid/', 'shared/', ...UNIT_TESTS, 'tests/perf/', 'vitest.config.mts', 'vitest.setup.ts', 'tests/*-stub.ts', 'tests/*-stub.tsx', 'package.json', 'package-lock.json', ...APP_DOCUMENTS],
     },
@@ -992,7 +997,7 @@ export default {
     // meditation: its Jest keeps two workers so that contention does not eat
     // async test deadlines. edge-functions: Deno may update the linked
     // supabase/functions/node_modules (nodeModulesDir auto) that lint resolves.
-    { name: 'meditation', command: MEDITATION_CHECKS, inputs: MEDITATION, when: MEDITATION, releaseAlways: true, requires: MEDITATION_DEPS },
+    { name: 'meditation', siteWhen: true, command: MEDITATION_CHECKS, inputs: MEDITATION, when: MEDITATION, requires: MEDITATION_DEPS },
     { name: 'edge-functions', command: EDGE_CHECKS, inputs: EDGE_READS, when: EDGE, releaseAlways: true, specialised: true, requires: DENO },
     // Let the two serial browser gates see the clean PR diff before the site
     // build rewrites tracked assets. Each run starts its own Metro on a
@@ -1012,7 +1017,7 @@ export default {
     // the engine applies targets on release only, which would drop these
     // checks from verify:pr. On a published master the diff is empty.
     {
-      name: 'parcours-touches',
+      name: 'parcours-touches', siteWhen: true,
       command: 'npm run test:e2e:parcours',
       ...PARCOURS_SCOPE,
       specialised: true,
@@ -1023,7 +1028,7 @@ export default {
       },
     },
     {
-      name: 'smoke-journeys',
+      name: 'smoke-journeys', siteWhen: true,
       command: 'npm run test:e2e:smoke',
       when: SMOKE_WHEN,
       inputs: E2E_GATE_READS,

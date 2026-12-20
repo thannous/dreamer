@@ -40,7 +40,13 @@ Python et sur Linux, avec leurs prérequis. La configuration conserve :
 `npm run verify:release` utilise `release --target app`. Les contrôles `app`
 sont le build web, `e2e-backend` et les campagnes Dreamer/Lucid/Meditation.
 `verify:release:site` utilise `release --target site` : les mêmes contrôles
-communs, plus la campagne site, seule de la cible `site`. Une publication du site
+communs, plus la campagne site. Seuls les contrôles de performance de
+l’application, Meditation et les deux sélections de parcours de l’application
+gardent leur périmètre de PR pour cette cible seule. Sur le sommet de
+`origin/master`, la comparaison porte sur le premier parent de la livraison.
+Un échec encore ouvert ou une base inconnue impose de rejouer le contrôle.
+Jest complet, les contrats de plateforme, les vérifications de sécurité et
+le site restent systématiques. Une publication du site
 exige cette cible, une publication de l'application la cible `app` ; deux runs
 réussis sur le même SHA couvrent les deux.
 Les builds EAS et les vérifications sur appareil restent des preuves séparées,

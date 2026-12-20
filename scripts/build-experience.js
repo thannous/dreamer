@@ -32,6 +32,9 @@ async function buildExperience() {
   const result = await esbuild.build({
     entryPoints: [ENTRY_POINT],
     bundle: true,
+    // Verification links the installed packages into a clean copy. Keep the
+    // chunk identities relative to that copy, independent of the source path.
+    preserveSymlinks: true,
     tsconfigRaw: {},
     minify: true,
     format: 'esm',

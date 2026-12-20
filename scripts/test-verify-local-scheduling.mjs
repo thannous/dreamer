@@ -279,6 +279,39 @@ test('only the fixed site collector runs after teardown without another PR turn 
   }
 });
 
+test('site pairs share a reservation, wait for both receipts and refuse a failed or missing sibling', t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'site-pairs-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const check = { name: 'testerarmy-site', command: 'npm run test:testerarmy:site', e2eShards: 4 };
+  for (const fault of ['none', 'missing', 'failed', 'killed']) {
+    const shards = [];
+    let turns = 0, collected = 0;
+    const run = runSerial(check, {
+      cwd: tmp, env: { TMPDIR: tmp }, shell: '/bin/sh', log() {}, pairReady: () => true,
+      supervise() { collected++; return { status: 0 }; },
+    }, () => turns++, (command, { env }) => {
+      const file = command.split("'").at(-2);
+      const batch = JSON.parse(readFileSync(file, 'utf8'));
+      assert.equal(batch.concurrency, 2);
+      assert.equal(env.E2E_SITE_SHARDS, '4');
+      batch.checks.forEach((item, index) => {
+        shards.push(item.command);
+        assert.equal(item.env.E2E_WORKERS, '3');
+        if (index && fault === 'missing') return;
+        writeFileSync(file + '.' + index + '.json', JSON.stringify({
+          durationMs: 42, status: index && fault === 'failed' ? 1 : 0, killed: index && fault === 'killed' ? 'SIGTERM' : null,
+        }));
+      });
+      return { status: 0, durationMs: 45 };
+    });
+    const pass = fault === 'none';
+    assert.equal(run.status, pass ? 0 : 1);
+    assert.equal(collected, pass ? 1 : 0);
+    assert.equal(turns, pass ? 2 : 1);
+    assert.deepEqual(shards, (pass ? [1, 2, 3, 4] : [1, 2]).map(i => check.command + ' -- run --shard ' + i + '/4'));
+  }
+});
+
 describe('parallel checks', () => {
   test('only opt-in batches are limited while browsing and every queued check still gets a receipt', t => {
     const dir = mkdtempSync(join(tmpdir(), 'mac-batch-'));

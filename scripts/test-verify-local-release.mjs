@@ -60,6 +60,28 @@ describe('verify:release and the deploy guard', () => {
     assert.deepEqual(repo.runs(), ['lint', 'test'], 'a PR run on main has no path in scope');
   });
 
+  test('site-only checks use the delivered diff, never skip an open check and never narrow app releases', async () => {
+    const repo = makeRepository();
+    const config = readFileSync(path.join(repo.work, 'verify-local.config.mjs'), 'utf8')
+      .replace("name: 'db',", "name: 'db', siteWhen: true,");
+    repo.commit('site-only', { 'verify-local.config.mjs': config, 'site/index.html': 'ok' });
+    repo.git(['push', '--quiet', 'origin', 'main']);
+    const run = async (...targets) => {
+      const result = await verify('release', targets.flatMap(target => ['--target', target]), repo.options);
+      return result.run.checks.find(check => check.name === 'db').result;
+    };
+    assert.equal(await run('site'), 'skipped');
+    assert.equal(await run('app', 'site'), 'unavailable');
+    assert.equal(await run('site'), 'unavailable');
+    repo.env.DB_AVAILABLE = '1';
+    assert.equal(await run('site'), 'passed');
+    assert.equal(await run('app'), 'passed');
+    repo.commit('mixed', { 'db/file.sql': 'select 1', 'site/index.html': 'changed' });
+    assert.equal(await run('site'), 'passed');
+    repo.git(['push', '--quiet', 'origin', 'main']);
+    assert.equal(await run('site'), 'passed');
+  });
+
   test('checks get a temporary directory of their own, removed with the copy', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);

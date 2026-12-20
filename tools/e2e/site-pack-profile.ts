@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 // A reference identifies a known template. It never gives a test credit for
 // passing. All six documents of every pack are still checked against the catalogue.
 type Hashes = Record<string, string>;
-type Snapshot = { files: Hashes; servedOutputs: Hashes; revision: string };
+type Snapshot = { files: Hashes; servedOutputs: Hashes; revision: string; layouts?: Hashes };
 type Reference = { revision: string; shared: string; pages: Hashes };
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const routes = [
@@ -26,6 +26,40 @@ export const packInputs = [
   'docs-src/static/scripts/generate-symbol-pages.js',
 ];
 
+// Only plain prose and the build stamp on these five independently hashed
+// assets can vary. Preserve every tag, URL, heading, button, script, style,
+// scene, condition and data attribute. Long words can break a layout.
+export function editorialLayout(html: string, version: string) {
+  const clean = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<p(?: class="(?:symbol-summary atlas-lead|atlas-scene-excerpt)")?>[^<>]+<\/p>/gi,
+    (block, code) => code ? block : block.replace(/>([^<>]+)</, (whole, prose: string) =>
+      !prose.trim() || /\S{32}/u.test(prose) ? whole : '>#<'));
+  if (!/^(?:[0-9a-f]{12}|\d{8}-\d{6})$/.test(version)) return clean;
+  return clean.replace(/(?:href="\/css\/(?:styles\.min|symbol)\.css|src="\/js\/(?:site-shell|language-dropdown|mobile-menu)\.js)\?v=([^"]+)"/g,
+    (url, stamp) => stamp === version ? url.replace('?v=' + stamp, '?v=BUILD') : url);
+}
+
+// Calculate once per SDK invocation, before discovery, not once per worker.
+// The original file hashes still qualify the run and its four-shard union.
+export function packLayouts(snapshot: Snapshot, symbols = catalog()) {
+  const layouts: Hashes = {};
+  const read = (file: string) => {
+    const bytes = readFileSync(new URL('../../' + file, import.meta.url));
+    if (createHash('sha256').update(bytes).digest('hex') !== snapshot.servedOutputs[file])
+      throw new Error('Generated file changed: ' + file);
+    return bytes.toString('utf8');
+  };
+  if (!snapshot.servedOutputs['docs/version.txt']) return layouts;
+  const version = read('docs/version.txt').trim();
+  for (const symbol of symbols) {
+    if (symbol.id === 'tiger') continue;
+    for (const path of packPaths(symbol)) {
+      const file = 'docs' + path;
+      if (snapshot.servedOutputs[file]) layouts[file] = hash(editorialLayout(read(file), version));
+    }
+  }
+  return layouts;
+}
+
 // Reuse the runner's byte hashes, including generated scripts, styles, fonts,
 // and images. A change to a shared resource conservatively expands every test.
 export function packReference(snapshot: Snapshot, symbols: SymbolPage[]): Reference {
@@ -40,7 +74,9 @@ export function packReference(snapshot: Snapshot, symbols: SymbolPage[]): Refere
   for (const symbol of symbols) {
     if (symbol.id === 'tiger') continue; // Separate journey and template.
     const html = packPaths(symbol).map(path => ['docs' + path, servedOutputs['docs' + path]]);
-    if (html.every(([, digest]) => validHash(digest))) pages[symbol.id] = hash(html);
+    if (html.every(([, digest]) => validHash(digest))) {
+      pages[symbol.id] = hash(html.map(([file, digest]) => [file, snapshot.layouts?.[file] ?? digest]));
+    }
   }
   return { revision, shared, pages };
 }
@@ -151,5 +187,6 @@ export function sharedPack(id: string) {
 // The test runner never writes or promotes a reference.
 if (import.meta.main) {
   const snapshot = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+  snapshot.layouts = packLayouts(snapshot);
   console.log(JSON.stringify(packReference(snapshot, catalog()), null, 2));
 }
