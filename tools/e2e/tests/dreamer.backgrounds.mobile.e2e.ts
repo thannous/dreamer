@@ -1,9 +1,30 @@
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { openApp } from '../test-support/open-app';
 import { homeTileSwipe, readingScrollArea, tapWhenStill, waitUntilStill } from '../native-settle';
 import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, restoreDeviceSettings, billingSettings, billingTap, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch } from '../dreamer-native-fixtures';
+
+// The play button can be live while the dialog has black icons on midnight.
+// Inspect the clock and wireless signal separately on the portrait phone pool.
+// Stay clear of the cutout, the coloured battery and the film's own header.
+async function checkFilmIcons(file: string, platform: string) {
+  if (platform !== 'ios' && platform !== 'android') throw new Error('Film bar checks require a native phone.');
+  const sharp: typeof import('sharp').default = createRequire(import.meta.url)('sharp');
+  const image = sharp(file);
+  const { width, height } = await image.metadata();
+  const strip = Math.floor(height * (platform === 'ios' ? 0.05 : 0.03));
+  for (const [left, right] of [[0.02, 0.28], [0.75, 0.87]]) {
+    const pixels = await image.clone().extract({
+      left: Math.floor(width * left), top: 0, width: Math.floor(width * (right - left)), height: strip,
+    }).removeAlpha().greyscale().raw().toBuffer();
+    // Require both near-white strokes and the night background. A blank strip,
+    // a uniform white image or a dark-on-dark bar must never qualify.
+    expect(pixels.filter(value => value >= 200).length / pixels.length).toBeGreaterThan(0.005);
+    expect(pixels.filter(value => value <= 50).length / pixels.length).toBeGreaterThan(0.5);
+  }
+}
 
 // The runner's xcrun shim binds every UI operation to this exact lease.
 function simulatorTextSize(size?: string) {
@@ -317,7 +338,8 @@ for (const mode of ['light', 'dark'] as const) {
     // Require a loaded film, not the loading mask or the fallback text.
     await expect(screen.getByTestId('film.toggle', { visible: true })).toBeEnabled({ timeout: 30_000 });
     await expect(screen.getByRole('button', 'Mettre en pause', { visible: true })).toBeVisible();
-    await app.screenshot(`native-film-${mode}-playing`);
+    const playing = await app.screenshot(`native-film-${mode}-playing`);
+    await checkFilmIcons(playing, platform);
     await tapWhenStill(close);
     await expect(close).toHaveCount(0);
     await expect(guide).toBeVisible();
