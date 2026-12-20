@@ -1,6 +1,6 @@
 import { test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { tapWhenStill } from '../native-settle';
+import { tapWhenStill, waitUntilStill } from '../native-settle';
 import { type NativeBackgroundFixtures, billingTap, billingHome, billingSettings, settingsScrollUp, billingGuest } from '../dreamer-native-fixtures';
 
 // e2e 0.23 throws ACTION_FAILED when a button exposes no value; read that as collapsed.
@@ -140,7 +140,17 @@ for (const action of ['purchase', 'restore'] as const) {
   test(`Dreamer native billing delayed ${action} is confirmed without a retry or a second Store operation`, nativeBillingOptions, async ({ app, screen, device, platform }) => {
     const fixtures = { app, screen, device, platform };
     await billingFree(fixtures);
-    if (action === 'restore') await billingTap(screen, 'btn.subscription.qa.scenario.restore_available');
+    if (action === 'restore') {
+      await billingTap(screen, 'btn.subscription.qa.scenario.restore_available');
+      if (platform === 'ios') {
+        // The asynchronous receipt detail adds a row above the controls. A delay
+        // button visible at the bottom before this update can move out of view.
+        const notice = screen.getByTestId('text.subscription.qa.actionLabel', { visible: true });
+        await settingsScrollUp(fixtures, notice);
+        await expect(notice).toHaveText('Mock scenario: restore_available');
+        await waitUntilStill(notice);
+      }
+    }
     await billingTap(screen, 'btn.subscription.qa.delayActivation');
     await billingOffer(screen);
     await billingTap(screen, `btn.paywall.${action}`);
