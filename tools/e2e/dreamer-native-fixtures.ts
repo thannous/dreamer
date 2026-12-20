@@ -1,6 +1,6 @@
 import { type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { controlCenter, tapWhenStill, waitUntilStill } from './native-settle';
+import { choiceCenter, controlCenter, sameBox, tapWhenStill, waitForNativeDismissal, waitUntilStill } from './native-settle';
 import { openApp } from './test-support/open-app';
 
 export type NativeBackgroundFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
@@ -148,10 +148,38 @@ export async function acceptAiConsent(screen: TestFixtures['screen'], platform: 
     await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
     return;
   }
-  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toBeVisible();
-  // The card slides in: a tap while it moves is lost (2026-11-05, iOS core loop).
-  await tapWhenStill(screen.getByTestId('btn.aiConsent.accept', { visible: true }));
-  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
+  const modal = screen.getByTestId('modal.aiConsent', { visible: true });
+  await expect(modal).toBeVisible();
+  await expect(screen.getByTestId('component.aiConsent.card', { visible: true })).toBeVisible();
+  // agent-device 0.22.7 rejects the exposed button on this iOS modal before dispatch.
+  // Never swipe the backdrop (it declines). The caller also checks the requested AI result.
+  await tapIosChoice(screen, 'btn.aiConsent.accept');
+  await expect(modal).toHaveCount(0);
+  await waitForNativeDismissal(modal);
+}
+
+async function tapIosChoice(screen: TestFixtures['screen'], id: 'btn.aiConsent.accept' | 'btn.dreamCaptureSeal.readLater') {
+  const otherId = id === 'btn.aiConsent.accept' ? 'btn.aiConsent.decline' : 'btn.dreamCaptureSeal.readNow';
+  const choice = screen.getByTestId(id, { visible: true });
+  const other = screen.getByTestId(otherId, { visible: true });
+  await expect(choice).toHaveCount(1);
+  await expect(choice).toBeEnabled();
+  await expect(other).toHaveCount(1);
+  const otherFrame = await waitUntilStill(other);
+  const frame = await waitUntilStill(choice);
+  await expect(choice).toBeEnabled();
+  expect(sameBox(otherFrame, await other.boundingBox())).toBe(true);
+  await screen.tapAt(choiceCenter(frame, otherFrame));
+}
+
+export async function chooseReadLater(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
+  if (platform === 'ios') {
+    // The seal exposes the "Later" text as a separate receiver over its own button.
+    await tapIosChoice(screen, 'btn.dreamCaptureSeal.readLater');
+    await expect(screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true })).toHaveCount(0);
+  } else {
+    await screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true }).tap();
+  }
 }
 
 /**

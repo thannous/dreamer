@@ -4,6 +4,7 @@ import { test as base, type Device } from '@e2e-dev/mobile';
 import { credentials, expect, type TestFixtures } from 'e2e';
 import { readNativeBackendState, type NativeBackendState } from './native-backend-state';
 import { tapWhenStill } from './native-settle';
+import { chooseReadLater } from './dreamer-native-fixtures';
 
 const { Client } = createRequire(import.meta.url)('pg');
 
@@ -337,7 +338,7 @@ export async function nativeSave(fixtures: NativeFixtures, story: string) {
   const later = screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true });
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   await expect.poll(async () => (await later.count()) + (await detail.count())).toBeGreaterThan(0);
-  if (await later.count()) await later.tap();
+  if (await later.count()) await chooseReadLater(screen, fixtures.platform);
   await nativeTranscript(screen, story);
 }
 

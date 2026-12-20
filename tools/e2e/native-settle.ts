@@ -45,6 +45,32 @@ export function controlCenter(box: Box) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/** Reject an ambiguous touch before choosing one of two opposing actions. */
+export function choiceCenter(choice: Box, other: Box) {
+  const point = controlCenter(choice);
+  controlCenter(other);
+  if (other && point.x >= other.x && point.x <= other.x + other.width
+    && point.y >= other.y && point.y <= other.y + other.height) {
+    throw new Error('The two choices overlap at the touch point.');
+  }
+  return point;
+}
+
+/** iOS Capture takes touches above its frame. Leave a full target clear, as in account restore. */
+export function trendsClearanceSwipe(control: Box, tab: Box, page: Box) {
+  if (!tab || !page) throw new Error('Missing Trends navigation geometry.');
+  const center = controlCenter(control);
+  controlCenter(tab);
+  controlCenter(page);
+  const limit = tab.y - 44;
+  if (center.y < limit) return null;
+  const x = page.x + page.width * 0.85;
+  const from = Math.min(limit, page.y + page.height) - 24;
+  const to = Math.max(page.y + 64, from - (center.y - limit) - 80);
+  if (to >= from) throw new Error('No room to scroll above Capture.');
+  return { from: { x, y: from }, to: { x, y: to }, duration: 700 };
+}
+
 /**
  * Taps a control once it holds still. iOS takes a tap on a page that still glides after a scroll
  * for a touch that only stops it, and agent-device refuses a control on an Android sheet still

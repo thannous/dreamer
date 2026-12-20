@@ -1,6 +1,6 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
+import { readingScrollArea, tapWhenStill, trendsClearanceSwipe, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
 import { recordSkyFrames } from '../test-support/sky-frames';
@@ -466,7 +466,23 @@ test('a guest can leave a personal note, return to its draft and save it', {
   const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
   await expect(entry).toHaveCount(1);
   await entry.tap();
-  await screen.scrollUntilVisible(note);
+  // The journal can still be on screen when the tap returns. Wait for this story
+  // before scrolling the reading, and remeasure the dock as the cover moves away.
+  const page = screen.getByTestId('screen.dreamDetail', { visible: true });
+  const reading = screen.getByTestId('journal.detail.readingScroll', { visible: true });
+  const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+  await expect(page).toBeVisible();
+  await expect(transcript).toContainText(story.slice(1));
+  await expect(reading).toBeVisible();
+  for (let swipe = 0; swipe < 4; swipe += 1) {
+    await waitUntilStill(reading);
+    if (await note.isVisible()) break;
+    const area = await readingScrollArea(page, dock);
+    await screen.swipe({ from: { x: area.x, y: area.bottom - 32 },
+      to: { x: area.x, y: area.top + (area.bottom - area.top) / 4 }, duration: 450 });
+  }
+  await expect(note).toBeVisible();
+  await waitUntilStill(note);
   await expect(note).toHaveValue(draft);
   await app.screenshot('personal-note-draft-restored');
   await billingTap(screen, 'dream.note.save');
@@ -606,7 +622,22 @@ test('Dreamer release every destination opens in system dark mode', {
   }
   await expect(screen.getByTestId('trends.expand.passages')).toHaveCount(0);
   await expect(screen.getByTestId('trends.aurora')).toHaveCount(0);
-  await billingTap(screen, 'trends.voyage.print');
+  // A visible row can still be under the floating Capture tab. Keep the actual
+  // tap semantic and only scroll when its measured center is in the way.
+  const voyage = async (id: 'trends.voyage.print' | 'trends.voyage.map', direction: 'down' | 'up' = 'down') => {
+    if (platform !== 'ios') return billingTap(screen, id, direction);
+    const target = screen.getByTestId(id, { visible: true });
+    const capture = screen.getByTestId('tab.addDream', { visible: true });
+    const page = screen.getByTestId('screen.trends', { visible: true });
+    await screen.scrollUntilVisible(target, { direction });
+    for (let drag = 0; drag <= 2; drag += 1) {
+      const swipe = trendsClearanceSwipe(await waitUntilStill(target), await capture.boundingBox(), await page.boundingBox());
+      if (!swipe) return target.tap();
+      if (drag === 2) throw new Error('Capture still covers the Trends destination.');
+      await screen.swipe(swipe);
+    }
+  };
+  await voyage('trends.voyage.print');
   await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });
   await shown('trends.print', 'monthly-print');
   await expect(screen.getByTestId('trends.print.title', { visible: true })).toBeVisible();
@@ -615,9 +646,9 @@ test('Dreamer release every destination opens in system dark mode', {
     await shown('trends.print.engraving', 'previous-print');
   }
   // Close the album before tapping the map. A tall print can leave that button under the floating tab bar.
-  await billingTap(screen, 'trends.voyage.print', 'up');
+  await voyage('trends.voyage.print', 'up');
   await expect(screen.getByTestId('trends.print')).toHaveCount(0);
-  await billingTap(screen, 'trends.voyage.map', 'up');
+  await voyage('trends.voyage.map', 'up');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);
   await shown('trends.sky.canvas', 'orbital-sky-dark');

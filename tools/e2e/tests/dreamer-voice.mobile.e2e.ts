@@ -1,6 +1,7 @@
 import { afterEach, test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
 import { injectAndroidMicrophone, voiceInputUnavailable } from '../native-voice-input';
+import { chooseReadLater } from '../dreamer-native-fixtures';
 import { nativeDismissCaptureKeyboard, nativeGuest, nativeJournal, nativeTranscript } from '../native-backend-fixtures';
 
 type VoiceFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
@@ -75,12 +76,12 @@ async function startMicrophone({ app, screen }: VoiceFixtures) {
   if (await allow.count()) await allow.tap();
 }
 
-async function expectSavedOnceAfterRestart({ app, screen, device }: VoiceFixtures, story: string) {
+async function expectSavedOnceAfterRestart({ app, screen, device, platform }: VoiceFixtures, story: string) {
   await tap(screen, 'btn.saveDream');
   const readLater = screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true });
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   await expect.poll(async () => (await readLater.count()) + (await detail.count())).toBeGreaterThan(0);
-  if (await readLater.count()) await readLater.tap();
+  if (await readLater.count()) await chooseReadLater(screen, platform);
   await nativeTranscript(screen, story);
   await nativeJournal(screen);
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true })).toHaveCount(1);

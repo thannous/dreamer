@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sameBox, readingScrollArea, controlCenter } from './native-settle.ts';
+import { sameBox, readingScrollArea, controlCenter, choiceCenter, trendsClearanceSwipe } from './native-settle.ts';
 
 test('a native control holds still only at the same place and size, within a pixel', () => {
   const box = { x: 16, y: 412.33, width: 343, height: 62 };
@@ -21,6 +21,30 @@ test('a sheet tap uses the measured center and refuses unusable geometry', () =>
     { ...box, width: 0 }, { ...box, height: Infinity }, { ...box, height: -1 }]) {
     assert.throws(() => controlCenter(invalid), /geometry/);
   }
+});
+
+test('a measured choice cannot also hit the opposite answer', () => {
+  const button = { x: 14, y: 120, width: 300, height: 48 };
+  const alternate = { ...button, y: 178 };
+  assert.deepEqual(choiceCenter(button, alternate), { x: 164, y: 144 });
+  assert.throws(() => choiceCenter(button, { ...alternate, y: 137 }), /overlap/);
+  assert.throws(() => choiceCenter(null, alternate), /geometry/);
+  assert.throws(() => choiceCenter(button, null), /geometry/);
+});
+
+test('a Trends control must clear the raised iOS Capture tab before a semantic tap', () => {
+  const page = { x: 0, y: 0, width: 402, height: 874 };
+  const tab = { x: 172, y: 741, width: 58, height: 58 };
+  const control = { x: 12, y: 740, width: 378, height: 54 };
+  const swipe = trendsClearanceSwipe(control, tab, page);
+  assert.ok(swipe.from.y < tab.y - 44 && swipe.to.y > page.y);
+  assert.ok(swipe.from.y - swipe.to.y > 767 - (741 - 44));
+  assert.equal(swipe.from.x, swipe.to.x);
+  assert.ok(swipe.from.x > tab.x + tab.width && swipe.from.x < page.width);
+  assert.equal(trendsClearanceSwipe({ ...control, y: 610 }, tab, page), null);
+  assert.ok(trendsClearanceSwipe({ ...control, y: 670 }, tab, page));
+  assert.throws(() => trendsClearanceSwipe(control, null, page), /geometry/);
+  assert.throws(() => trendsClearanceSwipe(control, { ...tab, y: 60 }, page), /room/);
 });
 
 test('the first swipe on a dream cover needs no dock and the next swipe stays above it', async () => {

@@ -1,6 +1,6 @@
 import { test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { leaveGuidedStories } from '../dreamer-native-fixtures';
+import { acceptAiConsent, leaveGuidedStories } from '../dreamer-native-fixtures';
 import { readingScrollArea } from '../native-settle';
 
 // e2e 0.23 throws ACTION_FAILED when a button exposes no value; read that as collapsed.
@@ -123,8 +123,7 @@ if (process.env.E2E_PERSONAS === '1') {
         previousFrame = currentFrame;
         return stableReads >= 2;
       }).toBe(true);
-      await accept.tap();
-      await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
+      await acceptAiConsent(screen, platform);
     }
     if (reading !== 'none') {
       // The pending reading can move the transcript when its result arrives.
@@ -255,7 +254,7 @@ if (process.env.E2E_PERSONAS === '1') {
       if (platform === 'ios') {
         await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toBeVisible();
         await expect(screen.getByTestId('component.aiConsent.card', { visible: true })).toBeVisible();
-        await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
+        await acceptAiConsent(screen, platform);
       }
       await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
       const savedQuestion = screen.getByText(question, { exact: true, visible: true });

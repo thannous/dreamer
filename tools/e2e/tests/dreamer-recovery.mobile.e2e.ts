@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { expect, type TestFixtures } from 'e2e';
+import { acceptAiConsent } from '../dreamer-native-fixtures';
 import { test, nativeLogin, nativeJournal } from '../native-backend-fixtures';
 
 // These journeys run in an identified local-backend Release. They use real
@@ -40,20 +41,6 @@ async function openDream(screen: TestFixtures['screen'], journalId: number) {
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
 }
 
-async function acceptAi(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
-  // Android asks nothing since 2026-10-29: the AI action itself records the grant.
-  if (platform === 'android') {
-    await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
-    return;
-  }
-  // AiConsentModalHost is mounted for Dreamer, so consent is the Noctalia modal, not a system alert.
-  // Do not scroll: a swipe on the dimmed overlay declines.
-  const modal = screen.getByTestId('modal.aiConsent', { visible: true });
-  await expect(modal).toBeVisible();
-  await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
-  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
-}
-
 test('Dreamer queued real analysis survives process restart and completes once with one quota claim', recoveryOptions, async ({ app, screen, device, platform, backend }) => {
   const fixtures = { app, screen, device, platform };
   const token = backend.state.proxy.controlToken;
@@ -79,7 +66,7 @@ test('Dreamer queued real analysis survives process restart and completes once w
     await nativeLogin(fixtures);
     await openDream(screen, journalId);
     await tap(screen, 'btn.dream.primaryCta');
-    await acceptAi(screen, platform);
+    await acceptAiConsent(screen, platform);
     await expect.poll(async () => (await control(token)).analysisDispatches, { timeout: 30_000 }).toBeGreaterThan(0);
     const pending = await admin.from('ai_jobs').select('id,job_type,status,client_request_id,quota_claimed').eq('dream_id', dreamId);
     expect(pending.error).toBeNull();
@@ -182,7 +169,7 @@ test('Dreamer real chat retries a lost completion without duplicate messages or 
   // The iPhone composer keeps Send above its open keyboard.
   if (platform === 'android') await device.dismissKeyboard();
   await tap(screen, 'chat.button.send');
-  await acceptAi(screen, platform);
+  await acceptAiConsent(screen, platform);
   const retry = screen.getByRole('button', 'Try again', { visible: true });
   await expect(retry).toBeVisible({ timeout: 45_000 });
   const interrupted = await control(token);

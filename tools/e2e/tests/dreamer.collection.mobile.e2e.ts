@@ -1,6 +1,6 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingSettings, billingGuest, restoreDeviceSettings } from '../dreamer-native-fixtures';
+import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingSettings, billingGuest, chooseReadLater, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
 
@@ -17,7 +17,7 @@ async function collection633Start(fixtures: NativeBackgroundFixtures) {
   const story = 'PR633 native: a glass beach under an enormous moon.';
   await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
   await screen.getByTestId('btn.saveDream', { visible: true }).tap();
-  await screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true }).tap();
+  await chooseReadLater(screen, fixtures.platform);
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
   // iOS exposes a separate drop cap and an object-replacement marker in the transcript.
   await expect(screen.getByTestId('text.dreamDetail.transcript')).toContainText(story.slice(1));

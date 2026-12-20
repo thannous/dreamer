@@ -1,4 +1,5 @@
 import { expect } from 'e2e';
+import { chooseReadLater } from '../dreamer-native-fixtures';
 import { readingScrollArea, waitForNativeDismissal } from '../native-settle';
 import {
   test,
@@ -81,7 +82,7 @@ test('Dreamer native first capture survives a mode switch and restart with exact
     await expect(consent).toHaveCount(0);
   }
   await expect.poll(async () => (await later.count()) + (await detail.count())).toBeGreaterThan(0);
-  if (await later.count()) await later.tap();
+  if (await later.count()) await chooseReadLater(screen, platform);
   await nativeTranscript(screen, story);
   await nativeJournal(screen);
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true })).toHaveCount(1);
@@ -151,7 +152,7 @@ test('Dreamer native capture reviews its original story and saves an added detai
     await waitForNativeDismissal(consent);
   }
   await expect.poll(async () => (await later.count()) + (await dream.count())).toBeGreaterThan(0);
-  if (await later.count()) await later.tap();
+  if (await later.count()) await chooseReadLater(screen, platform);
   const reviewedStory = `${story}\n\n${detail}`;
   await nativeTranscript(screen, reviewedStory);
   await nativeJournal(screen);
