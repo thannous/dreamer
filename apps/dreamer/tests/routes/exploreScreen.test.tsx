@@ -29,6 +29,7 @@ jest.mock('react-native', () => {
       mockWindowListeners.set(event, callback);
       return { remove: () => mockWindowListeners.delete(event) };
     } },
+    Image: () => <span />,
     Modal: ({ children, onRequestClose }: any) => <div role="dialog"><button data-testid="sheet-dismiss" onClick={onRequestClose}>Dismiss</button>{children}</div>,
     Platform: {
       get OS() {
@@ -111,7 +112,6 @@ jest.mock('@/apps/dreamer/features/badges/CollectionEntry', () => ({
   useCollectionEntrySummary: () => 'collection.summary',
 }));
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
-jest.mock('@/apps/dreamer/features/journal/ui/JournalPaintingEdge', () => ({ JournalPaintingEdge: () => null }));
 jest.mock('expo-linear-gradient', () => ({
   LinearGradient: ({ testID }: any) => <div data-testid={testID} />,
 }));
