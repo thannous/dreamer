@@ -7,7 +7,8 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
 import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
 import { TrendsSkyPoster } from '@/apps/dreamer/features/trends/TrendsSkyPoster';
-import { ConstellationLayer } from '@/apps/dreamer/features/trends/TrendsSkyField';
+import { ConstellationLayer, placeStars, StarField } from '@/apps/dreamer/features/trends/TrendsSkyField';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { shareViewImage } from '@/apps/dreamer/features/journal/share/shareViewImage';
 import { planSkyReplay } from '@/apps/dreamer/features/trends/sky';
 import * as crystalPaths from '@/apps/dreamer/features/trends/crystalPaths';
@@ -96,6 +97,21 @@ const screenFor = (props: SkyProps = {}) => (
 );
 const renderView = (props: SkyProps = {}) => render(screenFor(props));
 const renderSky = (onOpenDream: (dream: DreamAnalysis) => void) => renderView({ onOpenDream }).getByTestId('trends.sky.canvas');
+
+it('reveals only the chronological prefix if the lens changes while scrolling to a replay', () => {
+  const { placed } = placeStars(sky, 320, false);
+  const preview = (bright: DreamAnalysis) => (
+    <StarField placed={placed} shown={1} width={320} lit={false} reduced={false} focus={null}
+      bright={new Set([getDreamIdentityKey(bright)])} />
+  );
+  const view = render(preview(newer));
+  const halos = () => view.UNSAFE_root.findAll(node => node.type === Circle && node.props.testID === 'trends.sky.halo');
+  expect(halos()).toHaveLength(0);
+  expect(view.getByTestId('trends.sky.stars.dimmed')).toBeTruthy();
+  view.rerender(preview(older));
+  expect(halos()).toHaveLength(1);
+  expect(view.queryByTestId('trends.sky.stars.dimmed')).toBeNull();
+});
 
 it('looks for a pair only when opening the map and reuses it while the map stays open', () => {
   const findPair = jest.fn(() => ({ stars: [0, 1] as [number, number], reason: 'memory' as const }));
