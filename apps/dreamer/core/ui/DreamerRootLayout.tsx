@@ -583,9 +583,13 @@ function RootLayoutNav({
         pendingAuthDestination,
         });
       const currentPath = pathnameRef.current ?? pathname;
-      // The welcome screen is still unfinished while a guest checks their email.
-      if (decision.reason === 'onboarding' && !user && currentPath === '/settings'
-        && searchParams.section === 'account' && searchParams.auth === 'signin') return;
+      // A guest may return from email before finishing the welcome screen.
+      // Let the recovery route validate the link even when the OS resumes the app.
+      const isInPasswordReset = isPasswordResetPath(currentPath);
+      if (decision.reason === 'onboarding' && !user) {
+        if (isInPasswordReset) return;
+        if (currentPath === '/settings' && searchParams.section === 'account' && searchParams.auth === 'signin') return;
+      }
       // Permission dialogs, store sheets and email verification background the app.
       // The mounted capture, offer, detail or account settings owns the intent;
       // replacing it would unmount an editor or verification dialog in progress.
@@ -606,7 +610,6 @@ function RootLayoutNav({
         currentPath?.includes('/settings') ||
         currentPath?.startsWith('/settings') ||
         pathname?.startsWith('/settings');
-      const isInPasswordReset = isPasswordResetPath(currentPath);
       const isInPaywall = currentPath === '/paywall';
       const isInJournalList =
         currentPath === '/journal' ||
