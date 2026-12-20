@@ -1,6 +1,6 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingSettings, billingGuest, chooseReadLater, restoreDeviceSettings } from '../dreamer-native-fixtures';
+import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingSettings, billingGuest, chooseReadLater, openFloatingTab, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
 
@@ -25,8 +25,8 @@ async function collection633Start(fixtures: NativeBackgroundFixtures) {
   await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
 }
 
-async function collection633Open(screen: TestFixtures['screen']) {
-  await screen.getByTestId('tab.explore', { visible: true }).tap();
+async function collection633Open({ screen, platform }: Pick<TestFixtures, 'screen' | 'platform'>) {
+  await openFloatingTab(screen, platform, 'tab.explore');
   await screen.getByTestId('btn.explore.collection', { visible: true }).tap();
   await expect(screen.getByTestId('screen.collection', { visible: true })).toBeVisible();
   await expect(screen.getByTestId('collection.summary.count')).toHaveText('1 card of 43');
@@ -49,7 +49,7 @@ for (const offline of [false, true]) {
       restore.airplane = true;
       await device.setAirplaneMode(true);
     }
-    const collectionFrame = await collection633Open(screen);
+    const collectionFrame = await collection633Open(fixtures);
     await expect(screen.getByRole('button', 'New Bronze card: Night Journal. Ready to reveal.', { visible: true })).toBeVisible();
     await app.screenshot(`pr633-${offline ? 'offline' : 'online'}-grid`);
     await screen.getByTestId('collection.summary.new', { visible: true }).tap();

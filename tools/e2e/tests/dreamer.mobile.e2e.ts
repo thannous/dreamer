@@ -5,7 +5,7 @@ import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
 import { recordSkyFrames } from '../test-support/sky-frames';
 import { recordAndroidMemory } from '../test-support/android-memory';
-import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
+import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, openFloatingTab, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
 
@@ -333,15 +333,33 @@ async function releaseJournalFromDream(screen: TestFixtures['screen'], platform:
   const back = screen.getByTestId('btn.navigateJournal', { visible: true });
   await screen.scrollUntilVisible(back, { direction: 'up' });
   if (platform === 'ios') {
-    // The first dream's illustration lands about half a minute after its reading, around the end
-    // of the conversation. Its plate mounts above the reading and carries the header off the
-    // screen: on 7b6237516 a tap sent 69 ms after the scroll opened the picture instead of going
-    // back. The journey waits for the plate, then reaches Back again. Android never showed it.
-    // Only the plate's picture carries this id; the page's illustration id is shared with the
-    // painting wait and the failure card lower in the reading.
-    await expect.poll(() => screen.getByTestId('btn.journal.illustration.expand', { visible: true }).count(),
-      { timeout: 45_000, message: 'the first dream never received its illustration plate' }).toBeGreaterThan(0);
+    // In 4.2 the painting leaves the seal for the plate only after the reader
+    // brings the seal into view. At the header it can wait there indefinitely.
+    const picture = screen.getByTestId('btn.journal.illustration.expand');
+    const artwork = screen.getByTestId('component.dreamDetail.savedMoment.artwork');
+    const page = screen.getByTestId('screen.dreamDetail', { visible: true });
+    const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+    const scroll = screen.getByTestId('journal.detail.readingScroll', { visible: true });
+    let gestures = 0;
+    await expect.poll(async () => {
+      if (await picture.count()) return true;
+      if (gestures < 3 && await artwork.count()) {
+        await waitUntilStill(scroll);
+        const { x, top, bottom } = await readingScrollArea(page, dock);
+        const seal = await screen.getByTestId('component.savedDream.sealWindow').boundingBox();
+        const y = seal && seal.y + seal.height / 2;
+        if (!y || y > bottom - 32) {
+          gestures += 1;
+          await screen.swipe({ from: { x, y: bottom - 32 },
+            to: { x, y: top + (bottom - top) / 2 }, duration: 650 });
+        }
+      }
+      return false;
+    }, { intervals: [600], timeout: 45_000, message: 'the first dream never received its illustration plate' }).toBe(true);
+    // Keep checking the actual picture. A wait or failure card cannot satisfy this.
     await screen.scrollUntilVisible(back, { direction: 'up' });
+    await expect(screen.getByTestId('btn.journal.illustration.expand', { visible: true })).toBeVisible();
+    await waitUntilStill(back);
   }
   const returnTab = screen.getByTestId('journal.detail.returnTab', { visible: true });
   if (await returnTab.count()) await returnTab.tap();
@@ -545,7 +563,7 @@ test('Dreamer release guest reads its first dream and asks one question that sur
   await app.restart();
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await billingHome(screen);
-  await screen.getByTestId('tab.journal', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.journal');
   const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
   await expect(entry).toHaveCount(1);
   await entry.tap();
@@ -602,7 +620,7 @@ test('Dreamer release every destination opens in system dark mode', {
   await shown('screen.recording', 'capture-dark');
   await billingHome(screen);
   await shown('screen.home', 'home-dark');
-  await screen.getByTestId('tab.journal', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.journal');
   await shown('screen.journal', 'journal-dark');
   const search = screen.getByTestId('input.searchDreams', { visible: true });
   await search.fill('zzqx');
@@ -612,7 +630,7 @@ test('Dreamer release every destination opens in system dark mode', {
   await billingTap(screen, 'btn.empty.clearFilters');
   await expect(search).toHaveValue('');
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true }).first()).toBeVisible();
-  await screen.getByTestId('tab.stats', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.stats');
   await shown('screen.trends', 'trends-dark');
   await screen.scrollUntilVisible(screen.getByTestId('trends.orbit.summary', { visible: true }));
   await shown('trends.orbit.scene', 'planetarium');
@@ -652,7 +670,7 @@ test('Dreamer release every destination opens in system dark mode', {
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);
   await shown('trends.sky.canvas', 'orbital-sky-dark');
-  await screen.getByTestId('tab.explore', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.explore');
   await shown('screen.explore', 'explore-dark');
   await billingTap(screen, 'btn.explorer.symbols');
   await shown('screen.symbolDictionary', 'symbols-dark');

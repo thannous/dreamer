@@ -51,6 +51,22 @@ export async function billingHome(screen: TestFixtures['screen']) {
   await expect(screen.getByTestId('screen.home', { visible: true })).toBeVisible();
 }
 
+/** iOS lists content behind the floating tab bar as the receiver of the tab's tap. */
+export async function openFloatingTab(screen: TestFixtures['screen'], platform: TestFixtures['platform'],
+  id: 'tab.journal' | 'tab.stats' | 'tab.explore') {
+  const tab = screen.getByTestId(id, { visible: true });
+  if (platform !== 'ios') return tab.tap();
+  const to = { 'tab.journal': 'screen.journal', 'tab.stats': 'screen.trends', 'tab.explore': 'screen.explore' };
+  const page = screen.getByTestId(to[id], { visible: true });
+  const capture = screen.getByTestId('tab.addDream', { visible: true });
+  await expect(page).toHaveCount(0);
+  await expect(capture).toHaveCount(1);
+  await expect(tab).toHaveCount(1);
+  await expect(tab).toBeEnabled();
+  await screen.tapAt(choiceCenter(await waitUntilStill(tab), await capture.boundingBox()));
+  await expect(page).toBeVisible();
+}
+
 export async function billingSettings(screen: TestFixtures['screen']) {
   await billingHome(screen);
   await screen.getByTestId('btn.header.home.settings', { visible: true }).tap();
