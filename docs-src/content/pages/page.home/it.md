@@ -241,7 +241,7 @@
       "question": "Perso, al riparo o in esplorazione?"
     }
   },
-  "landingAllSymbols": "Esplora tutti i 240 simboli"
+  "landingAllSymbols": "Esplora tutti i {symbolCount} simboli"
 }
 ---
 
@@ -259,11 +259,11 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="L’app in sei punti">
                 <div><dt>Inserimento</dt><dd>A voce o per iscritto</dd></div>
-                <div><dt>Offline</dt><dd>Scrittura, e voce su Android 13+ compatibile</dd></div>
+                <div><dt>Offline</dt><dd>Testo e voce</dd></div>
                 <div><dt>Analisi</dt><dd>Simboli, emozioni, temi</dd></div>
                 <div><dt>Immagine</dt><dd>Un’illustrazione della scena</dd></div>
                 <div><dt>Gratis</dt><dd>Registrazioni illimitate</dd></div>
-                <div><dt>Dati</dt><dd>Crittografati in transito, mai venduti</dd></div>
+                <div><dt>Dati</dt><dd>Crittografati e privati</dd></div>
             </dl>
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
@@ -292,7 +292,7 @@
                 <span class="oh-index" aria-hidden="true">7:14</span>
                 <h2 class="oh-h2">Dizionario dei simboli dei sogni</h2>
             </div>
-            <p class="oh-lede">Cosa può significare volare sull’acqua? Rileggi il sogno ed esplora i 240 simboli del dizionario pensando a ciò che hai provato.</p>
+            <p class="oh-lede">Cosa significano i simboli dei tuoi sogni? Scegli un’immagine ed esplora ciò che evoca in te.</p>
         </div>
 
         <!-- landing:symbols -->
@@ -353,11 +353,6 @@
                 </div>
             </details>
         </div>
-        <p class="oh-readout reveal">
-            <span class="oh-readout-item" data-local-time hidden><span class="oh-readout-label">Ora locale</span> <time class="oh-readout-value"></time></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Il momento giusto per annotarlo</span> <span class="oh-readout-value">Appena sveglio</span></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Prezzo</span> <span class="oh-readout-value">Gratis, Plus facoltativo</span></span>
-        </p>
     </section>
 
     <!-- Plans -->
@@ -386,16 +381,20 @@
                 <div class="oh-plan-head">
                     <span class="oh-plan-tag">Piano a pagamento</span>
                     <h3>Noctalia Plus</h3>
-                    <div class="oh-plan-price">Prezzo indicato nello store</div>
-                    <p class="oh-plan-desc">Sogni, analisi e chat illimitati.</p>
+                    <div class="oh-plan-price">Abbonamento mensile o annuale</div>
+                    <p class="oh-plan-desc">Il prezzo dipende dal Paese del tuo account App Store o Google Play. <a href="/it/prezzi#price">Dove trovo il prezzo?</a></p>
                 </div>
                 <ul>
-                    <li>Analisi dei sogni illimitate, ognuna con un’immagine</li>
-                    <li>Chat illimitata con uso ragionevole: fino a 100 messaggi di approfondimento per sogno</li>
-                    <li>Sintesi a 360° alla fine di un’esplorazione guidata</li>
+                    <li>Analisi dei sogni senza limite mensile</li>
+                    <li>Fino a 10 analisi e 10 illustrazioni in 24 ore</li>
+                    <li aria-details="plus-fair-use">Chat illimitata<sup>*</sup></li>
+                    <li>Un riepilogo della conversazione sul tuo sogno, con le emozioni emerse e una domanda per la giornata</li>
                 </ul>
                 <a href="#download" class="oh-plan-cta">Vedi Noctalia Plus</a>
-                <p class="oh-plan-note">L’App Store e Google Play mostrano il prezzo, il periodo di fatturazione e le condizioni applicabili prima dell’acquisto.</p>
+                <details class="oh-plan-note" id="plus-fair-use">
+                    <summary>* Nel rispetto dei limiti di utilizzo corretto <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>Fino a 100 messaggi di approfondimento per sogno.</p>
+                </details>
             </div>
         </div>
     </section>

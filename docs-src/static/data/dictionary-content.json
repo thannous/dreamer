@@ -7,13 +7,11 @@
     "twitter_title": "Free Dream Dictionary A–Z | {symbolCount} Dream Symbols",
     "twitter_description": "Look up {symbolCount} dream symbols for free. Search by scene, from losing teeth to being chased, and compare possible meanings with how you felt in the dream.",
     "h1_text": "Dream dictionary A–Z",
-    "intro_paragraph": "Search {symbolCount} symbols for free. Try a scene like “losing teeth” or “being chased”.",
     "hero_search_placeholder": "Search a symbol (water, snake, falling…)",
     "sticky_search_placeholder": "Search a symbol (water, snake, falling…)",
     "no_results_text": "No symbols found for",
     "browse_by_category": "Browse by Category",
     "priority_links_heading": "Most searched",
-    "priority_links_intro": "Start with three of the most searched dream symbols and pick the situation closest to your dream.",
     "priority_links": [
       {
         "label": "Teeth falling out",
@@ -32,7 +30,6 @@
       }
     ],
     "section_heading": "Symbols starting with",
-    "ask_yourself_label": "Ask yourself:",
     "cta_title": "Save every dream and see which symbols come back.",
     "cta_subtitle": "Speak or type your dream when you wake up. Noctalia brings together the symbol dictionary and our guides so you can read the dream in its own context.",
     "cta_button": "Analyze My Dream",
@@ -148,13 +145,11 @@
     "twitter_title": "Dictionnaire des rêves de A à Z",
     "twitter_description": "{symbolCount} symboles de rêves avec significations, exemples et questions personnelles.",
     "h1_text": "Dictionnaire des rêves de A à Z",
-    "intro_paragraph": "Cherchez le symbole qui vous est resté au réveil : eau, dents, porte, hôpital, loup, maison ou action répétée. Ce dictionnaire des rêves de A à Z rassemble {symbolCount} symboles avec significations rapides, questions de réflexion et thèmes liés pour passer d’une définition générale au contexte de votre propre rêve.",
     "hero_search_placeholder": "Rechercher un symbole (eau, serpent, chute…)",
     "sticky_search_placeholder": "Rechercher un symbole (eau, serpent, chute…)",
     "no_results_text": "Aucun symbole trouvé pour",
     "browse_by_category": "Parcourir par catégorie",
     "priority_links_heading": "Les plus cherchés",
-    "priority_links_intro": "Commencez par trois symboles très recherchés et choisissez la situation la plus proche de votre rêve.",
     "priority_links": [
       {
         "label": "Rêver de perdre ses dents",
@@ -173,7 +168,6 @@
       }
     ],
     "section_heading": "Symboles commençant par",
-    "ask_yourself_label": "À vous demander :",
     "cta_title": "Notez chaque rêve et repérez les symboles qui reviennent.",
     "cta_subtitle": "Dictez ou écrivez votre rêve au réveil. Noctalia réunit le dictionnaire des symboles et nos guides pour que vous puissiez le relire dans son contexte.",
     "cta_button": "Analyser mon rêve",
@@ -252,13 +246,11 @@
     "twitter_title": "50 sueños y su significado",
     "twitter_description": "Diccionario de sueños con {symbolCount} símbolos, significados y ejemplos.",
     "h1_text": "50 sueños y su significado, en un diccionario de {symbolCount} símbolos",
-    "intro_paragraph": "Si buscas 50 sueños y su significado, empieza por el símbolo exacto que recuerdas: hospital, lobo, puerta, agua, inundación, casa o animales. Este diccionario reúne {symbolCount} símbolos con una respuesta rápida, preguntas personales y enlaces a temas relacionados.",
     "hero_search_placeholder": "Buscar un símbolo (agua, serpiente, caída…)",
     "sticky_search_placeholder": "Buscar un símbolo (agua, serpiente, caída…)",
     "no_results_text": "Ningún símbolo encontrado para",
     "browse_by_category": "Explorar por categoría",
     "section_heading": "Símbolos que empiezan con",
-    "ask_yourself_label": "Pregúntate:",
     "cta_title": "Guarda cada sueño y mira qué símbolos se repiten.",
     "cta_subtitle": "Dicta o escribe tu sueño al despertar. Noctalia reúne el diccionario de símbolos y nuestras guías para que lo releas en su contexto.",
     "cta_button": "Analizar mi sueño gratis",
@@ -337,13 +329,11 @@
     "twitter_title": "Traumdeutung kostenlos – Lexikon A–Z mit {symbolCount} Symbolen",
     "twitter_description": "Was bedeutet dein Traum? Durchsuche {symbolCount} Traumsymbole von A bis Z ohne Anmeldung. Vergleiche etwa Zahnausfall, Verfolgung oder Fallen mit deiner eigenen Szene.",
     "h1_text": "Lexikon der Traumdeutung A–Z",
-    "intro_paragraph": "Durchsuche {symbolCount} Traumsymbole ohne Anmeldung. Probiere „Zähne verlieren“ oder „verfolgt werden“.",
     "hero_search_placeholder": "Traumsymbol suchen (Wasser, Tür, Wolf…)",
     "sticky_search_placeholder": "Traumsymbol suchen (Wasser, Tür, Wolf…)",
     "no_results_text": "Keine Symbole gefunden für",
     "browse_by_category": "Nach Kategorie durchsuchen",
     "priority_links_heading": "Welche Szene hast du geträumt?",
-    "priority_links_intro": "Schlag dein Traumsymbol von A bis Z nach oder wähle ein Beispiel. Achte darauf, was du im Traum gefühlt hast.",
     "priority_links": [
       {
         "label": "Zähne verlieren",
@@ -372,7 +362,6 @@
       }
     ],
     "section_heading": "Symbole mit",
-    "ask_yourself_label": "Frage dich:",
     "cta_title": "Halte jeden Traum fest. Erkunde, was er für dich bedeuten könnte.",
     "cta_subtitle": "Sprich oder tippe deinen Traum. Noctalia vereint das Traumlexikon und unsere Ratgeber, damit du ihn im Zusammenhang verstehen kannst.",
     "cta_button": "Traum mit Noctalia analysieren",
@@ -517,13 +506,11 @@
     "twitter_title": "Dizionario dei sogni dalla A alla Z gratis",
     "twitter_description": "Cerca tra {symbolCount} simboli dei sogni senza registrarti. Dai denti che cadono al mare agitato, confronta le scene e scopri come cambia il significato.",
     "h1_text": "Dizionario dei sogni dalla A alla Z",
-    "intro_paragraph": "Cerca gratis tra {symbolCount} simboli. Prova con “perdere i denti” o “mare agitato”.",
     "hero_search_placeholder": "Cerca un simbolo (acqua, serpente, caduta…)",
     "sticky_search_placeholder": "Cerca un simbolo (acqua, serpente, caduta…)",
     "no_results_text": "Nessun simbolo trovato per",
     "browse_by_category": "Sfoglia per categoria",
     "priority_links_heading": "I più cercati",
-    "priority_links_intro": "Cinque simboli molto cercati: scegli la scena più vicina al tuo sogno.",
     "priority_links": [
       {
         "label": "Sognare cacca",
@@ -552,7 +539,6 @@
       }
     ],
     "section_heading": "Simboli che iniziano con",
-    "ask_yourself_label": "Chiediti:",
     "cta_title": "Salva ogni sogno e guarda quali simboli ritornano.",
     "cta_subtitle": "Detta o scrivi il tuo sogno al risveglio. Noctalia riunisce il dizionario dei simboli e le nostre guide per rileggerlo nel suo contesto.",
     "cta_button": "Analizza il mio sogno",
@@ -649,13 +635,11 @@
     "twitter_title": "Dicionário dos sonhos de A a Z",
     "twitter_description": "{symbolCount} símbolos dos sonhos com significados, exemplos e perguntas pessoais.",
     "h1_text": "Dicionário dos sonhos de A a Z",
-    "intro_paragraph": "Procure o símbolo que ficou com você ao acordar: água, dentes, uma porta, um hospital, um lobo, uma casa ou uma ação repetida. Este dicionário dos sonhos de A a Z reúne {symbolCount} símbolos, cada um com um significado curto, perguntas para você se fazer e temas relacionados, para ir de uma definição geral ao contexto do seu próprio sonho.",
     "hero_search_placeholder": "Busque um símbolo (água, cobra, queda…)",
     "sticky_search_placeholder": "Busque um símbolo (água, cobra, queda…)",
     "no_results_text": "Nenhum símbolo encontrado para",
     "browse_by_category": "Explorar por categoria",
     "priority_links_heading": "Os mais buscados",
-    "priority_links_intro": "Comece por três dos símbolos mais buscados e escolha a situação mais parecida com o seu sonho.",
     "priority_links": [
       {
         "label": "Sonhar com dentes caindo",
@@ -674,7 +658,6 @@
       }
     ],
     "section_heading": "Símbolos que começam com",
-    "ask_yourself_label": "Pergunte-se:",
     "cta_title": "Registre cada sonho e veja quais símbolos voltam.",
     "cta_subtitle": "Fale ou digite o seu sonho ao acordar. O Noctalia reúne o dicionário de símbolos e os nossos guias para você reler o sonho no contexto dele.",
     "cta_button": "Analisar meu sonho",

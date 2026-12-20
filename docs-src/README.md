@@ -154,9 +154,11 @@ collections can restrict their coverage: `collections.blog`,
 `languages` list, while static pages declare availability per page through the
 `slugs` keys of `docs-src/config/static-pages.json`. Brazilian Portuguese
 (`pt-br`) is the reference example: it covers the pages listed in
-`static-pages.json`, the symbol dictionary (240 symbols and 8 categories under
-`/pt-br/simbolos/`) and the guides (hub, dictionary and 8 curated guides), but
-never the blog. The symbol catalogs in `data/` are shared with the app and keep
+`static-pages.json`, the symbol dictionary under `/pt-br/simbolos/` and
+the guides, but never the blog. Use `{symbolCount}` for the live dictionary size
+in page and blog copy, including metadata. Keep dated exports literal.
+
+The symbol catalogs in `data/` are shared with the app and keep
 its key `pt` for this language: read them through `scripts/lib/symbol-locales.js`
 (`catalogKey`, `aliasWebLocales`), never with a second copy of the content.
 

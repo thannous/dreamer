@@ -562,10 +562,39 @@
   transform: scale(0.97);
 }
 
+.oh-plan-desc a {
+  color: var(--oh-champagne-on);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 .oh-plan-note {
-  margin: var(--oh-space-3) 0 0;
+  margin: var(--oh-space-1) 0 0;
   font-size: var(--oh-text-sm);
   color: var(--oh-ivory-80);
+}
+
+.oh-plan-note summary {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-2);
+  min-height: var(--oh-control);
+  list-style: none;
+  cursor: pointer;
+}
+
+.oh-plan-note summary svg {
+  flex: none;
+  width: var(--oh-space-4);
+  height: var(--oh-space-4);
+}
+
+.oh-plan-note[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.oh-plan-note p {
+  margin: 0;
 }
 
 @media (min-width: 48rem) {
@@ -1020,8 +1049,7 @@
 }
 
 .oh-wake-signature,
-.oh-features,
-.oh-readout {
+.oh-features {
   max-width: var(--oh-content);
   margin: 0 auto;
 }
@@ -1055,8 +1083,7 @@
 
 .oh-specs dt,
 .oh-feature-num,
-.oh-plan-tag,
-.oh-readout-label {
+.oh-plan-tag {
   font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: var(--oh-text-xs);
@@ -1121,7 +1148,7 @@
   --feature-gap: clamp(var(--oh-space-8), 5vw, var(--oh-space-16));
   --feature-indent: clamp(var(--oh-space-8), 4vw, var(--oh-space-12));
   position: relative;
-  padding-block: var(--oh-space-4) var(--feature-gap);
+  padding-top: var(--oh-space-4);
 }
 
 .oh-feature {
@@ -1243,7 +1270,7 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     column-gap: var(--feature-gap);
     align-content: start;
-    min-height: 39rem;
+    min-height: calc(39rem - var(--feature-gap));
   }
 
   .oh-feature {
@@ -1254,7 +1281,7 @@
     position: absolute;
     top: var(--oh-space-4);
     right: 0;
-    bottom: var(--feature-gap);
+    bottom: 0;
     width: calc((100% - var(--feature-gap)) * 6 / 11);
     margin: 0;
     padding: var(--oh-space-10);
@@ -1263,48 +1290,6 @@
   .oh-feature-object .phone-frame {
     width: auto;
     height: min(100%, 34rem);
-  }
-}
-
-/* A live readout, like a log line at the foot of the chapter. */
-.oh-readout {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--oh-space-4) var(--oh-space-8);
-  font-family: var(--oh-font-body);
-  font-size: var(--oh-text-base);
-}
-
-.oh-readout-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--oh-space-1);
-}
-
-.oh-readout-item[hidden] {
-  display: none;
-}
-
-.oh-readout-value {
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 42rem) {
-  .oh-readout {
-    flex-direction: column;
-    gap: var(--oh-space-3);
-  }
-
-  .oh-readout-item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: baseline;
-    gap: var(--oh-space-4);
-  }
-
-  .oh-readout-value {
-    text-align: right;
   }
 }
 

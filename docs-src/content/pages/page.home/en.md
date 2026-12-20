@@ -242,7 +242,7 @@
       "question": "Lost, sheltered, or exploring?"
     }
   },
-  "landingAllSymbols": "Explore all 240 symbols"
+  "landingAllSymbols": "Explore all {symbolCount} symbols"
 }
 ---
 
@@ -260,11 +260,11 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="The app in six points">
                 <div><dt>Capture</dt><dd>Voice or text</dd></div>
-                <div><dt>Offline</dt><dd>Writing, plus voice on compatible Android 13+</dd></div>
+                <div><dt>Offline</dt><dd>Writing and voice</dd></div>
                 <div><dt>Analysis</dt><dd>Symbols, emotions, themes</dd></div>
                 <div><dt>Image</dt><dd>An illustration of the scene</dd></div>
                 <div><dt>Free</dt><dd>Unlimited recordings</dd></div>
-                <div><dt>Data</dt><dd>Encrypted in transit, never sold</dd></div>
+                <div><dt>Data</dt><dd>Encrypted and private</dd></div>
             </dl>
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
@@ -293,7 +293,7 @@
                 <span class="oh-index" aria-hidden="true">7:14 am</span>
                 <h2 class="oh-h2">Dream symbols dictionary</h2>
             </div>
-            <p class="oh-lede">What might it mean to fly over water? Reread your dream, then explore the 240 symbols in the dictionary with those feelings in mind.</p>
+            <p class="oh-lede">What do the symbols in your dreams mean? Pick an image and explore what it brings to mind.</p>
         </div>
 
         <!-- landing:symbols -->
@@ -354,11 +354,6 @@
                 </div>
             </details>
         </div>
-        <p class="oh-readout reveal">
-            <span class="oh-readout-item" data-local-time hidden><span class="oh-readout-label">Local time</span> <time class="oh-readout-value"></time></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Best time to write it down</span> <span class="oh-readout-value">As soon as you wake</span></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Price</span> <span class="oh-readout-value">Free, Plus optional</span></span>
-        </p>
     </section>
 
     <!-- Plans -->
@@ -387,16 +382,20 @@
                 <div class="oh-plan-head">
                     <span class="oh-plan-tag">Paid plan</span>
                     <h3>Noctalia Plus</h3>
-                    <div class="oh-plan-price">Price shown in your store</div>
-                    <p class="oh-plan-desc">Unlimited dreams, analyses and chat.</p>
+                    <div class="oh-plan-price">Monthly or annual subscription</div>
+                    <p class="oh-plan-desc">Your price depends on the country of your App Store or Google Play account. <a href="/en/pricing#price">Where can I see my price?</a></p>
                 </div>
                 <ul>
-                    <li>Unlimited dream analyses, each with an image</li>
-                    <li>Unlimited chat under fair use: up to 100 follow-up messages per dream</li>
-                    <li>360° synthesis at the end of a guided exploration</li>
+                    <li>Dream analyses with no monthly limit</li>
+                    <li>Up to 10 analyses and 10 illustrations in any 24 hours</li>
+                    <li aria-details="plus-fair-use">Unlimited chat<sup>*</sup></li>
+                    <li>A recap of your dream conversation, the feelings that stand out and a question to take into your day</li>
                 </ul>
                 <a href="#download" class="oh-plan-cta">View Noctalia Plus</a>
-                <p class="oh-plan-note">The App Store and Google Play show the price, billing period and eligibility requirements before purchase.</p>
+                <details class="oh-plan-note" id="plus-fair-use">
+                    <summary>* Subject to fair use <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>Up to 100 follow-up messages per dream.</p>
+                </details>
             </div>
         </div>
     </section>

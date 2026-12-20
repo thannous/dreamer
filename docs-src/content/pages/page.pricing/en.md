@@ -63,7 +63,7 @@
       <li>Dream analyses with no monthly limit</li>
       <li>Up to 10 analyses and 10 illustrations in any 24 hours</li>
       <li>Up to 100 follow-up messages per dream</li>
-      <li>360° synthesis at the end of a guided exploration</li>
+      <li>A recap of your dream conversation, the feelings that stand out and a question to take into your day</li>
     </ul>
     </div>
   </section>
@@ -87,7 +87,7 @@
         <tr><th scope="row">Dream image</th><td data-label="Dreamer (free)">One with each analysis</td><td data-label="Noctalia Plus">One with each analysis</td></tr>
         <tr><th scope="row">Guided explorations</th><td data-label="Dreamer (free)">No monthly limit</td><td data-label="Noctalia Plus">No monthly limit</td></tr>
         <tr><th scope="row">Follow-up messages</th><td data-label="Dreamer (free)">Up to 10 per analyzed dream</td><td data-label="Noctalia Plus">Up to 100 per dream</td></tr>
-        <tr><th scope="row">360° synthesis at the end of a guided exploration</th><td data-label="Dreamer (free)">Not included</td><td data-label="Noctalia Plus">Included</td></tr>
+        <tr><th scope="row">Conversation recap and a question for the day</th><td data-label="Dreamer (free)">Not included</td><td data-label="Noctalia Plus">Included</td></tr>
         <tr><th scope="row">Dream journal</th><td data-label="Dreamer (free)">Saved, ready to reread</td><td data-label="Noctalia Plus">Saved, ready to reread</td></tr>
         <tr><th scope="row">Payment</th><td data-label="Dreamer (free)">None</td><td data-label="Noctalia Plus">App Store or Google Play, depending on where you subscribed</td></tr>
       </tbody>

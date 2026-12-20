@@ -1168,6 +1168,14 @@ test('the French homepage offers iPhone and Android downloads at both ends of th
   // A narrow window alone says nothing about the visitor's operating system.
   await expect(browser.locator('.oh-hero-cta .store-secondary')).toHaveCount(0);
   await expect(browser.locator('main')).not.toContainText('diagnostic');
+  await expect(browser.locator('.oh-specs')).toContainText('Écriture et voix');
+  await expect(browser.locator('.oh-specs')).toContainText('Chiffrées et privées');
+  await expect(browser.locator('.oh-readout')).toHaveCount(0);
+  const catalog = JSON.parse(readFileSync(new URL('../../../data/dream-symbols.json', import.meta.url), 'utf8'));
+  await expect(browser.locator('.oh-symbols-cta a')).toContainText(`Explorer les ${catalog.symbols.length} symboles`);
+  expect(await browser.locator('.oh-plan-desc a').getAttribute('href')).toBe('/fr/tarifs#price');
+  await expect(browser.locator('.oh-plan--plus ul')).toContainText('Chat illimité*');
+  await expect(browser.locator('.oh-plan--plus ul')).toContainText('une question pour la journée');
   await expect(primary.first()).toBeVisible();
   await expect(screen.getByRole('link', { name: 'Télécharger dans l’App Store', exact: true }).first()).toBeVisible();
   // The ending is animated into view only when the visitor reaches it.
@@ -1185,6 +1193,11 @@ test('the French homepage offers iPhone and Android downloads at both ends of th
   expect(destinations[0]).toEqual(destinations[1]);
   expect(destinations[0]).toEqual(['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger dans l’App Store']);
   await app.screenshot('homepage-fr-stores-390');
+  const fairUse = browser.locator('#plus-fair-use summary');
+  await fairUse.tap();
+  await expect(browser.locator('#plus-fair-use p')).toBeVisible();
+  await expect(browser.locator('#plus-fair-use p')).toContainText('100 messages de suivi par rêve');
+  await fairUse.tap();
   await browser.locator('.oh-plan--free .oh-plan-cta').tap();
   await expect.poll(() => browser.evaluate(() => {
     const target = document.querySelector('#download .oh-btn-primary')!;
@@ -1509,6 +1522,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     });
     const map = screen.getByRole('button', 'Ce qui les relie', { visible: true });
     await expect(map).toBeVisible();
+    const phrase = browser.locator('.oh-journey-phrase[aria-hidden="false"]');
+    await expect(phrase).toHaveText('ILLUSTREZ VOS RÊVES');
     expect(await browser.locator('.oh-dream-slot').count()).toBe(3);
     expect(await browser.locator('.oh-starmap-progress').count()).toBe(0);
     expect(await browser.locator('.oh-star').count()).toBe(6);
@@ -1518,7 +1533,10 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await expect(writer).toBeVisible();
     await closeWriter.tap();
     await expect.poll(() => browser.evaluate(() => document.activeElement === document.querySelector('.oh-dream-write'))).toBe(true);
+    await screen.getByRole('button', 'Comprenez leur sens', { visible: true }).tap();
+    await expect(phrase).toHaveText('COMPRENEZ LEUR SENS');
     await map.tap();
+    await expect(phrase).toHaveText('CE QUI LES RELIE');
     // The same buttons span all three steps. Wait for the map itself.
     await expect(browser.locator('.oh-starmap:not([inert])')).toBeVisible();
     const next = screen.getByRole('button', 'Rêve suivant', { visible: true });
@@ -1575,7 +1593,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     // Changing the OS preference must not reload the local writing sheet.
     await expect.poll(() => browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');
     expect(await browser.locator('.oh-writer-page[srcdoc]').count()).toBe(1);
-    expect(await browser.locator('.oh-orbit-dust').count()).toBe(0);
+    expect(await browser.locator('.oh-orbit-dust, .oh-journey-phrase').count()).toBe(0);
     await app.open('/fr/');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');

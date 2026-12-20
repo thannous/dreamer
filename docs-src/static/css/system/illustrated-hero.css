@@ -126,8 +126,7 @@ main:has(> .page-hero-illustrated:first-child),
 
 .page-hero-illustrated .page-hero-copy p,
 .pseo-hero-copy p,
-.guides-hero .guides-lede,
-.dictionary-hero-copy .dictionary-hero-intro {
+.guides-hero .guides-lede {
   max-width: 56ch;
   margin: var(--oh-space-5) 0 0;
   font: 400 var(--scene-intro) / 1.55 var(--oh-font-body);

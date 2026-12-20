@@ -48,14 +48,28 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   });
   const title = document.createElement('h2');
   title.className = 'oh-h2 oh-journey-title';
+  const labels = document.createElement('span');
+  labels.className = 'oh-journey-labels';
+  title.append(labels);
   const phrases = copy.map((text) => {
     const phrase = document.createElement('span');
     phrase.className = 'oh-journey-phrase';
     phrase.setAttribute('aria-hidden', 'true');
     phrase.textContent = text;
-    title.append(phrase);
+    labels.append(phrase);
     return phrase;
   });
+  // Fit each translation to the space beside the star. Transforms don't
+  // change layout, so the observer only runs on resize or font changes.
+  const fit = new ResizeObserver(() => {
+    const available = labels.clientWidth;
+    for (const phrase of phrases) {
+      const width = phrase.offsetWidth;
+      if (width) phrase.style.setProperty('--intro-scale', Math.min(2.6, available / width));
+    }
+  });
+  fit.observe(labels);
+  phrases.forEach(phrase => fit.observe(phrase));
   const marker = document.createComment('constellation position for static fallback');
   map.before(marker);
   pin.append(progress);
@@ -108,9 +122,9 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
   const observer = new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+    seen = entry.isIntersecting && entry.intersectionRatio >= 0.65;
     schedule();
-  }, { threshold: [0, 0.5] });
+  }, { threshold: [0, 0.65] });
   observer.observe(pin);
   const gates = new MutationObserver(schedule);
   gates.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -124,7 +138,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      observer.disconnect(); gates.disconnect();
+      observer.disconnect(); gates.disconnect(); fit.disconnect();
       pin.classList.remove('is-map');
       track.style.height = '';
       marker.replaceWith(map); title.remove(); progress.remove(); gallery.destroy();

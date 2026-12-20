@@ -63,7 +63,7 @@
       <li>Analyses de rêves sans limite mensuelle</li>
       <li>Jusqu’à 10 analyses et 10 illustrations sur 24 heures</li>
       <li>Jusqu’à 100 messages de suivi par rêve</li>
-      <li>Synthèse 360° à la fin d’une exploration guidée</li>
+      <li>Un résumé de vos échanges sur le rêve, avec les émotions qui ressortent et une question pour la journée</li>
     </ul>
     </div>
   </section>
@@ -87,7 +87,7 @@
         <tr><th scope="row">Image du rêve</th><td data-label="Rêveur (gratuit)">Une avec chaque analyse</td><td data-label="Noctalia Plus">Une avec chaque analyse</td></tr>
         <tr><th scope="row">Explorations guidées</th><td data-label="Rêveur (gratuit)">Sans limite mensuelle</td><td data-label="Noctalia Plus">Sans limite mensuelle</td></tr>
         <tr><th scope="row">Messages de suivi</th><td data-label="Rêveur (gratuit)">Jusqu’à 10 par rêve analysé</td><td data-label="Noctalia Plus">Jusqu’à 100 par rêve</td></tr>
-        <tr><th scope="row">Synthèse 360° à la fin d'une exploration guidée</th><td data-label="Rêveur (gratuit)">Non incluse</td><td data-label="Noctalia Plus">Incluse</td></tr>
+        <tr><th scope="row">Résumé de vos échanges et question du jour</th><td data-label="Rêveur (gratuit)">Non inclus</td><td data-label="Noctalia Plus">Inclus</td></tr>
         <tr><th scope="row">Journal de rêves</th><td data-label="Rêveur (gratuit)">Enregistré, à relire quand vous voulez</td><td data-label="Noctalia Plus">Enregistré, à relire quand vous voulez</td></tr>
         <tr><th scope="row">Paiement</th><td data-label="Rêveur (gratuit)">Aucun</td><td data-label="Noctalia Plus">App Store ou Google Play, selon votre achat</td></tr>
       </tbody>

@@ -27,6 +27,7 @@ const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup')
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
 const { renderReverie } = require('../../scripts/lib/docs-components/reverie');
+const { renderAtlasArrival } = require('../../scripts/lib/docs-components/atlas-covers');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
 const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
 const { finalizeSiteHtml } = require('../../scripts/lib/docs-components/finalize-site-html');
@@ -40,6 +41,7 @@ const { renderResponsivePicture } = require('../../scripts/lib/image-seo-assets'
 const { getPageIllustration } = require('../../scripts/lib/page-illustrations');
 const {
   SYMBOL_DETAIL_RESPONSIVE_WIDTHS,
+  TIGER_LIVING,
   buildResponsiveSymbolImage,
   getGeneratedSymbolImage,
   loadSymbolImageRegistry,
@@ -620,17 +622,6 @@ function renderJsonLd(data, indent = 4) {
     indent
   );
 }
-
-// The tiger's own living-painting files, in the V4 folder: its portrait painting and the two
-// textures (mist, lantern glow) its paintings move with the packs' engine (see TIGER_ATLAS_ASSETS).
-// The former pilot scripts stay published for pages still cached, but no page loads them. On a phone
-// held upright the hero takes 75svh and shows the dedicated portrait painting; the landscape image,
-// SEO and cards stay shared.
-const TIGER_LIVING = {
-  assets: '/js/tiger-living/22c79c696a2f/assets',
-  media: '(max-width: 767px) and (orientation: portrait)',
-  portrait: { name: 'tiger-mobile-v4', width: 984, height: 1599, widths: [480, 984] },
-};
 
 function tigerLivingSourcesHtml() {
   const { assets, media, portrait } = TIGER_LIVING;
@@ -1403,6 +1394,7 @@ function loadSymbolReliefPages() {
   return pages;
 }
 const SYMBOL_RELIEF_PAGES = loadSymbolReliefPages();
+const atlasArrival = renderAtlasArrival();
 
 function atlasSixSrcset(files) {
   return Object.entries(files)
@@ -1830,6 +1822,7 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
     <!-- Styles -->
     <link rel="stylesheet" href="/css/styles.min.css?v=${CONFIG.cssVersion}">
     <link rel="stylesheet" href="/css/symbol.css?v=${CONFIG.cssVersion}">${sceneStyles}
+    ${heroPictureHtml ? atlasArrival.styles : ''}
 
     <!-- Schema.org DefinedTerm -->
 ${renderJsonLd(definedTermJsonLd)}
@@ -1853,7 +1846,7 @@ ${renderNavigation(shellContext)}
             <!-- Header -->
             <header class="symbol-hero${livingPage ? ' symbol-hero--living' : ''}${atlasSix ? ' symbol-hero--pack' : ''}${heroPictureHtml ? '' : ' symbol-hero--bare'}" data-image-seo-hero="true" style="--symbol-portrait-position: ${escapeHtml(heroPortraitPosition)}">
                 <figure class="symbol-hero-figure" data-image-seo-role="symbol-hero" data-image-asset-id="symbol.${escapeHtml(symbol.id)}">
-${heroPictureHtml}
+${heroPictureHtml}${heroPictureHtml ? atlasArrival.script : ''}
                     ${illustration?.caption ? `<figcaption class="symbol-hero-caption">${escapeHtml(illustration.caption)}</figcaption>` : ''}
                 </figure>
                 <div class="symbol-hero-overlay">

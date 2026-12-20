@@ -242,7 +242,7 @@
       "question": "Perdu, à l’abri ou en exploration ?"
     }
   },
-  "landingAllSymbols": "Explorer les 240 symboles"
+  "landingAllSymbols": "Explorer les {symbolCount} symboles"
 }
 ---
 
@@ -260,11 +260,11 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="L’application en six points">
                 <div><dt>Saisie</dt><dd>À la voix ou par écrit</dd></div>
-                <div><dt>Hors ligne</dt><dd>Écriture, et voix sur Android 13+ compatible</dd></div>
+                <div><dt>Hors ligne</dt><dd>Écriture et voix</dd></div>
                 <div><dt>Analyse</dt><dd>Symboles, émotions, thèmes</dd></div>
                 <div><dt>Image</dt><dd>L’illustration de la scène</dd></div>
                 <div><dt>Gratuit</dt><dd>Enregistrements illimités</dd></div>
-                <div><dt>Données</dt><dd>Chiffrées en transit, jamais revendues</dd></div>
+                <div><dt>Données</dt><dd>Chiffrées et privées</dd></div>
             </dl>
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
@@ -293,7 +293,7 @@
                 <span class="oh-index" aria-hidden="true">7 h 14</span>
                 <h2 class="oh-h2">Dictionnaire des symboles</h2>
             </div>
-            <p class="oh-lede">Que signifie voler au-dessus de l’eau ? Relisez votre rêve, puis explorez les 240 symboles du dictionnaire en gardant en tête ce que vous avez ressenti.</p>
+            <p class="oh-lede">Que signifient les symboles de vos rêves ? Choisissez une image et explorez ce qu’elle évoque pour vous.</p>
         </div>
 
         <!-- landing:symbols -->
@@ -354,11 +354,6 @@
                 </div>
             </details>
         </div>
-        <p class="oh-readout reveal">
-            <span class="oh-readout-item" data-local-time hidden><span class="oh-readout-label">Heure locale</span> <time class="oh-readout-value"></time></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Le bon moment pour noter</span> <span class="oh-readout-value">Dès le réveil</span></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Prix</span> <span class="oh-readout-value">Gratuit, Plus en option</span></span>
-        </p>
     </section>
 
     <!-- Plans -->
@@ -387,16 +382,20 @@
                 <div class="oh-plan-head">
                     <span class="oh-plan-tag">Offre payante</span>
                     <h3>Noctalia Plus</h3>
-                    <div class="oh-plan-price">Prix selon votre boutique</div>
-                    <p class="oh-plan-desc">Rêves, analyses et chat illimités.</p>
+                    <div class="oh-plan-price">Abonnement mensuel ou annuel</div>
+                    <p class="oh-plan-desc">Le prix dépend du pays de votre compte App Store ou Google Play. <a href="/fr/tarifs#price">Où voir mon tarif ?</a></p>
                 </div>
                 <ul>
-                    <li>Analyses de rêves illimitées, chacune avec une image</li>
-                    <li>Chat illimité en usage raisonnable : jusqu’à 100 messages de suivi par rêve</li>
-                    <li>Synthèse 360° à la fin d’une exploration guidée</li>
+                    <li>Analyses de rêves sans limite mensuelle</li>
+                    <li>Jusqu’à 10 analyses et 10 illustrations sur 24 heures</li>
+                    <li aria-details="plus-fair-use">Chat illimité<sup>*</sup></li>
+                    <li>Un résumé de vos échanges sur le rêve, avec les émotions qui ressortent et une question pour la journée</li>
                 </ul>
                 <a href="#download" class="oh-plan-cta">Voir Noctalia Plus</a>
-                <p class="oh-plan-note">L’App Store et Google Play indiquent le prix, la période de facturation et les conditions applicables avant l’achat.</p>
+                <details class="oh-plan-note" id="plus-fair-use">
+                    <summary>* Sous réserve d’un usage non abusif <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>Jusqu’à 100 messages de suivi par rêve.</p>
+                </details>
             </div>
         </div>
     </section>

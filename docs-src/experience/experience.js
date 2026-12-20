@@ -519,27 +519,6 @@ const initFeatures = () => {
   });
 };
 
-/* The visitor's own clock, shown in the waking readout. */
-const initReadout = () => {
-  const item = document.querySelector('.oh-readout [data-local-time]');
-  const slot = item?.querySelector('time');
-  if (!slot) return;
-  let format;
-  try {
-    format = new Intl.DateTimeFormat(html.lang || undefined, { hour: '2-digit', minute: '2-digit' });
-  } catch {
-    return;
-  }
-  const render = () => {
-    const now = new Date();
-    slot.textContent = format.format(now);
-    slot.dateTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  };
-  render();
-  item.hidden = false;
-  window.setInterval(render, 30000);
-};
-
 const INTRO_BASE = '/video/intro/noctalia-intro';
 const EYES_OPEN_BASE = '/video/intro/noctalia-eyes-open';
 
@@ -1052,7 +1031,6 @@ if (tier !== 'static' && typeof window.matchMedia === 'function') {
 
 const addHorizon = initSharedSky();
 initFeatures();
-initReadout();
 // The cover is interactive before the optional scroll scenes load. The
 // static tier keeps native details for the entries further down the page.
 initDreamWriter();

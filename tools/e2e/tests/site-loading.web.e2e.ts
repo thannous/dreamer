@@ -200,9 +200,9 @@ test('the mobile navigation opens questions and the full article archive', async
 });
 
 for (const [width, height] of [[390, 844], [1440, 900]]) {
-  test(`French guide illustrations lead to a dictionary suggestion and back to browsing at ${width}px`, async ({ app, browser }) => {
+  test(`French guide illustrations lead to dictionary search and full-card navigation at ${width}px`, async ({ app, browser }) => {
     await serveCleanUrls(browser);
-    if (width === 390) await browser.emulateMedia({ reducedMotion: 'reduce' });
+    await browser.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
     await browser.setViewport({ width, height });
     const overflow = () => browser.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     const checkArt = async (card: string, count: number) => {
@@ -226,6 +226,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
     await app.open('/fr/guides/');
     await checkArt('.guides-card', 6);
+    await expect(browser.locator('.guides-kicker, .guides-depth')).toHaveCount(0);
     const dictionary = '/fr/guides/dictionnaire-symboles-reves';
     const cta = browser.locator('.guides-dictionary-cta');
     expect(await browser.evaluate(() => document.querySelector('.guides-dictionary-cta')!.closest('a')!.getAttribute('href'))).toBe(dictionary);
@@ -234,26 +235,52 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await checkArt('.category-browse-card', 8);
 
     const search = browser.locator('#heroSearch');
-    const suggestion = browser.locator('button.dictionary-suggestion').first();
-    const name = (await suggestion.textContent())!.trim();
+    await expect(browser.locator('.dictionary-hero-intro, .dictionary-suggestions, .quick-browse-copy p, .symbol-card-question')).toHaveCount(0);
+    const name = 'Lune';
     const results = () => browser.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.symbol-card'))
       .filter(node => getComputedStyle(node).display !== 'none').map(node => node.dataset.symbol ?? ''));
     const categories = browser.locator('.category-browse-card').first();
-    await suggestion.tap();
+    await search.fill(name);
     await expect(browser.locator('#searchFeedback')).toBeVisible();
     await expect(categories).toBeHidden();
     expect(await search.inputValue()).toBe(name);
     expect(await browser.locator('#searchFeedbackText').textContent()).toContain(name);
-    const suggested = await results();
-    expect(suggested.length).toBeGreaterThan(0);
+    expect(await results()).toContain('lune');
     expect(await overflow()).toBe(false);
     await browser.locator('#searchFeedbackClear').tap();
     await expect(categories).toBeVisible();
     await expect(browser.locator('#searchFeedback')).toBeHidden();
     expect(await search.inputValue()).toBe('');
     expect(await overflow()).toBe(false);
-    await search.fill(name);
-    expect(await results()).toEqual(suggested);
+    // The card opens the entry even away from the title. Related reading
+    // remains a separate link above the card's main hit area.
+    const related = browser.locator('.symbol-card[data-symbol="abeille"] .symbol-card-related');
+    await related.tap();
+    await expect(browser).toHaveURL('/fr/guides/symboles-reves-animaux');
+    await app.open(dictionary);
+    await search.fill('Abandon');
+    const card = browser.locator('.symbol-card[data-symbol="abandon"]');
+    await expect.poll(() => browser.evaluate(() =>
+      document.querySelector<HTMLImageElement>('[data-symbol="abandon"] img')?.naturalWidth ?? 0,
+    )).toBeGreaterThan(0);
+    if (width === 1440) {
+      await card.tap();
+      await expect(browser.locator('.dictionary-passage img')).toBeVisible();
+      await browser.keyboard.press('Escape');
+      await expect(browser.locator('.dictionary-passage')).toHaveCount(0);
+      await expect(browser).toHaveURL(dictionary);
+    }
+    const thumbnail = await browser.evaluate(() =>
+      document.querySelector<HTMLImageElement>('[data-symbol="abandon"] img')!.currentSrc);
+    await card.tap();
+    await expect(browser).toHaveURL('/fr/symboles/abandon');
+    if (width === 1440) {
+      await expect.poll(() => browser.evaluate(() =>
+        document.querySelector<HTMLImageElement>('.ob-landing img')?.src ?? '',
+      )).toBe(thumbnail);
+    }
+    await expect(browser.locator('.ob-landing')).toHaveCount(0);
+    await expect(browser.locator('.symbol-hero-media img')).toBeVisible();
   });
 }
 

@@ -63,7 +63,7 @@
       <li>Análises de sonhos sem limite mensal</li>
       <li>Até 10 análises e 10 ilustrações em 24 horas</li>
       <li>Até 100 mensagens de acompanhamento por sonho</li>
-      <li>Síntese 360° no fim de uma exploração guiada</li>
+      <li>Um resumo da conversa sobre seu sonho, com as emoções que se destacam e uma pergunta para o dia</li>
     </ul>
     </div>
   </section>
@@ -87,7 +87,7 @@
         <tr><th scope="row">Imagem do sonho</th><td data-label="Sonhador (grátis)">Uma em cada análise</td><td data-label="Noctalia Plus">Uma em cada análise</td></tr>
         <tr><th scope="row">Explorações guiadas</th><td data-label="Sonhador (grátis)">Sem limite mensal</td><td data-label="Noctalia Plus">Sem limite mensal</td></tr>
         <tr><th scope="row">Mensagens de acompanhamento</th><td data-label="Sonhador (grátis)">Até 10 por sonho analisado</td><td data-label="Noctalia Plus">Até 100 por sonho</td></tr>
-        <tr><th scope="row">Síntese 360° no fim de uma exploração guiada</th><td data-label="Sonhador (grátis)">Não incluída</td><td data-label="Noctalia Plus">Incluída</td></tr>
+        <tr><th scope="row">Resumo da conversa e pergunta do dia</th><td data-label="Sonhador (grátis)">Não incluídos</td><td data-label="Noctalia Plus">Incluídos</td></tr>
         <tr><th scope="row">Diário de sonhos</th><td data-label="Sonhador (grátis)">Salvo, para reler quando quiser</td><td data-label="Noctalia Plus">Salvo, para reler quando quiser</td></tr>
         <tr><th scope="row">Pagamento</th><td data-label="Sonhador (grátis)">Nenhum</td><td data-label="Noctalia Plus">App Store ou Google Play, conforme a compra</td></tr>
       </tbody>
