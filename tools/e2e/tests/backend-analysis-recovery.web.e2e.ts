@@ -47,6 +47,8 @@ test('Plus reanalysis survives reload and completes once while preserving its im
     await page.getByTestId('btn.editDream').click();
     await page.getByTestId('input.dreamTranscript').fill(revised);
     await page.getByTestId('btn.saveDreamEdit').click();
+    // Editing returns to the cover. Read down to the seal to reveal the action dock.
+    await page.getByTestId('component.dreamDetail.savedMoment').scrollIntoViewIfNeeded();
     await page.getByTestId('btn.dream.staleCta').click();
     const replaceImage = page.getByRole('checkbox', { name: 'Also regenerate the dream image', exact: true });
     await expect(replaceImage).toBeVisible();
@@ -138,6 +140,7 @@ test('provider outage retries within budget, refunds, and offers a complete noti
     await page.getByTestId('btn.editDream').click();
     await page.getByTestId('input.dreamTranscript').fill(revised);
     await page.getByTestId('btn.saveDreamEdit').click();
+    await page.getByTestId('component.dreamDetail.savedMoment').scrollIntoViewIfNeeded();
     await page.getByTestId('btn.dream.staleCta').click();
     await page.getByRole('button', { name: 'Update', exact: true }).click();
     await page.getByTestId('modal.aiConsent').getByTestId('btn.aiConsent.accept').click();
