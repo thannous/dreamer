@@ -1,8 +1,8 @@
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { openApp } from '../test-support/open-app';
-import { homeTileSwipe, waitUntilStill } from '../native-settle';
-import { type NativeBackgroundFixtures, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch } from '../dreamer-native-fixtures';
+import { homeTileSwipe, readingScrollArea, tapWhenStill, waitUntilStill } from '../native-settle';
+import { type NativeBackgroundFixtures, billingSettings, billingTap, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch } from '../dreamer-native-fixtures';
 
 async function prepareBackgrounds({ app, screen, platform }: NativeBackgroundFixtures, mode: 'light' | 'dark') {
   await openApp(app);
@@ -149,5 +149,142 @@ for (const mode of ['light', 'dark'] as const) {
     await topics.tap();
     await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
     await app.screenshot(`native-dialogue-${mode}`);
+  });
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`Dreamer saved title stays readable on the way back in ${mode}`, {
+    tags: ['contextual-backgrounds', 'reading-contrast'], timeout: 240_000,
+    skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.' : false,
+  }, async ({ app, screen, device, platform }) => {
+    await prepareBackgrounds({ app, screen, device, platform }, mode);
+    const visible = (id: string) => screen.getByTestId(id, { visible: true });
+    await billingSettings(screen);
+    await billingTap(screen, 'settings-account-open-signin', 'up');
+    await visible('btn.mockProfile.existing').tap();
+    await expect(visible('screen.recording')).toBeVisible();
+
+    // A long title and an exhausted allowance reproduce the original saved page
+    // without an illustration, an analysis or a purchase.
+    const story = 'Je marche sur le sable. Le mot <lune> apparaît dans le ciel.';
+    await visible('btn.recording.inputMode.text').tap();
+    const editor = visible('input.dreamTranscript');
+    await editor.fill(story);
+    if (platform === 'ios') await screen.getByText('Noctalia', { exact: true, visible: true }).tap();
+    else await device.dismissKeyboard();
+    await expect(editor).toHaveValue(story);
+    await billingTap(screen, 'btn.saveDream');
+    await expect(visible('screen.dreamDetail')).toBeVisible();
+    await tapWhenStill(visible('btn.dream.primaryCta'));
+    await expect(visible('screen.paywall')).toBeVisible();
+    await tapWhenStill(visible('btn.paywall.close'));
+    await expect(screen.getByTestId('screen.paywall')).toBeHidden();
+    const page = visible('journal.detail.readingScroll');
+    const heading = visible('component.metadataCard');
+    const original = visible('btn.navigateJournal');
+    const floating = visible('journal.detail.returnTab');
+    const dock = visible('component.dreamDetail.actionDock');
+    const prose = visible('text.dreamDetail.transcript');
+    await expect(page).toBeVisible();
+    await expect(original).toBeEnabled();
+    await expect(heading).toBeVisible();
+    await expect(floating).toHaveCount(0);
+    await app.screenshot(`native-reading-${mode}-top`);
+
+    // Scale drags from measured controls, not iOS points or Android pixels.
+    // First prove the return button actually reappears below the heading.
+    const back = await waitUntilStill(original);
+    if (!back || back.height <= 0) throw new Error('Missing header geometry.');
+    const drag = async (heights: number, duration: number) => {
+      const { x, top, bottom } = await readingScrollArea(page, dock);
+      const middle = (top + bottom) / 2;
+      const half = Math.sign(heights) * Math.min(Math.abs(heights) * back.height / 2, (bottom - top) / 4);
+      await screen.swipe({ from: { x, y: middle - half }, to: { x, y: middle + half }, duration });
+    };
+    await drag(-7, 950);
+    await expect(prose).toBeVisible();
+    await waitUntilStill(prose);
+    expect((await prose.textContent())?.replace(/\uFFFC/g, '')).toBe(story);
+    await drag(1.5, 650);
+    await expect(floating).toBeEnabled();
+    const tab = await waitUntilStill(floating);
+    if (!tab) throw new Error('Missing floating return geometry.');
+    await app.screenshot(`native-reading-${mode}-return`);
+
+    // Keep moving towards the title until it occupies the button's former
+    // location. Simply hiding the button everywhere must not pass this test.
+    for (let move = 0; ; move += 1) {
+      const title = await heading.count() ? await waitUntilStill(heading) : null;
+      if (title && title.x < tab.x + tab.width && title.x + title.width > tab.x
+        && title.y < tab.y + tab.height && title.y + title.height > tab.y) break;
+      if (move === 12 || (title && title.y >= tab.y + tab.height)) {
+        throw new Error('The saved title never crossed the measured return button.');
+      }
+      await drag(1.25, 600);
+      await waitUntilStill(prose);
+    }
+    await expect(floating).toHaveCount(0);
+    await app.screenshot(`native-reading-${mode}-heading`);
+    await drag(5, 650);
+    await expect(original).toBeEnabled();
+    await expect(floating).toHaveCount(0);
+
+    // Reopen the saved card via the Journal. Angle brackets belong to the
+    // dreamer, even when they look like a tag to a Markdown renderer.
+    await tapWhenStill(original);
+    await expect(visible('screen.journal')).toBeVisible();
+    const search = visible('input.searchDreams');
+    const words = 'Je marche sur le sable';
+    await search.fill(words);
+    if (platform === 'ios') await submitIosSearch(screen);
+    else await device.dismissKeyboard();
+    await expect(search).toHaveValue(words);
+    const card = screen.getByTestId(/^dream\.item\./, { visible: true }).filter({ hasText: words });
+    await expect(card).toHaveCount(1);
+    await tapWhenStill(card);
+    await expect(visible('screen.dreamDetail')).toBeVisible();
+    await screen.scrollUntilVisible(prose);
+    const text = await waitUntilStill(prose);
+    if (text && text.y + text.height > (await readingScrollArea(page, dock)).bottom) await drag(-3, 750);
+    const reopened = await waitUntilStill(prose);
+    const { top, bottom } = await readingScrollArea(page, dock);
+    if (!reopened || reopened.y < top || reopened.y + reopened.height > bottom) {
+      throw new Error('Part of the reopened story is outside the visible reading area.');
+    }
+    // Remove only the native object marker after the drop cap, preserving <lune>.
+    expect((await prose.textContent())?.replace(/\uFFFC/g, '')).toBe(story);
+    await app.screenshot(`native-reading-${mode}-reopened`);
+  });
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`Dreamer restores the guide after the memory film in ${mode}`, {
+    tags: ['contextual-backgrounds', 'film-contrast'], timeout: 240_000,
+    skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.' : false,
+  }, async ({ app, screen, device, platform }) => {
+    const fixtures = { app, screen, device, platform };
+    await prepareBackgrounds(fixtures, mode);
+    await openBackgroundRoute(fixtures, 'dream-guides');
+    const catalogue = screen.getByTestId('screen.dreamGuides', { visible: true });
+    const guide = screen.getByTestId('screen.dreamGuideDetail', { visible: true });
+    const open = screen.getByTestId('film.open.memory', { visible: true });
+    const close = screen.getByTestId('film.close', { visible: true });
+    await expect(catalogue).toBeVisible();
+    await billingTap(screen, 'dream-guide-remember-dreams');
+    await expect(guide).toBeVisible();
+    await screen.scrollUntilVisible(open);
+    await waitUntilStill(open);
+    await app.screenshot(`native-film-${mode}-before`);
+    await open.tap();
+    await expect(close).toBeVisible();
+    // Require a loaded film, not the loading mask or the fallback text.
+    await expect(screen.getByTestId('film.toggle', { visible: true })).toBeEnabled({ timeout: 30_000 });
+    await app.screenshot(`native-film-${mode}-playing`);
+    await tapWhenStill(close);
+    await expect(close).toHaveCount(0);
+    await expect(guide).toBeVisible();
+    await expect(open).toBeEnabled();
+    await waitUntilStill(open);
+    await app.screenshot(`native-film-${mode}-restored`);
   });
 }

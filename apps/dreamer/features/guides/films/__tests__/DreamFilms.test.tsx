@@ -9,7 +9,19 @@ const mockPush = jest.fn();
 let mockCount = 0;
 let mockFail: () => Promise<void>;
 let mockReady: () => Promise<void>;
-jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'));
+let mockPresented: () => void;
+jest.mock('react-native', () => ({
+  ...jest.requireActual('@/tests/react-native-stub'),
+  AccessibilityInfo: {
+    addEventListener: () => ({ remove: jest.fn() }),
+    isScreenReaderEnabled: async () => false,
+  },
+  Modal: ({ children, onShow }: React.PropsWithChildren<{ onShow: () => void }>) => {
+    mockPresented = onShow;
+    return children;
+  },
+  StatusBar: ({ barStyle }: { barStyle: string }) => <span data-testid="film.status">{barStyle}</span>,
+}));
 jest.mock('react-native-reanimated', () => jest.requireActual('@/tests/react-native-reanimated-stub'));
 jest.mock('expo-router', () => ({ router: { push: (href: string) => mockPush(href) } }));
 jest.mock('expo-image', () => ({ Image: () => null }));
@@ -47,6 +59,23 @@ beforeEach(() => {
   jest.useFakeTimers();
 });
 afterEach(() => { cleanup(); jest.useRealTimers(); });
+
+it('overrides the captured iOS status bar only after presentation and releases it on close', () => {
+  const { Platform } = require('react-native');
+  const os = Platform.OS;
+  try {
+    Platform.OS = 'ios';
+    renderFilm('memory');
+    tap('open.memory');
+    expect(screen.queryByTestId('film.status')).toBeNull();
+    act(() => mockPresented());
+    expect(screen.getByTestId('film.status').textContent).toBe('light-content');
+    tap('close');
+    expect(screen.queryByTestId('film.status')).toBeNull();
+  } finally {
+    Platform.OS = os;
+  }
+});
 
 it('keeps the complete script usable if the GPU is unavailable or takes too long', async () => {
   const sea = renderFilm('meaning');

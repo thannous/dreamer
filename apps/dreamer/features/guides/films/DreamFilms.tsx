@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 
 import type { DreamGuideLanguage, PracticalDreamGuideId } from '@/apps/dreamer/features/guides/types';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
@@ -39,16 +39,16 @@ export function DreamFilm({ id, language }: Props) {
   const { colors, mode } = useTheme();
   const palette = getNoctaliaDesignTokens(colors, mode);
   const copy = getFilmCopy(language);
-  const [open, setOpen] = useState(false);
+  const [presentation, setPresentation] = useState<'closed' | 'opening' | 'shown'>('closed');
   if (!dreamFilmsAvailable()) return null;
   const { question, title } = copy.films[id];
-  const close = () => setOpen(false);
+  const close = () => setPresentation('closed');
 
   return (
     <View style={id === 'meaning' ? styles.symbol : undefined}>
       <PressableScale accessibilityRole="button" testID={`film.open.${id}`}
         accessibilityLabel={`${copy.play} · ${question} · ${title} · 0:24`}
-        onPress={() => setOpen(true)} hitSlop={0} style={styles.card}>
+        onPress={() => setPresentation('opening')} hitSlop={0} style={styles.card}>
         <Text style={[styles.question, { color: palette.text.secondary }]}>{question}</Text>
         <View style={[styles.poster, { borderColor: palette.surface.border }]}>
           <Image source={POSTERS[id]} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
@@ -61,9 +61,15 @@ export function DreamFilm({ id, language }: Props) {
           </View>
         </View>
       </PressableScale>
-      {open && (
+      {presentation !== 'closed' && (
         <Modal visible animationType="none" presentationStyle="fullScreen" statusBarTranslucent
-          navigationBarTranslucent onRequestClose={close}>
+          navigationBarTranslucent onRequestClose={close}
+          onShow={() => setPresentation(current => current === 'opening' ? 'shown' : current)}>
+          {/* On iOS the modal captures the presenting screen's status bar before onShow.
+              Change it afterwards so a light guide cannot leave dark icons on the film. */}
+          {(Platform.OS === 'android' || (Platform.OS === 'ios' && presentation === 'shown')) && (
+            <StatusBar barStyle="light-content" />
+          )}
           <SelectedFilm key={id} id={id} language={language} close={close} />
         </Modal>
       )}

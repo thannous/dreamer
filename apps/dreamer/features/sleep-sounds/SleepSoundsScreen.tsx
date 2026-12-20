@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  StatusBar,
   Text,
   View,
   type StyleProp,
@@ -452,7 +451,6 @@ export function SleepSoundsScreen() {
   return (
     <ThemeModeScope mode="dark">
       {/* The root bars follow the app's theme; over this night scene they stay light. */}
-      <StatusBar barStyle="light-content" animated />
       {Platform.OS === 'android' ? <NavigationBar barStyle="light-content" /> : null}
       <SleepSoundsContent />
     </ThemeModeScope>

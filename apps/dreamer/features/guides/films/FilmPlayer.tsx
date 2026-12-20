@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions,
+  AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
 } from 'react-native';
 import Animated, {
   cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
@@ -130,7 +130,6 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
   return (
     <View style={[styles.page, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}
       accessibilityViewIsModal onAccessibilityEscape={onClose}>
-      {Platform.OS !== 'web' && <StatusBar barStyle="light-content" />}
       <View style={[styles.header, compact && styles.shortHeader, { width: measure }]}>
         <Text accessibilityRole="header" style={[styles.title, compact && styles.smallerType]}>{comparing ? copy.films.patterns.action : title}</Text>
         <PressableScale accessibilityRole="button" accessibilityLabel={copy.close} testID="film.close"
