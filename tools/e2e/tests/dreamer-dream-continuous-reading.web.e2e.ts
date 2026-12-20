@@ -66,7 +66,8 @@ for (const mode of ['light', 'dark'] as const) {
       await page.screenshot({ path: info.outputPath(`dream-${mode}-arrival-${viewport.width}x${viewport.height}.png`) });
     }
     await page.setViewportSize({ width: 320, height: 568 });
-    const enlargedText = await page.addStyleTag({ content: '[data-testid="component.metadataCard"] [role="heading"] { font-size: 42px !important; line-height: 54px !important; }' });
+    const enlargedText = await page.addStyleTag({ content: '[data-testid="component.metadataCard"] :is(h1,h2,h3,h4,h5,h6,[role="heading"]) { font-size: 42px !important; line-height: 54px !important; }' });
+    await expect(heading).toHaveCSS('font-size', '42px');
     await expect(heading).toBeInViewport({ ratio: 1 });
     await expect(metadata).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath(`dream-${mode}-arrival-large-title.png`) });
