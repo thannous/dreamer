@@ -715,7 +715,7 @@ describe('journal detail saved confirmation route', () => {
   it.each([
     { returnTo: 'home', destination: '/(tabs)' },
     { returnTo: undefined, destination: '/(tabs)/journal' },
-  ])('routes Android Back from a star to $destination only while the reading is focused', ({ returnTo, destination }) => {
+  ])('routes Android Back from a star to $destination only while the reading is focused', ({ returnTo, destination }: { returnTo?: string; destination: string }) => {
     const { router } = require('expo-router');
     const { BackHandler, Platform } = require('react-native');
     Platform.OS = 'android';

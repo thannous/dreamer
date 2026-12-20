@@ -2,6 +2,24 @@ import { expect, type Locator } from 'e2e';
 
 type Box = Awaited<ReturnType<Locator['boundingBox']>>;
 
+/**
+ * The dream's dock appears only after leaving the cover. Use the clear part
+ * of the visible page for each swipe and remeasure once the dock appears.
+ */
+export async function readingScrollArea(page: Locator, dock: Locator) {
+  const bounds = await page.boundingBox();
+  if (!bounds) throw new Error('The reading page has no geometry.');
+  const hasDock = await dock.count();
+  const overlay = hasDock ? await dock.boundingBox() : null;
+  if (hasDock && !overlay) throw new Error('The visible action dock has no geometry.');
+  const center = bounds.x + bounds.width / 2;
+  return {
+    x: overlay ? Math.min(center, overlay.x + overlay.width / 2) : center,
+    top: bounds.y,
+    bottom: overlay?.y ?? bounds.y + bounds.height - 44,
+  };
+}
+
 /** Two reads of one control at the same place and size. Native rects carry fractions. */
 export const sameBox = (a: Box, b: Box) => !!a && !!b
   && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1
