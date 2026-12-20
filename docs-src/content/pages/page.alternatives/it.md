@@ -62,7 +62,6 @@
       <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
       <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
     </div>
-    <p class="text-sm">L’IA offre spunti di riflessione. Non formula diagnosi e non predice il futuro.</p>
   </section>
 
   <section id="comparison" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 overflow-x-auto">

@@ -5,8 +5,9 @@ export const GEMINI_IMAGE_MODEL = 'gemini-nano-banana-3';
 // older installation (or an already queued analysis) into a different provider.
 export const allowsGoogleAnalysis = (version: unknown) => version === 3;
 
+export const GEMINI_HELIUM_MODEL = 'gemini-helium';
 export const GEMINI_ANALYSIS = {
-  model: 'gemini-4-hydrogen', thinkingLevel: 'low', maxOutputTokens: 8192, timeoutMs: 35_000,
+  model: GEMINI_HELIUM_MODEL, thinkingLevel: 'low', maxOutputTokens: 8192, timeoutMs: 35_000,
 } as const;
 
 /** Chat, short text features and analyses under the previous disclosure. */
@@ -45,7 +46,7 @@ export const LEGACY_IMAGE_MODEL_OVERRIDES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Separate availability breakers for Claude and Hydrogen in each function instance.
+ * Separate availability breakers for Claude and Gemini in each function instance.
  * Five consecutive availability failures within 30 s open it for 10 s. Exactly
  * one probe is admitted afterwards; success closes it, failure reopens for 10 s.
  * Worker requeues and keyed HTTP retries honor this cooldown within their existing

@@ -1,4 +1,4 @@
-import Anthropic from 'npm:@anthropic-ai/sdk@0.132.1';
+import Anthropic from 'npm:@anthropic-ai/sdk@1.23.0';
 import { InvalidTextOutputError, TextRequestError, type TextAnalysisRefundCode, isRefundableTextAnalysisFailure, isTerminalTextAnalysisFailure } from '../lib/textAnalysisRefund.ts';
 import { ProviderCircuit, ProviderCircuitOpenError } from '../lib/providerCircuit.ts';
 import { toClaudeSchema } from '../lib/schemas.ts';

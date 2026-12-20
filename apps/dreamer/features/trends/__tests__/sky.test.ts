@@ -292,6 +292,16 @@ describe('spreadStars', () => {
     expect(new Set(spread.map((star) => Math.round(star.y))).size).toBeGreaterThan(1);
   });
 
+  it('keeps the original pair order when a later star crosses the initial spacing bound', () => {
+    // The second star is far away, but the third and fourth still affect the first.
+    // Coordinates from the exhaustive layout, at the precision of the SVG artwork.
+    const stars = [50, 120, 60, 69].map((x, i) => ({ x, y: i === 1 ? 44 : 45, radius: 8 }));
+    const result = spreadStars(stars, box);
+    expect(result.map(({ x, y }) => [Math.round(x * 100), Math.round(y * 100)])).toEqual([
+      [3847, 4551], [12000, 4400], [5966, 4519], [8088, 4430],
+    ]);
+  });
+
   it('keeps a full year of stars inside the sky', () => {
     const year = Array.from({ length: 365 }, (_, day) => ({ x: 22 + (day / 365) * 346, y: 26 + ((day * 89) % 228), radius: 6.4 }));
 

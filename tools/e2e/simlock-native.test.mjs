@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acquireSimlock, needsSimlock } from './simlock-native.mjs';
+import { nativeDriver, withPrivateDriver } from './native-driver.mjs';
 
 const driver = fileURLToPath(new URL('./simlock-driver.mjs', import.meta.url));
 const fixture = `#!/usr/bin/env node
@@ -161,6 +162,84 @@ for (const platform of ['ios', 'android']) test(`${platform}: scopes the device 
   assert.ok(lease.includes('--bind-pid'));
   assert.equal(lease.includes('--allow-download'), false);
   assert.deepEqual(invocations.at(-1), ['release', 'lse_ours']);
+});
+
+test('a standalone driver cleans up after an SDK failure without using the inherited daemon', async t => {
+  const { root, env } = setup(t);
+  const cwd = fileURLToPath(new URL('.', import.meta.url));
+  env.HOME = root;
+  env.AGENT_DEVICE_STATE_DIR = root;
+  env.AGENT_DEVICE_DAEMON_BASE_URL = 'https://example.invalid';
+  env.AGENT_DEVICE_DAEMON_AUTH_TOKEN = 'fixture';
+  await assert.rejects(withPrivateDriver({ cwd, env, stateRoot: root }, async () => {
+    assert.notEqual(env.AGENT_DEVICE_STATE_DIR, root);
+    assert.equal(env.AGENT_DEVICE_DAEMON_BASE_URL, undefined);
+    assert.equal(env.AGENT_DEVICE_DAEMON_AUTH_TOKEN, undefined);
+    assert.equal(existsSync(join(env.AGENT_DEVICE_STATE_DIR, 'daemon.json')), true);
+    throw new Error('SDK_FAILURE');
+  }), /SDK_FAILURE/);
+  assert.equal(existsSync(env.AGENT_DEVICE_STATE_DIR), false);
+  assert.equal(existsSync(root), true);
+});
+
+for (const signal of ['SIGINT', 'SIGTERM']) test(`an external simulator keeps its budget root and stops its private daemon on ${signal}`, t => {
+  const { root, env } = setup(t);
+  const cwd = fileURLToPath(new URL('.', import.meta.url));
+  const budget = join(root, 'budget');
+  mkdirSync(budget);
+  writeFileSync(join(budget, 'owner'), 'keep');
+  Object.assign(env, { HOME: root, AGENT_DEVICE_STATE_DIR: budget, SIMLOCK_IOS_DEVICE_SET: root,
+    E2E_DEVICE: '12345678-1234-1234-1234-123456789abc' });
+  // SIGINT interrupts the asynchronous start. SIGTERM arrives from a live SDK
+  // child that exits successfully only if its parent forwards the signal.
+  const script = `
+    import { withPrivateDriver } from './native-driver.mjs';
+    import { spawn } from 'node:child_process';
+    import { once } from 'node:events';
+    const pending = withPrivateDriver({ cwd: process.cwd(), env: process.env }, async track => {
+      if ('${signal}' === 'SIGINT') throw new Error('SDK_STARTED_AFTER_SIGNAL');
+      const child = spawn(process.execPath, ['-e',
+        "process.once('SIGTERM', () => process.exit(0)); process.kill(process.ppid, 'SIGTERM'); setTimeout(() => process.exit(2), 3000);"]);
+      track(child);
+      const [code] = await once(child, 'exit');
+      if (code !== 0) throw new Error('SIGNAL_NOT_RELAYED');
+    });
+    console.log(process.env.AGENT_DEVICE_STATE_DIR);
+    if ('${signal}' === 'SIGINT') process.kill(process.pid, 'SIGINT');
+    try { await pending; } catch (error) { console.error(error.message); process.exitCode = 3; }
+  `;
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd, env, encoding: 'utf8', timeout: 45_000 });
+  assert.equal(child.status, 3, child.stderr);
+  assert.match(child.stderr, new RegExp(`AGENT_INTERRUPTED_${signal}`));
+  const state = child.stdout.trim();
+  assert.equal(dirname(state), budget);
+  assert.equal(existsSync(state), false);
+  assert.equal(readFileSync(join(budget, 'owner'), 'utf8'), 'keep');
+});
+
+test('android: the Node client attaches to the leased agent-device daemon through the shim', async t => {
+  const { root, env, events } = setup(t);
+  const cwd = fileURLToPath(new URL('.', import.meta.url));
+  env.HOME = root;
+  env.ANDROID_HOME = env.ANDROID_SDK_ROOT = phoneSdk(root, events);
+  const handle = await acquireSimlock({ platform: 'android', env, shimDirectory: join(cwd, 'simlock-bin') });
+  const state = env.AGENT_DEVICE_STATE_DIR;
+  const agent = nativeDriver({ cwd, env, leased: true });
+  try {
+    const { createAgentDeviceClient } = await import('agent-device');
+    const client = createAgentDeviceClient({ session: 'shim-check' }, { host: { cwd, env } });
+    await assert.rejects(client.devices.list({ platform: 'android' }), error => error.details?.reason === 'daemon-not-running');
+    await agent.start();
+    await client.devices.list({ platform: 'android' });
+    const invocations = calls(events);
+    assert.equal(invocations.some(args => args[0] === 'phone-adb'), false);
+    assert.ok(invocations.some(args => args[0] === 'adb' && args[1] === '--lease' && args[2] === 'lse_ours' && args.includes('devices')));
+  } finally {
+    const stopped = agent.stop();
+    await handle.release({ preserveState: stopped.status !== 0 });
+    assert.equal(stopped.status, 0, stopped.stderr);
+    assert.equal(existsSync(state), false);
+  }
 });
 
 test('android: agent-device reaches adb only through the shim, which keeps the real SDK for Simlock', async t => {

@@ -4,11 +4,76 @@ What each TesterArmy SDK version changed for this harness, newest first. The ver
 the harness runs today are the pins of [package.json](package.json); how to adopt a new
 one is in the [README](README.md#upgrading-the-sdk).
 
+## 0.26.1 dependency update
+
+### Browser and compiler
+
+Playwright and the web engine's Playwright Core resolve to 1.66.1. Chromium
+161 can report a ready painting while its cloned textures are still decoding.
+[Site checks](site-fixtures.ts) await each active copy before sampling pixels.
+Run the site campaign after building the site to exercise the full gallery.
+
+The [ID guard](test-ids.test.mjs) now walks the same Oxc parser version as
+the runner. TypeScript 7 checks the journeys without a second compiler.
+
+### Transitive dependencies
+
+The overrides in [package.json](package.json) also align the AI SDK,
+MCP server, Oxc packages and image bindings. Check optional platform
+packages against the lockfile as a host install can omit them. For the WASI
+image build, verify a PNG and JPEG round trip with the stable Emnapi packages.
+
+Two local adapters preserve the APIs the Vercel clients consume. [Execa](compat/vercel-execa/index.cjs)
+bridges the callable CommonJS export and cancellation option. [XDG](compat/vercel-xdg/index.cjs)
+retains the dotted profile name and Windows paths. Keep the adapters linked
+in both setup and the install benchmark. Remove each when its consumer
+supports the new API. Run `npm run test:testerarmy:guards` for the
+[offline integration checks](dependency-compat.test.mjs).
+
+### Mobile driver
+
+Mobile 0.13.1 declares `agent-device` 0.21.45. The npm override pins it to
+0.22.7 alongside the CLI. [Qualification](qualification.mjs) rejects a separate
+driver under the engine. [The version check](qualification.test.mjs) allows
+only this specific mismatch and loads the installed engine's imports.
+
+The 0.22 Node client attaches to an existing daemon. [The runner](run.mjs)
+starts one with the resolved Simlock environment or a private directory for
+a named emulator or simulator, then stops it before releasing the device.
+Run `node --test tools/e2e/simlock-native.test.mjs` to check CLI and Node
+routing with a synthetic lease. A real mobile journey remains necessary
+to verify app behavior and cleanup on a target.
+
+For the two manual, owner-approved phone configurations
+(`e2e.native-performance.config.ts` and `e2e.iphone-dogfood.config.ts`),
+the SDK now needs a daemon before launch. From `tools/e2e`, after setting
+the required device approvals and selecting one of those files as
+`APPROVED_CONFIG`, use the same [private driver](native-driver.mjs) as the
+sandbox runner. The helper stops the daemon even on failure or interruption.
+
+```sh
+node --input-type=module <<'JS'
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { withPrivateDriver } from './native-driver.mjs';
+
+const env = { ...process.env };
+await withPrivateDriver({ cwd: process.cwd(), env }, async track => {
+  const child = spawn(process.execPath, [
+    'node_modules/e2e/dist/cli/bin.js', 'run', '--config', env.APPROVED_CONFIG,
+  ], { env, stdio: 'inherit' });
+  track(child);
+  const [code] = await once(child, 'close');
+  process.exitCode = code ?? 1;
+});
+JS
+```
+
 ## 0.26.1
 
 - Runner and Core use 0.26.1, web uses 0.17.2 and mobile uses 0.13.1.
   Keep `agent-device` at the mobile engine's exact dependency (0.21.45).
-  Playwright and the web engine's resolved Playwright Core both use 1.66.1.
+  Playwright and the web engine's resolved Playwright Core both use 1.66.0.
   The existing AI SDK clients use `ai` 7.1.15 and `@ai-sdk/openai` 4.0.141.
 - Run `npm run test:testerarmy:typecheck` from the repository root.
   It selects TypeScript 7.1.2 explicitly because npm can link the legacy

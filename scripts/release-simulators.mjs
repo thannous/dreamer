@@ -608,7 +608,7 @@ async function main() {
     workspace = prepare({ task, repo: primary, ref: revision, ownerPid: String(process.pid), regenerable: WORKSPACE_REGENERABLE }).path;
     const easProduction = JSON.parse(readFileSync(join(workspace, 'eas.json'), 'utf8')).build?.production?.env ?? {};
     const log = name => join(logDir, name);
-    for (const [label, argv, cwd] of [['npm ci', ['ci'], workspace], ['TesterArmy install', ['ci', '--prefix', 'tools/e2e'], workspace]]) {
+    for (const [label, argv, cwd] of [['npm ci', ['ci'], workspace], ['TesterArmy install', ['run', 'test:testerarmy:setup'], workspace]]) {
       const { code } = await stream('npm', argv, { cwd, env: baseEnv, log: log('install.log') });
       if (code !== 0) throw new Error(`${label} failed (code ${code}); see logs/install.log.`);
     }

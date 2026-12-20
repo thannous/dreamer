@@ -69,10 +69,12 @@ test('capture gives the story room, respects explicit and automatic themes, and 
   const count = screen.getByTestId('component.recording.draftProgress.count');
   await expect(save).toBeDisabled();
   await expect(screen.getByText('Décris ton rêve', { exact: true })).toHaveCount(0);
+  await expect(screen.getByTestId('capture.separator.mode')).toHaveCount(1);
   await expect(editor).toHaveAttribute('placeholder', 'De quoi te souviens-tu ? Même un détail suffit…');
   await editor.fill(story);
   await expect.poll(() => browser.evaluate(() => localStorage.getItem('noctalia_mock_dogfood_v1:gemini_dream_journal_recording_transcript:guest'))).toContain(story);
   await expect(count).toHaveCount(0);
+  await expect(screen.getByTestId('capture.separator.actions')).toHaveCount(1);
   await expect(save).toBeEnabled();
   const editorBox = await editor.boundingBox();
   const saveBox = await save.boundingBox();
@@ -83,8 +85,8 @@ test('capture gives the story room, respects explicit and automatic themes, and 
   for (const mode of ['light', 'dark'] as const) {
     await browser.emulateMedia({ colorScheme: mode === 'light' ? 'dark' : 'light' });
     await theme(fixtures, mode);
-    await expect.poll(() => editorStyle(browser, 'backgroundColor')).toBe(mode === 'light' ? 'rgba(245, 234, 219, 0.88)' : 'rgba(20, 19, 26, 0.84)');
-    await expect.poll(() => editorStyle(browser, 'color')).toBe(mode === 'light' ? 'rgb(56, 45, 53)' : 'rgb(255, 249, 239)');
+    await expect.poll(() => editorStyle(browser, 'backgroundColor')).toBe(mode === 'light' ? 'rgb(255, 248, 235)' : 'rgb(23, 29, 51)');
+    await expect.poll(() => editorStyle(browser, 'color')).toBe(mode === 'light' ? 'rgb(53, 36, 51)' : 'rgb(249, 243, 234)');
     await expect(editor).toHaveValue(story);
     await expect.poll(() => viewportRatio(browser, 'btn.saveDream')).toBeGreaterThan(0);
     await expect.poll(() => viewportRatio(browser, 'tab.addDream')).toBeGreaterThan(0);
@@ -93,15 +95,13 @@ test('capture gives the story room, respects explicit and automatic themes, and 
   await theme(fixtures, 'auto');
   for (const mode of ['light', 'dark'] as const) {
     await browser.emulateMedia({ colorScheme: mode });
-    await expect.poll(() => editorStyle(browser, 'backgroundColor')).toBe(mode === 'light' ? 'rgba(245, 234, 219, 0.88)' : 'rgba(20, 19, 26, 0.84)');
+    await expect.poll(() => editorStyle(browser, 'backgroundColor')).toBe(mode === 'light' ? 'rgb(255, 248, 235)' : 'rgb(23, 29, 51)');
     await expect(editor).toHaveValue(story);
   }
   await save.tap();
   const transcript = screen.getByTestId('component.transcriptCard');
   const paragraphs = story.split('\n\n');
-  await expect(transcript).toContainText(paragraphs[0]);
-  await expect(transcript).not.toContainText(paragraphs[2]);
-  await screen.getByTestId('btn.dreamDetail.story.readMore', { visible: true }).tap();
+  await expect(screen.getByTestId('btn.dreamDetail.story.readMore')).toHaveCount(0);
   for (const paragraph of paragraphs) await expect(transcript).toContainText(paragraph);
   await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeVisible();
   await expect(screen.getByTestId('analysis.reading.modal')).toHaveCount(0);
@@ -122,6 +122,7 @@ test('capture keeps long and fragmentary stories editable with a reachable save 
   for (const viewport of [{ width: 320, height: 640 }, { width: 640, height: 390 }]) {
     await browser.setViewport(viewport);
     await expect(editor).toHaveValue(story.repeat(5));
+    await expect(screen.getByTestId('capture.separator.actions')).toHaveCount(1);
     await save.scrollIntoView();
     await expect.poll(() => viewportRatio(browser, 'btn.saveDream')).toBeGreaterThan(0);
     const box = await save.boundingBox();

@@ -11,6 +11,8 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { DreamStar } from '@/apps/dreamer/core/ui/DreamStar';
 import { useLiveTestID } from './DecorativeCopy';
 import { DreamSealMedallion } from './DreamSealMedallion';
@@ -20,7 +22,7 @@ import { DREAM_STORY, entrance, paintSettle, twinkle } from '@/apps/dreamer/feat
 import { GlintedWords } from '@/apps/dreamer/features/journal/story/GlintedWords';
 import { PaintingCanvas } from '@/apps/dreamer/features/journal/story/PaintingCanvas';
 import {
-  SEAL_GOLD, SEAL_MEASURES, SealChoice, SealLegend, type SealMark,
+  SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SealChoice, SealLegend, type SealMark,
 } from '@/apps/dreamer/features/journal/story/sealMarks';
 
 const MEDALLION = SEAL_MEASURES.medallion;
@@ -120,44 +122,41 @@ export type SavedDreamAction = {
   emphasis?: 'primary' | 'secondary';
 };
 
-/** The seal and the quiet link at the end of a reopened page share one destination. */
-export function DreamStarLink({ onPress, children, details }: {
-  onPress: () => void;
-  children?: React.ReactNode;
-  details?: string;
-}) {
+/** Engrave only known details. A type can be known even when no theme was assigned. */
+export function useJournalSeal(dream: DreamAnalysis | null | undefined, analyzed: boolean) {
+  const { t } = useTranslation();
+  const theme = dream?.theme;
+  const type = dream?.dreamType;
+  return useMemo(() => {
+    const knownType = type && type !== 'Unknown' && (type !== 'Symbolic Dream' || analyzed);
+    const legend = [knownType ? getDreamTypeLabel(type, t) : null, getDreamThemeLabel(theme, t)]
+      .filter(Boolean).join(' · ');
+    const mark = theme && theme in SEAL_EMBLEMS ? { theme, legend } : null;
+    return { mark, legend, settled: true };
+  }, [analyzed, t, theme, type]);
+}
+
+/** A single path to the dream's star follows the reading, including on the first visit. */
+export function DreamStarLink({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const tid = useLiveTestID();
   const { colors, mode } = useTheme();
-  const { accent, atmosphere } = getNoctaliaDesignTokens(colors, mode);
+  const { accent } = getNoctaliaDesignTokens(colors, mode);
   const label = t('journal.detail.saved.star');
   return (
     <PressableScale testID={tid(TID.Button.SavedDreamStar)} onPress={onPress} haptic="light"
       accessibilityRole="button" accessibilityLabel={label} accessibilityHint={t('journal.detail.saved.star_hint')}
-      accessibilityValue={details ? { text: details } : undefined} className="self-center items-center">
-      {children}
-      <View className="min-h-[48px] flex-row items-center justify-center gap-2 px-3 py-2">
-        {children ? (
-          <GlintedWords light={atmosphere.sheen} glow={mode === 'dark' ? `${accent.text}73` : 'transparent'}
-            className="shrink text-center font-display-medium text-[22px] leading-[28px] text-champagne-on">
-            {label}
-          </GlintedWords>
-        ) : (
-          <>
-            <DreamStar size={30} />
-            <Text className="shrink font-serif-italic text-[17px] leading-6 text-champagne-on">{label}</Text>
-          </>
-        )}
-        <IconSymbol name="chevron.right" size={14} color={accent.text} />
-      </View>
+      className="min-h-[48px] self-center flex-row items-center justify-center gap-2 px-3 py-2">
+      <DreamStar size={30} />
+      <Text className="shrink font-serif-italic text-[17px] leading-6 text-champagne-on">{label}</Text>
+      <IconSymbol name="chevron.right" size={14} color={accent.text} />
     </PressableScale>
   );
 }
 
 /**
  * The moment a captured dream lands in the journal: a window onto the night sky held
- * in an astrolabe, which settles into alignment once. It appears only on the arrival
- * from capture, so the motion budget of a success state is spent at most once per dream.
+ * in an astrolabe. Only the arrival from capture plays the entrance.
  * While the dream is read (Act II) the inner orbit's stars take turns, and they stay lit
  * once the reading has landed. While its illustration is made (Act III) a band of light
  * crosses the window; once painted, the dream's own image settles into it and the
@@ -168,11 +167,11 @@ export function DreamStarLink({ onPress, children, details }: {
  * instead (`action`). The star takes its own path to the sky. The save is still announced to
  * assistive technologies (`announce`). Its rim carries the dream's details: what it is
  * along the top, its date along the foot. On a dream page opened again it is drawn at
- * rest (`still`), at the head of the reading; only its material catches the light on reopening.
+ * rest (`still`) with the share action.
  */
 export function SavedDreamMoment({
   phase = 'saved', painting = false, handedOver = false, sealing = null, artwork = null, landArtwork = true,
-  onOpenStar, onOpenArtwork, onArtworkError, onArtworkDisplay, action = null, date = null, still = false, announce = false, wordsLine = true,
+  onOpenArtwork, onArtworkError, onArtworkDisplay, action = null, date = null, still = false, announce = false, wordsLine = true,
   artworkAway = false, surfaceLight, artworkScale = 1, sealRef, sealStyle, pinnedSealTestID,
 }: {
   phase?: SavedDreamPhase;
@@ -180,7 +179,7 @@ export function SavedDreamMoment({
    * The seal choosing, then struck with what the dream is when its pre-analysis has said
    * it; or, `settled`, already struck by the capture seal and shown as it was left.
    */
-  sealing?: { mark: SealMark | null; settled?: boolean } | null;
+  sealing?: { mark: SealMark | null; legend?: string; settled?: boolean } | null;
   /** The capture seal has just shown this window: it is taken over rather than opened again. */
   handedOver?: boolean;
   /** The illustration job is running: the window is being painted. */
@@ -192,7 +191,6 @@ export function SavedDreamMoment({
   /** The illustration has just landed: it settles once. Later mounts show it at rest. */
   landArtwork?: boolean;
   onOpenArtwork?: () => void;
-  onOpenStar?: () => void;
   /** The illustration could not be shown in the window. */
   onArtworkError?: () => void;
   onArtworkDisplay?: () => void;
@@ -298,7 +296,8 @@ export function SavedDreamMoment({
 
   const takeStep = action?.onPress && !action.disabled ? action.onPress : undefined;
   // What the rim says, for assistive technologies: the rim itself is drawn, not read.
-  const details = [seal?.legend, date].filter(Boolean).join(', ');
+  const legend = sealing?.legend ?? seal?.legend;
+  const details = [legend, date].filter(Boolean).join(', ');
   const astrolabe = (
     <View className="items-center justify-center" style={{ width: ORBIT, height: ORBIT }}>
       <View
@@ -329,17 +328,15 @@ export function SavedDreamMoment({
             />
           ))}
         </Animated.View>
-        {seal ? (
-          <>
-            {settled ? null : (
-              <Animated.View className="absolute rounded-full" style={[{
-                width: MEDALLION, height: MEDALLION, borderWidth: 1.5, borderColor: accent,
-              }, strike.ripple] as StyleProp<ViewStyle>} />
-            )}
-            <View testID={tid('component.savedDream.sealLegend')} className="absolute left-0 top-0" style={{ width: ORBIT, height: ORBIT }}>
-              <SealLegend text={seal.legend} reduced={reduced} still={settled || still} />
-            </View>
-          </>
+        {seal && !settled ? (
+          <Animated.View className="absolute rounded-full" style={[{
+            width: MEDALLION, height: MEDALLION, borderWidth: 1.5, borderColor: accent,
+          }, strike.ripple] as StyleProp<ViewStyle>} />
+        ) : null}
+        {legend ? (
+          <View testID={tid('component.savedDream.sealLegend')} className="absolute left-0 top-0" style={{ width: ORBIT, height: ORBIT }}>
+            <SealLegend text={legend} reduced={reduced} still={settled || still} />
+          </View>
         ) : null}
         {date ? (
           <View testID={tid('component.savedDream.sealDate')} className="absolute left-0 top-0" style={{ width: ORBIT, height: ORBIT }}>
@@ -396,15 +393,10 @@ export function SavedDreamMoment({
   // a long step wraps); keyed, so the words enter afresh when the step they offer appears or
   // changes.
   const primaryStep = action?.emphasis === 'primary';
-  const words = (!wordsLine || onOpenStar) && !action ? null : (
-    <View className={onOpenStar ? 'items-center justify-center' : 'mt-3 items-center justify-center'}
+  const words = !wordsLine && !action ? null : (
+    <View className="mt-3 items-center justify-center"
       style={{ minHeight: wordsLine || action?.emphasis ? STEP_LINE : WORDS_LINE }}>
-      {onOpenStar && primaryStep && action ? (
-        <Text testID={tid(TID.Text.DreamDetailActionTitle)} accessibilityLiveRegion="polite"
-          className="px-3 text-center font-serif-italic text-[16px] leading-[22px] text-ivory-muted">
-          {action.label}
-        </Text>
-      ) : primaryStep && action ? (
+      {primaryStep && action ? (
         // The page's next step: its words in the book's type, catching the light.
         <Animated.View key={action.label} style={labelMotion as StyleProp<ViewStyle>}
           className={`flex-row items-center justify-center gap-2 px-2 py-2.5 ${action.disabled ? 'opacity-60' : ''}`}>
@@ -445,26 +437,22 @@ export function SavedDreamMoment({
     </View>
   );
 
+  // The analysis prompt has its own button. Pressing the dated seal must never start it.
+  const actionOnSeal = Boolean(action?.onPress && !primaryStep);
   return (
     <View testID={tid(TID.Component.SavedDreamMoment)} className="mb-6 items-center">
-      {onOpenStar ? <DreamStarLink onPress={onOpenStar} details={details || undefined}>{sealVisual}</DreamStarLink> : null}
+      {actionOnSeal ? null : details && !(artwork && onOpenArtwork)
+        ? <View accessible accessibilityRole="text" accessibilityLabel={details}>{sealVisual}</View>
+        : sealVisual}
       {action?.onPress ? (
         <PressableScale testID={tid(action.testID)} onPress={takeStep} disabled={!takeStep} haptic="light"
           accessibilityRole="button" accessibilityLabel={action.label} accessibilityHint={action.hint ?? undefined}
-          accessibilityValue={!onOpenStar && details ? { text: details } : undefined}
+          accessibilityValue={actionOnSeal && details ? { text: details } : undefined}
           accessibilityState={{ disabled: !takeStep }} className="items-center">
-          {onOpenStar ? null : sealVisual}
+          {actionOnSeal ? sealVisual : null}
           {words}
         </PressableScale>
-      ) : (
-        <>
-          {/* Grouped only while the window holds no button of its own to press. */}
-          {onOpenStar ? null : details && !(artwork && onOpenArtwork)
-            ? <View accessible accessibilityRole="text" accessibilityLabel={details}>{sealVisual}</View>
-            : sealVisual}
-          {words}
-        </>
-      )}
+      ) : words}
     </View>
   );
 }

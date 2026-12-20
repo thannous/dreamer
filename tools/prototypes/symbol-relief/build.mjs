@@ -6,8 +6,9 @@
 // (symbol-atlas-six-assets.json, version des médias de site-media.json) et la fiche du symbole telle que le
 // site la publie : textes du lot, titres de rubriques et scènes de l'atlas, symboles associés.
 //
-//   node tools/prototypes/symbol-relief/build.mjs --bundle <dossier>
+//   node tools/prototypes/symbol-relief/build.mjs --bundle <dossier> [--symbols <id,id,…>]
 //       copie autonome : page, moteur, cartes, data.js et peintures téléchargées dans <dossier>
+//       --symbols limite le banc aux symboles nommés (par défaut, tous ceux des réglages)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -39,8 +40,12 @@ const french = (text) => String(text).replace(/ ([:;?!»])/g, '\u00a0$1').replac
 const linked = (html) => french(html).replace(/\[\[s:([a-z0-9-]+)\|([^\]]+)\]\]/g, (match, id, label) => (catalog.has(id) ? `<a href="${pageOf(id)}">${label}</a>` : label));
 
 const bundleAt = process.argv.indexOf('--bundle');
-if (bundleAt === -1 || !process.argv[bundleAt + 1]) throw new Error('Usage : node tools/prototypes/symbol-relief/build.mjs --bundle <dossier>');
+if (bundleAt === -1 || !process.argv[bundleAt + 1]) throw new Error('Usage : node tools/prototypes/symbol-relief/build.mjs --bundle <dossier> [--symbols <id,id,…>]');
 const bundle = path.resolve(process.argv[bundleAt + 1]);
+const symbolsAt = process.argv.indexOf('--symbols');
+const chosen = symbolsAt === -1 ? Object.keys(relief) : String(process.argv[symbolsAt + 1] || '').split(',').filter(Boolean);
+if (!chosen.length) throw new Error('--symbols attend une liste d\'identifiants séparés par des virgules');
+for (const id of chosen) if (!relief[id]) throw new Error(`Pas de réglage de relief pour « ${id} » dans docs-src/config/symbol-relief.json`);
 const cdn = (file) => `${storage.publicOrigin.replace(/\/$/, '')}/releases/${media.release}${file}`;
 const largest = (entry) => entry.webp[String(Math.max(...Object.keys(entry.webp).map(Number)))];
 const downloads = [];
@@ -90,11 +95,14 @@ function sheet(id, entry, pilot, settings, maps) {
 }
 
 const data = {};
-for (const [id, settings] of Object.entries(relief)) {
+const copied = [];
+for (const id of chosen) {
+  const settings = relief[id];
   const pilot = pilots[id];
   const entry = read(`data/symbol-lots/lot-260/symbols/${id}.json`);
   const text = entry.locales.fr;
   const maps = reliefMaps(id, settings);
+  copied.push(...Object.values(maps.views).flatMap((view) => [view.depth, view.back]), ...Object.values(maps.scenes));
   const views = {};
   for (const [name, role] of Object.entries(VIEWS)) {
     const painting = assets[id][role];
@@ -113,7 +121,7 @@ fs.mkdirSync(path.join(bundle, 'assets'), { recursive: true });
 fs.mkdirSync(path.join(bundle, 'maps'), { recursive: true });
 fs.copyFileSync(path.join(here, 'index.html'), path.join(bundle, 'index.html'));
 fs.copyFileSync(path.join(served, engines[0], 'symbol-relief.js'), path.join(bundle, 'symbol-relief.js'));
-for (const file of fs.readdirSync(path.join(served, 'maps'))) fs.copyFileSync(path.join(served, 'maps', file), path.join(bundle, 'maps', file));
+for (const file of copied) fs.copyFileSync(path.join(served, 'maps', file), path.join(bundle, 'maps', file));
 const wanted = new Map(downloads.map(([url, local]) => [local, url]));
 for (const [local, url] of wanted) {
   const response = await fetch(url);

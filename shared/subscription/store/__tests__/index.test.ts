@@ -174,6 +174,24 @@ describe('subscriptionService', () => {
     expect(mockRealService.getStatus).not.toHaveBeenCalled();
   });
 
+  it('never sells a local-only plan to an iOS client with real quotas and no store key', async () => {
+    const service = require('@/shared/subscription/store');
+    expect(service.isSubscriptionStoreUnavailable).toBe(true);
+    await expect(service.loadSubscriptionPackages()).resolves.toEqual([]);
+    await expect(service.purchaseSubscriptionPackage('mock_monthly')).rejects.toThrow('ITEM_UNAVAILABLE');
+    await expect(service.restoreSubscriptionPurchases()).rejects.toThrow('ITEM_UNAVAILABLE');
+    expect(mockService.purchasePackage).not.toHaveBeenCalled();
+    expect(mockService.restorePurchases).not.toHaveBeenCalled();
+  });
+
+  it('keeps simulated purchases in the fully mocked iOS profile', async () => {
+    mockSetMockMode(true);
+    const service = require('@/shared/subscription/store');
+    await service.purchaseSubscriptionPackage('mock_monthly');
+    expect(mockService.purchasePackage).toHaveBeenCalled();
+    expect(mockRealService.purchasePackage).not.toHaveBeenCalled();
+  });
+
   it('given ios dev with explicit key__when loading service__then uses real implementation', async () => {
     mockSetMockMode(false);
     mockSetPlatformOS('ios');

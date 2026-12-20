@@ -40,7 +40,7 @@
         <div class="space-y-8 text-gray-300 leading-relaxed">
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
                 <h2 class="text-2xl font-serif text-white mb-4">Who we are</h2>
-                <p><strong>Noctalia</strong> is a private <a href="blog/dream-journal-guide" class="text-dream-salmon hover:underline">dream journal</a> for people who want to save the fragile details of a dream, then explore symbols, emotions, and patterns without treating an AI answer as a diagnosis.</p>
+                <p><strong>Noctalia</strong> is a private <a href="blog/dream-journal-guide" class="text-dream-salmon hover:underline">dream journal</a> for people who want to save the fragile details of a dream, then explore symbols, emotions, and patterns.</p>
                 <ul class="list-disc pl-5 mt-4 space-y-1">
                     <li><strong>Publisher:</strong> TiMax (sole proprietorship in France)</li>
                     <li><strong>Publication director:</strong> Thanh Chau</li>
@@ -91,12 +91,11 @@
                     <div class="flex items-start gap-3">
                         <i data-lucide="shield-check" class="w-5 h-5 text-dream-salmon mt-0.5 flex-shrink-0"></i>
                         <div>
-                            <h3 class="text-white font-medium mb-1">Clear boundaries</h3>
-                            <p class="text-sm">Our content informs; it does not give medical advice. Articles carry a notice that says so, and those on health topics say when to see a qualified professional.</p>
+                            <h3 class="text-white font-medium mb-1">Health articles</h3>
+                            <p class="text-sm">Our health articles explain when to consult a healthcare professional.</p>
                         </div>
                     </div>
                 </div>
-                <p class="mt-6 text-sm text-purple-200/70"><strong>Important:</strong> Our content is for informational purposes only and does not replace medical advice.</p>
             </section>
 
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">

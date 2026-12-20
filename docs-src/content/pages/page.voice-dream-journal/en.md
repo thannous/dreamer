@@ -4,8 +4,8 @@
   "layout": "content",
   "lang": "en",
   "slug": "voice-dream-journal",
-  "title": "Voice Dream Journal App for Android | Noctalia",
-  "description": "Record dreams by voice on Android with Noctalia. Speak before details fade, then save a searchable dream entry with symbols, moods, images and AI reflection.",
+  "title": "Voice Dream Journal App | Noctalia",
+  "description": "Record dreams by voice on iPhone or Android. Save a searchable journal entry with symbols, moods, images and guided questions in Noctalia.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
@@ -13,12 +13,12 @@
   "bodyStyle": "",
   "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
   "ogType": "article",
-  "ogTitle": "Voice Dream Journal App for Android",
+  "ogTitle": "Voice Dream Journal App",
   "ogDescription": "Record dreams by voice before they fade, then revisit them with symbols, moods, images and AI reflection.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia voice dream journal",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Voice Dream Journal App for Android",
+  "twitterTitle": "Voice Dream Journal App",
   "twitterDescription": "Record dreams by voice before they fade, then revisit them with symbols, moods, images and AI reflection.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia voice dream journal",
@@ -29,22 +29,21 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Voice Dream Journal App for Android\",\"description\":\"Record dreams by voice on Android with Noctalia. Speak before details fade, then save a searchable dream entry with symbols, moods, images and AI reflection.\",\"url\":\"https://noctalia.app/en/voice-dream-journal\",\"inLanguage\":\"en\",\"dateModified\":\"2026-10-11T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Voice Dream Journal App for Android\",\"item\":\"https://noctalia.app/en/voice-dream-journal\"}]}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Can I record dreams by voice in Noctalia?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Noctalia is built for Android voice capture so you can speak the dream soon after waking, then save the transcript as a dream journal entry.\"}},{\"@type\":\"Question\",\"name\":\"Can I type dreams instead of speaking?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Voice is useful when details are fading, but Noctalia also supports written dream entries when typing fits the moment better.\"}},{\"@type\":\"Question\",\"name\":\"What happens to voice recordings?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia's privacy policy says audio is used for transcription, not persistently stored by Noctalia, and only the transcribed text is saved in your journal.\"}},{\"@type\":\"Question\",\"name\":\"Is Noctalia a medical or predictive dream app?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Noctalia is a reflection tool for saving dreams, exploring symbols and noticing patterns. It does not provide medical, psychological or predictive advice.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Voice Dream Journal App\",\"description\":\"Record dreams by voice on iPhone or Android. Save a searchable journal entry with symbols, moods, images and guided questions in Noctalia.\",\"url\":\"https://noctalia.app/en/voice-dream-journal\",\"inLanguage\":\"en\",\"dateModified\":\"2026-10-11T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Voice Dream Journal App\",\"item\":\"https://noctalia.app/en/voice-dream-journal\"}]}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Can I record dreams by voice in Noctalia?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. On iPhone and Android, you can describe your dream aloud when you wake up and save the transcript in your journal.\"}},{\"@type\":\"Question\",\"name\":\"Can I type dreams instead of speaking?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Voice is useful when details are fading, but Noctalia also supports written dream entries when typing fits the moment better.\"}},{\"@type\":\"Question\",\"name\":\"What happens to voice recordings?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia's privacy policy says audio is used for transcription, not persistently stored by Noctalia, and only the transcribed text is saved in your journal.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Voice dream journal app for Android</h1>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Voice dream journal app</h1>
 <p class="text-sm text-purple-300/70 mb-6">Updated October 11, 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Record dreams by voice with Noctalia, an Android dream journal app for the first minutes after waking. Speak the dream before it fades, then save a searchable entry. Analysis, symbols, mood, an image and guided AI reflection come after, when you ask for them.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">With Noctalia on iPhone and Android, you can record dreams by voice as soon as you wake up. Speak the dream before it fades, then save a searchable entry. Analysis, symbols, mood, an image and guided AI reflection come after, when you ask for them.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Speak the dream before it fades</h2>
     <p>Half-awake, typing is often too slow. In Noctalia you start with a quick voice recording, say the strange details in the order they come back, and tidy up the journal entry later.</p>
-    <p class="mt-4 text-sm text-purple-200/70">Noctalia is a reflection tool, not a diagnosis or prediction.</p>
   </section>
 
   <section class="grid md:grid-cols-3 gap-6">
@@ -86,7 +85,6 @@
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
       <h2 class="text-2xl font-serif text-white mb-4">Privacy in plain language</h2>
       <p>Dreams can be intimate. Noctalia's <a href="/en/privacy-policy" class="text-dream-salmon hover:underline">privacy policy</a> explains audio processing, EU-hosted journal data, AI providers, deletion rights, no sale of personal data and no targeted advertising. It describes how the service actually works rather than promising absolute privacy.</p>
-      <p class="mt-4 text-sm text-purple-200/70">This product page is reviewed by the Noctalia editorial team. No clinician is presented as its reviewer.</p>
     </div>
   </section>
 
@@ -126,7 +124,7 @@
     <div class="space-y-5">
       <div>
         <h3 class="text-white font-medium">Can I record dreams by voice in Noctalia?</h3>
-        <p class="mt-1">Yes. Noctalia is built for Android voice capture so you can speak the dream soon after waking, then save the transcript as a dream journal entry.</p>
+        <p class="mt-1">Yes. On iPhone and Android, you can describe your dream aloud when you wake up and save the transcript in your journal.</p>
       </div>
       <div>
         <h3 class="text-white font-medium">Can I type dreams instead of speaking?</h3>
@@ -136,19 +134,15 @@
         <h3 class="text-white font-medium">What happens to voice recordings?</h3>
         <p class="mt-1">Noctalia's privacy policy says audio is used for transcription, not persistently stored by Noctalia, and only the transcribed text is saved in your journal.</p>
       </div>
-      <div>
-        <h3 class="text-white font-medium">Is Noctalia a medical or predictive dream app?</h3>
-        <p class="mt-1">No. Noctalia is a reflection tool for saving dreams, exploring symbols and noticing patterns. It does not provide medical, psychological or predictive advice.</p>
-      </div>
     </div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Keep exploring</h2>
     <ul class="list-disc pl-5 space-y-2">
-      <li><a href="/en/ai-dream-interpretation-app" class="text-dream-salmon hover:underline">AI dream interpretation app for Android</a></li>
-      <li><a href="/en/android-dream-analysis-app" class="text-dream-salmon hover:underline">Android dream analysis app</a></li>
-      <li><a href="/en/dream-dictionary-app" class="text-dream-salmon hover:underline">Dream dictionary app for Android</a></li>
+      <li><a href="/en/ai-dream-interpretation-app" class="text-dream-salmon hover:underline">AI dream interpretation app</a></li>
+      <li><a href="/en/android-dream-analysis-app" class="text-dream-salmon hover:underline">Dream analysis app</a></li>
+      <li><a href="/en/dream-dictionary-app" class="text-dream-salmon hover:underline">Dream dictionary app</a></li>
       <li><a href="/en/blog/dream-journal-guide" class="text-dream-salmon hover:underline">How to keep a dream journal</a></li>
       <li><a href="/en/privacy-policy" class="text-dream-salmon hover:underline">Noctalia privacy policy</a></li>
     </ul>
@@ -157,6 +151,7 @@
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Start with one voice note</h2>
     <p>Install Noctalia, record one dream tomorrow morning, then compare the saved details with what you still remember at noon.</p>
-    <p class="mt-4 flex flex-wrap gap-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Get Noctalia on Google Play</a><a href="/en/ai-dream-interpretation-app" class="text-dream-salmon hover:underline">See AI interpretation features</a></p>
+    <p class="mt-4"><!-- page:stores --></p>
+    <p class="mt-4 flex flex-wrap gap-4"><a href="/en/ai-dream-interpretation-app" class="text-dream-salmon hover:underline">See AI interpretation features</a></p>
   </section>
 </div>

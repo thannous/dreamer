@@ -2,7 +2,7 @@ const path = require('node:path');
 const expoCore = require.resolve('expo-modules-core', { paths: [path.dirname(require.resolve('expo/package.json'))] });
 
 /**
- * Jest for Expo SDK 58, as the Expo unit-testing guide prescribes: the
+ * Jest for Expo SDK 59, as the Expo unit-testing guide prescribes: the
  * `jest-expo` preset brings the React Native transform, the platform mocks and
  * the `@/*` aliases read from tsconfig.
  *

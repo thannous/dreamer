@@ -10,7 +10,7 @@ import {
 import { DURATION, EASING, PressableScale } from '@/shared/ui/motion';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Platform, StyleSheet, View, type AccessibilityState } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View, type AccessibilityState } from 'react-native';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 export type MicButtonStatus = MicButtonMotionStatus;
@@ -205,11 +205,15 @@ export function MicButton({
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden={true}
           >
-            <IconSymbol
-              name={isRecording ? 'pause.fill' : 'mic.fill'}
-              size={dimensions.icon}
-              color={isRecording ? noctalia.text.onAccent : noctalia.text.primary}
-            />
+            {isPreparing ? (
+              <ActivityIndicator size="small" color={noctalia.text.primary} />
+            ) : (
+              <IconSymbol
+                name={isRecording ? 'pause.fill' : 'mic.fill'}
+                size={dimensions.icon}
+                color={isRecording ? noctalia.text.onAccent : noctalia.text.primary}
+              />
+            )}
           </MotiView>
         </MotiView>
       ) : (

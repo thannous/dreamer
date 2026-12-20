@@ -83,13 +83,18 @@ async function expectCompletedImages(guestApi: GuestApi, count: number) {
   }, { timeout: 30_000 }).toBe(count);
 }
 
+async function latestQuota(guestApi: GuestApi) {
+  const quota = guestApi.calls.filter(call => call.route === 'quota/status' && call.status === 200).at(-1);
+  return await quota?.body as {
+    guestFirstDreamBonusAvailable?: boolean;
+    guestQuotaResetsAt?: string;
+    usage?: { analysis?: { used?: number; limit?: number }; image?: { used?: number; limit?: number } };
+  } | null | undefined;
+}
+
 async function expectMonthlyUsage(guestApi: GuestApi, used: number) {
   await expect.poll(async () => {
-    const quota = guestApi.calls.filter(call => call.route === 'quota/status' && call.status === 200).at(-1);
-    const status = await quota?.body as {
-      guestFirstDreamBonusAvailable?: boolean;
-      usage?: { analysis?: { used?: number; limit?: number }; image?: { used?: number; limit?: number } };
-    } | null;
+    const status = await latestQuota(guestApi);
     return {
       firstDreamBonusAvailable: status?.guestFirstDreamBonusAvailable,
       analysis: status?.usage?.analysis,
@@ -130,9 +135,17 @@ test('a guest gets a first dream bonus, then two monthly readings and illustrati
 
   await newDream(page);
   expect((await saveDream(page, stories[3])).asked).toBe(false);
-  await expect(page.getByText('Your included analyses are used up. A free account unlocks new analyses.', { exact: true })
-    .filter({ visible: true })).toBeVisible({ timeout: 60_000 });
+  await expectMonthlyUsage(guestApi, 2);
+  // The server provides the next renewal, so this guest sees the dated balance.
+  const reset = Date.parse((await latestQuota(guestApi))?.guestQuotaResetsAt ?? '');
+  expect(reset).toBeGreaterThan(Date.now());
+  const date = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(reset);
+  await expect(page.getByTestId('text.dreamDetail.actionMessage').filter({ visible: true }))
+    .toHaveText(`Analyses left · 0 of 2 · Renews on ${date}`, { timeout: 60_000 });
   await expect(page.getByTestId('btn.dream.primaryCta').filter({ visible: true })).toContainText('Create account');
+  const plus = page.getByTestId('btn.savedDream.discoverPlus').filter({ visible: true });
+  await expect(plus).toContainText('Discover Plus');
+  await expect(plus).toBeEnabled();
   expect(guestApi.calls.filter(call => call.route === 'analyzeDream')).toHaveLength(3);
   expect(guestApi.calls.filter(call => call.route === 'image-jobs')).toHaveLength(3);
 });

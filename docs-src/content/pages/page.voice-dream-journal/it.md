@@ -4,8 +4,8 @@
   "layout": "content",
   "lang": "it",
   "slug": "diario-dei-sogni-vocale",
-  "title": "Diario dei sogni vocale Android | Noctalia",
-  "description": "Registra un sogno a voce su Android prima che svanisca e conserva una voce ricercabile con testo, umore, simboli e riflessione guidata.",
+  "title": "Diario dei sogni vocale | Noctalia",
+  "description": "Registra un sogno a voce su iPhone e Android prima che svanisca e conserva una voce ricercabile con testo, umore, simboli e riflessione guidata.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
@@ -13,12 +13,12 @@
   "bodyStyle": "",
   "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
   "ogType": "article",
-  "ogTitle": "Diario dei sogni vocale Android",
+  "ogTitle": "Diario dei sogni vocale",
   "ogDescription": "Racconta il sogno prima che svanisca e conserva trascrizione e contesto nel tuo diario Noctalia.",
   "ogImage": "https://noctalia.app/img/og/noctalia-it-1200x630.jpg",
   "ogImageAlt": "Diario dei sogni vocale Noctalia",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Diario dei sogni vocale Android",
+  "twitterTitle": "Diario dei sogni vocale",
   "twitterDescription": "Racconta il sogno prima che svanisca e conserva trascrizione e contesto nel tuo diario Noctalia.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-it-1200x630.jpg",
   "twitterImageAlt": "Diario dei sogni vocale Noctalia",
@@ -29,16 +29,16 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Diario dei sogni vocale Android\",\"description\":\"Registra un sogno a voce su Android prima che svanisca e conserva una voce ricercabile con testo, umore, simboli e riflessione guidata.\",\"url\":\"https://noctalia.app/it/diario-dei-sogni-vocale\",\"inLanguage\":\"it\",\"dateModified\":\"2026-10-11T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/it/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Diario dei sogni vocale Android\",\"item\":\"https://noctalia.app/it/diario-dei-sogni-vocale\"}]} ",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Posso registrare un sogno a voce in Noctalia?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sì. Su Android puoi raccontare il sogno poco dopo il risveglio e salvare la trascrizione come voce del diario.\"}},{\"@type\":\"Question\",\"name\":\"Posso scrivere invece di parlare?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sì. La voce è utile quando i dettagli svaniscono, ma Noctalia supporta anche voci scritte per correggere o completare il racconto.\"}},{\"@type\":\"Question\",\"name\":\"Che cosa succede alla registrazione audio?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Secondo l'informativa sulla privacy, l'audio viene usato per la trascrizione, non è conservato in modo permanente da Noctalia e il testo trascritto viene salvato nel diario.\"}},{\"@type\":\"Question\",\"name\":\"Noctalia offre diagnosi o previsioni?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Noctalia serve a registrare ed esplorare i sogni. L'app non fornisce consigli medici, diagnosi psicologiche o previsioni.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Diario dei sogni vocale\",\"description\":\"Registra un sogno a voce su iPhone e Android prima che svanisca e conserva una voce ricercabile con testo, umore, simboli e riflessione guidata.\",\"url\":\"https://noctalia.app/it/diario-dei-sogni-vocale\",\"inLanguage\":\"it\",\"dateModified\":\"2026-10-11T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/it/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Diario dei sogni vocale\",\"item\":\"https://noctalia.app/it/diario-dei-sogni-vocale\"}]} ",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Posso registrare un sogno a voce in Noctalia?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sì. Su iPhone e Android puoi raccontare il sogno poco dopo il risveglio e salvare la trascrizione come voce del diario.\"}},{\"@type\":\"Question\",\"name\":\"Posso scrivere invece di parlare?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sì. La voce è utile quando i dettagli svaniscono, ma Noctalia supporta anche voci scritte per correggere o completare il racconto.\"}},{\"@type\":\"Question\",\"name\":\"Che cosa succede alla registrazione audio?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Secondo l'informativa sulla privacy, l'audio viene usato per la trascrizione, non è conservato in modo permanente da Noctalia e il testo trascritto viene salvato nel diario.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Diario dei sogni vocale Android</h1>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Diario dei sogni vocale</h1>
 <p class="text-sm text-purple-300/70 mb-6">Aggiornato l'11 ottobre 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Un sogno può perdere dettagli mentre cerchi le parole giuste. Con Noctalia su Android racconti prima ciò che ricordi e conservi la trascrizione come voce ricercabile. L'analisi (umore, simboli, domande di riflessione) e l'immagine arrivano dopo, se le chiedi.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Un sogno può perdere dettagli mentre cerchi le parole giuste. Con Noctalia su iPhone e Android racconti prima ciò che ricordi e conservi la trascrizione come voce ricercabile. L'analisi (umore, simboli, domande di riflessione) e l'immagine arrivano dopo, se le chiedi.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="grid md:grid-cols-3 gap-6">
@@ -66,7 +66,7 @@
 
   <section class="grid md:grid-cols-2 gap-6">
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Dopo la registrazione</h2><p>La voce salvata può alimentare l'<a href="/it/app-analisi-sogni-android" class="text-dream-salmon hover:underline">analisi del sogno</a>, l'esplorazione dei simboli e le domande successive. Ogni suggerimento resta una possibilità, non una verità imposta.</p></div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">La privacy, spiegata in chiaro</h2><p>L'<a href="/it/privacy-policy" class="text-dream-salmon hover:underline">informativa sulla privacy</a> indica che l'audio viene usato per la trascrizione e non è conservato in modo permanente da Noctalia. Descrive anche dati del diario, fornitori e diritti di cancellazione.</p><p class="mt-4 text-sm text-purple-200/70">Questa pagina è revisionata dal team editoriale Noctalia; non viene indicato alcun professionista clinico come revisore.</p></div>
+    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">La privacy, spiegata in chiaro</h2><p>L'<a href="/it/privacy-policy" class="text-dream-salmon hover:underline">informativa sulla privacy</a> indica che l'audio viene usato per la trascrizione e non è conservato in modo permanente da Noctalia. Descrive anche dati del diario, fornitori e diritti di cancellazione.</p></div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -103,16 +103,15 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Domande frequenti sul diario vocale</h2>
     <div class="space-y-5">
-      <div><h3 class="text-white font-medium">Posso registrare un sogno a voce in Noctalia?</h3><p class="mt-1">Sì. Su Android puoi raccontare il sogno poco dopo il risveglio e salvare la trascrizione come voce del diario.</p></div>
+      <div><h3 class="text-white font-medium">Posso registrare un sogno a voce in Noctalia?</h3><p class="mt-1">Sì. Su iPhone e Android puoi raccontare il sogno poco dopo il risveglio e salvare la trascrizione come voce del diario.</p></div>
       <div><h3 class="text-white font-medium">Posso scrivere invece di parlare?</h3><p class="mt-1">Sì. La voce è utile quando i dettagli svaniscono, ma Noctalia supporta anche voci scritte per correggere o completare il racconto.</p></div>
       <div><h3 class="text-white font-medium">Che cosa succede alla registrazione audio?</h3><p class="mt-1">Secondo l'informativa sulla privacy, l'audio viene usato per la trascrizione, non è conservato in modo permanente da Noctalia e il testo trascritto viene salvato nel diario.</p></div>
-      <div><h3 class="text-white font-medium">Noctalia offre diagnosi o previsioni?</h3><p class="mt-1">No. Noctalia serve a registrare ed esplorare i sogni. L'app non fornisce consigli medici, diagnosi psicologiche o previsioni.</p></div>
     </div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Inizia con una nota vocale</h2>
-    <p>Installa Noctalia su Android e racconta un sogno domani mattina, prima di aprire i messaggi.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Installa Noctalia da Google Play</a></p>
+    <p>Installa Noctalia e racconta un sogno domani mattina, prima di aprire i messaggi.</p>
+    <p class="mt-4"><!-- page:stores --></p>
   </section>
 </div>

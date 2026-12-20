@@ -28,9 +28,15 @@ type NativeSpeechOptions = {
   onEnd?: () => void;
   /** Microphone access only; iOS network recognition still needs speech authorization. */
   permissionAlreadyGranted?: boolean;
+  /** First non-silent input or recognized words, independent of the iOS start event. */
+  onInputDetected?: () => void;
+  /** Available only with the native iOS capture-session implementation. */
+  iosUseCaptureSession?: boolean;
 };
 
 export type NativeSpeechSession = {
+  /** A private AVCaptureSession must not change the app's playback session. */
+  usesCaptureSession?: boolean;
   stop: () => Promise<{
     transcript: string;
     error?: string;
@@ -333,6 +339,14 @@ const loadSpeechRecognitionModule = async (): Promise<ExpoSpeechRecognitionModul
   }
 };
 
+// Old development clients and QA fixture builds must keep their original audio path.
+export async function supportsCaptureSessionIOS(): Promise<boolean> {
+  if (Platform.OS !== 'ios' || process.env.EXPO_PUBLIC_NATIVE_QA_AUDIO === 'true') return false;
+  const speech = await loadSpeechRecognitionModule() as
+    (ExpoSpeechRecognitionModuleType & { supportsCaptureSessionIOS?: () => boolean }) | null;
+  return speech?.supportsCaptureSessionIOS?.() === true;
+}
+
 export function __setCachedSpeechModuleForTests(
   module: ExpoSpeechRecognitionModuleType | null | undefined
 ) {
@@ -614,12 +628,14 @@ export async function startNativeSpeechSession(
     if (options?.signal?.aborted) return null;
 
     const qaAudioSource = await getNativeQaSpeechAudioSource();
+    const usesCaptureSession = Platform.OS === 'ios' && !!options?.iosUseCaptureSession && !qaAudioSource;
     if (options?.signal?.aborted) return null;
     if (__DEV__) {
       const service = speechModule.getDefaultRecognitionService?.();
       const supportsOnDevice = speechModule.supportsOnDeviceRecognition?.();
       console.log('[nativeSpeech] start', {
         languageCode,
+        usesCaptureSession,
         service,
         androidRecognitionServicePackage,
         supportsOnDevice,
@@ -638,6 +654,13 @@ export async function startNativeSpeechSession(
     let lastPublishedPreview = '';
     let lastError: { code?: string; message?: string } | null = null;
     let startedListening = false;
+    let inputDetected = false;
+    let sawVolume = false;
+    const reportInput = () => {
+      if (inputDetected || ended || stopRequested) return;
+      inputDetected = true;
+      options?.onInputDetected?.();
+    };
     let finalChunks: string[] = [];
 
     let resolveEnd: (() => void) | null = null;
@@ -698,13 +721,13 @@ export async function startNativeSpeechSession(
           return;
         }
 
+        reportInput();
         if (event.isFinal) {
           if (__DEV__) {
             console.log('[nativeSpeech] result', {
               sessionId,
               isFinal: event.isFinal,
               textLength: transcript.length,
-              textSample: transcript.substring(0, 15) + '...',
             });
           }
           finalChunks = mergeFinalChunk(finalChunks, transcript);
@@ -736,9 +759,12 @@ export async function startNativeSpeechSession(
         options?.onListeningChange?.(false);
       });
 
-      // Loudness for the listening orb only; it carries no audio or text.
+      // The level and the first-input indicator carry no audio or text.
       listen('volumechange', (event: { value: number }) => {
         if (ended || stopRequested) return;
+        if (!Number.isFinite(event.value)) return;
+        sawVolume = true;
+        if (event.value > VOICE_LEVEL_SILENT) reportInput();
         publishVoiceLevel(event.value);
       });
 
@@ -755,7 +781,7 @@ export async function startNativeSpeechSession(
           return;
         }
 
-        console.warn('[nativeSpeech] error', { sessionId, code: event?.error, message: event?.message });
+        console.warn('[nativeSpeech] error', { sessionId, code: event?.error });
         lastError = { code: event.error, message: event.message };
         resolveEnd?.();
         notifyUnexpectedEnd();
@@ -771,6 +797,7 @@ export async function startNativeSpeechSession(
         continuous: Platform.OS === 'web' || Platform.OS === 'ios',
         requiresOnDeviceRecognition,
         androidRecognitionServicePackage,
+        ...(usesCaptureSession ? { iosUseCaptureSession: true } : {}),
         ...(qaAudioSource ? { audioSource: qaAudioSource } : {}),
         volumeChangeEventOptions: { enabled: true, intervalMillis: 80 },
       });
@@ -806,12 +833,25 @@ export async function startNativeSpeechSession(
       cleanup();
 
       const transcript = (finalChunks.join(' ') || lastPartial).trim();
+      // The recognizer stops its engine but leaves the shared AVAudioSession
+      // active. Release a silent input before the next user-initiated retry.
+      if (
+        Platform.OS === 'ios' && options?.onInputDetected && !qaAudioSource && !usesCaptureSession
+        && sessionId === globalSessionCounter && startedListening && ended
+        && sawVolume && !inputDetected && !transcript
+      ) {
+        try {
+          speechModule.setAudioSessionActiveIOS?.(false, { notifyOthersOnDeactivation: true });
+        } catch {
+          // A route change or interruption may already have released it.
+        }
+      }
       if (__DEV__) {
         console.log('[nativeSpeech] stop result', {
-          transcript,
-          lastPartial,
-          lastError,
-          finalChunks,
+          startedListening,
+          hasText: Boolean(transcript),
+          inputDetected,
+          errorCode: lastError?.code,
         });
       }
       return {
@@ -835,7 +875,7 @@ export async function startNativeSpeechSession(
       cleanup();
     };
 
-    return { stop, abort };
+    return { stop, abort, usesCaptureSession };
   } catch (error) {
     if (error instanceof Error && error.message === 'speech_permission_denied') throw error;
     if (__DEV__) {

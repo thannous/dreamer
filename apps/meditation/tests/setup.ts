@@ -1,16 +1,7 @@
-// Keep the official mock's shared values stable across React renders, like the native hook.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-jest.mock('react-native-reanimated', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Jest hoists this mock factory.
-  const React = require('react');
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Version-matched official mock.
-  const mock = require('react-native-reanimated/mock');
-  return {
-    ...mock,
-    useSharedValue: (initial: unknown) => React.useState(() => mock.useSharedValue(initial))[0],
-  };
-});
+// Reanimated 4.8 keeps shared values stable across renders in its own mock.
+jest.mock('react-native-reanimated', () => jest.requireActual('react-native-reanimated/mock'));
 
 // The mock store is module-level state shared by every test in a file.
 jest.mock('@react-native-async-storage/async-storage', () =>

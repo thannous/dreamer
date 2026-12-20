@@ -10,6 +10,7 @@ import {
   resolveDeviceSpeechCapability,
   shouldRestartHandsFreeSpeech,
   startNativeSpeechSession,
+  supportsCaptureSessionIOS,
 } from '../nativeRecognition';
 
 
@@ -782,6 +783,7 @@ describe('iOS first-use speech authorization', () => {
       getStateAsync: async () => 'inactive',
       getPermissionsAsync: jest.fn(async (): Promise<{ granted: boolean }> => ({ granted: false })),
       requestPermissionsAsync: jest.fn(async (): Promise<{ granted: boolean }> => ({ granted: true })),
+      setAudioSessionActiveIOS: jest.fn(),
       start: jest.fn(() => listeners.get('start')?.()),
       stop: jest.fn(() => listeners.get('end')?.()),
       abort: jest.fn(),
@@ -941,6 +943,69 @@ describe('iOS first-use speech authorization', () => {
     expect(onListeningChange).not.toHaveBeenCalled();
     await expect(pending).resolves.toBeNull();
     expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('opts into isolated iOS capture only on supporting clients and keeps audio local', async () => {
+    Platform.OS = 'ios';
+    const { speechModule, listeners } = createSpeechModule(true);
+    await expect(supportsCaptureSessionIOS()).resolves.toBe(false);
+    Object.assign(speechModule, { supportsCaptureSessionIOS: () => true });
+    const iosUseCaptureSession = await supportsCaptureSessionIOS();
+    expect(iosUseCaptureSession).toBe(true);
+    const session = await startNativeSpeechSession('fr-FR', {
+      permissionAlreadyGranted: true, iosUseCaptureSession, onInputDetected: jest.fn(),
+    });
+    expect(speechModule.start).toHaveBeenCalledWith(expect.objectContaining({
+      iosUseCaptureSession: true, requiresOnDeviceRecognition: true, continuous: true,
+    }));
+    expect(session?.usesCaptureSession).toBe(true);
+    listeners.get('volumechange')?.({ value: -2 });
+    await session?.stop();
+    expect(speechModule.setAudioSessionActiveIOS).not.toHaveBeenCalled();
+  });
+
+  it('releases a flat iOS input on stop, without starting another capture', async () => {
+    Platform.OS = 'ios';
+    const { speechModule, listeners } = createSpeechModule(true);
+    const onInputDetected = jest.fn();
+    const session = await startNativeSpeechSession('fr-FR', { permissionAlreadyGranted: true, onInputDetected });
+    for (let i = 0; i < 106; i++) listeners.get('volumechange')?.({ value: -2 });
+    expect(onInputDetected).not.toHaveBeenCalled();
+    expect(speechModule.setAudioSessionActiveIOS).not.toHaveBeenCalled();
+    await expect(session?.stop()).resolves.toMatchObject({ transcript: '' });
+    expect(speechModule.setAudioSessionActiveIOS).toHaveBeenCalledWith(false, { notifyOthersOnDeactivation: true });
+    expect(speechModule.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts input only once and keeps recognized speech out of diagnostics', async () => {
+    Platform.OS = 'ios';
+    const { speechModule, listeners } = createSpeechModule(true);
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const onInputDetected = jest.fn();
+    const session = await startNativeSpeechSession('fr-FR', { permissionAlreadyGranted: true, onInputDetected });
+    listeners.get('volumechange')?.({ value: -2 });
+    expect(onInputDetected).not.toHaveBeenCalled();
+    listeners.get('volumechange')?.({ value: 1 });
+    expect(onInputDetected).toHaveBeenCalledTimes(1);
+    const text = 'Un bateau bleu';
+    listeners.get('result')?.({ results: [{ transcript: text }], isFinal: true });
+    expect(onInputDetected).toHaveBeenCalledTimes(1);
+    await expect(session?.stop()).resolves.toMatchObject({ transcript: text });
+    expect(speechModule.setAudioSessionActiveIOS).not.toHaveBeenCalled();
+    expect(JSON.stringify(log.mock.calls)).not.toContain(text);
+  });
+
+  it('accepts words before the first level update and ignores a late input callback', async () => {
+    Platform.OS = 'ios';
+    const { listeners } = createSpeechModule(true);
+    const onInputDetected = jest.fn();
+    const session = await startNativeSpeechSession('fr-FR', { permissionAlreadyGranted: true, onInputDetected });
+    const level = listeners.get('volumechange');
+    listeners.get('result')?.({ results: [{ transcript: 'Un bateau bleu' }], isFinal: false });
+    expect(onInputDetected).toHaveBeenCalledTimes(1);
+    await session?.stop();
+    level?.({ value: 3 });
+    expect(onInputDetected).toHaveBeenCalledTimes(1);
   });
 
   it('keeps on-device iOS dictation available with microphone permission alone', async () => {

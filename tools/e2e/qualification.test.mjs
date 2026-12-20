@@ -89,13 +89,24 @@ test('a green shard cannot replace a missing dictionary page, document digest or
   assert.throws(() => verify(shard), /Invalid symbol coverage/);
 });
 
-test('the device driver matches the version required by the TesterArmy mobile engine', () => {
+test('the mobile engine and CLI share one pinned device driver, with only the documented override', async () => {
+  const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
-  assert.equal(SDK_PINS['agent-device'], lock.packages['node_modules/@e2e-dev/mobile'].dependencies['agent-device']);
-  assert.equal(SDK_PINS['agent-device'], lock.packages['node_modules/agent-device'].version);
+  const mobile = lock.packages['node_modules/@e2e-dev/mobile'];
+  const driver = lock.packages['node_modules/agent-device'].version;
+  assert.equal(mobile.version, SDK_PINS['@e2e-dev/mobile']);
+  assert.equal(driver, SDK_PINS['agent-device']);
+  if (mobile.dependencies['agent-device'] !== driver) {
+    assert.equal(manifest.overrides['@e2e-dev/mobile']['agent-device'], '$agent-device');
+    assert.deepEqual({ mobile: mobile.version, requested: mobile.dependencies['agent-device'], driver },
+      { mobile: '0.13.1', requested: '0.21.45', driver: '0.22.7' });
+  }
+  assert.equal(inspectInstalledSdk(fileURLToPath(new URL('.', import.meta.url))).matches, true);
+  // Load the engine's named imports without creating a session or touching a device.
+  assert.equal(typeof (await import('@e2e-dev/mobile/engine')).mobile, 'function');
 });
 
-test('qualification refuses an installed Core version that differs from the runner', t => {
+test('qualification refuses a mismatched Core or a second device driver under mobile', t => {
   const directory = mkdtempSync(join(tmpdir(), 'testerarmy-sdk-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   function install(name, version) {
@@ -110,6 +121,9 @@ test('qualification refuses an installed Core version that differs from the runn
     pins: { ...SDK_PINS, '@e2e-dev/core': '0.25.0' },
     matches: false,
   });
+  install('@e2e-dev/core', SDK_PINS['@e2e-dev/core']);
+  install('@e2e-dev/mobile/node_modules/agent-device', SDK_PINS['agent-device']);
+  assert.deepEqual(inspectInstalledSdk(directory), { pins: SDK_PINS, matches: false });
 });
 
 const sha = value => createHash('sha256').update(value).digest('hex');

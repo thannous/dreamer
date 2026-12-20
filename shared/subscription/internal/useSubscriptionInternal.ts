@@ -279,17 +279,6 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
     });
   }, [applyCache, captureStoreRead, isMockMode, isSessionCurrent, userId]);
 
-  const applyStoreObservation = useCallback((source: string, next: SubscriptionStatus) => {
-    if (!canObserveStore()) return;
-    // A new paid grant needs confirmation. A known paid account keeps its
-    // RevenueCat expiry metadata and the existing local expiration policy.
-    if (next.tier === 'plus' && next.isActive && !isMockMode && appMetadataTier !== 'plus') {
-      syncInBackground(source, next);
-      return;
-    }
-    setStatus(next);
-  }, [appMetadataTier, canObserveStore, isMockMode, syncInBackground]);
-
   const converge = useCallback(async (source: 'purchase' | 'restore' | 'manual_refresh', observed: SubscriptionStatus) => {
     assertSession();
     const unresolved: SubscriptionOperationResult = {
@@ -306,6 +295,15 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
       else result = await syncSubscriptionFromServer(source);
       assertSession();
       if (lastSyncAttempt.current !== request) return unresolved;
+
+      // A webhook may have committed between the refresh's read and write. The
+      // skipped response is not a grant. Recheck once, without touching the store.
+      if (source !== 'manual_refresh' && observed.isActive && observed.tier === 'plus'
+        && result?.ok && result.outcome === 'stale') {
+        result = await syncSubscriptionFromServer('manual_refresh');
+        assertSession();
+        if (lastSyncAttempt.current !== request) return unresolved;
+      }
 
       if (result) {
         console.log('[useSubscription] Subscription convergence completed', {
@@ -339,6 +337,27 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
       return unresolved;
     }
   }, [appMetadataTier, applyCache, assertSession, isMockMode, onAccessConfirmed, setPending, status, user, userId, waitForVersion]);
+
+  const applyStoreObservation = useCallback((source: string, next: SubscriptionStatus) => {
+    if (!canObserveStore()) return;
+    // A restart can lose the pending UI while the store still has the receipt.
+    // Block a second sale and reuse the normal activation retries for this account.
+    if (!isMockMode && next.tier === 'plus' && next.isActive && appMetadataTier !== 'plus') {
+      if (userId) {
+        setPending(true);
+        void converge('manual_refresh', next).catch(() => {
+          // A failed check stays pending for the scheduled retry.
+        });
+      }
+      return;
+    }
+    // A foreground read can briefly be empty while the SDK reconnects.
+    // Preserve only a still-valid confirmed period until the server answers.
+    if (source === 'resume' && !isMockMode && !next.isActive
+      && status?.tier === 'plus' && status.isActive && status.expiryDate
+      && Date.parse(status.expiryDate) > Date.now()) return;
+    setStatus(next);
+  }, [appMetadataTier, canObserveStore, converge, isMockMode, setPending, status, userId]);
 
   const applyStoreObservationRef = useRef(applyStoreObservation);
   useLayoutEffect(() => { applyStoreObservationRef.current = applyStoreObservation; }, [applyStoreObservation]);

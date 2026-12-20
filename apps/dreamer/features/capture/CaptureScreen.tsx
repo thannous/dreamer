@@ -115,7 +115,10 @@ import {
   saveRecordingVoiceHintCompleted,
   saveRecordingInputModePreference,
 } from '@/apps/dreamer/core/preferences';
-import { LinearGradient } from 'expo-linear-gradient';
+import { JournalHeaderShade } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -130,6 +133,7 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
+  Text,
   type TextInputInstance,
   View,
 } from 'react-native';
@@ -154,7 +158,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const { dreams } = useDreamsData();
   const { user } = useAuth();
 
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
   const { language } = useLanguage();
   const { t } = useTranslation();
   const { formatDreamStamp, formatNumber } = useLocaleFormatting();
@@ -169,7 +174,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   // Android reports the keyboard in screen coordinates. In a window starting below
   // the status bar, only the part outside our own safe area is missing from layout.
   const keyboardOffset = Platform.OS === 'android' ? Math.max(0, (StatusBar.currentHeight ?? 0) - insets.top) : 0;
-  const { width: viewportWidth, height: viewportHeight } = useContentWindow();
+  const { width: viewportWidth, height: viewportHeight, fontScale } = useContentWindow();
   const recordingParams = useLocalSearchParams<RecordingRouteParams & { film?: string | string[] }>();
   const parsedRecordingParams = useMemo(
     () => parseRecordingRouteParams(recordingParams),
@@ -547,6 +552,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     t,
     onDictationOff: openDictationOffSheet,
     onListeningStart: closeDictationOffSheet,
+    waitForListening: true,
     onNativeEnd: () => {
       stopRecordingFromNativeEndRef.current?.();
     },
@@ -560,6 +566,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const {
     isRecording,
     isSpeechListening,
+    speechInput,
     isRecordingRef,
     recordingPermissionState,
     startRecording: startSessionRecording,
@@ -843,12 +850,22 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         return;
       }
 
+      const startedAt = recordingStartedAtRef.current;
       recordingStartedAtRef.current = null;
       // The session already told the user why speech stopped (iOS Dictation off or speech
       // recognition refused). It ends listening even when the stop came from the system.
       if (result.error === 'dictation_off' || result.error === 'permission_denied') {
         setDictationIntentState('idle');
         handleVoiceCaptureFailure(result.error === 'dictation_off' ? 'stt_unavailable' : 'permission_denied');
+        return;
+      }
+      // A quick tap to cancel stays quiet. After dictating, explain the empty field
+      // even when the user ends the session before iOS reports no speech.
+      if (
+        speechPlatform === 'ios' && reason === 'pause' && result.error === 'no_speech'
+        && startedAt !== null && Date.now() - startedAt >= 3_000
+      ) {
+        handleVoiceCaptureFailure('no_speech');
         return;
       }
       if (silent || reason === 'pause' || reason === 'background') {
@@ -862,8 +879,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         handleVoiceCaptureFailure('stt_unavailable');
         return;
       }
-      if (result.error === 'language_pack_missing') {
-        handleVoiceCaptureFailure('language_pack_missing');
+      if (result.error === 'language_pack_missing' || result.error === 'interrupted') {
+        handleVoiceCaptureFailure(result.error);
         return;
       }
       if (result.error && result.error !== 'no_speech') {
@@ -889,6 +906,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     cancelHandsFreeRestart,
     handleVoiceCaptureFailure,
     setDictationIntentState,
+    speechPlatform,
     stopSessionRecording,
     t,
   ]);
@@ -1000,10 +1018,16 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       if (response.error === 'offline_model_not_ready') {
         return false;
       }
+      if (response.error === 'dictation_off') {
+        // The session has already opened the iOS Dictation sheet.
+        handleVoiceCaptureFailure('stt_unavailable');
+        return false;
+      }
       if (
         response.error === 'permission_denied' ||
         response.error === 'stt_unavailable' ||
-        response.error === 'language_pack_missing'
+        response.error === 'language_pack_missing' ||
+        response.error === 'interrupted'
       ) {
         handleVoiceCaptureFailure(response.error);
         if (response.error === 'stt_unavailable' && process.env.EXPO_OS === 'ios') {
@@ -1021,6 +1045,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   }, [captureIntent, getAnswerInsertion, handleVoiceCaptureFailure, inputMode, isHydrated, language, setDictationIntentState, startSessionRecording, t]);
 
   const handleUnexpectedNativeEnd = useCallback(async () => {
+    // A user pause already cleared the listening intent. Do not stop a second time.
+    if (speechPlatform === 'ios') {
+      if (dictationIntentRef.current !== 'listening') return;
+      if (inputMode === 'voice') captureMicrophoneMutedRef.current = true;
+      await stopRecording({ reason: 'stop' });
+      return;
+    }
     if (inputMode === 'voice') {
       if (dictationIntentRef.current !== 'listening') return;
       captureMicrophoneMutedRef.current = true;
@@ -1317,7 +1348,6 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     ? <DoorQuestionNote association={doorNote.association} tokens={noctalia} folded={doorNote.folded}
         onToggle={toggleDoorNote} />
     : null;
-  const gradientColors = noctalia.screen.gradient;
   const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= DESKTOP_BREAKPOINT;
   const shortPortrait = viewportHeight < 700 && !isCompactLandscape && !isDesktopWeb;
   // On the iPhone Duo the navigation stands in the side column, beside the screen.
@@ -1325,7 +1355,15 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const showsNavigation = !keyboardVisible && !isDesktopWeb && !editableCapture;
   const chatMode = inputMode === 'voice' && !editableCapture;
   const chatLayout = chatMode && !isCompactLandscape;
-  const captureStage = !chatLayout && !keyboardVisible && !isDesktopWeb;
+  const storyTranscript = captureReview?.source ?? answerBase ?? transcript;
+  // Keep the first view open to the painting. Give that space back to replies and review.
+  const captureStage = !keyboardVisible && !isDesktopWeb && !isCompactLandscape && !shortPortrait
+    && !editableCapture && !captureReview && fontScale < 1.5;
+  const hasReplies = chatMode && Boolean(storyTranscript.trim());
+  // Reserve room for the editor, voice controls and navigation on shorter displays.
+  const stageHeight = Math.round(Math.min(hasReplies ? 212 : 350, viewportHeight * 0.34, viewportHeight - 536));
+  const paintingHeight = Math.max(insets.top + (headerHeight || 140), captureStage ? stageHeight : 0);
+
   const openReviewExit = useCallback(() => {
     if (!captureReview || interactionDisabled || leavingReviewRef.current) return;
     Keyboard.dismiss();
@@ -1382,7 +1420,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       chatLayout && styles.chatMainContent,
       isCompactLandscape && styles.mainContentCompact,
       {
-        paddingTop: shortPortrait && !keyboardVisible ? 6 : 16,
+        paddingTop: keyboardVisible || isDesktopWeb ? 16 : 4,
         // Unless Save follows the editor in the document, it sits outside it: below the scroll
         // view, whose margin keeps clear of it, or right after it with the keyboard up. Room for it
         // here would be an empty end, brought into view with the keyboard up at the editor's top.
@@ -1400,6 +1438,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       chatLayout,
       editableCapture,
       isCompactLandscape,
+      isDesktopWeb,
       shortPortrait,
       inlineFooter,
       keyboardVisible,
@@ -1575,6 +1614,11 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   }, [appliedEntry]);
 
   const isVoiceListening = isSpeechListening;
+  const waitingForInput = speechPlatform === 'ios' && isVoiceListening && speechInput !== 'detected';
+  const noInput = waitingForInput && speechInput === 'silent';
+  const listeningLabel = waitingForInput
+    ? t(noInput ? 'recording.mic.no_input' : 'recording.mic.waiting')
+    : t('recording.conversation.listening');
   const recordingDurationLabel = isVoiceListening
     ? <RecordingDurationLabel startedAtRef={recordingStartedAtRef} />
     : undefined;
@@ -1606,6 +1650,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     && !isPreparingRecording
     && !isVoiceListening;
   const textFallbackNotice = useMemo(() => {
+    if (noInput) return t('recording.mic.input_help');
     if (!voiceFallbackReason) {
       return '';
     }
@@ -1615,12 +1660,15 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       stt_unavailable: 'recording.status.fallback.stt_unavailable',
       voice_unsupported: 'recording.status.fallback.voice_unsupported',
       language_pack_missing: 'recording.status.fallback.language_pack_missing',
-      no_speech: 'recording.status.fallback.no_speech',
+      no_speech: speechPlatform === 'ios' && inputMode === 'text'
+        ? 'recording.status.fallback.no_speech_ios'
+        : 'recording.status.fallback.no_speech',
+      interrupted: 'recording.status.fallback.interrupted',
       start_failed: 'recording.status.fallback.start_failed',
     };
 
     return t(fallbackKeyByReason[voiceFallbackReason]);
-  }, [t, voiceFallbackReason]);
+  }, [inputMode, noInput, speechPlatform, t, voiceFallbackReason]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -1758,7 +1806,11 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const handleCaptureNavPress = useCallback(() => {
     if (interactionDisabled || editableCapture) return;
     if (inputMode === 'voice') {
-      if (!isVoiceSupported) return;
+      if (!isVoiceSupported) {
+        setVoiceFallbackReason('voice_unsupported');
+        setIsVoiceFallbackToastVisible(true);
+        return;
+      }
       if (isVoiceListening) {
         captureMicrophoneMutedRef.current = true;
         void stopRecording({ silent: true, reason: 'stop' });
@@ -1930,6 +1982,17 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     flushPending();
     setShowRememberedDetailsSheet(false);
   };
+  const voiceNotice = textFallbackNotice && isVoiceFallbackToastVisible ? (
+    <Toast
+      compact
+      message={textFallbackNotice}
+      mode="error"
+      onHide={() => setIsVoiceFallbackToastVisible(false)}
+      style={styles.voiceFallbackToast}
+      testID={TID.Text.RecordingFallbackNotice}
+    />
+  ) : null;
+  const noticeAboveKeyboard = keyboardVisible && !inlineFooter && !chatMode;
   const saveFooter = (
     <RecordingFooter
       onSave={() => { void ((inputMode === 'voice' || editableCapture) && !captureReview ? handleValidateCapture() : handleSaveDream()); }}
@@ -1961,24 +2024,15 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
   return (
     <>
-      <View
-        style={styles.gradient}
-      >
-        <LinearGradient
-          colors={gradientColors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        {/* The scroll view starts below the status bar, so the sky is painted here to
-            reach the top edge like the other destinations. */}
+      <View style={[styles.page, { backgroundColor: ink.paper }]}>
         {!isDesktopWeb && !isCompactLandscape ? (
-          <View pointerEvents="none" style={styles.skyFrame}>
-            {/* On short screens the single-line title would cross the bright crescent. */}
-            <View style={shortPortrait && mode === 'dark' ? styles.compactNight : StyleSheet.absoluteFill}>
-              <NightSkyBand background={noctalia.screen.background} scene="capture" pinned fixed
-                height={Math.max(insets.top + (headerHeight || 140), captureStage ? Math.round(Math.min(420, viewportHeight * 0.33)) : 0) + 40} />
-            </View>
+          // On short screens the title sits at the top of the painting, above its bottom fade.
+          <View pointerEvents="none" style={[styles.skyFrame, shortPortrait && { opacity: 0.56 }]}>
+            <NightSkyBand background={ink.paper} scene="capture" pinned fixed
+              height={paintingHeight} fadeEnd={paintingHeight - 16} immersive={!captureStage || hasReplies} />
+            {!ink.light && !shortPortrait ? (
+              <JournalHeaderShade paper={ink.paper} height={Math.min(paintingHeight, insets.top + 112)} />
+            ) : null}
           </View>
         ) : null}
         {/* The desktop sidebar leads everywhere. Keep a back control only
@@ -2037,10 +2091,18 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
               <NoctaliaScreenHeader
                 includeTopInset={false}
                 backdrop={false}
-                overArtwork={shortPortrait && mode === 'dark'}
                 brand={!shortPortrait}
                 prominentTitle={!isCompactLandscape}
                 variant={isCompactLandscape || shortPortrait ? 'standard' : 'tab'}
+                immersive={captureStage}
+                immersiveHeight={stageHeight}
+                titleSlot={(
+                  <Text accessibilityRole="header" className="text-center font-display" maxFontSizeMultiplier={1.3}
+                    style={{ color: ink.title, fontSize: 36, lineHeight: 44,
+                      textShadowColor: ink.paper, textShadowRadius: 12 }}>
+                    {t('nav.capture_dream')}
+                  </Text>
+                )}
                 titleKey="nav.capture_dream"
                 showSignIn={!interactionDisabled && !isPreparingRecording && !isVoiceListening
                   && dictationIntent !== 'listening' && !captureReview && !editableCapture}
@@ -2053,22 +2115,19 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
             </View>
             <View style={mainContentStyle}>
               <View style={[styles.bodySection, isCompactLandscape && styles.bodySectionCompact, chatLayout && styles.chatBody]}>
-                {textFallbackNotice && isVoiceFallbackToastVisible ? (
-                  <Toast
-                    compact
-                    message={textFallbackNotice}
-                    mode="error"
-                    onHide={() => setIsVoiceFallbackToastVisible(false)}
-                    style={styles.voiceFallbackToast}
-                    testID={TID.Text.RecordingFallbackNotice}
-                  />
+                {!noticeAboveKeyboard ? voiceNotice : null}
+                {!editableCapture && !keyboardVisible ? (
+                  <View style={styles.modes}>
+                    {!captureReview ? (
+                      <RecordingInputModeSelect
+                        value={inputMode}
+                        disabled={interactionDisabled || isPreparingRecording}
+                        onChange={handleInputModePreferenceChange}
+                      />
+                    ) : null}
+                    <JournalSeparator testID="capture.separator.mode" />
+                  </View>
                 ) : null}
-                {!editableCapture && !keyboardVisible ? <RecordingInputModeSelect
-                  value={inputMode}
-                  disabled={interactionDisabled || isPreparingRecording}
-                  locked={!!captureReview}
-                  onChange={handleInputModePreferenceChange}
-                /> : null}
 
                 <RecordingDraftHydrationNotice
                   hydrationStatus={hydrationStatus}
@@ -2093,6 +2152,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                   <RecordingConversation
                     key={captureRestartCount}
                     marginNote={marginNote}
+                    roomForMic={captureStage}
                     compact={isCompactLandscape}
                     finishDisabled={isSaveDisabled}
                     review={captureReview ?? undefined}
@@ -2105,7 +2165,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                     onRestart={handleRestartCapture}
                     transcript={transcript}
                     answer={currentAnswer}
-                    storyTranscript={captureReview?.source ?? answerBase ?? transcript}
+                    storyTranscript={storyTranscript}
                     question={conversation.question}
                     loading={conversation.loading}
                     done={conversation.done}
@@ -2115,6 +2175,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                     disabled={interactionDisabled}
                     voiceSupported={isVoiceSupported}
                     voiceStatus={voiceControlStatus}
+                    listeningLabel={listeningLabel}
                     onVoice={handleVoiceCapturePress}
                     onMute={muteCapture}
                     onReview={openCaptureEditor}
@@ -2141,6 +2202,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                   switchToVoiceLabel={voiceControlLabel}
                   voiceSupported={isVoiceSupported}
                   voiceStatus={voiceControlStatus}
+                  listeningLabel={listeningLabel}
                   recordingDurationLabel={recordingDurationLabel}
                   showVoiceHint={showRecordingVoiceHint}
                   onVoiceHintDismiss={completeRecordingVoiceHint}
@@ -2175,10 +2237,12 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
           </HeaderScrollView>
           {!inlineFooter && !chatMode ? (
             <View pointerEvents="box-none" style={fixedFooterStyle} onLayout={handleFooterLayout}>
+              {noticeAboveKeyboard ? voiceNotice : null}
               {saveFooter}
             </View>
           ) : null}
         </KeyboardAvoidingView>
+        <JournalPaper />
         {showsNavigation && !navInSideColumn ? (
           <NoctaliaBottomNav
             activeKey="addDream"
@@ -2288,11 +2352,11 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
 const styles = StyleSheet.create({
   skyFrame: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
-  compactNight: { ...StyleSheet.absoluteFill, transformOrigin: 'left 144px', transform: [{ scale: 1.65 }] },
+  modes: { width: '100%', maxWidth: 512, alignSelf: 'center', marginBottom: -12 },
   chatScrollContent: { flex: 1, minHeight: 0 },
   chatMainContent: { minHeight: 0 },
   chatBody: { minHeight: 0 },
-  gradient: {
+  page: {
     flex: 1,
     position: 'relative',
   },

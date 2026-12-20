@@ -117,7 +117,8 @@ const sendTestNotification = jest.fn(async () => {});
 function preference(
   title: string,
   value: string,
-  select: (value: never) => Promise<void>
+  select: (value: never) => Promise<void>,
+  alternative = 'other',
 ) {
   return {
     title,
@@ -132,9 +133,9 @@ function preference(
         current: true,
       },
       {
-        value: 'other',
-        label: `${title}.other`,
-        description: `${title}.other.description`,
+        value: alternative,
+        label: `${title}.${alternative}`,
+        description: `${title}.${alternative}.description`,
         current: false,
       },
     ],
@@ -154,7 +155,7 @@ jest.doMock('@/apps/dreamer/features/settings/useSettingsPreferences', () => ({
   useSettingsPreferences: () => ({
     theme: preference('theme', 'auto', selectTheme as never),
     language: preference('language', 'fr', selectLanguage as never),
-    journalLayout: preference('layout', 'cards', selectJournalLayout as never),
+    journalLayout: preference('layout', 'cards', selectJournalLayout as never, 'compact'),
   }),
 }));
 
@@ -393,13 +394,17 @@ describe('SettingsFieldGroup', () => {
     expect(openSubscription).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the orphan journal layout preference because it no longer drives Journal', () => {
+  it('shows the current Journal view and sends Compact to the shared preference', async () => {
     render(<SettingsFieldGroup {...baseProps} />);
 
     expect(screen.getByTestId('settings-theme-choice')).toBeTruthy();
     expect(screen.getByTestId('settings-language-choice')).toBeTruthy();
-    expect(screen.queryByTestId('settings-journal-layout-choice')).toBeNull();
-    expect(screen.queryByTestId('btn.settings.journalLayout.cards')).toBeNull();
-    expect(screen.queryByTestId('btn.settings.journalLayout.compact')).toBeNull();
+    const row = screen.getByTestId('settings-journal-layout-choice');
+    expect(row.textContent).toContain('layout.cards');
+    fireEvent.click(row);
+    expect(screen.getByTestId('settings-journal-layout-choice.option.cards')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('settings-journal-layout-choice.option.compact'));
+    expect(selectJournalLayout).toHaveBeenCalledWith('compact');
+    await waitFor(() => expect(screen.queryByTestId('settings-journal-layout-choice.sheet')).toBeNull());
   });
 });

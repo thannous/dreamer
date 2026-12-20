@@ -1,5 +1,7 @@
 import { test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
+import { leaveGuidedStories } from '../dreamer-native-fixtures';
+import { readingScrollArea } from '../native-settle';
 
 // e2e 0.23 throws ACTION_FAILED when a button exposes no value; read that as collapsed.
 const collapsedWithoutValue = (error: unknown) => {
@@ -50,10 +52,7 @@ if (process.env.E2E_PERSONAS === '1') {
       throw new Error('Personas may reset only the identified persistent mock QA app.');
     await app.clearState();
     await tap(screen, 'btn.onboarding.intro.next');
-    if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
-      await tap(screen, 'btn.onboarding.feature.close');
-      await screen.getByRole('button', /^(Quitter|Leave|Sair|Salir|Esci|Verlassen)$/, { visible: true }).tap();
-    }
+    await leaveGuidedStories(screen);
     await tap(screen, 'btn.onboarding.skip');
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await home(screen);
@@ -201,12 +200,10 @@ if (process.env.E2E_PERSONAS === '1') {
       // starts on the fixed panel on iOS; drag inside the measured reading area.
       const page = screen.getByTestId('screen.dreamDetail', { visible: true });
       await expect(page).toBeVisible();
-      const bounds = await page.boundingBox();
-      const dock = await screen.getByTestId('component.dreamDetail.actionDock', { visible: true }).boundingBox();
-      if (!bounds || !dock) throw new Error('The dream reading area is unavailable.');
-      const x = bounds.x + bounds.width / 2;
-      await screen.swipe({ from: { x, y: dock.y - 32 },
-        to: { x, y: bounds.y + bounds.height / 4 }, duration: 350 });
+      const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+      const { x, top, bottom } = await readingScrollArea(page, dock);
+      await screen.swipe({ from: { x, y: bottom - 32 },
+        to: { x, y: top + (bottom - top) / 4 }, duration: 350 });
       await tap(screen, 'btn.editDream');
       const editor = screen.getByTestId('input.dreamTranscript', { visible: true });
       await screen.scrollUntilVisible(editor, { direction: 'up' });

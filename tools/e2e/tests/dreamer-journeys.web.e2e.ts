@@ -248,6 +248,7 @@ test('Plus user continues a reflection and sees the conversation on revisit', { 
   await selectProfile(screen, browser, 'plus');
   await journal(screen);
   await openDream(screen, 'The Infinite Library');
+  await screen.getByTestId('component.dreamDetail.readingZone').scrollIntoView();
   await screen.getByTestId('component.dreamDetail.actionCard').tap();
   await screen.getByTestId('btn.dreamCategory.freeChat').tap();
   const message = screen.getByTestId('chat.input.message');
@@ -331,7 +332,7 @@ recapTest('reflection offers an optional recap after one angle and updates it af
   await expect(screen.getByTestId('screen.weeklyRecap')).toBeVisible();
   await screen.getByTestId('btn.weeklyRecap.openDream').tap();
   await expect(screen.getByTestId('component.transcriptCard')).toBeVisible();
-  await screen.getByTestId('component.transcriptCard').scrollIntoView();
+  await screen.getByTestId('component.dreamDetail.readingZone').scrollIntoView();
   await screen.getByTestId('component.dreamDetail.actionCard').tap();
 
   const categories = screen.getByTestId('screen.dreamCategories');
@@ -389,6 +390,7 @@ test('free reflection opens Plus directly and declining returns to reflection wi
   await selectProfile(screen, browser, 'existing');
   await journal(screen);
   await openDream(screen, 'The Infinite Library');
+  await screen.getByTestId('component.dreamDetail.readingZone').scrollIntoView();
   await screen.getByTestId('component.dreamDetail.actionCard').tap();
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
   const draft = screen.getByTestId('chat.input.message', { visible: true });

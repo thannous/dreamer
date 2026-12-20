@@ -16,6 +16,7 @@ import { acquireNativeBackendRunLock, releaseNativeBackendRunLock } from './nati
 import { personaModels, personaEnvironment } from './persona-models.mjs';
 import { selectionOwesNothing } from './zones.mjs';
 import { acquireSimlock, needsSimlock } from './simlock-native.mjs';
+import { nativeDriver, withPrivateDriver } from './native-driver.mjs';
 import { webPort } from './web-ports.mjs';
 import { REUSE_BEFORE_ENV, REUSE_ENV, REUSED, journeyContext, journeyInputs, passStore, recordPasses } from './journey-passes.mjs';
 
@@ -161,7 +162,8 @@ function installedPins() {
 if (command === 'doctor') installedPins();
 if (command === 'list' || command === 'doctor') {
   if (platform !== 'web' && !env.E2E_DEVICE) env.E2E_DEVICE = platform === 'android' ? 'emulator-0000' : 'iPhone Simulator';
-  const result = spawnSync(process.execPath, [...webNodeArgs, cli, command, ...args], { cwd, env: qualifyingSdkEnvironment(env), stdio: 'inherit' });
+  const run = () => spawnSync(process.execPath, [...webNodeArgs, cli, command, ...args], { cwd, env: qualifyingSdkEnvironment(env), stdio: 'inherit' });
+  const result = command === 'doctor' && platform !== 'web' ? await withPrivateDriver({ cwd, env }, run) : run();
   if (result.error) throw result.error;
   process.exit(result.status ?? 1);
 }
@@ -231,6 +233,16 @@ let simlock;
 let simlockRelease;
 let simlockLost = false;
 let simlockPreserveState = false;
+let driver;
+async function startNativeDriver() {
+  if (platform === 'web') return;
+  simlockCheckpoint();
+  driver = nativeDriver({ cwd, env, leased: Boolean(simlock),
+    onSignal: simlock ? undefined : signal => { requestedSignal = signal === 'SIGINT' ? 130 : 143; },
+  });
+  await driver.start();
+  simlockCheckpoint();
+}
 let interruptActiveChild;
 // From the reservation until the SDK child starts, a signal stops the run at the next
 // checkpoint, so the device lock, agent-device state and lease are still cleaned up.
@@ -238,7 +250,7 @@ const simlockInterrupt = () => { requestedSignal = 130; };
 const simlockTerminate = () => { requestedSignal = 143; };
 function simlockCheckpoint() {
   if (simlockLost) throw new Error('SIMLOCK_LEASE_LOST_BEFORE_SDK');
-  if (simlock && requestedSignal) throw new Error('SIMLOCK_INTERRUPTED');
+  if (requestedSignal) throw new Error(simlock ? 'SIMLOCK_INTERRUPTED' : 'AGENT_INTERRUPTED');
 }
 // Shape only; identity, digests and profile rules need the device and checkout.
 function releaseShape(receipt) {
@@ -491,6 +503,7 @@ async function runSdk() {
   writeOnce(join(output, 'collection.json'), collection);
   const history = durationHistory();
   seedDurations(history, output);
+  await startNativeDriver();
   sdkLaunched = true;
   const stopStallMonitor = startHostStallMonitor();
   try {
@@ -513,6 +526,7 @@ async function runSdk() {
   return primary;
 }
 async function runDiagnostic() {
+  await startNativeDriver();
   diagnosticStarted = true;
   primary = await execute(process.execPath, [join(cwd, 'manual/dreamer-settings.ts'), ...args], 'core.log');
   return primary;
@@ -685,8 +699,11 @@ try {
       console.log(`Inspection evidence: tools/e2e/${relativeOutput}`);
     }
   } else {
-    if (command === 'mcp') { mcpStarted = true; primary = await execute(process.execPath, [...webNodeArgs, cli, command, '--target', `${product}-${platform}`, '--max-sessions', '1'], undefined, cliEnvironment()); }
-    else if (platform === 'web') await (diagnostic ? runDiagnostic : runSdk)();
+    if (command === 'mcp') {
+      await startNativeDriver();
+      mcpStarted = true;
+      primary = await execute(process.execPath, [...webNodeArgs, cli, command, '--target', `${product}-${platform}`, '--max-sessions', '1'], undefined, cliEnvironment());
+    } else if (platform === 'web') await (diagnostic ? runDiagnostic : runSdk)();
     else {
       simlockCheckpoint();
       installHandoffStarted = true;
@@ -759,20 +776,16 @@ try {
       return 'complete';
     }) ?? 'unproven';
   }
-  if (simlock && (sdkLaunched || diagnosticStarted)) {
+  if (driver) {
     try {
-      // This state directory is unique to this invocation, so --clean cannot
-      // stop another agent's shared daemon or remove another session.
-      const deviceCli = join(cwd, 'node_modules/agent-device/bin/agent-device.mjs');
-      const stopped = spawnSync(process.execPath, [deviceCli, 'daemon', 'stop', '--clean', '--state-dir', env.AGENT_DEVICE_STATE_DIR],
-        { cwd, env, encoding: 'utf8', timeout: 30_000 });
-      writeOnce(join(output, 'simlock-agent-cleanup.json'), { status: stopped.status,
+      const stopped = driver.stop();
+      writeOnce(join(output, simlock ? 'simlock-agent-cleanup.json' : 'agent-cleanup.json'), { status: stopped.status,
         stdout: stopped.stdout?.slice(-4096) ?? '', stderr: stopped.stderr?.slice(-4096) ?? '', error: stopped.error?.message ?? null });
-      if (stopped.error || stopped.status !== 0) throw new Error('SIMLOCK_AGENT_CLEANUP');
+      if (stopped.error || stopped.status !== 0) throw new Error('AGENT_CLEANUP');
     } catch (error) {
       simlockPreserveState = true; resourceCleanup = 'unproven';
-      secondary.push('SIMLOCK_AGENT_CLEANUP_UNPROVEN');
-      console.error(`${error.message}; retained state: ${env.AGENT_DEVICE_STATE_DIR}`);
+      secondary.push(simlock ? 'SIMLOCK_AGENT_CLEANUP_UNPROVEN' : 'AGENT_CLEANUP_UNPROVEN');
+      console.error(`${error.message}; retained state: ${driver.stateDir}`);
     }
   }
   if (backendLock) attempt('BACKEND_LOCK_RELEASE', () => releaseNativeBackendRunLock(backendLock));

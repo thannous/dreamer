@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
-import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { journalAppearance } from './journalAppearance';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { MAX_MARKDOWN_INPUT_LENGTH } from '@/apps/dreamer/core/ui/markdownSecurity';
@@ -24,8 +24,8 @@ import { MAX_MARKDOWN_INPUT_LENGTH } from '@/apps/dreamer/core/ui/markdownSecuri
 export const BOOK_MEASURE = 640;
 
 function useInk() {
-  const { colors, mode } = useTheme();
-  return useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
+  const { mode, ambience } = useTheme();
+  return journalAppearance(mode, ambience);
 }
 
 /** The four-pointed star of the dream story, small, in the page's accent ink. Decorative. */
@@ -34,7 +34,7 @@ export function BookStar({ size = 5, opacity = 1 }: { size?: number; opacity?: n
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Svg width={size * 2} height={size * 2}>
-        <Path d={sparklePath(size, size, size)} fill={ink.accent.text} opacity={opacity} />
+        <Path d={sparklePath(size, size, size)} fill={ink.accent} opacity={opacity} />
       </Svg>
     </View>
   );
@@ -66,11 +66,12 @@ export function BookSectionMark({ label, testID, scale = 1, className = '' }: {
   scale?: number;
   className?: string;
 }) {
+  const ink = useInk();
   return (
     <View className={`flex-row items-center justify-center gap-3 ${className}`}>
       <Hairline width={24} />
       <Text allowFontScaling={false} accessibilityRole="header" testID={testID}
-        style={{ fontFamily: Fonts.lora.regular, fontSize: 12 * scale, lineHeight: 18 * scale, letterSpacing: 2.6 }}
+        style={{ fontFamily: Fonts.outfit.medium, fontSize: 12 * scale, lineHeight: 18 * scale, letterSpacing: 2.3, color: ink.accent }}
         className="shrink text-center uppercase text-champagne-on">
         {label}
       </Text>
@@ -101,8 +102,8 @@ export function useBookBody(italic = false) {
     fontFamily: italic ? Fonts.lora.regularItalic : Fonts.lora.regular,
     fontSize: 17,
     lineHeight: 28,
-    color: ink.text.primary,
-  }), [ink.text.primary, italic]);
+    color: ink.prose,
+  }), [ink.prose, italic]);
 }
 
 /** GitHub's additions to Markdown, which the CommonMark parser does not know: tables, struck text and bare links. */
@@ -159,7 +160,7 @@ export function BookProse({ text, testID }: { text: string; testID?: string }) {
   const body = useBookBody();
   const story = text.trimStart();
   const plain = useMemo(() => isPlainProse(story), [story]);
-  const initial = plain ? INITIAL_LETTER.exec(story)?.[0] : null;
+  const initial = ink.light && plain ? INITIAL_LETTER.exec(story)?.[0] : null;
   // The story keeps native font scaling; the initial follows it, within bounds.
   const textScale = Platform.OS === 'web' ? 1 : fontScale;
   const initialScale = Math.min(1.6, Math.max(1, textScale));
@@ -170,12 +171,15 @@ export function BookProse({ text, testID }: { text: string; testID?: string }) {
     letter: initialWidths.get(measured.letter) ?? PROSE.fontSize * textScale * 0.6,
   }));
 
+  if (!initial && plain) {
+    return <Text selectable testID={testID} style={{ ...body, lineHeight: PROSE.lineHeight }}>{story}</Text>;
+  }
   if (!initial) {
     return <MarkdownText testID={testID} variant="reading" style={{ ...body, lineHeight: PROSE.lineHeight }}>{text}</MarkdownText>;
   }
   const rest = story.slice(initial.length);
   const prose = { ...body, fontSize: PROSE.fontSize, lineHeight: PROSE.lineHeight };
-  const initialInk = { fontFamily: Fonts.fraunces.semiBold, fontSize: initialSize, color: ink.accent.text };
+  const initialInk = { fontFamily: Fonts.fraunces.semiBold, fontSize: initialSize, color: ink.accent };
   // A line box sets its text on a baseline half the line down, shifted by the font's metrics.
   const proseBaseline = (PROSE.lineHeight * textScale) / 2 + PROSE.fontSize * textScale * LORA_SHIFT;
   // The room the initial takes above the first line.

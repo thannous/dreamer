@@ -40,7 +40,7 @@
         <div class="space-y-8 text-gray-300 leading-relaxed">
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
                 <h2 class="text-2xl font-serif text-white mb-4">Qui sommes-nous ?</h2>
-                <p><strong>Noctalia</strong> est un journal de rêves privé pour garder les détails fragiles d'un rêve, puis explorer les symboles, les émotions et les motifs récurrents sans présenter l'IA comme un diagnostic.</p>
+                <p><strong>Noctalia</strong> est un journal de rêves privé pour garder les détails fragiles d'un rêve, puis explorer les symboles, les émotions et les motifs récurrents.</p>
                 <ul class="list-disc pl-5 mt-4 space-y-1">
                     <li><strong>Éditeur :</strong> TiMax (entreprise individuelle établie en France)</li>
                     <li><strong>Directeur de la publication :</strong> Thanh Chau</li>
@@ -91,12 +91,11 @@
                     <div class="flex items-start gap-3">
                         <i data-lucide="shield-check" class="w-5 h-5 text-dream-salmon mt-0.5 flex-shrink-0"></i>
                         <div>
-                            <h3 class="text-white font-medium mb-1">Limites claires</h3>
-                            <p class="text-sm">Nos contenus informent, ils ne donnent pas d’avis médical. Les articles portent un avertissement qui le rappelle, et ceux qui touchent à la santé disent quand consulter un professionnel qualifié.</p>
+                            <h3 class="text-white font-medium mb-1">Articles sur la santé</h3>
+                            <p class="text-sm">Dans nos articles sur la santé, nous indiquons quand consulter un professionnel.</p>
                         </div>
                     </div>
                 </div>
-                <p class="mt-6 text-sm text-purple-200/70"><strong>Important&nbsp;:</strong> nos contenus sont fournis à titre informatif et ne remplacent pas un avis médical.</p>
             </section>
 
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">

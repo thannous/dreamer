@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, Text, View, type StyleProp, type ViewStyle 
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import { SEAL_EMBLEMS } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/shared/ui/motion';
@@ -251,7 +252,8 @@ export function TrendsNights({ trends, lit, reduced, ink, onAccent, t, formatDat
       )}
 
       {selected ? (
-        <View className="border-y border-line" testID="trends.nights.selected">
+        <View testID="trends.nights.selected">
+          <JournalSeparator testID="trends.separator.selection.top" />
           {selected.dreams.map((dream, index) => {
             const theme = dream.theme ? getDreamThemeLabel(dream.theme, t) : null;
             const waiting = !isDreamAnalyzed(dream);
@@ -282,22 +284,23 @@ export function TrendsNights({ trends, lit, reduced, ink, onAccent, t, formatDat
               </PressableScale>
             );
           })}
+          <JournalSeparator testID="trends.separator.selection.bottom" />
         </View>
       ) : null}
 
       {stats.length > 0 ? (
-        <View className="flex-row flex-wrap gap-y-3" testID="trends.nights.stats">
-          {stats.map((stat, index) => (
+        <View className="flex-row flex-wrap gap-x-2 gap-y-4" testID="trends.nights.stats">
+          {stats.map((stat) => (
             <View key={stat.key} testID={`trends.nights.stat.${stat.key}`}
-              className={`min-w-[96px] flex-1 gap-[2px] ${index > 0 ? 'border-l border-line pl-3' : ''}`}>
+              className="min-w-[88px] flex-1 items-center gap-1">
               {/* One line, shrunk if need be: a column is barely 100 pt wide on the folded iPhone
                   Duo or a small iPhone, where "Aujourd'hui" broke in two. The web cannot shrink
                   text, so it still wraps there. */}
-              <Text className="text-h3 font-display-semibold text-ivory"
+              <Text className="text-center text-h3 font-display" style={{ color: ink }}
                 {...(Platform.OS === 'web' ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.75 })}>
                 {stat.value}
               </Text>
-              <Text className="text-caption font-sans text-ivory-muted">{stat.label}</Text>
+              <Text className="text-center text-caption font-sans text-ivory-muted">{stat.label}</Text>
             </View>
           ))}
         </View>

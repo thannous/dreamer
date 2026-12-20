@@ -20,10 +20,11 @@ import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/
 import { isSquareDreamThumbnail } from '@/apps/dreamer/features/journal/media/imageReference';
 import { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { journalAppearance } from './journalAppearance';
+import { JournalPaintingEdge } from './JournalPaintingEdge';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Platform, Pressable, Text, View, type TextStyle } from 'react-native';
-import { JournalCardSeal, SEAL_FADE_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalCardSeal';
+import { JournalCardSeal } from '@/apps/dreamer/features/journal/ui/JournalCardSeal';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
@@ -69,15 +70,9 @@ interface DreamCardProps {
 
 /** Expo media components keep their geometry as native props. */
 const CARD_IMAGE_STYLE = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
-const SCRIM_FADE_STYLE = { height: 140, width: '100%' } as const;
-const SEAL_FADE_STYLE = { height: SEAL_FADE_HEIGHT, width: '100%' } as const;
-// A sine-like ease into the reading backing below: no step where a bright painting ends.
-const SCRIM_FADE_LOCATIONS = [0, 0.14, 0.3, 0.5, 0.7, 0.88, 1] as const;
-const SCRIM_FADE_STRENGTH = [0, 0.13, 0.3, 0.52, 0.75, 0.92, 1] as const;
 // The actions at the card's top right each have a 44 pt touch target.
 const CARD_ACTION_STYLE = { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' } as const;
-// The date on the icons' line: a pill of the same height and veil as their discs.
-const CARD_DATE_STYLE = { minHeight: 44, borderRadius: 22, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1, minWidth: 0 } as const;
+const CARD_DATE_STYLE = { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1, minWidth: 0 } as const;
 // Below this card width (scaled with the text), the date names its month and year only.
 const CARD_DATE_FULL_WIDTH = 340;
 // The arrow beside the dream's last line: 28 pt wide, grown to a 44 pt touch target.
@@ -91,11 +86,7 @@ const NARROWEST_LETTER_EM = 0.18;
 const MIN_FOLD_LENGTH = 240;
 const CARD_IMAGE_PLACEHOLDER = { blurhash: 'L6PZfSi_.AyE_3t7t7R**0o#DgR4' };
 
-const BADGE_TEXT_CLASS = {
-  secondary: 'text-ivory-muted',
-  warning: 'text-warning-on',
-  danger: 'text-danger-on',
-} as const;
+type BadgeVariant = 'secondary' | 'warning' | 'danger';
 
 export const DreamCard = memo(function DreamCard({
   dream,
@@ -110,11 +101,13 @@ export const DreamCard = memo(function DreamCard({
   onGlowDone,
   maxHeight,
 }: DreamCardProps) {
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
   const { fontScale, width: windowWidth, height: windowHeight } = useContentWindow();
-  const compactTextScale = Math.min(1.3, Math.max(1, fontScale));
+  const compactTextScale = Math.min(1.4, Math.max(1, fontScale));
+  const readingScale = Math.min(2, Math.max(1, fontScale));
   const titleTextScale = Math.min(1.4, Math.max(1, fontScale));
-  const captionStyle = { fontSize: 12 * compactTextScale, lineHeight: 18 * compactTextScale };
+  const captionStyle = { fontSize: 13 * compactTextScale, lineHeight: 18 * compactTextScale, color: ink.accent };
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t, currentLang } = useTranslation();
   // The card shows the whole painting at 9:16: an uploaded image's square thumbnail would be
@@ -189,30 +182,25 @@ export const DreamCard = memo(function DreamCard({
   // shows nor whether its arrow appears: the card's width sets how much to keep. Navigation
   // and storage retain the complete dream.
   const foldLength = Math.max(MIN_FOLD_LENGTH, Math.ceil(4 * Math.max(0, coverWidth - 2 * READING_INSET)
-    / (NARROWEST_LETTER_EM * 15 * compactTextScale)));
+    / (NARROWEST_LETTER_EM * 16 * readingScale)));
   const transcriptPreview = useMemo(() => dream.transcript.length > foldLength
     ? `${dream.transcript.slice(0, foldLength).replace(/[\uD800-\uDBFF]$/u, '')}…`
     : dream.transcript, [dream.transcript, foldLength]);
-  // 9:16, the format the paintings are generated in: on a phone the whole painting shows.
+  // Keep the journal's 9:16 card rhythm. The full illustration opens from the dream page.
   // Never taller than most of the screen, so a short screen still sees the dream's text. On
   // the web the screen, not the window: a mobile browser's window follows its toolbars and
   // keyboard. A native window keeps its height under the keyboard, and on the iPhone Duo,
   // whose two displays make "the screen" ambiguous, it is the display the dream is on.
   const coverMaxHeight = Platform.OS === 'web' ? Dimensions.get('screen').height : windowHeight;
   const coverMinHeight = Math.min(coverWidth * 16 / 9, Math.round(coverMaxHeight * 0.8), maxHeight ?? Infinity);
-  // The scrim's own colour at rising strength, so the painting eases into the backing.
-  const scrimFade = useMemo(() => {
-    const base = Number(/([\d.]+)\)$/.exec(noctalia.illustration.scrim)?.[1] ?? 1);
-    const at = (alpha: number) => noctalia.illustration.scrim.replace(/[\d.]+\)$/, `${+(alpha).toFixed(3)})`);
-    return SCRIM_FADE_STRENGTH.map((strength) => at(base * strength)) as unknown as readonly [string, string, ...string[]];
-  }, [noctalia]);
   // The whole dream can be read in place; the arrow shows only when three lines cut it.
   // FlashList can reuse this component for another dream without unmounting it: an unfolded
   // dream folds again, while whether three lines cut the text stays the last measure's verdict.
   // A measure reports a layout only when its height changes, and the same height gives the
   // same verdict, so a recycled card renders once, not again for its arrow.
-  const readingKey = `${getDreamIdentityKey(dream)}:${compactTextScale}:${dream.transcript}`;
-  const [reading, setReading] = useState({ key: readingKey, expanded: false, canExpand: false });
+  const readingKey = `${getDreamIdentityKey(dream)}:${readingScale}:${dream.transcript}`;
+  const frameHeight = useRef(0);
+  const [reading, setReading] = useState({ key: readingKey, expanded: false, canExpand: false, frame: 0 });
   const expanded = reading.key === readingKey && reading.expanded;
   const { canExpand } = reading;
   // A dream unfolded here folds again once the card shows another one: only then does the card
@@ -224,15 +212,9 @@ export const DreamCard = memo(function DreamCard({
   // alone places the arrow beside it. Sizes, not positions, because the web reports a layout
   // only when a size changes, while a recycled card or a resized list can move the text.
   const [metadataHeight, setMetadataHeight] = useState<number | null>(null);
-  // Without a painting, what the folded text leaves above it is the seal's room. Only a seal's
-  // card renders again for it; a painted card keeps it for the seal it may fall back to.
-  const foldedReading = useRef<number | null>(null);
-  const [foldedReadingHeight, setFoldedReadingHeight] = useState<number | null>(null);
   const hasImage = (Boolean(imageUri) || (media.loading && Boolean(dream.imageUrl || dream.thumbnailUrl)))
     && failedImageAttempt !== imageAttemptKey;
-  useEffect(() => {
-    if (!hasImage) setFoldedReadingHeight(foldedReading.current);
-  }, [hasImage]);
+
 
   useEffect(() => {
     if ((!useFullImage && failedImageAttempt !== imageAttemptKey)
@@ -275,7 +257,7 @@ export const DreamCard = memo(function DreamCard({
     const list: {
       label?: string;
       icon?: Parameters<typeof IconSymbol>[0]['name'];
-      variant: keyof typeof BADGE_TEXT_CLASS;
+      variant: BadgeVariant;
     }[] = [];
     // An analysed or deepened dream is the usual case: its card names no state (owner
     // decisions 2026-10-20).
@@ -313,12 +295,12 @@ export const DreamCard = memo(function DreamCard({
   }, [badgeStatus, syncState, t]);
 
   const getBadgeIconColor = useCallback(
-    (variant: keyof typeof BADGE_TEXT_CLASS) => {
+    (variant: BadgeVariant) => {
       if (variant === 'danger') return noctalia.status.danger.text;
       if (variant === 'warning') return noctalia.status.warning.text;
-      return noctalia.illustration.text;
+      return ink.secondary;
     },
-    [noctalia]
+    [ink.secondary, noctalia]
   );
 
   const badgeList = badges.map((badge, i) => {
@@ -334,7 +316,7 @@ export const DreamCard = memo(function DreamCard({
           <IconSymbol name={badge.icon} size={13} color={getBadgeIconColor(badge.variant)} />
         )}
         {badge.label && (
-          <Text allowFontScaling={false} style={captionStyle} className={`min-w-0 shrink font-sans text-[12px] leading-[18px] ${badge.variant === 'secondary' ? 'text-illustration-text' : BADGE_TEXT_CLASS[badge.variant]}`}>
+          <Text allowFontScaling={false} style={[captionStyle, { color: getBadgeIconColor(badge.variant) }]} className="min-w-0 shrink font-sans">
             {badge.label}
           </Text>
         )}
@@ -356,34 +338,49 @@ export const DreamCard = memo(function DreamCard({
   ].filter(Boolean).join(', ');
 
   const hyphenateTitle = shouldHyphenateTitle(dream.title);
-  const readingText = (
+  const paperTitle = ink.light && hasImage;
+  const actionCount = Number(Boolean(onToggleFavorite || isFavorite)) + Number(Boolean(onEdit)) + Number(Boolean(onShare));
+  const controlsWidth = actionCount * 44;
+  const stackControls = paperTitle && actionCount > 0 && coverWidth - controlsWidth - 2 * READING_INSET < 165 * compactTextScale;
+  const actionFooter = stackControls ? 48 : 0;
+  const lineHeight = (ink.light ? 24 : 22) * readingScale;
+  const excerptStyle = { color: ink.prose, fontSize: 16 * readingScale, lineHeight };
+  const titleSize = (variant === 'featured' ? 33 : 30) * titleTextScale;
+  const title = (
     <>
       {repeatsOpening(dream.title, dream.transcript) ? null : <Text
         key={`title-${fontScale}`}
         allowFontScaling={false}
         {...(hyphenateTitle ? { lang: currentLang ?? 'en' } : null)}
-        style={[{ fontSize: (variant === 'featured' ? 26 : 24) * titleTextScale, lineHeight: (variant === 'featured' ? 32 : 30) * titleTextScale }, hyphenateTitle ? WEB_HYPHENATE : null, userTextDirectionStyle(dream.title)]}
-        className={`font-display text-illustration-text ${variant === 'featured' ? 'text-[26px] leading-[32px]' : 'text-[24px] leading-[30px]'}`}
-        numberOfLines={2}
+        style={[{ fontSize: titleSize, lineHeight: Math.ceil(titleSize * 1.17), color: ink.title, letterSpacing: -0.75,
+          textAlign: paperTitle ? 'center' : 'auto' }, hyphenateTitle ? WEB_HYPHENATE : null, userTextDirectionStyle(dream.title)]}
+        className="font-display"
+        numberOfLines={expanded || readingScale > 1.3 ? undefined : 2}
+        testID={testID && `journal.title.${testID}`}
       >
         {/* A dream saved without a name still has a heading the card can be found by. */}
         {dream.title.trim() || t('journal.detail.untitled_dream')}
       </Text>}
+    </>
+  );
+  const readingText = (
+    <>
+      {paperTitle ? null : title}
       {/* The arrow's column is kept even when the dream fits, so the text never rewraps once measured. */}
       <View className="flex-row items-end gap-1">
       <View className="relative min-w-0 flex-1">
       <Text accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         allowFontScaling={false} pointerEvents="none"
         style={{ position: 'absolute', top: 0, left: 0, right: 0, opacity: 0,
-          fontSize: 15 * compactTextScale, lineHeight: 22 * compactTextScale }}
-        className="font-sans" testID={testID && `journal.measure.${testID}`}
+          ...excerptStyle }}
+        className={ink.light ? 'font-serif' : 'font-sans'} testID={testID && `journal.measure.${testID}`}
         numberOfLines={4}
         onLayout={(event) => {
           // A page hidden behind another route (on the web) lays its cards out at zero
           // size: keep the last real measure instead of rendering the card twice.
           const { width, height } = event.nativeEvent.layout;
           if (width <= 0 || height <= 0) return;
-          const overflows = height > 3 * 22 * compactTextScale + 1;
+          const overflows = height > 3 * lineHeight + 1;
           setReading((previous) => previous.canExpand === overflows ? previous : { ...previous, canExpand: overflows });
         }}>
         {transcriptPreview}
@@ -392,8 +389,8 @@ export const DreamCard = memo(function DreamCard({
         key={`preview-${fontScale}`}
         testID={testID && `journal.preview.${testID}`}
         allowFontScaling={false}
-        style={[{ fontSize: 15 * compactTextScale, lineHeight: 22 * compactTextScale }, userTextDirectionStyle(dream.transcript)]}
-        className="font-sans text-[15px] leading-[22px] text-illustration-text"
+        style={[excerptStyle, userTextDirectionStyle(dream.transcript)]}
+        className={ink.light ? 'font-serif' : 'font-sans'}
         // At least three lines of the dream, with or without an illustration; all of it once unfolded.
         numberOfLines={expanded ? undefined : 3}
       >
@@ -404,19 +401,25 @@ export const DreamCard = memo(function DreamCard({
       </View>
     </>
   );
-  const labelClass = 'min-w-0 shrink font-sans text-[12px] leading-[18px] text-illustration-text';
-  const labelIconColor = noctalia.illustration.text;
+  const labelClass = 'min-w-0 shrink font-sans';
+  const labelIconColor = ink.accent;
   // What the dream is, below its text: its kind, theme, signals and state.
   const metadata = (
-    <View key={`metadata-${fontScale}`} className="flex-row flex-wrap items-center gap-x-3 gap-y-1 pt-1" testID={testID && `journal.metadata.${testID}`}
+    <View key={`metadata-${fontScale}`} className="flex-row flex-wrap items-center gap-x-2 gap-y-1"
+      style={paperTitle && !stackControls && actionCount ? { paddingRight: controlsWidth, minHeight: 44, alignContent: 'center' } : undefined} testID={testID && `journal.metadata.${testID}`}
       onLayout={(event) => {
         // A retained web page can report zero width but *positive* height:
         // its labels have wrapped one character per line behind another route.
         const { width, height } = event.nativeEvent.layout;
         if (width > 0 && height > 0) setMetadataHeight((previous) => previous === height ? previous : height);
       }}>
-      <Text allowFontScaling={false} style={captionStyle} className="min-w-0 shrink font-sans-medium text-[12px] leading-[18px] text-illustration-text">{typeLabel}</Text>
-      {themeLabel ? <Text allowFontScaling={false} style={captionStyle} className={labelClass}>{themeLabel}</Text> : null}
+      <Text allowFontScaling={false} style={captionStyle} className="min-w-0 shrink font-sans-medium">{typeLabel}</Text>
+      {themeLabel ? (
+        <View className="max-w-full flex-row items-center gap-2">
+          <View accessible={false} style={{ width: 4, height: 4, transform: [{ rotate: '45deg' }], backgroundColor: ink.accent }} />
+          <Text allowFontScaling={false} style={captionStyle} className={labelClass}>{themeLabel}</Text>
+        </View>
+      ) : null}
       {recurringLabel ? (
         <View className="flex-row items-center gap-1">
           <IconSymbol name="arrow.triangle.2.circlepath" size={12} color={labelIconColor} />
@@ -432,23 +435,21 @@ export const DreamCard = memo(function DreamCard({
       {badgeList}
     </View>
   );
-  // Over the painting or the seal's night, each icon sits on a disc of the reading veil, and the
-  // date on a pill of it at the line's start. The card's own label already names the date.
-  const actionStyle = [CARD_ACTION_STYLE, { backgroundColor: noctalia.illustration.scrim }];
+  const actionStyle = CARD_ACTION_STYLE;
   const dateChip = (
-    <View key={`date-${fontScale}`} style={[CARD_DATE_STYLE, { backgroundColor: noctalia.illustration.scrim }]} pointerEvents="none"
+    <View key={`date-${fontScale}`} style={CARD_DATE_STYLE} pointerEvents="none"
       accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={testID && `journal.date.${testID}`}>
-      <Text allowFontScaling={false} style={{ fontSize: 24 * compactTextScale, lineHeight: 28 * compactTextScale }}
-        className="font-display text-[24px] leading-[28px] text-illustration-text">
+      <Text allowFontScaling={false} style={{ fontSize: 32 * compactTextScale, lineHeight: 36 * compactTextScale, color: ink.accent }}
+        className="font-display">
         {dateDay}
       </Text>
       <View className="min-w-0 shrink">
-        <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11 * compactTextScale, lineHeight: 14 * compactTextScale, letterSpacing: 1.4 }}
-          className="font-sans-medium text-[11px] uppercase leading-[14px] text-illustration-text">
+        <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11 * compactTextScale, lineHeight: 14 * compactTextScale, letterSpacing: 1.4, color: ink.title }}
+          className="font-sans-medium uppercase">
           {dateEyebrow}
         </Text>
-        <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: 12 * compactTextScale, lineHeight: 15 * compactTextScale }}
-          className="font-sans text-[12px] leading-[15px] text-illustration-text">
+        <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: 12 * compactTextScale, lineHeight: 16 * compactTextScale, color: ink.secondary }}
+          className="font-sans">
           {dateFoot}
         </Text>
       </View>
@@ -457,17 +458,20 @@ export const DreamCard = memo(function DreamCard({
     </View>
   );
   const actions = (
-    <View className="absolute left-3 right-3 top-3 flex-row items-start justify-between gap-2" pointerEvents="box-none">
-      {dateChip}
-      <View className="flex-row gap-2">
+    <View className="absolute flex-row items-center justify-between gap-2" pointerEvents="box-none"
+      style={paperTitle
+        ? { bottom: READING_INSET, right: READING_INSET - 10 }
+        : { top: 8, left: 20, right: 12 }}>
+      {paperTitle ? null : dateChip}
+      <View className="flex-row">
       {onToggleFavorite ? (
         <Pressable accessibilityRole="button" accessibilityState={{ selected: isFavorite }} aria-pressed={isFavorite}
-          accessibilityLabel={t('journal.badge.favorite')} hitSlop={4} onPress={(event) => { event.stopPropagation(); onToggleFavorite(dream); }}
+          accessibilityLabel={t('journal.badge.favorite')} onPress={(event) => { event.stopPropagation(); onToggleFavorite(dream); }}
           testID={testID && `journal.favorite.${testID}`} style={actionStyle}>
-          <IconSymbol name={isFavorite ? 'heart.fill' : 'heart'} size={22} color={isFavorite ? noctalia.accent.text : labelIconColor} />
+          <IconSymbol name={isFavorite ? 'heart.fill' : 'heart'} size={22} color={isFavorite ? ink.accent : ink.title} />
         </Pressable>
       ) : isFavorite ? (
-        <View style={actionStyle}><IconSymbol name="heart.fill" size={22} color={noctalia.accent.text} /></View>
+        <View style={actionStyle}><IconSymbol name="heart.fill" size={22} color={ink.accent} /></View>
       ) : null}
       {onEdit ? (
         <Pressable accessibilityRole="button" accessibilityLabel={t('journal.detail.edit_page_accessibility')}
@@ -478,7 +482,7 @@ export const DreamCard = memo(function DreamCard({
       ) : null}
       {onShare ? (
         <Pressable accessibilityRole="button" accessibilityLabel={t('journal.detail.share.button_default')}
-          hitSlop={4} onPress={(event) => { event.stopPropagation(); onShare(dream); }} testID={testID && `journal.share.${testID}`} style={actionStyle}>
+          onPress={(event) => { event.stopPropagation(); onShare(dream); }} testID={testID && `journal.share.${testID}`} style={actionStyle}>
           <IconSymbol name="square.and.arrow.up" size={21} color={labelIconColor} />
         </Pressable>
       ) : null}
@@ -489,11 +493,17 @@ export const DreamCard = memo(function DreamCard({
   const expandControl = canExpand && metadataHeight !== null ? (
     <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
       accessibilityLabel={t(expanded ? 'journal.card.collapse' : 'journal.card.expand')}
-      hitSlop={EXPAND_HIT_SLOP} onPress={(event) => { event.stopPropagation(); setReading((previous) => ({ ...previous, key: readingKey, expanded: !(previous.key === readingKey && previous.expanded) })); }}
+      hitSlop={EXPAND_HIT_SLOP}
+      onPress={(event) => {
+        event.stopPropagation();
+        // Keep the picture in place when the reader unfolds a long entry.
+        const frame = frameHeight.current;
+        setReading(previous => ({ ...previous, frame, key: readingKey, expanded: !expanded }));
+      }}
       testID={testID && `journal.expand.${testID}`} className="absolute items-end justify-center"
-      style={{ right: READING_INSET, bottom: READING_INSET + metadataHeight + READING_GAP, width: EXPAND_ARROW_WIDTH, height: 22 * compactTextScale }}
+      style={{ right: READING_INSET, bottom: READING_INSET + metadataHeight + actionFooter + READING_GAP, width: EXPAND_ARROW_WIDTH, height: lineHeight }}
     >
-      <IconSymbol name={expanded ? 'chevron.up' : 'chevron.down'} size={20} color={noctalia.illustration.text} />
+      <IconSymbol name={expanded ? 'chevron.up' : 'chevron.down'} size={20} color={ink.accent} />
     </Pressable>
   ) : null;
   return (
@@ -502,70 +512,72 @@ export const DreamCard = memo(function DreamCard({
         onPress={(event) => { event.stopPropagation(); handlePress(); }}>
       {/* Every card has the painting's frame: without a painting, the dream's seal stands in it. */}
       <View
-        className="w-full justify-end overflow-hidden rounded-[24px] bg-ink-raised"
-        style={{ minHeight: coverMinHeight }}
+        className="w-full justify-end overflow-hidden"
+        style={{ minHeight: coverMinHeight, backgroundColor: ink.paper }}
         onLayout={(event) => {
           if (event.nativeEvent.layout.width > 0) setCoverWidth(event.nativeEvent.layout.width);
         }}
         testID={testID && `journal.cover.${testID}`}
       >
-        {hasImage ? (
-          // The list already moves the paintings with the finger. Keep each one
-          // still in its frame: no per-card native measure or animated commit
-          // on every scroll event, including cards in the recycling pool.
-          <Image
-            source={imageSource}
-            style={CARD_IMAGE_STYLE}
-            pointerEvents="none"
-            contentFit={imageConfig.contentFit}
-            transition={imageTransition}
-            cachePolicy={imageConfig.cachePolicy}
-            priority={imagePriority}
-            recyclingKey={imageRecyclingKey}
-            onError={() => {
-              if (!preferFullImage && trimmedThumbnailUri && trimmedThumbnailUri !== fullImageUri) {
-                thumbnailFailures.record(accessScope, failureKey);
-              }
-              if (!preferFullImage && (fullImageUri || dream.imageUrl?.trim()) && imageUri !== fullImageUri) {
-                loadOriginal();
-                setUseFullImage(true);
-              } else if (preferOriginal && trimmedThumbnailUri && trimmedThumbnailUri !== fullImageUri) {
-                setFailedOriginal(originalAttemptKey);
-              } else {
-                // Both sources failed (or the only source failed). Do not keep
-                // presenting the blurhash as if an illustration were available.
-                setFailedImageAttempt(imageAttemptKey);
-              }
-            }}
-            // The dream's page opens on what the card shows, from the same source and cache.
-            onDisplay={() => {
-              if (imageSource) rememberCardPicture(getCardPictureKey(accessScope, dream), imageSource);
-            }}
-            placeholder={imagePlaceholder}
-            accessible={false}
-            importantForAccessibility="no"
-          />
-        ) : (
-          <JournalCardSeal theme={dream.theme} frameHeight={coverMinHeight} readingHeight={foldedReadingHeight}
-            testID={testID && `journal.seal.${testID}`} />
-        )}
-        <LinearGradient
-          // Eased, not linear: the painting stays clear until the veil nears the text.
-          colors={scrimFade}
-          locations={SCRIM_FADE_LOCATIONS}
-          style={hasImage ? SCRIM_FADE_STYLE : SEAL_FADE_STYLE}
-          pointerEvents="none"
-        />
-        {/* In-flow backing grows with the dream's text; the card grows past 9:16 only when unfolded. */}
-        <View className="gap-2 bg-illustration-scrim px-6 pb-6" testID={testID && `journal.text.${testID}`}
-          onLayout={(event) => {
-            const { width, height } = event.nativeEvent.layout;
-            // The backing can keep its horizontal padding even when the
-            // hidden screen has no room for a single character.
-            if (width <= 2 * READING_INSET || height <= 0 || expanded) return;
-            foldedReading.current = height;
-            if (!hasImage) setFoldedReadingHeight((previous) => previous === height ? previous : height);
+        {paperTitle ? (
+          <View className="items-center gap-1 px-5 pt-1">
+            <View className="flex-row items-center justify-center gap-2" testID={testID && `journal.date.${testID}`}>
+              <Text allowFontScaling={false} className="shrink text-center font-sans-medium uppercase"
+                style={{ ...captionStyle, letterSpacing: 1.4 }}>
+                {formatLocaleDate(dream.id, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+              </Text>
+              {fullMoon ? <FullMoonSeal size={22 * compactTextScale} /> : null}
+            </View>
+            {title}
+          </View>
+        ) : null}
+        <View className="relative grow overflow-hidden"
+          testID={hasImage && testID ? `journal.painting.${testID}` : undefined}
+          style={{ minHeight: Math.max(156, coverMinHeight * 0.4, expanded ? Math.min(coverMinHeight, reading.frame) : 0) }}
+          onLayout={({ nativeEvent: { layout } }) => {
+            if (!expanded && layout.height > 0) frameHeight.current = layout.height;
           }}>
+          {hasImage ? <>
+            <Image
+              source={imageSource}
+              style={CARD_IMAGE_STYLE}
+              pointerEvents="none"
+              contentFit={imageConfig.contentFit}
+              transition={imageTransition}
+              cachePolicy={imageConfig.cachePolicy}
+              priority={imagePriority}
+              recyclingKey={imageRecyclingKey}
+              onError={() => {
+                if (!preferFullImage && trimmedThumbnailUri && trimmedThumbnailUri !== fullImageUri) {
+                  thumbnailFailures.record(accessScope, failureKey);
+                }
+                if (!preferFullImage && (fullImageUri || dream.imageUrl?.trim()) && imageUri !== fullImageUri) {
+                  loadOriginal();
+                  setUseFullImage(true);
+                } else if (preferOriginal && trimmedThumbnailUri && trimmedThumbnailUri !== fullImageUri) {
+                  setFailedOriginal(originalAttemptKey);
+                } else {
+                  // Both sources failed (or the only source failed). Do not keep
+                  // presenting the blurhash as if an illustration were available.
+                  setFailedImageAttempt(imageAttemptKey);
+                }
+              }}
+              // The dream's page opens on what the card shows, from the same source and cache.
+              onDisplay={() => {
+                if (imageSource) rememberCardPicture(getCardPictureKey(accessScope, dream), imageSource);
+              }}
+              placeholder={imagePlaceholder}
+              accessible={false}
+              importantForAccessibility="no"
+            />
+            <JournalPaintingEdge paper={ink.paper} wash={paperTitle} top={155} bottom={116} />
+          </> : (
+            <JournalCardSeal theme={dream.theme} testID={testID && `journal.seal.${testID}`} />
+          )}
+        </View>
+        {/* On an opaque ground, even a white window or black sky cannot wash out the story. */}
+        <View className="gap-2 px-6" testID={testID && `journal.text.${testID}`}
+          style={{ backgroundColor: ink.paper, paddingBottom: READING_INSET + actionFooter }}>
           {readingText}
           {metadata}
         </View>

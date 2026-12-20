@@ -4,6 +4,7 @@ const { escapeHtml } = require('./docs-source-utils');
 
 const ARTICLE_SCHEMA_TYPES = new Set(['Article', 'BlogPosting', 'NewsArticle']);
 const DATED_PAGE_SCHEMA_TYPES = new Set(['WebPage', 'CollectionPage']);
+const COLLECTION_SCHEMA_TYPES = new Set(['CollectionPage']);
 const EDITORIAL_TIME_ZONE = 'Europe/Paris';
 const LEGACY_UPDATED_LABELS = [
   'Last updated',
@@ -244,9 +245,15 @@ function validateJsonLdDates(blocks, meta, options = {}) {
     }
 
     if (
-      hasSchemaType(node, DATED_PAGE_SCHEMA_TYPES) &&
-      Object.hasOwn(node, 'dateModified')
+      meta?.layout === 'blogArticle' &&
+      meta.modifiedTime &&
+      hasSchemaType(node, COLLECTION_SCHEMA_TYPES) &&
+      !Object.hasOwn(node, 'dateModified')
     ) {
+      errors.push('CollectionPage dateModified is required for a blogArticle with modifiedTime');
+    }
+
+    if (hasSchemaType(node, DATED_PAGE_SCHEMA_TYPES) && Object.hasOwn(node, 'dateModified')) {
       datedPageCount += 1;
       const modifiedResult = validateModifiedTime(meta?.modifiedTime, options);
       errors.push(...modifiedResult.errors);

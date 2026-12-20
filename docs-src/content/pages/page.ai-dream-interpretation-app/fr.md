@@ -31,14 +31,14 @@
   "jsonLd": [
     "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Application d’interprétation des rêves IA\",\"description\":\"Dictez un rêve sur iPhone ou Android. Explorez ses symboles, créez une image et retrouvez des pistes de réflexion dans votre journal Noctalia.\",\"url\":\"https://noctalia.app/fr/application-interpretation-reves-ia\",\"inLanguage\":\"fr\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Accueil\",\"item\":\"https://noctalia.app/fr/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Application d’interprétation des rêves IA\",\"item\":\"https://noctalia.app/fr/application-interpretation-reves-ia\"}]}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Que peut analyser une IA dans un rêve ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation. Elle doit rester un support de réflexion, pas une vérité finale.\"}},{\"@type\":\"Question\",\"name\":\"Pourquoi un dictionnaire des rêves ne suffit pas toujours ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Un dictionnaire donne des repères symboliques, mais le sens dépend du contexte personnel, de l’émotion au réveil et des motifs qui reviennent dans votre journal de rêves.\"}},{\"@type\":\"Question\",\"name\":\"Noctalia donne-t-il une signification définitive ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Non. Noctalia formule des pistes d’interprétation et des questions de réflexion. Vous gardez la main sur le sens, surtout pour les rêves sensibles ou récurrents.\"}},{\"@type\":\"Question\",\"name\":\"Comment protéger la vie privée de ses rêves ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Vérifiez la politique de confidentialité, les options de suppression, le rôle des prestataires IA et les données réellement nécessaires. Les rêves sont intimes et doivent être traités comme tels.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Que peut analyser une IA dans un rêve ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation.\"}},{\"@type\":\"Question\",\"name\":\"Pourquoi un dictionnaire des rêves ne suffit pas toujours ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Un dictionnaire donne des repères symboliques, mais le sens dépend du contexte personnel, de l’émotion au réveil et des motifs qui reviennent dans votre journal de rêves.\"}},{\"@type\":\"Question\",\"name\":\"Noctalia donne-t-il une signification définitive ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Non. Noctalia formule des pistes d’interprétation et des questions de réflexion. Vous gardez la main sur le sens, surtout pour les rêves sensibles ou récurrents.\"}},{\"@type\":\"Question\",\"name\":\"Comment protéger la vie privée de ses rêves ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Vérifiez la politique de confidentialité, les options de suppression, le rôle des prestataires IA et les données réellement nécessaires. Les rêves sont intimes et doivent être traités comme tels.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Application d’interprétation des rêves IA</h1>
 <p class="text-sm text-purple-300/70 mb-6">Mis à jour le 17 décembre 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Au réveil, il reste souvent une scène et une émotion. Noctalia vous permet de les noter tout de suite, puis de tirer du récit des pistes d’interprétation IA : symboles, émotions, lieux, personnages, images et questions à vous poser. L’interprétation des rêves par IA n’a d’intérêt que si elle part de votre contexte, pas d’un sens imposé.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Au réveil, il reste souvent une scène et une émotion. Noctalia vous permet de les noter tout de suite, puis de tirer du récit des pistes d’interprétation IA : symboles, émotions, lieux, personnages, images et questions à vous poser.</p>
 
 <div class="grid md:grid-cols-3 gap-4 mb-10 text-sm">
   <a href="/fr/blog/comment-se-souvenir-de-ses-reves" class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors">
@@ -145,12 +145,6 @@
     </ul>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Limites et précautions</h2>
-    <p>Noctalia est un outil de réflexion. Il ne remplace pas un avis médical, psychologique, juridique ou financier, et ne prédit pas l’avenir. Les rêves récurrents, effrayants ou liés à une détresse persistante méritent l’écoute d’un professionnel qualifié.</p>
-    <p class="mt-4">La meilleure interprétation reste une conversation entre le rêve, votre journal et votre contexte. L’IA peut structurer cette conversation, mais elle ne doit pas vous retirer votre propre lecture.</p>
-  </section>
-
   <section class="grid md:grid-cols-2 gap-6">
     <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
       <h2 class="text-2xl font-serif text-white mb-4">Quand choisir Noctalia</h2>
@@ -167,7 +161,7 @@
     <div class="space-y-4">
       <details class="rounded-xl border border-white/10 bg-white/5 p-4">
         <summary class="text-dream-cream font-medium cursor-pointer">Que peut analyser une IA dans un rêve ?</summary>
-        <p class="mt-3 text-sm text-gray-400">Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation. Elle doit rester un support de réflexion, pas une vérité finale.</p>
+        <p class="mt-3 text-sm text-gray-400">Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation.</p>
       </details>
       <details class="rounded-xl border border-white/10 bg-white/5 p-4">
         <summary class="text-dream-cream font-medium cursor-pointer">Pourquoi un dictionnaire des rêves ne suffit pas toujours ?</summary>

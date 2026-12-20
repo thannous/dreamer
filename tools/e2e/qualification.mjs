@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync, readdirSync, lstatSync, realpathSync, writeFileSync, mkdirSync } from 'node:fs';
+import { findPackageJSON } from 'node:module';
 import { join, relative, sep, resolve, basename } from 'node:path';
 import { PERSONA_PROVIDER } from './persona-models.mjs';
 import { personaContracts, personaIdentity } from './persona-contract.mjs';
@@ -15,6 +16,17 @@ export const SDK_PINS = Object.freeze(Object.fromEntries(sdkPackages.map(name =>
   return [name, version];
 })));
 
+// A nested dependency could make the engine use a different driver than the CLI.
+function sharesDeviceDriver(directory) {
+  const engine = resolve(directory, 'node_modules/@e2e-dev/mobile/dist/engine.js');
+  try {
+    const driver = findPackageJSON('agent-device', engine);
+    return realpathSync(driver) === realpathSync(resolve(directory, 'node_modules/agent-device/package.json'));
+  } catch {
+    return false;
+  }
+}
+
 export function inspectInstalledSdk(directory) {
   const pins = {};
   for (const name of sdkPackages) {
@@ -24,7 +36,7 @@ export function inspectInstalledSdk(directory) {
       pins[name] = null;
     }
   }
-  return { pins, matches: sdkPackages.every(name => pins[name] === SDK_PINS[name]) };
+  return { pins, matches: sdkPackages.every(name => pins[name] === SDK_PINS[name]) && sharesDeviceDriver(directory) };
 }
 
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');

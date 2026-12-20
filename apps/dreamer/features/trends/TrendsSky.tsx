@@ -138,7 +138,6 @@ export function TrendsSky({
   const explore = useSkyLens(sky, { t, formatNumber, formatDate, onOpenType, onChange: stopReplay });
   const symbolsLens = explore.lens === 'symbols';
   const { chooseLens } = explore;
-  const shownStars = useMemo(() => (playing ? placed.slice(0, replay.shown) : placed), [placed, playing, replay.shown]);
   const spark = playing && replay.shown > 0 && width > 0 ? placed[replay.shown - 1] : undefined;
   const canvas = useRef<ViewInstance>(null);
   const hasArrived = useRef(false);
@@ -358,7 +357,8 @@ export function TrendsSky({
                 {railShown ? <TrendsSkyRail nights={sky.nights} width={width} left={INSET_X} right={right}
                   reached={playing ? replay.nights : undefined} /> : null}
                 {moonsShown ? <TrendsSkyMoonMarks moons={sky.fullMoons} width={width} left={INSET_X} right={right} /> : null}
-                <StarField placed={shownStars} width={width} lit={lit && !playing} reduced={reduced} focus={selected}
+                <StarField placed={placed} shown={playing ? replay.shown : undefined}
+                  width={width} lit={lit && !playing} reduced={reduced} focus={selected}
                   emotion={highlightedEmotion} bright={explore.bright} brightKey={explore.brightKey} />
                 {next && !playing ? <TrendsSkyNext x={next.x} y={next.y} reduced={reduced} caption={t('trends.sky.next.caption')} /> : null}
               </Animated.View>

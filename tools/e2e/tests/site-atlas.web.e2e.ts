@@ -335,7 +335,7 @@ test('phone readers reach the French atlas scenes below the fixed navigation', {
     expect(phone.painted).toBeLessThanOrEqual(phone.viewport.width * 1.01);
     expect(phone.scene).toBe('portrait');
     // The hero can be ready one frame before its two cloned textures have dimensions.
-    let portrait!: ReturnType<typeof readSurfaces>[number];
+    let portrait!: Awaited<ReturnType<typeof readSurfaces>>[number];
     await expect.poll(async () => {
       portrait = surfaceNamed(await browser.evaluate(readSurfaces, ['hero']), 'hero');
       return portrait?.decoded;

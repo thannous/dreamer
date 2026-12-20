@@ -59,6 +59,27 @@ describe('DreamPersonalNotes', () => {
     mockUpdateDream.mockReset();
   });
 
+  it('offers only cancel and save when writing a note on iOS', () => {
+    const { Platform } = require('react-native');
+    const previous = Platform.OS;
+    Platform.OS = 'ios';
+    try {
+      const view = renderNotes(new Map());
+      fireEvent.press(view.getByTestId('dream.note.add'));
+      const input = view.getByTestId('dream.note.input');
+      fireEvent(input, 'focus');
+      expect(view.queryByTestId('dream.note.dismissKeyboard')).toBeNull();
+      expect(view.getByTestId('dream.note.save').props.disabled).toBe(true);
+      fireEvent.changeText(input, 'A draft');
+      expect(view.getByTestId('dream.note.save').props.disabled).toBe(false);
+      fireEvent.press(view.getByTestId('dream.note.cancel'));
+      expect(view.queryByTestId('dream.note.editor')).toBeNull();
+      expect(mockUpdateDream).not.toHaveBeenCalled();
+    } finally {
+      Platform.OS = previous;
+    }
+  });
+
   it('keeps a remounted editor from saving a note whose first save is still in flight', async () => {
     let finishSave!: () => void;
     mockUpdateDream.mockImplementationOnce(() => new Promise<void>((resolve) => { finishSave = resolve; }));

@@ -302,7 +302,7 @@ test('on 3G the landing opens without video and the visitor can start and skip t
   expect(await browser.evaluate(() => document.activeElement?.matches('.oh-intro-skip') ?? false)).toBe(true);
   await screen.getByRole('button', { name: 'Passer l’intro' }).tap();
   await expect.poll(hero).toEqual(ready);
-  await expect(screen.getByRole('link', { name: 'Télécharger pour Android', exact: true }).first()).toBeVisible();
+  await expect(screen.getByRole('link', { name: 'Disponible sur Google Play', exact: true }).first()).toBeVisible();
 });
 
 test('the blog carousel, search and reading-time sort work without animation libraries', async ({ app, browser, screen }) => {

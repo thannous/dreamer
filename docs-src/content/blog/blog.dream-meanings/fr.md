@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Signification des rêves : interprétation et symboles\",\n    \"description\": \"Signification des rêves : nos guides sur les symboles et thèmes fréquents (chute, dents, poursuite) et une méthode simple pour les lire dans votre contexte.\",\n    \"inLanguage\": \"fr\",\n    \"url\": \"https://noctalia.app/fr/blog/signification-des-reves\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Signification des rêves : interprétation et symboles\",\n    \"description\": \"Signification des rêves : nos guides sur les symboles et thèmes fréquents (chute, dents, poursuite) et une méthode simple pour les lire dans votre contexte.\",\n    \"inLanguage\": \"fr\",\n    \"url\": \"https://noctalia.app/fr/blog/signification-des-reves\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Accueil\",\n            \"item\": \"https://noctalia.app/fr/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Ressources\",\n            \"item\": \"https://noctalia.app/fr/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Signification des rêves\",\n            \"item\": \"https://noctalia.app/fr/blog/signification-des-reves\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"
@@ -71,7 +71,7 @@ Vous vous réveillez avec une image encore nette : un escalier qui ne finit pas
 Vous cherchez une image précise ? Ouvrez le <a class="text-dream-salmon hover:underline" href="../guides/dictionnaire-symboles-reves">dictionnaire des symboles de rêves</a>, ou commencez par des symboles courants comme <a class="text-dream-salmon hover:underline" href="../symboles/eau">l’eau</a>, <a class="text-dream-salmon hover:underline" href="../symboles/dents">les dents</a> et <a class="text-dream-salmon hover:underline" href="../symboles/serpent">les serpents</a>.
 </p>
 <p class="text-sm text-purple-200/70 leading-relaxed mt-3">
-Les guides servent à une recherche rapide sur le Web. Pour garder le rêve lui-même, l’<a class="text-dream-salmon hover:underline" href="/fr/dictionnaire-de-reves-application">application de dictionnaire des rêves</a> vous permet de le noter par écrit ou à la voix sur Android, puis de retrouver ses symboles dans votre journal.
+Les guides servent à une recherche rapide sur le Web. Pour garder le rêve lui-même, l’<a class="text-dream-salmon hover:underline" href="/fr/dictionnaire-de-reves-application">application de dictionnaire des rêves</a> vous permet de le noter par écrit ou à la voix, puis de retrouver ses symboles dans votre journal.
 </p>
 </header>
 <section class="glass-panel rounded-2xl p-6 md:p-8 mt-10 border border-dream-salmon/10" data-blog-hub-expanded="true">

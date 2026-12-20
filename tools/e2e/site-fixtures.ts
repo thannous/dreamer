@@ -130,14 +130,22 @@ export const ATLAS_SIX_PAUSE = 'Pause des animations des illustrations';
 // Every painting of the page (hero, side illustration, thumbnails): its state, and for each
 // effect of the scene it shows, its channel, its texture (decoded, with visible pixels where the
 // page shows it) and its current opacity and transform.
-export function readSurfaces(names?: string[]) {
+export async function readSurfaces(names?: string[]) {
   // Canvas readback is expensive. Poll only the painting under test. Callers
   // checking reduced motion or the whole composition still inspect every one.
   const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
-  return surfaces.filter(node => !names || names.includes(node.dataset.livingSurface ?? 'hero')).map(node => {
+  const selected = surfaces.filter(node => !names || names.includes(node.dataset.livingSurface ?? 'hero')).map(node => {
     const layers = Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
       .filter(scene => getComputedStyle(scene).display !== 'none')
       .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l')));
+    const copies = layers.map(layer => Array.from(layer.querySelectorAll<HTMLImageElement>('img.slp-t')));
+    return { node, layers, copies };
+  });
+  // The engine decodes its source images, then mounts clones. Chromium can report
+  // the surface as ready before those clones have pixels. Decode every active
+  // copy before sampling all surfaces together. A broken image must still fail.
+  await Promise.all(selected.flatMap(({ copies }) => copies.flat().map(image => image.decode())));
+  return selected.map(({ node, layers, copies }) => {
     // The texture's visible pixels: as rendered now (its motion included), cut to every box that clips
     // it up to the surface (its layer, the stage on the painted frame, the frame of a thumbnail), and on
     // a masked stage (the side illustration) kept only where the painting's own alpha lets it through.
@@ -184,12 +192,9 @@ export function readSurfaces(names?: string[]) {
       channels: layers.map(layer => layer.dataset.livingChannel ?? ''),
       animationStates: node.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSAnimation).map(animation => animation.playState),
       textures: layers.map(layer => layer.querySelector<HTMLImageElement>('img.slp-t')?.currentSrc.replace(/^.*\//, '') ?? ''),
-      // The motion engine marks the surface ready when it mounts cloned images.
-      // Their currentSrc and pixels can still be empty until the browser decodes them.
-      decoded: layers.every(layer => {
-        const image = layer.querySelector<HTMLImageElement>('img.slp-t');
-        return !!image?.complete && !!image.currentSrc && image.naturalWidth > 0;
-      }),
+      decoded: copies.length > 0 && copies.every(images => images.length > 0 && images.every(
+        image => image.complete && !!image.currentSrc && image.naturalWidth > 0 && image.naturalHeight > 0,
+      )),
       opaque: layers.map(layer => opaque(layer.querySelector<HTMLImageElement>('img.slp-t'))),
       frames: layers.map(layer => { const style = getComputedStyle(layer.querySelector('.slp-t')!); return style.opacity + ' ' + style.transform; }),
       // How far each texture's drawn ratio departs from its own (0: never stretched).
@@ -260,7 +265,7 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
   const message = page + ': ' + names.join(', ');
   expect(names.length, message).toBeGreaterThan(0);
   expect(new Set(names).size, message).toBe(names.length);
-  let start!: ReturnType<typeof readSurfaces>;
+  let start!: Awaited<ReturnType<typeof readSurfaces>>;
   await expect.poll(async () => {
     start = await browser.evaluate(readSurfaces, names);
     return names.map(name => {
@@ -687,7 +692,8 @@ async function readPackContent({ paths, guided }: { paths: string[]; guided: typ
     // Validate each placement independently, including the final download.
     const actions = Array.from(doc.querySelectorAll('.atlas-actions'), group =>
       Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), link => ({
-        href: link.getAttribute('href') ?? '', labelled: !!words(link),
+        href: link.getAttribute('href') ?? '',
+        labelled: !!(words(link) || link.querySelector<HTMLImageElement>('img.store-badge')?.alt.trim()),
         web: link.classList.contains('symbol-webapp-cta'), primary: link.classList.contains('atlas-primary'),
       })));
     return {
@@ -821,7 +827,14 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
     expect(text.actions.length, path).toBe(2);
     for (const [placement, links] of text.actions.entries()) {
       const calls = links.filter(link => link.primary && !link.web);
-      expect(calls.length, path).toBe(1);
+      // The inline action can be a guide. Every download offers both stores,
+      // including when the page is read without running the site script.
+      const guide = placement === 0 && calls.some(link => link.href.startsWith('/'));
+      expect(calls.length, path).toBe(guide ? 1 : 2);
+      if (!guide) {
+        expect(calls.map(link => new URL(link.href).hostname).sort(), path)
+          .toEqual(['apps.apple.com', 'play.google.com']);
+      }
       if (placement === 1) expect(links.filter(link => link.web).length, path).toBe(1);
       for (const { href, labelled, web, primary } of links) {
         expect(labelled, path).toBe(true);
@@ -829,7 +842,9 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
         if (web) {
           expect([url.origin, url.pathname, url.searchParams.get('utm_content')], path)
             .toEqual(['https://dream.noctalia.app', '/', page.id]);
-        } else if (primary && (placement === 1 || !href.startsWith('/'))) {
+        } else if (primary && !guide && url.hostname === 'apps.apple.com') {
+          expect(href, path).toBe('https://apps.apple.com/app/id6805876363');
+        } else if (primary && !guide) {
           expect([url.origin, url.pathname, url.searchParams.get('id')], path)
             .toEqual(['https://play.google.com', '/store/apps/details', 'com.tanuki75.noctalia']);
         } else {

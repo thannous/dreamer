@@ -67,8 +67,10 @@ const FADE_MS = 320;
  * star is drawn as usual. With it, the dreams it names stay lit with a halo and the rest
  * dim; the stars never move, only their light crosses over as `brightKey` changes.
  */
-export const StarField = memo(function StarField({ placed, width, lit, reduced, focus, emotion, bright = null, brightKey = 'all' }: {
+export const StarField = memo(function StarField({ placed, shown, width, lit, reduced, focus, emotion, bright = null, brightKey = 'all' }: {
   placed: readonly Placed[];
+  /** The replay uses the symbols lens, lighting the first `shown` stars in order. */
+  shown?: number;
   width: number;
   lit: boolean;
   reduced: boolean;
@@ -79,8 +81,15 @@ export const StarField = memo(function StarField({ placed, width, lit, reduced, 
 }) {
   const [shining, dimmed] = useMemo(() => {
     if (!bright) return [placed, []] as const;
-    return [placed.filter(({ dream }) => bright.has(getDreamIdentityKey(dream))), placed.filter(({ dream }) => !bright.has(getDreamIdentityKey(dream)))] as const;
-  }, [bright, placed]);
+    // The lens can change during the scroll to a replay. Reveal in time order
+    // before splitting the stars, so neither layer gives away a later night.
+    const litStars: Placed[] = [];
+    const faintStars: Placed[] = [];
+    for (const star of shown === undefined ? placed : placed.slice(0, shown)) {
+      (bright.has(getDreamIdentityKey(star.dream)) ? litStars : faintStars).push(star);
+    }
+    return [litStars, faintStars] as const;
+  }, [bright, placed, shown]);
   const fadeIn = reduced ? undefined : FadeIn.duration(FADE_MS).easing(EASING.out);
   const fadeOut = reduced ? undefined : FadeOut.duration(FADE_MS).easing(EASING.out);
   return (
@@ -97,7 +106,8 @@ export const StarField = memo(function StarField({ placed, width, lit, reduced, 
       ) : null}
       <Animated.View key={brightKey} testID="trends.sky.stars.bright" pointerEvents="none" entering={fadeIn} exiting={fadeOut}
         style={StyleSheet.absoluteFill}>
-        <CrystalField emotion={emotion} placed={shining} width={width} lit={lit} reduced={reduced} focus={focus} halo={bright !== null} />
+        <CrystalField emotion={emotion} placed={shining} shown={bright ? undefined : shown} width={width} lit={lit}
+          reduced={reduced} focus={focus} halo={bright !== null} />
       </Animated.View>
     </LayoutAnimationConfig>
   );
