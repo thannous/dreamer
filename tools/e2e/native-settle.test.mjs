@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sameBox, readingScrollArea, controlCenter, choiceCenter, trendsClearanceSwipe, homeTileSwipe } from './native-settle.ts';
+import { sameBox, readingScrollArea, controlCenter, choiceCenter, trendsClearanceSwipe, homeTileSwipe, chatTopicsSwipe } from './native-settle.ts';
 
 test('a native control holds still only at the same place and size, within a pixel', () => {
   const box = { x: 16, y: 412.33, width: 343, height: 62 };
@@ -45,6 +45,22 @@ test('a Trends control must clear the raised iOS Capture tab before a semantic t
   assert.ok(trendsClearanceSwipe({ ...control, y: 670 }, tab, page));
   assert.throws(() => trendsClearanceSwipe(control, null, page), /geometry/);
   assert.throws(() => trendsClearanceSwipe(control, { ...tab, y: 60 }, page), /room/);
+});
+
+test('a chat topic behind the header needs a swipe clear of both bars', () => {
+  const view = { x: 0, y: 0, width: 402, height: 742 };
+  const back = { x: 16, y: 70, width: 44, height: 44 };
+  const input = { x: 16, y: 723, width: 370, height: 61 };
+  const toggle = { x: 16, y: 27, width: 163, height: 44 };
+  for (const hidden of [null, toggle, { ...toggle, y: -92 }, { ...toggle, y: 112 }]) {
+    const gesture = chatTopicsSwipe(hidden, view, back, input);
+    assert.equal(gesture.from.x, view.width / 2);
+    assert.ok(gesture.from.y > back.y + back.height && gesture.to.y < input.y);
+    assert.ok(gesture.from.y < gesture.to.y);
+  }
+  assert.equal(chatTopicsSwipe({ ...toggle, y: 210 }, view, back, input), null);
+  assert.throws(() => chatTopicsSwipe(toggle, view, null, input), /geometry/);
+  assert.throws(() => chatTopicsSwipe(toggle, view, back, { ...input, y: 105 }), /space/);
 });
 
 test('Home first clears the floating bar, then reveals the partly visible sleep tile', () => {

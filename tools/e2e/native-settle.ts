@@ -82,6 +82,21 @@ export async function tapWhenStill(control: Locator, quietMs = 400) {
   await control.tap();
 }
 
+/** A long chat can still expose a folded topic behind the compact iOS
+ * header. Pull down inside the thread until the whole toggle is reachable. */
+export function chatTopicsSwipe(topics: Box, viewport: Box, back: Box, input: Box) {
+  if (!viewport || !back || !input) throw new Error('Missing chat geometry.');
+  const x = controlCenter(viewport).x;
+  controlCenter(back);
+  controlCenter(input);
+  const top = Math.max(viewport.y, back.y + back.height) + 16;
+  const bottom = Math.min(viewport.y + viewport.height, input.y) - 16;
+  if (bottom <= top) throw new Error('No space to scroll the conversation.');
+  if (topics && topics.height > 0 && topics.y >= top && topics.y + topics.height <= bottom) return null;
+  const distance = bottom - top;
+  return { from: { x, y: top + distance / 5 }, to: { x, y: bottom - distance / 5 }, duration: 600 };
+}
+
 /** Today can expose a sliver of the next tile behind the tab bar. Move one axis
  * at a time and let the caller measure the tile again after each swipe. */
 export function homeTileSwipe(tile: Box, tab: Box, page: Box) {
