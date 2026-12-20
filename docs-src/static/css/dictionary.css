@@ -66,8 +66,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.dictionary-conversion-kicker,
-.reflection-kicker {
+.dictionary-conversion-kicker {
   color: var(--oh-champagne);
   font-weight: 600;
   font-size: var(--oh-text-xs);
@@ -265,10 +264,6 @@
 
 .dictionary-main .quick-browse-title {
   margin-bottom: var(--oh-space-4);
-}
-
-.dictionary-main .quick-browse-title,
-.dictionary-reflection-guide h2 {
   font-size: clamp(1.3rem, 2.1vw, 2rem);
 }
 
@@ -348,8 +343,7 @@
 
 /* App links, editorial guidance and illustration */
 .dictionary-conversion,
-.dictionary-final-cta,
-.dictionary-main .dictionary-reflection-guide {
+.dictionary-final-cta {
   padding: clamp(1.125rem, 2.4vw, 2rem);
   border: 1px solid var(--oh-line);
   border-radius: var(--oh-radius-md);
@@ -370,9 +364,7 @@
 }
 
 .dictionary-conversion-copy p,
-.dictionary-final-cta p,
-.reflection-deck,
-.reflection-step-question {
+.dictionary-final-cta p {
   color: var(--oh-ivory-80);
   line-height: 1.55;
 }
@@ -425,8 +417,7 @@
   font-size: var(--oh-text-sm);
 }
 
-.dictionary-proof-list,
-.reflection-steps {
+.dictionary-proof-list {
   display: grid;
   gap: var(--oh-space-4);
   list-style: none;
@@ -440,41 +431,15 @@
 }
 
 .dictionary-proof-item strong + span,
-.reflection-step-prompt,
 .dictionary-educational-image figcaption {
   color: var(--oh-ivory-muted);
   font-size: var(--oh-text-sm);
   line-height: 1.5;
 }
 
-.dictionary-main .dictionary-reflection-guide,
 .dictionary-educational-image {
   max-width: 57.5rem;
   margin: var(--oh-space-10) auto;
-}
-
-.dictionary-reflection-guide h2 { margin-block: var(--oh-space-2); }
-.reflection-steps {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  margin-block: var(--oh-space-5);
-}
-
-.reflection-step {
-  border-top: 1px solid var(--oh-line-strong);
-  padding-top: var(--oh-space-3);
-}
-
-.reflection-step-number {
-  display: block;
-  color: var(--oh-champagne);
-  font-size: var(--oh-text-lg);
-  font-family: var(--oh-font-display);
-}
-
-.reflection-step-body { display: grid; gap: var(--oh-space-1); }
-.reflection-footer { border-left: 2px solid var(--oh-champagne); padding: var(--oh-space-3); background: var(--oh-champagne-06); }
-
-.dictionary-educational-image {
   border-radius: var(--oh-radius-md);
   border: 1px solid var(--oh-line);
   background: var(--oh-ink-raised);
@@ -485,6 +450,28 @@
 .dictionary-educational-image picture { aspect-ratio: 4 / 3; }
 .dictionary-educational-image img { height: auto; }
 .dictionary-educational-image figcaption { padding: var(--oh-space-4); }
+
+.dictionary-download {
+  --badge-height: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--oh-space-3) var(--oh-space-6);
+  padding-block: var(--oh-space-4);
+  border-block: 1px solid var(--oh-line);
+  text-align: center;
+}
+
+.dictionary-download p {
+  font: 430 var(--oh-text-xl)/1.3 var(--oh-font-display);
+  text-wrap: balance;
+  color: var(--oh-ivory);
+}
+
+@media (max-width: 25rem) {
+  .dictionary-download { --badge-height: 36px; }
+}
 
 /* Alphabetical sections stay in the document for native find and deep links.
  * Skip offscreen layout while preserving a useful initial scroll range. */
@@ -741,7 +728,6 @@ span.symbol-card-image {
   .dictionary-proof-icon { flex: none; }
   .dictionary-conversion-actions a { width: 100%; }
   .dictionary-conversion-links { gap: var(--oh-space-3); }
-  .dictionary-main .dictionary-reflection-guide { margin-block: var(--oh-space-6); }
 
   #symbolsList > section > .grid { grid-template-columns: minmax(0, 1fr); }
   .symbol-card { display: flow-root; padding: var(--oh-space-4); }

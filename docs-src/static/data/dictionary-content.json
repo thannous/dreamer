@@ -71,34 +71,6 @@
         "href": "/en/dream-content-methodology#symbol-index"
       }
     ],
-    "reflection_guide": {
-      "kicker": "Dream symbols · Reflection guide",
-      "title": "A symbol is a question, not an answer",
-      "deck": "Use dictionaries as prompts, then return to lived experience.",
-      "steps": [
-        {
-          "label": "Image",
-          "question": "What exactly appeared?",
-          "prompt": "Describe before assigning meaning."
-        },
-        {
-          "label": "Emotion",
-          "question": "How did it feel?",
-          "prompt": "Name the feeling and intensity."
-        },
-        {
-          "label": "Context",
-          "question": "What is personal here?",
-          "prompt": "Connect memory, culture and events."
-        },
-        {
-          "label": "Pattern",
-          "question": "Does it recur?",
-          "prompt": "Compare dreams before concluding."
-        }
-      ],
-      "footer": "No dream symbol has one universal meaning."
-    },
     "search_aliases": {
       "teeth": [
         "losing teeth",
@@ -135,7 +107,8 @@
       "flood": [
         "water in the house"
       ]
-    }
+    },
+    "app_invitation": "Find every symbol in Noctalia"
   },
   "fr": {
     "page_title": "Dictionnaire des rêves : {symbolCount} symboles de A à Z | Noctalia",
@@ -209,34 +182,7 @@
         "href": "../blog/dream-journal-guide"
       }
     ],
-    "reflection_guide": {
-      "kicker": "Symboles de rêve · Guide de réflexion",
-      "title": "Un symbole est une question, pas une réponse",
-      "deck": "Utilisez les dictionnaires comme des amorces, puis revenez à votre vécu.",
-      "steps": [
-        {
-          "label": "Image",
-          "question": "Qu’est-ce qui est apparu exactement ?",
-          "prompt": "Décrivez avant d’attribuer un sens."
-        },
-        {
-          "label": "Émotion",
-          "question": "Qu’avez-vous ressenti ?",
-          "prompt": "Nommez l’émotion et son intensité."
-        },
-        {
-          "label": "Contexte",
-          "question": "Qu’y a-t-il de personnel ici ?",
-          "prompt": "Reliez mémoire, culture et événements."
-        },
-        {
-          "label": "Récurrence",
-          "question": "Est-ce que cela revient ?",
-          "prompt": "Comparez vos rêves avant de conclure."
-        }
-      ],
-      "footer": "Aucun symbole de rêve n’a une signification universelle unique."
-    }
+    "app_invitation": "Retrouvez tous les symboles dans Noctalia"
   },
   "es": {
     "page_title": "50 sueños y su significado: diccionario de {symbolCount} símbolos | Noctalia",
@@ -292,34 +238,7 @@
         "href": "../blog/dream-journal-guide"
       }
     ],
-    "reflection_guide": {
-      "kicker": "Símbolos oníricos · Guía de reflexión",
-      "title": "Un símbolo es una pregunta, no una respuesta",
-      "deck": "Usa los diccionarios como punto de partida y vuelve a tu experiencia vivida.",
-      "steps": [
-        {
-          "label": "Imagen",
-          "question": "¿Qué apareció exactamente?",
-          "prompt": "Describe antes de asignar un significado."
-        },
-        {
-          "label": "Emoción",
-          "question": "¿Cómo se sintió?",
-          "prompt": "Nombra la emoción y su intensidad."
-        },
-        {
-          "label": "Contexto",
-          "question": "¿Qué hay de personal aquí?",
-          "prompt": "Conecta memoria, cultura y acontecimientos."
-        },
-        {
-          "label": "Patrón",
-          "question": "¿Se repite?",
-          "prompt": "Compara tus sueños antes de concluir."
-        }
-      ],
-      "footer": "Ningún símbolo onírico tiene un único significado universal."
-    }
+    "app_invitation": "Encuentra todos los símbolos en Noctalia"
   },
   "de": {
     "page_title": "Traumdeutung kostenlos – Lexikon A–Z mit {symbolCount} Symbolen | Noctalia",
@@ -407,34 +326,6 @@
         "href": "../blog/dream-journal-guide"
       }
     ],
-    "reflection_guide": {
-      "kicker": "Traumsymbole · Reflexionsleitfaden",
-      "title": "Ein Symbol ist eine Frage, keine Antwort",
-      "deck": "Nutze Wörterbücher als Anstoß und kehre dann zu deinem Erleben zurück.",
-      "steps": [
-        {
-          "label": "Bild",
-          "question": "Was genau ist erschienen?",
-          "prompt": "Beschreibe, bevor du deutest."
-        },
-        {
-          "label": "Gefühl",
-          "question": "Wie hat es sich angefühlt?",
-          "prompt": "Benenne Gefühl und Intensität."
-        },
-        {
-          "label": "Kontext",
-          "question": "Was ist hier persönlich?",
-          "prompt": "Verbinde Erinnerung, Kultur und Ereignisse."
-        },
-        {
-          "label": "Muster",
-          "question": "Kehrt es wieder?",
-          "prompt": "Vergleiche Träume, bevor du folgerst."
-        }
-      ],
-      "footer": "Kein Traumsymbol hat eine einzige universelle Bedeutung."
-    },
     "search_aliases": {
       "teeth": [
         "Zahnausfall",
@@ -496,7 +387,8 @@
         "Exfreund",
         "Exfreundin"
       ]
-    }
+    },
+    "app_invitation": "Alle Symbole findest du in Noctalia"
   },
   "it": {
     "page_title": "Dizionario dei sogni dalla A alla Z gratis | Noctalia",
@@ -580,34 +472,6 @@
         "href": "../blog/dream-journal-guide"
       }
     ],
-    "reflection_guide": {
-      "kicker": "Simboli dei sogni · Guida alla riflessione",
-      "title": "Un simbolo è una domanda, non una risposta",
-      "deck": "Usa i dizionari come spunti, poi torna alla tua esperienza vissuta.",
-      "steps": [
-        {
-          "label": "Immagine",
-          "question": "Che cosa è apparso esattamente?",
-          "prompt": "Descrivi prima di attribuire un significato."
-        },
-        {
-          "label": "Emozione",
-          "question": "Come ti sei sentito?",
-          "prompt": "Dai un nome all’emozione e alla sua intensità."
-        },
-        {
-          "label": "Contesto",
-          "question": "Che cosa c’è di personale qui?",
-          "prompt": "Collega memoria, cultura ed eventi."
-        },
-        {
-          "label": "Schema",
-          "question": "Si ripete?",
-          "prompt": "Confronta i sogni prima di concludere."
-        }
-      ],
-      "footer": "Nessun simbolo dei sogni ha un unico significato universale."
-    },
     "search_aliases": {
       "teeth": [
         "perdere i denti",
@@ -625,7 +489,8 @@
       "falling": [
         "cadere nel vuoto"
       ]
-    }
+    },
+    "app_invitation": "Trova tutti i simboli in Noctalia"
   },
   "pt-br": {
     "page_title": "Dicionário dos sonhos: {symbolCount} símbolos de A a Z | Noctalia",
@@ -699,33 +564,6 @@
         "href": "/pt-br/app-dicionario-de-sonhos"
       }
     ],
-    "reflection_guide": {
-      "kicker": "Símbolos dos sonhos · Guia de reflexão",
-      "title": "Um símbolo é uma pergunta, não uma resposta",
-      "deck": "Use os dicionários como ponto de partida e depois volte à sua experiência vivida.",
-      "steps": [
-        {
-          "label": "Imagem",
-          "question": "O que apareceu exatamente?",
-          "prompt": "Descreva antes de atribuir um sentido."
-        },
-        {
-          "label": "Emoção",
-          "question": "Como você se sentiu?",
-          "prompt": "Dê nome à emoção e à intensidade dela."
-        },
-        {
-          "label": "Contexto",
-          "question": "O que há de pessoal aqui?",
-          "prompt": "Ligue memória, cultura e acontecimentos."
-        },
-        {
-          "label": "Padrão",
-          "question": "Isso se repete?",
-          "prompt": "Compare os sonhos antes de concluir."
-        }
-      ],
-      "footer": "Nenhum símbolo dos sonhos tem um significado universal único."
-    }
+    "app_invitation": "Encontre todos os símbolos no Noctalia"
   }
 }

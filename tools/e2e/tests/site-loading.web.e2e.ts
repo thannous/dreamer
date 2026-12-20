@@ -235,13 +235,19 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await checkArt('.category-browse-card', 8);
 
     const search = browser.locator('#heroSearch');
-    await expect(browser.locator('.dictionary-hero-intro, .dictionary-suggestions, .quick-browse-copy p, .symbol-card-question')).toHaveCount(0);
+    await expect(browser.locator('.dictionary-hero-intro, .dictionary-suggestions, .quick-browse-copy p, .symbol-card-question, .dictionary-reflection-guide')).toHaveCount(0);
+    const download = browser.locator('.dictionary-download');
+    await expect(download).toContainText('Retrouvez tous les symboles dans Noctalia');
+    await expect(browser.locator('.dictionary-download + #symbolsList')).toHaveCount(1);
+    await expect(browser.locator('.dictionary-download a[href*="apps.apple.com"]')).toHaveCount(1);
+    await expect(browser.locator('.dictionary-download a[href*="play.google.com"]')).toHaveCount(1);
     const name = 'Lune';
     const results = () => browser.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.symbol-card'))
       .filter(node => getComputedStyle(node).display !== 'none').map(node => node.dataset.symbol ?? ''));
     const categories = browser.locator('.category-browse-card').first();
     await search.fill(name);
     await expect(browser.locator('#searchFeedback')).toBeVisible();
+    await expect(download).toBeHidden();
     await expect(categories).toBeHidden();
     expect(await search.inputValue()).toBe(name);
     expect(await browser.locator('#searchFeedbackText').textContent()).toContain(name);
@@ -249,6 +255,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     expect(await overflow()).toBe(false);
     await browser.locator('#searchFeedbackClear').tap();
     await expect(categories).toBeVisible();
+    await expect(download).toBeVisible();
     await expect(browser.locator('#searchFeedback')).toBeHidden();
     expect(await search.inputValue()).toBe('');
     expect(await overflow()).toBe(false);

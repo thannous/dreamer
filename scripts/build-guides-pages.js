@@ -959,26 +959,6 @@ function generateDictionaryPage(lang, t) {
                     ${editorialPicture}
                     <figcaption>${escapeHtml(editorialCaption)}</figcaption>
                 </figure>`;
-  // Real-text version of the reflection guide (h2 + steps) for every
-  // language. The EN educational raster below stays as an illustration and
-  // for the image-SEO contract; the text itself now lives in the DOM.
-  const rg = dc.reflection_guide;
-  const reflectionSection = rg ? `<section class="dictionary-reflection-guide glass-panel rounded-3xl" aria-labelledby="reflectionGuideTitle">
-                    <p class="reflection-kicker">${escapeHtml(rg.kicker)}</p>
-                    <h2 id="reflectionGuideTitle" class="font-serif text-dream-cream">${escapeHtml(rg.title)}</h2>
-                    <p class="reflection-deck">${escapeHtml(rg.deck)}</p>
-                    <ol class="reflection-steps">
-${(rg.steps || []).map((step, index) => `                        <li class="reflection-step">
-                            <span class="reflection-step-number" aria-hidden="true">${index + 1}</span>
-                            <div class="reflection-step-body">
-                                <strong>${escapeHtml(step.label)}</strong>
-                                <span class="reflection-step-question">${escapeHtml(step.question)}</span>
-                                <span class="reflection-step-prompt">${escapeHtml(step.prompt)}</span>
-                            </div>
-                        </li>`).join('\n')}
-                    </ol>
-                    <p class="reflection-footer">${escapeHtml(rg.footer)}</p>
-                </section>` : '';
   const educationalFigure = pageImageSet && pageImages?.educational
     ? `<figure class="seo-image seo-image--educational dictionary-educational-image" data-image-seo-role="educational" data-image-asset-id="${escapeHtml(pageImages.educational.assetId)}">
                     ${renderResponsivePicture(IMAGE_SEO_REGISTRY, pageImageSet.images.educational, {
@@ -1400,6 +1380,11 @@ ${priorityLinksHtml}
                 <button type="button" id="searchFeedbackClear" class="search-feedback-clear">${escapeHtml(uiCopy.clearSearch)}</button>
             </div>
 
+            <aside class="dictionary-download dictionary-discovery-only">
+                <p>${escapeHtml(dc.app_invitation)}</p>
+                ${renderStoreLinks(lang, { pagePath: currentPaths[lang], placement: 'before-list' })}
+            </aside>
+
             <!-- Symbols Dictionary -->
             <div id="symbolsList">
 ${symbolSectionsHtml}
@@ -1410,10 +1395,7 @@ ${symbolSectionsHtml}
             </div><!-- /dictionaryLayout -->
             <!-- /dict-layout-close -->
 
-            <div id="dictionary-grid" class="dictionary-discovery-only">
-${reflectionSection}
-${educationalFigure}
-            </div>
+${educationalFigure ? `            <div id="dictionary-grid" class="dictionary-discovery-only">${educationalFigure}</div>` : ''}
 ${conversionPanelHtml}
             <!-- FAQ Section (before CTA to address objections first) -->
             <section class="dictionary-faq-section mt-16 mx-auto">
