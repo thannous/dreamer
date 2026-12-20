@@ -10,7 +10,7 @@ export { expect, login, journal, client, admin } from './backend-fixtures';
 
 export type RecoveryState = {
   analysisProviderCalls: number;
-  hydrogenCalls: number;
+  geminiAnalysisCalls: number;
   chatProviderCalls: number;
   droppedChatCompletions: number;
   chatRequests: string[];

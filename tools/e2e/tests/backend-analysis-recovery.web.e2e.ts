@@ -96,7 +96,7 @@ test('Plus reanalysis survives reload and completes once while preserving its im
     expect(receipts.data).toHaveLength(1);
     const state = await recovery.state();
     expect(state.analysisProviderCalls).toBe(1);
-    expect(state.hydrogenCalls).toBe(1);
+    expect(state.geminiAnalysisCalls).toBe(1);
     expect(new Set(state.analysisRequests).size).toBe(1);
     expect(state.blockedExternalRequests).toBe(0);
     expect(state.workerFailures).toBe(0);
@@ -158,7 +158,7 @@ test('provider outage retries within budget, refunds, and offers a complete noti
     expect(recovered[1].client_request_id).not.toBe(failed[0].client_request_id);
     const state = await recovery.state();
     expect(state.analysisProviderCalls).toBe(4);
-    expect(state.hydrogenCalls).toBe(4);
+    expect(state.geminiAnalysisCalls).toBe(4);
     expect(state.blockedExternalRequests).toBe(0);
     expect(state.workerFailures).toBe(0);
   } finally {

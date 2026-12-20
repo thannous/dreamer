@@ -8,6 +8,7 @@ Dépendances : pip install onnxruntime numpy pillow (et scipy pour --back)
     python depth.py model.onnx hero.webp maps/christmas-hero.png
     python depth.py --sample maps/christmas-hero.png 0.84,0.45       # valeur à lire pour symbol-relief.json
     python depth.py --back hero.webp maps/christmas-hero.png maps/christmas-hero-back.webp
+    python depth.py --scene model.onnx scene-640.webp maps/christmas-scene-<id>.png    # écrit la carte, affiche ses plans
 
 La sortie est un PNG 8 bits en niveaux de gris, 768 px sur le grand côté :
 - courbe 0,6 pour étaler les plans lointains, que le modèle tasse près du noir ;
@@ -21,6 +22,8 @@ from PIL import Image, ImageFilter
 LONG_SIDE_MODEL = 1036  # multiple de 14, le pas du modèle
 LONG_SIDE_OUT = 768
 CURVE = 0.6
+SCENE_SIZE = (512, 288)
+SCENE_CENTER = (0.25, 0.8, 0.2, 0.8)  # haut, bas, gauche, droite : là où se tient le sujet d'une scène
 BACK_LONG_SIDE = 836  # la moitié de la peinture suffit : ce fond est flou par nature
 BACK_REACH = 72       # pixels repeints sous les premiers plans, un peu plus que le plus grand décalage
 BACK_MIRROR = 28      # portée de la matière reprise en miroir depuis le contour ; au-delà, une teinte fondue
@@ -53,6 +56,28 @@ def estimate(model, source, target):
     curved = (np.asarray(out, dtype=np.float32) / 255) ** CURVE
     out = Image.fromarray((curved * 255 + 0.5).astype(np.uint8))
     out.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.8)).save(target, optimize=True)
+
+
+def scene(model, source, target):
+    """Carte d'une scène (512 × 288) et ses deux plans pour la clé `scenes` de symbol-relief.json.
+
+    Une scène n'a pas de point net choisi à la main : le plan net est la profondeur du centre de l'image
+    (60e centile, tenu entre 0,2 et 0,6), le fond le 4e centile de toute la carte.
+    """
+    import os
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as folder:
+        full = os.path.join(folder, 'depth.png')
+        estimate(model, source, full)
+        image = Image.open(full).convert('L')
+        image.load()
+    depth = np.asarray(image, dtype=np.float32) / 255
+    height, width = depth.shape
+    top, bottom, left, right = SCENE_CENTER
+    center = depth[int(height * top):int(height * bottom), int(width * left):int(width * right)]
+    image.resize(SCENE_SIZE, Image.LANCZOS).save(target, optimize=True)
+    return {'focus': round(float(min(0.6, max(0.2, np.percentile(center, 60)))), 3), 'far': round(float(np.percentile(depth, 4)), 3)}
 
 
 def spread(values, weight):
@@ -119,6 +144,8 @@ def back(source, depth_path, target):
 if __name__ == '__main__':
     if len(sys.argv) == 5 and sys.argv[1] == '--back':
         back(*sys.argv[2:])
+    elif len(sys.argv) == 5 and sys.argv[1] == '--scene':
+        print(scene(*sys.argv[2:]))
     elif len(sys.argv) == 4 and sys.argv[1] == '--sample':
         print(sample(sys.argv[2], [float(v) for v in sys.argv[3].split(',')]))
     elif len(sys.argv) == 4:
