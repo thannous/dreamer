@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significati dei sogni: interpretazione e simboli\",\n    \"description\": \"Significati dei sogni: guide ai simboli e ai temi più comuni (cadere, denti, essere inseguiti) e un metodo semplice per leggerli nel tuo contesto.\",\n    \"inLanguage\": \"it\",\n    \"url\": \"https://noctalia.app/it/blog/significati-dei-sogni-interpretazione-e-simboli\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significati dei sogni: interpretazione e simboli\",\n    \"description\": \"Significati dei sogni: guide ai simboli e ai temi più comuni (cadere, denti, essere inseguiti) e un metodo semplice per leggerli nel tuo contesto.\",\n    \"inLanguage\": \"it\",\n    \"url\": \"https://noctalia.app/it/blog/significati-dei-sogni-interpretazione-e-simboli\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Home\",\n            \"item\": \"https://noctalia.app/it/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Risorse\",\n            \"item\": \"https://noctalia.app/it/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Significati dei sogni\",\n            \"item\": \"https://noctalia.app/it/blog/significati-dei-sogni-interpretazione-e-simboli\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"
