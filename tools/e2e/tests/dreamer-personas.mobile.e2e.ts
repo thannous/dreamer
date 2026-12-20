@@ -201,8 +201,12 @@ if (process.env.E2E_PERSONAS === '1') {
       await expect(page).toBeVisible();
       const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
       const { x, top, bottom } = await readingScrollArea(page, dock);
-      await screen.swipe({ from: { x, y: bottom - 32 },
-        to: { x, y: top + (bottom - top) / 4 }, duration: 350 });
+      // Without a dock, a fixed pixel inset can start an Android Home gesture.
+      // Keep the entire swipe inside the middle half of the reading on Android.
+      const quarter = (bottom - top) / 4;
+      const fromY = platform === 'android' ? bottom - quarter : bottom - 32;
+      await screen.swipe({ from: { x, y: fromY }, to: { x, y: top + quarter }, duration: 350 });
+      await expect(page).toBeVisible();
       await tap(screen, 'btn.editDream');
       const editor = screen.getByTestId('input.dreamTranscript', { visible: true });
       await screen.scrollUntilVisible(editor, { direction: 'up' });
