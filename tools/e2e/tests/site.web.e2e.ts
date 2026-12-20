@@ -1524,6 +1524,34 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await expect(map).toBeVisible();
     const phrase = browser.locator('.oh-journey-phrase[aria-hidden="false"]');
     await expect(phrase).toHaveText('ILLUSTREZ VOS RÊVES');
+    // Leave the heading without advancing a step, then reveal it again near
+    // the bottom of the viewport, before the whole scene is pinned.
+    const scale = () => browser.evaluate(() => {
+      const current = document.querySelector('.oh-journey-phrase.is-current');
+      return current ? new DOMMatrixReadOnly(getComputedStyle(current).transform).a : 0;
+    });
+    await expect.poll(scale).toBe(1);
+    const entry = await browser.evaluate(() => {
+      const track = document.querySelector('.oh-dreamspace')!;
+      const heading = document.querySelector('.oh-journey-title')!;
+      const top = track.getBoundingClientRect().top + scrollY;
+      const y = top + heading.getBoundingClientRect().top;
+      scrollTo({ top: y - innerHeight - 80, behavior: 'instant' });
+      return { y, top };
+    });
+    await expect(phrase).toHaveCount(0);
+    await expect.poll(() => browser.evaluate(() => {
+      const first = document.querySelector('.oh-journey-phrase')!;
+      return new DOMMatrixReadOnly(getComputedStyle(first).transform).a;
+    })).toBeGreaterThan(1);
+    await browser.evaluate(y => {
+      scrollTo({ top: y - innerHeight * .85, behavior: 'instant' });
+      return true;
+    }, entry.y);
+    await expect.poll(scale).toBeGreaterThan(1);
+    await expect.poll(scale).toBe(1);
+    await browser.evaluate(scrollToY, entry.top + 80);
+    await expect(map).toBeVisible();
     expect(await browser.locator('.oh-dream-slot').count()).toBe(3);
     expect(await browser.locator('.oh-starmap-progress').count()).toBe(0);
     expect(await browser.locator('.oh-star').count()).toBe(6);

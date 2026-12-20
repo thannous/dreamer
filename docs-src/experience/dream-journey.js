@@ -78,7 +78,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   closing.classList.add('oh-journey-source');
   understanding.classList.add('oh-journey-source');
   document.documentElement.classList.add('exp-journey');
-  let ready = false, active = -1, frame = 0, seen = false;
+  let ready = false, active = -1, frame = 0, seen = false, titleVisible = false;
   const state = { gallery, mapProgress: 0, mapActive: false };
   const clamp = (x) => Math.max(0, Math.min(1, x));
   let lastIndex = -1, lastPercent = -1;
@@ -110,22 +110,29 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
       state.mapProgress = mapProgress;
       state.paintMap?.();
     }
-    const visible = ready && seen && !document.documentElement.classList.contains('exp-intro-pending');
-    if (progress.hidden !== !visible) progress.hidden = !visible;
-    if (!visible) return;
-    if (index === active) return;
-    active = index;
+    const enabled = ready && !document.documentElement.classList.contains('exp-intro-pending');
+    const showProgress = enabled && seen;
+    if (progress.hidden !== !showProgress) progress.hidden = !showProgress;
+    // On tall screens the first heading comes into view well before the
+    // pinned scene. Reset it off screen even if the step never changed.
+    const current = enabled && titleVisible ? index : -1;
+    if (current === active) return;
+    active = current;
     phrases.forEach((phrase, i) => {
-      phrase.classList.toggle('is-current', i === index);
-      phrase.setAttribute('aria-hidden', String(i !== index));
+      phrase.classList.toggle('is-current', i === current);
+      phrase.setAttribute('aria-hidden', String(i !== current));
     });
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-  const observer = new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting && entry.intersectionRatio >= 0.65;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === title) titleVisible = entry.isIntersecting;
+      else seen = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+    }
     schedule();
-  }, { threshold: [0, 0.65] });
+  }, { threshold: [0, 0.5] });
   observer.observe(pin);
+  observer.observe(title);
   const gates = new MutationObserver(schedule);
   gates.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('scroll', schedule, { passive: true });
