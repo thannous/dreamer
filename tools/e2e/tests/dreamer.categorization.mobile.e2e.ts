@@ -71,8 +71,17 @@ for (const editor of ['metadata', 'transcript'] as const) {
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await screen.getByTestId('btn.recording.inputMode.text', { visible: true }).tap();
     const story = 'E2E sapphire lighthouse above the quiet ocean.';
-    await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
+    const storyInput = screen.getByTestId('input.dreamTranscript', { visible: true });
+    await storyInput.fill(story);
+    if (platform === 'ios') {
+      // A tap while the keyboard is rising can stop the scroll, then hit the
+      // editor as the title moves away. Let both frames settle before dismissal.
+      await expect(storyInput).toHaveValue(story);
+      await waitUntilStill(storyInput);
+      await waitUntilStill(screen.getByText(/^(Capture|Capturer)$/, { visible: true }).first());
+    }
     await dismissCaptureKeyboard({ screen, device, platform });
+    if (platform === 'ios') await expect(storyInput).toHaveValue(story);
     await screen.getByTestId('btn.saveDream', { visible: true }).tap();
     // The real loading indicator witnesses that the response is still pending.
     // No device clock/evaluation API, fixed sleep or injected UI control is used.
