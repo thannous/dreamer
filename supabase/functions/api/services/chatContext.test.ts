@@ -1,4 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { AI_LANGUAGES } from '../lib/aiLanguage.ts';
 import { buildChatHistory, buildChatSystem, MAX_CHAT_USER_MESSAGES, MAX_OLDER_CHAT_NOTES_CHARS } from './chatContext.ts';
 
 const exchanges = () => Array.from({ length: 20 }, (_, index) => [
@@ -76,6 +77,16 @@ Deno.test('parts-only user text remains verbatim and does not include thought pa
   const history = [{ role: 'user', parts: [{ text: 'privé', thought: true }, { text: 'Mon ' }, { text: 'association.' }] }, ...exchanges().slice(1)];
   const notes = JSON.parse(buildChatHistory(history).olderUserNotes!);
   assertEquals(notes.messages[0].text, 'Mon association.');
+});
+
+Deno.test('chat carries corrections into notes without generic validation requests in every language', () => {
+  for (const lang of AI_LANGUAGES) {
+    const system = buildChatSystem(lang);
+    assertStringIncludes(system, 'Never ask the reader to accept or dismiss a reading');
+    assertStringIncludes(system, 'latest explicit correction');
+    assertStringIncludes(system, 'first-person journal');
+    assertStringIncludes(system, 'a doctor or other health professional');
+  }
 });
 
 Deno.test('chat instructions keep concise language, source attribution and absence uncertainty explicit', () => {
