@@ -36,7 +36,17 @@ test('Dreamer Release scroll dogfood preserves its journal and painted resource 
     await card.tap();
   }
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
-  await expect(screen.getByRole('heading', 'Noctalia performance 001', { visible: true })).toBeVisible();
+  if (platform === 'ios') {
+    // XCTest exposes the header as nested static text on the painted cover.
+    const cover = screen.getByTestId('component.journal.illustration', { visible: true });
+    await expect(cover).toHaveCount(1);
+    const title = cover.getByRole('text', /^Noctalia performance 001$/, { visible: true }).first();
+    await expect(title).toBeVisible();
+    await expect(title).toHaveText('Noctalia performance 001');
+    await expect(cover.getByTestId('btn.journal.illustration.expand', { visible: true })).toBeVisible();
+  } else {
+    await expect(screen.getByRole('heading', 'Noctalia performance 001', { visible: true })).toBeVisible();
+  }
   await app.screenshot('scroll-dogfood-detail');
   await screen.swipe({ direction: 'up', momentum: 'slow' });
   await screen.swipe({ direction: 'down', momentum: 'slow' });
