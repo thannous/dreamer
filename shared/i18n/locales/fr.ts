@@ -1858,7 +1858,6 @@ const translations: Record<string, string> = {
     'badges.footnote.title': 'Ce que comptent les cartes',
     'badges.footnote.principles': 'Les cartes ne jugent jamais tes rêves : seuls les gestes qui enrichissent ton journal grandissent de palier en palier. Un geste qu’on peut répéter sans y penser vaut une seule carte, la première fois, pour te faire découvrir ce qu’il permet. Les mois n’ont pas besoin de se suivre, et un palier obtenu reste à toi après une pause.',
     'badges.footnote.history': 'Rêves, mois, souvenirs, notes, favoris et images comptent depuis le début de ton journal. Récits complétés, fiches lues, guides, partages, recherches et Tendances comptent à partir d’aujourd’hui et sont gardés sur cet appareil.',
-    'badges.entry.eyebrow': 'Tes cartes',
     'badges.entry.body': 'Neuf familles à collectionner, jusqu’au diamant, et six premiers pas.',
     'badges.guest.body': 'Tes progrès seront repris à l’inscription.',
     'badges.guest.body_waiting': '{count} cartes t’attendent. Tes progrès seront repris à l’inscription.',

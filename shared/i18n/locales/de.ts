@@ -1859,7 +1859,6 @@ const translations: Record<string, string> = {
     'badges.footnote.title': 'Was die Karten zählen',
     'badges.footnote.principles': 'Die Karten bewerten nie deine Träume: Nur die Gesten, die dein Journal bereichern, wachsen Stufe um Stufe. Eine Geste, die du ohne Nachdenken wiederholen kannst, bringt nur eine Karte, beim ersten Mal, damit du entdeckst, was sie dir ermöglicht. Die Monate müssen nicht aufeinander folgen, und eine erreichte Stufe bleibt dir auch nach einer Pause.',
     'badges.footnote.history': 'Träume, Monate, Erinnerungen, Notizen, Favoriten und Bilder zählen seit Beginn deines Journals. Ergänzte Erzählungen, gelesene Einträge, Leitfäden, geteilte Träume, Suchen und Trends zählen ab heute und werden auf diesem Gerät gespeichert.',
-    'badges.entry.eyebrow': 'Deine Karten',
     'badges.entry.body': 'Neun Familien zum Sammeln, bis Diamant, und sechs erste Schritte.',
     'badges.guest.body': 'Dein Fortschritt wird bei der Anmeldung übernommen.',
     'badges.guest.body_waiting': '{count} Karten warten auf dich. Dein Fortschritt wird bei der Anmeldung übernommen.',

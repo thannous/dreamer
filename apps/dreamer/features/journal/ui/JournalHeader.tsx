@@ -59,7 +59,7 @@ export function JournalHeader({ query, onChangeQuery, searchRef, onSettings, onS
         <View className="flex-row items-center gap-2" style={wrap ? { marginLeft: 'auto' } : undefined}>
           {onSignIn ? <HeaderSignInLink onPress={onSignIn} textStyle={{ color: ink.title }} /> : null}
           <PressableScale accessibilityRole="button" accessibilityLabel={t('nav.settings')}
-            className="h-11 w-11 items-center justify-center" testID={TID.Button.HeaderJournalSettings} onPress={onSettings}>
+            className="h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center" testID={TID.Button.HeaderJournalSettings} onPress={onSettings}>
             <IconSymbol name="gear" size={22} color={ink.title} />
           </PressableScale>
         </View>

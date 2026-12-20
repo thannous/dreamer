@@ -1264,7 +1264,7 @@ export function JournalListScreen() {
               aria-pressed={hasActiveAdvancedFilter}
               accessibilityLabel={t('journal.filter.accessibility.more')}
               testID={TID.Button.FilterMore}
-              className="h-11 w-11 items-center justify-center rounded-full"
+              className="h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full"
               style={{ backgroundColor: hasActiveAdvancedFilter ? ink.accent : 'transparent' }}
             >
               <IconSymbol name="slider.horizontal.3" size={21}

@@ -1859,7 +1859,6 @@ const translations: Record<string, string> = {
     'badges.footnote.title': 'Lo que cuentan las cartas',
     'badges.footnote.principles': 'Las cartas nunca juzgan tus sueños: solo los gestos que enriquecen tu diario crecen nivel a nivel. Un gesto que puedes repetir sin pensarlo vale una sola carta, la primera vez, para que descubras lo que te permite. Los meses no tienen que ser seguidos, y un nivel obtenido sigue siendo tuyo después de una pausa.',
     'badges.footnote.history': 'Sueños, meses, recuerdos, notas, favoritos e imágenes cuentan desde el inicio de tu diario. Relatos completados, fichas leídas, guías, sueños compartidos, búsquedas y Tendencias cuentan desde hoy y se guardan en este dispositivo.',
-    'badges.entry.eyebrow': 'Tus cartas',
     'badges.entry.body': 'Nueve familias para coleccionar, hasta el diamante, y seis primeros pasos.',
     'badges.guest.body': 'Tu progreso se conserva al registrarte.',
     'badges.guest.body_waiting': 'Te esperan {count} cartas. Tu progreso se conserva al registrarte.',

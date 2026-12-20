@@ -1857,7 +1857,6 @@ const translations: Record<string, string> = {
     'badges.footnote.title': 'What the cards count',
     'badges.footnote.principles': 'The cards never judge your dreams: only the gestures that enrich your journal grow tier by tier. A gesture you can repeat without thinking earns a single card, the first time, so you discover what it does. Months don’t need to follow each other, and a tier you earn stays yours after a break.',
     'badges.footnote.history': 'Dreams, months, memories, notes, favorites and images count from the start of your journal. Completed stories, entries read, guides, shares, searches and Trends count from today and are kept on this device.',
-    'badges.entry.eyebrow': 'Your cards',
     'badges.entry.body': 'Nine families to collect, up to diamond, and six first steps.',
     'badges.guest.body': 'Your progress carries over when you sign up.',
     'badges.guest.body_waiting': '{count} cards are waiting for you. Your progress carries over when you sign up.',
