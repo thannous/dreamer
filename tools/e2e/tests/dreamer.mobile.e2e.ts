@@ -329,7 +329,7 @@ test('Dreamer release capture widget link starts a closed app on Capture', { tag
 const MOCK_CHAT_REPLY = /^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/;
 
 /** The dream page's header scrolls with it; its return tab stays inside the usable screen. */
-async function releaseJournalFromDream(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
+async function releaseJournalFromDream({ app, screen, platform }: Pick<NativeBackgroundFixtures, 'app' | 'screen' | 'platform'>) {
   const back = screen.getByTestId('btn.navigateJournal', { visible: true });
   await screen.scrollUntilVisible(back, { direction: 'up' });
   if (platform === 'ios') {
@@ -341,9 +341,15 @@ async function releaseJournalFromDream(screen: TestFixtures['screen'], platform:
     const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
     const scroll = screen.getByTestId('journal.detail.readingScroll', { visible: true });
     let gestures = 0;
+    let sawArtwork = false;
     await expect.poll(async () => {
       if (await picture.count()) return true;
-      if (gestures < 3 && await artwork.count()) {
+      // XCTest drops the new plate from its tree while the reader is still on
+      // the seal. Once the painting has left the seal, scroll back to inspect it.
+      const inSeal = await artwork.count();
+      if (sawArtwork && !inSeal && !(await screen.getByTestId('journal.detail.paintingSeal').count())) return true;
+      if (gestures < 3 && inSeal) {
+        sawArtwork = true;
         await waitUntilStill(scroll);
         const { x, top, bottom } = await readingScrollArea(page, dock);
         const seal = await screen.getByTestId('component.savedDream.sealWindow').boundingBox();
@@ -355,11 +361,19 @@ async function releaseJournalFromDream(screen: TestFixtures['screen'], platform:
         }
       }
       return false;
-    }, { intervals: [600], timeout: 45_000, message: 'the first dream never received its illustration plate' }).toBe(true);
-    // Keep checking the actual picture. A wait or failure card cannot satisfy this.
-    await screen.scrollUntilVisible(back, { direction: 'up' });
-    await expect(screen.getByTestId('btn.journal.illustration.expand', { visible: true })).toBeVisible();
+    }, { intervals: [600], timeout: 45_000, message: 'the painting never left the seal' }).toBe(true);
+    // Only the plate's picture can satisfy this check, never a wait or failure card.
+    for (let swipe = 0; swipe < 4 && !(await back.isVisible()); swipe += 1) {
+      const { x, top, bottom } = await readingScrollArea(page, dock);
+      await screen.swipe({ from: { x, y: top + (bottom - top) / 4 },
+        to: { x, y: bottom - 32 }, duration: 450 });
+    }
+    await expect(back).toBeVisible();
+    const plate = screen.getByTestId('btn.journal.illustration.expand', { visible: true });
+    await expect(plate).toHaveCount(1);
+    await expect(plate).toBeVisible();
     await waitUntilStill(back);
+    await app.screenshot('release-core-loop-illustrated');
   }
   const returnTab = screen.getByTestId('journal.detail.returnTab', { visible: true });
   if (await returnTab.count()) await returnTab.tap();
@@ -558,7 +572,7 @@ test('Dreamer release guest reads its first dream and asks one question that sur
   await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
   await back.tap();
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
-  await releaseJournalFromDream(screen, platform);
+  await releaseJournalFromDream({ app, screen, platform });
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true })).toHaveCount(1);
   await app.restart();
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();

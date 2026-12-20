@@ -1,5 +1,6 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
+import { controlCenter, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingSettings, billingGuest, chooseReadLater, openFloatingTab, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
@@ -65,8 +66,29 @@ for (const offline of [false, true]) {
     await close.tap();
     await expect(screen.getByTestId('collection.detail', { visible: true })).toHaveCount(0);
     await expect(screen.getByTestId('collection.summary.new')).toHaveCount(0);
-    await screen.scrollUntilVisible(screen.getByTestId('collection.card.night-journal', { visible: true }));
-    await screen.getByTestId('collection.card.night-journal', { visible: true }).tap();
+    const card = screen.getByTestId('collection.card.night-journal', { visible: true });
+    if (platform === 'ios') {
+      // The first row can extend below the screen. The artwork itself is reported
+      // as covering its button. Read the entire earned card before tapping it once.
+      await waitForNativeDismissal(screen.getByTestId('collection.detail'));
+      const x = collectionFrame.x + collectionFrame.width / 2;
+      const bottom = collectionFrame.y + collectionFrame.height;
+      await screen.swipe({ from: { x, y: bottom - 96 },
+        to: { x, y: collectionFrame.y + collectionFrame.height / 2 }, duration: 650 });
+      await expect(card).toHaveCount(1);
+      await expect(card).toBeEnabled();
+      await expect(screen.getByRole('button', 'Night Journal. Bronze earned. 1 of 10 toward Silver', { visible: true })).toHaveCount(1);
+      const frame = await waitUntilStill(card);
+      if (!frame || frame.y < collectionFrame.y || frame.y + frame.height > bottom
+        || frame.x < collectionFrame.x || frame.x + frame.width > collectionFrame.x + collectionFrame.width) {
+        throw new Error('The earned Night Journal card is not fully on the collection page.');
+      }
+      await screen.tapAt(controlCenter(frame));
+    } else {
+      await screen.scrollUntilVisible(card);
+      await card.tap();
+    }
+    await expect(screen.getByTestId('collection.detail', { visible: true })).toBeVisible();
     await expect(screen.getByRole('image', 'Night Journal, Bronze', { visible: true })).toBeVisible();
     await expect(screen.getByTestId('collection.detail.reveal')).toHaveCount(0);
     await app.screenshot(`pr633-${offline ? 'offline' : 'online'}-reopened`);
