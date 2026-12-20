@@ -1085,6 +1085,12 @@ for (const [platform, ua, primary, secondary] of [
       await app.open(path);
       if (path === '/fr/') {
         await browser.locator('[data-consent="denied"]').tap();
+        const download = browser.locator('#navbar a.nav-download');
+        await expect(download).toBeVisible();
+        expect(await download.getAttribute('href')).toBe(platform === 'iPhone'
+          ? 'https://apps.apple.com/app/id6805876363'
+          : 'https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=fr');
+        await expect(browser.locator('details.nav-download')).toHaveCount(0);
         await app.screenshot('homepage-' + platform);
         const shell = await browser.evaluate(() => Array.from(
           document.querySelectorAll('.mobile-menu-surface, .footer-downloads'), group =>

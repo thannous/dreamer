@@ -390,13 +390,43 @@
   }
 })();
 
-// Direct links still work with scripts disabled or an unrecognised device.
+// The native disclosure keeps both links available without scripting.
+function setupDownloadMenu(ios, android) {
+  const menu = document.querySelector('details.nav-download');
+  if (!menu) return;
+  const trigger = menu.querySelector('summary');
+  if (ios || android) {
+    const link = menu.querySelector(ios ? 'a[href^="https://apps.apple.com/"]' : 'a[href^="https://play.google.com/"]');
+    link.className = 'nav-download noctalia-premium-download';
+    link.replaceChildren(...trigger.children);
+    menu.replaceWith(link);
+    return;
+  }
+
+  const closeOutside = event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  };
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+  menu.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    event.stopPropagation();
+    menu.open = false;
+    trigger.focus();
+  });
+  menu.querySelector('.nav-store-options').addEventListener('click', event => {
+    if (event.target.closest('a')) menu.open = false;
+  });
+}
+
 // Put the preferred store first in keyboard and screen-reader order too.
 function prioritizeStoreLinks() {
   const ua = navigator.userAgent;
   const ios = /\b(iPhone|iPad|iPod)\b/i.test(ua)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!ios && !/\bAndroid\b/i.test(ua)) return;
+  const android = /\bAndroid\b/i.test(ua) || navigator.userAgentData?.platform === 'Android';
+  setupDownloadMenu(ios, android);
+  if (!ios && !android) return;
 
   for (const pair of document.querySelectorAll('.oh-hero-cta, .store-pair, .mobile-menu-surface, .footer-downloads')) {
     const apple = pair.querySelector('a[href^="https://apps.apple.com/"]');

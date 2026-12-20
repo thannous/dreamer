@@ -4,12 +4,12 @@ const { explorationLinks, renderExploreLink } = require('./exploration');
 const { escapeHtml } = require('../docs-source-utils');
 
 function downloadAppLabel(lang) {
-  if (lang === 'fr') return "Télécharger l'app";
-  if (lang === 'es') return 'Descargar la app';
-  if (lang === 'de') return 'App herunterladen';
-  if (lang === 'it') return "Scarica l'app";
-  if (lang === 'pt-br') return 'Baixar o app';
-  return 'Download app';
+  if (lang === 'fr') return 'Télécharger';
+  if (lang === 'es') return 'Descargar';
+  if (lang === 'de') return 'Herunterladen';
+  if (lang === 'it') return 'Scarica';
+  if (lang === 'pt-br') return 'Baixar';
+  return 'Download';
 }
 
 function languageSwitcherLabel(lang) {
@@ -126,7 +126,16 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
     dropdown,
     '                    </div>',
     '                </div>',
-    `                <a${conversionLink(context, 'nav-desktop', 'stores')} href="${homeHref}#download" class="noctalia-premium-download rounded-full px-4 py-2 text-sm font-semibold transition-colors">${escapeHtml(downloadLabel)}</a>`,
+    '                <details class="nav-download">',
+    '                    <summary class="noctalia-premium-download">',
+    '                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+    `                        <span>${escapeHtml(downloadLabel)}</span>`,
+    '                    </summary>',
+    '                    <div class="nav-store-options">',
+    `                        <a${conversionLink(context, 'nav-desktop', 'ios')} href="${siteConfig.storeLinks.iphoneBase}" rel="nofollow noopener noreferrer" target="_blank" aria-label="${escapeHtml(locale.appStoreBadge)}">App Store <small>iPhone</small><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>`,
+    `                        <a${conversionLink(context, 'nav-desktop', 'play')} href="${escapeHtml(getAndroidStoreUrl(lang))}" rel="nofollow noopener noreferrer" target="_blank" aria-label="${escapeHtml(locale.googlePlayBadge)}">Google Play <small>Android</small><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>`,
+    '                    </div>',
+    '                </details>',
     `                <a${conversionLink(context, 'nav-desktop', 'web')} href="${webAppHref}" class="noctalia-premium-download noctalia-premium-webapp rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
     ...(writeButton ? [writeButton] : []),
     `                <button id="mobileMenuButton" type="button" aria-controls="mobileMenuPanel" class="p-2 text-purple-100/80 hover:text-white transition-colors" aria-label="${escapeHtml(menuLabel)}" aria-expanded="false">`,

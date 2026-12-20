@@ -478,11 +478,21 @@ test('tablet navigation stays usable across the desktop breakpoint and with redu
   await menu.tap();
   await browser.setViewport({ width: 1024, height: 768 });
   await expect(browser.locator('#navDesktopLinks')).toBeVisible();
-  await expect(screen.getByRole('link', { name: "Télécharger l'app", exact: true }).first()).toBeVisible();
+  const download = browser.locator('#navbar .nav-download summary');
+  await expect(download).toBeVisible();
+  await expect(download).toContainText('Télécharger');
+  await download.tap();
+  await expect(browser.locator('.nav-store-options a[href="https://apps.apple.com/app/id6805876363"]')).toBeVisible();
+  await expect(browser.locator('.nav-store-options a[href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=fr"]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('details.nav-download[open]')).toHaveCount(0);
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.matches('.nav-download summary'))).toBe(true);
   await expect.poll(() => browser.evaluate(() =>
     !document.querySelector('main')!.inert && document.querySelector('#mobileMenuPanel')!.getClientRects().length === 0
   )).toBe(true);
+  await download.tap();
   await screen.getByRole('button', { name: 'Choisir la langue' }).tap();
+  await expect(browser.locator('details.nav-download[open]')).toHaveCount(0);
   await expect(screen.getByRole('menuitem', { name: 'English' })).toBeVisible();
   await browser.keyboard.press('Escape');
   await expect.poll(() => browser.evaluate(() => document.activeElement?.id ?? null)).toBe('languageDropdownButton');
