@@ -96,16 +96,23 @@ export async function nativeHome(screen: TestFixtures['screen']) {
   }
   // The detail header scrolls with its page; its absence from the viewport
   // does not mean the tab bar is available. Reach its back control first.
+  const home = screen.getByTestId('screen.home', { visible: true });
+  const journal = screen.getByTestId('screen.journal', { visible: true });
   if (await screen.getByTestId('screen.dreamDetail', { visible: true }).count()) {
     await nativeTap(screen, 'btn.navigateJournal', 'up');
+    if (process.env.E2E_PLATFORM === 'ios') {
+      // The tap resolves before the destination is mounted. Wait for the
+      // return route before selecting a tab or the capture's Home control.
+      const recording = screen.getByTestId('btn.recording.home', { visible: true });
+      await expect.poll(async () => (await journal.count()) + (await home.count())
+        + (await recording.count())).toBeGreaterThan(0);
+    }
   }
   const settingsBack = screen.getByTestId('settings.back', { visible: true });
   if (await settingsBack.count()) await settingsBack.tap();
-  const home = screen.getByTestId('screen.home', { visible: true });
   // Back from Settings can already be revealing Today. Only navigate by
   // measured tab from the Journal, where its footer sits behind the tab.
-  if (process.env.E2E_PLATFORM === 'ios' && await screen.getByTestId('screen.journal', { visible: true }).isVisible()
-      && !await home.isVisible()) {
+  if (process.env.E2E_PLATFORM === 'ios' && await journal.count() && !await home.count()) {
     await openFloatingTab(screen, 'ios', 'tab.home');
     return;
   }
