@@ -68,14 +68,23 @@ test('Dreamer native first capture survives a mode switch and restart with exact
   await expect(consent).toHaveCount(0);
   const writing = screen.getByTestId('btn.recording.inputMode.text', { visible: true });
   await screen.scrollUntilVisible(writing, { direction: 'up' });
-  // iOS exposes the underlying tree before the consent Modal finishes fading.
-  // Selection is idempotent; only this transition may repeat its tap. Once Write
-  // focuses the editor it hides the selector, so the editor also proves arrival.
-  await expect.poll(async () => {
-    if (await editor.count()) return true;
-    if (await writing.count()) await writing.tap();
-    return (await editor.count()) === 1;
-  }).toBe(true);
+  if (platform === 'ios') {
+    // The full-screen consent backdrop can still intercept touches after
+    // the modal leaves the accessibility tree. Never tap inside a poll.
+    await waitForNativeDismissal(consent);
+    await expect(writing).toHaveCount(1);
+    await expect(writing).toBeEnabled();
+    await waitUntilStill(writing);
+    await writing.tap();
+    await expect(editor).toHaveCount(1);
+  } else {
+    // Selecting Write focuses the editor and can hide the selector.
+    await expect.poll(async () => {
+      if (await editor.count()) return true;
+      if (await writing.count()) await writing.tap();
+      return (await editor.count()) === 1;
+    }).toBe(true);
+  }
   await expect(editor).toHaveValue(story);
   // Returning to Write focuses the editor and opens its keyboard.
   await closeWritingKeyboard();
