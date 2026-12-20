@@ -12,10 +12,44 @@ import {
   getSpeechLocaleAvailability,
   isWebSpeechRecognitionAvailable,
   startNativeSpeechSession,
+  supportsCaptureSessionIOS,
   type NativeSpeechSession,
 } from '@/apps/dreamer/core/speech/nativeRecognition';
 
 const log = createScopedLogger('[useRecordingSession]');
+
+// On iOS start() schedules work on the native actor. A handle can come back before
+// the microphone opens or after a refusal. Only time the handoff, never a permission prompt.
+const LISTENING_TIMEOUT_MS = 8_000;
+function iosListeningGate(controller: AbortController) {
+  let listening = false;
+  let ended = false;
+  let wake: (() => void) | undefined;
+  return {
+    listen() { listening = true; wake?.(); },
+    end() { ended = true; wake?.(); },
+    state() { return ended ? 'ended' : listening ? 'listening' : 'timeout'; },
+    async wait() {
+      if (!listening && !ended && !controller.signal.aborted) {
+        await new Promise<void>((resolve) => {
+          const finish = () => {
+            clearTimeout(timer);
+            controller.signal.removeEventListener('abort', finish);
+            subscription.remove();
+            wake = undefined;
+            resolve();
+          };
+          const timer = setTimeout(finish, LISTENING_TIMEOUT_MS);
+          const subscription = AppState.addEventListener('change', state => {
+            if (state === 'inactive' || state === 'background') controller.abort();
+          });
+          controller.signal.addEventListener('abort', finish, { once: true });
+          wake = finish;
+        });
+      }
+    },
+  };
+}
 
 type RecordingPermissionResult = {
   granted: boolean;
@@ -96,6 +130,8 @@ export interface UseRecordingSessionOptions {
   onDictationOff?: () => void;
   /** Called when the recognizer reports it is listening. */
   onListeningStart?: () => void;
+  /** Keep Capture in its preparing state while iOS opens the audio input. */
+  waitForListening?: boolean;
 }
 
 export function useRecordingSession({
@@ -106,12 +142,21 @@ export function useRecordingSession({
   onNativeEnd,
   onDictationOff,
   onListeningStart,
+  waitForListening = false,
 }: UseRecordingSessionOptions) {
   const [isRecording, setIsRecording] = useState(false);
   // Held from a start's first audio mode change to its stop's last, with or without a
   // dictation session: the app's cues leave the audio session alone meanwhile.
   const microphoneRef = useRef<(() => void) | null>(null);
   const [isSpeechListening, setIsSpeechListening] = useState(false);
+  const [speechInput, setSpeechInput] = useState<'waiting' | 'silent' | 'detected'>('waiting');
+  // iOS can announce start while it delivers silence. Keep the pause button
+  // active, and let late speech recover without opening another microphone.
+  useEffect(() => {
+    if (!waitForListening || Platform.OS !== 'ios' || !isSpeechListening || speechInput !== 'waiting') return;
+    const timeout = setTimeout(() => setSpeechInput('silent'), 4_000);
+    return () => clearTimeout(timeout);
+  }, [isSpeechListening, speechInput, waitForListening]);
   const [recordingPermissionState, setRecordingPermissionState] =
     useState<RecordingPermissionState>('unknown');
   const nativeSessionRef = useRef<NativeSpeechSession | null>(null);
@@ -179,7 +224,7 @@ export function useRecordingSession({
       }
 
       try {
-        await setAudioModeAsync({ allowsRecording: false });
+        if (!nativeSession?.usesCaptureSession) await setAudioModeAsync({ allowsRecording: false });
       } catch (error) {
         log.warn('failed to reset audio mode during', reason, error);
       } finally {
@@ -222,6 +267,12 @@ export function useRecordingSession({
           normalizedNativeError?.includes('too many requests') ||
           false;
 
+        // iOS can announce a start and then lose the input before the first sample.
+        // Leave any words already received intact when that happens mid-dictation.
+        if (nativeSession.usesCaptureSession && !transcriptText && Platform.OS === 'ios'
+          && (nativeResult.errorCode === 'audio-capture' || nativeResult.errorCode === 'interrupted')) {
+          return { transcript: '', error: nativeResult.startedListening ? 'interrupted' : 'start_failed' };
+        }
         // iOS ends the session at once when Dictation is turned off in Settings
         // (kLSRErrorDomain 201 -> service-not-allowed) or speech recognition was
         // revoked (not-allowed). Without words the user would otherwise see nothing.
@@ -272,7 +323,7 @@ export function useRecordingSession({
         return { transcript: '', error: err instanceof Error ? err.message : 'stop_failed' };
       } finally {
         try {
-          await setAudioModeAsync({ allowsRecording: false });
+          if (!nativeSession?.usesCaptureSession) await setAudioModeAsync({ allowsRecording: false });
         } catch (err) {
           log.warn('Failed to reset audio mode after recording', err);
         }
@@ -303,6 +354,7 @@ export function useRecordingSession({
       let started = false;
       let microphone: (() => void) | null = null;
       setIsSpeechListening(false);
+      setSpeechInput('waiting');
 
       try {
         if (Platform.OS === 'web') {
@@ -339,29 +391,51 @@ export function useRecordingSession({
 
         checkCancelled();
         microphone = holdMicrophone();
-        await setAudioModeAsync({
-          allowsRecording: true,
-          playsInSilentMode: true,
-        });
-        audioModeEnabled = true;
+        const iosUseCaptureSession = waitForListening && Platform.OS === 'ios'
+          && await supportsCaptureSessionIOS();
         checkCancelled();
+        if (!iosUseCaptureSession) {
+          await setAudioModeAsync({
+            allowsRecording: true,
+            playsInSilentMode: true,
+          });
+          audioModeEnabled = true;
+          checkCancelled();
+        }
 
         nativeSessionRef.current?.abort();
         baseTranscriptRef.current = currentTranscript;
 
+        const gate = waitForListening && Platform.OS === 'ios' ? iosListeningGate(controller) : null;
         const nativeSession = await startNativeSpeechSession(transcriptionLocale, {
           signal: controller.signal,
           onListeningChange: (listening) => {
+            if (controller.signal.aborted) return;
             setIsSpeechListening(listening);
-            if (listening) onListeningStart?.();
+            if (listening) {
+              gate?.listen();
+              onListeningStart?.();
+            }
           },
           permissionAlreadyGranted: Platform.OS !== 'web',
-          onEnd: onNativeEnd,
+          ...(iosUseCaptureSession ? { iosUseCaptureSession } : {}),
+          ...(gate ? {
+            onInputDetected: () => {
+              if (!controller.signal.aborted) setSpeechInput('detected');
+            },
+          } : {}),
+          onEnd: () => {
+            // Before the screen owns the session it cannot drain an early native end.
+            if (gate && !started) gate.end();
+            else onNativeEnd?.();
+          },
           onPartial: (text) => {
+            if (controller.signal.aborted) return;
             onPartialTranscript?.(text, { baseTranscript: baseTranscriptRef.current });
           },
         });
 
+        if (nativeSession && gate) await gate.wait();
         if (controller.signal.aborted) nativeSession?.abort();
         checkCancelled();
         nativeSessionRef.current = nativeSession;
@@ -373,10 +447,17 @@ export function useRecordingSession({
               t('recording.alert.stt_unavailable.message')
             );
           }
-          await setAudioModeAsync({ allowsRecording: false });
+          if (audioModeEnabled) await setAudioModeAsync({ allowsRecording: false });
           audioModeEnabled = false;
           return { success: false, error: 'stt_unavailable' };
         }
+
+        if (gate?.state() === 'ended') {
+          // Reuse the stop path to surface denied access or disabled Dictation exactly once.
+          const result = await stopRecording();
+          return { success: false, error: result.error ?? 'start_failed' };
+        }
+        if (gate?.state() === 'timeout') throw new Error('start_failed');
 
         if (__DEV__) {
           log.debug('native session', {
@@ -420,7 +501,7 @@ export function useRecordingSession({
         pendingStartRef.current = null;
       }
     },
-    [t, transcriptionLocale, onNativeEnd, onPartialTranscript, onListeningStart]
+    [t, transcriptionLocale, onNativeEnd, onPartialTranscript, onListeningStart, waitForListening, stopRecording]
   );
 
   const toggleRecording = useCallback(
@@ -484,6 +565,7 @@ export function useRecordingSession({
 
   return {
     isSpeechListening,
+    speechInput,
     isRecording,
     recordingPermissionState,
     isRecordingRef,

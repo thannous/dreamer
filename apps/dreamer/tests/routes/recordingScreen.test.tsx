@@ -12,6 +12,7 @@ import { getFilmCopy } from '@/apps/dreamer/features/guides/films/copy';
 import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
 jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // The seal's legend asks whether its face has loaded; expo-font needs native assets the test runtime lacks.
 jest.mock('expo-font', () => ({ isLoaded: () => true }));
@@ -95,6 +96,7 @@ type MockKeyboardEvent = { duration: number; endCoordinates: { screenX: number; 
 let mockKeyboardSubscribers: Record<string, Set<(event: MockKeyboardEvent) => void>> = {};
 let mockOnPartialTranscript: ((text: string) => void) | undefined;
 let mockOnNativeEnd: (() => void) | undefined;
+let mockSpeechInput = 'waiting';
 let mockOnDictationOff: (() => void) | undefined;
 let mockOnListeningStart: (() => void) | undefined;
 let mockAppStateHandler: ((state: string) => void) | undefined;
@@ -310,7 +312,7 @@ jest.doMock('react-native-safe-area-context', () => ({
 }));
 
 jest.doMock('expo-linear-gradient', () => ({
-  LinearGradient: () => <div data-testid="recording-gradient" />,
+  LinearGradient: ({ testID }: any) => <div data-testid={testID} />,
 }));
 
 
@@ -375,6 +377,7 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         onClear,
         showVoiceHint,
         voiceStatus,
+        listeningLabel,
         placeholder,
         inputAccessibilityLabel,
         value,
@@ -390,6 +393,7 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         onClear?: () => void;
         showVoiceHint?: boolean;
         voiceStatus?: string;
+        listeningLabel?: string;
         placeholder?: string;
         inputAccessibilityLabel?: string;
         value: string;
@@ -414,7 +418,7 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
           } } })}
           value={value}
         />
-        <button data-testid="recording-voice-control" data-status={voiceStatus} onClick={onSwitchToVoice}>
+        <button data-testid="recording-voice-control" data-status={voiceStatus} data-label={listeningLabel} onClick={onSwitchToVoice}>
           Voice
         </button>
       </div>
@@ -431,7 +435,7 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingConversation', () => ({
     const Editor = jest.requireMock('@/apps/dreamer/features/capture/ui/RecordingTextInput').RecordingTextInput;
     return <>
       <Editor layout="voiceFirst" value={props.transcript} onChange={props.onAnswerChange}
-        onSwitchToVoice={props.onVoice} voiceStatus={props.voiceStatus} disabled={props.disabled} />
+        onSwitchToVoice={props.onVoice} voiceStatus={props.voiceStatus} listeningLabel={props.listeningLabel} disabled={props.disabled} />
       <textarea data-testid="conversation-answer" value={props.answer} onChange={(event) => props.onAnswerChange(event.currentTarget.value)} />
       <span data-testid="conversation-story">{props.storyTranscript}</span>
       <span data-testid="conversation-question">{props.question}</span>
@@ -652,6 +656,7 @@ jest.doMock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
       forceStopRecording: mockForceStopRecording,
       isRecording: mockIsRecording,
       isSpeechListening: mockIsRecording,
+      speechInput: mockSpeechInput,
       isRecordingRef: mockIsRecordingRef,
       recordingPermissionState: mockRecordingPermissionState,
       startRecording: mockStartRecording,
@@ -1022,6 +1027,7 @@ describe('Recording screen', () => {
     mockKeyboardSubscribers = {};
     mockOnPartialTranscript = undefined;
     mockOnNativeEnd = undefined;
+    mockSpeechInput = 'waiting';
     mockOnDictationOff = undefined;
     mockOnListeningStart = undefined;
     mockAppStateHandler = undefined;
@@ -1192,6 +1198,7 @@ describe('Recording screen', () => {
     expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe('');
     // Starting over keeps the dreamer in Tell, with an empty conversation.
     expect(screen.getByTestId('recording-mode').getAttribute('data-value')).toBe('voice');
+    expect(screen.getByTestId('capture.separator.mode')).toBeTruthy();
     expect((screen.getByTestId('conversation-answer') as HTMLTextAreaElement).value).toBe('');
     expect(screen.getByTestId('conversation-question').textContent).toBe('');
     expect(mockSaveInputModePreference).not.toHaveBeenCalledWith('text', expect.anything());
@@ -1202,6 +1209,23 @@ describe('Recording screen', () => {
     await tap('conversation-submit');
     expect(mockRequestCaptureQuestion).toHaveBeenLastCalledWith('Nouveau rêve.', expect.any(String), [], expect.anything());
     expect(mockAddDream).not.toHaveBeenCalled();
+  });
+
+  it('opens the Dictation sheet alone when iOS refuses before the first listening event', async () => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockStartRecording.mockImplementationOnce(async () => {
+      mockOnDictationOff?.();
+      return { success: false, error: 'dictation_off' };
+    });
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    fireEvent.click(screen.getByTestId('recording-voice-control'));
+    await screen.findByTestId('dictation-off');
+    await waitFor(() => expect(screen.getByTestId(TID.Text.RecordingFallbackNotice).textContent)
+      .toContain('recording.status.fallback.stt_unavailable'));
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(mockStartRecording).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the draft and offers text when system speech recognition is unavailable', async () => {
@@ -1344,6 +1368,7 @@ describe('Recording screen', () => {
     await awaitEditorReady();
     await tap('recording-review-transcript');
     expect(screen.queryByTestId('recording-mode-text')).toBeNull();
+    expect(screen.queryByTestId('capture.separator.mode')).toBeNull();
     expect(screen.getByText('Quelle couleur ?')).toBeTruthy();
     expect((screen.getByTestId('capture-adjust-section-1') as HTMLTextAreaElement).value).toBe('Noir.');
     fireEvent.change(screen.getByTestId('capture-adjust-section-1'), { target: { value: 'Gris, je crois.' } });
@@ -2936,6 +2961,93 @@ describe('Recording screen', () => {
     });
     return view;
   }
+
+  it.each([
+    ['text', 'no_speech'],
+    ['voice', 'no_speech'],
+    ['text', 'interrupted'],
+    ['voice', 'interrupted'],
+  ] as const)('keeps iPhone %s ready for another tap after %s', async (mode: 'text' | 'voice', error: 'no_speech' | 'interrupted') => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockGetInputModePreference.mockResolvedValue(mode);
+    mockStopRecording.mockImplementationOnce(async () => {
+      mockIsRecordingRef.current = false;
+      return { transcript: '', error };
+    });
+    const view = render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    mockIsRecording = true;
+    view.rerender(<RecordingScreen />);
+    expect(screen.getByTestId('recording-voice-control').getAttribute('data-status')).toBe('recording');
+    mockIsRecording = false;
+    await act(async () => { mockOnNativeEnd?.(); });
+    expect(mockStopRecording).toHaveBeenCalledTimes(1);
+    expect((await screen.findByTestId(TID.Text.RecordingFallbackNotice)).textContent)
+      .toContain(`recording.status.fallback.${error}`);
+    expect(mockStartRecording).toHaveBeenCalledTimes(1);
+    await tap('recording-voice-control');
+    expect(mockStartRecording).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId(TID.Text.RecordingFallbackNotice)).toBeNull();
+    expect(mockAddDream).not.toHaveBeenCalled();
+  });
+
+  it.each(['text', 'voice'] as const)('shows a silent iPhone input before pause and recovers in %s', async (mode: 'text' | 'voice') => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockGetInputModePreference.mockResolvedValue(mode);
+    const view = render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    mockIsRecording = true;
+    const label = () => screen.getByTestId('recording-voice-control').getAttribute('data-label');
+    view.rerender(<RecordingScreen />);
+    if (mode === 'text') act(() => mockKeyboardListeners.keyboardWillShow?.());
+    expect(label()).toBe('recording.mic.waiting');
+    mockSpeechInput = 'silent';
+    view.rerender(<RecordingScreen />);
+    expect(label()).toBe('recording.mic.no_input');
+    expect((await screen.findByTestId(TID.Text.RecordingFallbackNotice)).textContent)
+      .toContain('recording.mic.input_help');
+    mockSpeechInput = 'detected';
+    view.rerender(<RecordingScreen />);
+    expect(label()).toBe('recording.conversation.listening');
+    expect(screen.queryByTestId(TID.Text.RecordingFallbackNotice)).toBeNull();
+    expect(mockStopRecording).not.toHaveBeenCalled();
+    expect(mockStartRecording).toHaveBeenCalledTimes(1);
+  });
+
+  it('explains an iPhone pause without words after sustained listening', async () => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockStopRecording.mockResolvedValueOnce({ transcript: '', error: 'no_speech' });
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 10_000);
+    try {
+      await tap('recording-voice-control');
+    } finally {
+      now.mockRestore();
+    }
+    expect((await screen.findByTestId(TID.Text.RecordingFallbackNotice)).textContent)
+      .toContain('recording.status.fallback.no_speech');
+    expect(mockAddDream).not.toHaveBeenCalled();
+  });
+
+  it('keeps an intentional iPhone microphone pause quiet', async () => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockStopRecording.mockResolvedValueOnce({ transcript: '', error: 'no_speech' });
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    await tap('recording-voice-control');
+    await act(async () => { mockOnNativeEnd?.(); });
+    expect(mockStopRecording).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId(TID.Text.RecordingFallbackNotice)).toBeNull();
+  });
 
   it('does not restart dictation after a native end on web', async () => {
     mockPlatformOS = 'web';

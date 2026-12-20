@@ -119,6 +119,48 @@ describe('expo-safe-runner', () => {
       });
     });
 
+    it('uses the project Test Store key for local iOS QA even when only the Android variable was set', () => {
+      const env = { NOCTALIA_DREAMER_QA_BUILD: '1' };
+      loadEnvProfile('/primary/.env.teststore', {
+        env, devClient: true,
+        readFileSync: () => 'EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=test_sandbox',
+      });
+      expect(env.EXPO_PUBLIC_REVENUECAT_IOS_KEY).toBe('test_sandbox');
+    });
+
+    it('honors an explicit iOS Test Store key', () => {
+      const env = { NOCTALIA_DREAMER_QA_BUILD: '1' };
+      loadEnvProfile('.env.teststore', {
+        env, devClient: true,
+        readFileSync: () => 'EXPO_PUBLIC_REVENUECAT_IOS_KEY=test_ios\nEXPO_PUBLIC_REVENUECAT_ANDROID_KEY=test_other',
+      });
+      expect(env.EXPO_PUBLIC_REVENUECAT_IOS_KEY).toBe('test_ios');
+    });
+
+    it.each(['', 'EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=goog_live', 'EXPO_PUBLIC_REVENUECAT_IOS_KEY=appl_live'])(
+      'refuses a Test Store dev client without a valid local test key (%s)', (profile) => {
+        expect(() => loadEnvProfile('.env.teststore', {
+          devClient: true,
+          env: { NOCTALIA_DREAMER_QA_BUILD: '1', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'test_inherited' },
+          readFileSync: () => profile,
+        })).toThrow(/Test Store/);
+      },
+    );
+
+    it.each([
+      ['.env.real', true, '1', 'false'],
+      ['.env.teststore', false, '1', 'false'],
+      ['.env.teststore', true, '0', 'false'],
+      ['.env.teststore', true, '1', 'true'],
+    ])('leaves other clients alone (%s, dev %s, QA %s, EAS %s)', (profile, devClient, qa, eas) => {
+      const env = { NOCTALIA_DREAMER_QA_BUILD: qa, EAS_BUILD: eas };
+      loadEnvProfile(profile, {
+        env, devClient,
+        readFileSync: () => 'EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=test_sandbox',
+      });
+      expect(env.EXPO_PUBLIC_REVENUECAT_IOS_KEY).toBeUndefined();
+    });
+
     it('reports the selected profile when it cannot be loaded', () => {
       expect(() => loadEnvProfile('.env.missing', {
         cwd: '/repo',

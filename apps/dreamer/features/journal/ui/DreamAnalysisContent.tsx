@@ -11,6 +11,7 @@ import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from 
 import { getSymbolIndex, isNewPersonalSymbol, readingSymbols } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/shared/platform/testIDs';
 import { useIsDecorativeCopy, useLiveTestID } from './DecorativeCopy';
+import { JournalReadingLayout } from './JournalReadingLayout';
 import { BookOrnament, BookSectionMark, BookStar, BookSubheading, useBookBody } from './JournalBook';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { PressableScale } from '@/shared/ui/motion';
@@ -31,28 +32,22 @@ function Chapter({ className, testID, onLayout, children }: {
   return <View className={className} testID={testID} onLayout={onLayout}>{children}</View>;
 }
 
-/**
- * The dream's own line, as the reading ends on it: set apart like the last page of a
- * chapter, centred under an ornament. On two facing pages it stands under the dream's name
- * on the left-hand page instead, set as an epigraph (`align="start"`).
- */
-export function DreamQuote({ dream, align = 'center', className = '' }: {
-  dream: DreamAnalysis;
-  align?: 'center' | 'start';
-  className?: string;
-}) {
+/** The dream's epigraph sits below its title, on both the live and turning pages. */
+export function DreamQuote({ dream }: { dream: DreamAnalysis }) {
   const { t } = useTranslation();
   const tid = useLiveTestID();
+  const italic = useBookBody(true);
   const quote = dream.shareableQuote?.trim();
   if (!quote) return null;
-  const centred = align === 'center';
   return (
-    <View className={`gap-3 ${centred ? 'items-center px-2' : 'items-start'} ${className}`}>
-      {centred ? <BookOrnament /> : <View accessible={false} className="h-px w-8 bg-champagne opacity-40" />}
-      <Text testID={tid(TID.Text.DreamDetailQuote)} style={centred ? undefined : userTextDirectionStyle(quote)}
-        className={`font-serif-italic text-[18px] leading-7 text-ivory ${centred ? 'text-center' : ''}`}>{t('common.quoted', { text: quote })}</Text>
+    <View className="w-full max-w-[440px] self-center items-center gap-2 px-4 pb-4">
+      <BookOrnament width={24} />
+      <Text testID={tid(TID.Text.DreamDetailQuote)}
+        style={[italic, userTextDirectionStyle(quote), { textAlign: 'center', lineHeight: 26 }]}>
+        {t('common.quoted', { text: quote })}
+      </Text>
       {isPoeticDreamQuote(dream) ? (
-        <Text className={`font-serif-italic text-[13px] text-ivory-muted ${centred ? 'text-center' : ''}`}>
+        <Text className="text-center font-serif-italic text-[13px] leading-[18px] text-ivory-muted">
           {t('journal.detail.quote_attribution')}
         </Text>
       ) : null}
@@ -60,18 +55,11 @@ export function DreamQuote({ dream, align = 'center', className = '' }: {
   );
 }
 
-/**
- * The complete saved reading belongs to the dream, including its reflection prompts.
- * Act II of the dream story opens with the
- * dream's symbols as a constellation and the reading in chapters, ending on its quote.
- * It is set as the rest of the page is, as a book: serif body text, justified, and parts
- * opened by an ornament. Each symbol is followed through the journal: it opens its page,
- * with the dreams it went through.
- */
-export function DreamAnalysisContent({ dream, reveal = false, withQuote = true, onLayout, onInterpretationLayout }: {
+/** Read the interpretation and its questions before exploring the dream's symbols. */
+export function DreamAnalysisContent({ dream, seal, reveal = false, onLayout, onInterpretationLayout }: {
   dream: DreamAnalysis;
-  /** The reading ends on the dream's quote, unless the page sets it elsewhere (beside its name). */
-  withQuote?: boolean;
+  /** The dated seal and its share action close the interpretation, even without questions. */
+  seal?: React.ReactNode;
   /** The reading landed while this screen was watching: play the reveal once. */
   reveal?: boolean;
   onLayout?: ViewProps['onLayout'];
@@ -112,9 +100,54 @@ export function DreamAnalysisContent({ dream, reveal = false, withQuote = true, 
     return markPerformanceAfterFrames('analysis.reveal_window_elapsed', details);
   }, [decorative, dream.analysisRequestId]);
 
-  return (
-    <View testID={tid(TID.Component.DreamDetailReadingZone)} onLayout={onLayout} className="mx-2 mb-8 gap-5">
+  const analysis = (
+    <>
       <BookSectionMark label={t('journal.detail.zone.reading')} testID={tid(TID.Text.DreamDetailReadingZone)} />
+      <Chapter testID={tid('component.dreamDetail.interpretation')} onLayout={onInterpretationLayout}>
+        <MarkdownText variant="reading" style={body}>{dream.interpretation ?? ''}</MarkdownText>
+      </Chapter>
+      {emotions?.length ? (
+        <Chapter className="mt-3 gap-4">
+          <BookSubheading>{t('journal.detail.emotions_header')}</BookSubheading>
+          {emotions.map((item, index) => (
+            <View key={`${item.name}-${index}`} className="gap-1">
+              <Text className="shrink font-serif-bold-italic text-[17px] leading-6 text-ivory">{item.name}</Text>
+              <MarkdownText variant="reading" style={body}>{item.text}</MarkdownText>
+            </View>
+          ))}
+        </Chapter>
+      ) : null}
+    </>
+  );
+  const questions = dream.reflectionQuestions?.length ? (
+    <Chapter className="mt-3">
+      <View testID={tid(TID.Component.DreamDetailReflectionZone)} className="gap-3">
+        <BookSubheading>{dream.reflectionQuestions.length === 1 ? t('journal.symbols.reflection') : t('journal.detail.reflection_header')}</BookSubheading>
+        {dream.reflectionQuestions.map((item, index) => {
+          const mode = `reflection-${index}`;
+          return (
+            <View key={index} className="gap-1">
+              <MarkdownText variant="reading" style={question}>{dream.reflectionQuestions?.length === 1 ? item : `${index + 1}. ${item}`}</MarkdownText>
+              {chatSuggestion(undefined, mode, dream.reflectionQuestions, t) ? (
+                <Pressable testID={tid(`btn.dreamDetail.reflect.${index}`)} disabled={decorative}
+                  onPress={decorative ? undefined : () => router.push({
+                    pathname: '/dream-chat/[id]', params: { ...getDreamRouteParams(dream), mode },
+                  })}
+                  accessibilityRole="button" accessibilityLabel={`${t('dream_chat.draft.respond')} · ${item}`}
+                  accessibilityHint={t('dream_chat.draft.hint')}
+                  className="min-h-11 flex-row items-center gap-2 self-start rounded-full border border-champagne-soft px-4 py-2 active:bg-champagne-soft">
+                  <BookStar size={6} />
+                  <Text className="shrink font-sans-medium text-[15px] leading-5 text-champagne-on">{t('dream_chat.draft.respond')}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+    </Chapter>
+  ) : null;
+  const symbolSection = (
+    <>
       {showMap ? (
         <DreamSymbolConstellation stars={stars} play={reveal} onOpen={decorative ? undefined : setOpenSymbol} />
       ) : null}
@@ -138,56 +171,15 @@ export function DreamAnalysisContent({ dream, reveal = false, withQuote = true, 
           )) : null}
         </Chapter>
       ) : null}
-      <Chapter testID={tid('component.dreamDetail.interpretation')} onLayout={onInterpretationLayout}>
-        <MarkdownText variant="reading" style={body}>{dream.interpretation ?? ''}</MarkdownText>
-      </Chapter>
-      {emotions?.length ? (
-        <Chapter className="mt-3 gap-4">
-          <BookSubheading>{t('journal.detail.emotions_header')}</BookSubheading>
-          {emotions.map((item, index) => (
-            <View key={`${item.name}-${index}`} className="gap-1">
-              <Text className="shrink font-serif-bold-italic text-[17px] leading-6 text-ivory">{item.name}</Text>
-              <MarkdownText variant="reading" style={body}>{item.text}</MarkdownText>
-            </View>
-          ))}
-        </Chapter>
-      ) : null}
-      {dream.reflectionQuestions?.length ? (
-        <Chapter className="mt-3">
-          <View testID={tid(TID.Component.DreamDetailReflectionZone)} className="gap-3">
-            <BookSubheading>{dream.reflectionQuestions.length === 1 ? t('journal.symbols.reflection') : t('journal.detail.reflection_header')}</BookSubheading>
-            {dream.reflectionQuestions.map((item, index) => {
-              const mode = `reflection-${index}`;
-              return (
-                <View key={index} className="gap-1">
-                  <MarkdownText variant="reading" style={question}>{dream.reflectionQuestions?.length === 1 ? item : `${index + 1}. ${item}`}</MarkdownText>
-                  {chatSuggestion(undefined, mode, dream.reflectionQuestions, t) ? (
-                    <Pressable testID={tid(`btn.dreamDetail.reflect.${index}`)} disabled={decorative}
-                      onPress={decorative ? undefined : () => router.push({
-                        pathname: '/dream-chat/[id]', params: { ...getDreamRouteParams(dream), mode },
-                      })}
-                      accessibilityRole="button" accessibilityLabel={`${t('dream_chat.draft.respond')} · ${item}`}
-                      accessibilityHint={t('dream_chat.draft.hint')}
-                      className="min-h-11 flex-row items-center gap-2 self-start rounded-full border border-champagne-soft px-4 py-2 active:bg-champagne-soft">
-                      <BookStar size={6} />
-                      <Text className="shrink font-sans-medium text-[15px] leading-5 text-champagne-on">{t('dream_chat.draft.respond')}</Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              );
-            })}
-          </View>
-        </Chapter>
-      ) : null}
-      {withQuote && dream.shareableQuote?.trim() ? (
-        <Chapter className="mt-4">
-          <DreamQuote dream={dream} />
-        </Chapter>
-      ) : null}
       {decorative ? null : (
         <DreamSymbolSheet index={symbolIndex} dream={dream} linkKey={openSymbol}
           onSelect={setOpenSymbol} onClose={() => setOpenSymbol(null)} />
       )}
-    </View>
+    </>
+  );
+
+  return (
+    <JournalReadingLayout testID={tid(TID.Component.DreamDetailReadingZone)} onLayout={onLayout}
+      analysis={analysis} seal={seal} questions={questions} symbols={symbolSection} />
   );
 }

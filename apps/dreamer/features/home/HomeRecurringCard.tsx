@@ -57,7 +57,7 @@ export function HomeRecurringCard({ dreams, reading, now }: {
       <Pressable onPress={() => lead ? setOpenSymbol(lead.symbol.linkKey) : router.push(WEEKLY_RECAP_ROUTE)}
         accessibilityRole="button" accessibilityLabel={[label, title, detail].filter(Boolean).join('. ')}
         testID={TID.Button.HomeRecurring}
-        className="min-h-[88px] flex-row items-center gap-4 border-t border-line py-4 active:opacity-70">
+        className="min-h-[88px] flex-row items-center gap-4 py-4 active:opacity-70">
         {lead ? <SymbolMedallion symbol={lead.symbol} size={MEDALLION} /> : (
           <View className="h-16 w-16 items-center justify-center rounded-full bg-ink-active">
             <IconSymbol name="arrow.triangle.2.circlepath" size={26} color={ink.accent.text} />

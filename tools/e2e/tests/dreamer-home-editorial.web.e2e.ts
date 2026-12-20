@@ -56,7 +56,7 @@ async function theme(page: Page, value: 'dark' | 'light') {
   await page.getByTestId(`quick-settings.theme.${value}`).click();
   await page.getByTestId('quick-settings.close').click();
   await expect(page.getByTestId('quick-settings.profile')).not.toBeInViewport();
-  await expect(page.getByTestId('screen.home')).toHaveCSS('background-color', value === 'dark' ? 'rgb(3, 4, 13)' : 'rgb(240, 228, 212)');
+  await expect(page.getByTestId('screen.home')).toHaveCSS('background-color', value === 'dark' ? 'rgb(10, 14, 32)' : 'rgb(251, 239, 218)');
 }
 
 const test = createParityTest({ viewport: { width: 390, height: 867 }, reducedMotion: 'reduce' });
@@ -83,8 +83,6 @@ test('home keeps the dream image unchanged when explicit themes override the sys
   const image = page.getByTestId('image.home.today').locator('img');
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  // Like the paintings since the top veil left (#394), the dream's image reaches the top edge.
-  expect((await image.boundingBox())!.y, 'The dream image starts at the top of the screen').toBeLessThanOrEqual(0);
   const originalSource = await image.getAttribute('src');
   await page.getByTestId('btn.header.home.settings').click();
   await page.getByTestId('quick-settings.language').click();
@@ -98,18 +96,28 @@ test('home keeps the dream image unchanged when explicit themes override the sys
   for (const value of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme: value === 'dark' ? 'light' : 'dark' });
     await theme(page, value);
-    await expect(page.getByTestId('screen.home')).toHaveCSS('background-color', value === 'dark' ? 'rgb(3, 4, 13)' : 'rgb(240, 228, 212)');
     await expect(image).toHaveAttribute('src', originalSource!);
+    const title = (await page.getByTestId('text.home.today.title').boundingBox())!;
+    const painting = (await page.getByTestId('image.home.today').boundingBox())!;
+    if (value === 'light') expect(title.y + title.height).toBeLessThanOrEqual(painting.y);
+    else {
+      expect(painting.y).toBeLessThanOrEqual(0);
+      expect(painting.y + painting.height).toBeLessThanOrEqual(title.y);
+    }
     await expect(page.getByTestId('btn.home.today.cta')).toBeInViewport();
     await page.screenshot({ path: info.outputPath(`home-${value}.png`) });
   }
   await page.getByTestId('btn.home.today.cta').click();
   await expect(page.getByTestId('component.transcriptCard')).toContainText(story);
-  await page.goBack();
+  await page.getByTestId('btn.navigateJournal').filter({ visible: true }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect(page.getByTestId('btn.home.today.cta')).toBeInViewport();
   // The week's last night is today's dream; the symbol of the day opens its dictionary page.
   await page.locator('[data-testid^="btn.home.week.night."]').last().click();
   await expect(page.getByTestId('component.transcriptCard')).toContainText(story);
-  await page.goBack();
+  await page.getByTestId('btn.navigateJournal').filter({ visible: true }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect(page.getByTestId('btn.home.week.recap')).toBeInViewport();
   await page.getByTestId('btn.home.week.recap').click();
   await expect(page.getByTestId('screen.weeklyRecap')).toBeVisible();
   await page.goBack();

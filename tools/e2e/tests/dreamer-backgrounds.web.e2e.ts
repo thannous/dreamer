@@ -195,7 +195,7 @@ async function theme(page: Page, value: 'light' | 'dark') {
   await page.getByTestId('btn.header.home.settings').click();
   await page.getByTestId(`quick-settings.theme.${value}`).click();
   await page.getByTestId('quick-settings.close').click();
-  await expect(page.getByTestId('screen.home')).toHaveCSS('background-color', value === 'dark' ? 'rgb(3, 4, 13)' : 'rgb(240, 228, 212)');
+  await expect(page.getByTestId('screen.home')).toHaveCSS('background-color', value === 'dark' ? 'rgb(10, 14, 32)' : 'rgb(251, 239, 218)');
 }
 
 async function artwork(page: Page, scene: string, mode: 'light' | 'dark') {

@@ -8,10 +8,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
 
-/**
- * Share, set between the dream's seal and its reading. Without `onShare` it is only
- * printed, as on a page being turned to.
- */
+/** Share beneath the seal. A page being turned to shows only the label. */
 export function JournalSealShare({ onShare, disabled = false, busy = false }: {
   onShare?: () => void;
   disabled?: boolean;
@@ -33,7 +30,7 @@ export function JournalSealShare({ onShare, disabled = false, busy = false }: {
     </>
   );
   return (
-    <View className="mb-6 items-center">
+    <View className="items-center">
       {onShare ? (
         <PressableScale onPress={onShare} disabled={disabled} testID={TID.Button.DreamShareSeal}
           accessibilityRole="button" accessibilityLabel={t('journalDetail.a11y.shareDream')}

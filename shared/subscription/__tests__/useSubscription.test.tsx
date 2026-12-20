@@ -258,6 +258,54 @@ describe('useSubscription', () => {
     },
   );
 
+  it('protects an active receipt after relaunch while the server is unavailable, then retries without a sale', async () => {
+    const service = require('@/shared/subscription/store');
+    const sync = require('@/shared/subscription/serverSync').syncSubscriptionFromServer;
+    const active = { tier: 'plus', isActive: true, willRenew: true };
+    service.initializeSubscription.mockResolvedValue(active);
+    service.refreshSubscriptionStatus.mockResolvedValue(active);
+    sync.mockRejectedValueOnce(new Error('temporarily offline'));
+    const { result } = renderSubscriptionHook();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.isActive).toBe(false);
+    expect(result.current.activationPending).toBe(true);
+    await act(async () => {
+      await expect(result.current.purchase('mock_monthly')).rejects.toThrow('subscription_operation_pending');
+    });
+
+    sync.mockResolvedValueOnce({ ...active, ok: true, version: 1, changed: false });
+    await act(async () => { await result.current.refreshSubscription(); });
+
+    expect(result.current.activationPending).toBe(false);
+    expect(result.current.isActive).toBe(true);
+    expect(service.purchaseSubscriptionPackage).not.toHaveBeenCalled();
+    expect(service.restoreSubscriptionPurchases).not.toHaveBeenCalled();
+  });
+
+  it('keeps a confirmed unexpired subscriber on Plus during a transient empty foreground store read', async () => {
+    const service = require('@/shared/subscription/store');
+    const sync = require('@/shared/subscription/serverSync').syncSubscriptionFromServer;
+    const paid = { tier: 'plus', isActive: true, expiryDate: new Date(Date.now() + 86_400_000).toISOString() };
+    mockCurrentUser = { ...mockCurrentUser, app_metadata: { tier: 'plus', subscription_version: 1 } };
+    service.initializeSubscription.mockResolvedValue(paid);
+    const { result } = renderSubscriptionHook();
+    await waitFor(() => expect(result.current.status).toMatchObject(paid));
+    const resume = mockSubscriptionMonitor.mock.calls.at(-1)?.[0] as (next: SubscriptionStatus) => void;
+    const free = { tier: 'free', isActive: false } as const;
+
+    await act(async () => { resume(free); });
+    expect(result.current.status).toMatchObject(paid);
+
+    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
+    try {
+      sync.mockResolvedValueOnce({ ok: true, ...free, version: 2, changed: true });
+      await act(async () => { resume(free); });
+      expect(result.current.status).toMatchObject(free);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it('rereads renewal details for the current account after a native customer-info signal', async () => {
     const prior: SubscriptionStatus = {
       tier: 'plus', isActive: true, willRenew: false,
@@ -754,6 +802,47 @@ describe('useSubscription', () => {
       expect(result.current.isActive).toBe(false);
       expect(result.current.activationPending).toBe(true);
       expect(result.current.processing).toBe(false);
+    });
+
+    it.each(['purchase', 'restore'])('rechecks a stale %s after the webhook won the race, with one store operation', async (action: string) => {
+      const service = require('@/shared/subscription/store');
+      const sync = require('@/shared/subscription/serverSync').syncSubscriptionFromServer;
+      sync.mockResolvedValueOnce({ ok: true, tier: 'free', isActive: false, version: 1, changed: false });
+      const { result } = renderSubscriptionHook();
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      const active = { ok: true, tier: 'plus', isActive: true, version: 2, changed: false };
+      sync.mockClear().mockResolvedValueOnce({ ...active, skipped: true, outcome: 'stale' })
+        .mockResolvedValueOnce({ ...active, outcome: 'refreshed' });
+      mockRefreshUser.mockResolvedValueOnce({ id: 'user-1', app_metadata: { tier: 'plus', subscription_version: 2 } });
+
+      await act(async () => {
+        const outcome = action === 'purchase' ? await result.current.purchase('mock_monthly') : await result.current.restore();
+        expect(outcome).toMatchObject({ serverConfirmed: true, isActive: true, tier: 'plus' });
+      });
+
+      expect(sync.mock.calls).toEqual([[action], ['manual_refresh']]);
+      expect(result.current.activationPending).toBe(false);
+      expect(service.purchaseSubscriptionPackage).toHaveBeenCalledTimes(action === 'purchase' ? 1 : 0);
+      expect(service.restoreSubscriptionPurchases).toHaveBeenCalledTimes(action === 'restore' ? 1 : 0);
+    });
+
+    it('never grants Plus from a stale report when rechecking does not confirm the paid receipt', async () => {
+      const sync = require('@/shared/subscription/serverSync').syncSubscriptionFromServer;
+      const free = { ok: true, tier: 'free', isActive: false, version: 1, changed: false };
+      sync.mockResolvedValueOnce(free);
+      const { result } = renderSubscriptionHook();
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      sync.mockClear().mockResolvedValueOnce({ ...free, tier: 'plus', isActive: true, skipped: true, outcome: 'stale' })
+        .mockResolvedValueOnce({ ...free, outcome: 'stale' });
+
+      await act(async () => {
+        const outcome = await result.current.purchase('mock_monthly');
+        expect(outcome).toMatchObject({ serverConfirmed: false, isActive: false, storeActive: true });
+      });
+
+      expect(sync).toHaveBeenCalledTimes(2);
+      expect(result.current.activationPending).toBe(true);
+      expect(result.current.isActive).toBe(false);
     });
 
     it('confirms a paid purchase by itself once the server answers, without the user retrying', async () => {

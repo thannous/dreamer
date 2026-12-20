@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type ViewInstance } from 'react-native';
@@ -8,8 +9,10 @@ import { constellationHref } from '@/apps/dreamer/features/atlas/model';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
 import { getSymbolIndex, readingSymbols, type SymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { Fonts } from '@/shared/design/theme';
-import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import { JournalPaintingEdge } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
 import { useTheme } from '@/shared/design/ThemeContext';
+import { useWideConstrainedLayout } from '@/shared/ui/ScreenContainer';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
 import { TrendsSky } from './TrendsSky';
@@ -66,10 +69,28 @@ function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProp
   );
 }
 
+// Only use the centre of the watercolour. The corners must be clear before the orbit begins.
+function SkyEdge({ paper, bottom = false }: { paper: ReturnType<typeof journalAppearance>; bottom?: boolean }) {
+  return (
+    <LinearGradient pointerEvents="none" accessible={false}
+      colors={paper.light ? [paper.paper, '#a091a1', '#383952', skyInk.blue] : [paper.paper, skyInk.blue]}
+      start={{ x: 0, y: bottom ? 1 : 0 }} end={{ x: 0, y: bottom ? 0 : 1 }}
+      style={{ height: paper.light ? 76 : 16, overflow: 'hidden' }}>
+      {paper.light ? (
+        <View style={[styles.edge, bottom ? { bottom: 0 } : { top: 0 }]}>
+          <JournalPaintingEdge paper={paper.paper} wash />
+        </View>
+      ) : null}
+    </LinearGradient>
+  );
+}
+
 export function SkyJourney({ journal, language, today, printOwner, skyTitleInHeader, ...timeline }: JourneyProps) {
   const { sky, lit, reduced, onScreen = true, onOpenDream, onCaptureDream,
     period, t, formatDate, formatNumber, bringIntoView } = timeline;
-  const { mode } = useTheme();
+  const { mode, ambience } = useTheme();
+  const paper = journalAppearance(mode, ambience);
+  const inset = useWideConstrainedLayout();
   const [choice, setChoice] = useState<string>();
   const worlds = useMemo(() => skyWorlds(sky, t('trends.period.all'), id => getEmotionFamilyLabel(id, t) ?? id), [sky, t]);
   const arrival = sky.stars[timeline.focusIndex ?? -1]?.dream;
@@ -99,16 +120,22 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
   const map = hasStars && chart ? <TrendsSky {...timeline} onScreen={onScreen && !covered} /> : null;
   return (
     <View testID="trends.section.sky" className="gap-3">
+      {hasStars && !skyTitleInHeader ? (
+        <Text accessibilityRole="header" className="text-center font-display text-[27px] leading-[34px]"
+          style={{ color: paper.title }}>{t('trends.section.sky')}</Text>
+      ) : null}
       {hasStars ? (
         <View accessibilityRole="tablist" accessibilityLabel={t('trends.section.sky')}
-          className="flex-row gap-1 self-center rounded-2xl border border-line bg-ink-card p-1">
+          className="flex-row gap-4 self-center">
           {(['planet', 'map'] as const).map(view => {
             const selected = chart === (view === 'map');
             return (
               <PressableScale key={view} testID={`trends.voyage.${view}`} accessibilityRole="tab"
                 accessibilityState={{ selected }} onPress={() => setChart(view === 'map')} hitSlop={0}
-                className={`min-h-[44px] min-w-0 shrink justify-center rounded-xl px-3 ${selected ? 'bg-champagne-dim' : ''}`}>
-                <Text className={`text-center font-sans-medium text-body-sm ${selected ? 'text-champagne-on' : 'text-ivory-muted'}`}>
+                className="min-h-[44px] min-w-0 shrink justify-center px-2"
+                style={{ borderBottomWidth: 2, borderBottomColor: selected ? paper.accent : 'transparent' }}>
+                <Text className="text-center font-sans-medium text-body-sm"
+                  style={{ color: selected ? paper.accent : paper.secondary }}>
                   {t(`trends.voyage.${view}`)}
                 </Text>
               </PressableScale>
@@ -117,55 +144,66 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
         </View>
       ) : null}
       {map}
-      <View style={[styles.column, { backgroundColor: mode === 'dark' ? skyInk.blue : getNoctaliaPalette(mode).raised }]}>
-        {hasStars && !chart ? (
-          <View testID="trends.voyage">
-            <View style={styles.header} testID="trends.voyage.heading">
-              {skyTitleInHeader || sky.page !== undefined ? <Text style={skyType.kicker}>{period}</Text> : null}
-              {skyTitleInHeader ? null : <Text style={skyType.title} accessibilityRole="header">{t('trends.section.sky')}</Text>}
-              <Text style={skyType.caption}>
-                {t(reduced || world.stars.length === 1 ? 'trends.voyage.date_hint' : 'trends.voyage.orbit_hint')}
-              </Text>
-            </View>
-            {!lit ? <View style={styles.placeholder} /> : (
-              <NightColumn key={`${sky.start}:${sky.end}:${world.id}:${arrivalKey}`} world={world}
-                planet={planet} symbols={symbols} arrival={arrivalKey} {...props}>
-                {worlds.length > 1 ? (
-                  <View style={styles.choices}>
-                    {worlds.map((option, i) => (
-                      <PressableScale key={option.id} accessibilityRole="button" testID={`trends.world.${i}`}
-                        accessibilityState={{ selected: world === option }} onPress={() => setChoice(option.id)} hitSlop={0}
-                        style={[styles.chip, world === option && styles.selected]}>
-                        <Text numberOfLines={2} style={world === option ? skyType.hint : skyType.caption}>
-                          {option.label}{option.id !== 'all' ? ` · ${formatNumber(option.stars.length)}` : ''}
-                        </Text>
-                      </PressableScale>
-                    ))}
-                  </View>
-                ) : null}
-                {sky.total > sky.stars.length ? (
-                  <Text style={styles.limit}>{t('trends.sky.basis_capped', {
-                    shown: formatNumber(sky.stars.length), count: formatNumber(sky.total),
-                  })}</Text>
-                ) : null}
-              </NightColumn>
-            )}
+      {hasStars && !chart ? (
+        <View testID="trends.voyage">
+          <View style={styles.header} testID="trends.voyage.heading">
+            {skyTitleInHeader || sky.page !== undefined ? (
+              <Text style={[skyType.kicker, { color: paper.accent }]}>{period}</Text>
+            ) : null}
+            <Text className="text-center font-sans text-body-sm leading-[21px]" style={{ color: paper.secondary }}>
+              {t(reduced || world.stars.length === 1 ? 'trends.voyage.date_hint' : 'trends.voyage.orbit_hint')}
+            </Text>
           </View>
-        ) : null}
-        <View ref={fold} collapsable={false} style={styles.fold}>
-          <PressableScale accessibilityRole="button" onPress={() => setPrint(value => !value)}
-            testID="trends.voyage.print" accessibilityState={{ expanded: print }} style={styles.cover}>
-            <View style={styles.medal}>
-              {cover ? <PrintArtwork thumbnail design={cover} /> : null}
+          <View className="-mx-5">
+            <SkyEdge paper={paper} />
+            <View style={[styles.night, inset && styles.inset]}>
+              {!lit ? <View style={styles.placeholder} /> : (
+                <NightColumn key={`${sky.start}:${sky.end}:${world.id}:${arrivalKey}`} world={world}
+                  planet={planet} symbols={symbols} arrival={arrivalKey} {...props}>
+                  {worlds.length > 1 ? (
+                    <View style={styles.choices}>
+                      {worlds.map((option, i) => (
+                        <PressableScale key={option.id} accessibilityRole="button" testID={`trends.world.${i}`}
+                          accessibilityState={{ selected: world === option }} onPress={() => setChoice(option.id)} hitSlop={0}
+                          style={[styles.chip, world === option && styles.selected]}>
+                          <Text numberOfLines={2} style={world === option ? skyType.hint : skyType.caption}>
+                            {option.label}{option.id !== 'all' ? ` · ${formatNumber(option.stars.length)}` : ''}
+                          </Text>
+                        </PressableScale>
+                      ))}
+                    </View>
+                  ) : null}
+                  {sky.total > sky.stars.length ? (
+                    <Text style={styles.limit}>{t('trends.sky.basis_capped', {
+                      shown: formatNumber(sky.stars.length), count: formatNumber(sky.total),
+                    })}</Text>
+                  ) : null}
+                </NightColumn>
+              )}
             </View>
-            <View style={styles.printLabel}>
-              <Text style={styles.kicker}>{latest ? t('trends.voyage.cover', { month: formatDate(latest.month, { month: 'long', year: 'numeric' }) }) : t('trends.voyage.print')}</Text>
-              <Text style={styles.headline}>{print ? t('trends.voyage.collapse') : cover ? t(`trends.print.title.${cover.headline}`) : ''}</Text>
-            </View>
-            <IconSymbol name={print ? 'chevron.up' : 'chevron.down'} size={18} color={skyInk.ochre} />
-          </PressableScale>
-          {print ? <SkyMonthlyPrint album={album} printOwner={printOwner} today={today} {...props} /> : null}
+            <SkyEdge paper={paper} bottom />
+            {inset ? [false, true].map(right => (
+              <LinearGradient key={right ? 'right' : 'left'} pointerEvents="none"
+                colors={[paper.paper, paper.paper + '00']}
+                start={{ x: right ? 1 : 0, y: 0 }} end={{ x: right ? 0 : 1, y: 0 }}
+                style={[styles.side, right ? { right: 0 } : { left: 0 }]} />
+            )) : null}
+          </View>
         </View>
+      ) : null}
+      <View ref={fold} collapsable={false} style={styles.fold}>
+        <PressableScale accessibilityRole="button" onPress={() => setPrint(value => !value)}
+          testID="trends.voyage.print" accessibilityState={{ expanded: print }} style={styles.cover}>
+          <View style={styles.medal}>
+            {cover ? <PrintArtwork thumbnail design={cover} /> : null}
+          </View>
+          <View style={styles.printLabel}>
+            <Text style={[styles.kicker, { color: paper.accent }]}>{latest ? t('trends.voyage.cover', { month: formatDate(latest.month, { month: 'long', year: 'numeric' }) }) : t('trends.voyage.print')}</Text>
+            <Text style={[styles.headline, { color: paper.title }]}>{print ? t('trends.voyage.collapse') : cover ? t(`trends.print.title.${cover.headline}`) : ''}</Text>
+          </View>
+          <IconSymbol name={print ? 'chevron.up' : 'chevron.down'} size={18} color={paper.accent} />
+        </PressableScale>
+        {print ? <SkyMonthlyPrint album={album} printOwner={printOwner} today={today} {...props} /> : null}
       </View>
       {(!hasStars || !chart) && !sky.todayNoted ? (
         <PressableScale accessibilityRole="button" accessibilityLabel={t('trends.sky.legend.next_label')}
@@ -178,20 +216,23 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
 }
 
 const styles = StyleSheet.create({
-  column: { borderRadius: 24, overflow: 'hidden', alignSelf: 'center', width: '100%', maxWidth: 520 },
-  orbit: { backgroundColor: skyInk.blue, paddingBottom: 10 },
+  edge: { position: 'absolute', left: '-46%', right: '-46%', height: '310%' },
+  side: { position: 'absolute', top: 0, bottom: 0, width: '10%' },
+  inset: { paddingHorizontal: '10%' },
+  night: { backgroundColor: skyInk.blue, alignItems: 'center' },
+  orbit: { width: '100%', maxWidth: 520, paddingBottom: 10, paddingHorizontal: 8 },
   thread: { marginHorizontal: 16, marginTop: 10, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1,
     borderRadius: 16, borderColor: skyInk.rule, flexDirection: 'row', gap: 12, alignItems: 'center' },
   threadLabel: { flex: 1, gap: 2 },
   symbol: { color: skyInk.ivory, fontFamily: Fonts.fraunces.medium, fontSize: 17, lineHeight: 22 },
   threadAction: { ...skyType.hint, textAlign: 'left' },
-  header: { backgroundColor: skyInk.blue, paddingHorizontal: 14, gap: 5, paddingTop: 20, paddingBottom: 8 },
-  fold: { marginHorizontal: 14, marginVertical: 14, gap: 8 },
-  cover: { padding: 12, flexDirection: 'row', gap: 12, alignItems: 'center', borderRadius: 18, backgroundColor: skyInk.paper },
+  header: { alignSelf: 'center', maxWidth: 348, gap: 5, paddingBottom: 8 },
+  fold: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: 12 },
+  cover: { paddingVertical: 10, flexDirection: 'row', gap: 16, alignItems: 'center' },
   medal: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: '#bd9564', overflow: 'hidden' },
   printLabel: { flex: 1, gap: 3 },
-  kicker: { ...skyType.kicker, color: skyInk.ochre, textAlign: 'left', letterSpacing: 0.9 },
-  headline: { color: skyInk.navy, fontFamily: Fonts.fraunces.medium, fontSize: 17, lineHeight: 22 },
+  kicker: { ...skyType.kicker, textAlign: 'left', letterSpacing: 0.9 },
+  headline: { fontFamily: Fonts.fraunces.medium, fontSize: 17, lineHeight: 22 },
   placeholder: { width: '100%', maxWidth: 440, aspectRatio: 1.25, marginBottom: 64, backgroundColor: skyInk.blue },
   choices: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', paddingHorizontal: 12, gap: 6, marginTop: 8 },
   limit: { ...skyType.caption, marginTop: 8, paddingHorizontal: 12 },

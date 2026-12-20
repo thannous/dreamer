@@ -1,0 +1,168 @@
+diff --git a/node_modules/expo-speech-recognition/ios/SpeechRecognitionOptions.swift b/node_modules/expo-speech-recognition/ios/SpeechRecognitionOptions.swift
+--- a/node_modules/expo-speech-recognition/ios/SpeechRecognitionOptions.swift
++++ b/node_modules/expo-speech-recognition/ios/SpeechRecognitionOptions.swift
+@@ -37,6 +37,9 @@
+
+   @Field
+   var volumeChangeEventOptions: VolumeChangeEventOptions? = nil
++
++  @Field
++  var iosUseCaptureSession: Bool = false
+
+   @Field
+   var iosVoiceProcessingEnabled: Bool? = false
+diff --git a/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift b/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift
+--- a/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift
++++ b/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift
+@@ -391,6 +391,10 @@
+       return recognizer?.supportsOnDeviceRecognition ?? false
+     }
+
++    Function("supportsCaptureSessionIOS") { () -> Bool in
++      return true
++    }
++
+     Function("supportsRecording") { () -> Bool in
+       return true
+     }
+diff --git a/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognizer.swift b/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognizer.swift
+--- a/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognizer.swift
++++ b/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognizer.swift
+@@ -32,7 +32,80 @@
+   }
+ }
+
++// Live dictation only. Keep the microphone separate from the application's
++// playback session. Neither the audio samples nor files cross the JS bridge.
++private final class SpeechCaptureInput: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
++  private let session = AVCaptureSession()
++  private let output = AVCaptureAudioDataOutput()
++  private let samples = DispatchQueue(label: "expo.speech.capture.samples")
++  private var observers: [NSObjectProtocol] = []
++  private let request: SFSpeechAudioBufferRecognitionRequest
++  private let interval: TimeInterval
++  private let onLevel: (Float) -> Void
++  // Only touched on the serial delivery queue.
++  private var lastLevel: TimeInterval = 0
++  private var accepting = true
++
++  init(request: SFSpeechAudioBufferRecognitionRequest, options: SpeechRecognitionOptions,
++       onLevel: @escaping (Float) -> Void) {
++    self.request = request
++    let meter = options.volumeChangeEventOptions
++    self.interval = meter?.enabled == true ? Double(max(20, meter?.intervalMillis ?? 100)) / 1000 : .infinity
++    self.onLevel = onLevel
++  }
++
++  // Called on the recognizer actor, never the main actor or the sample queue.
++  func start(onInterruption: @escaping () -> Void) throws {
++    guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
++      throw RecognizerError.notPermittedToRecord
++    }
++    guard let mic = AVCaptureDevice.default(for: .audio) else {
++      throw RecognizerError.invalidAudioSource
++    }
++    let input = try AVCaptureDeviceInput(device: mic)
++    session.usesApplicationAudioSession = false
++    guard session.canAddInput(input) else { throw RecognizerError.audioInputBusy }
++    session.addInput(input)
++    guard session.canAddOutput(output) else { throw RecognizerError.invalidAudioSource }
++    session.addOutput(output)
++    output.setSampleBufferDelegate(self, queue: samples)
++    let center = NotificationCenter.default
++    for name in [AVCaptureSession.wasInterruptedNotification, AVCaptureSession.runtimeErrorNotification] {
++      observers.append(center.addObserver(forName: name, object: session, queue: nil) { _ in
++        onInterruption()
++      })
++    }
++    observers.append(center.addObserver(
++      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
++    ) { _ in onInterruption() })
++    try Task.checkCancellation()
++    session.startRunning()
++    guard session.isRunning && !session.isInterrupted else { throw RecognizerError.audioInputBusy }
++  }
++
++  func captureOutput(_ output: AVCaptureOutput, didOutput buffer: CMSampleBuffer,
++                     from connection: AVCaptureConnection) {
++    guard accepting, CMSampleBufferDataIsReady(buffer), CMSampleBufferGetNumSamples(buffer) > 0 else { return }
++    request.appendAudioSampleBuffer(buffer)
++    let now = ProcessInfo.processInfo.systemUptime
++    guard now - lastLevel >= interval else { return }
++    lastLevel = now
++    let power = connection.audioChannels.reduce(Float(-60)) { max($0, $1.averagePowerLevel) }
++    onLevel(min(10, max(-2, (power + 60) / 5 - 2)))
++  }
++
++  func stop() {
++    for observer in observers { NotificationCenter.default.removeObserver(observer) }
++    observers.removeAll()
++    output.setSampleBufferDelegate(nil, queue: nil)
++    // Finish delivering queued samples before endAudio or cancellation.
++    samples.sync { accepting = false }
++    session.stopRunning()
++  }
++}
++
+ actor ExpoSpeechRecognizer: ObservableObject {
++  private var captureInput: SpeechCaptureInput?
+   private var options: SpeechRecognitionOptions?
+   private var audioEngine: AVAudioEngine?
+   private var request: SFSpeechRecognitionRequest?
+@@ -362,6 +435,20 @@
+     request: SFSpeechRecognitionRequest,
+     options: SpeechRecognitionOptions
+   ) throws {
++    if options.iosUseCaptureSession && options.continuous && options.recordingOptions?.persist != true {
++      guard let request = request as? SFSpeechAudioBufferRecognitionRequest else {
++        throw RecognizerError.invalidAudioSource
++      }
++      let input = SpeechCaptureInput(request: request, options: options) { [weak self] value in
++        Task { @MainActor in self?.volumeChangeHandler?(value) }
++      }
++      captureInput = input
++      try input.start { [weak self, weak input] in
++        guard let input else { return }
++        Task { await self?.captureInterrupted(input) }
++      }
++      return
++    }
+     try Self.setupAudioSession(options.iosCategory)
+     // Setting up the audio session is slow. Don't open the microphone if the start was cancelled meanwhile.
+     try Task.checkCancellation()
+@@ -529,6 +616,19 @@
+     }
+   }
+
++  private func captureInterrupted(_ input: SpeechCaptureInput) {
++    guard captureInput === input, !stoppedListening else { return }
++    emitError(.audioSessionInterrupted)
++    reset(andEmitEnd: true)
++  }
++
++  private func stopCaptureInput() {
++    guard let input = captureInput else { return }
++    captureInput = nil
++    input.stop()
++    audioEndTimestampMillis = Date().timeIntervalSince1970 * 1000
++  }
++
+   private func stopListening() {
+     // Prevent double entry
+     // e.g. when the user presses the stop button twice
+@@ -537,6 +637,7 @@
+       return
+     }
+     stoppedListening = true
++    stopCaptureInput()
+     if let request = request as? SFSpeechAudioBufferRecognitionRequest {
+       request.endAudio()
+     }
+@@ -558,6 +659,7 @@
+     let shouldEmitEndEvent = andEmitEnd || taskWasRunning || stoppedListening
+
+     stoppedListening = false
++    stopCaptureInput()
+     task?.cancel()
+     audioEngine?.stop()
+     if audioEngine != nil && audioEndTimestampMillis == nil {

@@ -1,3 +1,4 @@
+import { journalAppearance } from './journalAppearance';
 import * as Haptics from 'expo-haptics';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
@@ -151,7 +152,8 @@ export function JournalSpreadLeaf({ side, spread, edges = true, children }: {
   const phase = spread && turn ? turn.phase : still;
   const direction = spread && turn ? turn.direction : still;
   const progress = spread && turn ? turn.progress : still;
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const { paper } = journalAppearance(mode, ambience);
   const shadow = useMemo(() => getNoctaliaDesignTokens(colors, mode).surface.overlay, [colors, mode]);
   // The right-hand leaf turns over towards a later dream, the left-hand one back to an earlier one;
   // each lies under the other as it comes over. A leaf lifts towards the reader from the binding.
@@ -174,7 +176,7 @@ export function JournalSpreadLeaf({ side, spread, edges = true, children }: {
   return (
     <Animated.View collapsable={false} style={[spread ? spreadHalf(side, spread) : styles.page, turns ? leaf : null]}>
       {spread ? (
-        <View pointerEvents="none" className="absolute inset-0 bg-ink">
+        <View pointerEvents="none" className="absolute inset-0" style={{ backgroundColor: paper }}>
           <JournalPaper />
         </View>
       ) : null}
@@ -230,7 +232,7 @@ export function useJournalPageTurnLock(locked: boolean) {
  * side it only lifts a little. Vertical scrolling and the system back swipe at the binding
  * stay as they are; under reduce motion the page changes at once.
  */
-export function JournalPageTurner({ dream, newer, older, folio, tonight = false, hint = true, opensOnLikeness = false, onTurn, children }: {
+export function JournalPageTurner({ dream, newer, older, folio, tonight = false, hint = true, opensOnLikeness = false, onTurn, onExit, children }: {
   /** This page's dream. */
   dream: DreamAnalysis;
   /** The dream after this one, turned to towards the left. */
@@ -249,6 +251,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
    */
   opensOnLikeness?: boolean;
   onTurn: (dream: DreamAnalysis) => void;
+  onExit: () => void;
   children: React.ReactNode;
 }) {
   const { width, height } = useContentWindow();
@@ -259,7 +262,8 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   // The page's own width, narrower than the window beside the desktop sidebar.
   const [pageWidth, setPageWidth] = useState(width);
   const reduced = useReducedMotion();
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const { paper } = journalAppearance(mode, ambience);
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const shadow = noctalia.surface.overlay;
   const [locked, setLocked] = useState(false);
@@ -741,9 +745,9 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       <PageArrivalContext.Provider value={arrival}>
       <PageTurnsContext.Provider value={turnsValue}>
       <SpreadTurnContext.Provider value={spreadTurn}>
-      <View className="flex-1 bg-ink">
+      <View className="flex-1" style={{ backgroundColor: paper }}>
       <GestureDetector gesture={pan} touchAction="pan-y">
-        <View className="flex-1 bg-ink" onLayout={({ nativeEvent: { layout } }) => {
+        <View className="flex-1" style={{ backgroundColor: paper }} onLayout={({ nativeEvent: { layout } }) => {
           setPageHeight(layout.height);
           setPageWidth(layout.width);
         }}>
@@ -758,7 +762,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
                 </Animated.View>
               ) : null) : tonight ? (
                 <Animated.View pointerEvents={atTonight ? 'box-none' : 'none'} style={[spreadHalf('right', spread), beneathRight]}>
-                  <JournalTonightPage folio={shown.folio ? shown.folio + 1 : undefined} interactive={atTonight} />
+                  <JournalTonightPage folio={shown.folio ? shown.folio + 1 : undefined} interactive={atTonight} onExit={onExit} />
                   <Animated.View pointerEvents="none" className="absolute inset-0" style={[{ backgroundColor: shadow }, beneathRightShade]} />
                 </Animated.View>
               ) : null}
@@ -776,7 +780,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
             </Animated.View>
           ) : null) : tonight ? (
             <Animated.View pointerEvents={atTonight ? 'box-none' : 'none'} style={[pageFrame, laterPage]}>
-              <JournalTonightPage folio={shown.folio ? shown.folio + 1 : undefined} interactive={atTonight} />
+              <JournalTonightPage folio={shown.folio ? shown.folio + 1 : undefined} interactive={atTonight} onExit={onExit} />
               <Animated.View pointerEvents="none" className="absolute inset-0" style={[{ backgroundColor: shadow }, laterShade]} />
             </Animated.View>
           ) : null}
@@ -806,7 +810,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
                 </Animated.View>
               ) : null) : tonight ? (
                 <Animated.View pointerEvents="none" {...fadesWhole} style={[spreadHalf('left', spread), overleafLeft]}>
-                  <View className="flex-1 bg-ink">
+                  <View className="flex-1" style={{ backgroundColor: paper }}>
                     <JournalPaper />
                     <JournalPageEdges side="left" />
                   </View>
