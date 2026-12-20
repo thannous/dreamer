@@ -389,18 +389,26 @@ if (process.env.E2E_PERSONAS === '1') {
         }
         await journal(screen);
       };
-      // Consume the real mock allowance through UI; do not add a native storage backdoor.
+      // The first guest reading is a bonus. Use both monthly readings through
+      // the UI before testing the invitation on the fourth dream.
       await saveGuestDream(fixtures, 'Première nuit : un arbre bleu au milieu de la mer.', 'first');
-      await returnToJournal();
-      await tap(screen, 'tab.addDream');
-      await saveGuestDream(fixtures, 'Deuxième nuit : une horloge de sable sous la lune.', 'next');
+      for (const night of [
+        'Deuxième nuit : une horloge de sable sous la lune.',
+        'Troisième nuit : un voilier rouge traverse un champ de neige.',
+      ]) {
+        await returnToJournal();
+        await tap(screen, 'tab.addDream');
+        await saveGuestDream(fixtures, night, 'next');
+      }
       await returnToJournal();
       await tap(screen, 'tab.addDream');
       const story = 'Personas limite native : un phare turquoise éclaire les nuages.';
       await saveGuestDream(fixtures, story, 'none');
+      await expect(screen.getByTestId('component.dreamDetail.interpretation')).toBeHidden();
       await tap(screen, 'btn.savedDream.discoverPlus');
       await expect(screen.getByTestId('screen.paywall', { visible: true })).toBeVisible();
       await tap(screen, 'btn.paywall.close');
+      await expect(screen.getByTestId('screen.paywall')).toBeHidden();
       await readableStory(screen, story);
       const invitation = screen.getByTestId('btn.dream.primaryCta', { visible: true });
       await screen.scrollUntilVisible(invitation);
