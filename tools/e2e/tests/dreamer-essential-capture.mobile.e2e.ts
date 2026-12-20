@@ -1,6 +1,6 @@
 import { expect } from 'e2e';
-import { chooseReadLater } from '../dreamer-native-fixtures';
-import { readingScrollArea, waitForNativeDismissal } from '../native-settle';
+import { chooseReadLater, openReadingEditor } from '../dreamer-native-fixtures';
+import { waitForNativeDismissal } from '../native-settle';
 import {
   test,
   nativeCapture,
@@ -168,24 +168,7 @@ test('Dreamer native capture reviews its original story and saves an added detai
   await nativeTranscript(screen, reviewedStory);
   // Text matchers normalize paragraph breaks. The editor exposes the persisted
   // value verbatim, so also assert both paragraphs after restart without saving.
-  const edit = screen.getByTestId('btn.editDream', { visible: true });
-  // The compact Duo's fixed dock covers the default viewport swipe's start.
-  // Drag only through the measured free reading area to reveal the last action.
-  const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
-  for (let scroll = 0; scroll <= 6; scroll += 1) {
-    const { top, bottom, x } = await readingScrollArea(dream, dock);
-    const rect = await edit.count() ? await edit.boundingBox() : null;
-    if (rect && rect.y >= top && rect.y + rect.height <= bottom) break;
-    if (scroll === 6) throw new Error('Edit never entered the clear reading area.');
-    // Without a dock, starting near the bottom can trigger Android Home.
-    const fromY = platform === 'android' ? bottom - (bottom - top) / 4 : bottom - 24;
-    const toY = top + 100;
-    if (fromY - toY < 80) throw new Error('Journal has no clear scroll region above its dock.');
-    await screen.swipe({ from: { x, y: fromY }, to: { x, y: toY }, duration: 350 });
-  }
-  await expect(edit).toBeVisible();
-  await edit.tap();
-  await expect(screen.getByTestId('component.dreamEditor', { visible: true })).toBeVisible();
+  await openReadingEditor(screen, platform);
   const persistedStory = screen.getByTestId('input.dreamTranscript', { visible: true });
   await screen.scrollUntilVisible(persistedStory);
   await expect(persistedStory).toHaveValue(reviewedStory);

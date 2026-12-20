@@ -1,6 +1,6 @@
 import { type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { choiceCenter, controlCenter, sameBox, tapWhenStill, waitForNativeDismissal, waitUntilStill } from './native-settle';
+import { choiceCenter, controlCenter, readingScrollArea, sameBox, tapWhenStill, waitForNativeDismissal, waitUntilStill } from './native-settle';
 import { openApp } from './test-support/open-app';
 
 export type NativeBackgroundFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
@@ -227,6 +227,29 @@ export async function acceptDreamerLink({ screen }: Pick<TestFixtures, 'screen'>
 export async function openBackgroundRoute(fixtures: NativeBackgroundFixtures, route: string) {
   await fixtures.device.openLink(`noctalia:///${route}`);
   await acceptDreamerLink(fixtures);
+}
+
+/** The fixed panel can intercept the first viewport scroll before Edit even mounts. */
+export async function openReadingEditor(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
+  const dream = screen.getByTestId('screen.dreamDetail', { visible: true });
+  await expect(dream).toBeVisible();
+  const edit = screen.getByTestId('btn.editDream', { visible: true });
+  const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+  for (let scroll = 0; scroll <= 6; scroll += 1) {
+    const { top, bottom, x } = await readingScrollArea(dream, dock);
+    const rect = await edit.count() ? await edit.boundingBox() : null;
+    if (rect && rect.y >= top && rect.y + rect.height <= bottom) break;
+    if (scroll === 6) throw new Error('Edit never entered the clear reading area.');
+    // Without a dock, starting near the bottom can trigger Android Home.
+    const fromY = platform === 'android' ? bottom - (bottom - top) / 4 : bottom - 24;
+    const toY = top + 100;
+    if (fromY - toY < 80) throw new Error('Journal has no clear scroll region above its dock.');
+    await screen.swipe({ from: { x, y: fromY }, to: { x, y: toY }, duration: 350 });
+  }
+  await expect(edit).toBeVisible();
+  await expect(edit).toBeEnabled();
+  await tapWhenStill(edit);
+  await expect(screen.getByTestId('component.dreamEditor', { visible: true })).toBeVisible();
 }
 
 /**

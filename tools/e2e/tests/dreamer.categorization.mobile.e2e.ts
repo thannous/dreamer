@@ -2,7 +2,7 @@ import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { tapWhenStill } from '../native-settle';
 import { openApp } from '../test-support/open-app';
-import { submitIosSearch, settingsScrollUp, leaveGuidedStories, acceptAiConsent, tapClearOfActionDock, dismissCaptureKeyboard } from '../dreamer-native-fixtures';
+import { submitIosSearch, settingsScrollUp, leaveGuidedStories, acceptAiConsent, openReadingEditor, tapClearOfActionDock, dismissCaptureKeyboard } from '../dreamer-native-fixtures';
 
 // The persistent mock profile seeds this entry. Explicit expectations keep
 // Node collection independent of the app's React Native/media imports.
@@ -109,7 +109,7 @@ for (const editor of ['metadata', 'transcript'] as const) {
       const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
       await screen.scrollUntilVisible(transcript); await expect(transcript).toContainText(draft.slice(1));
     }
-    await tapClearOfActionDock(screen, button);
+    await openReadingEditor(screen, platform);
     await input.tap(); await expect(input).toBeFocused();
     if (platform === 'ios' && editor === 'transcript') {
       // A fill once kept a suffix of the long multiline story: empty it first and check.
@@ -137,7 +137,7 @@ for (const editor of ['metadata', 'transcript'] as const) {
     await tapWhenStill(other);
     await expect(detail).toBeVisible();
     await expect(input).toHaveCount(0);
-    await tapClearOfActionDock(screen, button);
+    await openReadingEditor(screen, platform);
     await expect(input).toHaveValue(editor === 'metadata' ? SEEDED_OTHER_DREAM.title : SEEDED_OTHER_DREAM.transcript);
     await app.screenshot(`release-${editor}-other-entry-isolated`);
   });
