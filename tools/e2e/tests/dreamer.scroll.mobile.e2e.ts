@@ -40,7 +40,7 @@ test('Dreamer Release scroll dogfood preserves its journal and painted resource 
     // XCTest exposes the header as nested static text on the painted cover.
     const cover = screen.getByTestId('component.journal.illustration', { visible: true });
     await expect(cover).toHaveCount(1);
-    const title = cover.getByRole('text', /^Noctalia performance 001$/, { visible: true }).first();
+    const title = cover.getByText('Noctalia performance 001', { exact: true, visible: true }).first();
     await expect(title).toBeVisible();
     await expect(title).toHaveText('Noctalia performance 001');
     await expect(cover.getByTestId('btn.journal.illustration.expand', { visible: true })).toBeVisible();
