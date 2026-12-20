@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Signification des rêves : interprétation et symboles\",\n    \"description\": \"Signification des rêves : nos guides sur les symboles et thèmes fréquents (chute, dents, poursuite) et une méthode simple pour les lire dans votre contexte.\",\n    \"inLanguage\": \"fr\",\n    \"url\": \"https://noctalia.app/fr/blog/signification-des-reves\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Signification des rêves : interprétation et symboles\",\n    \"description\": \"Signification des rêves : nos guides sur les symboles et thèmes fréquents (chute, dents, poursuite) et une méthode simple pour les lire dans votre contexte.\",\n    \"inLanguage\": \"fr\",\n    \"url\": \"https://noctalia.app/fr/blog/signification-des-reves\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Accueil\",\n            \"item\": \"https://noctalia.app/fr/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Ressources\",\n            \"item\": \"https://noctalia.app/fr/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Signification des rêves\",\n            \"item\": \"https://noctalia.app/fr/blog/signification-des-reves\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"

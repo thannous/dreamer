@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Traumbedeutungen: Interpretation und Symbole\",\n    \"description\": \"Traumbedeutungen verständlich erklärt: Ratgeber zu Traumsymbolen wie Fallen, Zähnen oder Verfolgung und eine einfache Methode, sie im Kontext zu deuten.\",\n    \"inLanguage\": \"de\",\n    \"url\": \"https://noctalia.app/de/blog/traumbedeutungen-interpretation-symbole\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Traumbedeutungen: Interpretation und Symbole\",\n    \"description\": \"Traumbedeutungen verständlich erklärt: Ratgeber zu Traumsymbolen wie Fallen, Zähnen oder Verfolgung und eine einfache Methode, sie im Kontext zu deuten.\",\n    \"inLanguage\": \"de\",\n    \"url\": \"https://noctalia.app/de/blog/traumbedeutungen-interpretation-symbole\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Startseite\",\n            \"item\": \"https://noctalia.app/de/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Ressourcen\",\n            \"item\": \"https://noctalia.app/de/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Traumbedeutungen\",\n            \"item\": \"https://noctalia.app/de/blog/traumbedeutungen-interpretation-symbole\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"
