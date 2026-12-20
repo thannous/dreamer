@@ -486,7 +486,7 @@ test('tablet navigation stays usable across the desktop breakpoint and with redu
   await expect(browser.locator('.nav-store-options a[href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=fr"]')).toBeVisible();
   await browser.keyboard.press('Escape');
   await expect(browser.locator('details.nav-download[open]')).toHaveCount(0);
-  await expect.poll(() => browser.evaluate(() => document.activeElement?.matches('.nav-download summary'))).toBe(true);
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.matches('.nav-download summary') ?? false)).toBe(true);
   await expect.poll(() => browser.evaluate(() =>
     !document.querySelector('main')!.inert && document.querySelector('#mobileMenuPanel')!.getClientRects().length === 0
   )).toBe(true);

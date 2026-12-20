@@ -204,10 +204,17 @@
   .noctalia-premium-nav-inner .noctalia-premium-links { margin-inline-end: auto; }
   .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
 }
-@media (max-width: 24rem) {
-  .noctalia-premium-nav-inner { padding-inline: var(--oh-space-3); }
-}
 @media (max-width: 27rem) {
+  .noctalia-premium-nav-inner { padding-inline: var(--oh-space-3); }
+  .noctalia-premium-nav-inner .noctalia-brand { --brand-size: 2rem; }
+  .noctalia-premium-nav-inner .noctalia-premium-brand-text { font-size: 1.3rem; }
+  .noctalia-premium-nav-actions { gap: 0; }
+  .noctalia-nav-map { gap: var(--oh-space-1); font-size: .8125rem; }
+}
+@media (min-width: 21.76rem) and (max-width: 23.375rem) {
+  .noctalia-premium-nav-inner .noctalia-nav-map svg { display: none; }
+}
+@media (max-width: 21.75rem) {
   .noctalia-premium-nav-inner .noctalia-nav-map span { display: none; }
   .noctalia-premium-nav-inner .noctalia-nav-map svg { width: 1.35rem; height: 1.35rem; }
 }
