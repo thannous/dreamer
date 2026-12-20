@@ -1,7 +1,8 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { openApp } from '../test-support/open-app';
-import { FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, openBackgroundRoute, restoreDeviceSettings } from '../dreamer-native-fixtures';
+import { controlCenter, tapWhenStill, waitUntilStill } from '../native-settle';
+import { FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, openBackgroundRoute, openFloatingTab, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
 
@@ -18,13 +19,35 @@ test('Dreamer Release scroll dogfood preserves its journal and painted resource 
   const card = screen.getByTestId(/^dream\.item\./, { visible: true }).filter({ hasText: 'Noctalia performance 001' });
   await expect(card).toHaveCount(1);
   await app.screenshot('scroll-dogfood-journal');
-  await card.tap();
+  if (platform === 'ios') {
+    // More than one painting can be on screen. Only touch the one inside 001.
+    const button = card.getByRole('button', /^Noctalia performance 001,/, { visible: true });
+    const painting = button.getByTestId(/^journal\.painting\.dream\.item\./, { visible: true });
+    await expect(button).toHaveCount(1);
+    await expect(button).toBeEnabled();
+    await expect(painting).toHaveCount(1);
+    const point = controlCenter(await waitUntilStill(painting));
+    const box = await button.boundingBox();
+    if (!box || point.x <= box.x || point.x >= box.x + box.width || point.y <= box.y || point.y >= box.y + box.height) {
+      throw new Error('The painting is outside the first performance entry.');
+    }
+    await screen.tapAt(point);
+  } else {
+    await card.tap();
+  }
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
   await expect(screen.getByRole('heading', 'Noctalia performance 001', { visible: true })).toBeVisible();
   await app.screenshot('scroll-dogfood-detail');
   await screen.swipe({ direction: 'up', momentum: 'slow' });
   await screen.swipe({ direction: 'down', momentum: 'slow' });
-  await device.back();
+  if (platform === 'ios') {
+    const back = screen.getByTestId('btn.navigateJournal', { visible: true });
+    await screen.scrollUntilVisible(back, { direction: 'up' });
+    const tab = screen.getByTestId('journal.detail.returnTab', { visible: true });
+    await tapWhenStill(await tab.isVisible() ? tab : back);
+  } else {
+    await device.back();
+  }
   await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
   await screen.scrollUntilVisible(card, { direction: 'up' });
   await expect(card).toHaveCount(1);
@@ -32,7 +55,8 @@ test('Dreamer Release scroll dogfood preserves its journal and painted resource 
     ['tab.home', 'screen.home', 'home'], ['tab.stats', 'screen.trends', 'trends'],
     ['tab.explore', 'screen.explore', 'explore'],
   ]) {
-    await screen.getByTestId(tab, { visible: true }).tap();
+    if (tab === 'tab.stats' || tab === 'tab.explore') await openFloatingTab(screen, platform, tab);
+    else await screen.getByTestId(tab, { visible: true }).tap();
     await expect(screen.getByTestId(root, { visible: true })).toBeVisible();
     await app.screenshot(`scroll-dogfood-${label}-top`);
     await screen.swipe({ direction: 'up', momentum: 'slow' });
