@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { benchmark, measure, median, parseArgs } from './benchmark-setup.mjs';
 
@@ -38,18 +39,32 @@ test('failed installation retains a nonqualifying receipt and prevents browser m
   const sha = spawnSync('git', ['commit-tree', tree, '-m', 'fixture'], { cwd: repository, env, encoding: 'utf8' }).stdout.trim();
   assert.equal(spawnSync('git', ['update-ref', 'HEAD', sha], { cwd: repository }).status, 0);
   const tool = join(repository, 'tools/e2e');
-  mkdirSync(tool, { recursive: true });
+  const localFiles = [
+    ['compat/vercel-execa/package.json', '{"name":"vercel-execa","main":"index.cjs"}'],
+    ['compat/vercel-execa/index.cjs', 'module.exports = {};'],
+    ['compat/vercel-xdg/package.json', '{"name":"vercel-xdg","main":"index.cjs"}'],
+    ['compat/vercel-xdg/index.cjs', 'module.exports = () => ({});'],
+  ];
+  for (const [file, contents] of localFiles) {
+    mkdirSync(dirname(join(tool, file)), { recursive: true });
+    writeFileSync(join(tool, file), contents);
+  }
   for (const name of ['package.json', 'package-lock.json', 'install-browsers.mjs', 'benchmark-setup.mjs']) writeFileSync(join(tool, name), '{}');
   let calls = 0;
   assert.throws(() => benchmark(1, { repository, npmCli: 'npm-cli.js', phase: (command, args) => {
     calls++;
     assert.equal(command, process.execPath);
     assert.equal(args[1], 'ci');
+    assert.ok(args.includes('--install-links=false'));
+    for (const [file, contents] of localFiles) assert.equal(readFileSync(join(args[3], file), 'utf8'), contents);
     return { passed: false, exitCode: 23, elapsedMs: 1 };
   } }), /npm-1 failed/);
   assert.equal(calls, 1);
   const results = join(repository, '.tmp/e2e-benchmark/results');
   const receipt = JSON.parse(readFileSync(join(results, readdirSync(results)[0], 'benchmark.json'), 'utf8'));
+  for (const [file, contents] of localFiles) {
+    assert.equal(receipt.inputSha256[file], createHash('sha256').update(contents).digest('hex'));
+  }
   assert.equal(receipt.passed, false);
   assert.equal(receipt.applicationQualified, false);
   assert.equal(receipt.samples[0].exitCode, 23);

@@ -9,6 +9,12 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
+const fixtureFiles = [
+  'package.json', 'package-lock.json', 'install-browsers.mjs',
+  'compat/vercel-execa/package.json', 'compat/vercel-execa/index.cjs',
+  'compat/vercel-xdg/package.json', 'compat/vercel-xdg/index.cjs',
+];
+
 export function parseArgs(args) {
   if (!args.length) return 3;
   if (args.length === 2 && args[0] === '--runs' && /^[1-5]$/.test(args[1])) return Number(args[1]);
@@ -60,7 +66,7 @@ export function benchmark(runs, { repository = root, npmCli = process.env.npm_ex
     schemaVersion: 1, purpose: 'installation-benchmark', applicationQualified: false,
     sourceRevision: sha.stdout.trim(), node: process.version,
     npmVersion: process.env.npm_config_user_agent?.match(/\bnpm\/([^\s]+)/)?.[1] ?? null,
-    inputSha256: Object.fromEntries(['package.json', 'package-lock.json', 'install-browsers.mjs', 'benchmark-setup.mjs'].map(file =>
+    inputSha256: Object.fromEntries([...fixtureFiles, 'benchmark-setup.mjs'].map(file =>
       [file, createHash('sha256').update(readFileSync(join(tool, file))).digest('hex')])),
     platform: process.platform, osRelease: release(), logicalCpus: cpus().length,
     lockSha256: createHash('sha256').update(readFileSync(join(tool, 'package-lock.json'))).digest('hex'),
@@ -83,11 +89,13 @@ export function benchmark(runs, { repository = root, npmCli = process.env.npm_ex
   try {
     for (let repeat = 1; repeat <= runs; repeat++) {
       const fixture = join(workspace, `e2e-${repeat}`);
-      mkdirSync(fixture);
-      for (const file of ['package.json', 'package-lock.json', 'install-browsers.mjs'])
-        copyFileSync(join(tool, file), join(fixture, file));
+      for (const file of fixtureFiles) {
+        const target = join(fixture, file);
+        mkdirSync(dirname(target), { recursive: true });
+        copyFileSync(join(tool, file), target);
+      }
       // npm's explicit cache argument avoids differences in inherited config.
-      run(`npm-${repeat}`, ['ci', '--prefix', fixture, '--cache', join(workspace, 'npm-cache')], process.env);
+      run(`npm-${repeat}`, ['ci', '--prefix', fixture, '--install-links=false', '--cache', join(workspace, 'npm-cache')], process.env);
       const require = createRequire(join(fixture, 'package.json'));
       const engine = require.resolve('@e2e-dev/web');
       const core = createRequire(engine).resolve('playwright-core/package.json');

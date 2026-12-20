@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { assertCleanSource, assertMetroRoot, assertDeviceBinding, assertPendingAttempt } from './iphone-sandbox-guards.ts';
+import { withPrivateDriver } from './native-driver.mjs';
+import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, realpathSync, unlinkSync } from 'node:fs';
@@ -47,7 +49,6 @@ const campaignId = options.resume ? JSON.parse(readFileSync(join(evidence, 'phys
 if (options.resume) assertPendingAttempt(JSON.parse(readFileSync(join(evidence, 'physical-flow-state.json'), 'utf8')).purchaseAttempt, options.resume, campaignId, ownerId, initialSource.revision);
 const cli = join(root, 'tools/e2e/node_modules/e2e/dist/cli/bin.js');
 Object.assign(env, {
-  AGENT_DEVICE_STATE_DIR: join(evidence, 'agent-device'),
   E2E_OWNER_IPHONE_SANDBOX_ACK: 'OWNER_APPROVED_APPLE_SANDBOX',
   E2E_IPHONE_ALLOW_PURCHASE: options.allowPurchase ? 'true' : 'false',
   E2E_IPHONE_EVIDENCE: evidence,
@@ -93,15 +94,16 @@ if (!options.list) {
     startedAt: new Date().toISOString(), sourceRevision: initialSource.revision, sourceProfileSha256: initialSource.profileSha256, metroWorktreeVerified: true, deviceNameAndUdidVerified: true, campaignId,
     output: env.E2E_OUTPUT, candidate: { bundle: app.bundleIdentifier, version: app.version, build: app.bundleVersion, builtByDeveloper: true },
     mock: false, store: 'Apple App Store sandbox', selectedTests: ['--grep', options.grep], allowPurchase: options.allowPurchase,
-    localTestSourceSha256: Object.fromEntries(['tools/e2e/run-iphone-sandbox-local.mjs', 'tools/e2e/iphone-sandbox-guards.ts', 'tools/e2e/e2e.iphone-sandbox.config.ts', 'tools/e2e/tests/dreamer.iphone-sandbox.e2e.ts'].map(path => [path, createHash('sha256').update(readFileSync(join(root, path))).digest('hex')])),
+    localTestSourceSha256: Object.fromEntries(['tools/e2e/run-iphone-sandbox-local.mjs', 'tools/e2e/native-driver.mjs', 'tools/e2e/iphone-sandbox-guards.ts', 'tools/e2e/e2e.iphone-sandbox.config.ts', 'tools/e2e/tests/dreamer.iphone-sandbox.e2e.ts'].map(path => [path, createHash('sha256').update(readFileSync(join(root, path))).digest('hex')])),
   };
   mkdirSync(join(evidence, 'invocations'), { recursive: true });
   writeFileSync(join(evidence, 'invocations', `${Date.now()}.json`), JSON.stringify(out, null, 2));
   writeFileSync(join(evidence, 'e2e-invocation.json'), JSON.stringify(out, null, 2));
 }
-const child = spawn(process.execPath, [cli, options.list ? 'list' : 'run', '--config', 'e2e.iphone-sandbox.config.ts', '--grep', options.grep], { cwd: join(root, 'tools/e2e'), env, stdio: 'inherit' });
-child.on('error', error => { console.error(error.message); process.exitCode = 3; });
-child.on('exit', (code, signal) => {
+const cwd = join(root, 'tools/e2e');
+async function run() {
+  const child = spawn(process.execPath, [cli, options.list ? 'list' : 'run', '--config', 'e2e.iphone-sandbox.config.ts', '--grep', options.grep], { cwd, env, stdio: 'inherit' });
+  const [code, signal] = await once(child, 'exit');
   let sourceStable = true;
   if (!options.list) {
     try { const after = sourceIdentity(); assertCleanSource(after.status); assert.equal(after.revision, initialSource.revision); assert.equal(after.profileSha256, initialSource.profileSha256); }
@@ -109,4 +111,11 @@ child.on('exit', (code, signal) => {
     writeFileSync(join(evidence, 'invocations', `${Date.now()}-completion.json`), JSON.stringify({ campaignId, sourceRevision: initialSource.revision, sourceStable, sdkExitCode: code, signal }));
   }
   process.exitCode = !sourceStable || signal ? 3 : (code ?? 3);
-});
+}
+try {
+  if (options.list) await run();
+  else await withPrivateDriver({ cwd, env, stateRoot: evidence }, run);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 3;
+}

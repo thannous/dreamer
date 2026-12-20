@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acquireSimlock, needsSimlock } from './simlock-native.mjs';
+import { nativeDriver, withPrivateDriver } from './native-driver.mjs';
 
 const driver = fileURLToPath(new URL('./simlock-driver.mjs', import.meta.url));
 const fixture = `#!/usr/bin/env node
@@ -161,6 +162,49 @@ for (const platform of ['ios', 'android']) test(`${platform}: scopes the device 
   assert.ok(lease.includes('--bind-pid'));
   assert.equal(lease.includes('--allow-download'), false);
   assert.deepEqual(invocations.at(-1), ['release', 'lse_ours']);
+});
+
+test('a standalone driver cleans up after an SDK failure without using the inherited daemon', async t => {
+  const { root, env } = setup(t);
+  const cwd = fileURLToPath(new URL('.', import.meta.url));
+  env.HOME = root;
+  env.AGENT_DEVICE_STATE_DIR = root;
+  env.AGENT_DEVICE_DAEMON_BASE_URL = 'https://example.invalid';
+  env.AGENT_DEVICE_DAEMON_AUTH_TOKEN = 'fixture';
+  await assert.rejects(withPrivateDriver({ cwd, env, stateRoot: root }, async () => {
+    assert.notEqual(env.AGENT_DEVICE_STATE_DIR, root);
+    assert.equal(env.AGENT_DEVICE_DAEMON_BASE_URL, undefined);
+    assert.equal(env.AGENT_DEVICE_DAEMON_AUTH_TOKEN, undefined);
+    assert.equal(existsSync(join(env.AGENT_DEVICE_STATE_DIR, 'daemon.json')), true);
+    throw new Error('SDK_FAILURE');
+  }), /SDK_FAILURE/);
+  assert.equal(existsSync(env.AGENT_DEVICE_STATE_DIR), false);
+  assert.equal(existsSync(root), true);
+});
+
+test('android: the Node client attaches to the leased agent-device daemon through the shim', async t => {
+  const { root, env, events } = setup(t);
+  const cwd = fileURLToPath(new URL('.', import.meta.url));
+  env.HOME = root;
+  env.ANDROID_HOME = env.ANDROID_SDK_ROOT = phoneSdk(root, events);
+  const handle = await acquireSimlock({ platform: 'android', env, shimDirectory: join(cwd, 'simlock-bin') });
+  const state = env.AGENT_DEVICE_STATE_DIR;
+  const agent = nativeDriver({ cwd, env, leased: true });
+  try {
+    const { createAgentDeviceClient } = await import('agent-device');
+    const client = createAgentDeviceClient({ session: 'shim-check' }, { host: { cwd, env } });
+    await assert.rejects(client.devices.list({ platform: 'android' }), error => error.details?.reason === 'daemon-not-running');
+    await agent.start();
+    await client.devices.list({ platform: 'android' });
+    const invocations = calls(events);
+    assert.equal(invocations.some(args => args[0] === 'phone-adb'), false);
+    assert.ok(invocations.some(args => args[0] === 'adb' && args[1] === '--lease' && args[2] === 'lse_ours' && args.includes('devices')));
+  } finally {
+    const stopped = agent.stop();
+    await handle.release({ preserveState: stopped.status !== 0 });
+    assert.equal(stopped.status, 0, stopped.stderr);
+    assert.equal(existsSync(state), false);
+  }
 });
 
 test('android: agent-device reaches adb only through the shim, which keeps the real SDK for Simlock', async t => {
