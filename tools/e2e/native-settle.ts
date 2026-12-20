@@ -26,7 +26,7 @@ export const sameBox = (a: Box, b: Box) => !!a && !!b
   && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1;
 
 /** Waits until two reads of a control, `quietMs` apart, find it at the same place and size. */
-export async function waitUntilStill(control: Locator, quietMs = 400) {
+export async function waitUntilStill(control: Locator, quietMs = 400): Promise<Box> {
   let last: Box = null;
   await expect.poll(async () => {
     const box = await control.boundingBox();
@@ -34,6 +34,15 @@ export async function waitUntilStill(control: Locator, quietMs = 400) {
     last = box;
     return still;
   }, { intervals: [quietMs], timeout: 10_000, message: 'the control never held still' }).toBe(true);
+  return last;
+}
+
+export function controlCenter(box: Box) {
+  if (!box || ![box.x, box.y, box.width, box.height].every(Number.isFinite)
+    || box.x < 0 || box.y < 0 || box.width <= 0 || box.height <= 0) {
+    throw new Error('The control has invalid geometry.');
+  }
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 /**

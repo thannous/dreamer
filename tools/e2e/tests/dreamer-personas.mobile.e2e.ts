@@ -1,5 +1,6 @@
 import { test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
+import { leaveGuidedStories } from '../dreamer-native-fixtures';
 import { readingScrollArea } from '../native-settle';
 
 // e2e 0.23 throws ACTION_FAILED when a button exposes no value; read that as collapsed.
@@ -51,10 +52,7 @@ if (process.env.E2E_PERSONAS === '1') {
       throw new Error('Personas may reset only the identified persistent mock QA app.');
     await app.clearState();
     await tap(screen, 'btn.onboarding.intro.next');
-    if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
-      await tap(screen, 'btn.onboarding.feature.close');
-      await screen.getByRole('button', /^(Quitter|Leave|Sair|Salir|Esci|Verlassen)$/, { visible: true }).tap();
-    }
+    await leaveGuidedStories(screen);
     await tap(screen, 'btn.onboarding.skip');
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await home(screen);

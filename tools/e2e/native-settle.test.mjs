@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sameBox, readingScrollArea } from './native-settle.ts';
+import { sameBox, readingScrollArea, controlCenter } from './native-settle.ts';
 
 test('a native control holds still only at the same place and size, within a pixel', () => {
   const box = { x: 16, y: 412.33, width: 343, height: 62 };
@@ -12,6 +12,15 @@ test('a native control holds still only at the same place and size, within a pix
   // The first read has nothing to compare with; a control without geometry cannot be tapped.
   assert.equal(sameBox(null, box), false);
   assert.equal(sameBox(box, null), false);
+});
+
+test('a sheet tap uses the measured center and refuses unusable geometry', () => {
+  const box = { x: 362.5, y: 179, width: 46.25, height: 44 };
+  assert.deepEqual(controlCenter(box), { x: 385.625, y: 201 });
+  for (const invalid of [null, { ...box, x: NaN }, { ...box, y: -2 },
+    { ...box, width: 0 }, { ...box, height: Infinity }, { ...box, height: -1 }]) {
+    assert.throws(() => controlCenter(invalid), /geometry/);
+  }
 });
 
 test('the first swipe on a dream cover needs no dock and the next swipe stays above it', async () => {
