@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { openApp } from '../test-support/open-app';
-import { homeTileSwipe, readingScrollArea, tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
+import { controlCenter, homeTileSwipe, readingScrollArea, tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, restoreDeviceSettings, billingSettings, billingTap, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch, waitForIosTopics } from '../dreamer-native-fixtures';
 
 // The play button can be live while the dialog has black icons on midnight.
@@ -46,6 +46,14 @@ afterEach(async () => {
     originalSize = undefined;
   }
 });
+
+function enlargeSimulatorText() {
+  const current = simulatorTextSize();
+  if (!current || current === 'unknown' || current === 'unsupported') throw new Error('Unknown text size.');
+  originalSize = current;
+  simulatorTextSize('extra-extra-large');
+  expect(simulatorTextSize()).toBe('extra-extra-large');
+}
 
 async function prepareBackgrounds({ app, screen, platform }: NativeBackgroundFixtures, mode: 'light' | 'dark') {
   await openApp(app);
@@ -123,11 +131,7 @@ test('Dreamer Explorer keeps both ritual actions reachable with enlarged text', 
   skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.'
     : FLEET_PHONE ? PHONE_SETTINGS_SKIP : false,
 }, async ({ app, screen, device, platform }) => {
-  const current = simulatorTextSize();
-  if (!current || current === 'unknown' || current === 'unsupported') throw new Error('Unknown text size.');
-  originalSize = current;
-  simulatorTextSize('extra-extra-large');
-  expect(simulatorTextSize()).toBe('extra-extra-large');
+  enlargeSimulatorText();
   await prepareBackgrounds({ app, screen, device, platform }, 'light');
   const visible = (id: string) => screen.getByTestId(id, { visible: true });
   await visible('tab.home').tap();
@@ -144,9 +148,13 @@ test('Dreamer Explorer keeps both ritual actions reachable with enlarged text', 
   await app.screenshot('native-explorer-large-text');
   await tapWhenStill(visible('explorer-change-ritual'));
   const close = visible('ritual-picker-close');
-  await expect(close).toBeVisible();
-  await tapWhenStill(close);
+  // As in leaveGuidedStories, the iOS driver can mistake the sheet's
+  // dimmer for an overlay. Send one touch to the measured close button.
+  await expect(close).toHaveCount(1);
+  await expect(close).toBeEnabled();
+  await screen.tapAt(controlCenter(await waitUntilStill(close)));
   await waitForNativeDismissal(close);
+  await expect(visible('screen.explore')).toBeVisible();
   await tapWhenStill(visible('btn.explorer.ritual'));
   await expect(screen.getByText('Rêver', { exact: true, visible: true }).first()).toBeVisible();
 });
@@ -259,11 +267,7 @@ for (const mode of ['light', 'dark'] as const) {
     // Reproduce the original light page at its usual size, then stress the same
     // crossing in dark mode with Dynamic Type two steps above the default.
     if (platform === 'ios' && mode === 'dark') {
-      const current = simulatorTextSize();
-      if (!current || current === 'unknown' || current === 'unsupported') throw new Error('Unknown text size.');
-      originalSize = current;
-      simulatorTextSize('extra-extra-large');
-      expect(simulatorTextSize()).toBe('extra-extra-large');
+      enlargeSimulatorText();
     }
     await prepareBackgrounds({ app, screen, device, platform }, mode);
     const visible = (id: string) => screen.getByTestId(id, { visible: true });
