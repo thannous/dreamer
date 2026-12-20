@@ -380,7 +380,7 @@ for (const mode of ['light', 'dark'] as const) {
   });
 }
 
-test('contextual backgrounds remain usable on narrow and desktop screens with a failed image', async ({ page }, info) => {
+test('contextual backgrounds remain usable on narrow and desktop screens', async ({ page }, info) => {
   await start(page);
   for (const mode of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -401,10 +401,15 @@ test('contextual backgrounds remain usable on narrow and desktop screens with a 
       await page.getByTestId('input.dreamTranscript').fill('');
     }
   }
+});
+
+// Explorer uses the same painting for the collection. A fresh browser context
+// ensures the paywall actually requests it instead of using a cached image.
+test('contextual backgrounds keep Plus usable when the night painting fails', async ({ page }, info) => {
+  await start(page);
+  await theme(page, 'dark');
   let aborted = 0;
   await page.route('**/*observatory-v1*', async route => { aborted++; await route.abort(); });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByTestId('tab.home').filter({ visible: true }).click();
   await page.getByTestId('btn.header.home.settings').click();
   await page.getByTestId('quick-settings.all').click();
   await page.getByTestId('settings-section-subscription').click();

@@ -5,6 +5,16 @@ import { Image, View } from 'react-native';
 const WASH = require('@/assets/images/journal-wash.webp');
 const fill = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
 
+// The moon can sit behind the wordmark or the title, depending on the crop.
+// Keep the wash local to the text and clear it before the centre of an open sky.
+export function JournalHeaderShade({ paper, height }: { paper: string; height: number }) {
+  return (
+    <LinearGradient pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
+      colors={[paper + '54', paper + '6E', paper + '00']} locations={[0, 0.53, 1]}
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height }} />
+  );
+}
+
 /**
  * One alpha-only edge shared by all watercolours. It never uses the reader's image
  * as a mask. The source, its cache key and the full-screen view stay untouched.

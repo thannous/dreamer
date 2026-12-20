@@ -19,7 +19,7 @@ export function JournalSeparator({ testID, betweenCards = false }: { testID: str
       start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
       style={{
         alignSelf: 'center', width: width < TABLET_BREAKPOINT ? width * 0.9 : '90%',
-        height: 1,
+        maxWidth: '100%', height: 1,
         // A card already leaves 48 pt above the line. Rows have their own vertical padding.
         marginTop: betweenCards ? 11 : 8,
         marginBottom: betweenCards ? (light ? 31 : 30) : 8,

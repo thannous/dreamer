@@ -115,6 +115,7 @@ import {
   saveRecordingVoiceHintCompleted,
   saveRecordingInputModePreference,
 } from '@/apps/dreamer/core/preferences';
+import { JournalHeaderShade } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
 import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
@@ -2025,9 +2026,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     <>
       <View style={[styles.page, { backgroundColor: ink.paper }]}>
         {!isDesktopWeb && !isCompactLandscape ? (
-          <View pointerEvents="none" style={styles.skyFrame}>
+          // On short screens the title sits at the top of the painting, above its bottom fade.
+          <View pointerEvents="none" style={[styles.skyFrame, shortPortrait && { opacity: 0.56 }]}>
             <NightSkyBand background={ink.paper} scene="capture" pinned fixed
               height={paintingHeight} fadeEnd={paintingHeight - 16} immersive={!captureStage || hasReplies} />
+            {!ink.light && !shortPortrait ? (
+              <JournalHeaderShade paper={ink.paper} height={Math.min(paintingHeight, insets.top + 112)} />
+            ) : null}
           </View>
         ) : null}
         {/* The desktop sidebar leads everywhere. Keep a back control only

@@ -139,7 +139,8 @@ async function selectTheme(page: Page, theme: 'light' | 'dark' | 'auto') {
 
 async function expectWithinScreen(page: Page, ids: string[]) {
   for (const id of ids) {
-    await expect.poll(() => page.getByTestId(id).evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await expect.poll(() => page.getByTestId(id).evaluate(element => element.scrollWidth - element.clientWidth),
+      { message: `${id} should fit within its available width` }).toBeLessThanOrEqual(0);
   }
 }
 
@@ -835,6 +836,6 @@ test('the next star waits for today’s dream, opens the capture, and the new dr
     await expect(page.getByTestId('trends.sky.lens.emotions')).toHaveText('Gefühle');
     await page.getByTestId('trends.sky.lens.emotions').click();
     await expectFiltersAboveMap(page);
-    await artifact(page, info, 'sky-long-labels-de-320', ['trends.section.sky', 'trends.sky.axis', 'trends.sky.legend', 'trends.sky.lens']);
+    await artifact(page, info, 'sky-long-labels-de-320', ['trends.section.sky', 'trends.sky.moon_letter', 'trends.sky.axis', 'trends.sky.legend', 'trends.sky.lens']);
   });
 }

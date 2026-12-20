@@ -119,7 +119,8 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
   }, [bringIntoView, print]);
   const map = hasStars && chart ? <TrendsSky {...timeline} onScreen={onScreen && !covered} /> : null;
   return (
-    <View testID="trends.section.sky" className="gap-3">
+    // The canvas spans the page. Keep labels inset within that same width.
+    <View testID="trends.section.sky" className="-mx-5 gap-3 px-5">
       {hasStars && !skyTitleInHeader ? (
         <Text accessibilityRole="header" className="text-center font-display text-[27px] leading-[34px]"
           style={{ color: paper.title }}>{t('trends.section.sky')}</Text>

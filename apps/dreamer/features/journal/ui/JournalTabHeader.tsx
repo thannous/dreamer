@@ -9,6 +9,7 @@ import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { JournalHeaderShade } from './JournalPaintingEdge';
 import { journalAppearance } from './journalAppearance';
 
 /** The painting ends on the same paper as the reading below, including at dawn and dusk. */
@@ -32,7 +33,10 @@ export function JournalTabHeader({ scene, titleKey, settingsTestID, leadingSlot,
   return (
     <View>
       <NightSkyBand scene={scene} background={appearance.paper} height={paintingEnd + 32}
-        fadeEnd={paintingEnd} fadeOnScroll={false} />
+        fadeEnd={paintingEnd} immersive fadeOnScroll={false} />
+      {!appearance.light ? (
+        <JournalHeaderShade paper={appearance.paper} height={insets.top + (openPainting ? 112 : 168)} />
+      ) : null}
       <NoctaliaScreenHeader
         scene={scene}
         backdrop={false}
