@@ -138,6 +138,7 @@ import React, { memo, useCallback, useEffect, useEffectEvent, useLayoutEffect, u
 import {
   ActivityIndicator,
   Alert,
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
@@ -413,6 +414,17 @@ export function JournalDetailScreen() {
     else if (destination === 'trends') router.dismissTo('/(tabs)/statistics');
     else router.dismissTo('/(tabs)/journal');
   }, [arrivedFromSeal, route.fromSky, route.returnTo]);
+  // The restored page sits above the sky. Android Back must leave the book
+  // through the same exit as its arrow, even before the page has been drawn.
+  const readingFocused = useOnScreen();
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !readingFocused || route.fromSky !== '1') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      exitReading();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [exitReading, readingFocused, route.fromSky]);
 
   // Turning a page stays on this screen: the page's own arrival and offers do not follow it.
   const turnTo = useCallback((target: DreamAnalysis) => {

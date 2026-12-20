@@ -74,6 +74,7 @@ const mockDeleteDream = jest.fn();
 const mockSetParams = jest.fn();
 const mockStoryScrollTo = jest.fn();
 let mockStorySize: (width: number, height: number) => void;
+let mockReadingFocused = true;
 let mockSearchParams: { id: string; fromSky?: string; storyY?: string; returnTo?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string } = { id: '42', saved: '1' };
 const mockCategorizeDream = jest.fn();
 const mockApplyDreamCategorization = jest.fn(async (_dream: unknown, _result: unknown) => undefined);
@@ -156,6 +157,7 @@ jest.mock('react-native', () => {
     AppState: { currentState: 'active', addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
     ActivityIndicator: () => <div role="progressbar" />,
     Alert: { alert: jest.fn() },
+    BackHandler: { addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
     Keyboard: {
       addListener: (event: string, listener: (event: MockKeyboardEvent) => void) => {
         const listeners = mockKeyboardListeners.get(event) ?? new Set();
@@ -205,6 +207,7 @@ jest.mock('expo-router', () => ({
     setParams: mockSetParams,
   },
   useLocalSearchParams: () => mockSearchParams,
+  useIsFocused: () => mockReadingFocused,
 }));
 
 jest.mock('expo-haptics', () => ({
@@ -528,6 +531,8 @@ const { default: JournalDetailScreen } = require('@/app/journal/[id]');
 describe('journal detail saved confirmation route', () => {
   beforeEach(() => {
     mockAnnounceForAccessibility.mockClear();
+    mockReadingFocused = true;
+    require('react-native').BackHandler.addEventListener.mockClear();
     mockThemeMode = 'dark';
     mockCategorizeDream.mockReset();
     mockHasAiConsent.mockReset();
@@ -705,6 +710,35 @@ describe('journal detail saved confirmation route', () => {
     fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
     expect(router.dismissTo).toHaveBeenCalledWith(destination);
     expect(router.back).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { returnTo: 'home', destination: '/(tabs)' },
+    { returnTo: undefined, destination: '/(tabs)/journal' },
+  ])('routes Android Back from a star to $destination only while the reading is focused', ({ returnTo, destination }) => {
+    const { router } = require('expo-router');
+    const { BackHandler, Platform } = require('react-native');
+    Platform.OS = 'android';
+    router.canGoBack.mockReturnValue(true);
+    mockSearchParams = { id: '42', returnTo };
+    const view = render(<JournalDetailScreen />);
+    const listen = BackHandler.addEventListener;
+    expect(listen).not.toHaveBeenCalled();
+    mockSearchParams = { ...mockSearchParams, fromSky: '1' };
+    view.rerender(<JournalDetailScreen />);
+    expect(listen).toHaveBeenCalledWith('hardwareBackPress', expect.any(Function));
+    mockReadingFocused = false;
+    view.rerender(<JournalDetailScreen />);
+    expect(listen.mock.results[0].value.remove).toHaveBeenCalledTimes(1);
+    expect(listen).toHaveBeenCalledTimes(1);
+    mockReadingFocused = true;
+    view.rerender(<JournalDetailScreen />);
+    expect(listen).toHaveBeenCalledTimes(2);
+    expect(listen.mock.calls[1][1]()).toBe(true);
+    expect(router.dismissTo).toHaveBeenCalledWith(destination);
+    expect(router.back).not.toHaveBeenCalled();
+    view.unmount();
+    expect(listen.mock.results[1].value.remove).toHaveBeenCalledTimes(1);
   });
 
   it('returns to Today when a pending analysis prompt reappears during a reading', async () => {
