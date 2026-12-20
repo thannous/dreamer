@@ -101,6 +101,49 @@ async function readAtlasBlocks(path: string) {
   };
 }
 
+test('French symbol readings keep natural titles when shared', async ({ app, browser }) => {
+  for (const [slug, opening] of [
+    ['argent', 'Rêver d’argent'],
+    ['abandon', 'Rêver d’abandon'],
+    ['hotel', 'Rêver d’hôtel'],
+    ['hibou', 'Rêver de hibou'],
+    ['noel', 'Rêver de Noël'],
+  ]) {
+    await app.open('/fr/symboles/' + slug + '.html');
+    const titles = await browser.evaluate(() => ({
+      tab: document.title,
+      og: document.querySelector('meta[property="og:title"]')?.getAttribute('content') ?? null,
+      twitter: document.querySelector('meta[name="twitter:title"]')?.getAttribute('content') ?? null,
+    }));
+    expect(titles.tab.replace(/\s+/g, ' ').startsWith(opening + ' '), slug).toBe(true);
+    expect(titles.tab, slug).toBe(titles.og + ' | Noctalia');
+    expect(titles.twitter, slug).toBe(titles.og);
+  }
+});
+
+test('French symbol readings keep the Christmas variations and FAQ in a shorter entry', async ({ app, browser }) => {
+  await app.open('/fr/symboles/noel.html');
+  const reading = await browser.evaluate(() => {
+    const paragraphs = Array.from(document.querySelectorAll('#lecture .prose > p:not(.atlas-method)'));
+    const faq = Array.from(document.querySelectorAll('#faq .symbol-faq-card p'), node => node.textContent!.trim());
+    const schema = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+      .map(node => JSON.parse(node.textContent!)).find(node => node['@type'] === 'FAQPage');
+    return {
+      paragraphs: paragraphs.map(node => node.textContent!.trim().split(/\s+/).length),
+      variations: document.querySelectorAll('#variations .variation-card').length,
+      faq,
+      answers: schema.mainEntity.map((item: { acceptedAnswer: { text: string } }) => item.acceptedAnswer.text),
+      text: document.querySelector('main')!.textContent!.replace(/\s+/g, ' '),
+    };
+  });
+  expect(reading.paragraphs.length).toBeGreaterThan(1);
+  expect(Math.max(...reading.paragraphs)).toBeLessThan(60);
+  expect(reading.variations).toBe(6);
+  expect(reading.faq.length).toBe(4);
+  expect(reading.faq).toEqual(reading.answers);
+  expect(reading.text).not.toMatch(/pas une règle|pas des prédictions|ne prédit|pas un sens universel/i);
+});
+
 // Two balanced groups keep the two longest journeys runnable in parallel.
 // Derive both from the same approved list so a new page cannot fall between groups.
 const middle = Math.ceil(ATLAS_PAGES.length / 2);

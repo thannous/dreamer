@@ -477,8 +477,14 @@ function aliasCurationPage(page) {
 
 function generateMetaTitle(symbol, i18n, lang) {
   const template = i18n[lang].meta_title_template;
-  const name = symbol[lang].seoTitle || symbol[lang].name;
-  return template.replace(/{symbol}/g, name);
+  const { name, seoTitle } = symbol[lang];
+  if (lang === 'fr') {
+    // Catalog labels are capitalized in the index. Keep authored phrases such as Noël intact.
+    const subject = seoTitle || name.toLocaleLowerCase('fr');
+    const elide = /^(?:[aeiouàâäéèêëîïôöùûüœ]|hôpital|hôtel|horloge)/iu.test(subject);
+    return template.replace('de {symbol}', (elide ? 'd’' : 'de ') + subject);
+  }
+  return template.replace(/{symbol}/g, seoTitle || name);
 }
 
 // Truncate a meta description to a maximum length, cutting at the last sentence or word boundary

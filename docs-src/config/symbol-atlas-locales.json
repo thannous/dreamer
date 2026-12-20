@@ -166,7 +166,7 @@
   "symbols": {
     "tiger": {
       "fr": {
-        "caveat": "Ce sont des pistes à confronter à votre vie actuelle",
+        "caveat": null,
         "scenes": {
           "poursuite": {
             "variation": "Un tigre qui attaque ou vous poursuit",
@@ -288,7 +288,7 @@
     },
     "snake": {
       "fr": {
-        "caveat": "Ce sont des associations fréquentes, pas des règles",
+        "caveat": null,
         "scenes": {
           "morsure": {
             "variation": "Être mordu par un serpent",
@@ -600,7 +600,7 @@
     },
     "house": {
       "fr": {
-        "caveat": "Ce sont des pistes à confronter à votre vie actuelle",
+        "caveat": null,
         "scenes": {
           "inconnue": {
             "variation": "Une maison inconnue ou étrange",
@@ -704,7 +704,7 @@
     },
     "falling": {
       "fr": {
-        "caveat": "Un rêve de chute ne prédit ni accident ni échec",
+        "caveat": null,
         "scenes": {
           "hauteur": {
             "variation": "Tomber d'une hauteur",
