@@ -28,6 +28,7 @@ const translations: Record<string, string> = {
     "journal.detail.analysis_options": "View analysis options",
     "navigation.back": "Back",
     "journal.detail.save_edit": "Save",
+    "journal.detail.story_required": "Write your story to save it. Cancel to keep the previous version.",
     "journal.detail.quota_hint.loading": "Checking credits…",
     "journal.detail.quota_hint.empty": "No credit available for this action. Your dream stays in your journal.",
     "journal.detail.check_analysis": "Check analysis access",

@@ -28,6 +28,7 @@ const translations: Record<string, string> = {
     "journal.detail.analysis_options": "Ver opções de análise",
     "navigation.back": "Voltar",
     "journal.detail.save_edit": "Salvar",
+    "journal.detail.story_required": "Escreva seu relato para salvar. Toque em «Cancelar» para manter a versão anterior.",
     "journal.detail.quota_hint.loading": "Verificando créditos…",
     "journal.detail.quota_hint.empty": "Não há créditos disponíveis para esta ação. O sonho continua no diário.",
     "journal.detail.check_analysis": "Verificar acesso à análise",
