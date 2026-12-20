@@ -259,7 +259,7 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="O app em seis pontos">
                 <div><dt>Registro</dt><dd>Por voz ou por texto</dd></div>
-                <div><dt>Offline</dt><dd>Texto e voz</dd></div>
+                <div><dt>Offline</dt><dd>Texto e ditado se disponível</dd></div>
                 <div><dt>Análise</dt><dd>Símbolos, emoções, temas</dd></div>
                 <div><dt>Imagem</dt><dd>Uma ilustração da cena</dd></div>
                 <div><dt>Grátis</dt><dd>Registros ilimitados</dd></div>

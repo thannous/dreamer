@@ -259,7 +259,7 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="L’app in sei punti">
                 <div><dt>Inserimento</dt><dd>A voce o per iscritto</dd></div>
-                <div><dt>Offline</dt><dd>Testo e voce</dd></div>
+                <div><dt>Offline</dt><dd>Testo e dettatura se disponibile</dd></div>
                 <div><dt>Analisi</dt><dd>Simboli, emozioni, temi</dd></div>
                 <div><dt>Immagine</dt><dd>Un’illustrazione della scena</dd></div>
                 <div><dt>Gratis</dt><dd>Registrazioni illimitate</dd></div>

@@ -259,7 +259,7 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="La app en seis puntos">
                 <div><dt>Entrada</dt><dd>Por voz o por escrito</dd></div>
-                <div><dt>Sin conexión</dt><dd>Texto y voz</dd></div>
+                <div><dt>Sin conexión</dt><dd>Texto y dictado si está disponible</dd></div>
                 <div><dt>Análisis</dt><dd>Símbolos, emociones, temas</dd></div>
                 <div><dt>Imagen</dt><dd>Una ilustración de la escena</dd></div>
                 <div><dt>Gratis</dt><dd>Grabaciones ilimitadas</dd></div>

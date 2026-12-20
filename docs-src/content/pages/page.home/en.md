@@ -260,7 +260,7 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="The app in six points">
                 <div><dt>Capture</dt><dd>Voice or text</dd></div>
-                <div><dt>Offline</dt><dd>Writing and voice</dd></div>
+                <div><dt>Offline</dt><dd>Typing and dictation where supported</dd></div>
                 <div><dt>Analysis</dt><dd>Symbols, emotions, themes</dd></div>
                 <div><dt>Image</dt><dd>An illustration of the scene</dd></div>
                 <div><dt>Free</dt><dd>Unlimited recordings</dd></div>

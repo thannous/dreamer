@@ -1168,7 +1168,7 @@ test('the French homepage offers iPhone and Android downloads at both ends of th
   // A narrow window alone says nothing about the visitor's operating system.
   await expect(browser.locator('.oh-hero-cta .store-secondary')).toHaveCount(0);
   await expect(browser.locator('main')).not.toContainText('diagnostic');
-  await expect(browser.locator('.oh-specs')).toContainText('Écriture et voix');
+  await expect(browser.locator('.oh-specs')).toContainText('Écriture et dictée si disponible');
   await expect(browser.locator('.oh-specs')).toContainText('Chiffrées et privées');
   await expect(browser.locator('.oh-readout')).toHaveCount(0);
   const catalog = JSON.parse(readFileSync(new URL('../../../data/dream-symbols.json', import.meta.url), 'utf8'));

@@ -260,7 +260,7 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="L’application en six points">
                 <div><dt>Saisie</dt><dd>À la voix ou par écrit</dd></div>
-                <div><dt>Hors ligne</dt><dd>Écriture et voix</dd></div>
+                <div><dt>Hors ligne</dt><dd>Écriture et dictée si disponible</dd></div>
                 <div><dt>Analyse</dt><dd>Symboles, émotions, thèmes</dd></div>
                 <div><dt>Image</dt><dd>L’illustration de la scène</dd></div>
                 <div><dt>Gratuit</dt><dd>Enregistrements illimités</dd></div>
