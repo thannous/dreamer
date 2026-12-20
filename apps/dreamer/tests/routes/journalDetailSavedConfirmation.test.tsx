@@ -330,16 +330,28 @@ jest.mock('@/apps/dreamer/features/journal/share/DreamShareImage', () => ({
   }),
 }));
 
+// A closed native sheet is invisible to UI queries even when the route has mounted its host.
+const mockMountedSheets = new Set<string>();
+function mockSheet(name: string, renderSheet: (props: any) => React.ReactNode) {
+  return function MockSheet(props: any) {
+    React.useEffect(() => {
+      mockMountedSheets.add(name);
+      return () => { mockMountedSheets.delete(name); };
+    }, []);
+    return renderSheet(props);
+  };
+}
+
 // The composer as the screen drives it: what it offers and what the dreamer picks.
 jest.mock('@/apps/dreamer/features/journal/share/DreamShareSheet', () => ({
-  DreamShareSheet: ({ visible, onShare, onClose, painting, paintingPending, capturing }: any) => visible ? (
+  DreamShareSheet: mockSheet('share', ({ visible, onShare, onClose, painting, paintingPending, capturing }) => visible ? (
     <div data-testid="sheet.dreamShare" data-painting={painting} data-painting-pending={String(paintingPending)}
       data-capturing={String(capturing)}>
       <button data-testid="btn.dream.shareCard" onClick={() => onShare({ painting: true, title: true, date: true, text: 'quote' })}>Share the card</button>
       <button onClick={() => onShare({ painting: false, title: true, date: false, text: 'story' })}>Share my story without the illustration</button>
       <button onClick={onClose}>Close the composer</button>
     </div>
-  ) : null,
+  ) : null),
 }));
 
 jest.mock('@/apps/dreamer/features/journal/ui/ImageRetry', () => ({
@@ -354,12 +366,12 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalDetailSheets', () => ({
       <button onClick={onClose}>Dismiss offer</button>
     </div>
   ) : null,
-  AnalysisNoticeSheet: ({ visible, notice, onRetry }: any) => visible ? <div role="alert">{notice.message}{notice.retryable && <button onClick={onRetry}>Notice retry</button>}</div> : null,
-  DeleteConfirmSheet: ({ visible, onConfirm }: any) => visible ? <button onClick={onConfirm}>Confirm delete</button> : null,
-  ImageErrorSheet: () => null,
-  QuotaLimitSheet: ({ visible }: any) => visible ? <div data-testid="quota-limit" /> : null,
-  ReanalyzeSheet: ({ visible }: { visible: boolean }) => visible ? <div>journal.detail.reanalyze_prompt.title</div> : null,
-  ReplaceImageSheet: () => null,
+  AnalysisNoticeSheet: mockSheet('notice', ({ visible, notice, onRetry }) => visible ? <div role="alert">{notice.message}{notice.retryable && <button onClick={onRetry}>Notice retry</button>}</div> : null),
+  DeleteConfirmSheet: mockSheet('delete', ({ visible, onConfirm }) => visible ? <button onClick={onConfirm}>Confirm delete</button> : null),
+  ImageErrorSheet: mockSheet('imageError', () => null),
+  QuotaLimitSheet: mockSheet('quota', ({ visible }) => visible ? <div data-testid="quota-limit" /> : null),
+  ReanalyzeSheet: mockSheet('reanalyze', ({ visible }) => visible ? <div>journal.detail.reanalyze_prompt.title</div> : null),
+  ReplaceImageSheet: mockSheet('replace', () => null),
 }));
 
 jest.mock('@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard', () => ({
@@ -2122,15 +2134,24 @@ describe('native share card', () => {
     expect(require('react-native').Alert.alert).not.toHaveBeenCalled();
     expect((screen.getByTestId(TID.Button.DreamShare) as HTMLButtonElement).disabled).toBe(false);
   });
-  it('closes the composer without sharing anything', () => {
+  it('mounts only the requested sheet, keeps it for dismissal and reopens with current media', () => {
     require('react-native').Platform.OS = 'android';
     mockDreams = [buildDream({ imageUrl: 'https://cdn/image', isAnalyzed: true, analysisStatus: 'done' })];
     mockMedia = { imageUrl: 'https://cdn/image', loading: false, error: false, retry: mockRetryMedia };
-    render(<JournalDetailScreen />);
+    const { rerender } = render(<JournalDetailScreen />);
+    expect([...mockMountedSheets]).toEqual([]);
     fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
+    expect([...mockMountedSheets]).toEqual(['share']);
+    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://cdn/image');
     fireEvent.click(screen.getByText('Close the composer'));
     expect(screen.queryByTestId(TID.Sheet.DreamShare)).toBeNull();
+    expect([...mockMountedSheets]).toEqual(['share']);
     expect(screen.queryByTestId('share-composite')).toBeNull();
+    expect(mockShareComposite).not.toHaveBeenCalled();
+    mockMedia = { ...mockMedia, imageUrl: 'https://cdn/replacement' };
+    rerender(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
+    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://cdn/replacement');
     expect(mockShareComposite).not.toHaveBeenCalled();
   });
   // An illustration that cannot be shown no longer blocks sharing: the card goes without it

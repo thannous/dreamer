@@ -361,6 +361,14 @@ function ArrivalLater({ play, ready, children }: { play: boolean; ready: boolean
   return <Reveal key={ready ? 'named' : 'naming'} delay={ready ? 120 : ARRIVAL_NOT_YET} distance={6}>{children}</Reveal>;
 }
 
+// Each page mounts only the sheets it opens. Keep the host for its dismissal animation
+// and pass the current element through, including any new image or action on reopening.
+function OnDemandSheet({ children }: { children: React.ReactElement<{ visible: boolean }> }) {
+  const [opened, setOpened] = useState(false);
+  if (!opened && children.props.visible) setOpened(true);
+  return opened ? children : null;
+}
+
 export function JournalDetailScreen() {
   const route = useLocalSearchParams<{ id: string; returnTo?: string; fromSky?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[];
     recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; share?: string; edit?: string; fromTrendsPreview?: string; storyY?: string }>();
@@ -3590,31 +3598,37 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         {/* On two facing pages the painting flies across the binding, from the seal to the left-hand page. */}
         {spreadOpen ? coverFlightView : null}
 
-        <AnalysisNoticeSheet
-          visible={Boolean(analysisNotice)}
-          onClose={handleDismissAnalysisNotice}
-          notice={displayedAnalysisNotice}
-          onRetry={() => {
-            setAnalysisNotice(null);
-            const includeFirstImage = Boolean(user) && isAnalysisJobsEnabled() && !hasExistingImage && !dream.isAnalyzed;
-            void runAnalyze(includeFirstImage, false, displayedAnalysisNotice?.retryable);
-          }}
-        />
-        <ReplaceImageSheet
-          visible={showReplaceImageSheet}
-          onClose={handleDismissReplaceSheet}
-          onReplace={handleReplaceImage}
-          onKeep={handleKeepImage}
-          isLocked={isAnalysisLocked}
-        />
-        <ReanalyzeSheet
-          visible={showReanalyzeSheet}
-          onClose={handleDismissReanalyzeSheet}
-          onConfirm={handleConfirmReanalyze}
-          isLocked={isAnalysisLocked}
-          imagePolicy={reanalyzeImagePolicy}
-          onImagePolicyChange={handleReanalyzeImagePolicyChange}
-        />
+        <OnDemandSheet>
+          <AnalysisNoticeSheet
+            visible={Boolean(analysisNotice)}
+            onClose={handleDismissAnalysisNotice}
+            notice={displayedAnalysisNotice}
+            onRetry={() => {
+              setAnalysisNotice(null);
+              const includeFirstImage = Boolean(user) && isAnalysisJobsEnabled() && !hasExistingImage && !dream.isAnalyzed;
+              void runAnalyze(includeFirstImage, false, displayedAnalysisNotice?.retryable);
+            }}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <ReplaceImageSheet
+            visible={showReplaceImageSheet}
+            onClose={handleDismissReplaceSheet}
+            onReplace={handleReplaceImage}
+            onKeep={handleKeepImage}
+            isLocked={isAnalysisLocked}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <ReanalyzeSheet
+            visible={showReanalyzeSheet}
+            onClose={handleDismissReanalyzeSheet}
+            onConfirm={handleConfirmReanalyze}
+            isLocked={isAnalysisLocked}
+            imagePolicy={reanalyzeImagePolicy}
+            onImagePolicyChange={handleReanalyzeImagePolicyChange}
+          />
+        </OnDemandSheet>
         <Modal
           visible={isIllustrationFullscreen}
           transparent
@@ -3653,43 +3667,51 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             </PressableScale>
           </View>
         </Modal>
-        <DeleteConfirmSheet
-          visible={showDeleteSheet}
-          onClose={handleCloseDeleteSheet}
-          onConfirm={handleConfirmDelete}
-          isDeleting={isDeleting}
-        />
-        <QuotaLimitSheet
-          visible={showQuotaLimitSheet}
-          onClose={handleQuotaLimitDismiss}
-          onPrimary={handleQuotaLimitPrimary}
-          onSecondary={handleQuotaLimitDismiss}
-          tier={tier}
-          usageLimit={usage?.analysis.limit}
-          onDiscoverPlus={() => {
-            setAnalysisPrompt({ kind: 'closed' });
-            handleDiscoverPlus();
-          }}
-        />
-        <ImageErrorSheet
-          visible={Boolean(imageErrorMessage)}
-          onClose={handleDismissImageError}
-          onRetry={handleRetryImageError}
-          isRetrying={isRetryingImage}
-          message={imageErrorMessage}
-          canRetry={imageErrorCanRetry}
-          onManageSubscription={imageErrorNeedsSubscription ? () => {
-            setImageErrorMessage(null);
-            router.push('/settings?section=account');
-          } : undefined}
-        />
-        <DreamShareComposer
-          dream={dream}
-          visible={isShareSheetVisible}
-          onClose={closeShareSheet}
-          media={shareMedia}
-          locked={isAnalysisLocked}
-        />
+        <OnDemandSheet>
+          <DeleteConfirmSheet
+            visible={showDeleteSheet}
+            onClose={handleCloseDeleteSheet}
+            onConfirm={handleConfirmDelete}
+            isDeleting={isDeleting}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <QuotaLimitSheet
+            visible={showQuotaLimitSheet}
+            onClose={handleQuotaLimitDismiss}
+            onPrimary={handleQuotaLimitPrimary}
+            onSecondary={handleQuotaLimitDismiss}
+            tier={tier}
+            usageLimit={usage?.analysis.limit}
+            onDiscoverPlus={() => {
+              setAnalysisPrompt({ kind: 'closed' });
+              handleDiscoverPlus();
+            }}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <ImageErrorSheet
+            visible={Boolean(imageErrorMessage)}
+            onClose={handleDismissImageError}
+            onRetry={handleRetryImageError}
+            isRetrying={isRetryingImage}
+            message={imageErrorMessage}
+            canRetry={imageErrorCanRetry}
+            onManageSubscription={imageErrorNeedsSubscription ? () => {
+              setImageErrorMessage(null);
+              router.push('/settings?section=account');
+            } : undefined}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <DreamShareComposer
+            dream={dream}
+            visible={isShareSheetVisible}
+            onClose={closeShareSheet}
+            media={shareMedia}
+            locked={isAnalysisLocked}
+          />
+        </OnDemandSheet>
         <Modal
           visible={isShareModalVisible}
           transparent

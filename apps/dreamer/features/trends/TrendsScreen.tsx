@@ -51,7 +51,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamRouteParams, resolveDreamRoute, type DreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
-import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
+import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { buildDreamSky } from '@/apps/dreamer/features/trends/sky';
 import { findSkyPair } from './skyPair';
 import { MOON_LETTER_ROUTE, moonCycleAt } from '@/apps/dreamer/features/recap/moonLetter';
@@ -71,7 +71,7 @@ import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
-import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeeks, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
+import type { WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/shared/ui/headerStretch';
 import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 
@@ -329,30 +329,17 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   // Keep the period switch still when its result shrinks to a handful of nights.
   const skyFirst = Boolean(arrival) || (dreams.length > 0 && dreams.length <= 3);
   const focusIndex = focusedDream ? sky.stars.findIndex(star => star.dream === focusedDream) : -1;
-  const pair = useMemo(() => {
+  const findPair = useCallback(() => {
     // A selected constellation supplies its own pair. Look elsewhere only for an
     // unconnected arrival or a sky without an established constellation.
     if (sky.stars.length < 2 || sky.constellations.some(group => focusIndex < 0 || group.stars.includes(focusIndex))) return null;
     return findSkyPair(sky, getSymbolIndex(dreams, currentLang), currentLang, focusIndex >= 0 ? focusIndex : undefined);
   }, [currentLang, dreams, focusIndex, sky]);
   const nameOfSymbol = useCallback((linkKey: string) => symbolIndex?.symbols.get(linkKey)?.name, [symbolIndex]);
-  // The formed weeks belong to the whole journal, whatever the period.
-  const formedWeeks = useMemo(() => getFormedWeeks(dreams), [dreams]);
   // The atlas's door counts the journal's constellations; the index is the cached one the readings share.
   const atlasCount = useMemo(() => countConstellations(getSymbolIndex(dreams, currentLang)), [currentLang, dreams]);
   const openAtlas = useCallback(() => router.push(ATLAS_ROUTE), []);
-  const weekNames = useMemo(() => nameWeeks(formedWeeks, formedWeeks.length ? getSymbolIndex(dreams, currentLang) : null),
-    [currentLang, dreams, formedWeeks]);
-  const nameOfWeek = useCallback((week: WeekNights) => {
-    const name = weekNames.get(week.start);
-    if (name) return 'symbol' in name ? name.symbol.name : getDreamThemeLabel(name.theme, t) ?? name.theme;
-    const date = withFirstDayOrdinal(formatDate(week.start, { day: 'numeric', month: 'long' }), locale);
-    return t('trends.constellations.week_of', { date });
-  }, [formatDate, locale, t, weekNames]);
   const shortDate = useCallback((value: number) => formatDate(value, { day: 'numeric', month: 'short' }), [formatDate]);
-  const datesOfWeek = useCallback((week: WeekNights) => t('trends.range', {
-    start: shortDate(week.start), end: shortDate(week.end - 1),
-  }), [shortDate, t]);
 
   const { nightsRef, skyRef, nightsLit, skyLit, onRevealLayout, onRevealScroll } =
     useTrendsReveal(loaded && !trends.empty, !trends.empty);
@@ -572,7 +559,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
         language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
         skyTitleInHeader={skyFirst} firstDream={dreams.length === 1} periodUnread={trends.patterns.unanalyzed}
         firstNights={skyFirst && sky.stars.length <= 3} focusIndex={focusIndex} onChangePage={switchPage}
-        pair={pair} onReadTogether={previewPair} analysisHint={analysisHint}
+        findPair={findPair} onReadTogether={previewPair} analysisHint={analysisHint}
         t={t} formatNumber={formatNumber}
         formatDate={formatDate} onOpenDream={previewDream}
         onOpenUnanalyzed={() => openJournal(trends, { analysis: 'unanalyzed' })}
@@ -585,8 +572,11 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
 
   const constellationsSection = (
     <View className="gap-2">
-      <TrendsConstellations weeks={formedWeeks} goal={CONSTELLATION_NIGHTS} ink={ink}
-        t={t} formatNumber={formatNumber} nameOf={nameOfWeek} datesOf={datesOfWeek} onOpenWeek={previewWeek} />
+      <View className="gap-5" testID="trends.section.constellations" accessible={false} accessibilityRole="none">
+        <TrendsFold id="weeks" title={t('trends.section.constellations')} ink={ink}>
+          <TrendsConstellations dreams={dreams} onOpenWeek={previewWeek} />
+        </TrendsFold>
+      </View>
       <AtlasEntryRow count={atlasCount} t={t} formatNumber={formatNumber} chevron={noctalia.text.tertiary} onOpen={openAtlas} />
     </View>
   );

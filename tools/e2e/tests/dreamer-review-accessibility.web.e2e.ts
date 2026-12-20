@@ -22,12 +22,13 @@ test('review: capture question keeps keyboard focus until a choice is made', asy
   await page.getByTestId('btn.saveDream').click();
   const later = page.getByTestId('btn.dreamCaptureSeal.readLater');
   await expect(later).toBeVisible();
-  const question = page.getByRole('heading', { name: 'Run an analysis to understand this dream?' });
+  // A native HTML heading has an implicit role. Check the actual dialog question.
+  const question = page.getByRole('dialog').getByRole('heading', { name: 'Run an analysis to understand this dream?', exact: true });
   await expect(question).toBeFocused();
   const visited = new Set<string>();
   for (let index = 0; index < 6; index++) {
     await page.keyboard.press('Tab');
-    const active = await question.evaluate(element => document.activeElement === element
+    const active = await question.evaluate(node => document.activeElement === node
       ? 'heading' : document.activeElement?.getAttribute('data-testid') ?? 'outside');
     // Since #439 the capture modal also offers "See my dream" from the moment the save is
     // durable: a choice too (it keeps any answer already given), so focus may rest on it.
@@ -91,10 +92,11 @@ test('review: an illustrated long title remains fully inside a scrollable cover'
   await expect(page.getByTestId('journal.detail.image.generation_dots')).toHaveCount(0);
   await expectIllustrationOnPlate(page);
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.addStyleTag({ content: '[data-testid="component.metadataCard"] [role="heading"] { font-size: 42px !important; line-height: 54px !important; }' });
+  await page.addStyleTag({ content: '[data-testid="component.metadataCard"] :is(h1,h2,h3,h4,h5,h6,[role="heading"]) { font-size: 42px !important; line-height: 54px !important; }' });
   const heading = page.getByRole('heading', { name: title, exact: true });
   const plate = page.getByTestId('component.journal.illustration');
   await expect(heading).toHaveText(title);
+  await expect(heading).toHaveCSS('font-size', '42px');
   await expect.poll(async () => {
     const h = (await heading.boundingBox())!;
     const p = (await plate.boundingBox())!;

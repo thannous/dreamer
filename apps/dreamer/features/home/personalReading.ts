@@ -21,8 +21,7 @@ export type PersonalReading = {
 
 /**
  * The home screen's "reading of the day": what keeps coming back in the last
- * thirty days and the single next best action on the journal. Pure and cheap —
- * one pass over the dreams — so it can run on every render of the home tab.
+ * thirty days and the next actions on the journal, which may be older.
  */
 export function buildPersonalReading(dreams: DreamAnalysis[], now: number = Date.now()): PersonalReading {
   const windowStart = now - PERSONAL_READING_WINDOW_DAYS * DAY_MS;
@@ -33,9 +32,16 @@ export function buildPersonalReading(dreams: DreamAnalysis[], now: number = Date
   let dreamToExplore: DreamAnalysis | null = null;
   let dreamToAnalyze: DreamAnalysis | null = null;
 
-  const sorted = [...dreams].sort((a, b) => b.id - a.id);
+  // The journal is stored newest first. Keep its order for ties, including the
+  // first spelling of a symbol, and sort a copy only for out-of-order input.
+  const newestFirst = dreams.every((dream, i) => i === 0 || dreams[i - 1].id >= dream.id);
+  const sorted = newestFirst ? dreams : [...dreams].sort((a, b) => b.id - a.id);
   for (const dream of sorted) {
     if (typeof dream.id !== 'number') continue;
+    if (dream.id < windowStart && dreamToExplore && dreamToAnalyze) {
+      if (newestFirst) break;
+      continue;
+    }
     const analyzed = isDreamAnalyzed(dream);
     if (analyzed) {
       if (!dreamToExplore && !isDreamExplored(dream)) dreamToExplore = dream;

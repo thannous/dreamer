@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
+import * as weekArchive from '@/apps/dreamer/features/trends/weekConstellations';
 
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
@@ -142,6 +143,8 @@ jest.mock('react-native', () => {
       select: (values: Record<string, any>) => values?.[mockPlatformOS] ?? values?.default,
     },
     Image: () => null,
+    FlatList: ({ data, renderItem, keyExtractor }: any) => data.map((item: unknown) =>
+      React.createElement(React.Fragment, { key: keyExtractor(item) }, renderItem({ item }))),
     Pressable: createElement('button'),
     ScrollView: ({ children, ...props }: any) => React.createElement('div', { 'data-testid': 'trends-scroll', ...toDomProps(props) }, children),
     Text: createElement('span'),
@@ -211,19 +214,24 @@ jest.mock('@/apps/dreamer/features/trends/TrendsPeriodSwitch', () => ({
 jest.mock('@/apps/dreamer/features/trends/TrendsNights', () => ({
   TrendsNights: () => <div data-testid="trends.section.nights" />,
 }));
+jest.mock('@/apps/dreamer/features/trends/WeekConstellationFigure', () => ({ WeekConstellationFigure: () => null }));
 jest.mock('@/apps/dreamer/features/trends/SkyJourney', () => ({
-  SkyJourney: ({ sky, onOpenUnanalyzed, onOpenType, analysisHint, onOpenDream, focusIndex, onReadTogether, pair, firstDream, periodUnread, period, onChangePage }: any) => (
-    <div data-testid="trends.section.sky" data-stars={sky.stars.length} data-selected={sky.stars[focusIndex]?.dream.title}
-      data-first={firstDream} data-unread={periodUnread} data-period={period}>
-      <button type="button" data-testid="sky.unanalyzed" onClick={onOpenUnanalyzed} />
-      <button type="button" data-testid="sky.type" onClick={() => onOpenType('Nightmare')} />
-      {analysisHint}
-      <button type="button" data-testid="sky.older" onClick={() => onChangePage(1)} />
-      <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
-      {pair ? <button type="button" data-testid="sky.pair"
-        onClick={() => onReadTogether(...pair.stars.map((i: number) => sky.stars[i].dream))} /> : null}
-    </div>
-  ),
+  // This fixture shows the map directly. TrendsSky.test covers the planetarium-to-map transition.
+  SkyJourney: ({ sky, onOpenUnanalyzed, onOpenType, analysisHint, onOpenDream, focusIndex, onReadTogether, findPair, firstDream, periodUnread, period, onChangePage }: any) => {
+    const pair = findPair();
+    return (
+      <div data-testid="trends.section.sky" data-stars={sky.stars.length} data-selected={sky.stars[focusIndex]?.dream.title}
+        data-first={firstDream} data-unread={periodUnread} data-period={period}>
+        <button type="button" data-testid="sky.unanalyzed" onClick={onOpenUnanalyzed} />
+        <button type="button" data-testid="sky.type" onClick={() => onOpenType('Nightmare')} />
+        {analysisHint}
+        <button type="button" data-testid="sky.older" onClick={() => onChangePage(1)} />
+        <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
+        {pair ? <button type="button" data-testid="sky.pair"
+          onClick={() => onReadTogether(...pair.stars.map((i: number) => sky.stars[i].dream))} /> : null}
+      </div>
+    );
+  },
 }));
 jest.mock('@/apps/dreamer/features/journal/symbols/DreamSymbolSheet', () => ({ DreamSymbolSheet: () => null }));
 jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
@@ -389,6 +397,28 @@ describe('Tendances screen', () => {
     expect(screen.getByTestId('trends.section.nights')).toBeTruthy();
     fireEvent.click(screen.getByTestId('trends.expand.nights'));
     expect(screen.queryByTestId('trends.section.nights')).toBeNull();
+  });
+
+  it('builds and names the week archive only when expanded, independently of the period', () => {
+    const group = jest.spyOn(weekArchive, 'getFormedWeeks');
+    const name = jest.spyOn(weekArchive, 'nameWeeks');
+    try {
+      // The entire formed week lies outside the seven nights being shown.
+      renderJournal([15, 16, 17, 18, 19].map(days => analyzed(nightsAgo(days), { theme: 'calm' })));
+      fireEvent.click(screen.getByTestId('trends.period.7'));
+      expect(group).not.toHaveBeenCalled();
+      expect(name).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('trends.expand.weeks'));
+      const week = screen.getByTestId(`trends.constellations.week.${localDay(2026, 7, 10, 0)}`);
+      expect(week.textContent).toContain('dream.theme.calm');
+      expect(week.textContent).toContain('trends.range:start=2026-08-10|end=2026-08-16');
+      fireEvent.click(screen.getByTestId('trends.period.all'));
+      expect(group).toHaveBeenCalledTimes(1);
+      expect(name).toHaveBeenCalledTimes(1);
+    } finally {
+      group.mockRestore();
+      name.mockRestore();
+    }
   });
 
   it('says where the month leans, against the 30 nights before, and opens those dreams', () => {
