@@ -1,15 +1,14 @@
 import { Image, type ImageSource } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { badgeNewCardsText } from '@/apps/dreamer/features/badges/copy';
 import { CollectionFan, COLLECTION_ROUTE } from '@/apps/dreamer/features/badges/CollectionEntry';
 import { PressableScale } from '@/shared/ui/motion';
 import { getDreamerArtwork } from '@/shared/design/dreamerArtwork';
-import { DarkTheme } from '@/shared/design/journalTheme';
-import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { JournalPaintingEdge } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -23,13 +22,7 @@ import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatti
 import { TID } from '@/shared/platform/testIDs';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
-// Each tile's words sit on a night veil over its painting, whatever the theme.
-const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
 const IMAGE_FILL = { position: 'absolute', inset: 0, width: '100%', height: '100%' } as const;
-// A night ground under the painting: the words stay legible while it loads, or offline.
-const TILE = { width: 148, height: 184, backgroundColor: NIGHT.surface.raised } as const;
-const NIGHT_GROUND = NIGHT.screen.background;
-const VEIL = [`${NIGHT_GROUND}00`, `${NIGHT_GROUND}99`, `${NIGHT_GROUND}E0`, `${NIGHT_GROUND}F2`] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Dedicated portrait paintings keep each door recognizable across themes:
@@ -76,7 +69,9 @@ type Props = {
 
 /** Painted doors to the app's resources, led by a symbol of the day from the dictionary. */
 export const HomeDiscoverTiles = memo(function HomeDiscoverTiles({ now, selectedRitualId, sleepSoundsAvailable }: Props) {
-  const { mode } = useTheme();
+  const { mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
+  const [unavailableSymbol, setUnavailableSymbol] = useState<string>();
   const { t, currentLang } = useTranslation();
   const language = currentLang ?? 'en';
   const artMode = mode === 'light' ? 'light' : 'dark';
@@ -90,7 +85,8 @@ export const HomeDiscoverTiles = memo(function HomeDiscoverTiles({ now, selected
   const doors: Tile[] = [
     ...(symbolId && symbol ? [{
       key: 'symbol',
-      art: getSymbolIllustration(symbolId, 'poster'),
+      art: unavailableSymbol === symbolId
+        ? getDreamerArtwork('symbols', 'dark') : getSymbolIllustration(symbolId, 'poster'),
       eyebrow: t('home.discover.symbol_of_day'),
       title: symbol.names[language as SymbolLanguage] ?? symbol.names.en,
       onPress: () => router.push({ pathname: '/symbol-detail/[id]', params: { id: symbolId } }),
@@ -144,31 +140,32 @@ export const HomeDiscoverTiles = memo(function HomeDiscoverTiles({ now, selected
   return (
     <View testID={TID.Component.HomeResources} accessibilityRole="summary"
       accessibilityLabel={t('home.today.resources')} className="gap-3">
-      <View className="flex-row items-start gap-3">
-        <View className="mt-[9px] h-px w-[22px] bg-champagne" />
-        <Text className="min-w-0 shrink font-sans-medium text-caption leading-[18px] uppercase tracking-[1.6px] text-champagne-on">
-          {t('home.today.resources')}
-        </Text>
-      </View>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} style={{ color: ink.accent }}
+        className="text-center font-sans-medium text-[12px] uppercase leading-[18px] tracking-[2.3px]">
+        {t('home.today.resources')}
+      </Text>
       {/* The row runs to the screen's edges, so the next painting peeks out as a cue to scroll. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6"
         contentContainerStyle={{ gap: 12, paddingHorizontal: 24 }}>
         {tiles.map((tile) => (
           <PressableScale key={tile.key} onPress={tile.onPress} accessibilityRole="button"
             accessibilityLabel={tile.eyebrow ? `${tile.eyebrow}, ${tile.title}` : tile.title}
-            testID={tile.testID} style={TILE}
-            className="overflow-hidden rounded-[20px] border border-line">
-            {tile.art ? <Image source={tile.art} contentFit="cover" cachePolicy="memory-disk" style={IMAGE_FILL} /> : tile.scene ?? null}
-            {/* Dense from mid-height: three-line titles start there, even on the light paintings. */}
-            <LinearGradient colors={VEIL} locations={[0.2, 0.45, 0.65, 1]} style={IMAGE_FILL} />
-            <View className="flex-1 justify-end p-3.5">
-              {/* Tighter than the overline's tracking: « Symbol des Tages » holds one line in a tile. */}
-              {tile.eyebrow ? <Text maxFontSizeMultiplier={1.3} style={{ color: NIGHT.accent.text }}
-                className="font-sans-medium text-overline uppercase tracking-[0.8px]">
+            testID={tile.testID} style={{ width: 148 }}>
+            <View className="h-[124px] items-center overflow-hidden" style={{ borderRadius: ink.light ? 0 : 20 }}>
+              {tile.art ? (
+                <Image source={tile.art} contentFit="cover" cachePolicy="memory-disk" style={IMAGE_FILL}
+                  onError={tile.key === 'symbol' && unavailableSymbol !== symbolId
+                    ? () => setUnavailableSymbol(symbolId) : undefined} />
+              ) : tile.scene ?? null}
+              {tile.art ? <JournalPaintingEdge paper={ink.paper} wash={ink.light} bottom={54} /> : null}
+            </View>
+            <View className="items-center gap-1 px-1 pt-1">
+              {tile.eyebrow ? <Text maxFontSizeMultiplier={1.3} style={{ color: ink.accent }}
+                className="text-center font-sans-medium text-overline uppercase tracking-[0.8px]">
                 {tile.eyebrow}
               </Text> : null}
-              <Text numberOfLines={3} maxFontSizeMultiplier={1.3} style={{ color: NIGHT.text.primary }}
-                className="mt-0.5 font-display-semibold text-h3 leading-[21px]">
+              <Text numberOfLines={3} maxFontSizeMultiplier={1.3} style={{ color: ink.title }}
+                className="text-center font-display text-[19px] leading-[23px]">
                 {tile.title}
               </Text>
             </View>

@@ -51,7 +51,8 @@ async function prepareReflection({ app, screen, browser }: Fixtures, media: 'loa
   await screen.getByTestId('btn.editDream').tap();
   await screen.getByTestId('input.dreamTitle').fill(dreamTitle);
   await screen.getByTestId('btn.saveDreamEdit').tap();
-  await screen.getByTestId('component.transcriptCard').scrollIntoView();
+  // A short story already fits under the cover. Scroll to its analysis to bring up the dock.
+  await screen.getByTestId('component.dreamDetail.readingZone').scrollIntoView();
   await screen.getByTestId('component.dreamDetail.actionCard').tap();
   await expect(screen.getByTestId('screen.dreamCategories')).toBeVisible();
 }
@@ -67,7 +68,8 @@ async function appearance({ screen, browser }: Fixtures, mode: 'dark' | 'light')
   await screen.getByTestId(`quick-settings.theme.${mode}`).tap();
   await screen.getByTestId('quick-settings.close').tap();
   await screen.getByTestId('btn.home.today.cta').tap();
-  await screen.getByTestId('component.transcriptCard').scrollIntoView();
+  // A short story already fits under the cover. Scroll to its analysis to bring up the dock.
+  await screen.getByTestId('component.dreamDetail.readingZone').scrollIntoView();
   await screen.getByTestId('component.dreamDetail.actionCard').tap();
   await expect.poll(() => background(browser)).toBe(mode === 'dark' ? 'rgb(3, 4, 13)' : 'rgb(240, 228, 212)');
 }

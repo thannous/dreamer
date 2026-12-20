@@ -1,5 +1,6 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { JournalEditActions } from './JournalEditActions';
 import { BookSectionMark } from './JournalBook';
 import { ReadMoreToggle } from '@/apps/dreamer/core/ui/ReadMoreToggle';
 import { previewText } from '@/apps/dreamer/core/lib/textPreview';
@@ -28,8 +29,6 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
   const { colors } = useTheme();
   const { updateDream } = useDreamsActions();
   const { height } = useContentWindow();
-  const inputRef = useRef<TextInputInstance | null>(null);
-  const [inputFocused, setInputFocused] = useState(false);
   const drafts = useContext(NoteDraftsContext);
   const draftKey = dream.clientRequestId ?? getDreamIdentityKey(dream);
   const [editing, setEditing] = useState<DreamPersonalNote | 'new' | null>(() => drafts?.get(draftKey)?.editing ?? null);
@@ -55,7 +54,7 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
   const lengthError = draftTooLong ? t('notes.too_long', { limit: PERSONAL_NOTE_MAX_LENGTH }) : undefined;
   const close = useCallback(() => {
     drafts?.delete(draftKey);
-    setEditing(null); setDraft(''); setError(false); setInputFocused(false);
+    setEditing(null); setDraft(''); setError(false);
   }, [draftKey, drafts]);
   useEffect(() => {
     if (!pendingAtMount) return;
@@ -128,24 +127,15 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
       </View> : null}
     </View>)}
     {editing ? <View testID="dream.note.editor" className="gap-3">
-      <View className="flex-row items-center justify-between">
-        <Text testID="dream.note.count" className="font-sans text-[12px] text-ivory-muted">{draft.length} / {PERSONAL_NOTE_MAX_LENGTH}</Text>
-        {Platform.OS === 'ios' && inputFocused ? <Pressable
-          testID="dream.note.dismissKeyboard" accessibilityRole="button"
-          onPress={() => inputRef.current?.blur()} className="min-h-[44px] justify-center px-2">
-          <Text className="font-sans-medium text-[15px] text-champagne-on">{t('common.done')}</Text>
-        </Pressable> : null}
-      </View>
+      <Text testID="dream.note.count" className="font-sans text-[12px] text-ivory-muted">{draft.length} / {PERSONAL_NOTE_MAX_LENGTH}</Text>
       {lengthError ? <Text testID="dream.note.length-error" accessibilityRole="alert" accessibilityLiveRegion="polite" className="font-sans text-[14px] text-danger-on">{lengthError}</Text> : null}
-      <TextInput ref={inputRef} testID="dream.note.input" accessibilityLabel={t('notes.input')} placeholder={t('notes.prompt')} placeholderTextColor={colors.textSecondary}
+      <TextInput testID="dream.note.input" accessibilityLabel={t('notes.input')} placeholder={t('notes.prompt')} placeholderTextColor={colors.textSecondary}
         value={draft} onChangeText={changeDraft} multiline editable={!locked} accessibilityHint={lengthError}
-        onFocus={() => setInputFocused(true)} onBlur={() => setInputFocused(false)}
         scrollEnabled style={{ maxHeight: Math.max(160, height * 0.36) }}
         textAlignVertical="top" className="min-h-[120px] rounded-xl border border-line bg-ink-soft p-4 font-serif text-[18px] leading-7 text-ivory" />
-      <View className="flex-row gap-5">
-        <Pressable accessibilityRole="button" testID="dream.note.save" disabled={locked || draftTooLong || !draft.trim()} onPress={save} className="min-h-[44px] justify-center"><Text className="text-champagne-on">{t(saving ? 'notes.saving' : 'notes.save')}</Text></Pressable>
-        <Pressable accessibilityRole="button" testID="dream.note.cancel" disabled={saving} onPress={close} className="min-h-[44px] justify-center"><Text className="text-ivory">{t('common.cancel')}</Text></Pressable>
-      </View>
+      <JournalEditActions onCancel={close} onSave={save} saveLabel={t(saving ? 'notes.saving' : 'notes.save')}
+        cancelTestID="dream.note.cancel" saveTestID="dream.note.save"
+        cancelDisabled={saving} saveDisabled={locked || draftTooLong || !draft.trim()} />
     </View> : notes.length < PERSONAL_NOTES_MAX_COUNT ? <Pressable accessibilityRole="button" testID="dream.note.add" disabled={locked} onPress={() => { setEditing('new'); setDraft(''); setError(false); setDeleting(null); }} className="min-h-[44px] flex-row items-center justify-between gap-3">
       <Text className="shrink font-sans text-[15px] text-champagne-on">{t('notes.add')}</Text>
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

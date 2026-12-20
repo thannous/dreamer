@@ -33,10 +33,11 @@ const RULED_LINES = 5;
  * morning reminder is off it offers to set it. It is the journal's last page: turning back
  * returns to the last dream. Drawn without its actions while it is only being turned to.
  */
-export function JournalTonightPage({ folio, interactive }: {
+export function JournalTonightPage({ folio, interactive, onExit }: {
   /** This page's number: one past the last dream's. */
   folio?: number;
   interactive: boolean;
+  onExit: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ export function JournalTonightPage({ folio, interactive }: {
       <JournalPaper />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
         <View style={{ marginBottom: RUNNING_HEAD_GAP }}>
-          <JournalRunningHead onBack={interactive ? () => router.replace('/(tabs)/journal') : undefined}
+          <JournalRunningHead onBack={interactive ? onExit : undefined}
             backTestID="journal.tonight.back" />
         </View>
         {/* Where the next dream's seal will be struck, sketched in dotted ink. */}

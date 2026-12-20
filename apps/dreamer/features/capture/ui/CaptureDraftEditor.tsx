@@ -1,3 +1,5 @@
+import { captureWritingSurface } from './captureWritingSurface';
+import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
@@ -16,7 +18,8 @@ export function CaptureDraftEditor({ draft, disabled, onChange, onClose }: {
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const field = captureWritingSurface(mode, ambience);
   const theme = getNoctaliaDesignTokens(colors, mode);
   // The sections and their questions make one dream: each section may grow only by what the dream has left.
   const total = serializeCaptureEditableDraft(draft).length;
@@ -32,7 +35,8 @@ export function CaptureDraftEditor({ draft, disabled, onChange, onClose }: {
     {draft.sections.map((section, index) => {
       const label = section.question ?? t('recording.conversation.your_story');
       const placeholder = t(index === 0 ? 'recording.placeholder' : 'recording.adjust.answer_placeholder');
-      return <View key={index} style={[styles.section, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.surface.border }]}>
+      return <View key={index} style={styles.section}>
+        {index > 0 ? <JournalSeparator testID="capture.separator.section" /> : null}
         <Text style={[styles.question, { color: theme.text.secondary }]}>{label}</Text>
         <View style={styles.editor}>
           <Text pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
@@ -42,7 +46,7 @@ export function CaptureDraftEditor({ draft, disabled, onChange, onClose }: {
             maxLength={section.text.length + getDreamTextInputLimit(total) - total}
             placeholderTextColor={theme.text.secondary} selectionColor={theme.accent.base} underlineColorAndroid="transparent"
             accessibilityLabel={index === 0 ? label : `${t('recording.adjust.answer_label')} ${label}`}
-            style={[styles.input, styles.overlay, { color: theme.text.primary }]}
+            style={[styles.input, styles.overlay, field]}
             testID={`capture-adjust-section-${index}`} />
         </View>
       </View>;
@@ -59,7 +63,7 @@ const styles = StyleSheet.create({
   section: { paddingVertical: 22, gap: 6 },
   question: { fontFamily: Fonts.outfit.regular, fontSize: 15, lineHeight: 23 },
   editor: { position: 'relative' },
-  input: { fontFamily: Fonts.lora.regular, fontSize: 21, lineHeight: 32, paddingHorizontal: 0, paddingVertical: 6, minHeight: 48, borderWidth: 0, includeFontPadding: false },
+  input: { fontFamily: Fonts.lora.regular, fontSize: 21, lineHeight: 32, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48, borderWidth: 1, borderRadius: 16, includeFontPadding: false },
   measurement: { opacity: 0 },
   overlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
 });

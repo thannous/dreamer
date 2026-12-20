@@ -42,14 +42,11 @@ export function shouldUseMockSubscriptionService(
   );
 }
 
-/**
- * A release build on a platform with no store key (the web app today) falls
- * back to the simulated store so the tier the server holds can still be read.
- * That store completes a purchase locally without any payment, so such a build
- * must never offer one.
- */
+// A fallback can read a real account's tier. A simulated purchase cannot unlock
+// its server quota, even on a development iPhone. Full mock profiles stay local.
 export function isSubscriptionStoreUnavailableFor(input: SubscriptionServiceSelectionInput): boolean {
-  return !input.isMockMode && !input.isDev && shouldUseMockSubscriptionService(input);
+  return !input.isMockMode && (!input.isDev || input.platform === 'ios')
+    && shouldUseMockSubscriptionService(input);
 }
 
 const isMockMode = isMockModeEnabled();

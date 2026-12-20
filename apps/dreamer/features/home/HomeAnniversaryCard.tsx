@@ -10,7 +10,7 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import type { DreamAnniversary } from '@/apps/dreamer/features/home/anniversary';
-import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { getTodayDreamHref } from '@/apps/dreamer/core/dream/route';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { TID } from '@/shared/platform/testIDs';
 
@@ -53,10 +53,10 @@ export function HomeAnniversaryCard({ anniversary }: { anniversary: DreamAnniver
   const excerpt = first.startsWith(title.replace(/…$/, '')) ? '' : first;
 
   return (
-    <Pressable onPress={() => router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) })}
+    <Pressable onPress={() => router.push(getTodayDreamHref(dream))}
       accessibilityRole="button" accessibilityLabel={[label, title, excerpt].filter(Boolean).join('. ')}
       testID={span === 'rediscovery' ? 'home.rediscovery' : TID.Button.HomeAnniversary}
-      className="min-h-[88px] flex-row items-center gap-4 border-t border-line py-4 active:opacity-70">
+      className="min-h-[88px] flex-row items-center gap-4 py-4 active:opacity-70">
       {/* expo-image and the ring's colours take native props. */}
       <View style={{
         width: FACE, height: FACE, borderRadius: FACE / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',

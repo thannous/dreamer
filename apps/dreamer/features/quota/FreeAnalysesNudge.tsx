@@ -47,9 +47,10 @@ export function getFreeAnalysesNudge({
 type Props = {
   nudge: FreeAnalysesNudgeState;
   className?: string;
+  divider?: boolean;
 };
 
-export function FreeAnalysesNudge({ nudge, className }: Props) {
+export function FreeAnalysesNudge({ nudge, className, divider }: Props) {
   const { t } = useTranslation();
   const { locale } = useLocaleFormatting();
 
@@ -65,6 +66,7 @@ export function FreeAnalysesNudge({ nudge, className }: Props) {
       cta={t('quota.free_nudge.cta')}
       onPress={() => router.push(buildPaywallHref(nudge.trigger))}
       testID={TID.Button.FreeAnalysesNudge}
+      divider={divider}
       className={className}
     />
   );

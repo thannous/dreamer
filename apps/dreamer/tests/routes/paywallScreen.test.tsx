@@ -481,6 +481,57 @@ describe('Paywall screen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it.each(['purchase', 'restore'])('resumes the saved dream once when a delayed %s is confirmed in the background', async (action: string) => {
+    mockParams = { trigger: 'analysis_cta', dreamId: '42', dreamOwnerId: 'user-1' };
+    const operation = action === 'purchase' ? mockPurchase : mockRestore;
+    operation.mockResolvedValue({ tier: 'free', isActive: false, serverConfirmed: false, storeActive: true });
+    mockRefreshSubscription.mockRejectedValueOnce(new Error('offline'));
+    const view = render(<PaywallScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(action === 'purchase' ? TID.Button.PaywallPurchase : TID.Button.PaywallRestore)); });
+    mockUseSubscription.mockReturnValue({ ...mockUseSubscription(), activationPending: true });
+    view.rerender(<PaywallScreen />);
+    expect(mockDismissTo).not.toHaveBeenCalled();
+
+    mockUseSubscription.mockReturnValue({
+      ...mockUseSubscription(), activationPending: false, isActive: true, status: { tier: 'plus', isActive: true },
+    });
+    view.rerender(<PaywallScreen />);
+    await waitFor(() => expect(mockDismissTo).toHaveBeenCalledTimes(1));
+    view.rerender(<PaywallScreen />);
+    expect(mockDismissTo).toHaveBeenCalledTimes(1);
+    expect(mockDismissTo).toHaveBeenCalledWith({
+      pathname: '/journal/[id]', params: { id: '42', analyzeAfterPurchase: '1', analysisOwnerId: 'user-1' },
+    });
+    expect(operation).toHaveBeenCalledTimes(1);
+    expect(mockRefreshSubscription).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['other-dream', 'new-session', 'closed', 'withdrawn', 'unrelated'])('does not resume a late activation after %s', async (change: string) => {
+    mockParams = { trigger: 'analysis_cta', dreamId: '42', dreamOwnerId: 'user-1' };
+    mockPurchase.mockResolvedValue({ tier: 'free', isActive: false, serverConfirmed: false, storeActive: true });
+    mockRefreshSubscription.mockRejectedValueOnce(new Error('offline'));
+    const view = render(<PaywallScreen />);
+    if (change !== 'unrelated') {
+      await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.PaywallPurchase)); });
+    }
+    mockUseSubscription.mockReturnValue({ ...mockUseSubscription(), activationPending: true });
+    view.rerender(<PaywallScreen />);
+    if (change === 'closed') fireEvent.click(screen.getByTestId(TID.Button.PaywallClose));
+    if (change === 'new-session') mockGeneration++;
+    if (change === 'other-dream') mockParams = { ...mockParams, dreamId: '43' };
+    if (change === 'withdrawn') {
+      mockUseSubscription.mockReturnValue({ ...mockUseSubscription(), activationPending: false });
+      view.rerender(<PaywallScreen />);
+    }
+    mockUseSubscription.mockReturnValue({
+      ...mockUseSubscription(), activationPending: false, isActive: true, status: { tier: 'plus', isActive: true },
+    });
+    view.rerender(<PaywallScreen />);
+    await act(async () => { await new Promise<void>(resolve => requestAnimationFrame(() => resolve())); });
+    expect(mockDismissTo).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('closing the contextual offer does not request analysis', async () => {
     mockParams = { trigger: 'analysis_cta', dreamId: '42', dreamOwnerId: 'user-1' };
     render(<PaywallScreen />);

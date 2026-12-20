@@ -25,7 +25,7 @@ import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/shared/platform/attempt';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
-import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/apps/dreamer/features/paywall/analysisOffer';
+import { getSavedDreamReturnRoute, PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
@@ -142,6 +142,11 @@ export function PaywallScreen() {
     && params.dreamOwnerId === userId;
   // From the start of a prepared analysis: the analysis is already written, not to be made.
   const isPreparedOffer = isDreamAnalysisOffer && params.prepared === '1';
+  const analysisOfferKey = isDreamAnalysisOffer
+    ? JSON.stringify([sessionGeneration, userId, params.dreamId, params.dreamRemoteId, params.dreamClientRequestId])
+    : null;
+  const delayedReading = useRef<{ key: string; startedAt: number; pending: boolean } | null>(null);
+  useFocusEffect(useCallback(() => () => { delayedReading.current = null; }, []));
   const paywallVariant = useMemo(() => getPaywallVariant(paywallTrigger), [paywallTrigger]);
   const { dreams } = useDreamsData();
   // The saved-dream offer shows the person's own first words: the dream is what they pay to read.
@@ -198,6 +203,7 @@ export function PaywallScreen() {
 
   const handleClose = useCallback(() => {
     if (operationInFlightRef.current || processing) return;
+    delayedReading.current = null;
     // Leaving the paywall on purpose ends any "come back after sign-in" intent.
     clearReturnToPaywallIntent();
     if (!isActive && purchaseOutcomeRef.current === 'none' && !dismissedTrackedRef.current) {
@@ -267,6 +273,9 @@ export function PaywallScreen() {
 
   const confirmAccessAndResume = useCallback(async (result: Awaited<ReturnType<typeof purchase>> | null) => {
     if (!currentSession()) return 'pending';
+    if (analysisOfferKey && result?.storeActive) {
+      delayedReading.current = { key: analysisOfferKey, startedAt: Date.now(), pending: false };
+    }
     let confirmed = result;
     if (!confirmed?.serverConfirmed || (!confirmed.isActive && confirmed.storeActive)) {
       try {
@@ -278,12 +287,45 @@ export function PaywallScreen() {
       }
     }
     if (!currentSession() || !confirmed.serverConfirmed) return 'pending';
-    if (!confirmed.isActive) return confirmed.storeActive ? 'pending' : 'free';
+    if (!confirmed.isActive && confirmed.storeActive) return 'pending';
+    delayedReading.current = null;
+    if (!confirmed.isActive) return 'free';
     if (confirmed.tier !== 'plus') return 'pending';
     const returnRoute = requestAnalysisReturnRoute(params, userId);
     if (returnRoute) navigateToDream(returnRoute);
     return 'plus';
-  }, [clearError, currentSession, navigateToDream, params, refreshSubscription, userId]);
+  }, [analysisOfferKey, clearError, currentSession, navigateToDream, params, refreshSubscription, userId]);
+
+  // Both immediate checks can finish before the webhook. Only the purchase or
+  // restore started on this offer may continue when the provider's retry settles.
+  useEffect(() => {
+    const reading = delayedReading.current;
+    if (!reading) return;
+    if (reading.key !== analysisOfferKey || !currentSession() || exitDestination
+      || Date.now() - reading.startedAt > PURCHASE_RETURN_TTL_MS) {
+      delayedReading.current = null;
+      return;
+    }
+    if (awaitingServerAccess) {
+      reading.pending = true;
+      return;
+    }
+    if (busy || !reading.pending) return;
+    if (!isActive || subscriptionStatus?.tier !== 'plus') {
+      delayedReading.current = null;
+      return;
+    }
+    // A close or a change of focus in the same frame cancels the reading.
+    const frame = requestAnimationFrame(() => {
+      if (delayedReading.current !== reading || !currentSession()
+        || Date.now() - reading.startedAt > PURCHASE_RETURN_TTL_MS) return;
+      delayedReading.current = null;
+      const route = requestAnalysisReturnRoute(params, userId);
+      if (route) navigateToDream(route);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [analysisOfferKey, awaitingServerAccess, busy, currentSession, exitDestination, isActive,
+    navigateToDream, params, subscriptionStatus?.tier, userId]);
 
   const showActivationOutcome = useCallback((outcome: 'plus' | 'free' | 'pending') => {
     if (!currentSession()) return;

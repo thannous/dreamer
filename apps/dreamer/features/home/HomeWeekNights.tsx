@@ -8,7 +8,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { getTodayDreamHref } from '@/apps/dreamer/core/dream/route';
 import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
@@ -49,7 +49,7 @@ export function HomeWeekNights({ dreams, now }: { dreams: DreamAnalysis[]; now: 
   }, [dreams, now]);
 
   return (
-    <View testID={TID.Component.HomeWeek} className="gap-2 border-t border-line pb-5 pt-2">
+    <View testID={TID.Component.HomeWeek} className="gap-2 pb-5 pt-2">
       <View className="flex-row items-center justify-between gap-3">
         <Text maxFontSizeMultiplier={1.4}
           className="min-w-0 shrink font-sans-medium text-overline uppercase text-ivory-muted">
@@ -120,7 +120,7 @@ function WeekNight({ night, locale }: { night: Night; locale: string }) {
       className="flex-1 items-center gap-1.5 px-0.5">{face}</View>;
   }
   return (
-    <Pressable onPress={() => router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) })}
+    <Pressable onPress={() => router.push(getTodayDreamHref(dream))}
       accessibilityRole="button"
       accessibilityLabel={`${dayLabel}, ${dream.title?.trim() || t('weekly_recap.next.untitled')}`}
       testID={TID.Button.HomeWeekNight(night.key)}

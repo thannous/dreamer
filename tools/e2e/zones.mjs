@@ -153,6 +153,7 @@ export const ZONES = [
       'tools/e2e/tests/dreamer-personal-notes.web.e2e.ts',
       'tools/e2e/tests/dreamer-web-share.web.e2e.ts',
       'tools/e2e/tests/dreamer-analysis-preview.web.e2e.ts',
+      'tools/e2e/tests/dreamer-plus-analysis.web.e2e.ts',
       'tools/e2e/tests/dreamer-dream-continuous-reading.web.e2e.ts',
       'tools/e2e/tests/dreamer-readiness.web.e2e.ts',
       'tools/e2e/tests/dreamer-review-accessibility.web.e2e.ts',
@@ -171,7 +172,7 @@ export const ZONES = [
       // Both apps use it: a change here also selects the Lucid zone, through shared/.
       'shared/subscription/',
     ],
-    tests: ['tools/e2e/tests/dreamer-billing.web.e2e.ts', 'tools/e2e/tests/dreamer-paywall-trial.web.e2e.ts'],
+    tests: ['tools/e2e/tests/dreamer-billing.web.e2e.ts', 'tools/e2e/tests/dreamer-paywall-trial.web.e2e.ts', 'tools/e2e/tests/dreamer-plus-analysis.web.e2e.ts'],
   },
   {
     id: 'connexion',
@@ -187,6 +188,7 @@ export const ZONES = [
       'apps/dreamer/features/journal/ui/SignInToOpenDream.tsx',
       'apps/dreamer/features/settings/',
       'shared/auth/AuthContext.tsx',
+      'shared/auth/iosSessionRefresh.ts',
       'shared/auth/auth',
       'shared/auth/returnIntent.ts',
       'shared/auth/routes.ts',
@@ -384,8 +386,8 @@ export function isUnzonedJourney(file) {
  * zone-filter.test.mjs keeps each list equal to the files that import the module.
  */
 export const SHARED_JOURNEY_STEPS = Object.freeze({
-  'tools/e2e/web-journeys.ts': ['tools/e2e/tests/dreamer-billing.web.e2e.ts', 'tools/e2e/tests/dreamer-forgot-password.web.e2e.ts', 'tools/e2e/tests/dreamer-guest-collection.web.e2e.ts', 'tools/e2e/tests/dreamer-image-retry.web.e2e.ts', 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts', 'tools/e2e/tests/dreamer-journeys.web.e2e.ts', 'tools/e2e/tests/dreamer-locale-de.web.e2e.ts'],
-  'tools/e2e/traced-parity-test.ts': ['tools/e2e/tests/dreamer-billing.web.e2e.ts', 'tools/e2e/tests/dreamer-capture-chat.web.e2e.ts', 'tools/e2e/tests/dreamer-capture-editor.web.e2e.ts', 'tools/e2e/tests/dreamer-capture-save.web.e2e.ts', 'tools/e2e/tests/dreamer-first-text-capture.web.e2e.ts', 'tools/e2e/tests/dreamer-forgot-password.web.e2e.ts', 'tools/e2e/tests/dreamer-image-retry.web.e2e.ts', 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts', 'tools/e2e/tests/dreamer-journal-type-filter.web.e2e.ts', 'tools/e2e/tests/dreamer-journeys.web.e2e.ts', 'tools/e2e/tests/dreamer-locale-de.web.e2e.ts', 'tools/e2e/tests/dreamer-reflection-context.web.e2e.ts', 'tools/e2e/tests/dreamer-system-speech.web.e2e.ts'],
+  'tools/e2e/web-journeys.ts': ['tools/e2e/tests/dreamer-billing.web.e2e.ts', 'tools/e2e/tests/dreamer-forgot-password.web.e2e.ts', 'tools/e2e/tests/dreamer-guest-collection.web.e2e.ts', 'tools/e2e/tests/dreamer-image-retry.web.e2e.ts', 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts', 'tools/e2e/tests/dreamer-journeys.web.e2e.ts', 'tools/e2e/tests/dreamer-locale-de.web.e2e.ts', 'tools/e2e/tests/dreamer-plus-analysis.web.e2e.ts'],
+  'tools/e2e/traced-parity-test.ts': ['tools/e2e/tests/dreamer-billing.web.e2e.ts', 'tools/e2e/tests/dreamer-capture-chat.web.e2e.ts', 'tools/e2e/tests/dreamer-capture-editor.web.e2e.ts', 'tools/e2e/tests/dreamer-capture-save.web.e2e.ts', 'tools/e2e/tests/dreamer-first-text-capture.web.e2e.ts', 'tools/e2e/tests/dreamer-forgot-password.web.e2e.ts', 'tools/e2e/tests/dreamer-image-retry.web.e2e.ts', 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts', 'tools/e2e/tests/dreamer-journal-type-filter.web.e2e.ts', 'tools/e2e/tests/dreamer-journeys.web.e2e.ts', 'tools/e2e/tests/dreamer-locale-de.web.e2e.ts', 'tools/e2e/tests/dreamer-plus-analysis.web.e2e.ts', 'tools/e2e/tests/dreamer-reflection-context.web.e2e.ts', 'tools/e2e/tests/dreamer-system-speech.web.e2e.ts'],
   'tools/e2e/onboarding-fixtures.ts': ['tools/e2e/tests/dreamer-onboarding-features.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-explorer.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-stories.web.e2e.ts'],
 });
 

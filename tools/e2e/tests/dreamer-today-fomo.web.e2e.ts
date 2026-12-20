@@ -146,18 +146,20 @@ test('five nights noted from Monday form the week constellation, which Trends ke
   await selectProfile(page, 'new', SUNDAY_BEFORE.at);
   await noteDream(page, SUNDAY_BEFORE);
   await home(page);
-  const row = today(page).getByTestId('btn.home.constellation');
-  await expect(row).toContainText('This week’s constellation');
-  // Sunday ends its week: one night can no longer make five.
-  await expect(row).toContainText('1 night noted this week. A new constellation starts on Monday.');
+  const weekOnToday = today(page).getByTestId('component.home.week');
+  const constellationOnToday = today(page).getByTestId('btn.home.constellation');
+  await expect(weekOnToday).toBeVisible();
+  await expect(constellationOnToday).toHaveCount(0);
 
   await noteDream(page, WEEK[0]);
   await home(page);
-  await expect(row).toContainText('1 night noted since Monday. At 5, your week forms its constellation.');
+  await expect(weekOnToday).toBeVisible();
+  await expect(constellationOnToday).toHaveCount(0);
   for (const night of WEEK.slice(1, 4)) await noteDream(page, night);
   await home(page);
-  await expect(row).toContainText('4 nights noted since Monday. At 5, your week forms its constellation.');
-  await row.click();
+  await expect(weekOnToday).toBeVisible();
+  await expect(constellationOnToday).toHaveCount(0);
+  await trends(page);
   const section = page.getByTestId('trends.section.constellations');
   const openWeeks = async () => {
     const toggle = section.getByTestId('trends.expand.weeks');
@@ -171,10 +173,9 @@ test('five nights noted from Monday form the week constellation, which Trends ke
 
   await noteDream(page, WEEK[4]);
   await home(page);
-  await expect(row).toContainText('Your week formed its constellation: Noir.');
-  await row.scrollIntoViewIfNeeded();
-  await info.attach('home-formed-week', { body: await row.screenshot(), contentType: 'image/png' });
-  await row.click();
+  await expect(weekOnToday).toBeVisible();
+  await expect(constellationOnToday).toHaveCount(0);
+  await trends(page);
   await openWeeks();
   await expect(section).toContainText('1 week formed its constellation.');
   const week = section.getByTestId(/^trends\.constellations\.week\./);

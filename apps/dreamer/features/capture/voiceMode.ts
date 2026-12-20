@@ -7,6 +7,7 @@ export type VoiceFallbackReason =
   | 'voice_unsupported'
   | 'language_pack_missing'
   | 'no_speech'
+  | 'interrupted'
   | 'start_failed'
   | null;
 

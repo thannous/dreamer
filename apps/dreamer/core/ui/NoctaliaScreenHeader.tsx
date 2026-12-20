@@ -78,6 +78,8 @@ interface NoctaliaScreenHeaderProps {
   includeTopInset?: boolean;
   /** `tab` only: false leaves the wordmark out. Its row stays, so the title keeps its height. */
   brand?: boolean;
+  /** A contextual way back in place of the tab wordmark. */
+  leadingSlot?: ReactNode;
   /** Main tabs offer sign-in. Capture also has a compact layout and may be recording. */
   showSignIn?: boolean;
   actions?: NoctaliaHeaderAction[];
@@ -106,6 +108,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   variant = 'standard',
   includeTopInset = true,
   brand = true,
+  leadingSlot,
   showSignIn,
   actions = [],
   chips = [],
@@ -194,7 +197,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
             immersive={Boolean(stageHeight)} titleTop={titleTop} />
         ) : null}
         <View pointerEvents={passThrough} style={[styles.tabBrandRow, { paddingHorizontal: horizontalPadding }]}>
-          {showBrand ? (
+          {leadingSlot ?? (showBrand ? (
             <View pointerEvents={pinned ? 'none' : undefined} style={styles.tabBrand} accessible accessibilityLabel="Noctalia">
               <IconSymbol name="moon.stars.fill" size={22} color={chrome.accent.text} />
               <Text
@@ -209,7 +212,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
                 Noctalia
               </Text>
             </View>
-          ) : <View pointerEvents={pinned ? 'none' : undefined} style={styles.tabBrand} />}
+          ) : <View pointerEvents={pinned ? 'none' : undefined} style={styles.tabBrand} />)}
           {link || actions.length > 0 ? (
             <View pointerEvents={passThrough} style={styles.headerActions}>
               {link}

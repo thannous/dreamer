@@ -85,13 +85,13 @@ export const TrendsSkyStory = memo(function TrendsSkyStory({ story, idle, link, 
       </Text>
       {story && link ? (
         <PressableScale testID={link.testID} onPress={link.onPress} accessibilityRole="button"
-          className="min-h-[44px] flex-row items-center self-start">
+          className="min-h-[44px] max-w-full justify-center self-start">
           <Text className="text-body-sm font-sans-medium text-champagne-on">{link.label}</Text>
         </PressableScale>
       ) : null}
       {moonLetter ? (
         <PressableScale testID="trends.sky.moon_letter" onPress={moonLetter.onPress} accessibilityRole="button"
-          className="min-h-[44px] flex-row items-center self-start">
+          className="min-h-[44px] max-w-full justify-center self-start">
           <Text className="text-body-sm font-sans-medium text-champagne-on">{moonLetter.label}</Text>
         </PressableScale>
       ) : null}

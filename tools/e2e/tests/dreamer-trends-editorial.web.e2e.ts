@@ -37,6 +37,11 @@ journey('a guest rereads two dreams linked by a house without AI', {
   await check(visible('trends.voyage.heading')).not.toContainText('The sky of your dreams');
   await check(screen.getByTestId('trends.sky.timeline')).toHaveCount(0);
   await visible('trends.period.7').tap();
+  await visible('trends.sky.backToDream').tap();
+  await check(visible('component.transcriptCard')).toContainText(first);
+  await check(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
+  await visible('btn.savedDream.star').tap();
+  await check(visible('trends.sky.backToDream')).toBeVisible();
   await visible('tab.addDream').tap();
   await save(next);
   // With reduced motion the second save goes straight to the page, without the seal animation.
@@ -134,7 +139,8 @@ async function selectTheme(page: Page, theme: 'light' | 'dark' | 'auto') {
 
 async function expectWithinScreen(page: Page, ids: string[]) {
   for (const id of ids) {
-    await expect.poll(() => page.getByTestId(id).evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await expect.poll(() => page.getByTestId(id).evaluate(element => element.scrollWidth - element.clientWidth),
+      { message: `${id} should fit within its available width` }).toBeLessThanOrEqual(0);
   }
 }
 
@@ -265,19 +271,19 @@ test('30 nights read honestly, a chosen sign turns the seal, and Intl.PluralRule
   });
   await page.getByTestId('trends.section.period').scrollIntoViewIfNeeded();
   await selectTheme(page, 'light');
-  await expect.poll(background).toBe('rgb(240, 228, 212)');
+  await expect.poll(background).toBe('rgb(251, 239, 218)');
   await artifact(page, info, 'populated-light', SECTIONS);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(background).toBe('rgb(240, 228, 212)');
+  await expect.poll(background).toBe('rgb(251, 239, 218)');
   await selectTheme(page, 'dark');
-  await expect.poll(background).toBe('rgb(3, 4, 13)');
+  await expect.poll(background).toBe('rgb(10, 14, 32)');
   await artifact(page, info, 'populated-dark', SECTIONS);
   await page.emulateMedia({ colorScheme: 'light' });
-  await expect.poll(background).toBe('rgb(3, 4, 13)');
+  await expect.poll(background).toBe('rgb(10, 14, 32)');
   await selectTheme(page, 'auto');
-  await expect.poll(background).toBe('rgb(240, 228, 212)');
+  await expect.poll(background).toBe('rgb(251, 239, 218)');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(background).toBe('rgb(3, 4, 13)');
+  await expect.poll(background).toBe('rgb(10, 14, 32)');
 });
 
 test('each door opens the journal on exactly those dreams, and the period changes every figure', async ({ page }, info) => {
@@ -318,7 +324,7 @@ test('each door opens the journal on exactly those dreams, and the period change
   await expect(page.getByTestId('trends.figure.nights.value')).toHaveText('3');
   await expect(page.getByTestId('trends.nights.night.2026-09-26')).toHaveAttribute('aria-label', /no dream$/);
   await expect(page.getByTestId('trends.figure.dreams.note')).toHaveText('+1');
-  await expect(page.getByTestId('trends.range')).toHaveText('Sep 26 – Oct 2 · compared with the 7 nights before');
+  await expect(page.getByTestId('trends.range')).toHaveText('Sep 26 – Oct 2 compared with the 7 nights before');
   await expect(page.getByTestId(/^trends\.nights\.night\./)).toHaveCount(7);
   await page.getByTestId('trends.nights.night.2026-09-28').click();
   await expect(page.getByTestId('trends.nights.selected')).toContainText('The Shadowy Pursuer');
@@ -830,6 +836,6 @@ test('the next star waits for today’s dream, opens the capture, and the new dr
     await expect(page.getByTestId('trends.sky.lens.emotions')).toHaveText('Gefühle');
     await page.getByTestId('trends.sky.lens.emotions').click();
     await expectFiltersAboveMap(page);
-    await artifact(page, info, 'sky-long-labels-de-320', ['trends.section.sky', 'trends.sky.axis', 'trends.sky.legend', 'trends.sky.lens']);
+    await artifact(page, info, 'sky-long-labels-de-320', ['trends.section.sky', 'trends.sky.moon_letter', 'trends.sky.axis', 'trends.sky.legend', 'trends.sky.lens']);
   });
 }

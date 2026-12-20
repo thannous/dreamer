@@ -48,7 +48,19 @@ test('a free account past its analyses previews one dream, then opens its prepar
   await card.scrollIntoViewIfNeeded();
   await expect(card).toContainText(INVITE);
   await expect(card.getByTestId('btn.analysisPreview.prepare')).toHaveText('See this dream’s preview');
-  await expect(page.getByTestId('btn.savedDream.star')).toBeVisible();
+  const seal = page.getByTestId('component.dreamDetail.savedMoment');
+  const share = page.getByTestId('btn.dream.shareSeal');
+  const star = page.getByTestId('btn.savedDream.star');
+  await expect(star).toBeVisible();
+  await expect(seal).toHaveCount(1);
+  await expect(share).toHaveCount(1);
+  const above = async (first: typeof seal, second: typeof seal) => {
+    const [a, b] = await Promise.all([first.boundingBox(), second.boundingBox()]);
+    expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y);
+  };
+  await above(card.getByTestId('btn.analysisPreview.plusNow'), seal);
+  await above(seal, share);
+  await above(share, star);
 
   // Plus right away: the offer analyzes the dream, nothing is prepared.
   await card.getByTestId('btn.analysisPreview.plusNow').click();
@@ -60,6 +72,9 @@ test('a free account past its analyses previews one dream, then opens its prepar
   await expect(card).toContainText('The river of glass');
   for (const symbol of ['River of glass', 'Childhood home', 'Light']) await expect(card.getByText(symbol, { exact: true })).toBeVisible();
   await expect(card).toContainText('Their meaning opens with the full analysis.');
+  await above(card.getByTestId('text.analysisPreview.opening'), seal);
+  await above(share, card.getByText('River of glass', { exact: true }));
+  await above(card.getByText('Light', { exact: true }), star);
   await expect(card).toContainText('Your full analysis is ready. All that’s left is to open it.');
   await expect(card).toContainText(/Or with your included analysis on [A-Z][a-z]+ \d{1,2}\./);
   // The band of the illustration arrives a few seconds after the reading.

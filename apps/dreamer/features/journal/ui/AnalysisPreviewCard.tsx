@@ -18,6 +18,7 @@ import {
   type AnalysisPreview,
   type AnalysisPreviewResult,
 } from '@/apps/dreamer/features/analysis/preview';
+import { JournalReadingLayout } from './JournalReadingLayout';
 import { BookSectionMark, BookSubheading, useBookBody } from './JournalBook';
 
 /** The band is the middle third of a 9:16 painting. */
@@ -48,7 +49,8 @@ type State =
  * prepared anyway. It reads the reading's title, first sentence and symbols' names and
  * sees a band of its painting; the rest opens with Plus or with next month's analysis.
  */
-export function AnalysisPreviewCard({ remoteDreamId, transcript, onOpenPlus, onOfferChange, onReadingChange, className = '' }: {
+export function AnalysisPreviewCard({ remoteDreamId, transcript, onOpenPlus, onOfferChange, onReadingChange, seal, className = '' }: {
+  seal?: React.ReactNode;
   remoteDreamId: number;
   /** The dream's text: an edited dream is read again. */
   transcript: string;
@@ -173,13 +175,19 @@ export function AnalysisPreviewCard({ remoteDreamId, transcript, onOpenPlus, onO
       </Text>
     );
   }
-  if (!content) return null;
+  if (!content && !seal) return null;
 
   return (
-    <View testID={TID.Component.AnalysisPreview} className={`mx-2 mb-8 gap-5 ${className}`}>
-      <BookSectionMark label={t('journal.detail.zone.reading')} />
-      {content}
-    </View>
+    <JournalReadingLayout testID={content ? TID.Component.AnalysisPreview : undefined} className={className}
+      analysis={content ? (
+        <>
+          <BookSectionMark label={t('journal.detail.zone.reading')} />
+          {content}
+        </>
+      ) : null}
+      seal={seal}
+      symbols={result?.state === 'ready' && result.preview?.symbols.length
+        ? <PreviewSymbols symbols={result.preview.symbols} color={noctalia.text.tertiary} /> : null} />
   );
 }
 
@@ -231,20 +239,6 @@ function PreviewReading({ preview, body, noctalia, onOpenPlus, freeDate }: {
           <Text className="flex-1 font-serif-italic text-body-sm leading-[20px] text-ivory-muted">{t('journal.detail.preview.locked')}</Text>
         </View>
       </View>
-      {preview.symbols.length ? (
-        <View className="mt-2 gap-3">
-          <BookSubheading>{t('journal.detail.symbols_header')}</BookSubheading>
-          <View className="flex-row flex-wrap justify-center gap-2">
-            {preview.symbols.map((name, index) => (
-              <View key={`${name}-${index}`} className="flex-row items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
-                <Text className="font-serif text-body-sm text-ivory">{name}</Text>
-                <IconSymbol name="lock.fill" size={11} color={noctalia.text.tertiary} />
-              </View>
-            ))}
-          </View>
-          <Text className="text-center font-sans text-caption text-ivory-muted">{t('journal.detail.preview.symbols_locked')}</Text>
-        </View>
-      ) : null}
       <View className="mt-2 gap-3">
         <Pressable onPress={onOpenPlus} accessibilityRole="button" testID={TID.Button.AnalysisPreviewPlus}
           className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-full bg-champagne px-5 active:opacity-80">
@@ -254,6 +248,24 @@ function PreviewReading({ preview, body, noctalia, onOpenPlus, freeDate }: {
         <Text className="text-center font-sans text-body-sm text-ivory-muted">{t('journal.detail.preview.or_free', { date: freeDate })}</Text>
       </View>
     </>
+  );
+}
+
+function PreviewSymbols({ symbols, color }: { symbols: AnalysisPreview['symbols']; color: string }) {
+  const { t } = useTranslation();
+  return (
+    <View className="mt-2 gap-3">
+      <BookSubheading>{t('journal.detail.symbols_header')}</BookSubheading>
+      <View className="flex-row flex-wrap justify-center gap-2">
+        {symbols.map((name, index) => (
+          <View key={`${name}-${index}`} className="flex-row items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
+            <Text className="font-serif text-body-sm text-ivory">{name}</Text>
+            <IconSymbol name="lock.fill" size={11} color={color} />
+          </View>
+        ))}
+      </View>
+      <Text className="text-center font-sans text-caption text-ivory-muted">{t('journal.detail.preview.symbols_locked')}</Text>
+    </View>
   );
 }
 

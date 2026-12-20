@@ -11,6 +11,7 @@ describe('recording voice mode', () => {
     'stt_unavailable',
     'language_pack_missing',
     'no_speech',
+    'interrupted',
     'start_failed',
   ];
 

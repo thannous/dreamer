@@ -1,5 +1,6 @@
+import { journalAppearance } from './journalAppearance';
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
@@ -19,10 +20,9 @@ import { DreamSealMedallion } from './DreamSealMedallion';
 function skyOf(mode: ThemeMode) {
   const palette = getNoctaliaPalette(mode);
   const dark = mode === 'dark';
-  const ground = dark ? palette.background : palette.raised;
+  const glow = dark ? palette.journalLeaves.inner : palette.journalLeaves.light;
   return {
-    fall: [dark ? palette.journalLeaves.inner : palette.journalLeaves.light, ground] as const,
-    ground,
+    glow,
     ink: dark ? SEAL_GOLD : palette.accent,
     star: dark ? palette.title : palette.accent,
     starOpacity: dark ? 0.8 : 0.4,
@@ -45,38 +45,42 @@ const STARS = [
 const ACTIONS_BAND = 56;
 /** The seal's drawn height, from its outer orbit to the star beneath. */
 const SEAL_REACH = 2 * (RIM.outer + 8);
-/** Until the dream's text is measured, the share of the card it takes on a phone. */
-const READING_SHARE = 0.3;
 /** A narrow card, such as a desktop grid's, draws the seal smaller rather than under the text. */
 const MIN_SCALE = 0.42;
 /**
  * The veil's fade above the dream's text on a seal's card. The sky already falls to the veil's
  * ground, so a short fade softens its edge and leaves the room to the seal.
  */
-export const SEAL_FADE_HEIGHT = 48;
+const SEAL_FADE_HEIGHT = 32;
 
 /**
  * Where a dream has no painting, its card keeps the painting's frame and shows the dream's
  * seal in it, so every card of the Journal has one size. The card's labels name the theme.
  */
-export function JournalCardSeal({ theme, frameHeight, readingHeight, testID }: {
+export function JournalCardSeal({ theme, testID, coverHeight }: {
+  /** A detail page already knows the space between its heading and its reading. */
+  coverHeight?: number;
   theme?: DreamTheme;
-  frameHeight: number;
-  /** The folded text's height at the foot of the card, once measured. */
-  readingHeight: number | null;
   testID?: string;
 }) {
-  const sky = SKIES[useTheme().mode];
+  const [height, setHeight] = useState(0);
+  const { mode, ambience } = useTheme();
+  const sky = SKIES[mode];
+  const { paper } = journalAppearance(mode, ambience);
   const center = { x: SKY.width / 2, y: SKY.height / 2 };
   // The room between the icons and the veil's fade: the seal stands in its middle, and never
   // reaches into the icons' band, where a short card would rather let the fade touch it.
-  const room = Math.max(0, frameHeight - (readingHeight ?? frameHeight * READING_SHARE) - ACTIONS_BAND - SEAL_FADE_HEIGHT);
-  const scale = Math.min(1, Math.max(MIN_SCALE, room / SEAL_REACH));
-  const middle = ACTIONS_BAND + Math.max(room / 2, (MEDALLION * scale) / 2 + 4);
+  const room = Math.max(0, height - ACTIONS_BAND - SEAL_FADE_HEIGHT);
+  const scale = coverHeight != null
+    ? Math.min(1.25, coverHeight / SKY.height)
+    : Math.min(1, Math.max(MIN_SCALE, room / SEAL_REACH));
+  const middle = coverHeight != null
+    ? coverHeight / 2
+    : ACTIONS_BAND + Math.max(room / 2, (MEDALLION * scale) / 2 + 4);
   const top = Math.round(middle - SKY.height / 2);
   return (
-    <View style={FILL} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <LinearGradient colors={sky.fall} style={FILL} />
+    <View style={FILL} onLayout={coverHeight != null ? undefined : ({ nativeEvent }) => setHeight(nativeEvent.layout.height)} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <LinearGradient colors={[paper, sky.glow, paper]} style={FILL} />
       <View className="absolute left-0 right-0 items-center" style={{ top }}>
         <View style={{ width: SKY.width, height: SKY.height, transform: [{ scale }] }} className="items-center justify-center">
           <Svg width={SKY.width} height={SKY.height} style={FILL}>
@@ -91,7 +95,7 @@ export function JournalCardSeal({ theme, frameHeight, readingHeight, testID }: {
             {STARS.map((star) => <Circle key={`${star.x}:${star.y}`} cx={star.x} cy={star.y} r={star.r} fill={sky.star} fillOpacity={sky.starOpacity} />)}
             <Circle cx={center.x} cy={center.y} r={RIM.inner} fill="none" stroke={sky.ink} strokeOpacity={0.34} strokeWidth={0.75} />
             <Circle cx={center.x} cy={center.y} r={RIM.outer} fill="none" stroke={sky.ink} strokeOpacity={0.26} strokeWidth={0.75} strokeDasharray="1.5 5" />
-            <Circle cx={center.x} cy={center.y + RIM.outer} r={6} fill={sky.ground} stroke={sky.ink} strokeOpacity={0.4} strokeWidth={0.75} />
+            <Circle cx={center.x} cy={center.y + RIM.outer} r={6} fill={paper} stroke={sky.ink} strokeOpacity={0.4} strokeWidth={0.75} />
             <Path d={sparklePath(center.x, center.y + RIM.outer, 8)} fill={sky.ink} />
           </Svg>
           <DreamSealMedallion testID={testID} theme={theme} size={MEDALLION} rimInk={SEAL_GOLD} unthemedSign />

@@ -4,9 +4,10 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
-import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
-import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
-import { CollapsibleStory } from './CollapsibleStory';
+import { BOOK_MEASURE, BookOrnament, BookProse, BookSectionMark } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { journalAppearance, journalCoverHeight } from './journalAppearance';
+import { JournalReadingLayout } from './JournalReadingLayout';
+import { JournalCoverHeading } from './JournalCoverHeading';
 import { JournalCoverPlate } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
 import { JournalEditLink } from '@/apps/dreamer/features/journal/ui/JournalEditLink';
 import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';
@@ -15,8 +16,8 @@ import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPage
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { DecorativeCopy } from '@/apps/dreamer/features/journal/ui/DecorativeCopy';
-import { READING_SEAL_SCALE, SavedDreamMoment } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
-import { SEAL_EMBLEMS, SEAL_HEADING_GAP, SEAL_NAME_TOP, sealTextScales } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { READING_SEAL_SCALE, SavedDreamMoment, useJournalSeal } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
+import { SEAL_HEADING_GAP, SEAL_NAME_TOP, sealTextScales } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PaintingAtRest } from '@/apps/dreamer/core/ui/PaintingTilt';
@@ -28,7 +29,6 @@ import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
 import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
@@ -37,12 +37,8 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 /**
  * Another dream's page as it lies in the journal, drawn so it can be turned to: the top of
  * its dream page as that page sets it, at the same sizes and places (its running head, its
- * name, date and details, on the plate of its illustration when it has one; once read, its
- * seal bearing those details and its reading; its story under "My story", then its
- * actions), so that once turned to, the dream page takes its place without anything moving.
- * It runs none of the page's work and offers none of its controls. On two facing pages it
- * draws both, or the one `side` a leaf of the turn shows: on the left the plate or the name
- * with the dream's quote, on the right the reading and the story.
+ * name and date, painting or seal, then the story and any reading). It runs none of
+ * the page's work and offers none of its controls. A spread can show just one leaf.
  */
 export function JournalPagePreview({ dream, folio, height, side }: {
   dream: DreamAnalysis;
@@ -54,7 +50,8 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   const spread = useJournalSpread();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { formatDreamDate, formatDreamTime, formatDreamStamp } = useLocaleFormatting();
   const media = useDreamMedia(dream);
@@ -63,65 +60,39 @@ export function JournalPagePreview({ dream, folio, height, side }: {
 
   // The dream page's own measures.
   const { compact: compactTextScale, title: titleTextScale } = sealTextScales(window.fontScale);
-  const metadataTextStyle = { fontSize: 14 * compactTextScale, lineHeight: 20 * compactTextScale };
   const headingPadding = insets.top + SEAL_NAME_TOP - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP;
   const isAnalyzed = isDreamAnalyzed(dream);
   const showReading = shouldShowCompletedJournalReading(dream.analysisStatus, isAnalyzed);
-  const typeLabel = getDreamTypeLabel(dream.dreamType, t) ?? dream.dreamType;
-  const themeLabel = getDreamThemeLabel(dream.theme, t) ?? dream.theme;
-  const typeShown = Boolean(dream.dreamType && (dream.dreamType !== 'Symbolic Dream' || isAnalyzed));
+  const pageSeal = useJournalSeal(dream, isAnalyzed);
 
   // An illustrated dream opens on its plate, as its page does, unless its picture cannot be
   // had; the picture, from the same source and cache as the dream page, shows once resolved,
   // over the painting its card holds. At the top of the page, where a turned-to page opens, it
   // rests undrifted, enlarged as the page's own painting is for its tilt.
-  const plated = Boolean(dream.imageUrl?.trim()) && !(media.error && !media.imageUrl);
-  const cover = plated ? getDreamOriginalImageSource(dream, media) : null;
+  const hasPainting = Boolean(dream.imageUrl?.trim()) && !(media.error && !media.imageUrl);
+  const cover = hasPainting ? getDreamOriginalImageSource(dream, media) : null;
   // Two facing pages hold their plate still: it does not drift with the reading beside it.
-  const coverTravel = spread ? 0 : Math.round(height * 0.06);
+  const coverHeight = journalCoverHeight(height, Boolean(spread));
+  const coverTravel = spread ? 0 : Math.round(coverHeight * 0.06);
 
   // On two facing pages the journal's name heads the right-hand page instead.
-  const head = <JournalRunningHead label={plated || spread ? undefined : t('nav.sidebar_tagline')} />;
-  // An analysed dream's seal follows its story and carries the details.
-  const sealMark = showReading && dream.theme && dream.theme in SEAL_EMBLEMS ? {
-    theme: dream.theme,
-    legend: [typeShown ? typeLabel : null, themeLabel]
-      .filter(Boolean).join(' · '),
-  } : null;
+  const head = <JournalRunningHead label={!ink.light || spread ? undefined : t('nav.sidebar_tagline')} />;
+  const seal = (
+    <View className="-mx-2">
+      <SavedDreamMoment phase={showReading ? 'read' : 'saved'} artworkScale={READING_SEAL_SCALE}
+        still wordsLine={false} sealing={pageSeal} date={formatDreamStamp(dream.id)} />
+      <JournalSealShare />
+    </View>
+  );
   const entryTitle = dream.title || t('journal.detail.untitled_dream');
-  const headingText = showReading && !spread && !plated && repeatsOpening(entryTitle, dream.transcript)
-    ? formatDreamDate(dream.id) : entryTitle;
   const heading = (
     <View className="w-full self-center" style={{ maxWidth: BOOK_MEASURE - 32 }}
       onLayout={({ nativeEvent: { layout } }) => setIntroHeight(layout.height)}>
-      <View className="mx-2" style={{ marginBottom: showReading ? SEAL_HEADING_GAP : 28 }}>
-        <View>
-          <Text allowFontScaling={false} style={{ fontSize: 26 * titleTextScale, lineHeight: 32 * titleTextScale }}
-            className="mb-2 font-display-semibold text-[26px] leading-8 text-ivory">
-            {headingText}
-          </Text>
-        </View>
-        {showReading ? null : (
-          <View className="mb-5 flex-row items-center justify-between gap-3">
-            <Text allowFontScaling={false} style={{ fontSize: 13 * compactTextScale, lineHeight: 20 * compactTextScale }}
-              className="shrink font-serif-italic text-[13px] leading-5 text-ivory-muted">
-              {formatDreamDate(dream.id)} · {formatDreamTime(dream.id)}
-            </Text>
-          </View>
-        )}
-        {sealMark || (!typeShown && !themeLabel) ? null : <View className="flex-row flex-wrap items-center gap-x-2.5 gap-y-2">
-          {typeShown ? (
-            <Text allowFontScaling={false} style={metadataTextStyle}
-              className="max-w-full shrink font-serif-italic text-[14px] text-ivory-muted">{typeLabel}</Text>
-          ) : null}
-          {typeShown && themeLabel ? <BookStar size={3} opacity={0.7} /> : null}
-          {themeLabel ? (
-            <Text allowFontScaling={false} style={metadataTextStyle}
-              className="max-w-full shrink font-serif-italic text-[14px] text-ivory-muted">{themeLabel}</Text>
-          ) : null}
-        </View>}
+      <View className="mx-2" style={{ marginBottom: SEAL_HEADING_GAP }}>
+        <JournalCoverHeading title={entryTitle} transcript={dream.transcript} date={formatDreamDate(dream.id)} time={formatDreamTime(dream.id)}
+          titleScale={titleTextScale} dateScale={compactTextScale} />
       </View>
-      {spread && showReading ? <DreamQuote dream={dream} align="start" className="mx-2 mt-4 mb-6" /> : null}
+      {showReading ? <DreamQuote dream={dream} /> : null}
     </View>
   );
 
@@ -131,18 +102,11 @@ export function JournalPagePreview({ dream, folio, height, side }: {
       <View className="mt-2 mb-5">
         <View className="px-2">
           <BookSectionMark label={t('journal.original_transcript')} scale={compactTextScale} className="mb-5" />
-          <CollapsibleStory text={dream.transcript} />
+          <BookProse text={dream.transcript} />
         </View>
       </View>
 
-      {showReading ? (
-        <>
-          <SavedDreamMoment phase="read" artworkScale={READING_SEAL_SCALE} still wordsLine={false} sealing={sealMark ? { mark: sealMark, settled: true } : null}
-            date={formatDreamStamp(dream.id)} />
-          <JournalSealShare />
-          <DreamAnalysisContent dream={dream} withQuote={!spread} />
-        </>
-      ) : null}
+      {showReading ? <DreamAnalysisContent dream={dream} seal={seal} /> : <JournalReadingLayout seal={seal} />}
 
       <BookOrnament className="mt-3 mb-4" />
       <View className="mb-1 flex-row flex-wrap items-center justify-center">
@@ -170,8 +134,8 @@ export function JournalPagePreview({ dream, folio, height, side }: {
     </>
   );
   const plate = (
-    <JournalCoverPlate height={height} titleHeight={introHeight} head={head}
-      picture={(
+    <JournalCoverPlate height={coverHeight} titleHeight={introHeight} head={head} sealTheme={dream.theme}
+      picture={hasPainting ? (
         <View style={{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }}>
           <PaintingAtRest>
             {coverPlaceholder && (coverPlaceholder.cacheKey ?? coverPlaceholder.uri) !== (cover?.cacheKey ?? cover?.uri) ? (
@@ -180,26 +144,21 @@ export function JournalPagePreview({ dream, folio, height, side }: {
             {cover ? <Image source={cover} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" /> : null}
           </PaintingAtRest>
         </View>
-      )}>
+      ) : null}>
       {spread ? <View style={{ paddingRight: SPREAD_GUTTER - 16 }}>{heading}</View> : heading}
     </JournalCoverPlate>
   );
-  // The left-hand page: the plate, or the way back and the name with the dream's quote.
+  // The left-hand page carries the same plate as the one-page layout.
   const leftPage = (
-    <View className="flex-1 overflow-hidden bg-ink">
+    <View className="flex-1 overflow-hidden" style={{ backgroundColor: ink.paper }}>
       <JournalPaper />
-      {plated ? plate : (
-        <View style={{ paddingTop: headingPadding }}>
-          <View style={{ marginBottom: RUNNING_HEAD_GAP }}>{head}</View>
-          <View className="px-4" style={{ paddingRight: SPREAD_GUTTER }}>{heading}</View>
-        </View>
-      )}
+      {plate}
       <JournalPageEdges side="left" />
     </View>
   );
   // The right-hand page: the journal's name at its head, then the reading and the story.
   const rightPage = (
-    <View className="flex-1 overflow-hidden bg-ink">
+    <View className="flex-1 overflow-hidden" style={{ backgroundColor: ink.paper }}>
       <JournalPaper />
       <View style={{ paddingTop: headingPadding }}>
         <View style={{ marginBottom: RUNNING_HEAD_GAP }}>
@@ -216,7 +175,7 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   if (spread) {
     return (
       <DecorativeCopy>
-        <View className="flex-1 overflow-hidden bg-ink" accessible={false} importantForAccessibility="no-hide-descendants"
+        <View className="flex-1 overflow-hidden" style={{ backgroundColor: ink.paper }} accessible={false} importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden {...(Platform.OS === 'web' ? { 'aria-hidden': true, inert: true } : {})}>
           {side === 'left' ? leftPage : side === 'right' ? rightPage : (
             <>
@@ -231,19 +190,11 @@ export function JournalPagePreview({ dream, folio, height, side }: {
 
   return (
     <DecorativeCopy>
-      <View className="flex-1 overflow-hidden bg-ink" accessible={false} importantForAccessibility="no-hide-descendants"
+      <View className="flex-1 overflow-hidden" style={{ backgroundColor: ink.paper }} accessible={false} importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden {...(Platform.OS === 'web' ? { 'aria-hidden': true, inert: true } : {})}>
         <JournalPaper />
-        {/* The plate fills the page at least: what follows it on the dream page lies below. */}
-        {plated ? plate : (
-          <View style={{ paddingTop: headingPadding }}>
-            <View style={{ marginBottom: RUNNING_HEAD_GAP }}>{head}</View>
-            <View className="w-full self-center px-4 pb-6" style={{ maxWidth: BOOK_MEASURE }}>
-              {heading}
-              {body}
-            </View>
-          </View>
-        )}
+        {plate}
+        <View className="w-full self-center px-4" style={{ maxWidth: BOOK_MEASURE }}>{body}</View>
         <JournalPageEdges />
       </View>
     </DecorativeCopy>

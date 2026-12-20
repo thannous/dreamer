@@ -22,12 +22,13 @@ test('review: capture question keeps keyboard focus until a choice is made', asy
   await page.getByTestId('btn.saveDream').click();
   const later = page.getByTestId('btn.dreamCaptureSeal.readLater');
   await expect(later).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('heading');
+  const question = page.getByRole('heading', { name: 'Run an analysis to understand this dream?' });
+  await expect(question).toBeFocused();
   const visited = new Set<string>();
   for (let index = 0; index < 6; index++) {
     await page.keyboard.press('Tab');
-    const active = await page.evaluate(() => document.activeElement?.getAttribute('data-testid')
-      ?? document.activeElement?.getAttribute('role') ?? 'outside');
+    const active = await question.evaluate(element => document.activeElement === element
+      ? 'heading' : document.activeElement?.getAttribute('data-testid') ?? 'outside');
     // Since #439 the capture modal also offers "See my dream" from the moment the save is
     // durable: a choice too (it keeps any answer already given), so focus may rest on it.
     expect(['heading', 'btn.dreamCaptureSeal.readNow', 'btn.dreamCaptureSeal.readLater',
