@@ -219,6 +219,43 @@
   margin-bottom: 1.1rem;
 }
 
+.oh-hero-cta > a:has(.store-badge) {
+  position: relative;
+  align-self: center;
+  width: fit-content;
+  padding: 2px;
+  border-radius: .72rem;
+  background: linear-gradient(135deg, var(--oh-champagne), var(--oh-noir) 45%, var(--oh-champagne));
+  box-shadow: 0 0 0 5px var(--oh-champagne-06), 0 0 2rem var(--oh-line-strong);
+}
+.oh-hero-cta .store-badge--play:lang(en) {
+  /* English has 41 transparent pixels on each side of the 168px-high artwork. */
+  --side: calc(var(--badge-height) * 41 / 168);
+  max-width: calc(100% + 2 * var(--side));
+  margin-inline: calc(-1 * var(--side));
+}
+
+/* The star rays only flank a single, centred badge on a phone. */
+@media (max-width: 47.999rem) {
+  .oh-hero-cta:has(> .store-secondary) {
+    flex-direction: column;
+    align-items: center;
+    row-gap: var(--oh-space-2);
+  }
+  .oh-hero-cta:has(> .store-secondary) > a:first-child::before,
+  .oh-hero-cta:has(> .store-secondary) > a:first-child::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: clamp(2rem, 12vw, 3.75rem);
+    height: 1rem;
+    background: linear-gradient(90deg, transparent, var(--oh-champagne) 32%, var(--oh-star-glow));
+    clip-path: polygon(0 50%, 23% 44%, 30% 34%, 34% 0, 38% 34%, 45% 44%, 100% 48%, 100% 52%, 45% 56%, 38% 66%, 34% 100%, 30% 66%, 23% 56%);
+  }
+  .oh-hero-cta:has(> .store-secondary) > a:first-child::before { right: 100%; }
+  .oh-hero-cta:has(> .store-secondary) > a:first-child::after { left: 100%; transform: scaleX(-1); }
+}
+
 /* Sections without a locale id share this rhythm. */
 .oh-section {
   padding-top: clamp(6rem, 10vw, 9rem);

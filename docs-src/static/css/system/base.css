@@ -68,6 +68,7 @@ body > main.pt-32.mx-auto > header h1 {
   max-width: 100%;
   height: var(--badge-height, 44px);
   object-fit: contain;
+  filter: drop-shadow(0 0 .45rem var(--oh-champagne-12));
 }
 /* The 250px Google assets include transparent space above and below the
    artwork. Match the visible badge heights without cropping either logo. */
@@ -78,6 +79,10 @@ body > main.pt-32.mx-auto > header h1 {
 }
 .store-badge--play:lang(en) { --art-height: 168; }
 
+a:is(:hover, :focus-visible) > .store-badge {
+  filter: drop-shadow(0 0 .5rem var(--oh-star-glow));
+}
+
 :is(.store-pair, .oh-hero-cta, .mobile-menu-surface, .footer-downloads) > a.store-secondary {
   flex: none;
   justify-content: center;
@@ -87,10 +92,11 @@ body > main.pt-32.mx-auto > header h1 {
   background: transparent;
   border: 0;
   box-shadow: none;
-  color: var(--oh-ivory-80);
+  color: var(--oh-champagne);
   font-size: var(--oh-text-sm);
   font-weight: 400;
   text-decoration: underline;
-  text-underline-offset: .22em;
+  text-decoration-color: var(--oh-star-glow);
+  text-underline-offset: .3em;
 }
 :is(.store-pair, .oh-hero-cta, .mobile-menu-surface, .footer-downloads) > a.store-secondary:hover { color: var(--oh-ivory); }

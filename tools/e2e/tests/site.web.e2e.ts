@@ -1115,6 +1115,50 @@ for (const [platform, ua, primary, secondary] of [
   });
 }
 
+test('the English Google Play badge fits its frame at 320px', async ({ app, browser }) => {
+  await browser.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 15)' }));
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 320, height: 812 });
+  await app.open('/');
+  await browser.locator('[data-consent="denied"]').tap();
+  const badge = browser.locator('header .oh-hero-cta .store-badge--play');
+  await expect(badge).toBeVisible();
+  const fits = await browser.evaluate(() => {
+    const image = document.querySelector<HTMLImageElement>('header .store-badge--play')!;
+    const link = image.closest('a')!;
+    const box = link.getBoundingClientRect();
+    const ray = parseFloat(getComputedStyle(link, '::before').width);
+    // The official English PNG includes transparent pixels on both sides.
+    const art = image.getBoundingClientRect().width * 564 / 646;
+    return image.naturalWidth === 646 && Math.abs(art - link.clientWidth) <= 5
+      && box.left >= ray && box.right + ray <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+  });
+  expect(fits).toBe(true);
+  await app.screenshot('homepage-English-320');
+});
+
+test('desktop store badges stay side by side and readable on the French homepage', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open('/fr/');
+  await browser.locator('[data-consent="denied"]').tap();
+  const badges = await browser.evaluate(() => Array.from(
+    document.querySelectorAll<HTMLImageElement>('header .oh-hero-cta .store-badge'), image => {
+      const link = image.closest('a')!;
+      const box = link.getBoundingClientRect();
+      return {
+        host: link.hostname, top: box.top, left: box.left, right: box.right,
+        readable: image.naturalWidth > 0 && image.getBoundingClientRect().height >= 40 && box.height >= 44,
+      };
+    },
+  ));
+  expect(badges.map(item => item.host)).toEqual(['apps.apple.com', 'play.google.com']);
+  expect(badges.every(item => item.readable)).toBe(true);
+  expect(badges[0].top).toBe(badges[1].top);
+  expect(badges[0].right).toBeLessThan(badges[1].left);
+  await app.screenshot('homepage-desktop-stores');
+});
+
 test('the French homepage offers iPhone and Android downloads at both ends of the page', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport(phone);
