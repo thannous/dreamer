@@ -1,6 +1,6 @@
 import { type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { tapWhenStill } from './native-settle';
+import { controlCenter, tapWhenStill, waitUntilStill } from './native-settle';
 import { openApp } from './test-support/open-app';
 
 export type NativeBackgroundFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
@@ -121,8 +121,22 @@ export async function billingGuest({ app, screen, platform }: NativeBackgroundFi
 
 export async function leaveGuidedStories(screen: TestFixtures['screen']) {
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'true') return;
-  await tapWhenStill(screen.getByTestId('btn.onboarding.feature.close', { visible: true }));
-  await screen.getByRole('button', /^(Quitter|Leave|Sair|Salir|Esci|Verlassen)$/i, { visible: true }).tap();
+  const close = screen.getByTestId('btn.onboarding.feature.close', { visible: true });
+  const leave = screen.getByRole('button', /^(Quitter|Leave|Sair|Salir|Esci|Verlassen)$/i, { visible: true });
+  if (process.env.E2E_PLATFORM === 'ios') {
+    // agent-device 0.22.7 reports the SwiftUI dimmer over this close button.
+    // Send one real touch to its stable center and require the confirmation.
+    await expect(close).toHaveCount(1);
+    await expect(close).toBeEnabled();
+    await expect(leave).toHaveCount(0);
+    await screen.tapAt(controlCenter(await waitUntilStill(close)));
+  } else {
+    await tapWhenStill(close);
+  }
+  await expect(leave).toBeVisible();
+  await leave.tap();
+  await expect(close).toHaveCount(0);
+  await expect(screen.getByTestId('btn.onboarding.skip', { visible: true })).toBeVisible();
 }
 
 /**
