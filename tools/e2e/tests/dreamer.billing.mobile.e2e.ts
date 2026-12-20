@@ -47,9 +47,12 @@ async function billingFree(fixtures: NativeBackgroundFixtures) {
   await expect(quota).toHaveText(/^(?:Included analyses: )?3 \/ 3$/);
   const lab = screen.getByTestId('screen.subscription.qaLab.toggle', { visible: true });
   await screen.scrollUntilVisible(lab);
-  // Android omits off-screen rows from its tree. Open once, then scroll to the
-  // mode; waiting for attachment here would toggle an already-open panel shut.
+  // On iOS a long scroll can leave the toggle under the fixed header.
+  // Bring it clear and confirm the panel opened before scrolling past it.
+  if (fixtures.platform === 'ios') await settingsScrollUp(fixtures, lab);
   await tapWhenStill(lab);
+  if (fixtures.platform === 'ios') await expect(lab).toHaveValue('expanded');
+  // Android omits off-screen rows and does not expose the expanded state.
   const mode = screen.getByTestId('text.subscription.qa.mode', { visible: true });
   await screen.scrollUntilVisible(mode);
   await expect(mode).toHaveText('Mock services');
