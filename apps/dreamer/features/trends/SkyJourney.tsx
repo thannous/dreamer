@@ -18,10 +18,14 @@ import { PrintArtwork } from './PrintArtwork';
 import { SkyMonthlyPrint, type PrintGallery } from './SkyMonthlyPrint';
 import { createPrintAlbum } from './monthlyPrint';
 import { SkyPlanetarium } from './SkyPlanetarium';
+import type { SkyPair } from './skyPair';
 import { skyWorlds } from './skyWorlds';
 import { SkyPreviewOpen } from './useSkyVisible';
 
-type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery & { skyTitleInHeader?: boolean };
+type JourneyProps = Omit<React.ComponentProps<typeof TrendsSky>, 'pair'> & PrintGallery & {
+  skyTitleInHeader?: boolean;
+  findPair?: () => SkyPair | null;
+};
 type NightProps = Omit<SkyScene, 'selected' | 'select'> & {
   planet: number;
   symbols: SymbolIndex;
@@ -66,7 +70,7 @@ function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProp
   );
 }
 
-export function SkyJourney({ journal, language, today, printOwner, skyTitleInHeader, ...timeline }: JourneyProps) {
+export function SkyJourney({ journal, language, today, printOwner, skyTitleInHeader, findPair, ...timeline }: JourneyProps) {
   const { sky, lit, reduced, onScreen = true, onOpenDream, onCaptureDream,
     period, t, formatDate, formatNumber, bringIntoView } = timeline;
   const { mode } = useTheme();
@@ -80,6 +84,8 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
   const world = worlds[planet];
   // Arrivals target a specific star. All other visits start in the planetarium.
   const [chart, setChart] = useState(Boolean(timeline.firstDream || arrival));
+  // Only the map shows a pair. The planetarium need not search through transcripts.
+  const pair = useMemo(() => chart ? findPair?.() : null, [chart, findPair]);
   const [print, setPrint] = useState(false);
   const covered = React.useContext(SkyPreviewOpen);
   const moving = lit && onScreen && !covered && !reduced;
@@ -96,7 +102,7 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
     lastPrint.current = print;
     if (fold.current) bringIntoView?.(fold.current, () => {});
   }, [bringIntoView, print]);
-  const map = hasStars && chart ? <TrendsSky {...timeline} onScreen={onScreen && !covered} /> : null;
+  const map = hasStars && chart ? <TrendsSky {...timeline} pair={pair} onScreen={onScreen && !covered} /> : null;
   return (
     <View testID="trends.section.sky" className="gap-3">
       {hasStars ? (

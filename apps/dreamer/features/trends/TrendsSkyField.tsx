@@ -67,8 +67,10 @@ const FADE_MS = 320;
  * star is drawn as usual. With it, the dreams it names stay lit with a halo and the rest
  * dim; the stars never move, only their light crosses over as `brightKey` changes.
  */
-export const StarField = memo(function StarField({ placed, width, lit, reduced, focus, emotion, bright = null, brightKey = 'all' }: {
+export const StarField = memo(function StarField({ placed, shown, width, lit, reduced, focus, emotion, bright = null, brightKey = 'all' }: {
   placed: readonly Placed[];
+  /** The replay uses the symbols lens, lighting the first `shown` stars in order. */
+  shown?: number;
   width: number;
   lit: boolean;
   reduced: boolean;
@@ -97,7 +99,7 @@ export const StarField = memo(function StarField({ placed, width, lit, reduced, 
       ) : null}
       <Animated.View key={brightKey} testID="trends.sky.stars.bright" pointerEvents="none" entering={fadeIn} exiting={fadeOut}
         style={StyleSheet.absoluteFill}>
-        <CrystalField emotion={emotion} placed={shining} width={width} lit={lit} reduced={reduced} focus={focus} halo={bright !== null} />
+        <CrystalField emotion={emotion} placed={shining} shown={shown} width={width} lit={lit} reduced={reduced} focus={focus} halo={bright !== null} />
       </Animated.View>
     </LayoutAnimationConfig>
   );

@@ -4,11 +4,10 @@ import Svg, { Circle, Defs, G, Path, RadialGradient, Stop } from 'react-native-s
 
 import { EASING } from '@/shared/ui/motion/motion';
 import { SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
-import { starCrystal, starIdentity } from './starCrystal';
+import { prepareCrystalPaths, SHADES } from './crystalPaths';
 import type { Placed } from './TrendsSkyField';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const SHADES = [-0.68, -0.44, -0.17, 0.08, 0.42, 0.85];
 
 /** Sweep a narrow reflection over faces with the same normal. No JS work per frame. */
 function Reflection({ d, normal, angle }: { d: string; normal: number; angle: SharedValue<number> }) {
@@ -21,8 +20,9 @@ function Reflection({ d, normal, angle }: { d: string; normal: number; angle: Sh
 }
 
 // Batch by pigment, shade and light direction, even on an entire year of stars.
-export const CrystalField = memo(function CrystalField({ placed, width, lit, reduced, focus, halo, emotion }: {
+export const CrystalField = memo(function CrystalField({ placed, shown: limit, width, lit, reduced, focus, halo, emotion }: {
   placed: readonly Placed[];
+  shown?: number;
   width: number;
   lit: boolean;
   reduced: boolean;
@@ -30,38 +30,25 @@ export const CrystalField = memo(function CrystalField({ placed, width, lit, red
   halo?: boolean;
   emotion?: string | null;
 }) {
+  const shown = limit ?? placed.length;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const { gems, colors, shades, normals, cores } = useMemo(() => {
-    const pigment = new Map<string, string[]>();
-    const faces = SHADES.map(() => [] as string[]);
-    const shine = Array.from({ length: 8 }, () => [] as string[]);
-    const centres: string[] = [];
-    const gems = placed.map(({ dream, analyzed, x, y, radius, fullMoon }) => {
-      const { color, type, seed } = starIdentity(dream, analyzed, emotion);
-      const mesh = starCrystal(type, seed, x, y, radius);
-      const shapes = pigment.get(color) ?? [];
-      shapes.push(mesh.outline);
-      pigment.set(color, shapes);
-      for (const face of mesh.faces) {
-        faces[face.shade].push(face.path);
-        if (analyzed) shine[face.normal].push(face.path);
-      }
-      const { x: cx, y: cy } = mesh.centre;
-      centres.push(`M${cx} ${cy}h0.01`);
-      return { x, y, radius, fullMoon, analyzed, gradient: 'corona' + id + color.slice(1) };
-    });
-    return { gems, colors: Array.from(pigment, ([color, paths]) => ({ color, d: paths.join('') })),
-      shades: faces.map(rows => rows.join('')), normals: shine.map(rows => rows.join('')), cores: centres.join('') };
-  }, [placed, emotion, id]);
+  const { gems, colors, shades, normals, cores } = useMemo(() => prepareCrystalPaths(placed, emotion), [placed, emotion]);
+  const coronas = useMemo(() => gems.map((gem, i) => (
+    <Circle key={i} testID={gem.analyzed ? 'trends.sky.corona' : 'trends.sky.silver'}
+      cx={gem.x} cy={gem.y} r={gem.radius * 2.95} fill={`url(#corona${id}${gem.color.slice(1)})`} />
+  )), [gems, id]);
+  const rings = useMemo(() => gems.map((gem, i) => gem.fullMoon && (
+    <Circle key={i} cx={gem.x} cy={gem.y} r={gem.radius + 5} fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
+  )), [gems]);
   const angle = useSharedValue(0);
-  const moving = lit && !reduced && gems.length > 0 && gems.length <= 32;
+  const moving = lit && !reduced && shown > 0 && normals.length > 0;
   useEffect(() => {
     if (!moving) return;
     angle.set(0);
     angle.set(withTiming(1, { duration: 2050, easing: EASING.inOut }));
     return () => cancelAnimation(angle);
   }, [moving, focus, angle]);
-  if (!gems.length) return null;
+  if (!shown) return null;
   return (
     <Svg width={width} height={SKY_HEIGHT}>
       <Defs>
@@ -76,21 +63,22 @@ export const CrystalField = memo(function CrystalField({ placed, width, lit, red
       </Defs>
       {halo ? gems.map((gem, i) => (
         <Circle key={i} testID="trends.sky.halo" cx={gem.x} cy={gem.y} r={gem.radius * 4.9}
-          fill={`url(#${gem.gradient})`} opacity={0.52} />
+          fill={`url(#corona${id}${gem.color.slice(1)})`} opacity={0.52} />
       )) : null}
-      {gems.map((gem, i) => (
-        <Circle key={i} testID={gem.analyzed ? 'trends.sky.corona' : 'trends.sky.silver'}
-          cx={gem.x} cy={gem.y} r={gem.radius * 2.95} fill={`url(#${gem.gradient})`} />
-      ))}
-      {gems.map((gem, i) => gem.fullMoon && (
-        <Circle key={i} cx={gem.x} cy={gem.y} r={gem.radius + 5} fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
-      ))}
+      {shown === placed.length ? coronas : coronas.slice(0, shown)}
+      {shown === placed.length ? rings : rings.slice(0, shown)}
       <G strokeLinejoin="round">
-        {colors.map(({ color, d }) => <Path key={color} d={d} fill={color} stroke={color} strokeWidth={0.95} />)}
-        {shades.map((d, i) => d ? <Path key={i} d={d} fill={SHADES[i] < 0 ? '#080D26' : '#FFFFFF'}
-          fillOpacity={Math.abs(SHADES[i])} /> : null)}
+        {colors.map(({ color, path }) => {
+          const d = path(shown);
+          return d ? <Path key={color} d={d} fill={color} stroke={color} strokeWidth={0.95} /> : null;
+        })}
+        {shades.map((path, i) => {
+          const d = path(shown);
+          return d ? <Path key={i} d={d} fill={SHADES[i] < 0 ? '#080D26' : '#FFFFFF'}
+            fillOpacity={Math.abs(SHADES[i])} /> : null;
+        })}
         {moving ? normals.map((d, i) => d ? <Reflection key={i} d={d} normal={i} angle={angle} /> : null) : null}
-        <Path d={cores} stroke="#FFFFFF" strokeLinecap="round" strokeWidth={gems.length > 40 ? 1.3 : 2.3} />
+        <Path d={cores(shown)} stroke="#FFFFFF" strokeLinecap="round" strokeWidth={shown > 40 ? 1.3 : 2.3} />
       </G>
     </Svg>
   );
