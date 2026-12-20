@@ -200,9 +200,19 @@ test('Dreamer native system speech recognizes a QA audio file before correction 
   if (platform === 'ios') {
     // iOS may separately request speech authorization even with microphone access.
     const speechPrompt = screen.getByText(/(?:Access Speech Recognition|Speech Recognition|reconnaissance vocale)/i, { visible: true });
-    await expect.poll(async () => (await speechPrompt.count()) > 0
-      || (await screen.getByTestId('recording-write-listening-status', { visible: true }).count()) > 0
-      || /blue lighthouse/i.test(await editor.inputValue()), { timeout: 30_000 }).toBe(true);
+    // The fallback toast can disappear before a timeout or permission cleanup.
+    // Record its first appearance for diagnosis, never as proof of speech.
+    const fallback = screen.getByTestId('text.recording.fallbackNotice', { visible: true });
+    let observedFallback = false;
+    await expect.poll(async () => {
+      if (!observedFallback && await fallback.count()) {
+        observedFallback = true;
+        await app.screenshot('native-speech-file-ios-fallback');
+      }
+      return (await speechPrompt.count()) > 0
+        || (await screen.getByTestId('recording-write-listening-status', { visible: true }).count()) > 0
+        || /blue lighthouse/i.test(await editor.inputValue());
+    }, { timeout: 30_000 }).toBe(true);
     if (await speechPrompt.count()) {
       // The owned Simulator uses French system dialogs even when the app is
       // English. Tap the observed affirmative button instead of alert guessing.
