@@ -1,6 +1,6 @@
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
-import { tapWhenStill } from '../native-settle';
+import { tapWhenStill, waitUntilStill } from '../native-settle';
 import { openApp } from '../test-support/open-app';
 import { submitIosSearch, settingsScrollUp, leaveGuidedStories, acceptAiConsent, openReadingEditor, tapClearOfActionDock, dismissCaptureKeyboard } from '../dreamer-native-fixtures';
 
@@ -34,7 +34,31 @@ for (const editor of ['metadata', 'transcript'] as const) {
     // On iOS the whole permission row is the switch, as VoiceOver activates it: its inner
     // Switch is no longer an element of its own there.
     const ai = screen.getByTestId(platform === 'ios' ? 'settings-ai-consent' : 'btn.settings.aiConsent', { visible: true });
-    await screen.scrollUntilVisible(ai);
+    if (platform === 'ios') {
+      // The drawer can disappear before XCTest resolves a scrollable frame.
+      // Drag inside Settings, below its sticky header and clear of the home bar.
+      const page = screen.getByTestId('screen.settings', { visible: true });
+      const back = screen.getByTestId('settings.back', { visible: true });
+      await expect(page).toBeVisible();
+      await expect(all).toHaveCount(0);
+      const bounds = await waitUntilStill(page);
+      const header = await waitUntilStill(back);
+      if (!bounds || !header) throw new Error('Settings have no usable frame.');
+      const x = bounds.x + bounds.width / 2;
+      const top = header.y + header.height + 24;
+      const bottom = bounds.y + bounds.height - 64;
+      if (bottom - top < 100) throw new Error('Settings have no clear scroll region.');
+      for (let swipe = 0; swipe < 12; swipe += 1) {
+        const row = await ai.count() ? await waitUntilStill(ai) : null;
+        if (row && row.y + row.height <= bottom) break;
+        await screen.swipe({ from: { x, y: bottom }, to: { x, y: top + (bottom - top) / 3 }, duration: 650 });
+      }
+      await expect(ai).toHaveCount(1);
+      await settingsScrollUp({ screen, platform }, ai);
+      const clear = await waitUntilStill(ai);
+      if (!clear || clear.y < top || clear.y + clear.height > bottom) throw new Error('AI settings row is clipped.');
+      await expect(ai).toBeEnabled();
+    } else await screen.scrollUntilVisible(ai);
     // One tap only: a second one turns AI off again. iOS asks in a sheet, Android allows at once.
     await tapWhenStill(ai);
     await acceptAiConsent(screen, platform);
