@@ -137,6 +137,27 @@ sans ses premiers plans près des contours francs, avec la profondeur de ce fond
 C'est un remplissage calculé (fond voisin en miroir, puis teinte fondue), pas une peinture : un fond
 repeint par Codex prendra sa place dans le même fichier.
 
+## Ajouter un symbole
+
+Ce qu'ont demandé les dix-sept symboles ajoutés après les trois premiers. Les peintures se lisent dans
+`docs-src/static/img/symbols/atlas-six-v2/<symbole>/` une fois les médias rapatriés
+(`npm run docs:media -- hydrate`).
+
+1. **Cartes des deux cadrages** : `python depth.py model.onnx hero-1672-….webp maps/<symbole>-hero.png`,
+   de même pour `portrait-941`, puis `--back` pour chacun.
+2. **Cartes des scènes** : `python depth.py --scene model.onnx scene-<id>-640-….webp
+   maps/<symbole>-scene-<id>.png` écrit la carte et affiche ses deux plans, à reporter sous `scenes`.
+3. **Réglages** dans `symbol-relief.json`, par cadrage et en regardant la peinture à côté de sa carte :
+   le point net (`subject`, puis `focus` lu avec `--sample`), un point du fond (`farAt`, `far` lu de
+   même et gardé au moins 0,12 sous `focus`), la lumière, `dofFocus` (`focus` moins 0,03), puis la
+   scène vivante : lampes sur les sources peintes, rayons depuis la lune ou une fenêtre, eau ou voile
+   qui ondule. Le rôle des deux textures se décide d'après ce qu'elles peignent : un voile ou des
+   confettis devant le sujet (`front`), une brume derrière lui (`mid`, `far`), un éclat ou une vapeur
+   qui tient à un objet (`attach`), un reflet sur une surface (`surface`).
+4. **Contrôle** : `npm run docs:build` refuse une carte absente ou en trop ; puis la fiche construite,
+   relief forcé (`window.SymbolReliefOptions = { software: true, unguarded: true }` avant le
+   chargement), en paysage et en portrait, regard à gauche puis à droite, et ses trois scènes ouvertes.
+
 ## Limites connues
 
 - Au réglage le plus fort et regard tout au bord, le fond découvert derrière une tête proche est une
