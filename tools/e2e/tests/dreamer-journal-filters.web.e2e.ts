@@ -58,9 +58,35 @@ async function chooseInSheet(screen: Screen, choose: (filters: Locator) => Promi
   await journal(screen).getByTestId('btn.filterMore').tap();
   await expect(sheet(screen)).toBeVisible();
   await choose(sheet(screen));
-  await sheet(screen).getByRole('button', 'Show results').tap();
+  await sheet(screen).getByRole('button', 'Apply').tap();
   await expect(sheet(screen)).toBeHidden();
 }
+
+test('Journal display stays in sync across filters, the drawer and full settings', async ({ app, screen, browser }) => {
+  await openJournal(screen, browser);
+  const compact = screen.getByTestId(/^journal\.compact\.title\.dream\.item\./, { visible: true });
+  await chooseInSheet(screen, async filters => {
+    await expectPressed(filters.getByRole('button', 'Cards'), true);
+    await filters.getByRole('button', 'Compact').tap();
+  });
+  await expect(compact.first()).toBeVisible();
+  await expectEveryDream(screen, browser);
+  await journal(screen).getByTestId('btn.header.journal.settings').tap();
+  await expect(screen.getByTestId('quick-settings.journal.compact', { visible: true })).toBeChecked();
+  await screen.getByTestId('quick-settings.all', { visible: true }).tap();
+  const row = screen.getByTestId('settings-journal-layout-choice', { visible: true });
+  await expect(row).toContainText('Compact');
+  await row.tap();
+  await expect(screen.getByTestId('btn.settings.journalLayout.compact', { visible: true })).toBeChecked();
+  await screen.getByTestId('btn.settings.journalLayout.cards', { visible: true }).tap();
+  await expect(row).toContainText('Cards');
+  await screen.getByTestId('settings.back', { visible: true }).tap();
+  await expect(journal(screen)).toBeVisible();
+  await expect(compact).toHaveCount(0);
+  await expectEveryDream(screen, browser);
+  await chooseInSheet(screen, filters => expectPressed(filters.getByRole('button', 'Cards'), true));
+  await app.screenshot('journal-display-cards-restored');
+});
 
 test('the bar keeps the favorite dreams or those left to deepen, and a second tap shows every dream again', { tags: ['smoke'] }, async ({ app, screen, browser }) => {
   await openJournal(screen, browser);
@@ -129,7 +155,7 @@ test('the analysis status keeps the dreams not yet read, those read, or those al
   await expectPressed(more, false);
   await more.tap();
   const filters = sheet(screen);
-  await expect(filters).toContainText('Advanced filters');
+  await expect(filters).toContainText('View and filters');
   await expectPressed(filters.getByTestId('btn.filterStatus.all'), true);
 
   // A failed or running analysis has not read the dream yet.

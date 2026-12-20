@@ -1,9 +1,6 @@
-import { router } from 'expo-router';
 import React, { memo } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { PressableScale } from '@/shared/ui/motion';
-import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -12,7 +9,7 @@ import { BADGE_FAMILIES, getBadgeFamily } from '@/apps/dreamer/features/badges/c
 import { BADGE_CARD_RATIO, BadgeCardFrame } from './BadgeCard';
 import { BadgeMedallion } from './BadgeMedallion';
 import { badgeGuestEntryText, badgeHeldText, badgeNewCardsText } from './copy';
-import { COLLECTION, finishOf } from './materials';
+import { finishOf } from './materials';
 
 export const COLLECTION_ROUTE = '/collection' as const;
 
@@ -50,32 +47,14 @@ export const CollectionFan = memo(function CollectionFan({ width }: { width: num
   );
 });
 
-/** The collection's door at the head of Explore. */
-export function CollectionEntryCard({ testID }: { testID?: string }) {
+export function useCollectionEntrySummary() {
   const { t } = useTranslation();
   const { formatNumber } = useLocaleFormatting();
   const { earnedCards, unrevealedCards, waitingCards, guest, ready } = useBadgeSummary();
   // How many cards are held, and how many wait to be turned over; for a guest, how many an
   // account would receive.
   const held = badgeHeldText(t, earnedCards, formatNumber);
-  const summary = !ready ? t('badges.entry.body')
+  return !ready ? t('badges.entry.body')
     : guest ? badgeGuestEntryText(t, waitingCards, formatNumber)
-    : unrevealedCards === 0 ? held : `${held} · ${badgeNewCardsText(t, unrevealedCards, formatNumber)}`;
-  return (
-    <PressableScale onPress={() => router.push(COLLECTION_ROUTE)} accessibilityRole="button"
-      accessibilityLabel={`${t('badges.title')}. ${summary}`} testID={testID} haptic="light"
-      className="overflow-hidden rounded-[24px] border border-line" style={{ backgroundColor: COLLECTION.ground[1] }}>
-      <View className="flex-row items-center gap-4 p-4">
-        <CollectionFan width={96} />
-        <View className="min-w-0 flex-1 gap-1.5">
-          <Text style={{ color: COLLECTION.gold.ink }} className="font-sans-medium text-overline uppercase tracking-[1.3px]">
-            {t('badges.entry.eyebrow')}
-          </Text>
-          <Text style={{ color: COLLECTION.text }} className="font-display-semibold text-h3">{t('badges.title')}</Text>
-          <Text style={{ color: COLLECTION.muted }} className="font-sans text-body-sm">{summary}</Text>
-        </View>
-        <IconSymbol name="chevron.right" size={18} color={COLLECTION.muted} />
-      </View>
-    </PressableScale>
-  );
+    : unrevealedCards === 0 ? held : `${held}\n${badgeNewCardsText(t, unrevealedCards, formatNumber)}`;
 }

@@ -7,7 +7,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamTheme, DreamType } from '@/apps/dreamer/core/types';
+import type { DreamTheme, DreamType, JournalLayoutPreference } from '@/apps/dreamer/core/types';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -40,6 +40,7 @@ export type AdvancedFilters = {
   recurringOnly: boolean;
   analysisStatus: JournalAnalysisStatusFilter | null;
   sortOrder?: JournalSortOrder;
+  layout?: JournalLayoutPreference;
 };
 
 export type JournalSortOrder = 'newest' | 'oldest';
@@ -73,6 +74,8 @@ export function AdvancedFilterSheet({
     selectedTheme: null, selectedDreamType: null, dateRange: { start: null, end: null },
     rememberedOnly: false, recurringOnly: false, analysisStatus: null,
     sortOrder: value.sortOrder ? 'newest' : undefined,
+    // Clearing search criteria never changes the chosen way to display the journal.
+    layout: filters.layout,
   });
   const selectableDreamTypes = availableDreamTypes.filter((dreamType) => dreamType !== 'Recurring Dream');
 
@@ -81,13 +84,13 @@ export function AdvancedFilterSheet({
     label,
     selected,
     onPress,
-    arrow,
+    icon,
   }: {
     id: T;
     label: string;
     selected: boolean;
     onPress: (id: T) => void;
-    arrow?: 'arrow.up' | 'arrow.down';
+    icon?: 'arrow.up' | 'arrow.down' | 'rectangle.stack.fill' | 'list.bullet.rectangle.fill';
   }) => (
     <PressableScale
       key={id}
@@ -97,13 +100,13 @@ export function AdvancedFilterSheet({
       accessibilityState={{ selected }}
       aria-pressed={selected}
     >
-      {arrow ? <IconSymbol name={arrow} size={16} color={selected ? noctalia.action.primaryText : noctalia.text.primary} /> : null}
+      {icon ? <IconSymbol name={icon} size={16} color={selected ? noctalia.action.primaryText : noctalia.text.primary} /> : null}
       <Text
         className={`shrink font-sans-medium text-[14px] ${selected ? 'text-on-champagne' : 'text-ivory'}`}
       >
         {label}
       </Text>
-      {selected && !arrow ? (
+      {selected && !icon ? (
         <IconSymbol
           name="checkmark"
           size={15}
@@ -129,6 +132,7 @@ export function AdvancedFilterSheet({
           className="min-h-11 justify-center rounded-full px-2"
           onPress={reset}
           accessibilityRole="button"
+          accessibilityLabel={t('journal.filter.accessibility.clear')}
           testID={TID.Button.AdvancedFiltersClear}
         >
           <Text className="font-sans-medium text-[14px] text-champagne-on">{t('journal.filter.clear')}</Text>
@@ -150,6 +154,24 @@ export function AdvancedFilterSheet({
         showsVerticalScrollIndicator={false}
         contentContainerClassName="gap-6 pb-4"
       >
+        {filters.layout ? (
+          <View className="gap-2">
+            <Text className="font-sans-bold text-[15px] text-ivory">
+              {t('settings.journal_layout.title')}
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {(['cards', 'compact'] as const).map((layout) =>
+                renderOption({
+                  id: layout,
+                  label: t(`settings.journal_layout.option.${layout}.label`),
+                  icon: layout === 'cards' ? 'rectangle.stack.fill' : 'list.bullet.rectangle.fill',
+                  selected: filters.layout === layout,
+                  onPress: () => change({ layout }),
+                })
+              )}
+            </View>
+          </View>
+        ) : null}
         <View className="gap-2">
           <Text className="font-sans-bold text-[15px] text-ivory">
             {t('journal.filter_sheet.theme_section')}
@@ -261,7 +283,7 @@ export function AdvancedFilterSheet({
                   label: t(`journal.filter_sheet.sort.${order}`),
                   selected: sortOrder === order,
                   onPress: () => change({ sortOrder: order }),
-                  arrow: order === 'newest' ? 'arrow.down' : 'arrow.up',
+                  icon: order === 'newest' ? 'arrow.down' : 'arrow.up',
                 })
               )}
             </View>

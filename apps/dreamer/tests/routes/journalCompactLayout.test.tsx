@@ -129,6 +129,8 @@ jest.mock('react-native', () => {
       onLayout,
     }: any) {
       if (testID === 'journal-search-chrome') mockHeaderOnLayout = onLayout;
+      // The animated host itself also updates on scroll, independently of the screen.
+      if (testID === 'journal-search-controls') mockHeaderRenders += 1;
       const capturingRef = React.useRef(false);
       const toResponderEvent = (event: any) => {
         const native = event?.nativeEvent ?? event;
@@ -229,11 +231,9 @@ jest.mock('@/apps/dreamer/core/dream/images', () => ({
   preloadImage: (uri: string, cacheKey?: string) => mockPreloadImage(uri, cacheKey),
 }));
 jest.mock('@/shared/ui/AtmosphericBackground', () => ({ AtmosphericBackground: () => null }));
-// The header gets new inline actions on each render of the screen: its renders count the screen's.
+// Count the controls outside the list, without replacing the actual JournalHeader.
 let mockHeaderRenders = 0;
-jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
-  NoctaliaScreenHeader: ({ titleKey, actions = [], slot, inlineSlot }: any) => (mockHeaderRenders += 1) && <header data-testid="journal-shared-header"><span>Noctalia</span><span>{titleKey}</span>{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} aria-label={action.accessibilityLabel} onClick={action.onPress} />)}{inlineSlot ?? slot}</header>,
-}));
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({ HeaderSignInLink: () => null }));
 jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({ PageHeaderContent: () => <header data-testid="journal-header">Journal</header> }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => <div data-testid="journal-guest-account" /> }));
@@ -505,15 +505,15 @@ afterEach(() => {
 
 describe('Journal compact large-text layout', () => {
   beforeEach(() => { mockDreams.push(guestDream); });
-  it('keeps the shared branded header visible for a populated journal and filtered results', () => {
+  it('keeps the journal title, settings and search visible for a populated journal and filtered results', () => {
     render(<JournalScreen />);
-    const header = screen.getByTestId('journal-shared-header');
-    expect(header.textContent).toContain('Noctalia');
+    const header = screen.getByTestId('journal-search-controls');
+    expect(header.contains(screen.getByTestId(TID.Input.SearchDreams))).toBe(true);
     expect(header.textContent).toContain('nav.journal');
     expect(header.contains(screen.getByTestId(TID.Button.HeaderJournalSettings))).toBe(true);
     expect(screen.getByTestId(TID.List.Dreams).contains(header)).toBe(false);
     fireEvent.change(screen.getByTestId(TID.Input.SearchDreams), { target: { value: 'no matching dream' } });
-    expect(screen.getByTestId('journal-shared-header')).toBe(header);
+    expect(screen.getByTestId('journal-search-controls')).toBe(header);
     expect(screen.queryByTestId('journal-first-page')).toBeNull();
   });
   it('pulls to refresh the journal on a phone, quietly, and stops the spinner once read', async () => {
@@ -534,12 +534,12 @@ describe('Journal compact large-text layout', () => {
     expect(mockListProps.onRefresh).toBeUndefined();
   });
 
-  it('reserves the measured branded header height in a short landscape viewport', () => {
+  it('reserves the measured journal header height in a short landscape viewport', () => {
     Object.assign(mockWindow, { width: 640, height: 320, fontScale: 2 });
     render(<JournalScreen />);
     act(() => { mockHeaderOnLayout?.({ nativeEvent: { layout: { height: 240 } } }); });
     expect(JSON.parse(screen.getByTestId('journal-search-scroll-slot').getAttribute('data-style') || '{}').height).toBe(240);
-    expect(screen.getByTestId(TID.List.Dreams).contains(screen.getByTestId('journal-shared-header'))).toBe(false);
+    expect(screen.getByTestId(TID.List.Dreams).contains(screen.getByTestId('journal-search-controls'))).toBe(false);
     expect(screen.getByText('Blue room')).toBeTruthy();
   });
 
@@ -602,7 +602,7 @@ describe('Journal compact large-text layout', () => {
     const list = screen.getByTestId(TID.List.Dreams);
     const navigationClearance = listNavigationPadding();
     expect(list.contains(input)).toBe(false);
-    expect(list.contains(screen.getByTestId('journal-shared-header'))).toBe(false);
+    expect(list.contains(screen.getByTestId('journal-search-controls'))).toBe(false);
     expect(list.contains(screen.getByTestId('journal-guest-account'))).toBe(true);
     expect(React.isValidElement(mockListProps.ListHeaderComponent)).toBe(true);
     expectReachableListViewport(437, 949, fontScale);
@@ -766,6 +766,7 @@ describe('Journal compact large-text layout', () => {
     await waitFor(() => expect(mockResolveWithDiskCache).toHaveBeenCalled());
     mockResolveWithDiskCache.mockClear();
     const screenRenders = mockHeaderRenders;
+    expect(screenRenders).toBeGreaterThan(0);
 
     mockListScrollToOffset.mockClear();
     mockKeyboardDismiss.mockClear();
@@ -921,6 +922,7 @@ describe('Journal compact large-text layout', () => {
     mockDreams.push({ ...guestDream, id: Date.UTC(2023, 5, 15, 12), title: 'Earlier month' });
     const { rerender } = render(<JournalScreen />);
     expect(screen.getByTestId(TID.List.DreamItem(guestDream.id)).getAttribute('data-layout')).toBeNull();
+    expect(mockListProps.ItemSeparatorComponent).toEqual(expect.any(Function));
     const cardsKey = mockListProps.getItemType(mockDreams[1], 1);
 
     mockJournalLayout = 'compact';
@@ -929,6 +931,7 @@ describe('Journal compact large-text layout', () => {
     for (const dream of mockDreams) {
       expect(screen.getByTestId(TID.List.DreamItem(dream.id)).getAttribute('data-layout')).toBe('compact');
     }
+    expect(mockListProps.ItemSeparatorComponent).toBeUndefined();
     expect(screen.getAllByTestId('journal-compact-month')).toHaveLength(2);
     expect(mockListProps.getItemType(mockDreams[1], 1)).toBe('compact-row');
     expect(cardsKey).not.toBe('compact-row');

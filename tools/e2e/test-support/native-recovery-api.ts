@@ -71,7 +71,7 @@ let releaseAnalysis: (() => void) | undefined;
 let analysisGate = Promise.resolve();
 let chatDropDone = false;
 const state = {
-  analysisProviderCalls: 0, hydrogenCalls: 0, imageProviderCalls: 0, chatProviderCalls: 0, categorizationProviderCalls: 0, analysisDispatches: 0,
+  analysisProviderCalls: 0, geminiAnalysisCalls: 0, imageProviderCalls: 0, chatProviderCalls: 0, categorizationProviderCalls: 0, analysisDispatches: 0,
   droppedChatCompletions: 0, analysisRequests: [] as string[], chatRequests: [] as string[],
   blockedExternalRequests: 0, workerFailures: 0,
   backendFailures: [] as { route: string; status: number; code?: string; message?: string }[],
@@ -126,8 +126,8 @@ globalThis.fetch = async (input, init) => {
   if (request.method === 'POST' && url.origin === 'https://generativelanguage.googleapis.com'
     && (url.pathname === '/v1/interactions' || url.pathname === '/v1beta/interactions')) {
     const body = await request.clone().json();
-    if (body.model === 'gemini-4-hydrogen' && body.response_format?.schema?.properties?.interpretation) {
-      state.hydrogenCalls += 1;
+    if (body.model === 'gemini-helium' && body.response_format?.schema?.properties?.interpretation) {
+      state.geminiAnalysisCalls += 1;
       state.analysisProviderCalls += 1;
       if (analysisOutage) return json({ error: { code: 503, message: 'Synthetic provider outage' } }, 503);
       return json({
@@ -200,7 +200,7 @@ Deno.serve({ hostname: '127.0.0.1', port, onListen: () => console.log(`Native re
     const command = await req.json();
     if (command.reset === true) {
       if (jobs.size) return json({ error: 'Cannot reset while a real worker is active' }, 409);
-      state.hydrogenCalls = state.analysisProviderCalls = state.imageProviderCalls = state.chatProviderCalls = state.categorizationProviderCalls = 0;
+      state.geminiAnalysisCalls = state.analysisProviderCalls = state.imageProviderCalls = state.chatProviderCalls = state.categorizationProviderCalls = 0;
       state.analysisDispatches = 0;
       state.droppedChatCompletions = state.blockedExternalRequests = state.workerFailures = 0;
       state.analysisRequests = []; state.chatRequests = [];

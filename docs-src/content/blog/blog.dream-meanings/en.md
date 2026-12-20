@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Dream Meanings: interpretation & symbols\",\n    \"description\": \"Dream meanings, read in context: guides to common dream symbols and themes such as falling, teeth or being chased, plus a simple method to interpret them.\",\n    \"inLanguage\": \"en\",\n    \"url\": \"https://noctalia.app/en/blog/dream-meanings\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Dream Meanings: interpretation & symbols\",\n    \"description\": \"Dream meanings, read in context: guides to common dream symbols and themes such as falling, teeth or being chased, plus a simple method to interpret them.\",\n    \"inLanguage\": \"en\",\n    \"url\": \"https://noctalia.app/en/blog/dream-meanings\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Home\",\n            \"item\": \"https://noctalia.app/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Resources\",\n            \"item\": \"https://noctalia.app/en/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Dream meanings\",\n            \"item\": \"https://noctalia.app/en/blog/dream-meanings\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { Fonts } from '@/shared/design/theme';
@@ -12,21 +12,19 @@ import type { RecordingInputModePreference } from '@/apps/dreamer/core/types';
 interface RecordingInputModeSelectProps {
   value: RecordingInputModePreference;
   disabled?: boolean;
-  locked?: boolean;
   onChange: (value: RecordingInputModePreference) => void | Promise<void>;
 }
 
 export function RecordingInputModeSelect({
   value,
   disabled = false,
-  locked = false,
   onChange,
 }: RecordingInputModeSelectProps) {
-  const { colors, mode } = useTheme();
+  const { mode, ambience } = useTheme();
   const { fontScale } = useWindowDimensions();
   const controlFontScale = Math.min(1.3, Math.max(1, fontScale));
   const { t } = useTranslation();
-  const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
+  const ink = journalAppearance(mode, ambience);
   const options = useMemo(
     () => [
       {
@@ -50,18 +48,12 @@ export function RecordingInputModeSelect({
       accessibilityRole="tablist"
       accessibilityLabel={t('recording.preference.label')}
       accessibilityHint={t('recording.onboarding.preference.settings_hint')}
-      style={[
-        styles.wrap,
-        {
-          backgroundColor: noctalia.surface.translucent,
-          borderColor: 'transparent',
-          opacity: disabled ? 0.65 : 1,
-        },
-      ]}
+      style={[styles.wrap, { opacity: disabled ? 0.65 : 1 }]}
       testID={TID.Button.InputModeSelect}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
+        const color = isSelected ? ink.accent : ink.secondary;
         return (
           <Pressable
             key={option.value}
@@ -70,30 +62,21 @@ export function RecordingInputModeSelect({
                 void onChange(option.value);
               }
             }}
-            disabled={disabled || locked}
-            style={[
-              styles.option,
-              {
-                backgroundColor: isSelected && mode === 'dark' ? noctalia.action.primary : isSelected ? noctalia.surface.active : 'transparent',
-                borderColor: isSelected ? noctalia.accent.base : 'transparent',
-              },
-            ]}
+            disabled={disabled}
+            style={[styles.option, { borderBottomColor: isSelected ? ink.accent : 'transparent' }]}
             accessibilityRole="tab"
-            accessibilityState={{ selected: isSelected, disabled: disabled || locked }}
+            accessibilityState={{ selected: isSelected, disabled }}
             accessibilityLabel={option.label}
             testID={option.testID}
           >
-            <IconSymbol
-              name={option.icon}
-              size={16}
-              color={isSelected && mode === 'dark' ? noctalia.action.primaryText : isSelected ? noctalia.text.primary : noctalia.text.secondary}
-            />
+            <IconSymbol name={option.icon} size={17} color={color} />
             <Text
               key={fontScale}
               allowFontScaling={false}
               style={[
                 styles.optionText,
-                { fontSize: 15 * controlFontScale, lineHeight: 20 * controlFontScale, color: isSelected && mode === 'dark' ? noctalia.action.primaryText : isSelected ? noctalia.text.primary : noctalia.text.secondary },
+                { fontSize: 16 * controlFontScale, lineHeight: 22 * controlFontScale, color,
+                  fontFamily: isSelected ? Fonts.outfit.medium : Fonts.outfit.regular },
               ]}
               testID={TID.Text.RecordingInputMode(option.value)}
             >
@@ -109,31 +92,25 @@ export function RecordingInputModeSelect({
 const styles = StyleSheet.create({
   wrap: {
     width: '100%',
-    maxWidth: 512,
+    maxWidth: 336,
     alignSelf: 'center',
     flexDirection: 'row',
-    borderWidth: 1,
-    borderRadius: 18,
-    borderCurve: 'continuous',
-    padding: 4,
-    gap: 4,
+    justifyContent: 'center',
+    gap: 24,
     zIndex: 20,
   },
   option: {
-    flex: 1,
+    flexShrink: 1,
     minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 14,
-    borderCurve: 'continuous',
-    paddingHorizontal: 12,
+    borderBottomWidth: 2,
+    paddingHorizontal: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   optionText: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontFamily: Fonts.outfit.medium,
+    flexShrink: 1,
+    textAlign: 'center',
   },
 });

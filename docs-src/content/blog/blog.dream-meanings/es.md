@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significado de sueños: interpretación y símbolos\",\n    \"description\": \"Significado de sueños: guías sobre los símbolos y temas más comunes (caer, dientes, persecución) y un método sencillo para leerlos según tu contexto.\",\n    \"inLanguage\": \"es\",\n    \"url\": \"https://noctalia.app/es/blog/significado-de-suenos\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significado de sueños: interpretación y símbolos\",\n    \"description\": \"Significado de sueños: guías sobre los símbolos y temas más comunes (caer, dientes, persecución) y un método sencillo para leerlos según tu contexto.\",\n    \"inLanguage\": \"es\",\n    \"url\": \"https://noctalia.app/es/blog/significado-de-suenos\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Inicio\",\n            \"item\": \"https://noctalia.app/es/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Recursos\",\n            \"item\": \"https://noctalia.app/es/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Significado de sueños\",\n            \"item\": \"https://noctalia.app/es/blog/significado-de-suenos\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"

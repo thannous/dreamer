@@ -7,7 +7,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { getTodayDreamHref } from '@/apps/dreamer/core/dream/route';
 import type { MonthEndAnalyses } from '@/apps/dreamer/features/quota/monthEndAnalyses';
 import { formatQuotaLastDay, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/shared/platform/testIDs';
@@ -37,11 +37,11 @@ export function MonthEndAnalysesCard({ offer, now, className }: {
 
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(offer.dream) })}
+      onPress={() => router.push(getTodayDreamHref(offer.dream))}
       accessibilityRole="button"
       accessibilityLabel={`${message} ${dream} ${cta}`}
       testID={TID.Button.MonthEndAnalyses}
-      className={`min-h-[60px] flex-row items-center gap-3 border-t border-line py-4 active:opacity-70 ${className ?? ''}`}
+      className={`min-h-[60px] flex-row items-center gap-3 py-4 active:opacity-70 ${className ?? ''}`}
     >
       <View className="w-10 items-center">
         <IconSymbol name="sparkles" size={22} color={noctalia.accent.text} />

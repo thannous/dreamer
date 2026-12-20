@@ -1,3 +1,4 @@
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { LARGE_TEXT_FONT_SCALE } from '@/shared/design/layout';
@@ -30,7 +31,8 @@ export function RecordingFooter({
   helpLabel,
   helpHint,
 }: RecordingFooterProps) {
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { width, fontScale } = useContentWindow();
   const controlFontScale = Math.min(1.3, Math.max(1, fontScale));
@@ -53,10 +55,10 @@ export function RecordingFooter({
           largeText && { minWidth: 0, width: Math.min(420, availableWidth || Math.max(0, width - 32)) },
           {
             backgroundColor: isSaveDisabled
-              ? noctalia.surface.translucent
+              ? ink.accent + '0D'
               : noctalia.action.primary,
             borderColor: isSaveDisabled
-              ? noctalia.surface.borderStrong
+              ? ink.accent + '55'
               : noctalia.action.primaryBorder,
             shadowColor: noctalia.action.primary,
           },
@@ -75,7 +77,7 @@ export function RecordingFooter({
             {
               fontSize: 16 * controlFontScale,
               color: isSaveDisabled
-                ? colors.textTertiary
+                ? ink.secondary
                 : noctalia.action.primaryText,
             },
           ]}
@@ -83,7 +85,7 @@ export function RecordingFooter({
           {saveButtonLabel}
         </Text>
         <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <IconSymbol name="arrow.right" size={20} color={isSaveDisabled ? colors.textTertiary : noctalia.action.primaryText} />
+          <IconSymbol name="arrow.right" size={20} color={isSaveDisabled ? ink.secondary : noctalia.action.primaryText} />
         </View>
       </PressableScale>
       {onCompleteWithHelp && helpLabel ? (

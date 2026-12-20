@@ -39,7 +39,9 @@
   .bar.is-solid::before { opacity: 0; }
   .brand { position: relative; font: 600 .78rem/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--cream); white-space: nowrap; }
   .brand span { color: var(--muted); font-weight: 400; }
-  .tabs { position: relative; margin-left: auto; display: flex; gap: .25rem; }
+  /* Vingt symboles ne tiennent pas dans la barre : les onglets défilent. */
+  .tabs { position: relative; margin-left: auto; min-width: 0; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
   .tabs a { padding: .5rem .8rem; border-radius: 999px; font-size: .9rem; line-height: 1; color: var(--text); text-decoration: none; white-space: nowrap; transition: background .25s ease, color .25s ease; }
   .tabs a:hover { color: var(--cream); background: rgba(255, 255, 255, .07); }
   .tabs a[aria-current="page"] { color: #1a1206; background: var(--gold); }
@@ -341,7 +343,12 @@
     symbol = DATA[id];
     var sh = symbol.sheet;
     document.title = sh.title + ' · relief Noctalia';
-    Array.prototype.forEach.call($('tabs').children, function (a) { if (a.getAttribute('data-id') === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    Array.prototype.forEach.call($('tabs').children, function (a) {
+      if (a.getAttribute('data-id') !== id) { a.removeAttribute('aria-current'); return; }
+      a.setAttribute('aria-current', 'page');
+      // L'onglet courant reste visible dans la barre qui défile.
+      $('tabs').scrollLeft = a.offsetLeft - ($('tabs').clientWidth - a.offsetWidth) / 2;
+    });
     var kicker = $('kicker'); kicker.textContent = '';
     kicker.appendChild(document.createTextNode(sh.kicker)); kicker.appendChild(el('i', '', '·')); kicker.appendChild(document.createTextNode(sh.category));
     var title = $('title'); title.textContent = '';

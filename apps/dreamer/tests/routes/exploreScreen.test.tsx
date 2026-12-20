@@ -29,6 +29,7 @@ jest.mock('react-native', () => {
       mockWindowListeners.set(event, callback);
       return { remove: () => mockWindowListeners.delete(event) };
     } },
+    Image: () => <span />,
     Modal: ({ children, onRequestClose }: any) => <div role="dialog"><button data-testid="sheet-dismiss" onClick={onRequestClose}>Dismiss</button>{children}</div>,
     Platform: {
       get OS() {
@@ -106,9 +107,15 @@ jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
 
 // The collection's door has its own journey; here it only takes its place in the list.
 jest.mock('@/apps/dreamer/features/badges/CollectionEntry', () => ({
-  CollectionEntryCard: ({ testID }: { testID?: string }) => <button data-testid={testID} />,
+  COLLECTION_ROUTE: '/collection',
+  CollectionFan: () => null,
+  useCollectionEntrySummary: () => 'collection.summary',
 }));
-jest.mock('expo-image', () => ({ Image: ({ source }: any) => <span data-testid="sleep-art" data-source={source} /> }));
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ testID }: any) => <div data-testid={testID} />,
+}));
+jest.mock('expo-image', () => ({ Image: ({ source, testID }: any) => <span data-testid={testID} data-source={source} /> }));
 
 jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: any) => <div>{children}</div>,
@@ -236,13 +243,18 @@ describe('ExploreScreen', () => {
     }
   });
 
-  it('renders the header and the three core cards with their routes', async () => {
+  it('links the collection, symbols and guides and separates each entry from the next', async () => {
     render(<ExploreScreen />);
     expect(await screen.findByText('explore.title')).toBeTruthy();
     expect(screen.getByTestId(TID.Button.ExplorerSymbols)).toBeTruthy();
     expect(screen.getByTestId(TID.Button.ExplorerGuides)).toBeTruthy();
     expect(screen.getByTestId(TID.Button.ExplorerRitual)).toBeTruthy();
 
+    expect(screen.getAllByTestId('explore.section.separator')).toHaveLength(3);
+    const collection = screen.getByTestId('btn.explore.collection');
+    expect(collection.getAttribute('aria-label')).toBe('badges.title. collection.summary');
+    fireEvent.click(collection);
+    expect(mockPush).toHaveBeenCalledWith('/collection');
     fireEvent.click(screen.getByTestId(TID.Button.ExplorerSymbols));
     expect(mockPush).toHaveBeenCalledWith('/symbol-dictionary');
     fireEvent.click(screen.getByTestId(TID.Button.ExplorerGuides));
@@ -350,8 +362,9 @@ describe('ExploreScreen', () => {
     mockSleepSoundsAvailable = true;
     render(<ExploreScreen />);
     const entry = await screen.findByTestId(TID.Button.ExplorerSleepSounds);
+    expect(screen.getAllByTestId('explore.section.separator')).toHaveLength(4);
     expect(entry.textContent).toContain('Ambiances du soir');
-    expect(screen.getByTestId('sleep-art').getAttribute('data-source')).toBe(String(require('@/assets/images/dreamer/discover/sleep-v2.webp')));
+    expect(screen.getByTestId(TID.Button.ExplorerSleepSounds + '.art').getAttribute('data-source')).toBe(String(require('@/assets/images/dreamer/discover/sleep-v2.webp')));
     fireEvent.click(entry);
     expect(mockPush).toHaveBeenCalledWith('/sleep-sounds');
   });

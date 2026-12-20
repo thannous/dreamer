@@ -1,5 +1,5 @@
 import { expect } from 'e2e';
-import { waitForNativeDismissal } from '../native-settle';
+import { readingScrollArea, waitForNativeDismissal } from '../native-settle';
 import {
   test,
   nativeCapture,
@@ -170,16 +170,15 @@ test('Dreamer native capture reviews its original story and saves an added detai
   const edit = screen.getByTestId('btn.editDream', { visible: true });
   // The compact Duo's fixed dock covers the default viewport swipe's start.
   // Drag only through the measured free reading area to reveal the last action.
-  for (let scroll = 0; scroll < 6; scroll += 1) {
-    const page = await dream.boundingBox();
-    const dock = await screen.getByTestId('component.dreamDetail.actionDock', { visible: true }).boundingBox();
-    if (!page || !dock) throw new Error('Journal scroll geometry is unavailable.');
+  const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+  for (let scroll = 0; scroll <= 6; scroll += 1) {
+    const { top, bottom, x } = await readingScrollArea(dream, dock);
     const rect = await edit.count() ? await edit.boundingBox() : null;
-    if (rect && rect.y >= page.y && rect.y + rect.height <= dock.y) break;
-    const fromY = dock.y - 24;
-    const toY = page.y + 100;
+    if (rect && rect.y >= top && rect.y + rect.height <= bottom) break;
+    if (scroll === 6) throw new Error('Edit never entered the clear reading area.');
+    const fromY = bottom - 24;
+    const toY = top + 100;
     if (fromY - toY < 80) throw new Error('Journal has no clear scroll region above its dock.');
-    const x = Math.min(page.x + page.width / 2, dock.x + dock.width / 2);
     await screen.swipe({ from: { x, y: fromY }, to: { x, y: toY }, duration: 350 });
   }
   await expect(edit).toBeVisible();

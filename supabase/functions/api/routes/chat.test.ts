@@ -3,6 +3,7 @@ import { assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert
 import type { ApiContext } from '../types.ts';
 import { SELF_HARM_SUPPORT } from '../lib/selfHarmSupport.ts';
 import { createGuestToken } from '../lib/guestToken.ts';
+import { buildChatSystem } from '../services/chatContext.ts';
 import { handleChat, sanitizeClientHistoryMessage, sanitizeGuestModelParts } from './chat.ts';
 
 const buildContext = (body: Record<string, unknown>) => ({
@@ -233,6 +234,7 @@ Deno.test('with an Anthropic key, chat streams Claude Haiku at medium effort fro
     const body = await request.json();
     assertEquals(body.model, 'claude-haiku-5-5');
     assertEquals(body.output_config.effort, 'medium');
+    assertEquals(body.system, buildChatSystem('fr'));
     // A reply must fit the 32,000-character history limit when it is replayed.
     assertEquals(body.max_tokens, 4096);
     assertEquals(body.stream, true);

@@ -480,6 +480,7 @@
       },
       "ios": {
         "buildFromSource": [
+          "expo-dev-launcher",
           "expo-dev-menu",
           "ExpoImage",
           "ExpoImageManipulator"

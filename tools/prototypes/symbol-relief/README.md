@@ -2,7 +2,9 @@
 
 Essai demandé par Thanh le 19 décembre 2026 sur Noël, Danser et Feu d'artifice, à partir de
 [symboles-lot-260-relief.md](../../../doc_web_interne/docs/symboles-lot-260-relief.md), puis retenu au
-niveau « Cinéma » pour les fiches du site (« oui c'est parfait », « je veux le niveau cinema »).
+niveau « Cinéma » pour les fiches du site (« oui c'est parfait », « je veux le niveau cinema »), puis
+étendu aux dix-sept autres symboles du lot de fin d'année sur son choix « Étendre aux 17 autres »
+(19 décembre, 23 h 43 UTC). Les vingt fiches du lot ont leur relief.
 
 ## Où vit quoi
 
@@ -45,6 +47,7 @@ ni construit ni publié par `docs:build` : il sert à régler un tableau avant d
 
 ```bash
 node tools/prototypes/symbol-relief/build.mjs --bundle /tmp/relief   # page, moteur, cartes, peintures
+node tools/prototypes/symbol-relief/build.mjs --bundle /tmp/relief --symbols christmas,bull   # deux symboles seulement
 python3 -m http.server 8765 -d /tmp/relief                            # puis http://localhost:8765
 ```
 
@@ -125,13 +128,35 @@ ambitieux »). Les valeurs `focus` et `far` se lisent dans la carte :
 `python depth.py --sample maps/christmas-hero.png 0.84,0.45`.
 
 Les cartes ont été calculées avec `depth.py` (Depth Anything V2 Small, licence Apache 2.0) sur les
-fichiers `hero-1672` et `portrait-941` publiés. Elles pèsent 22 à 31 Ko chacune.
+fichiers `hero-1672` et `portrait-941` publiés. Elles pèsent 22 à 67 Ko chacune ; celles des scènes
+(512 × 288, calculées sur `scene-<id>-640`) 14 à 41 Ko. Un symbole coûte environ 250 Ko de cartes.
 
-Les fonds prolongés (`maps/<symbole>-<cadrage>-back.webp`, 41 à 65 Ko) sortent de
+Les fonds prolongés (`maps/<symbole>-<cadrage>-back.webp`, 26 à 70 Ko) sortent de
 `python depth.py --back hero.webp maps/x-hero.png maps/x-hero-back.webp` : la peinture à demi-taille,
 sans ses premiers plans près des contours francs, avec la profondeur de ce fond dans la couche alpha.
 C'est un remplissage calculé (fond voisin en miroir, puis teinte fondue), pas une peinture : un fond
 repeint par Codex prendra sa place dans le même fichier.
+
+## Ajouter un symbole
+
+Ce qu'ont demandé les dix-sept symboles ajoutés après les trois premiers. Les peintures se lisent dans
+`docs-src/static/img/symbols/atlas-six-v2/<symbole>/` une fois les médias rapatriés
+(`npm run docs:media -- hydrate`).
+
+1. **Cartes des deux cadrages** : `python depth.py model.onnx hero-1672-….webp maps/<symbole>-hero.png`,
+   de même pour `portrait-941`, puis `--back` pour chacun.
+2. **Cartes des scènes** : `python depth.py --scene model.onnx scene-<id>-640-….webp
+   maps/<symbole>-scene-<id>.png` écrit la carte et affiche ses deux plans, à reporter sous `scenes`.
+3. **Réglages** dans `symbol-relief.json`, par cadrage et en regardant la peinture à côté de sa carte :
+   le point net (`subject`, puis `focus` lu avec `--sample`), un point du fond (`farAt`, `far` lu de
+   même et gardé au moins 0,12 sous `focus`), la lumière, `dofFocus` (`focus` moins 0,03), puis la
+   scène vivante : lampes sur les sources peintes, rayons depuis la lune ou une fenêtre, eau ou voile
+   qui ondule. Le rôle des deux textures se décide d'après ce qu'elles peignent : un voile ou des
+   confettis devant le sujet (`front`), une brume derrière lui (`mid`, `far`), un éclat ou une vapeur
+   qui tient à un objet (`attach`), un reflet sur une surface (`surface`).
+4. **Contrôle** : `npm run docs:build` refuse une carte absente ou en trop ; puis la fiche construite,
+   relief forcé (`window.SymbolReliefOptions = { software: true, unguarded: true }` avant le
+   chargement), en paysage et en portrait, regard à gauche puis à droite, et ses trois scènes ouvertes.
 
 ## Limites connues
 
@@ -144,7 +169,7 @@ repeint par Codex prendra sa place dans le même fichier.
   Cinéma puis le relief quand l'appareil ne suit pas.
 - La plaque latérale reste une image fixe. Les scènes n'ont ni fond prolongé ni scène vivante.
 - Les effets de la scène vivante sont placés à la main, par cadrage (centres des gerbes, lampes,
-  source des rayons, zones qui ondulent). Les généraliser aux vingt symboles demande ce réglage pour
-  chacun, ou des repères fournis avec les packs.
+  source des rayons, zones qui ondulent), et le rôle des deux textures se décide en regardant ce
+  qu'elles peignent. Un nouveau symbole demande ce réglage, ou des repères fournis avec son pack.
 - Le niveau Cinéma coûte plus cher que les autres (six passes de flou à résolution réduite et une
   recomposition). Il n'a pas été mesuré sur téléphone.

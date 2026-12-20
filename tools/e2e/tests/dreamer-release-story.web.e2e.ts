@@ -81,13 +81,13 @@ for (const profile of ['plus', 'existing'] as const) {
     await expect(card).toHaveCount(1);
     await card.tap();
     await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(story);
-    await expect(screen.getByTestId('component.dreamDetail.savedMoment')).toHaveCount(0);
-    await app.screenshot(`${profile}-revisit-without-moment`);
+    await expect(screen.getByTestId('component.dreamDetail.savedMoment')).toHaveCount(1);
+    await expect(screen.getByTestId('btn.dream.shareSeal')).toHaveCount(1);
+    await app.screenshot(`${profile}-revisit-with-seal`);
   });
 }
 
-// Act II of the dream story: the analysis is visibly waited for, then the dream's real
-// symbols land as a constellation and the reading is brought into view, once.
+// A requested analysis opens on the interpretation. The constellation follows the questions.
 test('plus account watches its saved dream being read, then lit as a constellation', async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await selectProfile(app, screen, browser, 'plus');
@@ -128,36 +128,48 @@ test('plus account watches its saved dream being read, then lit as a constellati
   await browser.setViewport({ width: 390, height: 844 });
   await settledMotion(browser);
   await app.screenshot('plus-dream-being-read');
-  // The mock reading names three symbols; the constellation draws exactly those.
-  const constellation = screen.getByTestId('component.dreamDetail.constellation', { visible: true });
-  for (const symbol of ['Water', 'Light', 'Doorway']) await expect(constellation).toContainText(symbol);
+  const interpretation = screen.getByTestId('component.dreamDetail.interpretation', { visible: true });
+  await expect(interpretation).toBeVisible();
   await expect(screen.getByTestId('component.dreamDetail.readingWait')).toHaveCount(0);
   await expect(screen.getByTestId('journal.detail.analysisSeal')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.readingZone', { visible: true })).toContainText('Symbols');
   await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
   await settledMotion(browser);
-  const landed = await constellation.boundingBox();
-  // A requested reading is brought into view once it lands.
+  const landed = await interpretation.boundingBox();
+  const dock = await screen.getByTestId('component.dreamDetail.actionDock').boundingBox();
   expect(landed!.y).toBeGreaterThan(0);
-  expect(landed!.y + landed!.height).toBeLessThan(844);
-  await app.screenshot('plus-reading-constellation');
-  // The reading ends on its questions and the dream's own line.
+  expect(landed!.y + 28).toBeLessThan(dock?.y ?? 844);
+  await app.screenshot('plus-reading-chapters');
+
+  // The seal and its share action close the interpretation before the questions.
   expect(await browser.evaluate(() => {
-    const questions = document.querySelector('[data-testid="component.dreamDetail.reflectionZone"]');
-    questions?.scrollIntoView({ block: 'center' });
-    return Boolean(questions);
+    const find = (id: string) => document.querySelector('[data-testid="' + id + '"]')?.getBoundingClientRect();
+    const title = find('component.metadataCard');
+    const quote = find('text.dreamDetail.quote');
+    const interpretation = find('component.dreamDetail.interpretation');
+    const seal = find('component.dreamDetail.savedMoment');
+    const share = find('btn.dream.shareSeal');
+    const questions = find('component.dreamDetail.reflectionZone');
+    const stars = find('component.dreamDetail.constellation');
+    return !!(title && quote && interpretation && seal && share && questions && stars
+      && title.bottom <= quote.top && quote.bottom <= interpretation.top
+      && interpretation.bottom <= seal.top && seal.bottom <= share.top
+      && share.bottom <= questions.top && questions.bottom <= stars.top);
   })).toBe(true);
-  // An English reader sees the dream's line in English quote marks.
-  const quote = screen.getByTestId('text.dreamDetail.quote', { visible: true });
+  const constellation = screen.getByTestId('component.dreamDetail.constellation');
+  await constellation.scrollIntoView();
+  for (const symbol of ['Water', 'Light', 'Doorway']) await expect(constellation).toContainText(symbol);
+  await app.screenshot('plus-reading-constellation');
+  const quote = screen.getByTestId('text.dreamDetail.quote');
+  await quote.scrollIntoView();
   await expect(quote).toContainText('“');
-  // The last chapter enters after the others; wait until the reader can actually see it.
   await expect.poll(() => browser.evaluate(() => {
     let node: Element | null = document.querySelector('[data-testid="text.dreamDetail.quote"]');
     let opacity = 1;
     for (; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
     return opacity;
   })).toBe(1);
-  await app.screenshot('plus-reading-chapters');
+  await app.screenshot('plus-reading-quote');
   // A return visit shows the constellation lit at once, with no story replayed.
   await journal(screen);
   await screen.getByRole('textbox', 'Search dreams…', { visible: true }).fill('lantern drifting');
@@ -166,7 +178,7 @@ test('plus account watches its saved dream being read, then lit as a constellati
   await card.tap();
   await expect(screen.getByTestId('component.dreamDetail.constellation')).toContainText('Doorway');
   const storyBox = await screen.getByTestId('component.transcriptCard', { visible: true }).boundingBox();
-  const mapBox = await screen.getByTestId('component.dreamDetail.constellation', { visible: true }).boundingBox();
+  const mapBox = await screen.getByTestId('component.dreamDetail.constellation').boundingBox();
   expect(storyBox!.y).toBeGreaterThanOrEqual(0);
   expect(storyBox!.y + storyBox!.height).toBeLessThan(844);
   expect(storyBox!.y + storyBox!.height).toBeLessThan(mapBox!.y);
@@ -174,7 +186,7 @@ test('plus account watches its saved dream being read, then lit as a constellati
   // A read dream can be reported to us from the end of its page.
   await screen.getByTestId('btn.dream.report').scrollIntoView();
   await expect(screen.getByTestId('btn.dream.report', { visible: true })).toContainText('Report generated content');
-  // The seal stays at the head of the reading, at rest.
+  // The reading keeps a single seal at rest.
   await expect(screen.getByTestId('component.dreamDetail.savedMoment')).toHaveCount(1);
   expect(await browser.evaluate(() => [...document.querySelectorAll('[data-testid="component.dreamDetail.constellation"]')]
     .reduce((count, node) => count + node.getAnimations({ subtree: true }).length, 0))).toBe(0);
@@ -193,7 +205,7 @@ test('plus account watches its dream painted into the window, then finds it glow
   await screen.getByTestId('btn.saveDream', { visible: true }).tap();
   await screen.getByTestId('btn.dreamCaptureSeal.readNow', { visible: true }).tap();
   await answerAiConsent(screen, 'accept');
-  await expect(screen.getByTestId('component.dreamDetail.constellation', { visible: true })).toContainText('Doorway');
+  await expect(screen.getByTestId('component.dreamDetail.constellation')).toContainText('Doorway');
   await settledMotion(browser);
   await screen.getByTestId('btn.journal.illustrate').scrollIntoView();
   // The seal offers the illustration itself; the page below keeps only the dreamer's own picture.
@@ -281,7 +293,7 @@ test('plus account watches its dream painted into the window, then finds it glow
     document.querySelector('[data-testid="component.journal.storyHalo"]') ?? document.body).opacity))).toBeGreaterThan(0.8);
   await app.screenshot('plus-journal-epilogue-glow');
   await expect(halo).toHaveCount(0);
-  // The next visit opens on the plate, at rest, the seal at the head of the reading.
+  // The next visit opens on the plate with the seal in the reading.
   await screen.getByRole('textbox', 'Search dreams…', { visible: true }).fill('lanterns float');
   const card = screen.getByTestId(/^dream\.item\./, { visible: true });
   await expect(card).toHaveCount(1);

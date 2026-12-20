@@ -135,6 +135,7 @@ test('a guest gets a first dream bonus, then two monthly readings and illustrati
 
   await newDream(page);
   expect((await saveDream(page, stories[3])).asked).toBe(false);
+  await expectMonthlyUsage(guestApi, 2);
   // The server provides the next renewal, so this guest sees the dated balance.
   const reset = Date.parse((await latestQuota(guestApi))?.guestQuotaResetsAt ?? '');
   expect(reset).toBeGreaterThan(Date.now());
@@ -142,7 +143,9 @@ test('a guest gets a first dream bonus, then two monthly readings and illustrati
   await expect(page.getByTestId('text.dreamDetail.actionMessage').filter({ visible: true }))
     .toHaveText(`Analyses left · 0 of 2 · Renews on ${date}`, { timeout: 60_000 });
   await expect(page.getByTestId('btn.dream.primaryCta').filter({ visible: true })).toContainText('Create account');
-  await expect(page.getByTestId('btn.savedDream.discoverPlus').filter({ visible: true })).toContainText('Discover Plus');
+  const plus = page.getByTestId('btn.savedDream.discoverPlus').filter({ visible: true });
+  await expect(plus).toContainText('Discover Plus');
+  await expect(plus).toBeEnabled();
   expect(guestApi.calls.filter(call => call.route === 'analyzeDream')).toHaveLength(3);
   expect(guestApi.calls.filter(call => call.route === 'image-jobs')).toHaveLength(3);
 });

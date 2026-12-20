@@ -11,11 +11,15 @@ import {
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { HomeAnniversaryCard } from "@/apps/dreamer/features/home/HomeAnniversaryCard";
 import { HomeDiscoverTiles } from "@/apps/dreamer/features/home/HomeDiscoverTiles";
+import { getTodayDreamHref } from "@/apps/dreamer/core/dream/route";
+import { getFullMoonMoment } from "@/apps/dreamer/core/dream/fullMoon";
 import { HomeFullMoonRow } from "@/apps/dreamer/features/home/HomeFullMoonRow";
 import { HomeMoonLetterRow } from "@/apps/dreamer/features/home/HomeMoonLetterRow";
 import { HomeRecurringCard } from "@/apps/dreamer/features/home/HomeRecurringCard";
-import { HomeWeekConstellation } from "@/apps/dreamer/features/home/HomeWeekConstellation";
 import { HomeWeekNights } from "@/apps/dreamer/features/home/HomeWeekNights";
+import { journalAppearance } from "@/apps/dreamer/features/journal/ui/journalAppearance";
+import { JournalSeparator } from "@/apps/dreamer/features/journal/ui/JournalSeparator";
+import { JournalPaper } from "@/apps/dreamer/features/journal/ui/JournalPaper";
 import { TodayHero } from "@/apps/dreamer/features/home/TodayHero";
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from "@/apps/dreamer/features/quota/FreeAnalysesNudge";
 import { MonthEndAnalysesCard } from "@/apps/dreamer/features/quota/MonthEndAnalysesCard";
@@ -29,7 +33,6 @@ import {
   getBottomNavigationLayout,
   getTabletTabLayout,
 } from "@/shared/design/layout";
-import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
 import { useContentWindow } from "@/shared/design/ContentWindowContext";
 import { useTabBarInSideColumn } from "@/apps/dreamer/core/navigation/SideColumnTabBarContext";
 import { useDreamsData } from "@/apps/dreamer/features/journal/DreamsContext";
@@ -120,6 +123,17 @@ async function loadRitualState() {
   };
 }
 
+// Keep the line outside the press target. Each visible row gets exactly one,
+// including the first row in each column beneath the main action.
+function HomeSections({ children }: React.PropsWithChildren) {
+  return React.Children.map(children, child => child && (
+    <>
+      <JournalSeparator testID="home.section.separator" />
+      {child}
+    </>
+  ));
+}
+
 /**
  * Inspiration / rituals screen.
  *
@@ -128,9 +142,9 @@ async function loadRitualState() {
 export function HomeScreen() {
   // This screen's own scroll, published to its header painting and title.
   const onHeaderScroll = useHeaderScroll();
-  const { colors, mode } = useTheme();
+  const { mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
   const openQuickSettings = useQuickSettings();
-  const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
   const { width, height, fontScale } = useContentWindow();
   const insets = useSafeAreaInsets();
@@ -175,6 +189,7 @@ export function HomeScreen() {
   );
   const rediscovery = useMemo(() => dreamsLoaded && !anniversary ? pickDreamRediscovery(dreams, now) : null, [dreams, dreamsLoaded, anniversary, now]);
   // The morning after a full moon and the two days after, for an account: this cycle's letter.
+  const fullMoon = useMemo(() => dreamsLoaded ? getFullMoonMoment(now) : null, [dreamsLoaded, now]);
   const moonLetterInvite = useMemo(
     () => (dreamsLoaded && user ? getMoonLetterInvite(dreams, now) : null),
     [dreams, dreamsLoaded, now, user]
@@ -224,13 +239,13 @@ export function HomeScreen() {
         router.push("/recording" as any);
         return;
       case "open_dream":
-        router.push(`/journal/${todayState.action.dreamId}` as any);
+        router.push(getTodayDreamHref(today?.featuredDream ?? todayState.action.dreamId));
         return;
       case "open_journal":
         router.push("/journal" as any);
         return;
     }
-  }, [todayState]);
+  }, [today, todayState]);
   const syncTodayClock = useCallback((nextNow = Date.now()) => {
     setNow((current) => {
       const currentKey = getLocalDateKey(new Date(current));
@@ -326,41 +341,38 @@ export function HomeScreen() {
 
   // What the nights said, then what to do next: one column on a phone, facing columns on a tablet on its side.
   const todayReading = (
-    <>
-      {dreamsLoaded ? <HomeFullMoonRow dreams={dreams} now={now} /> : null}
+    <HomeSections>
+      {fullMoon ? <HomeFullMoonRow dreams={dreams} moment={fullMoon} /> : null}
       {moonLetterInvite ? <HomeMoonLetterRow invite={moonLetterInvite} /> : null}
       {anniversary ? <HomeAnniversaryCard anniversary={anniversary} /> : rediscovery ? <HomeAnniversaryCard anniversary={{ dream: rediscovery, span: 'rediscovery' }} /> : null}
-      {personalReading ? <>
-        <HomeWeekNights dreams={dreams} now={now} />
-        <HomeWeekConstellation dreams={dreams} now={now} />
-      </> : null}
-    </>
+      {personalReading ? <HomeWeekNights dreams={dreams} now={now} /> : null}
+    </HomeSections>
   );
   const todayNext = (
-    <>
+    <HomeSections>
       {personalReading ? <HomeRecurringCard dreams={dreams} reading={personalReading} now={now} /> : null}
       {monthEndAnalyses ? <MonthEndAnalysesCard offer={monthEndAnalyses} now={now} />
-        : freeAnalysesNudge ? <FreeAnalysesNudge nudge={freeAnalysesNudge} /> : null}
+        : freeAnalysesNudge ? <FreeAnalysesNudge nudge={freeAnalysesNudge} divider={false} /> : null}
       {!notificationSettings.unsupported ? <Pressable
         onPress={() => router.push('/settings')}
         accessibilityRole="button" accessibilityLabel={nextReminderText ?? t('home.today.add_reminder')}
         testID="btn.home.reminder"
-        className="min-h-[60px] flex-row items-center gap-3 border-t border-line py-4 active:opacity-70">
-        <View className="w-10 items-center"><IconSymbol name="bell" size={23} color={noctalia.accent.text} /></View>
-        <Text className="min-w-0 flex-1 font-sans text-body leading-[22px] text-ivory-muted">
+        className="min-h-[60px] flex-row items-center gap-3 py-4 active:opacity-70">
+        <View className="w-10 items-center"><IconSymbol name="bell" size={23} color={ink.accent} /></View>
+        <Text style={{ color: ink.secondary }} className="min-w-0 flex-1 font-sans text-body leading-[22px]">
           {nextReminderText ?? t('home.today.add_reminder')}
         </Text>
-        <IconSymbol name="chevron.right" size={18} color={noctalia.text.tertiary} />
+        <IconSymbol name="chevron.right" size={18} color={ink.secondary} />
       </Pressable> : null}
-      <View className="pb-6 pt-8">
+      <View className="pb-6 pt-2">
         <HomeDiscoverTiles now={now} selectedRitualId={selectedRitualId}
           sleepSoundsAvailable={sleepSoundsAvailable} />
       </View>
-    </>
+    </HomeSections>
   );
   return (
     <ScrollPerfProvider activity={scrollPerf.activity}>
-      <View testID="screen.home" className="flex-1 bg-ink">
+      <View testID="screen.home" className="flex-1" style={{ backgroundColor: ink.paper }}>
         <HeaderScrollView
           className="flex-1"
           onScroll={onHeaderScroll}
@@ -390,7 +402,8 @@ export function HomeScreen() {
             )}
           </ScreenContainer>
         </HeaderScrollView>
-
+        {/* The grain spans both paper and paintings so no straight edge shows through the wash. */}
+        <JournalPaper />
       </View>
     </ScrollPerfProvider>
   );

@@ -1,3 +1,5 @@
+import { journalAppearance } from './ui/journalAppearance';
+import { JournalSeparator } from './ui/JournalSeparator';
 import { markPerformance } from '@/shared/platform/performanceTrace';
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
@@ -17,7 +19,8 @@ import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCom
 import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
 import { takeDreamStoryEpilogue } from '@/apps/dreamer/features/journal/story/epilogue';
 import { EmptyState } from '@/apps/dreamer/features/journal/ui/EmptyState';
-import { HeaderSignInLink, NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
+import { JournalHeader } from './ui/JournalHeader';
+import { HeaderSignInLink } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { JournalFirstPage } from '@/apps/dreamer/features/journal/ui/JournalFirstPage';
 import { useJournalListPagination } from '@/apps/dreamer/features/journal/useJournalListPagination';
 import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
@@ -111,9 +114,16 @@ const AnimatedDreamList = Platform.OS === 'web'
   ? FlashList<DreamAnalysis>
   : Animated.createAnimatedComponent(FlashList<DreamAnalysis>);
 
+// FlashList places this outside the press target and skips the final row.
+function JournalCardSeparator() {
+  return <JournalSeparator testID="journal.card.separator" betweenCards />;
+}
+
 export function JournalListScreen() {
   const { dreams, completeness, localFirstPage, remotePreviewAllowed, loadRemoteDreamForPreview, persistenceState, refreshState, reloadDreams, retryPersistence, toggleFavorite } = useDreams();
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
+  const { paper } = ink;
   const openQuickSettings = useQuickSettings();
   const signIn = useGuestSignIn();
   const { t, currentLang } = useTranslation();
@@ -132,7 +142,8 @@ export function JournalListScreen() {
   useClearWebFocus();
   const { formatShortDate: formatDreamListDate, formatDate } = useLocaleFormatting();
   // Settings › Journal display: illustrated cards, or a dense list to reread quickly.
-  const { preference: journalLayout } = useJournalLayoutPreference();
+  const { preference: journalLayout, setPreference: saveLayout, loaded: layoutLoaded } = useJournalLayoutPreference();
+  const [layoutError, setLayoutError] = useState(false);
   const firstUsefulList = useRef(false);
   const firstUsefulContent = useRef(false);
   const flatListRef = useRef<FlashListRef<DreamAnalysis>>(null);
@@ -813,15 +824,15 @@ export function JournalListScreen() {
     (id: number) => formatDate(id, { month: 'long', year: 'numeric' }),
     [formatDate],
   );
-  // Reserve the toolbar, both margins and the floating tabs on the first phone screen.
-  const featuredMaxHeight = Math.max(300, height - mobileSearchHeaderHeight - navigationClearance - 44 - 3 * ThemeLayout.spacing.md);
-  const resultProps = useCallback((dream: DreamAnalysis) => !resultQuery ? {} : {
-    searchExcerpt: findDreamExcerpt(dream, resultQuery, {
+  // Reserve the search, filters, bottom margin and floating tabs on the first phone screen.
+  const featuredMaxHeight = Math.max(300, height - mobileSearchHeaderHeight - navigationClearance - 44 - ThemeLayout.spacing.sm - ThemeLayout.spacing.md);
+  const resultProps = useCallback((dream: DreamAnalysis) => ({
+    searchExcerpt: resultQuery ? findDreamExcerpt(dream, resultQuery, {
       dreamTypeLabelResolver: (type) => getDreamTypeLabel(type, t),
       dreamMemoryLabelResolver: resolveDreamMemorySearchLabel,
-    }),
+    }) : undefined,
     onShare: handleDreamShare,
-  }, [handleDreamShare, resolveDreamMemorySearchLabel, resultQuery, t]);
+  }), [handleDreamShare, resolveDreamMemorySearchLabel, resultQuery, t]);
   const renderDreamItem = useCallback(({ item, index }: ListRenderItemInfo<DreamAnalysis>) => {
     if (!item) return null;
     const dateStr = formatDreamListDate(item.id);
@@ -845,7 +856,7 @@ export function JournalListScreen() {
     }
 
     return (
-      <View className="mb-6">
+      <View className="mb-6" style={{ marginHorizontal: -ThemeLayout.spacing.md }}>
         <DreamCard
           dream={item}
           onPress={handleDreamPress}
@@ -979,7 +990,11 @@ export function JournalListScreen() {
       params: { intent: 'remembered', source: 'journal' },
     });
   }, []);
-  const advancedFiltersMaxHeight = Math.min(760, Math.max(420, Math.round(height * 0.86)));
+  // Expo caps the web dialog at 85dvh including its 31px drag handle and safe area.
+  // Leave the Apply button outside the scrollable filter list, fully in view.
+  const advancedFiltersMaxHeight = isWeb
+    ? Math.max(0, Math.min(760, Math.floor(height * 0.85) - 32 - insets.bottom))
+    : Math.min(760, Math.max(420, Math.round(height * 0.86)));
   const selectedThemeLabel = selectedTheme ? getDreamThemeLabel(selectedTheme, t) ?? selectedTheme : '';
   const dateRangeLabel = useMemo(() => {
     const { start, end } = dateRange;
@@ -1199,9 +1214,11 @@ export function JournalListScreen() {
       /> : null}
 
       <View
-        className="gap-4 p-4"
+        className={isDesktopLayout ? 'gap-4 p-4' : 'gap-3 px-4 pb-2'}
         style={isDesktopLayout ? DESKTOP_MAX_WIDTH_STYLE : undefined}
       >
+        {layoutError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite"
+          className="font-sans text-danger-on">{t('error.unknown')}</Text> : null}
         {favoriteError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite"
           testID="journal.favorite.error" className="font-sans text-danger-on">{favoriteError}</Text> : null}
         <JournalPersistenceNotice
@@ -1247,15 +1264,11 @@ export function JournalListScreen() {
               aria-pressed={hasActiveAdvancedFilter}
               accessibilityLabel={t('journal.filter.accessibility.more')}
               testID={TID.Button.FilterMore}
-              className={`h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-continuous ${
-                hasActiveAdvancedFilter ? 'border-champagne-soft bg-champagne' : 'border-line bg-ink-soft'
-              }`}
+              className="h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full"
+              style={{ backgroundColor: hasActiveAdvancedFilter ? ink.accent : 'transparent' }}
             >
-              <IconSymbol
-                name="slider.horizontal.3"
-                size={18}
-                color={hasActiveAdvancedFilter ? noctalia.action.primaryText : noctalia.text.primary}
-              />
+              <IconSymbol name="slider.horizontal.3" size={21}
+                color={hasActiveAdvancedFilter ? ink.paper : ink.title} />
             </PressableScale>
           </View>
         </View>
@@ -1289,12 +1302,11 @@ export function JournalListScreen() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-ink" testID={TID.Screen.Journal}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1" style={{ backgroundColor: paper }} testID={TID.Screen.Journal}>
 
       {isDesktopLayout ? listHeader : (
         <Animated.View
           testID="journal-search-chrome"
-          className="pb-2"
           onLayout={(event) => {
             const nextHeight = event.nativeEvent.layout.height;
             // Hidden behind another route (on the web), the chrome measures zero: keep its
@@ -1328,22 +1340,9 @@ export function JournalListScreen() {
             onResponderRelease={handleOverlaySearchDragEnd}
             onResponderTerminate={handleOverlaySearchDragEnd}
           >
-            <NoctaliaScreenHeader
-              scene="journal"
-              // On phones the header floats over the list: its painting grows down on a pull.
-              pinned
-              titleKey="nav.journal"
-              // Compact like its empty first page and the other tabs, so their sections line up.
-              variant="tab"
-              brand={false}
-              actions={[{
-                icon: 'gear',
-                onPress: openQuickSettings,
-                accessibilityLabel: t('nav.settings'),
-                testID: TID.Button.HeaderJournalSettings,
-              }]}
-              inlineSlot={searchBar}
-            />
+            <JournalHeader
+              onSettings={openQuickSettings} onSignIn={signIn} searchRef={searchInputRef}
+              query={searchQuery} onChangeQuery={handleSearchQueryChange} />
           </View>
         </Animated.View>
       )}
@@ -1367,6 +1366,7 @@ export function JournalListScreen() {
         ListFooterComponent={listFooter}
         keyExtractor={keyExtractor}
         renderItem={renderDreamItemDesktop}
+        ItemSeparatorComponent={isCompactLayout ? undefined : JournalCardSeparator}
         extraData={resultQuery || storyGlowKey || undefined}
         // Perf: helps FlashList recycle views by layout type to reduce scroll-time layout work.
         getItemType={getDreamItemType}
@@ -1396,6 +1396,7 @@ export function JournalListScreen() {
         ListFooterComponent={listFooter}
         keyExtractor={keyExtractor}
         renderItem={listColumns > 1 ? renderDreamItemTablet : renderDreamItem}
+        ItemSeparatorComponent={isCompactLayout ? undefined : JournalCardSeparator}
         extraData={resultQuery || storyGlowKey || undefined}
         numColumns={listColumns}
         // Perf: helps FlashList recycle views by layout type to reduce scroll-time layout work.
@@ -1432,10 +1433,15 @@ export function JournalListScreen() {
       availableThemes={availableThemes}
       availableDreamTypes={availableDreamTypes}
       value={{
+        layout: layoutLoaded ? journalLayout : undefined,
         selectedTheme, selectedDreamType, dateRange, analysisStatus, sortOrder,
         rememberedOnly: showRememberedOnly, recurringOnly: showRecurringOnly,
       }}
       onApply={(filters) => {
+        setLayoutError(false);
+        if (filters.layout && filters.layout !== journalLayout) {
+          void saveLayout(filters.layout).catch(() => setLayoutError(true));
+        }
         setSelectedTheme(filters.selectedTheme);
         setSelectedDreamType(filters.selectedDreamType);
         setDateRange(filters.dateRange);

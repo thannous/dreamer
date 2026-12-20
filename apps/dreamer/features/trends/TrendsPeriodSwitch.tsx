@@ -35,9 +35,9 @@ export function TrendsPeriodSwitch({ period, onChange, reduced, t }: {
           return (
             <PressableScale key={option} testID={`trends.period.${option}`} onPress={() => onChange(option)}
               haptic={selected ? 'none' : 'selection'} accessibilityRole="tab" aria-selected={selected}
-              className="min-h-[38px] flex-1 items-center justify-center rounded-full px-2">
-              <Text numberOfLines={1}
-                className={`text-body-sm leading-[19px] ${selected ? 'font-sans-bold text-on-champagne' : 'font-sans-medium text-ivory-muted'}`}>
+              className="min-h-[44px] flex-1 items-center justify-center rounded-full px-2">
+              <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}
+                className={`text-center text-body-sm leading-[19px] ${selected ? 'font-sans-bold text-on-champagne' : 'font-sans-medium text-ivory-muted'}`}>
                 {t(`trends.period.${option}`)}
               </Text>
             </PressableScale>

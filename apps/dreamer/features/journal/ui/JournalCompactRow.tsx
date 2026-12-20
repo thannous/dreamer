@@ -1,4 +1,10 @@
 import { Image } from 'expo-image';
+import { JournalPaintingEdge } from './JournalPaintingEdge';
+import { journalAppearance } from './journalAppearance';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
+import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
+import { userTextDirectionStyle } from '@/apps/dreamer/core/dream/textDirection';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -42,19 +48,8 @@ interface JournalCompactRowProps {
 /** expo-image is not a Uniwind component, so its fill style stays an object. */
 const THUMBNAIL_IMAGE_STYLE = { width: '100%', height: '100%' } as const;
 const THUMBNAIL_PLACEHOLDER = { blurhash: 'L6PZfSi_.AyE_3t7t7R**0o#DgR4' };
-const FAVORITE_HIT_SLOP = 6;
 // Native Text lays out the whole string behind numberOfLines: two lines never need more.
 const EXCERPT_LENGTH = 280;
-
-/** Tag colours have to resolve to a literal class so Uniwind can see them. */
-const THEME_PILL_CLASS: Record<string, string> = {
-  surreal: 'bg-tag-surreal',
-  mystical: 'bg-tag-mystical',
-  calm: 'bg-tag-calm',
-  noir: 'bg-tag-noir',
-  luminous: 'bg-tag-luminous',
-  nostalgic: 'bg-tag-nostalgic',
-};
 
 const SYNC_ICONS = {
   pending: 'arrow.triangle.2.circlepath',
@@ -77,9 +72,11 @@ export const JournalCompactRow = memo(function JournalCompactRow({
   onToggleFavorite,
   testID,
 }: JournalCompactRowProps) {
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
+  const { width, fontScale } = useContentWindow();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
-  const { t } = useTranslation();
+  const { t, currentLang } = useTranslation();
   // A square frame: the square thumbnail is exactly what it shows.
   const media = useDreamMedia(dream, { variant: 'thumbnail' });
   const { loadOriginal } = media;
@@ -174,7 +171,7 @@ export const JournalCompactRow = memo(function JournalCompactRow({
     ? noctalia.status.warning.text
     : syncState === 'conflict'
       ? noctalia.status.danger.text
-      : noctalia.text.secondary;
+      : ink.secondary;
 
   const searching = searchExcerpt !== undefined;
   const matchText = searchExcerpt && searchExcerpt.before + searchExcerpt.match + searchExcerpt.after;
@@ -189,82 +186,99 @@ export const JournalCompactRow = memo(function JournalCompactRow({
     syncLabel,
   ].filter(Boolean).join(', ');
 
+  // The text owns its column even at accessibility sizes. Let the buttons wrap
+  // onto their own line before a narrow column would squeeze a word out of view.
+  const stacked = searching || !!stateLabel || fontScale > 1.1 || width < 380 || width >= 600;
+  const separateDay = ink.light && sectionLabel !== undefined && !searching && width >= 365 && fontScale <= 1.3;
+  const imageSize = width < 360 || fontScale > 1.3 ? 68 : 86;
+  const imageGap = 9;
+  const controls = Number(Boolean(onShare)) + Number(Boolean(onEdit)) + Number(Boolean(onToggleFavorite));
+  const thumbnail = (
+    <View testID={testID && `journal.cover.${testID}`}
+      className="items-center justify-center overflow-hidden"
+      style={{ width: imageSize, height: imageSize, backgroundColor: ink.paper }}>
+      {hasImage ? (
+        <>
+          <Image
+            source={imageSource}
+            style={THUMBNAIL_IMAGE_STYLE}
+            pointerEvents="none"
+            contentFit="cover"
+            transition={imageConfig.transition}
+            cachePolicy={imageConfig.cachePolicy}
+            priority={imageConfig.priority}
+            recyclingKey={JSON.stringify([accessScope, getDreamIdentityKey(dream), imageVersion ?? 0])}
+            placeholder={THUMBNAIL_PLACEHOLDER}
+            onError={handleImageError}
+            onDisplay={() => {
+              if (imageSource) rememberCardPicture(getCardPictureKey(accessScope, dream), imageSource);
+            }}
+            accessible={false}
+            importantForAccessibility="no"
+          />
+          <JournalPaintingEdge paper={ink.paper} wash />
+        </>
+      ) : (
+          <IconSymbol name="moon.stars.fill" size={28} color={ink.accent} />
+      )}
+    </View>
+  );
+  const titleStyle = { color: ink.title, fontSize: 19, lineHeight: 24 };
+  const dateStyle = { color: ink.accent, fontSize: 12, lineHeight: 17 };
+
   return (
-    <View>
+    <View style={{ backgroundColor: ink.paper }}>
       {sectionLabel ? (
-        <View className="flex-row items-center gap-2 pb-2 pt-5">
-          <Text accessibilityRole="header" className="font-sans-bold text-[12px] uppercase text-champagne-on">{sectionLabel}</Text>
-          <View className="h-px flex-1 bg-line opacity-[0.78]" />
+        <View className="flex-row items-center gap-3 pb-2 pt-3">
+          {ink.light ? <View className="h-px flex-1 bg-line" /> : null}
+          <Text accessibilityRole="header" className="shrink font-sans-medium uppercase"
+            style={{ ...dateStyle, letterSpacing: 1.6 }}>{sectionLabel}</Text>
+          <View className="h-px flex-1 bg-line" />
         </View>
       ) : null}
-      <View className={searching
-        ? 'border-b-[length:hairlineWidth()] border-line pb-1'
-        : 'flex-row items-center border-b-[length:hairlineWidth()] border-line'}>
-        <PressableScale
-          onPress={handlePress}
-          className={searching
-            ? 'min-w-0 flex-row items-start gap-3 pt-3'
-            : 'min-w-0 flex-1 flex-row items-center gap-3 py-3'}
-          accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel}
-          testID={testID}
-        >
-          <View testID={testID && `journal.cover.${testID}`}
-            className="h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-xl border-continuous bg-ink-raised">
-            {hasImage ? (
-              <Image
-                source={imageSource}
-                style={THUMBNAIL_IMAGE_STYLE}
-                pointerEvents="none"
-                contentFit="cover"
-                transition={imageConfig.transition}
-                cachePolicy={imageConfig.cachePolicy}
-                priority={imageConfig.priority}
-                recyclingKey={JSON.stringify([accessScope, getDreamIdentityKey(dream), imageVersion ?? 0])}
-                placeholder={THUMBNAIL_PLACEHOLDER}
-                onError={handleImageError}
-                onDisplay={() => {
-                  if (imageSource) rememberCardPicture(getCardPictureKey(accessScope, dream), imageSource);
-                }}
-                accessible={false}
-                importantForAccessibility="no"
-              />
-            ) : (
-              <IconSymbol name="moon.stars.fill" size={28} color={noctalia.accent.soft} />
-            )}
-          </View>
-
-          <View className="min-w-0 flex-1 gap-0.5" accessible={false} importantForAccessibility="no-hide-descendants">
-            {duplicateTitle ? null : <Text className="font-serif-bold text-[18px] leading-6 text-ivory" numberOfLines={searching ? 2 : 1}
+      <View className="relative border-b-[length:hairlineWidth()] border-line">
+        <PressableScale onPress={handlePress} className="flex-row items-center py-1"
+          style={{ gap: imageGap, minHeight: 110 }}
+          accessibilityRole="button" accessibilityLabel={accessibilityLabel} testID={testID}>
+          {separateDay ? (
+            <View className="items-center self-start pt-2" style={{ width: 35 }}>
+              <Text className="font-display" style={{ color: ink.accent, fontSize: 24, lineHeight: 30 }}>
+                {new Date(dream.id).getDate()}
+              </Text>
+              <Text className="font-sans" style={dateStyle} numberOfLines={1}>
+                {formatLocaleDate(dream.id, getFormattingLocale(currentLang ?? 'en'), { weekday: 'short' })}
+              </Text>
+            </View>
+          ) : null}
+          {ink.light ? null : thumbnail}
+          <View className="min-w-0 flex-1 gap-0.5 pt-1.5" accessible={false} importantForAccessibility="no-hide-descendants">
+            {duplicateTitle ? null : <Text className="font-display" style={[titleStyle, userTextDirectionStyle(dream.title)]}
+              numberOfLines={fontScale > 1.3 ? undefined : searching ? 2 : 1}
               testID={testID && `journal.compact.title.${testID}`}>
               {dream.title || t('journal.detail.untitled_dream')}
             </Text>}
-            <Text className={duplicateTitle ? 'font-serif-bold text-[18px] leading-6 text-ivory' : 'font-sans text-[13px] leading-[18px] text-ivory-muted'} numberOfLines={2}>
+            <Text className={duplicateTitle ? 'font-display' : ink.light ? 'font-serif' : 'font-sans'}
+              style={[duplicateTitle ? titleStyle : { color: ink.secondary, fontSize: 14, lineHeight: 19 }, userTextDirectionStyle(excerpt)]}
+              numberOfLines={fontScale > 1.3 ? 3 : 2}>
               {searchExcerpt ? <>{searchExcerpt.before}<Text
                 testID={testID && `journal.match.${testID}`}
                 className="bg-champagne font-sans-bold text-on-champagne"
               >{searchExcerpt.match}</Text>{searchExcerpt.after}</> : excerpt}
             </Text>
-            <View className="mt-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
-              <Text className="font-sans text-[12px] leading-4 text-ivory-faint" numberOfLines={1}>{dateLabel}</Text>
-              {themeLabel ? (
-                <View className={`max-w-[110px] rounded-full border-continuous px-2 py-0.5 ${
-                  THEME_PILL_CLASS[dream.theme ?? ''] ?? THEME_PILL_CLASS.surreal
-                }`}>
-                  <Text className="font-sans-medium text-[11px] leading-4 text-ivory" numberOfLines={1}>{themeLabel}</Text>
-                </View>
-              ) : null}
-              {stateLabel ? (
-                <Text className="font-sans text-[12px] leading-4 text-ivory-faint" numberOfLines={1}>{stateLabel}</Text>
-              ) : null}
-              {syncLabel ? (
-                <IconSymbol name={SYNC_ICONS[syncState as keyof typeof SYNC_ICONS]} size={13} color={syncIconColor} />
-              ) : null}
+            <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1"
+              style={stacked ? { paddingBottom: controls ? 44 : 8, paddingTop: 4 }
+                : { minHeight: 44, paddingRight: 44 * controls, alignContent: 'center' }}>
+              {separateDay ? null : <Text className="font-sans" style={dateStyle}>{dateLabel}</Text>}
+              {themeLabel ? <Text className="max-w-full font-sans-medium" style={dateStyle}>{themeLabel}</Text> : null}
+              {stateLabel ? <Text className="max-w-full font-sans" style={{ ...dateStyle, color: ink.secondary }}>{stateLabel}</Text> : null}
+              {syncLabel ? <IconSymbol name={SYNC_ICONS[syncState as keyof typeof SYNC_ICONS]} size={13} color={syncIconColor} /> : null}
             </View>
           </View>
+          {ink.light ? thumbnail : null}
         </PressableScale>
 
-        <View className="flex-row items-center justify-end">
+        <View className="absolute bottom-1 flex-row items-center"
+          style={{ right: ink.light ? imageSize + imageGap : 0 }}>
           {onShare ? (
             <Pressable
               accessibilityRole="button"
@@ -273,7 +287,7 @@ export const JournalCompactRow = memo(function JournalCompactRow({
               testID={testID && `journal.share.${testID}`}
               className="h-11 w-11 items-center justify-center"
             >
-              <IconSymbol name="square.and.arrow.up" size={20} color={noctalia.text.secondary} />
+              <IconSymbol name="square.and.arrow.up" size={20} color={ink.secondary} />
             </Pressable>
           ) : null}
           {onEdit ? (
@@ -284,7 +298,7 @@ export const JournalCompactRow = memo(function JournalCompactRow({
               testID={testID && `journal.edit.${testID}`}
               className="h-11 w-11 items-center justify-center"
             >
-              <IconSymbol name="pencil" size={20} color={noctalia.text.secondary} />
+              <IconSymbol name="pencil" size={20} color={ink.secondary} />
             </Pressable>
           ) : null}
           {onToggleFavorite ? (
@@ -293,7 +307,6 @@ export const JournalCompactRow = memo(function JournalCompactRow({
               accessibilityState={{ selected: isFavorite }}
               aria-pressed={isFavorite}
               accessibilityLabel={t('journal.badge.favorite')}
-              hitSlop={FAVORITE_HIT_SLOP}
               onPress={() => onToggleFavorite(dream)}
               testID={testID && `journal.favorite.${testID}`}
               className="h-11 w-11 items-center justify-center"
@@ -301,7 +314,7 @@ export const JournalCompactRow = memo(function JournalCompactRow({
               <IconSymbol
                 name={isFavorite ? 'heart.fill' : 'heart'}
                 size={20}
-                color={isFavorite ? noctalia.accent.text : noctalia.text.secondary}
+                color={isFavorite ? ink.accent : ink.secondary}
               />
             </Pressable>
           ) : null}

@@ -46,7 +46,7 @@ export type AnalysisNotice = {
   title: string;
   message: string;
   tone?: AnalysisNoticeTone;
-  retryable?: boolean;
+  retryable?: boolean | 'verifyPlus';
 };
 
 export function AnalysisNoticeSheet({

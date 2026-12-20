@@ -45,7 +45,7 @@ export function HomeWeekConstellation({ dreams, now }: { dreams: DreamAnalysis[]
       onPressIn={() => setEngaged(true)} onPressOut={() => setEngaged(false)}
       onHoverIn={() => setEngaged(true)} onHoverOut={() => setEngaged(false)}
       accessibilityLabel={`${label}. ${body}`} testID={TID.Button.HomeConstellation}
-      className="min-h-[72px] flex-row items-center gap-3 border-t border-line py-4 active:opacity-70">
+      className="min-h-[72px] flex-row items-center gap-3 py-4 active:opacity-70">
       <WeekConstellationFigure week={week} width={64} height={44} engaged={engaged} />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text maxFontSizeMultiplier={1.4}

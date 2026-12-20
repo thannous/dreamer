@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
+let mockMode: 'light' | 'dark' = 'dark';
 let mockMediaPending = false;
 let mockTranscriptHeight = 0;
 let mockCardWidth = 240;
@@ -90,7 +91,8 @@ jest.mock('expo-image', () => ({
 
 jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
-    mode: 'dark',
+    mode: mockMode,
+    ambience: mockMode,
     colors: {
       backgroundCard: '#111',
       backgroundSecondary: '#222',
@@ -140,8 +142,24 @@ jest.mock('@/shared/ui/icon-symbol', () => ({
 describe('DreamCard image fallback', () => {
   afterEach(() => {
     cleanup();
+    mockMode = 'dark';
     mockIsMockModeEnabled.mockReturnValue(false);
     mockTranscriptHeight = 0;
+  });
+
+  it.each(['light', 'dark'] as const)('places the heading on the reading surface in %s', (mode: 'light' | 'dark') => {
+    mockMode = mode;
+    const { DreamCard } = require('../DreamCard');
+    const dream: DreamAnalysis = { id: 1458, title: 'The lagoon', transcript: 'The tide was rising.', imageUrl: 'https://example.com/lagoon.webp',
+      chatHistory: [], dreamType: 'Symbolic Dream', interpretation: '', shareableQuote: '' };
+    render(<DreamCard dream={dream} testID="lagoon" onPress={jest.fn()} />);
+    const title = screen.getByTestId('journal.title.lagoon');
+    const painting = screen.getByTestId('journal.painting.lagoon');
+    const text = screen.getByTestId('journal.text.lagoon');
+    expect(painting.contains(title)).toBe(false);
+    expect(text.contains(title)).toBe(mode === 'dark');
+    expect(Boolean(title.compareDocumentPosition(painting) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(mode === 'light');
+    expect(screen.getAllByTestId('journal.date.lagoon')).toHaveLength(1);
   });
 
   it('keeps using the full image after a thumbnail error and remount', async () => {
