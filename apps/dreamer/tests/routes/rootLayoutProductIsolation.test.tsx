@@ -9,6 +9,8 @@ let mockPlatform = 'ios';
 let mockMode: 'light' | 'dark' = 'dark';
 const mockWindowBackground = jest.fn(async (_color: string) => {});
 const mockStatusBar = jest.fn();
+const mockNavigationBar = jest.fn();
+const mockControllerStyle = jest.fn();
 const mockTopInset = jest.fn();
 const mockReportRuntimeIdentity = jest.fn();
 let mockUser: { id: string } | null = null;
@@ -57,7 +59,7 @@ jest.mock('react-native', () => ({
   Linking: { getInitialURL: jest.fn().mockResolvedValue(null), addEventListener: () => ({ remove: jest.fn() }) },
 }));
 jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: ({ children }: React.PropsWithChildren) => <>{children}</> }));
-jest.mock('@zoontek/react-native-navigation-bar', () => ({ NavigationBar: () => null }));
+jest.mock('@zoontek/react-native-navigation-bar', () => ({ NavigationBar: ({ barStyle }: { barStyle: string }) => { mockNavigationBar(barStyle); return null; } }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-localization', () => ({ useLocales: () => [{ languageCode: 'en' }] }));
 jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn().mockResolvedValue(undefined), hideAsync: jest.fn().mockResolvedValue(undefined) }));
@@ -66,7 +68,10 @@ const mockCancelScheduled = jest.fn();
 jest.mock('expo-notifications', () => ({ getAllScheduledNotificationsAsync: () => mockGetScheduled(), cancelScheduledNotificationAsync: (id: string) => mockCancelScheduled(id), getLastNotificationResponse: () => null, clearLastNotificationResponse: jest.fn(), addNotificationResponseReceivedListener: (listener: (response: any) => void) => { mockNotificationListener = listener; return { remove: jest.fn() }; } }));
 jest.mock('expo-router/react-navigation', () => ({ ThemeProvider: ({ children }: React.PropsWithChildren) => <>{children}</>, DarkTheme: {}, DefaultTheme: {} }));
 jest.mock('expo-router', () => {
-  const Stack = Object.assign(({ children }: React.PropsWithChildren) => <>{children}</>, {
+  const Stack = Object.assign(({ children, screenOptions }: React.PropsWithChildren<{ screenOptions: { statusBarStyle?: string } }>) => {
+    mockControllerStyle(screenOptions.statusBarStyle);
+    return <>{children}</>;
+  }, {
     Screen: ({ name }: { name: string }) => <div data-testid={`route:${name}`} />,
     Protected: ({ guard, children }: React.PropsWithChildren<{ guard: boolean }>) => guard ? <>{children}</> : null,
   });
@@ -177,12 +182,13 @@ describe('root product composition (real root and DreamsProvider)', () => {
       expect(mockTopInset).toHaveBeenLastCalledWith(true);
       expect(mockWindowBackground).toHaveBeenLastCalledWith(getNoctaliaPalette(mode).background);
       expect(mockStatusBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
+      expect(mockNavigationBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
     };
     expectBars('dark');
     mockMode = 'light';
     view.rerender(<RootLayout />);
     expectBars('light');
-    for (const path of ['/sleep-sounds', '/onboarding']) {
+    for (const path of ['/sleep-sounds', '/onboarding', '/symbol-detail/water']) {
       mockPathname = path;
       view.rerender(<RootLayout />);
       expectBars('dark');
@@ -193,6 +199,26 @@ describe('root product composition (real root and DreamsProvider)', () => {
     mockMode = 'dark';
     view.rerender(<RootLayout />);
     expectBars('dark');
+  });
+
+  it('updates the iOS view controller for the app theme, night scenes and direct links away from them', async () => {
+    mockUser = null;
+    const view = await mountStartup();
+    expect(mockControllerStyle).toHaveBeenLastCalledWith('light');
+    mockMode = 'light';
+    for (const [path, style] of [
+      ['/dream-guides', 'dark'], ['/sleep-sounds', 'light'], ['/weekly-recap', 'dark'],
+      ['/symbol-detail/water', 'light'], ['/auth/reset-password', 'dark'],
+      ['/onboarding', 'light'], ['/recording', 'dark'],
+    ]) {
+      mockPathname = path;
+      view.rerender(<RootLayout />);
+      expect(mockControllerStyle).toHaveBeenLastCalledWith(style);
+      expect(mockStatusBar).toHaveBeenLastCalledWith(style + '-content');
+    }
+    mockMode = 'dark';
+    view.rerender(<RootLayout />);
+    expect(mockControllerStyle).toHaveBeenLastCalledWith('light');
   });
 
   it.each(['ios', 'web'])('leaves the native window background alone on %s', async (platform) => {

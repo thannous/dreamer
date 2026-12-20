@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ArtworkStatusBar } from '@/apps/dreamer/core/ui/ArtworkStatusBar';
 import { useMessageListContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -40,6 +41,7 @@ export function ChatTopBar({ title, thumbnailUri, onBack, backLabel, revealAfter
 
   return (
     <View pointerEvents="box-none" style={[styles.root, { height: insets.top + BAR_HEIGHT }]}>
+      <ArtworkStatusBar inset={insets.top} ground={noctalia.screen.background} />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.paper, {
         backgroundColor: noctalia.screen.background,
         borderBottomColor: noctalia.surface.border,

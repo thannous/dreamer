@@ -1,3 +1,4 @@
+import type { Nodes } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import React, { useMemo, useState } from 'react';
 import { Platform, Text, View, useWindowDimensions } from 'react-native';
@@ -117,17 +118,39 @@ const GFM_SYNTAX = /[|~@]|:\/\/|www\./i;
 const CHARACTER_REFERENCE = /&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);/i;
 
 /**
- * Whether the story reads the same set as written as through the Markdown renderer:
- * paragraphs of plain text, without any syntax, escape or character reference.
+ * Null keeps the whole story in one selectable Text. Raw HTML in a personal
+ * story is literal text too: sending it to the shared sanitizer would erase it.
  */
-function isPlainProse(story: string): boolean {
-  // The Markdown renderer shows a story this long as plain text too.
-  if (story.length > MAX_MARKDOWN_INPUT_LENGTH) return true;
-  if (GFM_SYNTAX.test(story) || CHARACTER_REFERENCE.test(story)) return false;
-  return fromMarkdown(story).children.every((block) => block.type === 'paragraph'
-    && block.children.every((inline) => inline.type === 'text'
-      && inline.position?.start.offset != null && inline.position.end.offset != null
-      && story.slice(inline.position.start.offset, inline.position.end.offset) === inline.value));
+function storyMarkdown(text: string): string | null {
+  if (text.length > MAX_MARKDOWN_INPUT_LENGTH) return null;
+  const needsRenderer = GFM_SYNTAX.test(text) || CHARACTER_REFERENCE.test(text);
+  if (needsRenderer && !text.includes('<')) return text;
+
+  const tree = fromMarkdown(text);
+  function isLiteral(node: Nodes): boolean {
+    if (node.type === 'html') return true;
+    if (node.type === 'paragraph') return node.children.every(isLiteral);
+    return node.type === 'text' && node.position?.start.offset != null && node.position.end.offset != null
+      && text.slice(node.position.start.offset, node.position.end.offset) === node.value;
+  }
+  if (!needsRenderer && tree.children.every(isLiteral)) return null;
+  if (!text.includes('<')) return text;
+
+  // Escape only tag-shaped words inside Markdown, never code or autolinks.
+  // Leave complex HTML as inert Text rather than parsing its contents again.
+  const parts: string[] = [];
+  let start = 0;
+  function preserveWords(node: Nodes): boolean {
+    if (node.type !== 'html') return !('children' in node) || node.children.every(preserveWords);
+    const offset = node.position?.start.offset;
+    if (offset == null || !/^<\/?[a-z][a-z\d-]*>$/i.test(node.value)) return false;
+    parts.push(text.slice(start, offset), '\\');
+    start = offset;
+    return true;
+  }
+  if (!preserveWords(tree)) return null;
+  const markdown = parts.join('') + text.slice(start);
+  return markdown.length > MAX_MARKDOWN_INPUT_LENGTH ? null : markdown;
 }
 
 /** The story's initial: any opening quotation mark, then its first letter. */
@@ -159,8 +182,8 @@ export function BookProse({ text, testID }: { text: string; testID?: string }) {
   const { fontScale } = useWindowDimensions();
   const body = useBookBody();
   const story = text.trimStart();
-  const plain = useMemo(() => isPlainProse(story), [story]);
-  const initial = ink.light && plain ? INITIAL_LETTER.exec(story)?.[0] : null;
+  const markdown = useMemo(() => storyMarkdown(text), [text]);
+  const initial = ink.light && markdown === null ? INITIAL_LETTER.exec(story)?.[0] : null;
   // The story keeps native font scaling; the initial follows it, within bounds.
   const textScale = Platform.OS === 'web' ? 1 : fontScale;
   const initialScale = Math.min(1.6, Math.max(1, textScale));
@@ -171,11 +194,11 @@ export function BookProse({ text, testID }: { text: string; testID?: string }) {
     letter: initialWidths.get(measured.letter) ?? PROSE.fontSize * textScale * 0.6,
   }));
 
-  if (!initial && plain) {
-    return <Text selectable testID={testID} style={{ ...body, lineHeight: PROSE.lineHeight }}>{story}</Text>;
+  if (markdown !== null) {
+    return <MarkdownText testID={testID} variant="reading" style={{ ...body, lineHeight: PROSE.lineHeight }}>{markdown}</MarkdownText>;
   }
   if (!initial) {
-    return <MarkdownText testID={testID} variant="reading" style={{ ...body, lineHeight: PROSE.lineHeight }}>{text}</MarkdownText>;
+    return <Text selectable testID={testID} style={{ ...body, lineHeight: PROSE.lineHeight }}>{story}</Text>;
   }
   const rest = story.slice(initial.length);
   const prose = { ...body, fontSize: PROSE.fontSize, lineHeight: PROSE.lineHeight };

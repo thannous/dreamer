@@ -34,7 +34,7 @@ import {
 import { TID } from '@/shared/platform/testIDs';
 import { Asset } from 'expo-asset';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -43,7 +43,6 @@ import {
   Linking,
   Platform,
   Pressable,
-  StatusBar,
   StyleSheet,
   Text,
   View,
@@ -200,12 +199,6 @@ export function OnboardingScreen() {
     return () => task.cancel();
   }, [featureSheetsEnabled]);
 
-
-  useFocusEffect(useCallback(() => {
-    if (Platform.OS === 'web') return;
-    const entry = StatusBar.pushStackEntry({ barStyle: 'light-content' });
-    return () => StatusBar.popStackEntry(entry);
-  }, []));
 
   const step: OnboardingStep = isReplay ? replayStep : state.step === 'path' ? 'path' : 'intro';
   // The first act plays once. Coming back to the intro replays a quick entrance, and a

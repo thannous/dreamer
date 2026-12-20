@@ -34,6 +34,7 @@ import {
   JournalPageTurner, JournalSpreadLeaf, useJournalPageLaidOut, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
 } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { StaleAnalysisBanner } from '@/apps/dreamer/features/journal/ui/StaleAnalysisBanner';
 import { DreamStarLink, READING_SEAL_SCALE, SavedDreamMoment, useJournalSeal, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
@@ -303,7 +304,12 @@ const PINNED_SEAL_APPROACH = 48;
  * the reader scrolls back up a little, and leaves when the reading goes on or the running
  * head is in sight again.
  */
-function JournalReturnTab({ top, onPress }: { top: number; onPress: () => void }) {
+function JournalReturnTab({ top, introTop, introHeight, onPress }: {
+  top: number;
+  introTop: number;
+  introHeight: number | null;
+  onPress: () => void;
+}) {
   const scrollY = useHeaderScrollY();
   const reduced = useReducedMotion();
   const { t } = useTranslation();
@@ -331,11 +337,18 @@ function JournalReturnTab({ top, onPress }: { top: number; onPress: () => void }
     wanted.set(next);
     // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
     shown.set(withTiming(next, { duration: DURATION.fast, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
-    scheduleOnRN(setReachable, next === 1);
   });
 
+  // Keep the gesture's intent while the heading passes. Its measured position can
+  // change without another scroll event, for example when the font size changes.
+  const clearance = useDerivedValue(() => returnTabVisibility(top, introTop - scrollY.get(), introHeight));
+  useAnimatedReaction(() => wanted.get() === 1 && clearance.get() === 1,
+    (available, previous) => {
+      if (available !== previous) scheduleOnRN(setReachable, available);
+    });
+
   const tab = useAnimatedStyle(() => ({
-    opacity: shown.get(),
+    opacity: shown.get() * clearance.get(),
     transform: [{ translateY: reduced ? 0 : interpolate(shown.get(), [0, 1], [-6, 0]) }],
   }));
 
@@ -3566,7 +3579,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           </Pressable>
         ) : null}
         {/* On a single page the way back and the painting's flight pass under the page's next step. */}
-        {spreadOpen ? null : <JournalReturnTab top={insets.top + 6} onPress={handleBackPress} />}
+        {spreadOpen ? null : (
+          <JournalReturnTab top={insets.top + 6} introTop={hasCoverPlate ? plate.titleTop : navigationHeight}
+            introHeight={coverIntroHeight} onPress={handleBackPress} />
+        )}
         {spreadOpen ? null : coverFlightView}
         {insets.top > 0 ? (
           <JournalStatusBar inset={insets.top} paper={ink.paper} scrollY={readingScrollOffset}

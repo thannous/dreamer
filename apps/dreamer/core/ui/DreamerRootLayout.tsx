@@ -860,9 +860,8 @@ function RootLayoutNav({
   ]);
 
   // Keep the system bars legible over fixed night artwork, including the Android gesture area.
-  const nightScene = pathname === '/onboarding' || pathname === '/sleep-sounds';
-  const nightReading = Platform.OS !== 'web' && pathname.startsWith('/symbol-detail/');
-  const windowMode = nightReading || (Platform.OS === 'android' && nightScene) ? 'dark' : mode;
+  const nightScene = pathname === '/onboarding' || pathname === '/sleep-sounds' || pathname.startsWith('/symbol-detail/');
+  const windowMode = Platform.OS !== 'web' && nightScene ? 'dark' : mode;
   return <RootNavigator mode={windowMode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
 }
 
@@ -901,6 +900,9 @@ const RootNavigator = memo(function RootNavigator({
           <Stack
             screenOptions={{
               animation: nonCriticalStartupEnabled ? 'default' : 'none',
+              // iOS asks the visible native screen for its preferred style. The
+              // React Native status bar alone cannot override that controller.
+              statusBarStyle: Platform.OS === 'ios' ? (mode === 'dark' ? 'light' : 'dark') : undefined,
             }}
             unstable_screenErrorBoundary={RouteScreenErrorFallback}
           >
@@ -948,6 +950,7 @@ const RootNavigator = memo(function RootNavigator({
           <VercelAnalytics />
           <VercelSpeedInsights />
         </JournalRuntime>
+        {/* One owner across retained routes. Also supplies the initial style for native modals. */}
         <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} animated />
         {Platform.OS === 'android' ? <NavigationBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} /> : null}
       </KeyboardProviderComponent>

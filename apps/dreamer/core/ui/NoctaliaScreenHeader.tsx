@@ -1,4 +1,5 @@
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { ArtworkStatusBar } from '@/apps/dreamer/core/ui/ArtworkStatusBar';
 import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
 import { useGuestSignIn } from '@/apps/dreamer/core/navigation/GuestSignInContext';
 import type { DreamerScene } from '@/shared/design/dreamerArtwork';
@@ -280,6 +281,9 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
       style={[fadeStyle, styles.container, isProminent && styles.prominentContainer, variant === 'editorial' && styles.editorialContainer, { paddingTop: (includeTopInset ? insets.top : 0) + ThemeLayout.spacing.sm, borderBottomColor: noctalia.surface.border }]}>
       {/* Same as the tab header: the painting fills the header from the top of the screen. */}
       {scene && backdrop ? <NightSkyBand height={(measuredHeight || insets.top + 160) + 40} background={noctalia.screen.background} scene={scene} fadeEnd={measuredHeight || undefined} fadeOnScroll={false} /> : null}
+      {scene && backdrop && includeTopInset ? (
+        <ArtworkStatusBar inset={insets.top} ground={noctalia.screen.background} />
+      ) : null}
       <View style={[styles.titleRow, isNarrow && styles.titleRowNarrow, stackActions && styles.titleRowStacked, wrapInlineSlot && styles.searchRowWrapped]}>
         <View style={[styles.titleBlock, stackActions && styles.titleBlockStacked,
           Boolean(inlineSlot) && (canInlineSlot
