@@ -13,6 +13,7 @@ let mockWindowWidth = 390;
 let mockWindowHeight = 844;
 let mockFontScale = 1;
 let mockBottomInset = 0;
+let mockTopInset = 24;
 let mockInSideColumn = false;
 let mockSleepSoundsAvailable = false;
 const mockPush = jest.fn();
@@ -84,7 +85,7 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: mockBottomInset, left: 0 }),
+  useSafeAreaInsets: () => ({ top: mockTopInset, right: 0, bottom: mockBottomInset, left: 0 }),
 }));
 
 jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
@@ -115,7 +116,7 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPap
 jest.mock('expo-linear-gradient', () => ({
   LinearGradient: ({ testID }: any) => <div data-testid={testID} />,
 }));
-jest.mock('expo-image', () => ({ Image: ({ source, testID }: any) => <span data-testid={testID} data-source={source} /> }));
+jest.mock('expo-image', () => ({ Image: ({ source, testID, style }: any) => <span data-testid={testID} data-source={source} data-size={style?.height} /> }));
 
 jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: any) => <div>{children}</div>,
@@ -174,6 +175,7 @@ afterEach(() => {
   mockWindowHeight = 844;
   mockFontScale = 1;
   mockBottomInset = 0;
+  mockTopInset = 24;
   mockInSideColumn = false;
   mockSleepSoundsAvailable = false;
   capturedFocusCallback = undefined;
@@ -185,6 +187,26 @@ afterEach(() => {
 });
 
 describe('ExploreScreen', () => {
+  it('keeps the first ritual action above raised Capture on a portrait iPhone with all five entries', async () => {
+    mockPlatformOS = 'ios';
+    mockWindowWidth = 402;
+    mockWindowHeight = 874;
+    mockTopInset = 62;
+    mockBottomInset = 34;
+    mockSleepSoundsAvailable = true;
+    render(<ExploreScreen />);
+    await screen.findByText('explore.ritual.open:inspiration.ritual.variant.starter');
+    const art = screen.getAllByTestId(/\.art$/);
+    expect(art).toHaveLength(5);
+    // Four single-line descriptions and one wrapped French description (29 + 4 + 42).
+    const rows = art.reduce((height, image, i) =>
+      height + Math.max(i === 3 ? 75 : 54, Number(image.dataset.size)) + 8, 0);
+    const actionBottom = mockTopInset + 156 + rows + 4 * 17 + 16 + 52;
+    const nav = getBottomNavigationLayout(mockWindowWidth, mockWindowHeight, mockFontScale);
+    const { getCaptureOverhang } = require('@/apps/dreamer/core/navigation/tabBarMetrics');
+    expect(actionBottom).toBeLessThanOrEqual(mockWindowHeight - mockBottomInset - nav.barHeight - getCaptureOverhang(nav));
+  });
+
   it('scrolls to the bottom safe area when the navigation stands in the iPhone Duo side column', async () => {
     mockPlatformOS = 'ios';
     mockInSideColumn = true;
