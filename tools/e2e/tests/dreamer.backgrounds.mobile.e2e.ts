@@ -3,8 +3,8 @@ import { createRequire } from 'node:module';
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { openApp } from '../test-support/open-app';
-import { homeTileSwipe, readingScrollArea, tapWhenStill, waitUntilStill } from '../native-settle';
-import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, restoreDeviceSettings, billingSettings, billingTap, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch } from '../dreamer-native-fixtures';
+import { homeTileSwipe, readingScrollArea, tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
+import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, restoreDeviceSettings, billingSettings, billingTap, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch, waitForIosTopics } from '../dreamer-native-fixtures';
 
 // The play button can be live while the dialog has black icons on midnight.
 // Inspect the clock and wireless signal separately on the portrait phone pool.
@@ -107,6 +107,50 @@ test('Dreamer native contextual backgrounds pilot captures both appearances', {
   }
 });
 
+// Capture rises 16 points above the bar, whose cells are inset by another 7.
+async function assertRitualClear(screen: NativeBackgroundFixtures['screen'], id: string) {
+  const button = screen.getByTestId(id, { visible: true });
+  await expect(button).toBeEnabled();
+  const action = await waitUntilStill(button);
+  const tab = await screen.getByTestId('tab.addDream', { visible: true }).boundingBox();
+  if (!action || !tab) throw new Error('Missing Explorer action or navigation geometry.');
+  expect(action.y).toBeGreaterThan(0);
+  expect(action.y + action.height).toBeLessThanOrEqual(tab.y - 23);
+}
+
+test('Dreamer Explorer keeps both ritual actions reachable with enlarged text', {
+  platforms: ['ios'], tags: ['contextual-backgrounds', 'explorer-ritual'], timeout: 240_000,
+  skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.'
+    : FLEET_PHONE ? PHONE_SETTINGS_SKIP : false,
+}, async ({ app, screen, device, platform }) => {
+  const current = simulatorTextSize();
+  if (!current || current === 'unknown' || current === 'unsupported') throw new Error('Unknown text size.');
+  originalSize = current;
+  simulatorTextSize('extra-extra-large');
+  expect(simulatorTextSize()).toBe('extra-extra-large');
+  await prepareBackgrounds({ app, screen, device, platform }, 'light');
+  const visible = (id: string) => screen.getByTestId(id, { visible: true });
+  await visible('tab.home').tap();
+  await expect(visible('screen.home')).toBeVisible();
+  await openFloatingTab(screen, platform, 'tab.explore');
+  const page = await waitUntilStill(visible('screen.explore'));
+  const capture = await waitUntilStill(visible('tab.addDream'));
+  if (!page || !capture) throw new Error('Missing Explorer viewport.');
+  const x = page.x + page.width / 2;
+  const height = capture.y - page.y;
+  await screen.swipe({ from: { x, y: page.y + height * 0.8 }, to: { x, y: page.y + height * 0.2 }, duration: 700 });
+  await assertRitualClear(screen, 'btn.explorer.ritual');
+  await assertRitualClear(screen, 'explorer-change-ritual');
+  await app.screenshot('native-explorer-large-text');
+  await tapWhenStill(visible('explorer-change-ritual'));
+  const close = visible('ritual-picker-close');
+  await expect(close).toBeVisible();
+  await tapWhenStill(close);
+  await waitForNativeDismissal(close);
+  await tapWhenStill(visible('btn.explorer.ritual'));
+  await expect(screen.getByText('Rêver', { exact: true, visible: true }).first()).toBeVisible();
+});
+
 for (const mode of ['light', 'dark'] as const) {
   test(`Dreamer native contextual backgrounds matrix in ${mode}`, {
     tags: ['contextual-backgrounds'], timeout: 600_000,
@@ -124,6 +168,13 @@ for (const mode of ['light', 'dark'] as const) {
       if (tab === 'explore') await openFloatingTab(screen, platform, 'tab.explore');
       else await screen.getByTestId(`tab.${tab}`, { visible: true }).tap();
       await expect(screen.getByTestId(root, { visible: true })).toBeVisible();
+      if (tab === 'explore' && platform === 'ios') {
+        // Shorter phones can require scrolling. Check the original portrait
+        // regression before any swipe on this and larger iPhone layouts.
+        const page = await waitUntilStill(screen.getByTestId(root, { visible: true }));
+        if (!page) throw new Error('Missing Explorer viewport.');
+        if (page.width >= 402 && page.height >= 874) await assertRitualClear(screen, 'btn.explorer.ritual');
+      }
       await app.screenshot(`native-${label}-${mode}`);
     }
     await openFloatingTab(screen, platform, 'tab.stats');
@@ -187,10 +238,14 @@ for (const mode of ['light', 'dark'] as const) {
     await acceptAiConsent(screen, platform);
     // The suggestions collapse after a choice and can be reopened.
     await expect(screen.getByTestId('chat.input.message', { visible: true })).toBeEnabled();
-    const topics = screen.getByTestId('btn.chat.quickTopics', { visible: true });
-    await screen.scrollUntilVisible(topics, { direction: 'up' });
-    await topics.tap();
-    await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
+    if (platform === 'ios') {
+      await waitForIosTopics(screen);
+    } else {
+      const topics = screen.getByTestId('btn.chat.quickTopics', { visible: true });
+      await screen.scrollUntilVisible(topics, { direction: 'up' });
+      await topics.tap();
+      await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
+    }
     await app.screenshot(`native-dialogue-${mode}`);
   });
 }

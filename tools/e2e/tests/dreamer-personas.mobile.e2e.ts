@@ -1,7 +1,7 @@
 import { test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { acceptAiConsent, leaveGuidedStories, settingsScrollUp } from '../dreamer-native-fixtures';
-import { chatTopicsSwipe, readingScrollArea, tapWhenStill, waitUntilStill } from '../native-settle';
+import { acceptAiConsent, leaveGuidedStories, settingsScrollUp, waitForIosTopics } from '../dreamer-native-fixtures';
+import { readingScrollArea, tapWhenStill, waitUntilStill } from '../native-settle';
 
 // e2e 0.23 throws ACTION_FAILED when a button exposes no value; read that as collapsed.
 const collapsedWithoutValue = (error: unknown) => {
@@ -41,26 +41,6 @@ if (process.env.E2E_PERSONAS === '1') {
 
   // Writing folds the suggestions. The thinking indicator disappears before
   // streaming ends, so wait for the real Symboles action before typing again.
-  async function waitForIosTopics(screen: NativeFixtures['screen']) {
-    const topics = screen.getByTestId('btn.chat.quickTopics', { visible: true });
-    const chat = screen.getByTestId('component.chat.viewport', { visible: true });
-    const back = screen.getByRole('button', 'Retour', { exact: true, visible: true });
-    const input = screen.getByTestId('chat.input.message', { visible: true });
-    await expect(screen.getByTestId('chat.loading')).toBeHidden();
-    for (let moves = 0; ; moves += 1) {
-      const area = await waitUntilStill(chat);
-      const toggle = await topics.count() ? await waitUntilStill(topics) : null;
-      const swipe = chatTopicsSwipe(toggle, area, await back.boundingBox(), await input.boundingBox());
-      if (!swipe) break;
-      if (moves === 10) throw new Error('Quick topics never cleared the chat header.');
-      await screen.swipe(swipe);
-    }
-    if (await topics.inputValue().catch(collapsedWithoutValue) !== 'expanded') await tapWhenStill(topics);
-    await expect(topics).toHaveValue('expanded');
-    await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
-    await expect(screen.getByRole('button', 'Symboles', { exact: true, visible: true })).toBeVisible();
-  }
-
   async function settings(screen: NativeFixtures['screen']) {
     await home(screen);
     await screen.getByTestId('btn.header.home.settings', { visible: true }).tap();
