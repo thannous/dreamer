@@ -410,8 +410,12 @@ if (process.env.E2E_PERSONAS === '1') {
       await tap(screen, 'btn.paywall.close');
       await expect(screen.getByTestId('screen.paywall')).toBeHidden();
       await readableStory(screen, story);
+      const message = screen.getByTestId('text.dreamDetail.actionMessage', { visible: true });
+      await expect(message).toHaveText('Tu as utilisé toutes les analyses offertes sans compte. Crée un compte gratuit pour en obtenir d’autres.');
+      // The quota message stays in the dock. Signup is on the seal above the story.
       const invitation = screen.getByTestId('btn.dream.primaryCta', { visible: true });
-      await screen.scrollUntilVisible(invitation);
+      await screen.scrollUntilVisible(invitation, { direction: 'up' });
+      await expect(invitation).toBeEnabled();
       await expect(invitation).toContainText('Créer un compte');
       await agent.act('Follow the invitation to get new offered analyses. Stop at the account form without filling it in.');
       await expectGuestSignup(screen);
