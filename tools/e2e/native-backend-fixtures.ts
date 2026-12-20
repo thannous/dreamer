@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { test as base, type Device } from '@e2e-dev/mobile';
 import { credentials, expect, type TestFixtures } from 'e2e';
 import { readNativeBackendState, type NativeBackendState } from './native-backend-state';
-import { tapWhenStill } from './native-settle';
+import { tapWhenStill, waitUntilStill } from './native-settle';
 import { chooseReadLater, openFloatingTab } from './dreamer-native-fixtures';
 
 const { Client } = createRequire(import.meta.url)('pg');
@@ -218,7 +218,27 @@ export async function nativeGuest({ app, screen, platform }: Pick<NativeFixtures
   const signOut = screen.getByTestId('btn.auth.signOut', { visible: true });
   // Settings is scrollable: locate the account action even if below the viewport.
   if (await screen.getByTestId('text.auth.email').count()) {
-    await screen.scrollUntilVisible(signOut);
+    if (platform === 'ios') {
+      // Settings may appear in the tree before the drawer has finished
+      // closing. Drag within the page, away from the back and home controls.
+      await expect(screen.getByTestId('quick-settings.all', { visible: true })).toHaveCount(0);
+      const page = await waitUntilStill(screen.getByTestId('screen.settings', { visible: true }));
+      const back = await waitUntilStill(screen.getByTestId('settings.back', { visible: true }));
+      if (!page || !back) throw new Error('No usable Settings page for sign-out.');
+      const x = page.x + page.width / 2;
+      const top = back.y + back.height + 24;
+      const bottom = page.y + page.height - 64;
+      if (bottom - top < 100) throw new Error('No room to scroll to the account controls.');
+      for (let swipe = 0; swipe < 12; swipe += 1) {
+        const row = await signOut.count() ? await waitUntilStill(signOut) : null;
+        if (row && row.y + row.height <= bottom + 32) break;
+        await screen.swipe({ from: { x, y: bottom }, to: { x, y: top + (bottom - top) / 3 }, duration: 650 });
+      }
+      await expect(signOut).toHaveCount(1);
+      await expect(signOut).toBeEnabled();
+      const row = await waitUntilStill(signOut);
+      if (!row || row.y < top || row.y + row.height > bottom + 32) throw new Error('Sign-out is clipped.');
+    } else await screen.scrollUntilVisible(signOut);
     await signOut.tap();
     await nativeRecordingAfterAuth(screen, platform);
   }

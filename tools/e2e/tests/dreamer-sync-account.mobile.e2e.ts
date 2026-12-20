@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { expect } from 'e2e';
-import { tapWhenStill, waitForNativeDismissal } from '../native-settle';
+import { controlCenter, tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { test, nativeLogin, nativeSignOut, nativeJournal, nativeCapture, nativeDismissCaptureKeyboard, nativeSave, nativeTap, nativeTranscript,
   nativeRecordingAfterAuth, nativeSettings, type NativeFixtures } from '../native-backend-fixtures';
 
@@ -174,7 +174,25 @@ test('Dreamer native guest dream and draft survive real sign-in, reconnect and a
         console.info('[native-account-card-geometry]', JSON.stringify({ stage: 'after', ...afterScroll }));
         if (afterScroll.covered) throw new Error('Navigation still covers the restored dream card after one native scroll.');
       }
-      await card.tap();
+      if (platform === 'ios' && beforeScroll.covered) {
+        // After the scroll, XCTest reports this button clipped to the
+        // viewport, with its longer cover "in front" of the button.
+        const cover = card.getByTestId(/^journal\.cover\.dream\.item\.\d+$/, { visible: true });
+        await expect(card).toHaveCount(1);
+        await expect(card).toBeEnabled();
+        await expect(cover).toHaveCount(1);
+        await waitUntilStill(card);
+        const box = await waitUntilStill(cover);
+        const current = await geometry();
+        const point = controlCenter(current.button);
+        if (!box || current.covered || point.x <= box.x || point.x >= box.x + box.width
+            || point.y <= box.y + IOS_TAB_TOUCH_CLEARANCE || point.y >= box.y + box.height) {
+          throw new Error('The restored story has no clear touch point inside its own cover.');
+        }
+        await screen.tapAt(point);
+      } else {
+        await card.tap();
+      }
       await nativeTranscript(screen, transcript);
     }
     const after = await backend.owner.from('dreams').select('id,transcript').order('id');
