@@ -4,7 +4,7 @@ import { test as base, type Device } from '@e2e-dev/mobile';
 import { credentials, expect, type TestFixtures } from 'e2e';
 import { readNativeBackendState, type NativeBackendState } from './native-backend-state';
 import { tapWhenStill } from './native-settle';
-import { chooseReadLater } from './dreamer-native-fixtures';
+import { chooseReadLater, openFloatingTab } from './dreamer-native-fixtures';
 
 const { Client } = createRequire(import.meta.url)('pg');
 
@@ -109,7 +109,11 @@ export async function nativeHome(screen: TestFixtures['screen']) {
     const recordingHome = screen.getByTestId('btn.recording.home', { visible: true });
     const homeTab = screen.getByTestId('tab.home', { visible: true });
     if (await recordingHome.count()) await recordingHome.tap();
-    else if (await homeTab.count()) await homeTab.tap();
+    else if (await homeTab.count()) {
+      // The Journal footer can sit behind Today in the iOS accessibility tree.
+      if (process.env.E2E_PLATFORM === 'ios') await openFloatingTab(screen, 'ios', 'tab.home');
+      else await homeTab.tap();
+    }
     return (await home.count()) === 1;
   }).toBe(true);
 }
@@ -292,7 +296,8 @@ export async function nativeJournal(screen: TestFixtures['screen']) {
     await nativeTap(screen, 'btn.navigateJournal', 'up');
   } else if (!(await screen.getByTestId('screen.journal', { visible: true }).count())) {
     await nativeHome(screen);
-    await screen.getByTestId('tab.journal', { visible: true }).tap();
+    if (process.env.E2E_PLATFORM === 'ios') await openFloatingTab(screen, 'ios', 'tab.journal');
+    else await screen.getByTestId('tab.journal', { visible: true }).tap();
   }
   await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
 }

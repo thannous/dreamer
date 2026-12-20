@@ -53,10 +53,10 @@ export async function billingHome(screen: TestFixtures['screen']) {
 
 /** iOS lists content behind the floating tab bar as the receiver of the tab's tap. */
 export async function openFloatingTab(screen: TestFixtures['screen'], platform: TestFixtures['platform'],
-  id: 'tab.journal' | 'tab.stats' | 'tab.explore') {
+  id: 'tab.home' | 'tab.journal' | 'tab.stats' | 'tab.explore') {
   const tab = screen.getByTestId(id, { visible: true });
   if (platform !== 'ios') return tab.tap();
-  const to = { 'tab.journal': 'screen.journal', 'tab.stats': 'screen.trends', 'tab.explore': 'screen.explore' };
+  const to = { 'tab.home': 'screen.home', 'tab.journal': 'screen.journal', 'tab.stats': 'screen.trends', 'tab.explore': 'screen.explore' };
   const page = screen.getByTestId(to[id], { visible: true });
   const capture = screen.getByTestId('tab.addDream', { visible: true });
   await expect(page).toHaveCount(0);
