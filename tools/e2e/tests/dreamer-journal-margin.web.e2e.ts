@@ -511,7 +511,19 @@ test.describe('French journal in the dynamic theme', () => {
         const nav = (await plate.getByTestId('btn.navigateJournal').boundingBox())!;
         const label = (await head.boundingBox())!;
         const text = (await story.boundingBox())!;
-        const positions = [nav.x, nav.y, label.x, label.y + (name === 'maree' ? label.height : 0), text.x, text.y];
+        // Vélin aligns the top of the title. Marée aligns the bottom of the whole
+        // heading, including the ornament and epigraph only when a reading exists.
+        const epigraph = plate.getByTestId('text.dreamDetail.quote');
+        const quoted = state !== 'sans-analyse';
+        await expect(epigraph).toHaveCount(quoted ? 1 : 0);
+        let headingEnd = label.y + label.height;
+        if (quoted) {
+          const box = (await epigraph.boundingBox())!;
+          expect(box.y).toBeGreaterThanOrEqual(headingEnd);
+          expect(box.y + box.height).toBeLessThanOrEqual(text.y);
+          headingEnd += await epigraph.evaluate(node => node.parentElement!.getBoundingClientRect().height);
+        }
+        const positions = [nav.x, nav.y, label.x, name === 'maree' ? headingEnd : label.y, text.x, text.y];
         reference ??= positions;
         expect(positions.map(Math.round)).toEqual(reference.map(Math.round));
         await page.screenshot({ path: info.outputPath(`${name}-detail-${state}.png`) });
