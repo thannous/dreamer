@@ -36,9 +36,10 @@ function simulatorTextSize(size?: string) {
     { encoding: 'utf8', timeout: 15_000 }).trim();
 }
 
+afterEach(restoreDeviceSettings);
+
 let originalSize: string | undefined;
-afterEach(async ({ device }) => {
-  await restoreDeviceSettings({ device });
+afterEach(async () => {
   if (originalSize) {
     simulatorTextSize(originalSize);
     expect(simulatorTextSize()).toBe(originalSize);
