@@ -1,4 +1,5 @@
 const { escapeHtml } = require('../docs-source-utils');
+const { renderStoreBadge } = require('./store-links');
 const { getAndroidStoreUrl } = require('../docs-site-config');
 const { horizon, renderLandscape, renderSymbolIndex } = require('./landing-atlas');
 const { renderDreams } = require('./landing-dreams');
@@ -85,8 +86,8 @@ function renderLanding(body, context) {
   const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
   const how = body.match(/<section id="([^"]+)" class="oh-wake"/)?.[1];
   if (!how) throw new Error(`Missing landing chapter in ${lang}`);
-  const stores = `<a href="${escapeHtml(getAndroidStoreUrl(lang))}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
-            <a href="${escapeHtml(context.siteConfig.storeLinks.iphoneBase)}" class="oh-btn-primary oh-iphone"><i data-lucide="smartphone"></i> ${copy.iphoneDownload}</a>`;
+  const stores = `<a href="${escapeHtml(context.siteConfig.storeLinks.iphoneBase)}" class="oh-btn-primary oh-iphone">${renderStoreBadge(lang, 'ios')}</a>
+            <a href="${escapeHtml(getAndroidStoreUrl(lang))}" class="oh-btn-primary">${renderStoreBadge(lang, 'play')}</a>`;
   const hero = `<header>
     <div class="oh-hero-inner">
       <div class="oh-hero-foot">

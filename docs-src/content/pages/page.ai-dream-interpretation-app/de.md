@@ -38,7 +38,7 @@
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">KI-Traumdeutung für iPhone und Android</h1>
 <p class="text-sm text-purple-300/70 mb-6">Aktualisiert am 17. Dezember 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Nach dem Aufwachen bleibt oft nur eine einzelne Szene. Eine gute KI-Traumdeutung-App hält sie zuerst fest und stellt danach Fragen, mit denen du weiterdenken kannst, ohne Diagnose oder Vorhersage zu versprechen.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Nach dem Aufwachen bleibt oft nur eine einzelne Szene. Eine gute KI-Traumdeutung-App hält sie zuerst fest und stellt danach Fragen, mit denen du weiterdenken kannst.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -179,7 +179,6 @@
       <li><a href="https://www.oniri.io/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri offizielle Website</a></li>
       <li><a href="https://www.dreamiary.com/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dreamiary offizielle Website</a></li>
     </ul>
-    <p class="mt-4 text-sm text-purple-200/70">Noctalia ist ein Reflexionstool und keine medizinische, psychologische, rechtliche, finanzielle oder vorhersagende Beratung.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">

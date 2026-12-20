@@ -14,12 +14,12 @@
   "mainClass": "pt-32 pb-20 px-6 max-w-5xl mx-auto",
   "ogType": "website",
   "ogTitle": "Funcionalidades do Noctalia",
-  "ogDescription": "Tudo o que o Noctalia oferece para registrar, entender e acompanhar os seus sonhos no Android.",
+  "ogDescription": "Tudo o que o Noctalia oferece para registrar, entender e acompanhar os seus sonhos no iPhone e no Android.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Funcionalidades do diário de sonhos Noctalia",
   "twitterCard": "summary_large_image",
   "twitterTitle": "Funcionalidades do Noctalia",
-  "twitterDescription": "Tudo o que o Noctalia oferece para registrar, entender e acompanhar os seus sonhos no Android.",
+  "twitterDescription": "Tudo o que o Noctalia oferece para registrar, entender e acompanhar os seus sonhos no iPhone e no Android.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Funcionalidades do diário de sonhos Noctalia",
   "publishedTime": "2026-08-09",
@@ -38,7 +38,7 @@
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Funcionalidades do Noctalia</h1>
 <p class="text-sm text-purple-300/70 mb-6">Atualizado em 10 de outubro de 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia é um diário de sonhos para Android. Você conta o sonho por voz ou por escrito, o app transcreve, propõe uma interpretação de sonhos por IA, destaca os símbolos, gera uma imagem, faz perguntas de reflexão guiada e mostra o que volta de uma noite para outra. Aqui está o que o app faz, e o que ele não faz.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia é um diário de sonhos para iPhone e Android. Você conta o sonho por voz ou por escrito, o app transcreve, propõe uma interpretação de sonhos por IA, destaca os símbolos, gera uma imagem, faz perguntas de reflexão guiada e mostra o que volta de uma noite para outra. Aqui está o que o app faz, e o que ele não faz.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
 
@@ -150,14 +150,9 @@
     </div>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">O que o Noctalia não faz</h2>
-    <p>O Noctalia é uma ferramenta de reflexão, não um aconselhamento médico ou psicológico. O app não faz diagnóstico, não prevê o futuro e não impõe um significado definitivo a nenhum sonho. Sonhos recorrentes, assustadores ou ligados a um sofrimento persistente merecem a atenção de um profissional qualificado.</p>
-  </section>
-
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Começar a registrar os seus sonhos</h2>
-    <p>Baixe o Noctalia no Android e registre o seu próximo sonho ao acordar. Para comparar o plano gratuito e a assinatura Noctalia Plus, veja a página de <a href="/pt-br/precos" class="text-dream-salmon hover:underline">preços</a>; para as dúvidas comuns, consulte as <a href="/pt-br/perguntas-frequentes" class="text-dream-salmon hover:underline">perguntas frequentes</a>.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=pt-BR" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Instalar o Noctalia no Google Play</a></p>
+    <p>Baixe o Noctalia e registre o seu próximo sonho ao acordar. Para comparar o plano gratuito e a assinatura Noctalia Plus, veja a página de <a href="/pt-br/precos" class="text-dream-salmon hover:underline">preços</a>; para as dúvidas comuns, consulte as <a href="/pt-br/perguntas-frequentes" class="text-dream-salmon hover:underline">perguntas frequentes</a>.</p>
+    <p class="mt-4"><!-- page:stores --></p>
   </section>
 </div>

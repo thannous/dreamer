@@ -125,11 +125,6 @@
     <p class="mt-3 text-sm text-purple-200/70">Attribution and a link to the stable dataset page are requested when the CSV or its normalized counts are reused. Verify changing product facts against the linked official sources.</p>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Editorial note</h2>
-    <p>Noctalia is a journaling, reflection, and wellbeing app. It is not a medical device and does not replace advice from a qualified health professional.</p>
-  </section>
-
   <section id="media-contact" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 scroll-mt-28">
     <h2 class="text-2xl font-serif text-white mb-4">Contact</h2>
     <p>Press, directory, partnership, or product questions: <a href="mailto:contact@noctalia.app" class="text-dream-salmon hover:underline">contact@noctalia.app</a>.</p>

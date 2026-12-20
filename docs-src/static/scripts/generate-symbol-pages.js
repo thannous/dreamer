@@ -18,10 +18,11 @@
 
 const crypto = require('crypto');
 const fs = require('fs');
+const { renderStoreLinks } = require('../../scripts/lib/docs-components/store-links');
 const { conversionLinkAttributes } = require('../../scripts/lib/docs-components/conversion-link');
 const path = require('path');
 const { createRenderContext } = require('../../scripts/lib/docs-components/context');
-const { getAndroidStoreUrl, getCollectionLanguages, getLanguageTag, getStaticPagePath, getWebAppUrl, loadLocales, siteConfig } = require('../../scripts/lib/docs-site-config');
+const { getCollectionLanguages, getLanguageTag, getStaticPagePath, getWebAppUrl, loadLocales, siteConfig } = require('../../scripts/lib/docs-site-config');
 const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup');
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
@@ -311,12 +312,12 @@ function getSymbolCtaUrl(lang) {
 }
 
 const SYMBOL_CONVERSION_COPY = {
-  en: { store: 'Get Noctalia on Google Play', details: 'See how Noctalia adds your context' },
-  fr: { store: 'Télécharger Noctalia sur Google Play', details: 'Voir comment Noctalia relie votre contexte' },
-  es: { store: 'Descargar Noctalia en Google Play', details: 'Ver cómo Noctalia añade tu contexto' },
-  de: { store: 'Noctalia bei Google Play herunterladen', details: 'So bezieht Noctalia deinen Kontext ein' },
-  it: { store: 'Scarica Noctalia su Google Play', details: 'Scopri come Noctalia usa il tuo contesto' },
-  'pt-br': { store: 'Baixar o Noctalia no Google Play', details: 'Veja como o Noctalia considera o seu contexto' },
+  en: { details: 'See how Noctalia adds your context' },
+  fr: { details: 'Voir comment Noctalia relie votre contexte' },
+  es: { details: 'Ver cómo Noctalia añade tu contexto' },
+  de: { details: 'So bezieht Noctalia deinen Kontext ein' },
+  it: { details: 'Scopri come Noctalia usa il tuo contesto' },
+  'pt-br': { details: 'Veja como o Noctalia considera o seu contexto' },
 };
 
 // `content` identifies the page family entry (canonical symbol id, or a
@@ -330,9 +331,7 @@ function renderSymbolConversionActions(lang, content, pagePath = '') {
                     <a${conversionLinkAttributes(pagePath, 'final', 'web')} href="${webAppHref}" class="symbol-webapp-cta inline-flex items-center justify-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" rel="noopener">
                         ${escapeHtml(sharedLocale.webAppCta)} <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </a>
-                    <a${conversionLinkAttributes(pagePath, 'final', 'play')} href="${getAndroidStoreUrl(lang)}" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" rel="nofollow noopener noreferrer" target="_blank">
-                        ${escapeHtml(copy.store)} <i data-lucide="external-link" class="w-5 h-5"></i>
-                    </a>
+                    ${renderStoreLinks(lang, { pagePath })}
                     <a href="${getSymbolCtaUrl(lang)}" class="inline-flex items-center justify-center gap-2 px-8 py-4 glass-button text-dream-cream rounded-full font-bold hover:border-dream-salmon/40 transition-colors">
                         ${escapeHtml(copy.details)} <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </a>
@@ -767,14 +766,13 @@ function sentenceStarting(text, prefix, where) {
 
 // The existing final CTA links (same URLs, tracking and copy), laid out for a
 // column. The browser-journal promotion is paused sitewide (styles.min.css hides
-// its link and [data-web-app-cta]); its note follows the same switch, and Google
-// Play leads meanwhile.
+// its link and [data-web-app-cta]); its note follows the same switch.
 function renderTigerAtlasActions(lang, content, pagePath, placement) {
   const copy = SYMBOL_CONVERSION_COPY[lang] || SYMBOL_CONVERSION_COPY.en;
   const sharedLocale = SHARED_LOCALES[lang] || SHARED_LOCALES.en;
   return `<div class="atlas-actions">
                             <a${conversionLinkAttributes(pagePath, placement, 'web')} href="${getWebAppUrl({ medium: 'symbol_page', content })}" class="symbol-webapp-cta atlas-primary" rel="noopener"><i data-lucide="arrow-up-right" class="w-5 h-5"></i>${escapeHtml(sharedLocale.webAppCta)}</a>
-                            <a${conversionLinkAttributes(pagePath, placement, 'play')} href="${getAndroidStoreUrl(lang)}" class="atlas-primary" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="arrow-up-right" class="w-5 h-5"></i>${escapeHtml(copy.store)}</a>
+                            ${renderStoreLinks(lang, { pagePath, placement, linkClass: 'atlas-primary' })}
                             <a href="${getSymbolCtaUrl(lang)}" class="atlas-secondary"><i data-lucide="arrow-right" class="w-4 h-4"></i>${escapeHtml(copy.details)}</a>
                         </div>
                         <p class="symbol-webapp-note atlas-note" data-web-app-cta>${escapeHtml(sharedLocale.webAppNote)}</p>`;
@@ -1534,7 +1532,12 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const preferredImageHeight = responsiveIllustration?.height || 630;
   const preferredImageAlt = illustration?.alt || sharedMetaTitle;
   const softCta = symbolData.softCta && symbolData.softCta.href
-    ? symbolData.softCta
+    ? {
+        ...symbolData.softCta,
+        // The shared catalog still contains Android-only labels for older campaigns.
+        kicker: symbolData.softCta.kicker?.replace(/ (?:en|su) Android$/, ''),
+        button: symbolData.softCta.button?.replace(/ en Android$/, ''),
+      }
     : null;
   // The same paintings, engines and profiles serve every language with its own words.
   const atlasLocale = atlasLocaleFor(symbol.id, lang);
@@ -1644,10 +1647,15 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const conversionPath = `/${lang}/${CONFIG.symbolsPath[lang]}/${symbolData.slug}`;
   // The symbol's own invitation (same links and tracking as before), for the app after the meaning.
   // Its browser button follows the sitewide pause of the browser journal, like the other ones.
-  const softCtaActions = () => `<div class="atlas-actions">
-                            <a${conversionLinkAttributes(conversionPath, 'inline', 'play')} href="${escapeHtml(softCta.href)}" class="atlas-primary"><i data-lucide="arrow-right" class="w-5 h-5"></i>${escapeHtml(softCta.button || t.cta_button)}</a>${softCta.webButton ? `
+  const softCtaActions = () => {
+    const action = softCta.href.startsWith(siteConfig.storeLinks.androidBase)
+      ? renderStoreLinks(lang, { pagePath: conversionPath, placement: 'inline', playHref: softCta.href, linkClass: 'atlas-primary' })
+      : `<a href="${escapeHtml(softCta.href)}" class="atlas-primary"><i data-lucide="arrow-right" class="w-5 h-5"></i>${escapeHtml(softCta.button || t.cta_button)}</a>`;
+    return `<div class="atlas-actions">
+                            ${action}${softCta.webButton ? `
                             <a${conversionLinkAttributes(conversionPath, 'inline', 'web')} href="${escapeHtml(getWebAppUrl({ medium: 'symbol_page', content: symbol.id }))}" class="symbol-webapp-cta atlas-secondary" rel="noopener"><i data-lucide="arrow-up-right" class="w-4 h-4"></i>${escapeHtml(softCta.webButton)}</a>` : ''}
                         </div>`;
+  };
   const visibleHeadline = `${t.h1_prefix} ${symbolData.name}`.trim();
   const sheetLabels = getSymbolSheetLabels(lang);
   const jumpItems = [

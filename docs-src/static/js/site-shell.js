@@ -390,7 +390,28 @@
   }
 })();
 
+// Direct links still work with scripts disabled or an unrecognised device.
+// Put the preferred store first in keyboard and screen-reader order too.
+function prioritizeStoreLinks() {
+  const ua = navigator.userAgent;
+  const ios = /\b(iPhone|iPad|iPod)\b/i.test(ua)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios && !/\bAndroid\b/i.test(ua)) return;
+
+  for (const pair of document.querySelectorAll('.oh-hero-cta, .store-pair, .mobile-menu-surface, .footer-downloads')) {
+    const apple = pair.querySelector('a[href^="https://apps.apple.com/"]');
+    const play = pair.querySelector('a[href^="https://play.google.com/"]');
+    if (!apple || !play) continue;
+    const other = ios ? play : apple;
+    other.textContent = ios ? 'Google Play' : 'App Store';
+    other.classList.add('store-secondary');
+    const primary = ios ? apple : play;
+    primary.after(other);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  prioritizeStoreLinks();
   const navbar = document.getElementById('navbar');
   if (!navbar) {
     return;

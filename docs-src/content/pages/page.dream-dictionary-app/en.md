@@ -4,8 +4,8 @@
   "layout": "content",
   "lang": "en",
   "slug": "dream-dictionary-app",
-  "title": "Dream Dictionary App for Android | Noctalia",
-  "description": "Browse 240 public dream-symbol entries, compare possible meanings and connect a symbol to your own saved dream in Noctalia for Android.",
+  "title": "Dream Dictionary App for iPhone and Android | Noctalia",
+  "description": "Browse 240 public dream-symbol entries, compare possible meanings and connect a symbol to your own saved dream in Noctalia for iPhone and Android.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
@@ -13,12 +13,12 @@
   "bodyStyle": "",
   "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
   "ogType": "article",
-  "ogTitle": "Dream Dictionary App for Android",
+  "ogTitle": "Dream Dictionary App for iPhone and Android",
   "ogDescription": "Look up a dream symbol, compare its variations and connect it to the complete dream instead of accepting a fixed definition.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream dictionary app",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Dream Dictionary App for Android",
+  "twitterTitle": "Dream Dictionary App for iPhone and Android",
   "twitterDescription": "Look up a dream symbol, compare its variations and connect it to the complete dream instead of accepting a fixed definition.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream dictionary app",
@@ -29,16 +29,16 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Dream Dictionary App for Android\",\"description\":\"Browse 240 public dream-symbol entries, compare possible meanings and connect a symbol to your own saved dream in Noctalia for Android.\",\"url\":\"https://noctalia.app/en/dream-dictionary-app\",\"inLanguage\":\"en\",\"dateModified\":\"2026-10-18T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dream Dictionary App for Android\",\"item\":\"https://noctalia.app/en/dream-dictionary-app\"}]} ",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is the Noctalia dream dictionary free to browse?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. The public web dictionary lets you browse 240 editorial dream-symbol entries by category or A-Z without installing the app.\"}},{\"@type\":\"Question\",\"name\":\"Does one symbol always have the same meaning?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. The same symbol can relate to different memories, emotions and situations. Use the dictionary as a set of possibilities and compare them with the complete dream.\"}},{\"@type\":\"Question\",\"name\":\"What does the Android app add to the dictionary?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The app adds voice or text capture, a private journal, AI reflection, mood and symbol context, generated images and follow-up questions around your saved dream.\"}},{\"@type\":\"Question\",\"name\":\"Can a dream dictionary diagnose or predict something?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Dream-dictionary entries are informational prompts, not medical advice, psychological diagnosis or predictions.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Dream Dictionary App for iPhone and Android\",\"description\":\"Browse 240 public dream-symbol entries, compare possible meanings and connect a symbol to your own saved dream in Noctalia for iPhone and Android.\",\"url\":\"https://noctalia.app/en/dream-dictionary-app\",\"inLanguage\":\"en\",\"dateModified\":\"2026-10-18T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dream Dictionary App for iPhone and Android\",\"item\":\"https://noctalia.app/en/dream-dictionary-app\"}]} ",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is the Noctalia dream dictionary free to browse?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. The public web dictionary lets you browse 240 editorial dream-symbol entries by category or A-Z without installing the app.\"}},{\"@type\":\"Question\",\"name\":\"Does one symbol always have the same meaning?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. The same symbol can relate to different memories, emotions and situations. Use the dictionary as a set of possibilities and compare them with the complete dream.\"}},{\"@type\":\"Question\",\"name\":\"What does the app add to the dictionary?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The app adds voice or text capture, a private journal, AI reflection, mood and symbol context, generated images and follow-up questions around your saved dream.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream dictionary app for Android</h1>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream dictionary app for iPhone and Android</h1>
 <p class="text-sm text-purple-300/70 mb-6">Updated October 18, 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia combines a public dictionary of 240 editorial dream-symbol entries with an Android journal. Look up a symbol for possible meanings, then bring it back to the full dream, your emotions and the details you captured on waking.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia combines a public dictionary of 240 editorial dream-symbol entries with a journal for iPhone and Android. Look up a symbol for possible meanings, then bring it back to the full dream, your emotions and the details you captured on waking.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -98,8 +98,8 @@
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Editorial and privacy limits</h2>
-    <p>The dictionary is editorial content, not a dataset of private user dreams and not clinical guidance. No clinician is listed as a reviewer of this page. When you use the Android journal, the <a href="/en/privacy-policy" class="text-dream-salmon hover:underline">privacy policy</a> explains data hosting, AI providers and deletion controls.</p>
+    <h2 class="text-2xl font-serif text-white mb-4">Privacy</h2>
+    <p>The dictionary is written independently of your private journal entries. The <a href="/en/privacy-policy" class="text-dream-salmon hover:underline">privacy policy</a> explains data hosting, AI providers and deletion controls.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -107,13 +107,13 @@
     <div class="space-y-5">
       <div><h3 class="text-white font-medium">Is the Noctalia dream dictionary free to browse?</h3><p class="mt-1">Yes. The public web dictionary lets you browse 240 editorial dream-symbol entries by category or A-Z without installing the app.</p></div>
       <div><h3 class="text-white font-medium">Does one symbol always have the same meaning?</h3><p class="mt-1">No. The same symbol can relate to different memories, emotions and situations. Use the dictionary as a set of possibilities and compare them with the complete dream.</p></div>
-      <div><h3 class="text-white font-medium">What does the Android app add to the dictionary?</h3><p class="mt-1">The app adds voice or text capture, a private journal, AI reflection, mood and symbol context, generated images and follow-up questions around your saved dream.</p></div>
-      <div><h3 class="text-white font-medium">Can a dream dictionary diagnose or predict something?</h3><p class="mt-1">No. Dream-dictionary entries are informational prompts, not medical advice, psychological diagnosis or predictions.</p></div>
+      <div><h3 class="text-white font-medium">What does the app add to the dictionary?</h3><p class="mt-1">The app adds voice or text capture, a private journal, AI reflection, mood and symbol context, generated images and follow-up questions around your saved dream.</p></div>
     </div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Start with the symbol, keep the whole dream</h2>
-    <p class="flex flex-wrap gap-4"><a href="/en/guides/dream-symbols-dictionary" class="text-dream-salmon hover:underline">Browse the free dictionary</a><a href="/en/android-dream-analysis-app" class="text-dream-salmon hover:underline">See the full analysis workflow</a><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Get Noctalia on Google Play</a></p>
+    <p class="mt-4"><!-- page:stores --></p>
+    <p class="mt-4 flex flex-wrap gap-4"><a href="/en/guides/dream-symbols-dictionary" class="text-dream-salmon hover:underline">Browse the free dictionary</a><a href="/en/android-dream-analysis-app" class="text-dream-salmon hover:underline">See the full analysis workflow</a></p>
   </section>
 </div>

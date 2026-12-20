@@ -73,7 +73,7 @@
   <div class="prose prose-invert prose-purple max-w-none text-gray-300 leading-relaxed space-y-4">
     <p><strong>In breve:</strong> annota il sogno prima di alzarti, anche se ne resta una sola immagine, ogni mattina per una settimana. Conta più la costanza della lunghezza.</p>
     <ul><li><strong>Al risveglio:</strong> resta immobile e ripercorri il sogno.</li><li><strong>Cosa annotare:</strong> luogo, persone, azione, emozione.</li><li><strong>Dopo sette notti:</strong> rileggi e cerca ciò che ritorna.</li></ul>
-    <p>Il <a class="text-dream-salmon hover:underline" href="/it/diario-dei-sogni-vocale">diario dei sogni vocale su Android</a> ti permette di raccontare un sogno appena ti svegli: viene trascritto e salvato, pronto da rileggere accanto agli altri.</p>
+    <p>Il <a class="text-dream-salmon hover:underline" href="/it/diario-dei-sogni-vocale">diario dei sogni vocale</a> ti permette di raccontare un sogno appena ti svegli: viene trascritto e salvato, pronto da rileggere accanto agli altri.</p>
   </div>
 </section>
 

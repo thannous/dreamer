@@ -102,11 +102,6 @@
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Note éditoriale</h2>
-    <p>Noctalia est une app de journal, de réflexion personnelle et de bien-être. Ce n'est pas un dispositif médical et il ne remplace pas l'avis d'un professionnel de santé.</p>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Contact</h2>
     <p>Presse, annuaires, partenariats ou questions produit : <a href="mailto:contact@noctalia.app" class="text-dream-salmon hover:underline">contact@noctalia.app</a>.</p>
   </section>

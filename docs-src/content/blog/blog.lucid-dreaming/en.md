@@ -95,7 +95,7 @@ You are running for a train that keeps pulling away, the platform clock reads 25
       <li><strong>Plan for today:</strong> “Every time I unlock my phone, I read the screen twice and ask: am I dreaming?”</li>
     </ul>
     <p>A recurring detail is a cue to notice, not proof that the dream has one fixed meaning. Noctalia’s public symbol pages are editorial content, not a collection of users’ private dreams; how they are written is set out in our <a class="text-dream-salmon hover:underline" href="/en/dream-content-methodology">dream content methodology</a>.</p>
-    <p>To build your own record before the details fade, the <a class="text-dream-salmon hover:underline" href="/en/voice-dream-journal">voice dream journal on Android</a> lets you speak your dream as soon as you wake up. It is transcribed and saved, and you can reread your entries side by side to see which places and details keep coming back.</p>
+    <p>To build your own record before the details fade, the <a class="text-dream-salmon hover:underline" href="/en/voice-dream-journal">voice dream journal</a> lets you speak your dream as soon as you wake up. It is transcribed and saved, and you can reread your entries side by side to see which places and details keep coming back.</p>
   </div>
 </section>
 
