@@ -333,6 +333,24 @@ describe('root product composition (real root and DreamsProvider)', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it.each(['ios', 'android'])('keeps the recovery route open on foreground before onboarding ends on %s', async (platform) => {
+    mockPlatform = platform;
+    mockUser = null;
+    mockOnboardingStatus = 'in_progress';
+    mockPathname = '/onboarding';
+    const view = await mountStartup();
+    mockPathname = '/auth/reset-password';
+    await act(async () => { view.rerender(<RootLayout />); });
+    mockReplace.mockClear();
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    mockPathname = '/journal';
+    await act(async () => { view.rerender(<RootLayout />); });
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).toHaveBeenCalledWith('/onboarding');
+  });
+
   it('keeps the welcome sign-in form open on return from email without skipping onboarding elsewhere', async () => {
     mockUser = null;
     mockOnboardingStatus = 'in_progress';
