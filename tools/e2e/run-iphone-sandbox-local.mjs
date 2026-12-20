@@ -101,8 +101,9 @@ if (!options.list) {
   writeFileSync(join(evidence, 'e2e-invocation.json'), JSON.stringify(out, null, 2));
 }
 const cwd = join(root, 'tools/e2e');
-async function run() {
+async function run(trackChild) {
   const child = spawn(process.execPath, [cli, options.list ? 'list' : 'run', '--config', 'e2e.iphone-sandbox.config.ts', '--grep', options.grep], { cwd, env, stdio: 'inherit' });
+  trackChild?.(child);
   const [code, signal] = await once(child, 'exit');
   let sourceStable = true;
   if (!options.list) {

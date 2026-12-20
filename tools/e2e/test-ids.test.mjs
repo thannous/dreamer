@@ -398,6 +398,27 @@ test("an ID handed to a helper that calls getByTestId is expected, at that helpe
   ]);
 });
 
+test('Oxc keeps Unicode offsets, re-exported helper arguments and local bindings distinct', () => {
+  const registry = '// 🌙 é\nexport const TID = { Action: { Save: "id.save" } } as const satisfies Registry;';
+  assert.equal(registryEntries(registry).get('TID.Action.Save'), '"id.save"');
+  const sources = [
+    { file: 'lib/helpers.ts', text: `
+      export const pick = (context, id = "default") => screen.getByTestId(id);
+      export function shadow(id) {
+        for (const { key: id } of items) screen.getByTestId(id);
+      }
+    ` },
+    { file: 'lib/index.ts', text: "export { pick as select, shadow } from './helpers';" },
+    { file: 'tests/check.ts', text: `
+      import { select, shadow } from '../lib';
+      select(screen, active ? 'id.écran' : 'id.other');
+      shadow('ignored');
+    ` },
+  ];
+  assert.deepEqual(askedTestIds(sources).map(([id]) => id), ['id.écran', 'id.other']);
+  assert.throws(() => expectedTestIds('screen.getByTestId("unfinished'), /Could not parse/);
+});
+
 test('indexed lookups agree with the text scan for literals, composed IDs and missing controls', () => {
   const source = [
     "'btn.save' \"btn.home\" `btn.new` 'dream.' + id \"row:\" + key",

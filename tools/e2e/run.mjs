@@ -237,7 +237,9 @@ let driver;
 async function startNativeDriver() {
   if (platform === 'web') return;
   simlockCheckpoint();
-  driver = nativeDriver({ cwd, env, leased: Boolean(simlock) });
+  driver = nativeDriver({ cwd, env, leased: Boolean(simlock),
+    onSignal: simlock ? undefined : signal => { requestedSignal = signal === 'SIGINT' ? 130 : 143; },
+  });
   await driver.start();
   simlockCheckpoint();
 }
@@ -248,7 +250,7 @@ const simlockInterrupt = () => { requestedSignal = 130; };
 const simlockTerminate = () => { requestedSignal = 143; };
 function simlockCheckpoint() {
   if (simlockLost) throw new Error('SIMLOCK_LEASE_LOST_BEFORE_SDK');
-  if (simlock && requestedSignal) throw new Error('SIMLOCK_INTERRUPTED');
+  if (requestedSignal) throw new Error(simlock ? 'SIMLOCK_INTERRUPTED' : 'AGENT_INTERRUPTED');
 }
 // Shape only; identity, digests and profile rules need the device and checkout.
 function releaseShape(receipt) {

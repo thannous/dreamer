@@ -44,6 +44,31 @@ Run `node --test tools/e2e/simlock-native.test.mjs` to check CLI and Node
 routing with a synthetic lease. A real mobile journey remains necessary
 to verify app behavior and cleanup on a target.
 
+For the two manual, owner-approved phone configurations
+(`e2e.native-performance.config.ts` and `e2e.iphone-dogfood.config.ts`),
+the SDK now needs a daemon before launch. From `tools/e2e`, after setting
+the required device approvals and selecting one of those files as
+`APPROVED_CONFIG`, use the same [private driver](native-driver.mjs) as the
+sandbox runner. The helper stops the daemon even on failure or interruption.
+
+```sh
+node --input-type=module <<'JS'
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { withPrivateDriver } from './native-driver.mjs';
+
+const env = { ...process.env };
+await withPrivateDriver({ cwd: process.cwd(), env }, async track => {
+  const child = spawn(process.execPath, [
+    'node_modules/e2e/dist/cli/bin.js', 'run', '--config', env.APPROVED_CONFIG,
+  ], { env, stdio: 'inherit' });
+  track(child);
+  const [code] = await once(child, 'close');
+  process.exitCode = code ?? 1;
+});
+JS
+```
+
 ## 0.26.1
 
 - Runner and Core use 0.26.1, web uses 0.17.2 and mobile uses 0.13.1.
