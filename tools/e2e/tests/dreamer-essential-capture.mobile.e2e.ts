@@ -1,6 +1,6 @@
 import { expect } from 'e2e';
 import { chooseReadLater, openReadingEditor } from '../dreamer-native-fixtures';
-import { waitForNativeDismissal } from '../native-settle';
+import { waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import {
   test,
   nativeCapture,
@@ -45,8 +45,19 @@ test('Dreamer native first capture survives a mode switch and restart with exact
   await expect(save).toBeDisabled();
 
   const story = 'First capture QA: a blue lighthouse above a quiet sea.';
+  const closeWritingKeyboard = async () => {
+    if (platform === 'ios') {
+      // Both entering text and switching back to Write can move the page.
+      // During that motion a tap on the heading only stops the scroll.
+      await expect(editor).toHaveValue(story);
+      await waitUntilStill(editor);
+      await waitUntilStill(screen.getByText(/^Capture$/, { visible: true }).first());
+    }
+    await nativeDismissCaptureKeyboard(fixtures);
+    await expect(editor).toHaveValue(story);
+  };
   await editor.fill(story);
-  await nativeDismissCaptureKeyboard(fixtures);
+  await closeWritingKeyboard();
   await nativeTap(screen, 'btn.recording.inputMode.voice', 'up');
   const consent = screen.getByTestId('modal.aiConsent', { visible: true });
   // iOS asks before the first question and is declined here; Android asks nothing (2026-10-29).
@@ -67,7 +78,7 @@ test('Dreamer native first capture survives a mode switch and restart with exact
   }).toBe(true);
   await expect(editor).toHaveValue(story);
   // Returning to Write focuses the editor and opens its keyboard.
-  await nativeDismissCaptureKeyboard(fixtures);
+  await closeWritingKeyboard();
   await expect(save).toBeEnabled();
   await nativeTap(screen, 'btn.saveDream');
   await dismissUnavailableCategorization(fixtures);
