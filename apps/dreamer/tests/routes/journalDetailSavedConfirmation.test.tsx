@@ -1879,7 +1879,7 @@ describe('journal detail saved confirmation route', () => {
     expect(mockUpdateDream).not.toHaveBeenCalled();
   });
 
-  it.each(['', '     ', '\u00a0\t '])('keeps a blank story edit open until corrected (%j)', async blank => {
+  it.each(['', '     ', '\u00a0\t '])('keeps a blank story edit open until corrected (%j)', async (blank: string) => {
     render(<JournalDetailScreen />);
     fireEvent.click(screen.getByTestId(TID.Button.EditDream));
     const story = screen.getByTestId(TID.Input.DreamTranscript);
