@@ -242,16 +242,18 @@ for (const mode of ['light', 'dark'] as const) {
     if (!tab) throw new Error('Missing floating return geometry.');
     await app.screenshot(`native-reading-${mode}-return`);
 
-    // Keep moving towards the title until it occupies the button's former
-    // location. Simply hiding the button everywhere must not pass this test.
+    // A long title's last line can enter the status fade well before the first
+    // line reaches the return control. Stop with its top inside the old button.
     for (let move = 0; ; move += 1) {
       const title = await heading.count() ? await waitUntilStill(heading) : null;
       if (title && title.x < tab.x + tab.width && title.x + title.width > tab.x
-        && title.y < tab.y + tab.height && title.y + title.height > tab.y) break;
-      if (move === 12 || (title && title.y >= tab.y + tab.height)) {
-        throw new Error('The saved title never crossed the measured return button.');
+        && title.y >= tab.y && title.y < tab.y + tab.height * 0.6) break;
+      if (move === 16 || (title && title.y >= tab.y + tab.height * 0.6)) {
+        throw new Error('The first line never crossed the measured return button.');
       }
-      await drag(1.25, 600);
+      // Leave room for the gesture's touch slop, including on high-density Android.
+      const distance = title ? (tab.y - title.y + tab.height * 0.3) / back.height : 1.25;
+      await drag(Math.max(0.5, Math.min(1.25, distance)), 600);
       await waitUntilStill(prose);
     }
     await expect(floating).toHaveCount(0);
