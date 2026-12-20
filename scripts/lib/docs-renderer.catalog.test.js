@@ -10,11 +10,11 @@ jest.mock('./docs-site-config', () => ({
 }));
 
 const manifest = require('../../data/site-manifest.json');
-const catalog = require('../../data/dream-symbols.json');
-const { DOCS_SRC_DIR } = require('./docs-site-config');
-const { readSourceDocument } = require('./docs-source-utils');
+const { DATA_DIR, DOCS_SRC_DIR } = require('./docs-site-config');
+const { readJson, readSourceDocument } = require('./docs-source-utils');
 const { renderManagedPage } = require('./docs-renderer');
 
+const catalog = readJson(path.join(DATA_DIR, 'dream-symbols.json'));
 const methodology = 'page.dream-content-methodology';
 const numbers = text => (text.match(/\d+/g) || []).map(Number);
 const locales = id => Object.keys(manifest.collections.pages.entries[id].locales);
