@@ -169,8 +169,6 @@
     "title": "Gardez le fil",
     "accent": "de vos rêves.",
     "lede": "Au réveil, racontez votre rêve à voix haute ou par écrit. Noctalia l’illustre et vous aide à repérer les symboles qui reviennent.",
-    "iphoneDownload": "Télécharger pour iPhone",
-    "download": "Télécharger pour Android",
     "how": "Comment ça marche",
     "excerpt": "Cette nuit",
     "read": "Lire le rêve",

@@ -1096,16 +1096,20 @@ for (const [platform, ua, primary, secondary] of [
       const groups = await browser.evaluate(css => Array.from(document.querySelectorAll(css), group =>
         Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), a => {
           const style = getComputedStyle(a);
+          const badge = a.querySelector<HTMLImageElement>('img.store-badge');
           return {
             host: a.hostname,
+            badge: badge?.getAttribute('src') ?? null,
             secondary: style.textDecorationLine.includes('underline') && style.backgroundImage === 'none'
               && style.backgroundColor === 'rgba(0, 0, 0, 0)',
-            usable: a.getBoundingClientRect().height >= 44 && !!a.textContent.trim(),
+            usable: a.getBoundingClientRect().height >= 44 && (badge
+              ? badge.naturalWidth > 0 && !!badge.alt && badge.getBoundingClientRect().height >= 40
+              : !!a.textContent.trim()),
           };
         })), selector);
       expect(groups, path).toEqual(Array.from({ length: count }, () => [
-        { host: primary, secondary: false, usable: true },
-        { host: secondary, secondary: true, usable: true },
+        { host: primary, badge: platform === 'iPhone' ? '/logo/stores/apple-fr.svg' : '/logo/stores/google-fr.png', secondary: false, usable: true },
+        { host: secondary, badge: null, secondary: true, usable: true },
       ]));
     }
   });
@@ -1121,22 +1125,21 @@ test('the French homepage offers iPhone and Android downloads at both ends of th
   await expect(browser.locator('.oh-hero-cta .store-secondary')).toHaveCount(0);
   await expect(browser.locator('main')).not.toContainText('diagnostic');
   await expect(primary.first()).toBeVisible();
-  await expect(primary.first()).toContainText('Android');
+  await expect(screen.getByRole('link', { name: 'Télécharger dans l’App Store', exact: true }).first()).toBeVisible();
   // The ending is animated into view only when the visitor reaches it.
   const labels = await browser.evaluate(() => Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('.oh-hero-cta a[href*="play.google.com"]'), link => link.textContent.trim(),
+    document.querySelectorAll<HTMLImageElement>('.oh-hero-cta a[href*="play.google.com"] img'), image => image.alt,
   ));
-  expect(labels).toEqual(['Télécharger pour Android', 'Télécharger pour Android']);
+  expect(labels).toEqual(['Disponible sur Google Play', 'Disponible sur Google Play']);
   const iphone = browser.locator('header .oh-iphone');
   await expect(iphone).toBeVisible();
-  await expect(iphone).toContainText('iPhone');
   const destinations = await browser.evaluate(() => Array.from(
     document.querySelectorAll('.oh-hero-cta .oh-iphone'),
-    item => [item.tagName, item.getAttribute('href'), item.textContent?.trim()],
+    item => [item.tagName, item.getAttribute('href'), item.querySelector('img')?.alt ?? null],
   ));
   expect(destinations).toHaveLength(2);
   expect(destinations[0]).toEqual(destinations[1]);
-  expect(destinations[0]).toEqual(['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger pour iPhone']);
+  expect(destinations[0]).toEqual(['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger dans l’App Store']);
   await app.screenshot('homepage-fr-stores-390');
   await browser.locator('.oh-plan--free .oh-plan-cta').tap();
   await expect.poll(() => browser.evaluate(() => {

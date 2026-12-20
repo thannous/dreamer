@@ -169,8 +169,6 @@
     "title": "Halte deine",
     "accent": "Träume fest.",
     "lede": "Erzähle deinen Traum gleich nach dem Aufwachen oder schreib ihn auf. Noctalia illustriert ihn und hilft dir, wiederkehrende Symbole zu erkennen.",
-    "iphoneDownload": "Für iPhone herunterladen",
-    "download": "Für Android herunterladen",
     "how": "So funktioniert es",
     "excerpt": "Heute Nacht",
     "read": "Traum lesen",

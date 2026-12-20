@@ -195,7 +195,8 @@ it.each([
     const pair = Array.from(page.querySelectorAll('article p > .store-pair'))
       .find(group => group.querySelector('a[href^="https://play.google.com/"]')?.href === link.href);
     expect(pair?.querySelector('a[href^="https://apps.apple.com/"]')?.href).toBe(siteConfig.storeLinks.iphoneBase);
-    expect(Array.from(pair.querySelectorAll('a'), flat)).toEqual(['App Store', 'Google Play']);
+    expect(Array.from(pair.querySelectorAll('a img'), image => image.alt))
+      .toEqual([expect.stringContaining('App Store'), expect.stringContaining('Google Play')]);
     pair.replaceWith(link.textContent);
   }
   // The shared renderer localizes the legacy modification stamp separately.

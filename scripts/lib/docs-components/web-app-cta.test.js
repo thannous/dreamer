@@ -31,7 +31,7 @@ describe('blog web app CTA module', () => {
     expect(html).toContain(locales.fr.webAppNote.replace(/'/g, '&#39;'));
 
     // Play stays available in the same module with its usual attributes.
-    expect(html).toContain(`href="${getAndroidStoreUrl('fr')}" rel="nofollow noopener noreferrer" target="_blank"`);
+    expect(html).toContain(`href="${getAndroidStoreUrl('fr').replaceAll('&', '&amp;')}" rel="nofollow noopener noreferrer" target="_blank"`);
 
     // Continue in this tab so the CTA also works when new windows are blocked.
     const webAppAnchor = html.match(/<a [^>]*dream\.noctalia\.app[^>]*>/g);
@@ -87,7 +87,8 @@ describe('blog web app CTA module', () => {
       expect(html).toContain(getWebAppUrl({ medium: 'blog', content: 'dream-journal-guide' }));
       expect(html).toContain(siteConfig.storeLinks.androidBase);
       expect(html).toContain(`href="${siteConfig.storeLinks.iphoneBase}"`);
-      expect(html).toContain('App Store</a>');
+      expect(html).toContain(`src="/logo/stores/apple-${lang}.svg"`);
+      expect(html).toContain(`src="/logo/stores/google-${lang}.png"`);
     }
   });
 

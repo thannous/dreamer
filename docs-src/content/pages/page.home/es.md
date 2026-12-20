@@ -168,8 +168,6 @@
     "title": "Conserva",
     "accent": "tus sueños.",
     "lede": "Al despertar, cuenta tu sueño en voz alta o por escrito. Noctalia lo ilustra y te ayuda a descubrir los símbolos que se repiten.",
-    "iphoneDownload": "Descargar para iPhone",
-    "download": "Descargar para Android",
     "how": "Cómo funciona",
     "excerpt": "Esta noche",
     "read": "Leer el sueño",

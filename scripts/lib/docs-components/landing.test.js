@@ -24,10 +24,15 @@ it.each(siteConfig.languages)('offers both stores in the landing, menu, footer a
     const buttons = page.querySelector(slot);
     expect(buttons.querySelectorAll(`a[href="${iphone}"]`)).toHaveLength(1);
     expect(buttons.querySelectorAll(`a[href="${getAndroidStoreUrl(lang)}"]`)).toHaveLength(1);
-    if (buttons.classList.contains('oh-hero-cta')) {
-      expect(buttons.querySelector('.oh-iphone').textContent.trim()).toBe(meta.landingHero.iphoneDownload);
-      expect(meta.landingHero.iphoneDownload).toContain('iPhone');
-    }
+    if (slot === '#mobileMenuPanel') continue;
+    const apple = buttons.querySelector(`a[href="${iphone}"] img`);
+    const google = buttons.querySelector(`a[href="${getAndroidStoreUrl(lang)}"] img`);
+    expect(apple.getAttribute('src')).toBe(`/logo/stores/apple-${lang}.svg`);
+    expect(google.getAttribute('src')).toBe(`/logo/stores/google-${lang}.png`);
+    expect(apple.alt).toContain('App Store');
+    expect(google.alt).toContain('Google Play');
+    expect(apple.alt).toBe(context.locale.appStoreBadge);
+    expect(google.alt).toBe(context.locale.googlePlayBadge);
   }
   const app = JSON.parse(meta.jsonLd[0])['@graph'].find(node => node['@type'] === 'MobileApplication');
   expect(app.operatingSystem).toEqual(['Android', 'iOS']);
@@ -98,8 +103,10 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   expect(hero.querySelector('[data-step="1"]').getAttribute('aria-label')).toBe(copy.next);
   expect(hero.querySelector('[aria-live="polite"]').contains(samples[0])).toBe(true);
 
-  const links = new Map(Array.from(hero.querySelectorAll('a'), link => [text(link), link.getAttribute('href')]));
-  expect(links.get(copy.download)).toBe(getAndroidStoreUrl(lang));
+  const links = new Map(Array.from(hero.querySelectorAll('a'), link =>
+    [link.querySelector('img.store-badge')?.alt || text(link), link.getAttribute('href')]));
+  expect(links.get(context.locale.appStoreBadge)).toBe(siteConfig.storeLinks.iphoneBase);
+  expect(links.get(context.locale.googlePlayBadge)).toBe(getAndroidStoreUrl(lang));
   expect(links.get(copy.how)).toBe('#' + page.querySelector('.oh-wake').id);
   const dictionary = manifest.collections.guides.entries['guide.dictionary'].locales[lang].path;
   expect([...links.values()]).not.toContain(dictionary);

@@ -687,7 +687,8 @@ async function readPackContent({ paths, guided }: { paths: string[]; guided: typ
     // Validate each placement independently, including the final download.
     const actions = Array.from(doc.querySelectorAll('.atlas-actions'), group =>
       Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), link => ({
-        href: link.getAttribute('href') ?? '', labelled: !!words(link),
+        href: link.getAttribute('href') ?? '',
+        labelled: !!(words(link) || link.querySelector<HTMLImageElement>('img.store-badge')?.alt.trim()),
         web: link.classList.contains('symbol-webapp-cta'), primary: link.classList.contains('atlas-primary'),
       })));
     return {

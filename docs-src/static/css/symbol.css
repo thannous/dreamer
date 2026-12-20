@@ -572,7 +572,7 @@ a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-u
 /* Without a side illustration, the questions follow the meaning in the plate. */
 .atlas-plate > .atlas-questions { margin-top: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 0; }
 .atlas-actions { display: grid; justify-items: start; gap: 0.6rem; }
-.atlas-primary {
+.atlas-actions > .atlas-primary {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
@@ -584,8 +584,8 @@ a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-u
     font-weight: 600;
     transition: background-color var(--oh-normal) ease, transform var(--oh-fast) var(--oh-ease-out);
 }
-.atlas-primary:hover { background: var(--oh-champagne-light); }
-.atlas-primary:active { transform: scale(0.97); }
+.atlas-actions > .atlas-primary:hover { background: var(--oh-champagne-light); }
+.atlas-actions > .atlas-primary:active { transform: scale(0.97); }
 .atlas-secondary { display: inline-flex; align-items: center; gap: var(--oh-space-2); min-height: var(--oh-control); font-size: var(--oh-text-sm); color: var(--oh-ivory); }
 .atlas-secondary:hover { color: var(--oh-champagne-on); }
 .atlas-note { margin-top: var(--oh-space-2); font-size: var(--oh-text-xs); color: var(--oh-ivory-80); max-width: 30rem; }

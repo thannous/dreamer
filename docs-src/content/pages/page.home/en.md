@@ -169,8 +169,6 @@
     "title": "Hold on to",
     "accent": "your dreams.",
     "lede": "Speak or write down a dream when you wake up. Noctalia illustrates it and helps you spot the symbols that keep coming back.",
-    "iphoneDownload": "Download for iPhone",
-    "download": "Download for Android",
     "how": "How it works",
     "excerpt": "Tonight",
     "read": "Read the dream",

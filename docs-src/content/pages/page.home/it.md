@@ -168,8 +168,6 @@
     "title": "Custodisci",
     "accent": "i tuoi sogni.",
     "lede": "Al risveglio, racconta il tuo sogno a voce o per iscritto. Noctalia lo illustra e ti aiuta a riconoscere i simboli che ritornano.",
-    "iphoneDownload": "Scarica per iPhone",
-    "download": "Scarica per Android",
     "how": "Come funziona",
     "excerpt": "Stanotte",
     "read": "Leggi il sogno",

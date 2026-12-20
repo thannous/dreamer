@@ -50,21 +50,33 @@ body > main.pt-32.mx-auto > header h1 {
   gap: var(--oh-space-3);
   max-width: 100%;
 }
-.store-pair a {
+.store-pair a,
+.oh-hero-cta .oh-btn-primary,
+.footer-downloads a:has(.store-badge) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .55rem;
-  padding: .8rem 1.25rem;
+  max-width: 100%;
   min-height: var(--oh-control);
-  border-radius: 999px;
-  color: var(--oh-on-champagne);
-  background: var(--oh-champagne);
-  font-weight: 600;
-  line-height: 1.4;
+  padding: 0;
+  color: var(--oh-ivory);
 }
-.store-pair a:hover { background: var(--oh-champagne-light); }
-.store-pair svg { width: 1.2em; height: 1.2em; }
+.footer-downloads { --badge-height: 40px; align-items: flex-start; }
+.store-badge {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: var(--badge-height, 44px);
+  object-fit: contain;
+}
+/* The 250px Google assets include transparent space above and below the
+   artwork. Match the visible badge heights without cropping either logo. */
+.store-badge--play {
+  --art-height: 192;
+  height: calc(var(--badge-height, 44px) * 250 / var(--art-height));
+  margin-block: calc(var(--badge-height, 44px) * (1 - 250 / var(--art-height)) / 2);
+}
+.store-badge--play:lang(en) { --art-height: 168; }
 
 :is(.store-pair, .oh-hero-cta, .mobile-menu-surface, .footer-downloads) > a.store-secondary {
   flex: none;
@@ -81,5 +93,4 @@ body > main.pt-32.mx-auto > header h1 {
   text-decoration: underline;
   text-underline-offset: .22em;
 }
-.oh-hero-cta .store-secondary::after { display: none; }
 :is(.store-pair, .oh-hero-cta, .mobile-menu-surface, .footer-downloads) > a.store-secondary:hover { color: var(--oh-ivory); }
