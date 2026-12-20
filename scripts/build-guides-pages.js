@@ -35,6 +35,7 @@ const { getPageIllustration } = require('./lib/page-illustrations');
 const {
   SYMBOL_CARD_IMAGE_SIZES,
   SYMBOL_CARD_RESPONSIVE_WIDTHS,
+  TIGER_LIVING,
   buildResponsiveSymbolImage,
   getGeneratedSymbolImage,
   loadSymbolImageRegistry,
@@ -50,6 +51,7 @@ const DOMAIN = 'https://noctalia.app';
 const DEFAULT_SOCIAL_IMAGE = `${DOMAIN}/img/og/noctalia-dreamscape-v2-1200x630.jpg`;
 const DRY_RUN = process.argv.includes('--dry-run');
 const SYMBOL_IMAGE_REGISTRY = loadSymbolImageRegistry();
+const atlasPaintings = require('../docs-src/config/symbol-atlas-six-assets.json');
 const SYMBOL_IMAGE_ALT_SUFFIX = {
   de: 'Traumillustration',
   en: 'dream symbol illustration',
@@ -90,6 +92,18 @@ try {
   IMAGE_SEO_REGISTRY = readImageAssetRegistry();
 } catch (error) {
   if (error?.code !== 'ENOENT') throw error;
+}
+
+// Match the actual painting in the article, including the dedicated portrait
+// on phones. Only the small variant is needed until the visitor opens it.
+function cardSources(id) {
+  const pack = atlasPaintings[id];
+  const portrait = id === 'tiger'
+    ? `${TIGER_LIVING.assets}/${TIGER_LIVING.portrait.name}-480w.avif`
+    : pack?.portrait.avif?.[480];
+  const landscape = pack?.hero.avif?.[800];
+  return (portrait ? `<source media="${TIGER_LIVING.media}" type="image/avif" srcset="${portrait}">` : '') +
+    (landscape ? `<source type="image/avif" srcset="${landscape}">` : '');
 }
 
 function resolveSymbolCardImage(symbolId, explicitIllustration) {
@@ -179,7 +193,6 @@ const COPY = {
 
 const GUIDE_HUB_UI = {
   en: {
-    eyebrow: 'Your questions',
     title: ['What would you like', 'to understand?'],
     questions: {
       'blog.recurring-dreams-meaning': 'Why do I keep having this dream?',
@@ -207,7 +220,6 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Learn to become aware and orient your dreams.'
   },
   fr: {
-    eyebrow: 'Vos questions',
     title: ['Qu’aimeriez-vous', 'comprendre ?'],
     questions: {
       'blog.recurring-dreams-meaning': 'Pourquoi ce rêve revient-il ?',
@@ -235,7 +247,6 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Apprenez à prendre conscience et à orienter vos rêves.'
   },
   es: {
-    eyebrow: 'Tus preguntas',
     title: ['¿Qué te gustaría', 'entender?'],
     questions: {
       'blog.recurring-dreams-meaning': '¿Por qué se repite este sueño?',
@@ -263,7 +274,6 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Aprende a tomar conciencia y orientar tus sueños.'
   },
   de: {
-    eyebrow: 'Deine Fragen',
     title: ['Was möchtest du', 'verstehen?'],
     questions: {
       'blog.recurring-dreams-meaning': 'Warum kehrt dieser Traum immer wieder?',
@@ -291,7 +301,6 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Lerne, im Traum bewusst zu werden.'
   },
   it: {
-    eyebrow: 'Le tue domande',
     title: ['Cosa vorresti', 'capire?'],
     questions: {
       'blog.recurring-dreams-meaning': 'Perché questo sogno si ripete?',
@@ -319,7 +328,6 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Impara a diventare consapevole e orientare i sogni.'
   },
   'pt-br': {
-    eyebrow: 'Guias dos sonhos',
     heroIntro: 'Uma porta, uma emoção, um rosto familiar… Explore o que ficou na memória ao acordar.',
     primaryCta: 'Explorar os guias',
     secondaryCta: 'Dicionário',
@@ -419,67 +427,12 @@ const GUIDE_HUB_BENTO_COPY = {
   ]
 };
 
-const GUIDE_HUB_DEPTH_COPY = {
-  en: {
-    title: 'How to use these guides',
-    paragraphs: [
-      'A dream guide works best when you start from the exact image that stayed with you after waking: a place, an animal, a person, a sensation, or a repeated action. Open the dictionary when you need a precise symbol, then use the themed guides when the dream belongs to a wider pattern such as fear, transformation, water, people, or familiar locations.',
-      'Read each interpretation as a map, not a verdict. The same symbol can point to different meanings depending on your emotion in the dream, the role you played, and what is happening in your waking life. A dream about water, for example, can suggest emotional overload, renewal, memory, or uncertainty depending on whether you were swimming, drowning, watching waves, or crossing a river.',
-      'For stronger results, compare the guide with a short dream journal entry. Note the date, the main feeling, the strongest image, and one real-life situation that might echo the dream. Patterns become clearer over several nights, especially for recurring dreams, nightmares, or dreams that appear during stress, exams, grief, relationship change, or creative work.',
-      'Move from broad to specific: choose a theme first, then open the symbol page that matches the detail you remember most clearly. This keeps interpretation grounded and helps you avoid forcing one fixed meaning onto every dream.'
-    ]
-  },
-  fr: {
-    title: 'Comment utiliser ces guides',
-    paragraphs: [
-      "Un guide des rêves devient plus utile lorsque vous partez de l'image exacte qui reste au réveil : un lieu, un animal, une personne, une sensation ou une action répétée. Utilisez le dictionnaire pour un symbole précis, puis les guides thématiques quand le rêve appartient à un motif plus large comme la peur, la transformation, l'eau, les personnes ou les lieux familiers.",
-      "Lisez chaque interprétation comme une carte, pas comme un verdict. Un même symbole peut changer de sens selon l'émotion ressentie, votre rôle dans la scène et ce qui se passe dans votre vie éveillée. Rêver d'eau peut par exemple évoquer une surcharge émotionnelle, un renouveau, un souvenir ou une incertitude selon que vous nagez, coulez, regardez des vagues ou traversez une rivière.",
-      "Pour obtenir une lecture plus juste, comparez le guide avec une courte note de journal de rêves. Notez la date, l'émotion principale, l'image la plus forte et une situation réelle qui pourrait faire écho au rêve. Les motifs deviennent plus lisibles sur plusieurs nuits, surtout pour les rêves récurrents, les cauchemars ou les rêves liés au stress, aux examens, au deuil, aux changements relationnels ou à la créativité."
-    ]
-  },
-  es: {
-    title: 'Cómo usar estas guías',
-    paragraphs: [
-      'Una guía de sueños funciona mejor cuando empiezas por la imagen exacta que recuerdas al despertar: un lugar, un animal, una persona, una sensación o una acción repetida. Abre el diccionario cuando necesites un símbolo concreto y usa las guías temáticas cuando el sueño pertenezca a un patrón más amplio, como miedo, transformación, agua, personas o lugares familiares.',
-      'Lee cada interpretación como un mapa, no como una sentencia. El mismo símbolo puede tener sentidos distintos según la emoción del sueño, el papel que tenías en la escena y lo que ocurre en tu vida despierta. Soñar con agua, por ejemplo, puede señalar carga emocional, renovación, memoria o incertidumbre según si nadabas, te hundías, mirabas olas o cruzabas un río.',
-      'Para una lectura más precisa, compara la guía con una breve entrada de diario de sueños. Anota la fecha, la emoción principal, la imagen más intensa y una situación real que pueda resonar con el sueño. Los patrones aparecen con más claridad durante varias noches, sobre todo en sueños recurrentes, pesadillas o sueños que llegan con estrés, exámenes, duelo, cambios de relación o trabajo creativo.'
-    ]
-  },
-  de: {
-    title: 'So nutzt du diese Ratgeber',
-    paragraphs: [
-      'Ein Traumratgeber hilft am meisten, wenn du mit dem genauen Bild beginnst, das nach dem Aufwachen geblieben ist: ein Ort, ein Tier, eine Person, ein Gefühl oder eine wiederholte Handlung. Öffne das Lexikon für ein einzelnes Symbol und nutze die thematischen Ratgeber, wenn der Traum zu einem größeren Muster gehört, etwa Angst, Wandel, Wasser, Menschen oder vertrauten Orten.',
-      'Lies jede Deutung als Orientierung, nicht als endgültiges Urteil. Dasselbe Symbol kann je nach Traumgefühl, deiner Rolle in der Szene und deiner aktuellen Lebenslage Unterschiedliches bedeuten. Wasser kann zum Beispiel emotionale Überforderung, Erneuerung, Erinnerung oder Unsicherheit anzeigen, je nachdem ob du schwimmst, untergehst, Wellen beobachtest oder einen Fluss überquerst.',
-      'Noch genauer wird die Deutung, wenn du den Ratgeber mit einem kurzen Traumtagebuch verbindest. Notiere Datum, Hauptgefühl, stärkstes Bild und eine reale Situation, die zum Traum passen könnte. Muster werden über mehrere Nächte sichtbar, besonders bei wiederkehrenden Träumen, Albträumen oder Träumen, die während Stress, Prüfungen, Trauer, Beziehungswechseln oder kreativer Arbeit auftreten.',
-      'Geh vom Allgemeinen zum Konkreten: Wähle zuerst ein Thema und öffne danach die Symbolseite, die zum stärksten Detail passt. So bleibt die Deutung geerdet und du vermeidest, jedem Traum dieselbe feste Bedeutung aufzuzwingen. Wenn ein Symbol mehrdeutig bleibt, vergleiche es mit einem zweiten Motiv aus demselben Traum, statt sofort eine einzige Erklärung zu wählen. Das macht die Auswertung stabiler.'
-    ]
-  },
-  it: {
-    title: 'Come usare queste guide',
-    paragraphs: [
-      "Una guida ai sogni è più utile quando parti dall'immagine precisa rimasta al risveglio: un luogo, un animale, una persona, una sensazione o un'azione ripetuta. Apri il dizionario quando ti serve un simbolo specifico e usa le guide tematiche quando il sogno fa parte di uno schema più ampio, come paura, trasformazione, acqua, persone o luoghi familiari.",
-      "Leggi ogni interpretazione come una mappa, non come una sentenza. Lo stesso simbolo può cambiare significato in base all'emozione provata, al ruolo che avevi nella scena e a ciò che accade nella vita da sveglio. Sognare acqua, per esempio, può indicare sovraccarico emotivo, rinnovamento, memoria o incertezza a seconda che tu stia nuotando, affondando, guardando onde o attraversando un fiume.",
-      'Per una lettura più precisa, confronta la guida con una breve nota nel diario dei sogni. Segna la data, l’emozione principale, l’immagine più forte e una situazione reale che potrebbe risuonare con il sogno. I pattern diventano più chiari su più notti, soprattutto con sogni ricorrenti, incubi o sogni legati a stress, esami, lutti, cambiamenti nelle relazioni o lavoro creativo.'
-    ]
-  },
-  'pt-br': {
-    title: 'Como usar estes guias',
-    paragraphs: [
-      'Um guia dos sonhos funciona melhor quando você parte da imagem exata que ficou na memória ao acordar: um lugar, um animal, uma pessoa, uma sensação ou uma ação repetida. Abra o dicionário quando precisar de um símbolo preciso e use os guias temáticos quando o sonho fizer parte de um padrão mais amplo, como medo, transformação, água, pessoas ou lugares conhecidos.',
-      'Leia cada interpretação como um mapa, não como um veredito. O mesmo símbolo pode apontar para sentidos diferentes conforme a emoção que você sentiu no sonho, o papel que teve na cena e o que está acontecendo na sua vida desperta. Sonhar com água, por exemplo, pode sugerir sobrecarga emocional, renovação, memória ou incerteza, dependendo de você estar nadando, se afogando, olhando as ondas ou atravessando um rio.',
-      'Para uma leitura mais precisa, compare o guia com uma nota curta no seu diário de sonhos. Anote a data, a emoção principal, a imagem mais forte e uma situação real que possa ecoar o sonho. Os padrões ficam mais claros ao longo de várias noites, principalmente nos sonhos recorrentes, nos pesadelos ou nos sonhos que aparecem em fases de estresse, provas, luto, mudanças nos relacionamentos ou trabalho criativo.',
-      'Vá do geral para o específico: escolha primeiro um tema e depois abra a página do símbolo que corresponde ao detalhe de que você se lembra com mais clareza. Assim a interpretação fica ancorada no seu sonho e você evita impor um único significado fixo a todos os sonhos.'
-    ]
-  }
-};
-
 const CATEGORY_ORDER = ['nature', 'animals', 'body', 'places', 'objects', 'actions', 'people', 'celestial'];
 const CATEGORY_COLORS = { nature: '#4ade80', animals: '#fbbf24', body: '#f87171', places: '#60a5fa', objects: '#c084fc', actions: '#fb923c', people: '#f472b6', celestial: '#818cf8' };
 const SYMBOL_PATHS = siteConfig.symbolsPath;
 const DICTIONARY_UI_COPY = {
   en: {
     categoriesShort: 'categories',
-    quickBrowseHelp: 'Choose a category or use A-Z to jump straight to the right symbol.',
     clearSearch: 'Clear search',
     resultNames: ['result', 'results'],
     backToTop: 'Back to top',
@@ -492,13 +445,11 @@ const DICTIONARY_UI_COPY = {
       { icon: 'infinity', title: 'Unlimited saved dreams', text: 'With a free account.' },
     ],
     privacyLink: 'Read the privacy policy',
-    viewSymbolCta: 'View symbol',
     relatedArticleLabel: 'Related article:',
     relatedGuideLabel: 'Related guide:',
   },
   fr: {
     categoriesShort: 'catégories',
-    quickBrowseHelp: 'Choisissez une catégorie ou utilisez A-Z pour aller droit au bon symbole.',
     clearSearch: 'Vider la recherche',
     resultNames: ['résultat', 'résultats'],
     backToTop: 'Revenir en haut',
@@ -511,13 +462,11 @@ const DICTIONARY_UI_COPY = {
       { icon: 'infinity', title: 'Rêves sans limite', text: 'Avec un compte gratuit.' },
     ],
     privacyLink: 'Lire la politique de confidentialité',
-    viewSymbolCta: 'Voir le symbole',
     relatedArticleLabel: 'Article lié :',
     relatedGuideLabel: 'Guide lié :',
   },
   es: {
     categoriesShort: 'categorías',
-    quickBrowseHelp: 'Elige una categoría o usa A-Z para ir directamente al símbolo adecuado.',
     clearSearch: 'Borrar búsqueda',
     resultNames: ['resultado', 'resultados'],
     backToTop: 'Volver arriba',
@@ -530,13 +479,11 @@ const DICTIONARY_UI_COPY = {
       { icon: 'infinity', title: 'Sueños sin límite', text: 'Con una cuenta gratuita.' },
     ],
     privacyLink: 'Leer la política de privacidad',
-    viewSymbolCta: 'Ver el símbolo',
     relatedArticleLabel: 'Artículo relacionado:',
     relatedGuideLabel: 'Guía relacionada:',
   },
   de: {
     categoriesShort: 'Kategorien',
-    quickBrowseHelp: 'Wähle eine Kategorie oder nutze A-Z, um direkt zum richtigen Symbol zu springen.',
     clearSearch: 'Suche löschen',
     resultNames: ['Treffer', 'Treffer'],
     backToTop: 'Nach oben',
@@ -549,13 +496,11 @@ const DICTIONARY_UI_COPY = {
       { icon: 'infinity', title: 'Unbegrenzt viele Träume', text: 'Mit einem kostenlosen Konto.' },
     ],
     privacyLink: 'Datenschutzerklärung lesen',
-    viewSymbolCta: 'Symbol ansehen',
     relatedArticleLabel: 'Verwandter Artikel:',
     relatedGuideLabel: 'Passender Leitfaden:',
   },
   it: {
     categoriesShort: 'categorie',
-    quickBrowseHelp: 'Scegli una categoria oppure usa A-Z per arrivare subito al simbolo giusto.',
     clearSearch: 'Cancella ricerca',
     resultNames: ['risultato', 'risultati'],
     backToTop: 'Torna su',
@@ -568,13 +513,11 @@ const DICTIONARY_UI_COPY = {
       { icon: 'infinity', title: 'Sogni senza limiti', text: 'Con un account gratuito.' },
     ],
     privacyLink: 'Leggi l’informativa sulla privacy',
-    viewSymbolCta: 'Vedi il simbolo',
     relatedArticleLabel: 'Articolo correlato:',
     relatedGuideLabel: 'Guida correlata:',
   },
   'pt-br': {
     categoriesShort: 'categorias',
-    quickBrowseHelp: 'Escolha uma categoria ou use o A-Z para ir direto ao símbolo certo.',
     clearSearch: 'Limpar a busca',
     resultNames: ['resultado', 'resultados'],
     backToTop: 'Voltar ao topo',
@@ -587,7 +530,6 @@ const DICTIONARY_UI_COPY = {
       { icon: 'infinity', title: 'Registros de sonhos ilimitados', text: 'Com uma conta gratuita.' },
     ],
     privacyLink: 'Ler a política de privacidade',
-    viewSymbolCta: 'Ver o símbolo',
     relatedArticleLabel: 'Artigo relacionado:',
     relatedGuideLabel: 'Guia relacionado:',
     alphabetLabel: 'Alfabeto',
@@ -734,16 +676,6 @@ function renderHubBentoCard(lang, pages, card) {
                 </a>`;
 }
 
-function renderGuideDepthSection(lang) {
-  const copy = GUIDE_HUB_DEPTH_COPY[lang] || GUIDE_HUB_DEPTH_COPY.en;
-  return `            <section class="guides-depth" aria-labelledby="guidesDepthTitle">
-                <h2 id="guidesDepthTitle">${escapeHtml(copy.title)}</h2>
-                <div class="guides-depth-copy">
-${copy.paragraphs.map((paragraph) => `                    <p>${escapeHtml(paragraph)}</p>`).join('\n')}
-                </div>
-            </section>`;
-}
-
 function renderGuideIntro({ hasRoute, routePath, locale }, ui, copy) {
   // Editions without an article archive still lead to their own thematic guides.
   if (!ui.questions) {
@@ -757,8 +689,7 @@ function renderGuideIntro({ hasRoute, routePath, locale }, ui, copy) {
   const links = Object.entries(ui.questions)
     .filter(([id]) => hasRoute(id))
     .map(([id, label]) => `<a href="${routePath(id)}">${escapeHtml(label)}<i data-lucide="arrow-up-right"></i></a>`);
-  return `<span class="guides-kicker"><i data-lucide="moon"></i>${escapeHtml(ui.eyebrow)}</span>
-                <h1 id="guidesTitle" class="guides-title">${escapeHtml(ui.title[0])} <em>${escapeHtml(ui.title[1])}</em></h1>
+  return `<h1 id="guidesTitle" class="guides-title guides-question-title">${escapeHtml(ui.title[0])} <em>${escapeHtml(ui.title[1])}</em></h1>
                 <div class="guides-questions">${links.join('\n')}</div>
                 <div class="guide-actions">
                     ${hasRoute('blog.index') ? `<a href="${routePath('blog.index')}" class="guides-jump">${escapeHtml(ui.allArticles)}<i data-lucide="arrow-right"></i></a>` : ''}
@@ -873,7 +804,6 @@ ${cards}
                     <span><strong>${escapeHtml(ui.trustAccessible)}</strong><span>${escapeHtml(ui.trustAccessibleDesc)}</span></span>
                 </div>
             </div>
-${renderGuideDepthSection(lang)}
         </section>
     </main>
 ${renderSharedFooter(shellContext)}
@@ -1029,26 +959,6 @@ function generateDictionaryPage(lang, t) {
                     ${editorialPicture}
                     <figcaption>${escapeHtml(editorialCaption)}</figcaption>
                 </figure>`;
-  // Real-text version of the reflection guide (h2 + steps) for every
-  // language. The EN educational raster below stays as an illustration and
-  // for the image-SEO contract; the text itself now lives in the DOM.
-  const rg = dc.reflection_guide;
-  const reflectionSection = rg ? `<section class="dictionary-reflection-guide glass-panel rounded-3xl" aria-labelledby="reflectionGuideTitle">
-                    <p class="reflection-kicker">${escapeHtml(rg.kicker)}</p>
-                    <h2 id="reflectionGuideTitle" class="font-serif text-dream-cream">${escapeHtml(rg.title)}</h2>
-                    <p class="reflection-deck">${escapeHtml(rg.deck)}</p>
-                    <ol class="reflection-steps">
-${(rg.steps || []).map((step, index) => `                        <li class="reflection-step">
-                            <span class="reflection-step-number" aria-hidden="true">${index + 1}</span>
-                            <div class="reflection-step-body">
-                                <strong>${escapeHtml(step.label)}</strong>
-                                <span class="reflection-step-question">${escapeHtml(step.question)}</span>
-                                <span class="reflection-step-prompt">${escapeHtml(step.prompt)}</span>
-                            </div>
-                        </li>`).join('\n')}
-                    </ol>
-                    <p class="reflection-footer">${escapeHtml(rg.footer)}</p>
-                </section>` : '';
   const educationalFigure = pageImageSet && pageImages?.educational
     ? `<figure class="seo-image seo-image--educational dictionary-educational-image" data-image-seo-role="educational" data-image-asset-id="${escapeHtml(pageImages.educational.assetId)}">
                     ${renderResponsivePicture(IMAGE_SEO_REGISTRY, pageImageSet.images.educational, {
@@ -1145,34 +1055,25 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
       let relatedArticleHtml = '';
       if (relatedGuideSlug && relatedGuideTitle) {
         relatedArticleHtml = `
-                                <a href="/${lang}/guides/${relatedGuideSlug}" class="symbol-card-related">
-                                    <i data-lucide="book-open" class="symbol-card-related-icon" aria-hidden="true"></i>
-                                    ${escapeHtml(`${uiCopy.relatedGuideLabel} ${relatedGuideTitle}`)}
-                                </a>`;
+                            <a href="/${lang}/guides/${relatedGuideSlug}" class="symbol-card-related">
+                                <i data-lucide="book-open" class="symbol-card-related-icon" aria-hidden="true"></i>
+                                ${escapeHtml(`${uiCopy.relatedGuideLabel} ${relatedGuideTitle}`)}
+                            </a>`;
       } else if (relatedArticle) {
         const relatedTitle = getBlogTitleBySlug(lang, relatedArticle);
         const relatedText = relatedTitle
           ? `${uiCopy.relatedArticleLabel} ${relatedTitle}`
           : (i18n[lang]?.read_article || 'Read article');
         relatedArticleHtml = `
-                                <a href="/${lang}/blog/${relatedArticle}" class="symbol-card-related">
-                                    <i data-lucide="book-open" class="symbol-card-related-icon" aria-hidden="true"></i>
-                                    ${escapeHtml(relatedText)}
-                                </a>`;
+                            <a href="/${lang}/blog/${relatedArticle}" class="symbol-card-related">
+                                <i data-lucide="book-open" class="symbol-card-related-icon" aria-hidden="true"></i>
+                                ${escapeHtml(relatedText)}
+                            </a>`;
       }
-      const cardLinksHtml = `
-                            <div class="symbol-card-links">
-                                <a href="/${lang}/${symbolPath}/${s.slug}" class="symbol-card-cta">
-                                    ${escapeHtml(uiCopy.viewSymbolCta)}
-                                    <i data-lucide="chevron-right" class="symbol-card-cta-icon" aria-hidden="true"></i>
-                                </a>${relatedArticleHtml}
-                            </div>`;
       // Avoid thousands of indentation-only text nodes across the full list.
       return `
                         <div class="symbol-card" data-symbol="${dataSymbol}" data-category="${escapeHtml(sym.category)}"${aliasAttribute}${searchTerms ? ` data-search="${escapeHtml(searchTerms)}"` : ''}>
-                            <div class="symbol-card-image-layer">
-                                ${cardImageHtml}
-                            </div>
+                            <picture class="symbol-card-image-layer">${cardImage ? cardSources(sym.id) : ''}${cardImageHtml}</picture>
                             <div class="symbol-card-top">
                                 <span class="symbol-card-tag">
                                     <span class="sidebar-cat-dot" style="background:${catColor}"></span>
@@ -1182,10 +1083,7 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
                             </div>
                             <a href="/${lang}/${symbolPath}/${s.slug}" class="symbol-card-title-link"><h3 class="font-serif text-xl text-dream-cream mb-3">${escapeHtml(s.name)}</h3></a>
                             <p class="symbol-card-desc">${escapeHtml(s.shortDescription)}</p>
-                            <div class="symbol-card-question">
-                                <strong class="text-dream-salmon">${escapeHtml(dc.ask_yourself_label)}</strong> ${escapeHtml(askText)}
-                            </div>
-                            ${cardLinksHtml}
+                            ${relatedArticleHtml}
                         </div>`.trim().replace(/>\s+</g, '><');
     }).join('');
     return `                <section id="${letter}" class="mb-12" style="--symbol-cards: ${syms.length};">
@@ -1204,19 +1102,10 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
     renderAlphaItem(l, presentLetters, 'letter-link text-sm', '                        ')
   ).join('\n');
 
-  const heroCopy = {
-    en: { atlas: 'Dream atlas', guide: dc.intro_paragraph },
-    fr: { atlas: 'Atlas onirique', guide: 'Quelle image vous reste au réveil ? Retrouvez-la parmi {symbolCount} symboles.' },
-    es: { atlas: 'Atlas onírico', guide: '¿Qué imagen recuerdas al despertar? Búscala entre {symbolCount} símbolos.' },
-    de: { atlas: 'Traumatlas · kostenlos', guide: dc.intro_paragraph },
-    it: { atlas: 'Atlante onirico', guide: dc.intro_paragraph },
-    'pt-br': { atlas: 'Atlas onírico', guide: 'Que imagem ficou ao acordar? Encontre-a entre {symbolCount} símbolos.' },
-  }[lang] || {};
-
-  const suggestions = [['moon', 'moon'], ['key', 'key'], ['forest', 'trees']].map(([id, icon]) => {
-    const name = symbolsById.get(id)[lang].name;
-    return `<button class="dictionary-suggestion" type="button" aria-controls="symbolsList"><i data-lucide="${icon}" aria-hidden="true"></i>${escapeHtml(name)}</button>`;
-  }).join('');
+  const atlasLabel = {
+    en: 'Dream atlas', fr: 'Atlas onirique', es: 'Atlas onírico',
+    de: 'Traumatlas · kostenlos', it: 'Atlante onirico', 'pt-br': 'Atlas onírico',
+  }[lang];
 
   // ── Build FAQ HTML ───────────────────────────────────────────────────
   const faqHtml = (dc.faq || []).map((item) =>
@@ -1243,15 +1132,10 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
   const priorityLinks = Array.isArray(dc.priority_links) ? dc.priority_links : [];
   const priorityLinksHtml = priorityLinks.length ? `
             <section id="priorityLinksSection" class="quick-browse-panel dictionary-discovery-only glass-panel rounded-3xl mt-4" aria-label="${escapeHtml(dc.priority_links_heading || 'Priority symbols')}">
-                <div class="quick-browse-copy">
-                    <div>
-                        <h2 class="font-serif text-xl md:text-2xl text-dream-cream flex items-center gap-3">
-                            <i data-lucide="sparkles" class="w-5 h-5 text-dream-salmon"></i>
-                            ${escapeHtml(dc.priority_links_heading || 'Priority symbols')}
-                        </h2>
-                    </div>
-                    <p>${escapeHtml(dc.priority_links_intro || '')}</p>
-                </div>
+                <h2 class="quick-browse-title flex items-center gap-3">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-dream-salmon"></i>
+                    ${escapeHtml(dc.priority_links_heading || 'Priority symbols')}
+                </h2>
                 <div class="guide-picks">
 ${priorityLinks.map((item) => `                    <a href="${escapeHtml(item.href)}" class="guide-pick">
                         ${priorityArt(item.href, lang, allSymbols)}
@@ -1421,9 +1305,8 @@ ${renderNavigation(shellContext)}
             <!-- Header -->
             <header class="dictionary-header" data-image-seo-hero="true">
                 <div class="dictionary-hero-copy">
-                    <span class="dictionary-hero-kicker">${escapeHtml(heroCopy.atlas)}</span>
+                    <span class="dictionary-hero-kicker">${escapeHtml(atlasLabel)}</span>
                     <h1>${illuminatedTitle(dc.h1_text)}</h1>
-                    <p class="dictionary-hero-intro">${escapeHtml(withSymbolCount(heroCopy.guide, allSymbols.length))}</p>
 
                     <!-- Hero search -->
                     <div id="heroSearchShell" class="relative w-full">
@@ -1437,7 +1320,6 @@ ${renderNavigation(shellContext)}
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
-                    <div class="dictionary-suggestions" hidden>${suggestions}</div>
                 </div>
 ${dictionaryHeroFigure}
                 ${guideOrbit(true)}
@@ -1484,15 +1366,10 @@ ${renderSidebarHtml(lang, t, counts, letters)}
                 <div class="quick-browse-alpha letter-nav" aria-label="${escapeHtml(uiCopy.alphabetLabel || 'Alphabet')}">
 ${quickBrowseAlphaLinks}
                 </div>
-                <div class="quick-browse-copy">
-                    <div>
-                        <h2 class="font-serif text-xl md:text-2xl text-dream-cream flex items-center gap-3">
-                            <i data-lucide="grid-3x3" class="w-5 h-5 text-dream-salmon"></i>
-                            ${escapeHtml(dc.browse_by_category)}
-                        </h2>
-                    </div>
-                    <p>${escapeHtml(uiCopy.quickBrowseHelp)}</p>
-                </div>
+                <h2 class="quick-browse-title flex items-center gap-3">
+                    <i data-lucide="grid-3x3" class="w-5 h-5 text-dream-salmon"></i>
+                    ${escapeHtml(dc.browse_by_category)}
+                </h2>
                 <div class="category-browse-grid">
 ${catGridCards}
                 </div>
@@ -1502,6 +1379,11 @@ ${priorityLinksHtml}
                 <span id="searchFeedbackText" class="search-feedback-text" role="status" aria-live="polite" aria-atomic="true"></span>
                 <button type="button" id="searchFeedbackClear" class="search-feedback-clear">${escapeHtml(uiCopy.clearSearch)}</button>
             </div>
+
+            <aside class="dictionary-download dictionary-discovery-only">
+                <p>${escapeHtml(dc.app_invitation)}</p>
+                ${renderStoreLinks(lang, { pagePath: currentPaths[lang], placement: 'before-list' })}
+            </aside>
 
             <!-- Symbols Dictionary -->
             <div id="symbolsList">
@@ -1513,10 +1395,7 @@ ${symbolSectionsHtml}
             </div><!-- /dictionaryLayout -->
             <!-- /dict-layout-close -->
 
-            <div id="dictionary-grid" class="dictionary-discovery-only">
-${reflectionSection}
-${educationalFigure}
-            </div>
+${educationalFigure ? `            <div id="dictionary-grid" class="dictionary-discovery-only">${educationalFigure}</div>` : ''}
 ${conversionPanelHtml}
             <!-- FAQ Section (before CTA to address objections first) -->
             <section class="dictionary-faq-section mt-16 mx-auto">
@@ -1766,16 +1645,6 @@ ${renderSharedFooter(shellContext)}
                 updateSectionScrollOffset();
             }
 
-            const suggestions = document.querySelector('.dictionary-suggestions');
-            suggestions.hidden = false;
-            suggestions.addEventListener('click', event => {
-                const button = event.target.closest('.dictionary-suggestion');
-                if (!button) return;
-                setSearchValue(button.textContent.trim(), 'suggestion');
-                // The mobile header collapses on search. Keep focus in the
-                // results without summoning the keyboard for a preset.
-                if (mobile.matches) searchFeedbackClear.focus({ preventScroll: true });
-            });
             heroSearch.addEventListener('focus', prepareSearchIndex, { once: true });
             stickySearch.addEventListener('focus', prepareSearchIndex, { once: true });
             heroSearch.addEventListener('input', (e) => {
@@ -1911,6 +1780,7 @@ ${renderSharedFooter(shellContext)}
             });
         });
     </script>
+    <script src="/js/dictionary-passage.js?v=${version}" defer></script>
     <script src="/js/site-shell.js?v=${version}" defer></script>
     <script src="/js/language-dropdown.js?v=${version}" defer></script>
     <script src="/js/mobile-menu.js?v=${version}" defer></script>

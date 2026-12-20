@@ -48,14 +48,28 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   });
   const title = document.createElement('h2');
   title.className = 'oh-h2 oh-journey-title';
+  const labels = document.createElement('span');
+  labels.className = 'oh-journey-labels';
+  title.append(labels);
   const phrases = copy.map((text) => {
     const phrase = document.createElement('span');
     phrase.className = 'oh-journey-phrase';
     phrase.setAttribute('aria-hidden', 'true');
     phrase.textContent = text;
-    title.append(phrase);
+    labels.append(phrase);
     return phrase;
   });
+  // Fit each translation to the space beside the star. Transforms don't
+  // change layout, so the observer only runs on resize or font changes.
+  const fit = new ResizeObserver(() => {
+    const available = labels.clientWidth;
+    for (const phrase of phrases) {
+      const width = phrase.offsetWidth;
+      if (width) phrase.style.setProperty('--intro-scale', Math.min(2.6, available / width));
+    }
+  });
+  fit.observe(labels);
+  phrases.forEach(phrase => fit.observe(phrase));
   const marker = document.createComment('constellation position for static fallback');
   map.before(marker);
   pin.append(progress);
@@ -64,7 +78,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   closing.classList.add('oh-journey-source');
   understanding.classList.add('oh-journey-source');
   document.documentElement.classList.add('exp-journey');
-  let ready = false, active = -1, frame = 0, seen = false;
+  let ready = false, active = -1, frame = 0, seen = false, titleVisible = false;
   const state = { gallery, mapProgress: 0, mapActive: false };
   const clamp = (x) => Math.max(0, Math.min(1, x));
   let lastIndex = -1, lastPercent = -1;
@@ -96,22 +110,29 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
       state.mapProgress = mapProgress;
       state.paintMap?.();
     }
-    const visible = ready && seen && !document.documentElement.classList.contains('exp-intro-pending');
-    if (progress.hidden !== !visible) progress.hidden = !visible;
-    if (!visible) return;
-    if (index === active) return;
-    active = index;
+    const enabled = ready && !document.documentElement.classList.contains('exp-intro-pending');
+    const showProgress = enabled && seen;
+    if (progress.hidden !== !showProgress) progress.hidden = !showProgress;
+    // On tall screens the first heading comes into view well before the
+    // pinned scene. Reset it off screen even if the step never changed.
+    const current = enabled && titleVisible ? index : -1;
+    if (current === active) return;
+    active = current;
     phrases.forEach((phrase, i) => {
-      phrase.classList.toggle('is-current', i === index);
-      phrase.setAttribute('aria-hidden', String(i !== index));
+      phrase.classList.toggle('is-current', i === current);
+      phrase.setAttribute('aria-hidden', String(i !== current));
     });
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-  const observer = new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === title) titleVisible = entry.isIntersecting;
+      else seen = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+    }
     schedule();
   }, { threshold: [0, 0.5] });
   observer.observe(pin);
+  observer.observe(title);
   const gates = new MutationObserver(schedule);
   gates.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('scroll', schedule, { passive: true });
@@ -124,7 +145,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      observer.disconnect(); gates.disconnect();
+      observer.disconnect(); gates.disconnect(); fit.disconnect();
       pin.classList.remove('is-map');
       track.style.height = '';
       marker.replaceWith(map); title.remove(); progress.remove(); gallery.destroy();

@@ -242,7 +242,7 @@
       "question": "Verirrt, geborgen oder auf Erkundung?"
     }
   },
-  "landingAllSymbols": "Alle 240 Symbole ansehen"
+  "landingAllSymbols": "Alle {symbolCount} Symbole ansehen"
 }
 ---
 
@@ -260,11 +260,11 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="Die App in sechs Punkten">
                 <div><dt>Eingabe</dt><dd>Per Sprache oder Text</dd></div>
-                <div><dt>Offline</dt><dd>Schreiben, Sprache auf kompatiblem Android 13+</dd></div>
+                <div><dt>Offline</dt><dd>Text und Diktat, falls verfügbar</dd></div>
                 <div><dt>Analyse</dt><dd>Symbole, Gefühle, Themen</dd></div>
                 <div><dt>Bild</dt><dd>Eine Illustration der Szene</dd></div>
                 <div><dt>Kostenlos</dt><dd>Unbegrenzte Aufnahmen</dd></div>
-                <div><dt>Daten</dt><dd>Verschlüsselt übertragen, nie verkauft</dd></div>
+                <div><dt>Daten</dt><dd>Verschlüsselt und privat</dd></div>
             </dl>
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
@@ -293,7 +293,7 @@
                 <span class="oh-index" aria-hidden="true">7:14 Uhr</span>
                 <h2 class="oh-h2">Traumsymbol-Lexikon</h2>
             </div>
-            <p class="oh-lede">Was könnte es bedeuten, über Wasser zu fliegen? Lies deinen Traum noch einmal und erkunde die 240 Symbole im Lexikon. Was hast du dabei gefühlt?</p>
+            <p class="oh-lede">Was bedeuten die Symbole in deinen Träumen? Wähle ein Bild und entdecke, was du damit verbindest.</p>
         </div>
 
         <!-- landing:symbols -->
@@ -354,11 +354,6 @@
                 </div>
             </details>
         </div>
-        <p class="oh-readout reveal">
-            <span class="oh-readout-item" data-local-time hidden><span class="oh-readout-label">Ortszeit</span> <time class="oh-readout-value"></time></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Der beste Moment zum Notieren</span> <span class="oh-readout-value">Gleich nach dem Aufwachen</span></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Preis</span> <span class="oh-readout-value">Kostenlos, Plus optional</span></span>
-        </p>
     </section>
 
     <!-- Plans -->
@@ -387,16 +382,20 @@
                 <div class="oh-plan-head">
                     <span class="oh-plan-tag">Bezahlabo</span>
                     <h3>Noctalia Plus</h3>
-                    <div class="oh-plan-price">Preis im jeweiligen Store</div>
-                    <p class="oh-plan-desc">Träume, Analysen und Chat ohne Limit.</p>
+                    <div class="oh-plan-price">Monats- oder Jahresabo</div>
+                    <p class="oh-plan-desc">Der Preis richtet sich nach dem Land, das in deinem Konto im App Store oder bei Google Play hinterlegt ist. <a href="/de/preise#price">Wo finde ich meinen Preis?</a></p>
                 </div>
                 <ul>
-                    <li>Unbegrenzte Traumanalysen, jede mit einem Bild</li>
-                    <li>Unbegrenzter Chat bei fairer Nutzung: bis zu 100 Folgenachrichten pro Traum</li>
-                    <li>360°-Synthese am Ende einer geführten Erkundung</li>
+                    <li>Traumanalysen ohne monatliches Limit</li>
+                    <li>Bis zu 10 Analysen und 10 Illustrationen pro 24 Stunden</li>
+                    <li aria-details="plus-fair-use">Unbegrenzter Chat<sup>*</sup></li>
+                    <li>Eine Zusammenfassung eures Gesprächs über den Traum mit den wichtigsten Gefühlen und einer Frage für den Tag</li>
                 </ul>
                 <a href="#download" class="oh-plan-cta">Noctalia Plus ansehen</a>
-                <p class="oh-plan-note">Der App Store und Google Play zeigen vor dem Kauf den Preis, den Abrechnungszeitraum und die Voraussetzungen an.</p>
+                <details class="oh-plan-note" id="plus-fair-use">
+                    <summary>* Bei fairer Nutzung <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>Bis zu 100 Folgenachrichten pro Traum.</p>
+                </details>
             </div>
         </div>
     </section>

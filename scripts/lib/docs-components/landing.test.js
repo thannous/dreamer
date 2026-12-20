@@ -16,15 +16,14 @@ it.each(siteConfig.languages)('offers both stores in the landing, menu, footer a
   const page = document.createElement('div');
   page.innerHTML = renderNavigation(context) + renderLanding(body, context) + renderFooter(context);
   const iphone = 'https://apps.apple.com/app/id6805876363';
-  const home = lang === 'en' ? '/' : `/${lang}/`;
-  expect(page.querySelector('.noctalia-premium-download').getAttribute('href')).toBe(home + '#download');
+  expect(page.querySelector('details.nav-download > summary.noctalia-premium-download')).toBeTruthy();
   expect(page.querySelectorAll('a[href="#download"]')).toHaveLength(3);
   expect(page.querySelectorAll('a.noctalia-brand .noctalia-brand-mark[aria-hidden="true"]')).toHaveLength(2);
-  for (const slot of ['header .oh-hero-cta', '.oh-ending #download', '#mobileMenuPanel', 'footer']) {
+  for (const slot of ['header .oh-hero-cta', '.oh-ending #download', '.nav-download', '#mobileMenuPanel', 'footer']) {
     const buttons = page.querySelector(slot);
     expect(buttons.querySelectorAll(`a[href="${iphone}"]`)).toHaveLength(1);
     expect(buttons.querySelectorAll(`a[href="${getAndroidStoreUrl(lang)}"]`)).toHaveLength(1);
-    if (slot === '#mobileMenuPanel') continue;
+    if (slot === '#mobileMenuPanel' || slot === '.nav-download') continue;
     const apple = buttons.querySelector(`a[href="${iphone}"] img`);
     const google = buttons.querySelector(`a[href="${getAndroidStoreUrl(lang)}"] img`);
     expect(apple.getAttribute('src')).toBe(`/logo/stores/apple-${lang}.svg`);

@@ -4,6 +4,12 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT_DIR } = require('./docs-site-config');
 
+const TIGER_LIVING = {
+  assets: '/js/tiger-living/22c79c696a2f/assets',
+  media: '(max-width: 767px) and (orientation: portrait)',
+  portrait: { name: 'tiger-mobile-v4', width: 984, height: 1599, widths: [480, 984] },
+};
+
 const REGISTRY_PATH = path.join(
   ROOT_DIR,
   'docs-src',
@@ -100,6 +106,7 @@ function buildResponsiveSymbolImage(asset, options) {
 
 module.exports = {
   REGISTRY_PATH,
+  TIGER_LIVING,
   SYMBOL_CARD_IMAGE_SIZES,
   SYMBOL_CARD_RESPONSIVE_WIDTHS,
   SYMBOL_DETAIL_RESPONSIVE_WIDTHS,

@@ -63,7 +63,7 @@
       <li>Traumanalysen ohne monatliches Limit</li>
       <li>Bis zu 10 Analysen und 10 Illustrationen pro 24 Stunden</li>
       <li>Bis zu 100 Folgenachrichten pro Traum</li>
-      <li>360°-Synthese am Ende einer geführten Erkundung</li>
+      <li>Eine Zusammenfassung eures Gesprächs über den Traum mit den wichtigsten Gefühlen und einer Frage für den Tag</li>
     </ul>
     </div>
   </section>
@@ -87,7 +87,7 @@
         <tr><th scope="row">Traumbild</th><td data-label="Träumer (kostenlos)">Eines zu jeder Analyse</td><td data-label="Noctalia Plus">Eines zu jeder Analyse</td></tr>
         <tr><th scope="row">Geführte Erkundungen</th><td data-label="Träumer (kostenlos)">Ohne monatliches Limit</td><td data-label="Noctalia Plus">Ohne monatliches Limit</td></tr>
         <tr><th scope="row">Folgenachrichten</th><td data-label="Träumer (kostenlos)">Bis zu 10 pro analysiertem Traum</td><td data-label="Noctalia Plus">Bis zu 100 pro Traum</td></tr>
-        <tr><th scope="row">360°-Synthese am Ende einer geführten Erkundung</th><td data-label="Träumer (kostenlos)">Nicht enthalten</td><td data-label="Noctalia Plus">Enthalten</td></tr>
+        <tr><th scope="row">Gesprächszusammenfassung und eine Frage für den Tag</th><td data-label="Träumer (kostenlos)">Nicht enthalten</td><td data-label="Noctalia Plus">Enthalten</td></tr>
         <tr><th scope="row">Traumtagebuch</th><td data-label="Träumer (kostenlos)">Gespeichert, jederzeit nachlesbar</td><td data-label="Noctalia Plus">Gespeichert, jederzeit nachlesbar</td></tr>
         <tr><th scope="row">Bezahlung</th><td data-label="Träumer (kostenlos)">Keine</td><td data-label="Noctalia Plus">Je nach Kauf über den App Store oder Google Play</td></tr>
       </tbody>

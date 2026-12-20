@@ -1151,7 +1151,7 @@ function renderManagedPage({
     currentPath: entry?.locales?.[context.lang]?.path || renderMeta.currentPath,
   });
 
-  const html = renderTemplate({
+  let html = renderTemplate({
     HTML_ATTRS: htmlAttributes(renderMeta),
     BODY_ATTRS: bodyAttributes(renderMeta),
     HEAD_HTML: headHtml,
@@ -1167,6 +1167,13 @@ function renderManagedPage({
     SCRIPTS_HTML: renderScripts(renderMeta, assetVersion),
   });
 
+  // Resolve the same count in the page copy, metadata and embedded FAQ.
+  // Category pages and dated snapshots are not live dictionary entries.
+  if (html.includes('{symbolCount}')) {
+    const count = Object.values(manifest.collections.symbols.entries)
+      .filter(item => item.type === 'symbol' && item.locales[context.lang]?.path).length;
+    html = html.replaceAll('{symbolCount}', String(count));
+  }
   return finalizeSiteHtml(html);
 }
 

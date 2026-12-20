@@ -28,19 +28,22 @@ function fillCovers(map, pictures) {
   });
 }
 
+function renderAtlasArrival() {
+  const esbuild = require('../../../apps/site/dependencies')('esbuild');
+  const inline = loader => {
+    const src = path.join(DOCS_SRC_DIR, 'experience', 'observatory', 'arrival.' + loader);
+    return esbuild.transformSync(fs.readFileSync(src, 'utf8'), { loader, minify: true }).code.trim();
+  };
+  return { script: `<script>${inline('js')}</script>`, styles: `<style>${inline('css')}</style>` };
+}
+
 function connectAtlasCovers({ collections }) {
   const file = (id, lang) => {
     const entry = collections.blog.entries[id] || collections.guides.entries[id];
     const route = entry.locales[lang].path;
     return path.join(DOCS_DIR, route + (route.endsWith('/') ? 'index.html' : '.html'));
   };
-  const esbuild = require('../../../apps/site/dependencies')('esbuild');
-  const inline = loader => {
-    const src = path.join(DOCS_SRC_DIR, 'experience', 'observatory', 'arrival.' + loader);
-    return esbuild.transformSync(fs.readFileSync(src, 'utf8'), { loader, minify: true }).code.trim();
-  };
-  const script = `<script>${inline('js')}</script>`;
-  const styles = `<style>${inline('css')}</style>`;
+  const { script, styles } = renderAtlasArrival();
   const reader = regions.observatory[0];
   const order = [...readings.keys()].filter(id => id !== reader).concat(reader);
   for (const lang of Object.keys(editions)) {
@@ -58,4 +61,4 @@ function connectAtlasCovers({ collections }) {
   }
 }
 
-module.exports = { connectAtlasCovers, readingPicture, fillCovers };
+module.exports = { connectAtlasCovers, readingPicture, fillCovers, renderAtlasArrival };

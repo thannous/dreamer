@@ -31,7 +31,7 @@
 .ob-page:where(:not(.ob-exploring)) .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
 .ob-page:where(:not(.ob-exploring)) .ob-search { display: none; }
 .ob-page:where(:not(.ob-exploring)).ob-ready #navDesktopLinks,
-.ob-page:where(:not(.ob-exploring)).ob-ready .noctalia-premium-download:not(.noctalia-premium-webapp) { display: none; }
+.ob-page:where(:not(.ob-exploring)).ob-ready .nav-download { display: none; }
 .ob-page:where(:not(.ob-exploring)).ob-ready #mobileMenuButton { display: inline-flex; border: 0; background: none; }
 .ob-page:where(:not(.ob-exploring)) .oh-dream-write:not([hidden]) {
   display: inline-flex;

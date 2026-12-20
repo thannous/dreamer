@@ -4,7 +4,7 @@
   const hero = document.currentScript.previousElementSibling.querySelector('img');
   const local = hero.closest('.ob-room');
   if (local) {
-    document.addEventListener('ob:reading', arrive);
+    document.addEventListener('ob:reading', () => arrive());
     return;
   }
   try {
@@ -12,25 +12,41 @@
     const marker = sessionStorage.getItem(key);
     if (!marker) return;
     sessionStorage.removeItem(key);
-    const [path, time] = JSON.parse(marker);
+    const [path, time, variant] = JSON.parse(marker);
     const age = Date.now() - time;
-    if (path === location.pathname && age >= 0 && age < 6000) requestAnimationFrame(arrive);
+    if (path !== location.pathname || !(age >= 0 && age < 6000)) return;
+    if (variant && hero.closest('.symbol-hero')) {
+      // Use only candidates supplied by this page. Start on the cached card
+      // even when the full-size painting hasn't been decoded yet.
+      for (const source of hero.parentElement.querySelectorAll('source, img')) {
+        const src = source.srcset.split(',').map(item => item.trim().split(' ')[0])
+          .find(url => url.endsWith('/' + variant));
+        if (src) {
+          arrive({ src, size: source.hasAttribute('width') ? source : hero });
+          break;
+        }
+      }
+    } else {
+      requestAnimationFrame(() => arrive());
+    }
   } catch { /* The page works without storage. */ }
 
-  function arrive() {
+  function arrive(card) {
     if (!hero.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const root = document.documentElement;
     // Close the local dialog without waiting for its normal exit transition.
     root.classList.add('ob-arriving');
     const box = hero.getBoundingClientRect();
-    if (!hero.naturalWidth || !box.width || !box.height || box.bottom <= 0) {
+    if ((!card && !hero.naturalWidth) || !box.width || !box.height || box.bottom <= 0) {
       root.classList.remove('ob-arriving');
       return;
     }
 
     // Work in the uncropped image's coordinates. The edges outside the
     // opening are revealed as the painting settles into its actual header.
-    const ratio = hero.naturalWidth / hero.naturalHeight;
+    const ratio = card
+      ? Number(card.size.getAttribute('width')) / Number(card.size.getAttribute('height'))
+      : hero.naturalWidth / hero.naturalHeight;
     const width = Math.max(innerWidth, innerHeight * ratio);
     const height = width / ratio;
     const style = getComputedStyle(hero);
@@ -49,7 +65,7 @@
     const art = new Image();
     art.alt = '';
     if (hero.crossOrigin) art.crossOrigin = hero.crossOrigin;
-    art.src = hero.currentSrc;
+    art.src = card ? card.src : hero.currentSrc;
     art.style.width = width + 'px';
     art.style.height = height + 'px';
     // Grow the feather with the movement so its opaque end always meets

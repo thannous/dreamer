@@ -101,7 +101,7 @@
 .oh-journey-title {
   grid-row: 1;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--oh-space-3);
   margin: 0;
@@ -115,13 +115,30 @@
   font-size: var(--oh-text-lg);
   text-shadow: 0 0 var(--oh-space-3) var(--oh-champagne);
 }
+.oh-journey-labels {
+  display: grid;
+  justify-items: start;
+}
 .oh-journey-phrase {
-  grid-area: 1 / 2;
+  grid-area: 1 / 1;
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--oh-normal) ease, visibility var(--oh-normal);
 }
 .oh-journey-phrase.is-current { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Reset the scale only once the outgoing words have faded away. */
+  .oh-journey-phrase {
+    transform-origin: left center;
+    transform: scale(var(--intro-scale, 1));
+    transition: opacity var(--oh-fast) ease, visibility 0s var(--oh-fast), transform 0s var(--oh-fast);
+  }
+  .oh-journey-phrase.is-current {
+    transform: none;
+    transition:
+      opacity var(--oh-normal) var(--oh-ease-out) var(--oh-fast),
+      transform var(--oh-reveal) var(--oh-ease-film) var(--oh-reveal);
+  }
+}
 
 /* All three captions share a row. Inactive captions reserve their lines so
  * even a long translation cannot move the painting during a dissolve. */
@@ -532,8 +549,10 @@ html.exp-starmap .oh-link-tip.is-running {
   .exp-journey .oh-dream-body { max-width: 25rem; }
   .exp-journey .oh-dream-body::before { inset: 20% -10% -16%; }
   .exp-journey .oh-dream-title { font-size: clamp(1.7rem, 4.2svh, 2.4rem); }
-  .oh-journey-title { justify-self: center; grid-template-columns: auto auto; font-size: .68rem; }
+  .oh-journey-title { grid-template-columns: minmax(0, 1fr); font-size: .68rem; }
   .oh-journey-title::before { display: none; }
+  .oh-journey-labels { justify-items: center; }
+  .oh-journey-phrase { transform-origin: center bottom; }
   .exp-journey .oh-dream-write { justify-self: center; }
   .oh-gallery-controls {
     width: min(100%, calc(var(--art-width) + 10rem));
@@ -568,6 +587,7 @@ html.exp-starmap .oh-link-tip.is-running {
   .exp-journey .oh-dream-title { font-size: clamp(1.15rem, 5svh, 1.75rem); }
   .oh-gallery-controls { transform: translateY(calc(var(--art-width) / 2 + var(--oh-space-8))); }
   .oh-journey-title { font-size: .68rem; }
+  .oh-journey-phrase { transform-origin: left bottom; }
 }
 @media (max-height: 720px), (min-width: 721px) and (max-width: 900px) {
   html.exp-journey.exp-starmap .oh-starmap { --star-size: var(--oh-space-6); }
