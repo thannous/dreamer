@@ -150,6 +150,13 @@ test('the editor and the reader keep literal words between angle brackets after 
       await app.screenshot(`literal-story-${mode}`);
       await visible('btn.navigateJournal').tap();
     }
+
+    // Exercise the real Markdown renderer as well as the selectable plain story.
+    await screen.getByTestId(/^dream\.item\./, { visible: true }).tap();
+    await visible('btn.editDream').tap();
+    await editor.fill('**La <lune>** éclaire le sable.');
+    await visible('btn.saveDreamEdit').tap();
+    await expect(visible('text.dreamDetail.transcript')).toHaveText('La <lune> éclaire le sable.');
   });
 
 test('a guest can cancel a deletion and recover the memory with its three details after reload', options, async ({ app, screen, browser }) => {
