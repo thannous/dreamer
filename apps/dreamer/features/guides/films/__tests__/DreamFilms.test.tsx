@@ -60,6 +60,26 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); jest.useRealTimers(); });
 
+it('gives the Android dialog light icons before it copies the guide window and restores on close', () => {
+  const { Platform } = require('react-native');
+  const os = Platform.OS;
+  try {
+    Platform.OS = 'android';
+    renderFilm('memory');
+    tap('open.memory');
+    expect(screen.getByTestId('film.status').textContent).toBe('light-content');
+    expect(screen.queryByTestId('film.close')).toBeNull();
+    act(() => { jest.advanceTimersToNextFrame(); });
+    expect(screen.getByTestId('film.close')).toBeTruthy();
+    act(() => mockPresented());
+    expect(screen.getByTestId('film.status').textContent).toBe('light-content');
+    tap('close');
+    expect(screen.queryByTestId('film.status')).toBeNull();
+  } finally {
+    Platform.OS = os;
+  }
+});
+
 it('overrides the captured iOS status bar only after presentation and releases it on close', () => {
   const { Platform } = require('react-native');
   const os = Platform.OS;
