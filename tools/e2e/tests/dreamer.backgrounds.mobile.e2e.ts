@@ -16,8 +16,8 @@ function simulatorTextSize(size?: string) {
 }
 
 let originalSize: string | undefined;
-afterEach(async fixtures => {
-  await restoreDeviceSettings(fixtures);
+afterEach(async ({ device }) => {
+  await restoreDeviceSettings({ device });
   if (originalSize) {
     simulatorTextSize(originalSize);
     expect(simulatorTextSize()).toBe(originalSize);
