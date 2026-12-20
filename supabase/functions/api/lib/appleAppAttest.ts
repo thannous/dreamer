@@ -54,7 +54,7 @@ function decodeUtf8(value: Uint8Array): string {
   }
 }
 
-type VerifyKey = Parameters<typeof createPublicKey>[0] | ReturnType<typeof createPublicKey>;
+type VerifyKey = ReturnType<typeof createPublicKey>;
 
 function verifyProofSignature(digest: string, data: Buffer, key: VerifyKey, signature: Buffer): boolean {
   try {

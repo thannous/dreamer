@@ -27,6 +27,34 @@ describe('docs shell check', () => {
     expect(errors).toContain('Google Analytics must not load before analytics consent');
   });
 
+  it('checks that a relief page names its hero files and ships every map it reads', () => {
+    const { auditDocsShell } = require('./check-docs-shell');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-shell-'));
+    const living = { surfaces: [{ name: 'hero', scenes: { landscape: { match: 'hero-' } } }] };
+    const map = (name: string) => `/js/symbol-relief/maps/${name}?v=0123456789ab`;
+    const relief = {
+      views: {
+        landscape: { match: 'hero-', depth: map('example-hero.png'), back: map('example-hero-back.webp') },
+        portrait: { match: 'portrait-', depth: map('example-portrait.png'), back: '/img/elsewhere.webp' },
+      },
+      scenes: [{ surface: 'scene-one-expanded', depth: map('example-scene-one.png') }],
+    };
+    for (const name of ['example-hero.png', 'example-hero-back.webp', 'example-portrait.png']) writeFile(root, `js/symbol-relief/maps/${name}`, '');
+    writeFile(root, 'en/symbols/example.html', `
+      <img src="/img/symbols/example/hero-480.webp">
+      <script type="application/json" id="symbol-living-config">${JSON.stringify(living)}</script>
+      <script type="application/json" id="symbol-relief-config">${JSON.stringify(relief)}</script>`);
+    writeFile(root, 'en/symbols/alone.html', `
+      <script type="application/json" id="symbol-relief-config">${JSON.stringify({ views: {}, scenes: [] })}</script>`);
+    const errors = auditDocsShell(root).errors.join('\n');
+    expect(errors).not.toContain('invalid relief filename prefix on landscape');
+    expect(errors).toContain('invalid relief filename prefix on portrait');
+    expect(errors).not.toContain('example-hero');
+    expect(errors).toContain('missing relief map /img/elsewhere.webp');
+    expect(errors).toContain('missing relief map /js/symbol-relief/maps/example-scene-one.png?v=0123456789ab');
+    expect(errors).toContain('symbol-relief-config without symbol-living-config');
+  });
+
   it('fails indexable pages that bypass the shared shell', () => {
     const { auditDocsShell } = require('./check-docs-shell');
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-shell-'));

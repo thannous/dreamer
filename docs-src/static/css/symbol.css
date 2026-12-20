@@ -566,6 +566,9 @@ a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-u
 .atlas-keep-text { font-size: 0.95rem; line-height: 1.65; color: var(--oh-ivory-80); max-width: 34rem; }
 .atlas-plate > .atlas-keep { margin-top: clamp(2.5rem, 5vw, 3.5rem); border-bottom: 0; }
 .atlas-plate > .atlas-keep + .atlas-scenes { margin-top: 0; }
+.atlas-plate--scenes-first .atlas-scene-results { --atlas-scene-display: block; }
+.atlas-plate--scenes-first .atlas-scene-chosen { overflow-wrap: anywhere; }
+.variation-card > .atlas-scene-art { margin-bottom: var(--oh-space-4); }
 /* Without a side illustration, the questions follow the meaning in the plate. */
 .atlas-plate > .atlas-questions { margin-top: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 0; }
 .atlas-actions { display: grid; justify-items: start; gap: 0.6rem; }
@@ -632,6 +635,8 @@ a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-u
     .atlas-reading { grid-column: 1; grid-row: 1; }
     .atlas-plate > .atlas-keep { grid-column: 1 / -1; grid-row: 2; }
     .atlas-scenes { grid-column: 1 / -1; grid-row: 3; }
+    .atlas-plate--scenes-first > .atlas-scenes { grid-row: 2; }
+    .atlas-plate--scenes-first > .atlas-keep { grid-row: 3; }
     /* Give the selected painting most of the width; keep its choices within reach. */
     .atlas-scenes-body { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); column-gap: var(--atlas-gap); }
     .atlas-scene-list { position: sticky; top: 8rem; }

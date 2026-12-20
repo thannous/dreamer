@@ -184,6 +184,12 @@ export function readSurfaces(names?: string[]) {
       channels: layers.map(layer => layer.dataset.livingChannel ?? ''),
       animationStates: node.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSAnimation).map(animation => animation.playState),
       textures: layers.map(layer => layer.querySelector<HTMLImageElement>('img.slp-t')?.currentSrc.replace(/^.*\//, '') ?? ''),
+      // The motion engine marks the surface ready when it mounts cloned images.
+      // Their currentSrc and pixels can still be empty until the browser decodes them.
+      decoded: layers.every(layer => {
+        const image = layer.querySelector<HTMLImageElement>('img.slp-t');
+        return !!image?.complete && !!image.currentSrc && image.naturalWidth > 0;
+      }),
       opaque: layers.map(layer => opaque(layer.querySelector<HTMLImageElement>('img.slp-t'))),
       frames: layers.map(layer => { const style = getComputedStyle(layer.querySelector('.slp-t')!); return style.opacity + ' ' + style.transform; }),
       // How far each texture's drawn ratio departs from its own (0: never stretched).
@@ -259,9 +265,9 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
     start = await browser.evaluate(readSurfaces, names);
     return names.map(name => {
       const surface = surfaceNamed(start, name);
-      return surface && [surface.living, surface.state];
+      return surface && [surface.living, surface.state, surface.decoded];
     });
-  }, { intervals: paintIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running']));
+  }, { intervals: paintIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running', true]));
   for (const name of names) {
     const first = surfaceNamed(start, name);
     expect(first.channels, `${page} ${name}`).toEqual(['a', 'b']);
@@ -619,9 +625,24 @@ export function symbolLayout(path: string) {
   return parts.every(group => group?.length) ? JSON.stringify(parts) : undefined;
 }
 
+// The two localized web readings have short first-person labels, their own questions
+// and links into longer cards. Paintings stay with the original illustrated cards.
+export const guidedReadings: Record<string, { id: string; label: string; question: string; card: string }[]> = {
+  '/it/simboli/incidente.html': [
+    { id: 'car-accident-while-driving', label: 'Guidavo', question: 'Quando hai capito che dovevi frenare?', card: 'Fare un incidente in auto mentre guidi' },
+    { id: 'passeggero', label: 'Ero in auto ma non guidavo', question: 'Che cosa avresti voluto dire a chi guidava?', card: 'Essere passeggero durante l’incidente' },
+    { id: 'witnessing-an-accident', label: 'Ho visto lo scontro', question: 'Qual è stata la prima cosa che hai fatto?', card: 'Assistere a un incidente stradale altrui' },
+  ],
+  '/es/simbolos/arbol.html': [
+    { id: 'large-healthy-tree', label: 'Era enorme', question: '¿Qué veías desde debajo de sus ramas?', card: 'Árbol grande y saludable' },
+    { id: 'arbol-caido', label: 'Se cayó', question: '¿Qué hiciste al verlo caer?', card: 'Soñar que un árbol se cae' },
+    { id: 'arbol-cortado', label: 'Alguien lo cortó', question: '¿Querías que esa persona se detuviera?', card: 'Soñar que alguien corta un árbol' },
+  ],
+};
+
 // Read the page a visitor actually opened, plus all published translations.
 // A detached translation never runs its scripts or requests its artwork.
-async function readPackContent(paths: string[]) {
+async function readPackContent({ paths, guided }: { paths: string[]; guided: typeof guidedReadings }) {
   const words = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const flat = (node: Element | null) => words(node).replace(/\s+/g, '');
   return Promise.all(paths.map(async path => {
@@ -634,8 +655,20 @@ async function readPackContent(paths: string[]) {
     const inputs = Array.from(doc.querySelectorAll<HTMLInputElement>('.atlas-scene-input'));
     const cards = Array.from(doc.querySelectorAll('#variations .variation-card'));
     const readings = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-reflection .atlas-scene-result'));
-    const choices = inputs.map(input => {
+    const choices = inputs.map((input, index) => {
       const title = words(doc.querySelector('label[for="' + input.id + '"] .atlas-scene-label'));
+      const expected = guided[path]?.[index];
+      if (expected) {
+        const result = readings.filter(node => node.dataset.scene === input.value);
+        const link = result[0]?.querySelector<HTMLAnchorElement>('.atlas-link');
+        const target = doc.getElementById('variante-' + expected.id);
+        const complete = result.length === 1 && title === expected.label &&
+          words(result[0].querySelector('.atlas-scene-question')) === expected.question &&
+          !!words(result[0].querySelector('.atlas-scene-excerpt')) &&
+          !!target && cards.includes(target) && link?.hash === '#' + target.id &&
+          words(target.querySelector('h3')) === expected.card && !!words(target.querySelector('p'));
+        return [input.value, input.checked, complete];
+      }
       const card = cards.find(node => words(node.querySelector('h3')) === title);
       const text = card && flat(card.querySelector('p'));
       const matches = readings.filter(node => node.dataset.scene === input.value);
@@ -769,12 +802,14 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
   const all = [{ lang: 'fr', title: page.name, path: french }, ...pages];
   const scenes = page.scenes.flatMap(id => ['scene-' + id, 'scene-' + id + '-expanded']);
   const paths = all.map(p => p.path);
-  const content = await browser.evaluate(readPackContent, paths);
+  const content = await browser.evaluate(readPackContent, { paths, guided: guidedReadings });
   for (const [index, { lang, title, path }] of all.entries()) {
     const text = content[index];
     expect([text.lang.toLowerCase(), text.title, text.meaning], path).toEqual([lang, title, true]);
     expect(text.canonical, path).toBe('https://noctalia.app' + path.replace(/\.html$/, ''));
-    expect(text.surfaces?.map(surface => surface.name).sort(), path).toEqual(['hero', 'plate', ...scenes].sort());
+    const guided = guidedReadings[path];
+    const paintings = guided ? page.scenes.map(id => 'scene-' + id + '-expanded') : scenes;
+    expect(text.surfaces?.map(surface => surface.name).sort(), path).toEqual(['hero', 'plate', ...paintings].sort());
     for (const { name, variants } of text.surfaces) {
       if (name === 'hero') expect(variants.map(v => v.view).sort(), path).toEqual(['landscape', 'portrait']);
       else expect(variants.length, path).toBeGreaterThan(0);
@@ -804,7 +839,8 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
         }
       }
     }
-    expect(text.choices, path).toEqual(page.scenes.map((scene, i) => [scene, i === 0, true]));
+    const expectedChoices = guided ? guided.map(scene => scene.id) : page.scenes;
+    expect(text.choices, path).toEqual(expectedChoices.map((scene, i) => [scene, i === 0, true]));
     expect(text.portraitWidth, path).toBeGreaterThanOrEqual(780);
     expect(text.portrait, path).toContain('/' + page.id + '/portrait-');
     expect(text.wide, path).toContain('/' + page.id + '/hero-');
@@ -828,7 +864,15 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
       const localized = await browser.evaluate(readAtlasSix);
       expect(localized.src).toContain('/' + page.id + '/' + (viewport.width === 390 ? 'portrait-' : 'hero-'));
       expect(localized.overflow).toBe(false);
-      expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
+      const first = guidedReadings[path]?.[0];
+      const selected = await browser.evaluate(readSixScene);
+      if (first) {
+        expect(selected.checked).toBe(first.id);
+        expect(selected.shown.map(row => [row.scene, row.inReading])).toEqual([[first.id, true]]);
+        expect(selected.shown[0].text.startsWith(first.question.replace(/\s+/g, ''))).toBe(true);
+      } else {
+        expectSixScene(selected, page.scenes[0]);
+      }
     }
   }
   return paths;

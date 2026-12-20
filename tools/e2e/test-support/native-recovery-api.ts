@@ -123,7 +123,7 @@ globalThis.fetch = async (input, init) => {
     return response;
   }
   if (request.method === 'POST' && url.origin === 'https://generativelanguage.googleapis.com'
-    && url.pathname === '/v1beta/interactions') {
+    && (url.pathname === '/v1/interactions' || url.pathname === '/v1beta/interactions')) {
     const body = await request.clone().json();
     if (body.model === 'gemini-helium' && body.response_format?.schema?.properties?.interpretation) {
       state.geminiAnalysisCalls += 1;

@@ -1,11 +1,20 @@
+// The Android launcher and site renderer load these ESM packages from CommonJS.
+const esmPackages = '(cross-spawn|path-key|parse5|entities)';
+
 /** @type {import('jest').Config} */
 module.exports = {
   displayName: 'node',
   roots: ['<rootDir>/scripts'],
   testEnvironment: 'node',
   testMatch: ['<rootDir>/scripts/**/*.test.js'],
-  // These CommonJS CLI tests need neither Babel transforms nor Expo setup files.
-  transform: {},
+  transformIgnorePatterns: [`node_modules/(?!${esmPackages}/)`],
+  transform: {
+    [`[/\\\\]node_modules[/\\\\]${esmPackages}[/\\\\].+\\.js$`]: ['babel-jest', {
+      babelrc: false,
+      configFile: false,
+      plugins: ['@babel/plugin-transform-export-namespace-from', '@babel/plugin-transform-modules-commonjs'],
+    }],
+  },
   setupFiles: [],
   setupFilesAfterEnv: [],
 };

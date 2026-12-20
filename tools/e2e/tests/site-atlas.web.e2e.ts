@@ -267,6 +267,56 @@ test('a scene thumbnail that failed before its effects start keeps its choice, a
   await app.screenshot('atlas-six-' + page.id + '-broken-thumbnail-1920');
 });
 
+// The depth relief (js/symbol-relief) rides on the same paintings on the pages named in
+// docs-src/config/symbol-relief.json. A visitor's graphics card draws it; this journey's browser draws
+// WebGL in software, which the pages refuse by design, so the journey forces it on and lifts its
+// frame-rate guard (window.SymbolReliefOptions, read before the page starts).
+test('the depth relief takes over a pack hero and its opened scene, and hands the paintings back with reduced motion', { timeout: 240_000 }, async ({ app, browser, screen }) => {
+  const scene = '[data-living-surface="scene-a-decorated-christmas-tree-expanded"]';
+  await browser.setViewport({ width: 1440, height: 900 });
+  await browser.addInitScript(() => { Object.assign(window, { SymbolReliefOptions: { software: true, unguarded: true } }); });
+  await app.open('/fr/symboles/noel.html');
+  await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(screen.getByRole('heading', { level: 1 })).toHaveText('Noël');
+  const relief = (selector: string) => browser.evaluate((query: string) => {
+    const node = document.querySelector<HTMLElement>(query)!;
+    const canvas = node.querySelector<HTMLCanvasElement>('canvas.srl-canvas');
+    const stage = node.querySelector<HTMLElement>('.slp-stage');
+    const frame = node.querySelector('img')!.getBoundingClientRect();
+    const drawn = canvas?.getBoundingClientRect();
+    return {
+      state: node.getAttribute('data-relief'),
+      // The canvas covers the painting exactly, so the page's own image never shows beside it.
+      shown: !!drawn && getComputedStyle(canvas!).opacity === '1' && Math.abs(drawn.width - frame.width) < 1 && Math.abs(drawn.height - frame.height) < 1,
+      living: stage ? getComputedStyle(stage).visibility : null,
+    };
+  }, selector);
+  const level = () => browser.evaluate(() => {
+    const page = (window as unknown as { SymbolRelief: { page: Record<'hero' | 'scene', { state: { status: string; post?: boolean } } | null> } }).SymbolRelief.page;
+    return [page.hero, page.scene].map(relief => (relief ? [relief.state.status, relief.state.post === true] : null));
+  });
+
+  // The hero: the relief draws the painting at the level served on the site, the shared layers step aside.
+  await expect.poll(() => relief('.symbol-hero'), { timeout: 90_000 }).toEqual({ state: 'running', shown: true, living: 'hidden' });
+  expect(await level()).toEqual([['ready', true], null]);
+  const wide = await browser.evaluate(readAtlasSix);
+  expect([wide.scene, wide.src.includes('/christmas/hero-'), wide.overflow, wide.paintingAnimations]).toEqual(['landscape', true, false, 0]);
+  await app.screenshot('atlas-relief-christmas-hero-1440');
+
+  // The opened scene takes its own relief once it nears the screen; the hero, now off screen, stops drawing.
+  await browser.evaluate((query: string) => { document.querySelector(query)!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; }, scene);
+  await expect.poll(() => relief(scene), { timeout: 90_000 }).toEqual({ state: 'running', shown: true, living: 'hidden' });
+  expect(await level()).toEqual([['ready', true], ['ready', true]]);
+  expect((await relief('.symbol-hero')).state).toBe('paused');
+  await app.screenshot('atlas-relief-christmas-scene-1440');
+
+  // Reduced motion: both canvases leave, every painting is the page's own again and nothing moves.
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => Promise.all([relief(scene), relief('.symbol-hero')]), { timeout: 15_000 })
+    .toEqual([{ state: 'reduced', shown: false, living: 'visible' }, { state: 'reduced', shown: false, living: 'visible' }]);
+  await expectReducedSurfaces(browser);
+});
+
 test('phone readers reach the French atlas scenes below the fixed navigation', { timeout: 300_000 }, async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   for (const page of ATLAS_PAGES) {

@@ -20,7 +20,7 @@ function resolveSource(request: string, platformExtensions: string[]): string {
 describe('react-native-keyboard-controller deep requires', () => {
   it('stays on the version these paths were checked against', () => {
     const { version } = JSON.parse(fs.readFileSync(path.join(PACKAGE, 'package.json'), 'utf8')) as { version: string; exports?: unknown };
-    expect(version).toBe('1.22.8');
+    expect(version).toBe('1.25.1');
   });
 
   it.each([

@@ -1,6 +1,7 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss" source(none);
+@config "../tailwind.config.js";
+@source "../../../docs/**/*.html";
+@source inline("{md:,}leading-normal");
 
 /* ==========================================================================
    FONTS

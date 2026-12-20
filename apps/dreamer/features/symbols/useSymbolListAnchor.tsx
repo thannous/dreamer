@@ -60,8 +60,9 @@ export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: 
     // viewability callback. Read the still-mounted, previous-width rows.
     function captureBeforeResize() {
       if (!active.current || target.current !== null || window.innerWidth === windowWidth) return;
-      const scrollView: HTMLElement | null = ref.current?.getScrollableNode();
-      if (!scrollView) return;
+      // Native types describe a numeric handle. React Native Web returns a DOM element.
+      const scrollView: unknown = ref.current?.getScrollableNode();
+      if (!(scrollView instanceof HTMLElement)) return;
       const viewport = scrollView.getBoundingClientRect();
       for (const [index, row] of rows.entries()) {
         const bounds = webCells.current.get(row)?.getBoundingClientRect();
