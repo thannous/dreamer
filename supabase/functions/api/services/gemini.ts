@@ -1,4 +1,4 @@
-import { GEMINI_IMAGE_MODEL, RETIRED_TEXT_PREVIEW_MODELS } from '../lib/models.ts';
+import { GEMINI_HELIUM_MODEL, GEMINI_IMAGE_MODEL, RETIRED_TEXT_PREVIEW_MODELS } from '../lib/models.ts';
 // Use the fetch client on Deno. The Node entry reads process.env even in offline previews.
 import {
   ApiError as GoogleGenAiApiError,
@@ -169,8 +169,10 @@ const toSystemInstruction = (
   return String(systemInstruction);
 };
 
-// Gemini 3.8 Flash does not support minimal; Lite 3.5 is qualified separately.
-// Pin omitted levels to low rather than inheriting a provider default.
+// Only forward an explicit minimal request on supported text models.
+// Keep low as the default for analysis, including on Helium.
+const MINIMAL_THINKING_TEXT_MODELS: ReadonlySet<string> = new Set([GEMINI_HELIUM_MODEL, GEMINI_FLASH_LITE_MODEL]);
+
 // Image models known to accept minimal run at minimal unless high is asked;
 // other image models keep their provider default rather than an unsupported level.
 const MINIMAL_THINKING_IMAGE_MODELS: ReadonlySet<string> = new Set([
@@ -185,7 +187,7 @@ const toThinkingLevel = (
     return thinkingLevel === 'high' ? 'high' : 'minimal';
   }
   if (!thinkingLevel) return 'low';
-  return thinkingLevel === 'minimal' && model !== 'gemini-3.5-flash-lite' ? 'low' : thinkingLevel;
+  return thinkingLevel === 'minimal' && !MINIMAL_THINKING_TEXT_MODELS.has(model) ? 'low' : thinkingLevel;
 };
 
 const toResponseFormat = (

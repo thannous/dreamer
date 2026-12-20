@@ -228,7 +228,7 @@ Deno.test('without prepare, it only says a preview can be prepared and costs not
   assertEquals([calls.analyze, calls.admit, calls.quota, previews.length], [0, 0, 0, 0]);
 });
 
-Deno.test('a preview with v3 consent uses Hydrogen without an Anthropic key', async () => {
+Deno.test('a preview with v3 consent uses Gemini without an Anthropic key', async () => {
   const { ctx, deps, calls } = setup();
   const response = await handleAnalysisPreview(ctx({ ...prepare, aiConsentVersion: 3 }), { ...deps, anthropicApiKey: null });
   assertEquals(response.status, 200);

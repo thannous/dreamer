@@ -11,7 +11,7 @@ import {
 } from '../lib/dreamSymbols.ts';
 import { InvalidTextOutputError, TextRequestError } from '../lib/textAnalysisRefund.ts';
 import { requestClaudeJson, requireAnthropicApiKey, runClaudeOnly } from './claude.ts';
-import { runHydrogenAnalysis } from './geminiAnalysis.ts';
+import { runGeminiAnalysis } from './geminiAnalysis.ts';
 
 const ANALYSIS_SYSTEM_INSTRUCTIONS: Record<AiLanguage, string> = {
   en: 'You are an empathetic assistant helping people reflect on their own dream accounts. Return ONLY valid JSON.',
@@ -58,10 +58,12 @@ const READING_EXAMPLE: Record<AiLanguage, string> = {
   pt: '“Eu estava tricotando uma escada.” → “Na sua escada, a subida começa na ponta dos dedos. Para subir um degrau, basta um passo. Para tricotar o degrau, são precisos muitos pequenos gestos. Talvez criar seus próprios pontos de apoio já seja um jeito de avançar.”',
 };
 
+export const READING_STYLE = 'Never ask the reader to accept or dismiss a reading or add a separate disclaimer about uncertainty.';
+
 /** The system instruction every analysis request sends, shared with the model evaluations. */
 export const analysisSystemInstruction = (lang: string): string =>
   `${localizedForAi(lang, ANALYSIS_SYSTEM_INSTRUCTIONS)} ${REFLECTION_POLICY}
-Write to one person, warmly and with curiosity. Help them picture their dream afresh and understand what it might express. In both the interpretation and symbol meanings, let the image carry the idea. Never ask the reader to accept or dismiss a reading or add a separate disclaimer about uncertainty. Avoid lists of missing details and suggestions that the dream might mean nothing. Keep the health guidance when relevant.
+Write to one person, warmly and with curiosity. Help them picture their dream afresh and understand what it might express. In both the interpretation and symbol meanings, let the image carry the idea. ${READING_STYLE} Avoid lists of missing details and suggestions that the dream might mean nothing. Keep the health guidance when relevant.
 Fictional example of depth and tone only. Never reuse its details, structure or conclusion.
 ${localizedForAi(lang, READING_EXAMPLE)}`;
 
@@ -360,7 +362,7 @@ export const runDreamAnalysis = async (options: AnalysisCredentials & {
   };
 
   if ('geminiApiKey' in options) {
-    return await runHydrogenAnalysis({
+    return await runGeminiAnalysis({
       apiKey: options.geminiApiKey, route, prompt, systemInstruction, schema, timeoutMs: options.timeoutMs, parse,
     });
   }

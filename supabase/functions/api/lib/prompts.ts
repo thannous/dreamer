@@ -62,13 +62,13 @@ const TRANSCRIPT_LABEL: Record<AiLanguage, string> = {
   pt: 'Transcrição',
 };
 
-const KEY_INSIGHT_LABEL: Record<AiLanguage, string> = {
-  en: 'Key insight',
-  fr: 'Idée clé',
-  es: 'Idea clave',
-  de: 'Kernaussage',
-  it: 'Idea chiave',
-  pt: 'Ideia central',
+const POETIC_LINE_LABEL: Record<AiLanguage, string> = {
+  en: 'Generated poetic line',
+  fr: 'Phrase poétique générée',
+  es: 'Frase poética generada',
+  de: 'Generierte poetische Zeile',
+  it: 'Frase poetica generata',
+  pt: 'Frase poética gerada',
 };
 
 const NO_ANALYSIS: Record<AiLanguage, string> = {
@@ -172,7 +172,7 @@ export function buildDreamContextPrompt(
 
   const analysisLabel = localizedForAi(lang, ANALYSIS_LABEL);
   const transcriptLabel = localizedForAi(lang, TRANSCRIPT_LABEL);
-  const keyInsightLabel = localizedForAi(lang, KEY_INSIGHT_LABEL);
+  const poeticLineLabel = localizedForAi(lang, POETIC_LINE_LABEL);
 
   const maybeTruncation = transcriptTruncated || interpretationTruncated ? `\n\n${truncationNote}` : '';
 
@@ -192,7 +192,7 @@ ${analysisLabel}:
 <<<BEGIN_DREAM_ANALYSIS>>>
 ${JSON.stringify(interpretation || localizedForAi(lang, NO_ANALYSIS))}
 <<<END_DREAM_ANALYSIS>>>${interpretationTruncated ? '\n[TRUNCATED]' : ''}${
-    quote ? `\n\n${keyInsightLabel}: ${JSON.stringify(quote)}` : ''
+    quote ? `\n\n${poeticLineLabel}: ${JSON.stringify(quote)}` : ''
   }${maybeTruncation}
 `;
 

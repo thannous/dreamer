@@ -23,7 +23,7 @@ function failure(error: unknown): TextRequestError {
 }
 
 /** One interaction per attempt. Only the worker or the keyed HTTP caller can retry it. */
-export async function runHydrogenAnalysis<T>(options: {
+export async function runGeminiAnalysis<T>(options: {
   apiKey: string;
   route: string;
   prompt: string;
