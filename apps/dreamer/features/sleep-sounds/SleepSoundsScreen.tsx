@@ -12,7 +12,6 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { NavigationBar } from '@zoontek/react-native-navigation-bar';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -451,7 +450,6 @@ export function SleepSoundsScreen() {
   return (
     <ThemeModeScope mode="dark">
       {/* The root bars follow the app's theme; over this night scene they stay light. */}
-      {Platform.OS === 'android' ? <NavigationBar barStyle="light-content" /> : null}
       <SleepSoundsContent />
     </ThemeModeScope>
   );

@@ -9,6 +9,7 @@ let mockPlatform = 'ios';
 let mockMode: 'light' | 'dark' = 'dark';
 const mockWindowBackground = jest.fn(async (_color: string) => {});
 const mockStatusBar = jest.fn();
+const mockNavigationBar = jest.fn();
 const mockControllerStyle = jest.fn();
 const mockTopInset = jest.fn();
 const mockReportRuntimeIdentity = jest.fn();
@@ -58,7 +59,7 @@ jest.mock('react-native', () => ({
   Linking: { getInitialURL: jest.fn().mockResolvedValue(null), addEventListener: () => ({ remove: jest.fn() }) },
 }));
 jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: ({ children }: React.PropsWithChildren) => <>{children}</> }));
-jest.mock('@zoontek/react-native-navigation-bar', () => ({ NavigationBar: () => null }));
+jest.mock('@zoontek/react-native-navigation-bar', () => ({ NavigationBar: ({ barStyle }: { barStyle: string }) => { mockNavigationBar(barStyle); return null; } }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-localization', () => ({ useLocales: () => [{ languageCode: 'en' }] }));
 jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn().mockResolvedValue(undefined), hideAsync: jest.fn().mockResolvedValue(undefined) }));
@@ -181,6 +182,7 @@ describe('root product composition (real root and DreamsProvider)', () => {
       expect(mockTopInset).toHaveBeenLastCalledWith(true);
       expect(mockWindowBackground).toHaveBeenLastCalledWith(getNoctaliaPalette(mode).background);
       expect(mockStatusBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
+      expect(mockNavigationBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
     };
     expectBars('dark');
     mockMode = 'light';

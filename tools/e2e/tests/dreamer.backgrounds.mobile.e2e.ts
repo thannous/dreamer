@@ -1,8 +1,29 @@
-import { test } from '@e2e-dev/mobile';
+import { execFileSync } from 'node:child_process';
+import { afterEach, test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { openApp } from '../test-support/open-app';
 import { homeTileSwipe, readingScrollArea, tapWhenStill, waitUntilStill } from '../native-settle';
-import { type NativeBackgroundFixtures, billingSettings, billingTap, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch } from '../dreamer-native-fixtures';
+import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, restoreDeviceSettings, billingSettings, billingTap, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, openFloatingTab, submitIosSearch } from '../dreamer-native-fixtures';
+
+// The runner's xcrun shim binds every UI operation to this exact lease.
+function simulatorTextSize(size?: string) {
+  const udid = process.env.E2E_DEVICE;
+  if (FLEET_PHONE || !process.env.E2E_SIMLOCK_LEASE_ID || !udid?.match(/^[a-f0-9-]{36}$/i)) {
+    throw new Error('Text sizing requires an owned iOS simulator.');
+  }
+  return execFileSync('xcrun', ['simctl', 'ui', udid, 'content_size', ...(size ? [size] : [])],
+    { encoding: 'utf8', timeout: 15_000 }).trim();
+}
+
+let originalSize: string | undefined;
+afterEach(async fixtures => {
+  await restoreDeviceSettings(fixtures);
+  if (originalSize) {
+    simulatorTextSize(originalSize);
+    expect(simulatorTextSize()).toBe(originalSize);
+    originalSize = undefined;
+  }
+});
 
 async function prepareBackgrounds({ app, screen, platform }: NativeBackgroundFixtures, mode: 'light' | 'dark') {
   await openApp(app);
@@ -155,8 +176,18 @@ for (const mode of ['light', 'dark'] as const) {
 for (const mode of ['light', 'dark'] as const) {
   test(`Dreamer saved title stays readable on the way back in ${mode}`, {
     tags: ['contextual-backgrounds', 'reading-contrast'], timeout: 240_000,
-    skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.' : false,
+    skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.'
+      : FLEET_PHONE ? PHONE_SETTINGS_SKIP : false,
   }, async ({ app, screen, device, platform }) => {
+    // Reproduce the original light page at its usual size, then stress the same
+    // crossing in dark mode with Dynamic Type two steps above the default.
+    if (platform === 'ios' && mode === 'dark') {
+      const current = simulatorTextSize();
+      if (!current || current === 'unknown' || current === 'unsupported') throw new Error('Unknown text size.');
+      originalSize = current;
+      simulatorTextSize('extra-extra-large');
+      expect(simulatorTextSize()).toBe('extra-extra-large');
+    }
     await prepareBackgrounds({ app, screen, device, platform }, mode);
     const visible = (id: string) => screen.getByTestId(id, { visible: true });
     await billingSettings(screen);
@@ -260,10 +291,14 @@ for (const mode of ['light', 'dark'] as const) {
 for (const mode of ['light', 'dark'] as const) {
   test(`Dreamer restores the guide after the memory film in ${mode}`, {
     tags: ['contextual-backgrounds', 'film-contrast'], timeout: 240_000,
-    skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.' : false,
+    skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned synthetic Release profile.'
+      : FLEET_PHONE ? PHONE_SETTINGS_SKIP : false,
   }, async ({ app, screen, device, platform }) => {
     const fixtures = { app, screen, device, platform };
     await prepareBackgrounds(fixtures, mode);
+    // Exercise both mismatches between an explicit app choice and the host OS.
+    restore.appearance = true;
+    await device.setAppearance(mode === 'light' ? 'dark' : 'light');
     await openBackgroundRoute(fixtures, 'dream-guides');
     const catalogue = screen.getByTestId('screen.dreamGuides', { visible: true });
     const guide = screen.getByTestId('screen.dreamGuideDetail', { visible: true });
@@ -279,6 +314,7 @@ for (const mode of ['light', 'dark'] as const) {
     await expect(close).toBeVisible();
     // Require a loaded film, not the loading mask or the fallback text.
     await expect(screen.getByTestId('film.toggle', { visible: true })).toBeEnabled({ timeout: 30_000 });
+    await expect(screen.getByRole('button', 'Mettre en pause', { visible: true })).toBeVisible();
     await app.screenshot(`native-film-${mode}-playing`);
     await tapWhenStill(close);
     await expect(close).toHaveCount(0);
