@@ -102,6 +102,13 @@ export async function nativeHome(screen: TestFixtures['screen']) {
   const settingsBack = screen.getByTestId('settings.back', { visible: true });
   if (await settingsBack.count()) await settingsBack.tap();
   const home = screen.getByTestId('screen.home', { visible: true });
+  // Back from Settings can already be revealing Today. Only navigate by
+  // measured tab from the Journal, where its footer sits behind the tab.
+  if (process.env.E2E_PLATFORM === 'ios' && await screen.getByTestId('screen.journal', { visible: true }).isVisible()
+      && !await home.isVisible()) {
+    await openFloatingTab(screen, 'ios', 'tab.home');
+    return;
+  }
   // Native Modal can leave its accessibility tree before its fade finishes.
   // Home navigation is idempotent, so confirm arrival instead of sleeping.
   await expect.poll(async () => {
@@ -109,11 +116,7 @@ export async function nativeHome(screen: TestFixtures['screen']) {
     const recordingHome = screen.getByTestId('btn.recording.home', { visible: true });
     const homeTab = screen.getByTestId('tab.home', { visible: true });
     if (await recordingHome.count()) await recordingHome.tap();
-    else if (await homeTab.count()) {
-      // The Journal footer can sit behind Today in the iOS accessibility tree.
-      if (process.env.E2E_PLATFORM === 'ios') await openFloatingTab(screen, 'ios', 'tab.home');
-      else await homeTab.tap();
-    }
+    else if (await homeTab.count()) await homeTab.tap();
     return (await home.count()) === 1;
   }).toBe(true);
 }
