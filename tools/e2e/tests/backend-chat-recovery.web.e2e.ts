@@ -9,6 +9,7 @@ const question = 'The blue door stayed in my memory.';
 async function openChat(screen: Screen, journalId: number) {
   await screen.getByTestId(`dream.item.${journalId}`, { visible: true }).tap();
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
+  await screen.getByTestId('component.dreamDetail.savedMoment').scrollIntoView();
   const action = screen.getByTestId('component.dreamDetail.actionCard', { visible: true });
   await action.scrollIntoView();
   await action.tap();

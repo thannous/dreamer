@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { PixelRatio, Text, View } from 'react-native';
 
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { DreamTrends } from '@/apps/dreamer/features/trends/model';
 
 import { useCountUp } from './useCountUp';
@@ -13,9 +15,8 @@ type Note = { text: string; tone: 'up' | 'flat' };
 const HERO_SIZE = 40;
 const MIN_FITTED_SIZE = 20;
 const MAX_SIDE_BY_SIDE_SCALE = 1.15;
-/** The row's gap-4 falls on both sides of each 1 px divider: four gaps and two dividers. */
-const FIGURE_GAPS = 4 * 16 + 2;
-/** Fraunces SemiBold tabular digits are about 0.61 em wide; the separator is narrower. */
+const FIGURE_GAPS = 2 * 8;
+/** Fraunces tabular digits are about 0.61 em wide; the separator is narrower. */
 const DIGIT_EM = 0.62;
 
 function fitHeroSize(columnWidth: number, characters: number): number {
@@ -40,6 +41,8 @@ function Figure({ testID, value, label, note, spoken, entrance, reduced, delay, 
   /** Characters in the longest of the row's final figures. */
   widestTarget: number;
 }) {
+  const { mode, ambience } = useTheme();
+  const paper = journalAppearance(mode, ambience);
   const shown = useCountUp(value, { fromZero: entrance, still: reduced, delay });
   const text = formatNumber(shown);
   // A count travelling down from 1 000 passes through four digits too: size for the wider.
@@ -47,17 +50,18 @@ function Figure({ testID, value, label, note, spoken, entrance, reduced, delay, 
   const fittedSize = columnWidth && characters > 3 ? fitHeroSize(columnWidth, characters) : null;
   return (
     <View testID={testID} accessible accessibilityLabel={spoken}
-      className={stacked ? 'flex-row items-baseline gap-3' : 'min-w-0 flex-1 gap-[2px]'}>
+      className={stacked ? 'flex-row items-baseline gap-3' : 'min-w-0 flex-1 items-center gap-1'}>
       <Text testID={`${testID}.value`} maxFontSizeMultiplier={stacked ? undefined : MAX_SIDE_BY_SIDE_SCALE}
         numberOfLines={stacked ? undefined : 1}
-        className="text-hero font-display-semibold text-ivory"
-        style={[{ fontVariant: ['tabular-nums'] }, fittedSize ? { fontSize: fittedSize, lineHeight: Math.round(fittedSize * 1.15) } : null]}>
+        className="text-hero font-display"
+        style={[{ color: paper.accent, fontVariant: ['tabular-nums'] }, fittedSize ? { fontSize: fittedSize, lineHeight: Math.round(fittedSize * 1.15) } : null]}>
         {text}
       </Text>
       <View className={stacked ? 'min-w-0 flex-1 gap-[2px]' : 'gap-[2px]'}>
-        <Text className="text-body-sm font-sans text-ivory">{label}</Text>
+        <Text className="text-body-sm font-sans-medium" style={{ color: paper.title, textAlign: stacked ? 'left' : 'center' }}>{label}</Text>
         {note ? (
           <Text testID={`${testID}.note`}
+            style={{ textAlign: stacked ? 'left' : 'center' }}
             className={`text-caption ${note.tone === 'up' ? 'font-sans-medium text-champagne-on' : 'font-sans text-ivory-muted'}`}>
             {note.text}
           </Text>
@@ -100,9 +104,10 @@ export function TrendsFigures({ trends, entrance, reduced, stacked, t, formatNum
         : t('trends.compare.same', { previous });
   };
 
-  const dreamsNote = trends.countDelta != null ? delta(trends.countDelta)
+  // The range just above gives the starting date once. Keep it with the spoken count, too.
+  const dreamsSpoken = trends.countDelta != null ? deltaSpoken(trends.countDelta)
     : trends.period === 'all' && trends.count > 0
-      ? { text: t('trends.figure.since', { date: formatDate(trends.range.start, { month: 'short', year: 'numeric' }) }), tone: 'flat' as const }
+      ? t('trends.figure.since', { date: formatDate(trends.range.start, { month: 'short', year: 'numeric' }) })
       : null;
   const nightsNote: Note | null = trends.activeNightsDelta != null ? delta(trends.activeNightsDelta)
     : { text: t('trends.figure.of_nights', { count: formatNumber(trends.range.nights) }), tone: 'flat' as const };
@@ -113,8 +118,8 @@ export function TrendsFigures({ trends, entrance, reduced, stacked, t, formatNum
 
   const figures = [
     {
-      key: 'dreams', value: trends.count, label: plural('trends.figure.dreams', trends.count), note: dreamsNote,
-      extra: trends.countDelta != null ? deltaSpoken(trends.countDelta) : dreamsNote?.text,
+      key: 'dreams', value: trends.count, label: plural('trends.figure.dreams', trends.count), note: delta(trends.countDelta),
+      extra: dreamsSpoken,
     },
     {
       key: 'nights', value: trends.activeNights, label: plural('trends.figure.nights', trends.activeNights), note: nightsNote,
@@ -129,15 +134,12 @@ export function TrendsFigures({ trends, entrance, reduced, stacked, t, formatNum
   const columnWidth = !stacked && rowWidth > 0 ? (rowWidth - FIGURE_GAPS) / figures.length : null;
 
   return (
-    <View testID="trends.figures" className={stacked ? 'gap-3' : 'flex-row gap-4'}
+    <View testID="trends.figures" className={stacked ? 'gap-4' : 'flex-row gap-2'}
       onLayout={stacked ? undefined : (event) => setRowWidth(event.nativeEvent.layout.width)}>
       {figures.map((figure, index) => (
-        <React.Fragment key={figure.key}>
-          {index > 0 && !stacked ? <View className="w-px self-stretch bg-line" /> : null}
-          <Figure testID={`trends.figure.${figure.key}`} value={figure.value} label={figure.label} note={figure.note}
-            spoken={[`${formatNumber(figure.value)} ${figure.label}`, figure.extra].filter(Boolean).join(', ')}
-            entrance={entrance} reduced={reduced} delay={index * 120} formatNumber={formatNumber} stacked={stacked} columnWidth={columnWidth} widestTarget={widestTarget} />
-        </React.Fragment>
+        <Figure key={figure.key} testID={`trends.figure.${figure.key}`} value={figure.value} label={figure.label} note={figure.note}
+          spoken={[`${formatNumber(figure.value)} ${figure.label}`, figure.extra].filter(Boolean).join(', ')}
+          entrance={entrance} reduced={reduced} delay={index * 120} formatNumber={formatNumber} stacked={stacked} columnWidth={columnWidth} widestTarget={widestTarget} />
       ))}
     </View>
   );

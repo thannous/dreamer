@@ -20,7 +20,7 @@ export function HomeMoonLetterRow({ invite }: { invite: MoonLetterInvite }) {
   return (
     <Pressable testID={TID.Button.HomeMoonLetter} accessibilityRole="button" accessibilityLabel={`${label}. ${body}`}
       onPress={() => router.push(MOON_LETTER_ROUTE)}
-      className="min-h-[60px] flex-row items-center gap-3 border-t border-line py-4 active:opacity-70">
+      className="min-h-[60px] flex-row items-center gap-3 py-4 active:opacity-70">
       <View className="w-10 items-center">
         <IconSymbol name="envelope" size={24} color={ink.accent.text} />
         <View className="absolute -right-0.5 -top-1"><FullMoonSeal size={14} /></View>

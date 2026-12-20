@@ -162,10 +162,15 @@ Deno.test('interaction requests retain structured output schema with low thinkin
   assertEquals(params.store, false);
 });
 
-Deno.test('minimal is explicit and confined to qualified Lite 3.5 model', () => {
-  for (const model of ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash']) {
+Deno.test('only explicit minimal requests for Helium and Lite 3.5 use minimal text thinking', () => {
+  for (const [model, expected] of [
+    ['gemini-helium', 'minimal'], ['gemini-3.5-flash-lite', 'minimal'],
+    ['gemini-4-hydrogen', 'low'], ['gemini-3.8-flash', 'low'], ['gemini-3.7-flash', 'low'],
+  ]) {
     const p = buildInteractionParams({ apiKey: 'unused', model, contents: 'Synthetic', config: { thinkingLevel: 'minimal' } });
-    assertEquals(p.generation_config?.thinking_level, model === 'gemini-3.5-flash-lite' ? 'minimal' : 'low');
+    assertEquals(p.generation_config?.thinking_level, expected);
+    const defaults = buildInteractionParams({ apiKey: 'unused', model, contents: 'Synthetic' });
+    assertEquals(defaults.generation_config?.thinking_level, 'low');
   }
 });
 

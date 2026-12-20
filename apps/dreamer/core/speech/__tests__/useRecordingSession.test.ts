@@ -9,6 +9,7 @@ import {
   ensureOfflineSttModel,
   getSpeechLocaleAvailability,
   startNativeSpeechSession,
+  supportsCaptureSessionIOS,
 } from '../nativeRecognition';
 import { isMicrophoneHeld } from '../microphoneHold';
 import { useRecordingSession, type RecordingSessionResult } from '../useRecordingSession';
@@ -42,6 +43,7 @@ jest.mock('../nativeRecognition', () => ({
   ensureOfflineSttModel: jest.fn().mockResolvedValue(false),
   isWebSpeechRecognitionAvailable: jest.fn().mockReturnValue(true),
   startNativeSpeechSession: jest.fn().mockResolvedValue(null),
+  supportsCaptureSessionIOS: jest.fn().mockResolvedValue(false),
 }));
 
 jest.mock('react-native', () => ({
@@ -94,6 +96,215 @@ describe('useRecordingSession', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  describe('Capture on iOS', () => {
+    beforeEach(() => {
+      (Platform as { OS: string }).OS = 'ios';
+      jest.mocked(AudioModule.getRecordingPermissionsAsync).mockResolvedValue({ granted: true } as never);
+      jest.useFakeTimers();
+    });
+    afterEach(() => { jest.useRealTimers(); });
+
+    it('can pause and resume the iOS capture session without touching app playback', async () => {
+      const { result } = renderHook(() => useRecordingSession({ ...defaultOptions, waitForListening: true }));
+      for (const word of ['Un bateau', 'sur la mer']) {
+        jest.mocked(supportsCaptureSessionIOS).mockResolvedValueOnce(true);
+        jest.mocked(startNativeSpeechSession).mockImplementationOnce(async (_, options) => {
+          expect(options?.iosUseCaptureSession).toBe(true);
+          options?.onListeningChange?.(true);
+          return {
+            usesCaptureSession: true,
+            stop: async () => ({ transcript: word }),
+            abort: jest.fn(),
+          };
+        });
+        await act(async () => {
+          await expect(result.current.startRecording('')).resolves.toEqual({ success: true });
+        });
+        expect(isMicrophoneHeld()).toBe(true);
+        await act(async () => {
+          await expect(result.current.stopRecording()).resolves.toMatchObject({ transcript: word });
+        });
+        expect(isMicrophoneHeld()).toBe(false);
+      }
+      expect(setAudioModeAsync).not.toHaveBeenCalled();
+    });
+
+    it('keeps a failed capture input distinct from disabled iOS Dictation', async () => {
+      const onDictationOff = jest.fn();
+      jest.mocked(supportsCaptureSessionIOS).mockResolvedValueOnce(true);
+      jest.mocked(startNativeSpeechSession).mockImplementationOnce(async (_, options) => {
+        options?.onEnd?.();
+        return {
+          usesCaptureSession: true,
+          stop: async () => ({ transcript: '', startedListening: false, errorCode: 'audio-capture' }),
+          abort: jest.fn(),
+        };
+      });
+      const { result } = renderHook(() => useRecordingSession({ ...defaultOptions, waitForListening: true, onDictationOff }));
+      await act(async () => {
+        await expect(result.current.startRecording('')).resolves.toMatchObject({ success: false, error: 'start_failed' });
+      });
+      expect(onDictationOff).not.toHaveBeenCalled();
+      expect(setAudioModeAsync).not.toHaveBeenCalled();
+      expect(isMicrophoneHeld()).toBe(false);
+    });
+
+    it.each([
+      ['interrupted', '', 'interrupted'],
+      ['audio-capture', '', 'interrupted'],
+      ['interrupted', 'Un bateau', undefined],
+    ] as const)('handles %s after the iOS start event with transcript "%s"', async (errorCode: string, transcript: string, error: string | undefined) => {
+      jest.mocked(supportsCaptureSessionIOS).mockResolvedValueOnce(true);
+      jest.mocked(startNativeSpeechSession).mockImplementationOnce(async (_, options) => {
+        options?.onListeningChange?.(true);
+        return {
+          usesCaptureSession: true,
+          stop: async () => ({ transcript, startedListening: true, errorCode }),
+          abort: jest.fn(),
+        };
+      });
+      const { result } = renderHook(() => useRecordingSession({ ...defaultOptions, waitForListening: true }));
+      await act(async () => {
+        await expect(result.current.startRecording('')).resolves.toEqual({ success: true });
+      });
+      await act(async () => {
+        await expect(result.current.stopRecording()).resolves.toEqual({ transcript, error });
+      });
+      expect(isMicrophoneHeld()).toBe(false);
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
+
+    it('distinguishes a live silent microphone from input, recovers and resets on the next tap', async () => {
+      const { result } = renderHook(() => useRecordingSession({ ...defaultOptions, waitForListening: true }));
+      const start = async () => {
+        let pending!: ReturnType<typeof result.current.startRecording>;
+        await act(async () => { pending = result.current.startRecording(''); });
+        const events = jest.mocked(startNativeSpeechSession).mock.calls.at(-1)?.[1];
+        await act(async () => {
+          events?.onListeningChange?.(true);
+          await pending;
+        });
+        return events;
+      };
+      const events = await start();
+      expect(result.current.speechInput).toBe('waiting');
+      act(() => { jest.advanceTimersByTime(4_000); });
+      expect(result.current.speechInput).toBe('silent');
+      expect(result.current.isRecording).toBe(true);
+      act(() => events?.onInputDetected?.());
+      expect(result.current.speechInput).toBe('detected');
+      await act(async () => { await result.current.stopRecording(); });
+      await start();
+      expect(result.current.speechInput).toBe('waiting');
+      await act(async () => { await result.current.stopRecording(); });
+      expect(isMicrophoneHeld()).toBe(false);
+    });
+
+    it('keeps startup pending until Apple signals readiness and accepts only one start', async () => {
+      const onNativeEnd = jest.fn();
+      const onListeningStart = jest.fn();
+      const { result } = renderHook(() => useRecordingSession({
+        ...defaultOptions, waitForListening: true, onNativeEnd, onListeningStart,
+      }));
+      let pending!: ReturnType<typeof result.current.startRecording>;
+      await act(async () => { pending = result.current.startRecording('Mon récit'); });
+      expect(result.current.isRecording).toBe(false);
+      expect(result.current.isSpeechListening).toBe(false);
+      await expect(result.current.startRecording('')).resolves.toMatchObject({ success: false });
+      expect(startNativeSpeechSession).toHaveBeenCalledTimes(1);
+      const events = jest.mocked(startNativeSpeechSession).mock.calls[0][1];
+      await act(async () => {
+        // A fast first phrase can already be in the native queue at the handoff.
+        events?.onPartial?.('Une île');
+        events?.onListeningChange?.(true);
+        await expect(pending).resolves.toEqual({ success: true });
+      });
+      expect(result.current.isRecording).toBe(true);
+      expect(result.current.isSpeechListening).toBe(true);
+      expect(onListeningStart).toHaveBeenCalledTimes(1);
+      expect(defaultOptions.onPartialTranscript).toHaveBeenCalledWith('Une île', { baseTranscript: 'Mon récit' });
+      events?.onEnd?.();
+      expect(onNativeEnd).toHaveBeenCalledTimes(1);
+      await act(async () => { await result.current.stopRecording(); });
+      expect(isMicrophoneHeld()).toBe(false);
+    });
+
+    it('ignores a late start after cancellation, even before the native handle has returned', async () => {
+      const onListeningStart = jest.fn();
+      const { result } = renderHook(() => useRecordingSession({
+        ...defaultOptions, waitForListening: true, onListeningStart,
+      }));
+      let finish!: (session: Awaited<ReturnType<typeof startNativeSpeechSession>>) => void;
+      jest.mocked(startNativeSpeechSession).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+      let pending!: ReturnType<typeof result.current.startRecording>;
+      await act(async () => { pending = result.current.startRecording('Mon récit'); });
+      await act(async () => {
+        await result.current.forceStopRecording('blur');
+        const events = jest.mocked(startNativeSpeechSession).mock.calls[0][1];
+        events?.onListeningChange?.(true);
+        events?.onPartial?.('Après le départ');
+        finish({ abort: jest.fn(), stop: jest.fn() });
+        await expect(pending).resolves.toEqual({ success: false, error: 'cancelled' });
+      });
+      expect(onListeningStart).not.toHaveBeenCalled();
+      expect(defaultOptions.onPartialTranscript).not.toHaveBeenCalled();
+      expect(isMicrophoneHeld()).toBe(false);
+    });
+
+    it('routes a refusal before session handoff to the Dictation sheet and permits retry', async () => {
+      const onNativeEnd = jest.fn();
+      const onDictationOff = jest.fn();
+      jest.mocked(startNativeSpeechSession).mockImplementationOnce(async (_locale, options) => {
+        options?.onEnd?.();
+        return {
+          stop: jest.fn().mockResolvedValue({ transcript: '', errorCode: 'service-not-allowed', startedListening: false }),
+          abort: jest.fn(),
+        };
+      });
+      const { result } = renderHook(() => useRecordingSession({
+        ...defaultOptions, waitForListening: true, onNativeEnd, onDictationOff,
+      }));
+      await act(async () => {
+        await expect(result.current.startRecording('Mon récit')).resolves.toEqual({ success: false, error: 'dictation_off' });
+      });
+      expect(onNativeEnd).not.toHaveBeenCalled();
+      expect(onDictationOff).toHaveBeenCalledTimes(1);
+      expect(isMicrophoneHeld()).toBe(false);
+      expect(result.current.isRecording).toBe(false);
+      expect(result.current.baseTranscriptRef.current).toBe('Mon récit');
+      jest.mocked(startNativeSpeechSession).mockImplementationOnce(async (_locale, options) => {
+        options?.onListeningChange?.(true);
+        return { stop: jest.fn().mockResolvedValue({ transcript: '' }), abort: jest.fn() };
+      });
+      await act(async () => {
+        await expect(result.current.startRecording('Mon récit')).resolves.toEqual({ success: true });
+        await result.current.stopRecording();
+      });
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
+
+    it.each(['timeout', 'blur', 'background'] as const)('releases an unresponsive microphone on %s', async (reason: 'timeout' | 'blur' | 'background') => {
+      const abort = jest.fn();
+      jest.mocked(startNativeSpeechSession).mockResolvedValueOnce({ stop: jest.fn(), abort });
+      const { result } = renderHook(() => useRecordingSession({ ...defaultOptions, waitForListening: true }));
+      let pending!: ReturnType<typeof result.current.startRecording>;
+      await act(async () => { pending = result.current.startRecording('Mon récit'); });
+      await act(async () => {
+        if (reason === 'timeout') await jest.advanceTimersByTimeAsync(10_000);
+        if (reason === 'blur') await result.current.forceStopRecording('blur');
+        if (reason === 'background') jest.mocked(AppState.addEventListener).mock.calls[0][1]('background');
+        await expect(pending).resolves.toEqual({
+          success: false, error: reason === 'timeout' ? 'start_failed' : 'cancelled',
+        });
+      });
+      expect(abort).toHaveBeenCalledTimes(1);
+      expect(setAudioModeAsync).toHaveBeenLastCalledWith({ allowsRecording: false });
+      expect(isMicrophoneHeld()).toBe(false);
+      expect(result.current.isRecording).toBe(false);
+      expect(Alert.alert).not.toHaveBeenCalled();
+    });
   });
 
   it('should initialize with isRecording false', () => {

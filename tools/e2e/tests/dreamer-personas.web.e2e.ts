@@ -66,14 +66,19 @@ if (process.env.E2E_PERSONAS === '1') {
 
   async function reopenAfterReload(screen: Screen, browser: Browser, query: string) {
     await browser.reload();
-    // Startup can resume the first capture intent or open Capture. Persistence
-    // means the entry is recoverable from Journal, not that its route is retained.
+    // Reload may restore a detail whose back destination is Today. Open
+    // Journal from there before checking that the saved entry is unique.
     const back = screen.getByTestId('btn.navigateJournal', { visible: true });
     const tab = screen.getByTestId('tab.journal', { visible: true });
     await expect(back.or(tab)).toBeVisible();
-    if (await back.isVisible()) { await back.scrollIntoView(); await back.tap(); }
-    else await tab.tap();
-    await screen.getByTestId('input.searchDreams', { visible: true }).fill(query);
+    const search = screen.getByTestId('input.searchDreams', { visible: true });
+    if (await back.isVisible()) {
+      await back.scrollIntoView();
+      await back.tap();
+      await expect(search.or(screen.getByTestId('screen.home', { visible: true }))).toBeVisible();
+    }
+    if (!(await search.isVisible())) await tab.tap();
+    await search.fill(query);
     const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
     await expect(entry).toHaveCount(1);
     await entry.tap();
@@ -134,7 +139,9 @@ if (process.env.E2E_PERSONAS === '1') {
     { agent: 'explorer', tags: ['personas', 'persona-explorer', 'reflection'] }, async ({ app, screen, browser, agent }) => {
       await startProfile(app, screen, browser, 'plus');
       await agent.act('Open a free-form conversation about your older dream titled The Infinite Library.');
-      const title = screen.getByText('The Infinite Library', { exact: true, visible: true });
+      // The fixed header repeats the title. Check the dream in the conversation itself.
+      const title = screen.getByTestId('component.chat.viewport', { visible: true })
+        .getByText('The Infinite Library', { exact: true, visible: true });
       await title.scrollIntoView();
       await expect(title).toBeVisible();
       const input = screen.getByTestId('chat.input.message', { visible: true });

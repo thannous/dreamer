@@ -1,3 +1,4 @@
+import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import React, { useMemo } from 'react';
 import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -28,7 +29,8 @@ export function CaptureReviewPanel({ text, source, disabled, onChange, onExit }:
       voiceSupported={false} autoFocus={false} onSwitchToVoice={() => {}}
       inputTestID="capture-review-text" inputAccessibilityLabel={t('recording.review.title')} />
     {answers.length ? (
-      <View style={[styles.context, { borderColor: theme.surface.border }]} testID="capture-review-answer-context">
+      <View style={styles.context} testID="capture-review-answer-context">
+        <JournalSeparator testID="capture.separator.context" />
         <Text accessibilityRole="header" style={[styles.contextTitle, { color: theme.text.primary }]}>{t('recording.review.context_title')}</Text>
         {answers.map((section, index) => (
           <View key={index} style={styles.contextPair}>
@@ -41,7 +43,7 @@ export function CaptureReviewPanel({ text, source, disabled, onChange, onExit }:
   </View>;
 }
 const styles = StyleSheet.create({
-  context: { marginTop: 16, marginBottom: 12, padding: 16, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, gap: 10 },
+  context: { marginTop: 16, marginBottom: 12, gap: 12 },
   contextTitle: { fontSize: 17, lineHeight: 24, fontWeight: '600' },
   contextHint: { fontSize: 14, lineHeight: 21 },
   contextPair: { gap: 4 },

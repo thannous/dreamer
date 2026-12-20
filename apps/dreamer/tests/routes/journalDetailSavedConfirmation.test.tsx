@@ -38,6 +38,7 @@ let mockQuotaStatus: { canAnalyze?: boolean; guestBootstrapStatus?: string } | n
 let mockCanAnalyzeNow = true;
 let mockQuotaLoading = false;
 const mockCanAnalyze = jest.fn(async () => true);
+const mockCheckPlus = jest.fn(async () => ({ tier: 'plus', isActive: true, serverConfirmed: true }));
 let mockTier: 'guest' | 'free' | 'plus' = 'free';
 let mockUser: { id: string } | null = { id: 'user-1' };
 const mockUpdateDream = jest.fn();
@@ -71,10 +72,17 @@ const mockToggleFavorite = jest.fn();
 const mockAnalyzeDream = jest.fn();
 const mockDeleteDream = jest.fn();
 const mockSetParams = jest.fn();
-let mockSearchParams: { id: string; returnTo?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string } = { id: '42', saved: '1' };
+const mockStoryScrollTo = jest.fn();
+let mockStorySize: (width: number, height: number) => void;
+let mockReadingFocused = true;
+let mockSearchParams: { id: string; fromSky?: string; storyY?: string; returnTo?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string } = { id: '42', saved: '1' };
 const mockCategorizeDream = jest.fn();
 const mockApplyDreamCategorization = jest.fn(async (_dream: unknown, _result: unknown) => undefined);
 let mockDreams: DreamAnalysis[] = [];
+
+const scrollReadingTo = (y: number) => {
+  fireEvent(screen.getByTestId('journal.detail.readingScroll'), Object.assign(new Event('scroll'), { contentOffset: { x: 0, y } }));
+};
 
 const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
   id: 42,
@@ -149,6 +157,7 @@ jest.mock('react-native', () => {
     AppState: { currentState: 'active', addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
     ActivityIndicator: () => <div role="progressbar" />,
     Alert: { alert: jest.fn() },
+    BackHandler: { addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
     Keyboard: {
       addListener: (event: string, listener: (event: MockKeyboardEvent) => void) => {
         const listeners = mockKeyboardListeners.get(event) ?? new Set();
@@ -166,10 +175,12 @@ jest.mock('react-native', () => {
     },
     Pressable: createElement('button'),
     ScrollView: React.forwardRef(function MockScrollView(
-      { children, ...props }: Record<string, any>,
+      { children, onContentSizeChange, ...props }: Record<string, any>,
       ref: React.ForwardedRef<unknown>,
     ) {
-      React.useImperativeHandle(ref, () => ({ scrollTo: jest.fn() }), []);
+      const reading = props.testID === 'journal.detail.readingScroll';
+      React.useImperativeHandle(ref, () => ({ scrollTo: reading ? mockStoryScrollTo : jest.fn() }), [reading]);
+      if (reading) mockStorySize = onContentSizeChange;
       return React.createElement('div', toDomProps(props), children);
     }),
     Share: { share: jest.fn() },
@@ -196,6 +207,7 @@ jest.mock('expo-router', () => ({
     setParams: mockSetParams,
   },
   useLocalSearchParams: () => mockSearchParams,
+  useIsFocused: () => mockReadingFocused,
 }));
 
 jest.mock('expo-haptics', () => ({
@@ -272,16 +284,9 @@ jest.mock('@/shared/ui/AtmosphericBackground', () => ({
 
 // The page's paper grain is decorative art; these journeys only need the page.
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
-// The prepared analysis has its own tests; this page's saved moment never shows it.
-jest.mock('@/apps/dreamer/features/journal/ui/AnalysisPreviewCard', () => ({
-  AnalysisPreviewCard: function Preview({ onOfferChange }: { onOfferChange: (holds: boolean) => void }) {
-    const { useEffect } = require('react') as typeof import('react');
-    useEffect(() => {
-      onOfferChange(true);
-      return () => onOfferChange(false);
-    }, [onOfferChange]);
-    return <div data-testid="component.analysisPreview" />;
-  },
+// Keep the real preview in the page so its order relative to the seal is exercised.
+jest.mock('@/apps/dreamer/features/analysis/preview', () => ({
+  fetchAnalysisPreview: async () => ({ state: 'available', preview: null, preparedAt: null, retryAt: null }),
 }));
 // Leafing through the journal is a gesture around the page; these journeys only need the page.
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
@@ -487,6 +492,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
     return ({
     canAnalyzeNow: mockCanAnalyzeNow,
     canAnalyze: mockCanAnalyze,
+    refreshSubscription: mockCheckPlus,
     canGenerateImageNow: true,
     tier: mockTier,
     usage: mockQuotaUsage,
@@ -537,6 +543,8 @@ const { default: JournalDetailScreen } = require('@/app/journal/[id]');
 describe('journal detail saved confirmation route', () => {
   beforeEach(() => {
     mockAnnounceForAccessibility.mockClear();
+    mockReadingFocused = true;
+    require('react-native').BackHandler.addEventListener.mockClear();
     mockThemeMode = 'dark';
     mockCategorizeDream.mockReset();
     mockHasAiConsent.mockReset();
@@ -545,12 +553,15 @@ describe('journal detail saved confirmation route', () => {
     mockRequestAiConsent.mockResolvedValue(true);
     mockApplyDreamCategorization.mockClear();
     mockSetParams.mockReset();
+    mockStoryScrollTo.mockClear();
     mockAnalyzeDream.mockReset();
+    mockCheckPlus.mockClear();
     mockTrackProductEvent.mockReset();
     mockCanAnalyzeNow = true;
     mockQuotaLoading = false;
     require('expo-router').router.push.mockClear();
     require('expo-router').router.back.mockClear();
+    require('expo-router').router.canGoBack.mockReset().mockReturnValue(false);
     require('expo-router').router.dismissTo.mockClear();
     mockCanAnalyze.mockReset().mockResolvedValue(true);
     mockUser = { id: 'user-1' };
@@ -685,6 +696,95 @@ describe('journal detail saved confirmation route', () => {
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
   });
 
+  it.each(['home', undefined])('pops a reading to its opener, including Today (%s)', (returnTo?: string) => {
+    const { router } = require('expo-router');
+    router.canGoBack.mockReturnValue(true);
+    mockSearchParams = { id: '42', returnTo };
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(router.dismissTo).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { params: { returnTo: 'home' }, destination: '/(tabs)' },
+    { params: {}, destination: '/(tabs)/journal' },
+  ])('uses the safe fallback $destination with no history or after visiting the sky', ({ params, destination }: { params: Partial<typeof mockSearchParams>; destination: string }) => {
+    const { router } = require('expo-router');
+    mockSearchParams = { id: '42', ...params };
+    const view = render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
+    expect(router.dismissTo).toHaveBeenCalledWith(destination);
+    router.dismissTo.mockClear();
+    router.canGoBack.mockReturnValue(true);
+    mockSearchParams = { ...mockSearchParams, fromSky: '1' };
+    view.rerender(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
+    expect(router.dismissTo).toHaveBeenCalledWith(destination);
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { returnTo: 'home', destination: '/(tabs)' },
+    { returnTo: undefined, destination: '/(tabs)/journal' },
+  ])('routes Android Back from a star to $destination only while the reading is focused', ({ returnTo, destination }: { returnTo?: string; destination: string }) => {
+    const { router } = require('expo-router');
+    const { BackHandler, Platform } = require('react-native');
+    Platform.OS = 'android';
+    router.canGoBack.mockReturnValue(true);
+    mockSearchParams = { id: '42', returnTo };
+    const view = render(<JournalDetailScreen />);
+    const listen = BackHandler.addEventListener;
+    expect(listen).not.toHaveBeenCalled();
+    mockSearchParams = { ...mockSearchParams, fromSky: '1' };
+    view.rerender(<JournalDetailScreen />);
+    expect(listen).toHaveBeenCalledWith('hardwareBackPress', expect.any(Function));
+    mockReadingFocused = false;
+    view.rerender(<JournalDetailScreen />);
+    expect(listen.mock.results[0].value.remove).toHaveBeenCalledTimes(1);
+    expect(listen).toHaveBeenCalledTimes(1);
+    mockReadingFocused = true;
+    view.rerender(<JournalDetailScreen />);
+    expect(listen).toHaveBeenCalledTimes(2);
+    expect(listen.mock.calls[1][1]()).toBe(true);
+    expect(router.dismissTo).toHaveBeenCalledWith(destination);
+    expect(router.back).not.toHaveBeenCalled();
+    view.unmount();
+    expect(listen.mock.results[1].value.remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns to Today when a pending analysis prompt reappears during a reading', async () => {
+    const { router } = require('expo-router');
+    router.canGoBack.mockReturnValue(true);
+    mockSearchParams = { id: '42', returnTo: 'home' };
+    mockPendingRecordingIntent = { savedDreamId: 42, phase: 'analysis_confirmation' };
+    render(<JournalDetailScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal)); });
+    expect(mockTransitionOnboarding).toHaveBeenCalledWith({ type: 'CLEAR_PENDING_INTENT' });
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(router.dismissTo).not.toHaveBeenCalled();
+  });
+
+  it('keeps the Journal as the destination after capture even if a previous screen exists', () => {
+    const { router } = require('expo-router');
+    router.canGoBack.mockReturnValue(true);
+    mockSearchParams = { id: '42', saved: '1' };
+    mockDreams = [buildDream({ imageUrl: 'https://example.test/painting.webp' })];
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
+    expect(router.dismissTo).toHaveBeenCalledWith('/(tabs)/journal');
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
+  it('carries Today through the visit to the star even at the top of the reading', () => {
+    mockSearchParams = { id: '42', returnTo: 'home' };
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.SavedDreamStar));
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith({
+      pathname: '/(tabs)/statistics', params: expect.objectContaining({ star: '42', storySource: 'home' }),
+    });
+  });
+
   it('pops a detail opened in Trends without sending a new star or changing tabs', () => {
     const { router } = require('expo-router');
     router.canGoBack.mockReturnValueOnce(true);
@@ -707,7 +807,10 @@ describe('journal detail saved confirmation route', () => {
     mockPendingRecordingIntent = { savedDreamId: 42, phase: 'analysis_confirmation' };
     render(<JournalDetailScreen />);
     const star = screen.getByTestId(TID.Button.SavedDreamStar);
-    expect(screen.getByTestId(TID.Component.SavedDreamMoment).contains(star)).toBe(true);
+    const seal = screen.getByTestId(TID.Component.SavedDreamMoment);
+    expect(seal.contains(star)).toBe(false);
+    expect(seal.contains(screen.getByTestId('component.savedDream.sealDate'))).toBe(true);
+    expect(screen.getByTestId(TID.Button.DreamShareSeal).compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(star.contains(screen.getByTestId(TID.Button.DreamDetailPrimaryCta))).toBe(false);
     await act(async () => { fireEvent.click(star); });
     expect(mockTransitionOnboarding).toHaveBeenCalledWith({ type: 'CLEAR_PENDING_INTENT' });
@@ -718,13 +821,65 @@ describe('journal detail saved confirmation route', () => {
     expect(mockRequestAiConsent).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { dreamType: 'Unknown', theme: 'mystical', label: 'dream.theme.mystical' },
+    { dreamType: 'Lucid Dream', theme: undefined, label: 'dream.type.lucid' },
+    { dreamType: 'Symbolic Dream', theme: undefined, label: '' },
+  ] as const)('uses the dated seal and share action for an unread $dreamType story', ({ dreamType, theme, label }: Pick<DreamAnalysis, 'dreamType' | 'theme'> & { label: string }) => {
+    mockSearchParams = { id: '42' };
+    mockDreams = [buildDream({ dreamType, theme })];
+    render(<JournalDetailScreen />);
+    const seal = screen.getByTestId(TID.Component.SavedDreamMoment);
+    const share = screen.getByTestId(TID.Button.DreamShareSeal);
+    const star = screen.getByTestId(TID.Button.SavedDreamStar);
+    expect(screen.getByTestId(TID.Component.TranscriptCard).compareDocumentPosition(seal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(seal.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(share.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(star.compareDocumentPosition(screen.getByTestId('dream.personal-notes')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(seal.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe([label, '3 septembre 2026 · 07:12'].filter(Boolean).join(', '));
+    expect(screen.queryByText('journal.badge.unanalyzed')).toBeNull();
+    expect(screen.queryByText('dream.type.unknown')).toBeNull();
+    expect(screen.queryByTestId(TID.Component.DreamDetailReadingZone)).toBeNull();
+    expect(screen.queryByTestId(TID.Component.DreamDetailReflectionZone)).toBeNull();
+    expect(screen.queryByTestId(TID.Component.DreamSymbolConstellation)).toBeNull();
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
   it('keeps the path to the sky on a reopened page without replaying the arrival', () => {
     mockSearchParams = { id: '42' };
     render(<JournalDetailScreen />);
-    expect(screen.queryByTestId(TID.Component.SavedDreamMoment)).toBeNull();
+    expect(screen.getByTestId(TID.Component.SavedDreamMoment)).toBeTruthy();
+    expect(mockAnnounceForAccessibility).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId(TID.Button.SavedDreamStar));
     expect(require('expo-router').router.dismissTo).toHaveBeenCalledTimes(1);
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
+  it('sends the reading position with the exact star on a reopened page', () => {
+    mockSearchParams = { id: '42' };
+    mockDreams = [buildDream({ remoteId: 31 })];
+    render(<JournalDetailScreen />);
+    // Pass the threshold that reveals the action dock, then stop beside the star.
+    for (const y of [100, 725.2]) {
+      scrollReadingTo(y);
+    }
+    fireEvent.click(screen.getByTestId(TID.Button.SavedDreamStar));
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith({
+      pathname: '/(tabs)/statistics', params: { star: '42', remoteId: '31', clientRequestId: 'persisted-original-42', storyY: '725' },
+    });
+  });
+
+  it('restores the reading position once after returning from the sky, without replaying the save', () => {
+    mockSearchParams = { id: '42', storyY: '725', fromSky: '1' };
+    render(<JournalDetailScreen />);
+    expect(screen.getByTestId(TID.Component.SavedDreamMoment)).toBeTruthy();
+    expect(mockAnnounceForAccessibility).not.toHaveBeenCalled();
+    act(() => { mockStorySize(390, 2400); mockStorySize(390, 2500); });
+    expect(mockStoryScrollTo).toHaveBeenCalledTimes(1);
+    expect(mockStoryScrollTo).toHaveBeenCalledWith({ y: 725, animated: false });
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith('/(tabs)/journal');
   });
 
   it.each(['saved', 'reopened'])('keeps the star of a %s dream when the weekly preview holds the Plus offer', async (visit: string) => {
@@ -733,9 +888,15 @@ describe('journal detail saved confirmation route', () => {
     mockQuotaStatus = {};
     mockQuotaUsage = { analysis: { used: 3, limit: 3, remaining: 0 } };
     render(<JournalDetailScreen />);
-    expect(screen.getByTestId('component.analysisPreview')).toBeTruthy();
+    const invite = await screen.findByTestId(TID.Button.AnalysisPreviewPrepare);
     const star = screen.getByTestId(TID.Button.SavedDreamStar);
-    expect(Boolean(screen.queryByTestId(TID.Component.SavedDreamMoment)?.contains(star))).toBe(visit === 'saved');
+    const ordered = [screen.getByTestId(TID.Component.TranscriptCard), invite,
+      screen.getByTestId(TID.Component.SavedDreamMoment), screen.getByTestId(TID.Button.DreamShareSeal),
+      star, screen.getByTestId('dream.personal-notes')];
+    for (let i = 1; i < ordered.length; i++) {
+      expect(ordered[i - 1].compareDocumentPosition(ordered[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(mockAnnounceForAccessibility).toHaveBeenCalledTimes(visit === 'saved' ? 1 : 0);
     await act(async () => { fireEvent.click(star); });
     expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith(
       expect.objectContaining({ pathname: '/(tabs)/statistics', params: expect.objectContaining({ star: '42' }) }),
@@ -1078,6 +1239,35 @@ describe('journal detail saved confirmation route', () => {
     expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
   });
 
+  it('checks activation before retrying when free quotas reject a purchase return shown as Plus', async () => {
+    const { QuotaError, QuotaErrorCode } = require('@/apps/dreamer/features/quota/errors');
+    mockTier = 'plus';
+    requestAnalysisReturnRoute({ dreamId: '42', dreamClientRequestId: 'persisted-original-42', dreamOwnerId: 'user-1' }, 'user-1');
+    mockSearchParams = { id: '42', analyzeAfterPurchase: '1', analysisOwnerId: 'user-1' };
+    mockAnalyzeDream.mockImplementationOnce(async () => {
+      throw new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'free');
+    });
+    render(<JournalDetailScreen />);
+    expect((await screen.findByRole('alert')).textContent).toContain('journal.detail.verify_plus');
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+    expect(mockCheckPlus).not.toHaveBeenCalled();
+    mockCheckPlus
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ tier: 'plus', isActive: true, serverConfirmed: false })
+      .mockResolvedValueOnce({ tier: 'free', isActive: false, serverConfirmed: true });
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      await act(async () => { fireEvent.click(screen.getByText('Notice retry')); });
+      expect(mockCheckPlus).toHaveBeenCalledTimes(attempt);
+      expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('alert').textContent).toContain('journal.detail.verify_plus');
+    }
+    await act(async () => { fireEvent.click(screen.getByText('Notice retry')); });
+    expect(mockCheckPlus).toHaveBeenCalledTimes(4);
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(2);
+    expect(require('expo-router').router.push).not.toHaveBeenCalled();
+    expect(mockUpdateDream).not.toHaveBeenCalled();
+  });
+
   it('shows analysis in progress on the detail while the purchased analysis is running', async () => {
     mockTier = 'plus';
     requestAnalysisReturnRoute({ dreamId: '42', dreamClientRequestId: 'persisted-original-42', dreamOwnerId: 'user-1' }, 'user-1');
@@ -1100,6 +1290,9 @@ describe('journal detail saved confirmation route', () => {
     mockDreams = [buildDream({ isAnalyzed: true, analysisStatus: 'done',
       interpretation: 'Previous reading', analyzedAt: 1_700_000_000_000, analysisTranscriptHash: 'v1:00000000' })];
     await act(async () => { render(<JournalDetailScreen />); });
+    // On a reopened dream, the action appears once the reader scrolls past the cover.
+    expect(screen.queryByTestId(TID.Button.AnalysisStaleCta)).toBeNull();
+    scrollReadingTo(725);
     const action = screen.getByTestId(TID.Button.AnalysisStaleCta);
     expect(action.textContent).toContain(tier === 'plus' ? 'journal.detail.stale.cta' : 'journal.detail.analyze_with_plus');
     // The banner says the previous analysis stays; the card only names what updating needs (2026-10-29).
@@ -1127,6 +1320,7 @@ describe('journal detail saved confirmation route', () => {
     mockDreams = [staleDream];
     mockSearchParams = { id: '42' };
     await act(async () => { render(<JournalDetailScreen />); });
+    scrollReadingTo(725);
     expect(await screen.findByTestId(TID.Component.AnalysisStaleBanner)).toBeTruthy();
 
     await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.AnalysisStaleDismiss)); });
@@ -1135,6 +1329,7 @@ describe('journal detail saved confirmation route', () => {
 
     cleanup();
     await act(async () => { render(<JournalDetailScreen />); });
+    scrollReadingTo(725);
     await waitFor(() => expect(screen.getByTestId(TID.Button.AnalysisStaleCta)).toBeTruthy());
     expect(screen.queryByTestId(TID.Component.AnalysisStaleBanner)).toBeNull();
   });
@@ -1436,32 +1631,40 @@ describe('journal detail saved confirmation route', () => {
     expect(screen.queryByText('An internet connection is required to resolve this sync conflict.')).toBeNull();
   });
 
-  it('offers share between the seal and the reading, only once the reading is complete', () => {
+  it('closes the reading with the seal and share action even without a question or symbols', () => {
     mockDreams = [buildDream()];
     const view = render(<JournalDetailScreen />);
-    expect(screen.queryByTestId(TID.Button.DreamShareSeal)).toBeNull();
+    expect(screen.getByTestId(TID.Button.DreamShareSeal)).toBeTruthy();
 
     mockDreams = [buildDream({ analysisStatus: 'done', isAnalyzed: true, interpretation: 'Reflection' })];
     view.rerender(<JournalDetailScreen />);
     const share = screen.getByTestId(TID.Button.DreamShareSeal);
     const reading = screen.getByTestId(TID.Component.DreamDetailReadingZone);
-    expect(share.compareDocumentPosition(reading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const seal = screen.getByTestId(TID.Component.SavedDreamMoment);
+    expect(reading.contains(seal)).toBe(true);
+    expect(reading.contains(share)).toBe(true);
+    expect(screen.getByTestId('component.dreamDetail.interpretation').compareDocumentPosition(seal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(seal.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mockAnnounceForAccessibility).toHaveBeenCalledTimes(1);
+    expect(reading.compareDocumentPosition(screen.getByTestId(TID.Button.SavedDreamStar)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect((share as HTMLButtonElement).disabled).toBe(
       (screen.getByTestId(TID.Button.DreamShare) as HTMLButtonElement).disabled);
   });
 
-  it('keeps a copied opening in the story only, including after expanding a long entry', () => {
+  it('shows the whole long story at once and keeps its copied opening out of the heading', () => {
     mockSearchParams = { id: '42' };
     const title = 'The lake behind the red gate';
     const transcript = title + ' was blue.'.repeat(45) + ' We went home.';
     mockDreams = [buildDream({ title, transcript, analysisStatus: 'done', isAnalyzed: true, interpretation: 'Reflection' })];
     render(<JournalDetailScreen />);
-    expect(screen.getByTestId(TID.Component.MetadataCard).textContent).not.toContain(title);
+    const heading = screen.getByTestId(TID.Component.MetadataCard);
+    expect(heading.textContent).not.toContain(title);
+    expect(heading.textContent?.match(/3 sept\./g)).toHaveLength(1);
+    expect(heading.textContent).toContain('07:12');
     const story = screen.getByTestId(TID.Component.TranscriptCard);
     expect(story.textContent).toContain(title);
-    expect(story.textContent).not.toContain('We went home.');
-    fireEvent.click(screen.getByTestId('btn.dreamDetail.story.readMore'));
     expect(story.textContent).toContain('We went home.');
+    expect(screen.queryByTestId('btn.dreamDetail.story.readMore')).toBeNull();
     fireEvent.click(screen.getByTestId(TID.Button.EditDream));
     expect((screen.getByTestId(TID.Input.DreamTitle) as HTMLInputElement).value).toBe(title);
     expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe(transcript);
@@ -1508,19 +1711,23 @@ describe('journal detail saved confirmation route', () => {
     const caption = 'On a red bird above a forest.';
     mockDreams = [buildDream({ isAnalyzed: true, analysisStatus: 'done', interpretation: 'Reflection', shareableQuote: caption, promptVersion: 'analysis-2026-09-17.poetic1' })];
     const view = render(<JournalDetailScreen />);
-    expect(screen.getByText(caption, { exact: false })).toBeTruthy();
+    const quote = screen.getByTestId(TID.Text.DreamDetailQuote);
+    expect(quote.textContent).toContain(caption);
+    expect(screen.getByTestId(TID.Component.MetadataCard).compareDocumentPosition(quote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(quote.compareDocumentPosition(screen.getByTestId(TID.Component.SavedDreamMoment)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('journal.detail.quote_attribution')).toBeTruthy();
     view.unmount();
     mockDreams = [buildDream({ isAnalyzed: true, analysisStatus: 'done', interpretation: 'Reflection', shareableQuote: '  ' })];
     render(<JournalDetailScreen />);
-    expect(screen.queryByText(caption, { exact: false })).toBeNull();
+    expect(screen.queryByTestId(TID.Text.DreamDetailQuote)).toBeNull();
     expect(screen.queryByText('journal.detail.quote_attribution')).toBeNull();
   });
 
   it('keeps a legacy excerpt without falsely attributing it to Noctalia', () => {
     mockDreams = [buildDream({ isAnalyzed: true, analysisStatus: 'done', interpretation: 'Reflection', shareableQuote: 'I flew over a quiet city' })];
     render(<JournalDetailScreen />);
-    expect(screen.getByTestId(TID.Component.DreamDetailReadingZone).textContent).toContain('I flew over a quiet city');
+    expect(screen.getByTestId(TID.Text.DreamDetailQuote).textContent).toContain('I flew over a quiet city');
+    expect(screen.getByTestId(TID.Component.DreamDetailReadingZone).textContent).not.toContain('I flew over a quiet city');
     expect(screen.queryByText('journal.detail.quote_attribution')).toBeNull();
   });
 
@@ -1532,7 +1739,7 @@ describe('journal detail saved confirmation route', () => {
 
     expect(screen.getAllByText(title)).toHaveLength(1);
     const date = screen.getByText('3 sept. · 07:12');
-    expect(screen.getByText(title).compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(date.compareDocumentPosition(screen.getByText(title)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.JournalIllustrationExpand)); });
     expect(screen.getByTestId(TID.Modal.JournalIllustrationFullscreen)).toBeTruthy();
@@ -1550,6 +1757,9 @@ describe('journal detail saved confirmation route', () => {
       analysisStatus: 'done',
       interpretation: 'A quiet reflection',
       imageGenerationFailed: !withImage,
+      shareableQuote: 'The water remembered the stars.',
+      emotions: [{ name: 'Calm', insight: 'The lake was peaceful.' }],
+      reflectionQuestions: ['What did the water reflect?'],
       symbols: [{ name: 'Lake', meaning: 'Stillness' }],
       imageUrl: withImage ? 'https://example.com/dream.webp' : undefined,
     })];
@@ -1560,15 +1770,53 @@ describe('journal detail saved confirmation route', () => {
     const before = (first: Element, second: Element) => {
       expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     };
+    const quote = screen.getByTestId(TID.Text.DreamDetailQuote);
+    before(screen.getByTestId(TID.Component.MetadataCard), quote);
+    before(quote, narrative);
+    const seal = screen.getByTestId(TID.Component.SavedDreamMoment);
+    const share = screen.getByTestId(TID.Button.DreamShareSeal);
+    expect(seal.contains(screen.getByTestId('component.savedDream.sealDate'))).toBe(true);
+    expect(seal.contains(screen.getByTestId('component.savedDream.sealLegend'))).toBe(true);
     before(narrative, reading);
-    const list = screen.queryByTestId('btn.dreamDetail.symbolList');
-    if (list) fireEvent.click(list);
+    const reflection = screen.getByTestId(TID.Component.DreamDetailReflectionZone);
+    const constellation = screen.getByTestId(TID.Component.DreamSymbolConstellation);
+    const list = screen.getByTestId('btn.dreamDetail.symbolList');
+    const emotion = screen.getByText('The lake was peaceful.');
+    before(screen.getByTestId('component.dreamDetail.interpretation'), emotion);
+    before(emotion, seal);
+    before(seal, share);
+    before(share, reflection);
+    before(reflection, constellation);
+    before(constellation, list);
+    fireEvent.click(list);
     expect(reading.textContent).toContain('Stillness');
+    const star = screen.getByTestId(TID.Button.SavedDreamStar);
+    before(screen.getByText('Stillness'), star);
+    before(star, screen.getByTestId('dream.personal-notes'));
     if (withImage) before(illustration, reading);
     else {
       before(narrative, illustration);
     }
   });
+
+  it.each([[], ['Why the lake?', 'What came next?']].map(questions => ({ questions })))(
+    'keeps symbols after the reading when the list replaces the constellation ($questions)', ({ questions }: { questions: string[] }) => {
+      mockSearchParams = { id: '42' };
+      mockDreams = [buildDream({
+        isAnalyzed: true, analysisStatus: 'done', interpretation: 'A quiet reflection',
+        reflectionQuestions: questions,
+        symbols: ['Lake', 'Forest', 'Train', 'Castle', 'Bird', 'Key'].map(name => ({ name, meaning: name + ' meaning' })),
+      })];
+      render(<JournalDetailScreen />);
+      expect(screen.queryByTestId(TID.Component.DreamSymbolConstellation)).toBeNull();
+      const share = screen.getByTestId(TID.Button.DreamShareSeal);
+      const lastLine = questions.length ? screen.getByTestId(TID.Component.DreamDetailReflectionZone) : share;
+      if (questions.length) expect(share.compareDocumentPosition(lastLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(lastLine.compareDocumentPosition(screen.getByText('Lake meaning')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const star = screen.getByTestId(TID.Button.SavedDreamStar);
+      expect(screen.getByText('Key meaning').compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    },
+  );
 
   it('keeps illustration retry available after a Plus illustration fails', () => {
     mockTier = 'plus';

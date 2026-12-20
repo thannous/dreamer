@@ -452,8 +452,7 @@ test('a guest can leave a personal note, return to its draft and save it', {
   const note = screen.getByTestId('dream.note.input', { visible: true });
   const draft = 'Au réveil, la lumière était dorée. 🌙';
   await note.fill(draft);
-  const done = screen.getByTestId('dream.note.dismissKeyboard', { visible: true });
-  if (await done.count()) await tapWhenStill(done);
+  await expect(screen.getByTestId('dream.note.dismissKeyboard')).toHaveCount(0);
   // From the editor, scroll the reading to its top. A half-visible header under the
   // iOS status bar receives a scroll-to-top gesture instead of the Back tap.
   const frame = await screen.getByTestId('screen.dreamDetail', { visible: true }).boundingBox();
@@ -490,8 +489,7 @@ test('Dreamer release guest reads its first dream and asks one question that sur
   await billingTap(screen, 'btn.saveDream');
   // A guest's first dream is read at once, unasked; iOS first asks to share it with the AI.
   await acceptAiConsent(screen, platform);
-  // The first guest reading keeps the story first. Its interpretation can briefly
-  // enter the viewport during layout, then settle below the symbols (#990).
+  // The first guest reading keeps the story before the interpretation. Wait for the dock to settle.
   await expect(screen.getByTestId('text.dreamDetail.actionTitle', { visible: true }))
     .toHaveText(/^(Discuss this dream|Discuter de ce rêve)$/);
   const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });

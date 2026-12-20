@@ -30,7 +30,7 @@ async function openFirstDream(page: Page) {
 
 /** Sends free-chat messages on the open dream until the 10-exchange limit banner shows. */
 async function reachChatLimit(page: Page) {
-  await page.getByTestId('component.transcriptCard').scrollIntoViewIfNeeded();
+  await page.getByTestId('component.dreamDetail.readingZone').scrollIntoViewIfNeeded();
   await page.getByTestId('component.dreamDetail.actionCard').click();
   await page.getByTestId('btn.dreamCategory.freeChat').click();
   const input = page.getByTestId('chat.input.message');

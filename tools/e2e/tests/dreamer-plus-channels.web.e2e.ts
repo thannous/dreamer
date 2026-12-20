@@ -125,8 +125,8 @@ test('an analyzed dream offers Plus once the included analyses are used', async 
 test('the chat message limit opens the Plus offer for a free account', async ({ page }) => {
   await selectProfile(page, 'existing');
   await openDream(page, 'The Infinite Library');
-  // Below the plate, the seal and the reading (PR #358), the story brings its action into the dock.
-  await page.getByTestId('component.transcriptCard').scrollIntoViewIfNeeded();
+  // The story can already be visible. Scrolling to the analysis reveals the dock.
+  await page.getByTestId('component.dreamDetail.readingZone').scrollIntoViewIfNeeded();
   await page.getByTestId('component.dreamDetail.actionCard').click();
   await page.getByTestId('btn.dreamCategory.freeChat').click();
   const input = page.getByTestId('chat.input.message');
@@ -168,7 +168,7 @@ test('the chat message limit opens the Plus offer for a free account', async ({ 
 test('a Plus subscriber chats with no message count', async ({ page }) => {
   await selectProfile(page, 'plus');
   await openDream(page, 'The Infinite Library');
-  await page.getByTestId('component.transcriptCard').scrollIntoViewIfNeeded();
+  await page.getByTestId('component.dreamDetail.readingZone').scrollIntoViewIfNeeded();
   await page.getByTestId('component.dreamDetail.actionCard').click();
   await page.getByTestId('btn.dreamCategory.freeChat').click();
   const input = page.getByTestId('chat.input.message');

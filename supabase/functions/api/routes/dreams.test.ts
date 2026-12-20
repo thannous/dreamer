@@ -205,7 +205,7 @@ Deno.test('categorization runs on Claude Haiku at low effort and fails closed on
 
 for (const { provider, key, host, aiConsentVersion } of [
   { provider: 'claude', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', aiConsentVersion: undefined },
-  { provider: 'hydrogen', key: 'GEMINI_API_KEY', host: 'generativelanguage.googleapis.com', aiConsentVersion: 3 },
+  { provider: 'gemini', key: 'GEMINI_API_KEY', host: 'generativelanguage.googleapis.com', aiConsentVersion: 3 },
 ]) Deno.test(provider + ' failure refunds only its synchronous reservation and a missing key spends none', async () => {
   const originalFetch = globalThis.fetch;
   const previous = Deno.env.get(key);
@@ -215,6 +215,7 @@ for (const { provider, key, host, aiConsentVersion } of [
     const request = new Request(input, init);
     const url = new URL(request.url);
     if (url.hostname === host) {
+      if (provider === 'gemini') assertEquals((await request.json()).model, 'gemini-helium');
       calls.push(provider);
       return new Response('{}', { status: 429, headers: { 'Content-Type': 'application/json' } });
     }

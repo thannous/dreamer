@@ -130,8 +130,11 @@ test('a guest gets a first dream bonus, then two monthly readings and illustrati
 
   await newDream(page);
   expect((await saveDream(page, stories[3])).asked).toBe(false);
-  await expect(page.getByText('Your included analyses are used up. A free account unlocks new analyses.', { exact: true })
-    .filter({ visible: true })).toBeVisible({ timeout: 60_000 });
+  // The local server supplies the renewal date. The generic exhausted copy is only a fallback.
+  const balance = page.getByTestId('text.dreamDetail.actionMessage').filter({ visible: true });
+  await expect(balance).toHaveText(/^Analyses left · 0 of 2 · Renews on \S.+$/, { timeout: 60_000 });
+  await expect(page.getByTestId('btn.savedDream.discoverPlus').filter({ visible: true })).toBeEnabled();
+  await expectMonthlyUsage(guestApi, 2);
   await expect(page.getByTestId('btn.dream.primaryCta').filter({ visible: true })).toContainText('Create account');
   expect(guestApi.calls.filter(call => call.route === 'analyzeDream')).toHaveLength(3);
   expect(guestApi.calls.filter(call => call.route === 'image-jobs')).toHaveLength(3);

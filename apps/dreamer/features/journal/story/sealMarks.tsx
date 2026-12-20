@@ -383,6 +383,8 @@ export function SealLegend({ text, reduced, from = DREAM_STORY.sealContact, stil
           {unmeasured.map((glyph) => (
             <Text key={glyph} allowFontScaling={false} className={`absolute ${letterClass}`} style={{ lineHeight: LEGEND_LINE }}
               onLayout={({ nativeEvent: { layout } }) => {
+                // A hidden tab can report an empty box. Keep measuring until it is visible.
+                if (layout.width === 0 && layout.height === 0) return;
                 glyphWidths.set(glyph, layout.width);
                 if (legendFaceLoaded()) settledGlyphs.add(glyph);
                 setWidths((current) => (current[glyph] === layout.width ? current : { ...current, [glyph]: layout.width }));

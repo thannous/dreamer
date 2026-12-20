@@ -117,7 +117,7 @@ function getPreferenceOptionIcon(kind: PreferenceKind, value: string) {
   if (kind === 'journal') {
     return value === 'compact'
       ? 'list.bullet.rectangle.fill' as const
-      : 'book.closed.fill' as const;
+      : 'rectangle.stack.fill' as const;
   }
   return 'globe' as const;
 }
@@ -184,6 +184,7 @@ function PreferenceSheet<T extends string>({
                 accessibilityLabel={option.label}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: option.current, disabled: controller.saving }}
+                {...(Platform.OS === 'web' ? { 'aria-checked': option.current } : {})}
                 disabled={controller.saving}
                 key={option.value}
                 onPress={selectOption}
@@ -337,33 +338,28 @@ export function SettingsFieldGroup({
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const noctalia = getNoctaliaDesignTokens(colors, mode);
-  const { theme, language } = useSettingsPreferences();
+  const { theme, language, journalLayout } = useSettingsPreferences();
   const notifications = useNotificationSettingsController();
   const sounds = useSignatureSoundsPreference();
   const { releases } = installedReleaseNotes();
   const [showHistory, setShowHistory] = useState(false);
-  const [themeSheetVisible, setThemeSheetVisible] = useState(false);
-  const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
+  const [openPreference, setOpenPreference] = useState<PreferenceKind | null>(null);
   const [activeTimePicker, setActiveTimePicker] = useState<'weekday' | 'weekend' | null>(null);
   const weekdayPickerVisible = activeTimePicker !== null;
   const setWeekdayPickerVisible = (visible: boolean) => setActiveTimePicker(visible ? 'weekday' : null);
 
   useEffect(() => {
-    if (
-      Platform.OS !== 'android' ||
-      (!themeSheetVisible && !languageSheetVisible)
-    ) {
+    if (Platform.OS !== 'android' || !openPreference) {
       return;
     }
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (languageSheetVisible) setLanguageSheetVisible(false);
-      else setThemeSheetVisible(false);
+      setOpenPreference(null);
       return true;
     });
 
     return () => subscription.remove();
-  }, [languageSheetVisible, themeSheetVisible]);
+  }, [openPreference]);
 
   const { weekdayEnabled, weekdayTime, weekendEnabled, weekendTime } = notifications.settings;
   const activePickerTime =
@@ -413,9 +409,17 @@ export function SettingsFieldGroup({
               icon="sun.max.fill"
               label={theme.title}
               noctalia={noctalia}
-              onPress={() => setThemeSheetVisible(true)}
+              onPress={() => setOpenPreference('theme')}
               testID="settings-theme-choice"
               value={theme.currentLabel}
+            />
+            <PreferenceRow
+              icon="book.closed.fill"
+              label={journalLayout.title}
+              noctalia={noctalia}
+              onPress={() => setOpenPreference('journal')}
+              testID="settings-journal-layout-choice"
+              value={journalLayout.currentLabel}
             />
             {/* The web plays no signature sound, so it offers no switch for them. */}
             {Platform.OS !== 'web' ? (
@@ -454,7 +458,7 @@ export function SettingsFieldGroup({
               isLast={!onReplayOnboarding && !onRateApp}
               label={language.title}
               noctalia={noctalia}
-              onPress={() => setLanguageSheetVisible(true)}
+              onPress={() => setOpenPreference('language')}
               testID="settings-language-choice"
               value={language.currentLabel}
             />
@@ -692,16 +696,23 @@ export function SettingsFieldGroup({
       )}
       <PreferenceSheet
         controller={theme}
-        isPresented={themeSheetVisible}
+        isPresented={openPreference === 'theme'}
         kind="theme"
-        onDismiss={() => setThemeSheetVisible(false)}
+        onDismiss={() => setOpenPreference(null)}
         testID="settings-theme-choice"
       />
       <PreferenceSheet
+        controller={journalLayout}
+        isPresented={openPreference === 'journal'}
+        kind="journal"
+        onDismiss={() => setOpenPreference(null)}
+        testID="settings-journal-layout-choice"
+      />
+      <PreferenceSheet
         controller={language}
-        isPresented={languageSheetVisible}
+        isPresented={openPreference === 'language'}
         kind="language"
-        onDismiss={() => setLanguageSheetVisible(false)}
+        onDismiss={() => setOpenPreference(null)}
         testID="settings-language-choice"
       />
 

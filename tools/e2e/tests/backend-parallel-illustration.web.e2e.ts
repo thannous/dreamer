@@ -21,6 +21,7 @@ test('a first Dreamer reading publishes its parallel illustration', async ({ app
   const statusResponse = page.waitForResponse(async (response) => {
     return isWorkflowStatus(response) && (await response.json()).status === 'succeeded';
   });
+  await page.getByTestId('component.dreamDetail.savedMoment').scrollIntoViewIfNeeded();
   await page.getByTestId('btn.dream.primaryCta').click();
   await page.getByTestId('modal.aiConsent').getByTestId('btn.aiConsent.accept').click();
 

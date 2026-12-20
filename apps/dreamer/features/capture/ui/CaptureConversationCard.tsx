@@ -1,3 +1,5 @@
+import { captureWritingSurface } from './captureWritingSurface';
+import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Keyboard, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
@@ -41,7 +43,8 @@ function Told({ motion, className, testID, children }: {
  * everything fades in together, without travel.
  */
 export function CaptureConversationCard(props: Props) {
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const field = captureWritingSurface(mode, ambience);
   const tokens = getNoctaliaDesignTokens(colors, mode);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
@@ -68,7 +71,7 @@ export function CaptureConversationCard(props: Props) {
 
   const saveDisabled = props.disabled || props.pending || !props.text.trim() || editing;
   const saveLabel = props.saveLabel ?? t('recording.button.save_dream');
-  return <Told motion={motion.card} testID="capture-review-card" className="w-full gap-4 rounded-2xl border border-line bg-ink-raised px-5 pb-5 pt-4">
+  return <Told motion={motion.card} testID="capture-review-card" className="w-full gap-4 px-2 pb-5 pt-4">
     <View className="flex-row items-start gap-2">
       <View className="flex-1 gap-2">
         <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
@@ -99,8 +102,8 @@ export function CaptureConversationCard(props: Props) {
       testID="capture-review-text" accessibilityLabel={t('recording.review.title')}
       value={props.text} onChangeText={props.onChange} multiline autoFocus editable={!props.disabled}
       maxLength={getDreamTextInputLimit(props.text.length)}
-      className="max-h-[260px] min-h-[120px] rounded-[10px] border border-line p-2.5 font-serif text-[17px] leading-7 text-ivory"
-      style={{ textAlignVertical: 'top' }}
+      className="max-h-[260px] min-h-[120px] rounded-2xl border p-3 font-serif text-[17px] leading-7"
+      style={[field, { textAlignVertical: 'top' }]}
     /> : <View testID="capture-review-narrative" className="gap-3">
       {paragraphs.map((paragraph, index) => (
         <Told key={index} motion={motion.line(index)}>
@@ -111,6 +114,7 @@ export function CaptureConversationCard(props: Props) {
     {editing ? <DreamLengthCounter length={props.text.length} /> : null}
 
     <Told motion={motion.actions} className="gap-3">
+      <JournalSeparator testID="capture.separator.review" />
       <PressableScale onPress={() => { if (editing) Keyboard.dismiss(); setEditing(!editing); }} disabled={props.disabled}
         accessibilityRole="button" accessibilityLabel={t(editing ? 'common.done' : 'recording.chat.edit')}
         className="min-h-11 flex-row items-center gap-2.5" testID={editing ? 'capture-review-edit-done' : 'capture-review-edit'}>

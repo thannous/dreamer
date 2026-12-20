@@ -64,13 +64,17 @@ try {
     assert.equal(result.error, null); return result.data;
   };
   const before = await quota();
-  const admitted = await api('/analysis-jobs', { dreamId, analysisRequestId, lang: 'en', replaceExistingImage: false });
+  // Use the disclosure sent by the native app. Omitting it exercises only the legacy provider.
+  const request = { dreamId, analysisRequestId, lang: 'en', aiConsentVersion: 3, replaceExistingImage: false };
+  const admitted = await api('/analysis-jobs', request);
   const job = await admitted.json();
   assert.equal(admitted.status, 202, JSON.stringify(job));
   await waitFor(async () => (await control()).analysisDispatches > 0);
-  const pending = await admin.from('ai_jobs').select('status,quota_claimed').eq('id', job.jobId).single();
+  const pending = await admin.from('ai_jobs').select('status,quota_claimed,request_payload').eq('id', job.jobId).single();
   assert.equal(pending.error, null);
-  assert.deepEqual(pending.data, { status: 'queued', quota_claimed: true });
+  assert.equal(pending.data.status, 'queued');
+  assert.equal(pending.data.quota_claimed, true);
+  assert.equal(pending.data.request_payload.aiConsentVersion, request.aiConsentVersion);
   await control({ analysisHold: false });
   await waitFor(async () => {
     const response = await api('/analysis-jobs/status', { jobId: job.jobId });
@@ -84,7 +88,7 @@ try {
   assert.match(completed.data.interpretation, /lighthouse can be a point of orientation/);
   const after = await quota();
   assert.equal(after.usage.analysis.used, before.usage.analysis.used + 1);
-  const duplicate = await api('/analysis-jobs', { dreamId, analysisRequestId, lang: 'en', replaceExistingImage: false });
+  const duplicate = await api('/analysis-jobs', request);
   const duplicateJob = await duplicate.json();
   assert.equal(duplicate.status, 202, JSON.stringify(duplicateJob));
   assert.equal(duplicateJob.jobId, job.jobId);
@@ -128,7 +132,7 @@ try {
         'supabase/functions/api/routes/chat.ts',
       ].map(path => [path, createHash('sha256').update(readFileSync(resolve(repository, path))).digest('hex')])),
     },
-    assertions: ['real queued admission', 'real worker completion', 'one analysis claim on duplicate admission',
+    assertions: ['queued admission with native AI consent v3', 'real worker completion', 'one analysis claim on duplicate admission',
       'chat completion acknowledgement dropped after real atomic commit', 'same request returns cached reply and one message quota'],
     providerCalls: { analysis: state.analysisProviderCalls, chat: state.chatProviderCalls }, blockedExternalRequests: state.blockedExternalRequests,
   };
