@@ -23,13 +23,13 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream journal plans and pricing",
   "publishedTime": "2026-07-31T00:00:00+02:00",
-  "modifiedTime": "2026-12-17T00:00:00+01:00",
+  "modifiedTime": "2026-12-20T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Noctalia plans and pricing\",\"description\":\"Compare Dreamer and Noctalia Plus on iPhone and Android. See which features are free, where to check your local price and how to manage your subscription.\",\"url\":\"https://noctalia.app/en/pricing\",\"inLanguage\":\"en\",\"datePublished\":\"2026-07-31T00:00:00+02:00\",\"dateModified\":\"2026-12-17T00:00:00+01:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Noctalia plans and pricing\",\"description\":\"Compare Dreamer and Noctalia Plus on iPhone and Android. See which features are free, where to check your local price and how to manage your subscription.\",\"url\":\"https://noctalia.app/en/pricing\",\"inLanguage\":\"en\",\"datePublished\":\"2026-07-31T00:00:00+02:00\",\"dateModified\":\"2026-12-20T00:00:00+01:00\"}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Pricing\",\"item\":\"https://noctalia.app/en/pricing\"}]}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"operatingSystem\":[\"Android\",\"iOS\"],\"applicationCategory\":\"LifestyleApplication\",\"downloadUrl\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"description\":\"Download for free from the App Store or Google Play. Noctalia Plus is an optional subscription.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}",
     "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is Noctalia free to use?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. A Dreamer account lets you record as many dreams as you like and analyze three each month, with an image for each one.\"}},{\"@type\":\"Question\",\"name\":\"How much does Noctalia Plus cost?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The app shows your local price before you confirm the purchase on the App Store or Google Play. Installing Noctalia does not start a subscription.\"}},{\"@type\":\"Question\",\"name\":\"Are monthly and annual subscriptions available?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Monthly or annual plans may be available. The store shows which plans and trials your account qualifies for.\"}},{\"@type\":\"Question\",\"name\":\"Where can I manage or cancel a subscription?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Open Subscriptions in the Apple or Google Play account you used to subscribe. Select Noctalia to check renewal details or cancel.\"}}]}"
@@ -38,8 +38,8 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Noctalia plans and pricing</h1>
-<p class="text-sm text-purple-300/70 mb-6">Updated December 17, 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Keep a free dream journal on iPhone or Android. Dreamer includes three analyses per month. Plus lets you analyze more dreams and get a summary of your reflections.</p>
+<p class="text-sm text-purple-300/70 mb-6">Updated December 20, 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Keep a free dream journal on iPhone or Android. Dreamer includes three analyses per month. Plus lets you analyze more dreams and review the highlights of your conversations.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="plan-grid">
@@ -59,12 +59,16 @@
       <h2>Noctalia Plus</h2>
       <p class="plan-price"><a href="#price">Price shown in the app</a></p>
       <ul class="plan-list">
-      <li>Everything in Dreamer</li>
-      <li>Dream analyses with no monthly limit</li>
-      <li>Up to 10 analyses and 10 illustrations in any 24 hours</li>
-      <li>Up to 100 follow-up messages per dream</li>
-      <li>A recap of your dream conversation, the feelings that stand out and a question to take into your day</li>
-    </ul>
+        <li>Everything in Dreamer</li>
+        <li>Dream analyses with no monthly limit</li>
+        <li>Up to 10 analyses and 10 illustrations in any 24 hours</li>
+        <li><a href="#plus-chat-limit" aria-details="plus-fair-use">Unlimited chat<sup>*</sup></a></li>
+        <li>A recap of your dream conversation, the feelings that stand out and a question to take into your day</li>
+      </ul>
+      <details class="plan-question group" id="plus-fair-use">
+        <summary class="flex items-center gap-2">* Subject to fair use <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 group-open:rotate-180" aria-hidden="true"></i></summary>
+        <p id="plus-chat-limit">Up to 100 follow-up messages per dream.</p>
+      </details>
     </div>
   </section>
 
@@ -86,7 +90,7 @@
         <tr><th scope="row">Dream analysis</th><td data-label="Dreamer (free)">3 per month</td><td data-label="Noctalia Plus">No monthly limit</td></tr>
         <tr><th scope="row">Dream image</th><td data-label="Dreamer (free)">One with each analysis</td><td data-label="Noctalia Plus">One with each analysis</td></tr>
         <tr><th scope="row">Guided explorations</th><td data-label="Dreamer (free)">No monthly limit</td><td data-label="Noctalia Plus">No monthly limit</td></tr>
-        <tr><th scope="row">Follow-up messages</th><td data-label="Dreamer (free)">Up to 10 per analyzed dream</td><td data-label="Noctalia Plus">Up to 100 per dream</td></tr>
+        <tr><th scope="row">Follow-up messages</th><td data-label="Dreamer (free)">Up to 10 per analyzed dream</td><td data-label="Noctalia Plus"><a href="#plus-chat-limit" aria-details="plus-fair-use">Unlimited chat<sup>*</sup></a></td></tr>
         <tr><th scope="row">Conversation recap and a question for the day</th><td data-label="Dreamer (free)">Not included</td><td data-label="Noctalia Plus">Included</td></tr>
         <tr><th scope="row">Dream journal</th><td data-label="Dreamer (free)">Saved, ready to reread</td><td data-label="Noctalia Plus">Saved, ready to reread</td></tr>
         <tr><th scope="row">Payment</th><td data-label="Dreamer (free)">None</td><td data-label="Noctalia Plus">App Store or Google Play, depending on where you subscribed</td></tr>
@@ -114,10 +118,10 @@
     <p>The store shows when your Plus access ends. If you keep your account, the Dreamer plan resumes on that date.</p>
     <ul class="list-disc pl-5 space-y-2 mt-3">
       <li>Your dreams, their analyses and their images stay in your journal.</li>
-      <li>Past conversations stay readable, 360° syntheses included.</li>
+      <li>You can still read past conversations and their recaps.</li>
       <li>New analyses count toward the 3 per month.</li>
       <li>The limit of 10 follow-up messages applies to every analyzed dream, including the ones you started with Plus.</li>
-      <li>A new 360° synthesis needs Plus again.</li>
+      <li>To get a new recap, you’ll need to subscribe to Plus again.</li>
     </ul>
     <p class="mt-4">You can subscribe again later from the subscription screen in the app.</p>
   </section>

@@ -59,12 +59,15 @@ body:has(> main.app-guide)::before { opacity: .68; }
   font-size: 1.15rem;
   color: var(--oh-champagne);
 }
-.app-guide .plan-price a {
+.app-guide .plan-price a,
+.app-guide a[aria-details="plus-fair-use"] {
   text-decoration: underline;
   text-decoration-color: var(--oh-line-strong);
   text-underline-offset: .25em;
 }
-.app-guide .plan-price a:hover { text-decoration-color: currentColor; }
+.app-guide .plan-price a:hover,
+.app-guide a[aria-details="plus-fair-use"]:hover { text-decoration-color: currentColor; }
+.app-guide #plus-chat-limit { scroll-margin-top: 12rem; }
 .app-guide .plan-list {
   border-top: 1px solid var(--oh-line);
   margin-top: 1.15rem;

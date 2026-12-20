@@ -1243,6 +1243,23 @@ test('the mobile journal comparison leads to Brazilian pricing and both stores',
   expect(await browser.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+test('French pricing opens the same chat terms from the Plus plan and comparison', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport(phone);
+  await app.open('/fr/tarifs.html');
+  await browser.locator('[data-consent="denied"]').tap();
+  const limit = browser.locator('#plus-chat-limit');
+  for (const section of ['.plan-plus', '.plan-table']) {
+    const link = browser.locator(section + ' a[href="#plus-chat-limit"]');
+    await expect(link).toContainText('Chat illimité*');
+    await link.tap();
+    await expect(limit).toBeVisible();
+    await expect(limit).toContainText('100 messages de suivi par rêve');
+    await browser.locator('#plus-fair-use summary').tap();
+    await expect(limit).toBeHidden();
+  }
+});
+
 test('French pricing keeps the footer colon on the same line at 360px', async ({ app, browser }) => {
   await browser.setViewport({ width: 360, height: 800 });
   await app.open('/fr/tarifs.html');
