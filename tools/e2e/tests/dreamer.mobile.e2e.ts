@@ -1,6 +1,6 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { readingScrollArea, tapWhenStill, trendsClearanceSwipe, waitForNativeDismissal, waitUntilStill } from '../native-settle';
+import { controlCenter, readingScrollArea, tapWhenStill, trendsClearanceSwipe, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
 import { recordSkyFrames } from '../test-support/sky-frames';
@@ -580,8 +580,29 @@ test('Dreamer release guest reads its first dream and asks one question that sur
   await openFloatingTab(screen, platform, 'tab.journal');
   const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
   await expect(entry).toHaveCount(1);
-  await entry.tap();
+  if (platform === 'ios') {
+    // The full-size painting is a child of the card button. The iOS probe
+    // treats it as an obstruction when targeting the entire journal entry.
+    const card = screen.getByRole('button', /^Core loop fixture: a silver train/, { visible: true });
+    const painting = screen.getByTestId(/^journal\.painting\.dream\.item\./, { visible: true });
+    await expect(card).toHaveCount(1);
+    await expect(card).toBeEnabled();
+    await expect(painting).toHaveCount(1);
+    await expect(screen.getByTestId(/^journal\.preview\.dream\.item\./, { visible: true })).toHaveText(story);
+    const point = controlCenter(await waitUntilStill(painting));
+    const box = await card.boundingBox();
+    if (!box || point.x <= box.x || point.x >= box.x + box.width || point.y <= box.y || point.y >= box.y + box.height) {
+      throw new Error('The illustration is outside the saved dream button.');
+    }
+    await screen.tapAt(point);
+  } else {
+    await entry.tap();
+  }
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
+  if (platform === 'ios') {
+    await waitUntilStill(screen.getByTestId('journal.detail.readingScroll', { visible: true }));
+    await expect(screen.getByTestId('btn.journal.illustration.expand', { visible: true })).toBeVisible();
+  }
   await screen.scrollUntilVisible(reading);
   await expect(reading).toBeVisible();
   await billingTap(screen, 'component.dreamDetail.actionCard');
