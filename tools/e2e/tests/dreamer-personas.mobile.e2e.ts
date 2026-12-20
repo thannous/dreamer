@@ -44,7 +44,7 @@ if (process.env.E2E_PERSONAS === '1') {
   async function waitForIosTopics(screen: NativeFixtures['screen']) {
     const topics = screen.getByTestId('btn.chat.quickTopics', { visible: true });
     await screen.scrollUntilVisible(topics, { direction: 'up' });
-    if (await topics.inputValue() !== 'expanded') await tapWhenStill(topics);
+    if (await topics.inputValue().catch(collapsedWithoutValue) !== 'expanded') await tapWhenStill(topics);
     await expect(topics).toHaveValue('expanded');
     await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
     await expect(screen.getByRole('button', 'Symboles', { exact: true, visible: true })).toBeVisible();
