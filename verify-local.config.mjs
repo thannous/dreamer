@@ -292,7 +292,7 @@ const EAS_WORKFLOW_READS = [
 const CI_CONTRACT_READS = [
   '.circleci/', 'package.json', '.nvmrc',
   'vercel.json', 'scripts/vercel-ignore-build.mjs', 'scripts/deploy-switches.test.mjs', '.github/',
-  'tools/e2e/package.json', 'tools/e2e/package-lock.json',
+  'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/compat/',
   'tools/e2e/benchmark-setup.mjs', 'tools/e2e/benchmark-setup.test.mjs',
   'tools/e2e/install-browsers.mjs', 'tools/e2e/install-browsers.test.mjs',
 ];
@@ -412,7 +412,7 @@ export const SMOKE_STACK = Object.freeze([
   'apps/dreamer/core/mock-data/predefinedDreams.ts', 'apps/dreamer/core/mock-data/showcaseDreams.ts',
   'apps/dreamer/core/mock-data/worstCaseDreams.ts',
   'apps/dreamer/core/mock-data/mockDataset.ts',
-  'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
+  'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/compat/', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs', 'tools/e2e/native-driver.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
   'tools/e2e/journey-passes.mjs', 'tools/e2e/managed-app.ts',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',

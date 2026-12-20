@@ -1,0 +1,10 @@
+{
+  "name": "@noctalia-internal/vercel-execa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.cjs",
+  "dependencies": {
+    "execa-modern": "npm:execa@10.2.1"
+  }
+}

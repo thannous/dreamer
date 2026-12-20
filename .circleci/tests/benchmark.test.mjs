@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { benchmark } from '../../tools/e2e/benchmark-setup.mjs';
 
 const config = parse(readFileSync(new URL('../config.yml', import.meta.url), 'utf8'));
+const localFiles = [
+  'compat/vercel-execa/package.json', 'compat/vercel-execa/index.cjs',
+  'compat/vercel-xdg/package.json', 'compat/vercel-xdg/index.cjs',
+];
 const PARAMETER = '<< pipeline.parameters.run_e2e_benchmark >>';
 const EVENT = '<< pipeline.event.name >>';
 const TYPE = '<< pipeline.trigger.type >>';
@@ -62,8 +66,11 @@ test('the active pipeline has one setup benchmark and uploads only reports, with
   const tree = spawnSync('git', ['mktree'], { cwd: repository, input: '', encoding: 'utf8' }).stdout.trim();
   const sha = spawnSync('git', ['commit-tree', tree, '-m', 'fixture'], { cwd: repository, env, encoding: 'utf8' }).stdout.trim();
   assert.equal(spawnSync('git', ['update-ref', 'HEAD', sha], { cwd: repository }).status, 0);
-  mkdirSync(join(repository, 'tools/e2e'), { recursive: true });
-  for (const name of ['package.json', 'package-lock.json', 'install-browsers.mjs', 'benchmark-setup.mjs']) writeFileSync(join(repository, 'tools/e2e', name), '{}');
+  for (const name of ['package.json', 'package-lock.json', 'install-browsers.mjs', 'benchmark-setup.mjs', ...localFiles]) {
+    const file = join(repository, 'tools/e2e', name);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, '{}');
+  }
   const workspaces = [];
   let receipt;
   try {
@@ -87,8 +94,7 @@ test('checkout takes benchmark inputs from the requested commit even after the b
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const source = join(directory, 'source');
   const checkout = join(directory, 'checkout');
-  mkdirSync(join(source, 'tools/e2e'), { recursive: true });
-  mkdirSync(join(source, 'assets'));
+  mkdirSync(source);
   mkdirSync(checkout);
   const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: join(directory, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_CEILING_DIRECTORIES: directory };
   const git = (...args) => execFileSync('git', args, { cwd: source, env: gitEnv, encoding: 'utf8' }).trim();
@@ -97,7 +103,9 @@ test('checkout takes benchmark inputs from the requested commit even after the b
   git('config', 'user.name', 'Fixture');
   git('config', 'user.email', 'fixture@invalid');
   git('commit', '--allow-empty', '-qm', 'earlier history');
-  for (const file of ['package.json', '.npmrc', 'tools/e2e/package-lock.json', 'assets/unrelated']) {
+  const inputs = ['package.json', '.npmrc', 'tools/e2e/package-lock.json', ...localFiles.map(file => join('tools/e2e', file))];
+  for (const file of [...inputs, 'assets/unrelated']) {
+    mkdirSync(dirname(join(source, file)), { recursive: true });
     writeFileSync(join(source, file), 'first');
   }
   git('add', '.');
@@ -127,7 +135,7 @@ test('checkout takes benchmark inputs from the requested commit even after the b
   assert.equal(result.status, 0, result.stderr);
   assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: checkout, encoding: 'utf8' }).trim(), revision);
   assert.equal(execFileSync('git', ['rev-list', '--count', 'HEAD'], { cwd: checkout, encoding: 'utf8' }).trim(), '1');
-  for (const file of ['package.json', '.npmrc', 'tools/e2e/package-lock.json']) {
+  for (const file of inputs) {
     assert.equal(readFileSync(join(checkout, file), 'utf8'), 'first');
   }
   assert.equal(existsSync(join(checkout, 'assets/unrelated')), false);

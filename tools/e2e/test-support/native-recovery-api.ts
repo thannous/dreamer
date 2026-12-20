@@ -122,6 +122,7 @@ globalThis.fetch = async (input, init) => {
     }
     return response;
   }
+  // The current Gemini SDK posts to v1. Older clients still use v1beta.
   if (request.method === 'POST' && url.origin === 'https://generativelanguage.googleapis.com'
     && (url.pathname === '/v1/interactions' || url.pathname === '/v1beta/interactions')) {
     const body = await request.clone().json();
