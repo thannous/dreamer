@@ -31,7 +31,7 @@
   "jsonLd": [
     "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"AI dream interpretation app for iPhone and Android\",\"description\":\"Record a dream on iPhone or Android, then explore AI interpretations, recurring symbols, images and follow-up questions in your Noctalia journal.\",\"url\":\"https://noctalia.app/en/ai-dream-interpretation-app\",\"inLanguage\":\"en\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"AI Dream Interpretation App for iPhone and Android\",\"item\":\"https://noctalia.app/en/ai-dream-interpretation-app\"}]}",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is Noctalia an AI dream interpretation app for iPhone and Android?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Noctalia lets you capture a dream by voice or text, then explore AI interpretation, symbols, generated images, moods and follow-up questions.\"}},{\"@type\":\"Question\",\"name\":\"What should I do before asking for AI interpretation?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Capture the dream first in your own words. Noctalia is designed to interpret after the dream is saved, so the AI has the transcript, mood, symbols and context to work with.\"}},{\"@type\":\"Question\",\"name\":\"Can AI tell me the exact meaning of a dream?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Noctalia treats AI interpretation as a reflection prompt, not a diagnosis, prediction or final truth.\"}},{\"@type\":\"Question\",\"name\":\"How does Noctalia handle privacy for dreams and audio?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia's privacy policy explains EU-hosted journal data, AI providers, no sale of personal data, no targeted advertising, and audio used for transcription without persistent Noctalia storage.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is Noctalia an AI dream interpretation app for iPhone and Android?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Noctalia lets you capture a dream by voice or text, then explore AI interpretation, symbols, generated images, moods and follow-up questions.\"}},{\"@type\":\"Question\",\"name\":\"What should I do before asking for AI interpretation?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Capture the dream first in your own words. Noctalia is designed to interpret after the dream is saved, so the AI has the transcript, mood, symbols and context to work with.\"}},{\"@type\":\"Question\",\"name\":\"Can AI tell me the exact meaning of a dream?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. The same image can mean different things to different people. You decide which suggestions fit your experience.\"}},{\"@type\":\"Question\",\"name\":\"How does Noctalia handle privacy for dreams and audio?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia's privacy policy explains EU-hosted journal data, AI providers, no sale of personal data, no targeted advertising, and audio used for transcription without persistent Noctalia storage.\"}}]}"
   ],
   "activeNav": "resources"
 }
@@ -44,7 +44,6 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Interpretation after capture, not before</h2>
     <p>Dream interpretation is more useful when it starts from the dream you actually remembered, not from a generic symbol lookup. Noctalia puts capture first: save the words, mood and fragments while they are fresh, then use AI to ask better questions about the dream.</p>
-    <p class="mt-4 text-sm text-purple-200/70">Noctalia is a reflection tool. It does not provide medical, psychological, legal, financial or predictive advice.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -66,7 +65,7 @@
         <tbody class="divide-y divide-white/10">
           <tr><td class="py-4 pr-4 text-white font-medium">Dream dictionary</td><td class="py-4 pr-4">Quick symbol meanings.</td><td class="py-4 pr-4">The same symbol can mean different things in different dreams.</td><td class="py-4 pr-4">Use the <a href="/en/dream-dictionary-app" class="text-dream-salmon hover:underline">symbol dictionary</a>, then connect it to your saved dream.</td></tr>
           <tr><td class="py-4 pr-4 text-white font-medium">Generic chatbot</td><td class="py-4 pr-4">Flexible conversation.</td><td class="py-4 pr-4">You have to paste context and keep track of the dream elsewhere.</td><td class="py-4 pr-4">Keep capture, interpretation, image memory and follow-up in one journal.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Noctalia</td><td class="py-4 pr-4">Voice capture, AI interpretation, symbols, moods, generated images and guided follow-up questions.</td><td class="py-4 pr-4">It should not be used as therapy, diagnosis or prediction.</td><td class="py-4 pr-4">Best fit when you want reflection anchored in your own recorded dream.</td></tr>
+          <tr><td class="py-4 pr-4 text-white font-medium">Noctalia</td><td class="py-4 pr-4">Voice capture, AI interpretation, symbols, moods, generated images and guided follow-up questions.</td><td class="py-4 pr-4">The AI can miss personal details you leave out of your entry.</td><td class="py-4 pr-4">Best fit when you want reflection anchored in your own recorded dream.</td></tr>
         </tbody>
       </table>
     </div>
@@ -78,8 +77,8 @@
       <p>AI can point out repeated symbols, emotional shifts, scene changes, possible associations and questions worth asking. Comparing it with earlier entries happens in your journal, where filters and stats show patterns you might miss in the morning rush.</p>
     </div>
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">What AI cannot tell you</h2>
-      <p>AI cannot know the one true meaning of a dream, predict the future, diagnose a condition or replace a qualified professional. Treat each interpretation as a prompt for reflection and a reason to write more context.</p>
+      <h2 class="text-2xl font-serif text-white mb-4">What the details mean to you</h2>
+      <p>A train station might remind you of a holiday or a difficult goodbye. Add that memory to your entry and compare it with how you felt in the dream.</p>
     </div>
   </section>
 
@@ -167,7 +166,7 @@
       </div>
       <div>
         <h3 class="text-white font-medium">Can AI tell me the exact meaning of a dream?</h3>
-        <p class="mt-1">No. Noctalia treats AI interpretation as a reflection prompt, not a diagnosis, prediction or final truth.</p>
+        <p class="mt-1">No. The same image can mean different things to different people. You decide which suggestions fit your experience.</p>
       </div>
       <div>
         <h3 class="text-white font-medium">How does Noctalia handle privacy for dreams and audio?</h3>
@@ -180,7 +179,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Keep exploring</h2>
     <ul class="list-disc pl-5 space-y-2">
       <li><a href="/en/voice-dream-journal" class="text-dream-salmon hover:underline">Voice dream journal</a></li>
-      <li><a href="/en/android-dream-analysis-app" class="text-dream-salmon hover:underline">Android dream analysis app</a></li>
+      <li><a href="/en/android-dream-analysis-app" class="text-dream-salmon hover:underline">Dream analysis app</a></li>
       <li><a href="/en/dream-dictionary-app" class="text-dream-salmon hover:underline">Dream dictionary app</a></li>
       <li><a href="/en/dream-journal-apps" class="text-dream-salmon hover:underline">Best dream journal apps in 2026</a></li>
       <li><a href="/en/privacy-policy" class="text-dream-salmon hover:underline">Noctalia privacy policy</a></li>

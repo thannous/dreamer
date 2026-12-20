@@ -263,21 +263,6 @@
   margin-bottom: 1.1rem;
 }
 
-.oh-hero-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--oh-space-2);
-  font-family: var(--oh-font-body);
-  font-size: 0.78rem;
-  letter-spacing: 0.02em;
-  color: var(--oh-ivory-muted);
-}
-
-.oh-hero-note svg {
-  color: var(--oh-champagne);
-}
-
 /* Sections without a locale id share this rhythm. */
 .oh-section {
   padding-top: clamp(6rem, 10vw, 9rem);
@@ -351,11 +336,6 @@
 }
 
 /* Icon sizing (lucide svgs are inlined at build time). */
-.oh-hero-note svg {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
 .oh-btn-primary svg,
 .oh-btn-quiet svg {
   width: 1.05rem;
@@ -784,7 +764,7 @@
     margin-left: 0;
   }
 
-  .oh-ending-copy :is(.oh-hero-cta, .oh-hero-note) {
+  .oh-ending-copy .oh-hero-cta {
     justify-content: flex-start;
   }
 }

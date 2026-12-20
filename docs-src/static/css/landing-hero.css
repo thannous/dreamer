@@ -82,11 +82,6 @@
   padding-inline: var(--oh-space-5);
 }
 .oh-hero-cta .oh-btn-primary:not(.oh-iphone) svg { fill: currentColor; }
-.oh-hero-cta .oh-iphone {
-  color: var(--oh-ivory);
-  background: var(--oh-veil);
-  box-shadow: inset 0 0 0 1px var(--oh-champagne);
-}
 .oh-hero-cta .oh-iphone svg { fill: none; }
 #download { scroll-margin-top: max(var(--oh-nav-height), 32vh); }
 

@@ -1330,6 +1330,6 @@ Ouvrir le dictionnaire <i data-lucide="arrow-right" class="w-4 h-4"></i>
 <section class="blog-epilogue glass-panel text-center">
 <h2>Et votre rêve de cette nuit ?</h2>
 <p>Quelques mots suffisent pour en garder une trace et retrouver, au fil des nuits, les images qui reviennent.</p>
-<a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" rel="nofollow noopener noreferrer" target="_blank">Télécharger Noctalia <i class="w-5 h-5" data-lucide="arrow-right"></i></a>
+<!-- page:stores -->
 </section>
 </div>

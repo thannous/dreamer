@@ -95,7 +95,7 @@
       <li><strong>Plan pour aujourd’hui :</strong> « Chaque fois que je déverrouille mon téléphone, je relis l’écran deux fois et je me demande : est-ce que je rêve ? »</li>
     </ul>
     <p>Un détail récurrent est un signal à remarquer, pas la preuve que le rêve a un sens unique. Les fiches symboles publiques de Noctalia sont un contenu éditorial, pas un recueil de rêves privés d’utilisateurs ; leur mode de rédaction est décrit dans la <a class="text-dream-salmon hover:underline" href="/fr/methodologie-contenus-reves">méthodologie des contenus sur les rêves</a>.</p>
-    <p>Pour garder une trace avant que les détails ne s’effacent, le <a class="text-dream-salmon hover:underline" href="/fr/journal-de-reves-vocal">journal de rêves vocal sur Android</a> vous permet de raconter votre rêve dès le réveil. Il est transcrit et enregistré, et vous pouvez relire vos récits côte à côte pour voir quels lieux et quels détails reviennent.</p>
+    <p>Pour garder une trace avant que les détails ne s’effacent, le <a class="text-dream-salmon hover:underline" href="/fr/journal-de-reves-vocal">journal de rêves vocal</a> vous permet de raconter votre rêve dès le réveil. Il est transcrit et enregistré, et vous pouvez relire vos récits côte à côte pour voir quels lieux et quels détails reviennent.</p>
   </div>
 </section>
 

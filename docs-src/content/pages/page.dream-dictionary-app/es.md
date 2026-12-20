@@ -5,7 +5,7 @@
   "lang": "es",
   "slug": "diccionario-de-suenos-app",
   "title": "App diccionario de sueños | Noctalia",
-  "description": "Explora 240 fichas públicas de símbolos, compara significados posibles y relaciona cada símbolo con tu sueño guardado en Noctalia para Android.",
+  "description": "Explora 240 fichas públicas de símbolos, compara significados posibles y relaciona cada símbolo con tu sueño guardado en Noctalia para iPhone y Android.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
@@ -29,16 +29,16 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"App diccionario de sueños\",\"description\":\"Explora 240 fichas públicas de símbolos, compara significados posibles y relaciona cada símbolo con tu sueño guardado en Noctalia para Android.\",\"url\":\"https://noctalia.app/es/diccionario-de-suenos-app\",\"inLanguage\":\"es\",\"dateModified\":\"2026-10-18T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"App diccionario de sueños\",\"description\":\"Explora 240 fichas públicas de símbolos, compara significados posibles y relaciona cada símbolo con tu sueño guardado en Noctalia para iPhone y Android.\",\"url\":\"https://noctalia.app/es/diccionario-de-suenos-app\",\"inLanguage\":\"es\",\"dateModified\":\"2026-10-18T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Inicio\",\"item\":\"https://noctalia.app/es/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"App diccionario de sueños\",\"item\":\"https://noctalia.app/es/diccionario-de-suenos-app\"}]} ",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"¿El diccionario de Noctalia es gratuito?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sí. El diccionario web público permite explorar 240 fichas editoriales de símbolos por categoría o de la A a la Z sin instalar la app.\"}},{\"@type\":\"Question\",\"name\":\"¿Un símbolo siempre significa lo mismo?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Un mismo símbolo puede relacionarse con recuerdos, emociones y situaciones diferentes. Usa el diccionario como un conjunto de posibilidades y compáralas con el sueño completo.\"}},{\"@type\":\"Question\",\"name\":\"¿Qué añade la app Android al diccionario?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"La app añade captura por voz o texto, un diario privado, reflexión con IA, contexto emocional y simbólico, imágenes generadas y preguntas de seguimiento.\"}},{\"@type\":\"Question\",\"name\":\"¿Un diccionario de sueños puede diagnosticar o predecir?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Las fichas son propuestas informativas, no consejos médicos, diagnósticos psicológicos ni predicciones.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"¿El diccionario de Noctalia es gratuito?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sí. El diccionario web público permite explorar 240 fichas editoriales de símbolos por categoría o de la A a la Z sin instalar la app.\"}},{\"@type\":\"Question\",\"name\":\"¿Un símbolo siempre significa lo mismo?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. Un mismo símbolo puede relacionarse con recuerdos, emociones y situaciones diferentes. Usa el diccionario como un conjunto de posibilidades y compáralas con el sueño completo.\"}},{\"@type\":\"Question\",\"name\":\"¿Qué añade la app al diccionario?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"La app añade captura por voz o texto, un diario privado, reflexión con IA, contexto emocional y simbólico, imágenes generadas y preguntas de seguimiento.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">App diccionario de sueños</h1>
 <p class="text-sm text-purple-300/70 mb-6">Actualizado el 18 de octubre de 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia combina un diccionario público de 240 fichas editoriales de símbolos con un diario Android. Busca significados posibles, y después devuelve el símbolo al sueño completo, a tus emociones y a los detalles que capturaste al despertar.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Noctalia combina un diccionario público de 240 fichas editoriales de símbolos con un diario para iPhone y Android. Busca significados posibles, y después devuelve el símbolo al sueño completo, a tus emociones y a los detalles que capturaste al despertar.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -98,8 +98,8 @@
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Límites editoriales y privacidad</h2>
-    <p>El diccionario es contenido editorial, no un conjunto de sueños privados ni orientación clínica. Ningún profesional clínico figura como revisor de esta página. Al usar el diario Android, la <a href="/es/politica-privacidad" class="text-dream-salmon hover:underline">política de privacidad</a> explica el alojamiento, los proveedores de IA y los controles de eliminación.</p>
+    <h2 class="text-2xl font-serif text-white mb-4">Privacidad</h2>
+    <p>El equipo redacta las fichas del diccionario sin usar tus sueños privados. La <a href="/es/politica-privacidad" class="text-dream-salmon hover:underline">política de privacidad</a> explica el alojamiento, los proveedores de IA y los controles de eliminación.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -107,13 +107,13 @@
     <div class="space-y-5">
       <div><h3 class="text-white font-medium">¿El diccionario de Noctalia es gratuito?</h3><p class="mt-1">Sí. El diccionario web público permite explorar 240 fichas editoriales de símbolos por categoría o de la A a la Z sin instalar la app.</p></div>
       <div><h3 class="text-white font-medium">¿Un símbolo siempre significa lo mismo?</h3><p class="mt-1">No. Un mismo símbolo puede relacionarse con recuerdos, emociones y situaciones diferentes. Usa el diccionario como un conjunto de posibilidades y compáralas con el sueño completo.</p></div>
-      <div><h3 class="text-white font-medium">¿Qué añade la app Android al diccionario?</h3><p class="mt-1">La app añade captura por voz o texto, un diario privado, reflexión con IA, contexto emocional y simbólico, imágenes generadas y preguntas de seguimiento.</p></div>
-      <div><h3 class="text-white font-medium">¿Un diccionario de sueños puede diagnosticar o predecir?</h3><p class="mt-1">No. Las fichas son propuestas informativas, no consejos médicos, diagnósticos psicológicos ni predicciones.</p></div>
+      <div><h3 class="text-white font-medium">¿Qué añade la app al diccionario?</h3><p class="mt-1">La app añade captura por voz o texto, un diario privado, reflexión con IA, contexto emocional y simbólico, imágenes generadas y preguntas de seguimiento.</p></div>
     </div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Empieza por el símbolo y conserva el sueño completo</h2>
-    <p class="flex flex-wrap gap-4"><a href="/es/guides/diccionario-simbolos-suenos" class="text-dream-salmon hover:underline">Explorar el diccionario gratuito</a><a href="/es/app-analisis-suenos-android" class="text-dream-salmon hover:underline">Ver el flujo de análisis</a><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Instalar Noctalia en Google Play</a></p>
+    <p class="mt-4"><!-- page:stores --></p>
+    <p class="mt-4 flex flex-wrap gap-4"><a href="/es/guides/diccionario-simbolos-suenos" class="text-dream-salmon hover:underline">Explorar el diccionario gratuito</a><a href="/es/app-analisis-suenos-android" class="text-dream-salmon hover:underline">Ver el flujo de análisis</a></p>
   </section>
 </div>

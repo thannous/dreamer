@@ -1,3 +1,4 @@
+const { renderStoreLinks } = require('./store-links');
 const { conversionLinkAttributes } = require('./conversion-link');
 const { getAndroidStoreUrl, getWebAppUrl, siteConfig } = require('../docs-site-config');
 const { escapeHtml } = require('../docs-source-utils');
@@ -58,10 +59,19 @@ function insertBlogWebAppCta(bodyHtml, moduleHtml) {
 }
 
 function renderBlogWebAppCtaModule({ bodyHtml, lang, locale, pageId, pagePath }) {
-  const article = String(bodyHtml || '').replace('<!-- blog:iphone -->', () => {
-    if (!locale?.iphoneStore) throw new Error(`Missing App Store label for ${lang}`);
-    return `<p class="mt-3"><a${conversionLinkAttributes(pagePath, 'article', 'ios')} class="inline-flex items-center gap-2 px-5 py-3 glass-button rounded-full text-sm font-bold text-dream-cream" href="${siteConfig.storeLinks.iphoneBase}" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" class="w-4 h-4"></i> ${escapeHtml(locale.iphoneStore)}</a></p>`;
-  });
+  // The hand-authored Play links carry article-specific campaign parameters.
+  // Some are wrapped in a paragraph, with the store marker just after it.
+  const article = String(bodyHtml || '').replace(
+    /<a\b[^>]*href="(https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.tanuki75\.noctalia[^"]*)"[^>]*>[^<]*(?:<i[^>]*>\s*<\/i>)?\s*<\/a>(<\/p>)?\s*<!-- blog:(iphone|stores-inline) -->/g,
+    (_, href, close = '', marker) => renderStoreLinks(lang, {
+      pagePath,
+      placement: marker === 'stores-inline' ? 'inline' : 'article',
+      playHref: href.replaceAll('&amp;', '&'),
+    }) + close
+  );
+  if (article.includes('<!-- blog:iphone -->') || article.includes('<!-- blog:stores-inline -->')) {
+    throw new Error('Unpaired store link on ' + pageId + ' (' + lang + ')');
+  }
   return insertBlogWebAppCta(article, renderBlogWebAppCta({ lang, locale, pageId, pagePath }));
 }
 

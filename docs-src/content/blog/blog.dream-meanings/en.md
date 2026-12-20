@@ -71,7 +71,7 @@ You wake up with one image still sharp: a staircase that never ends, a phone tha
 Looking for one image? Open the <a class="text-dream-salmon hover:underline" href="../guides/dream-symbols-dictionary">dream symbols dictionary</a>, or start with common symbols like <a class="text-dream-salmon hover:underline" href="../symbols/water">water</a>, <a class="text-dream-salmon hover:underline" href="../symbols/teeth">teeth</a> and <a class="text-dream-salmon hover:underline" href="../symbols/snake">snakes</a>.
 </p>
 <p class="text-sm text-purple-200/70 leading-relaxed mt-3">
-The guides are there for a quick lookup on the web. To keep the dream itself, the <a class="text-dream-salmon hover:underline" href="/en/dream-dictionary-app">dream dictionary app</a> lets you write it down or dictate it on Android, then find its symbols again in your journal.
+The guides are there for a quick lookup on the web. To keep the dream itself, the <a class="text-dream-salmon hover:underline" href="/en/dream-dictionary-app">dream dictionary app</a> lets you write it down or dictate it, then find its symbols again in your journal.
 </p>
 </header>
 <section class="glass-panel rounded-2xl p-6 md:p-8 mt-10 border border-dream-salmon/10" data-blog-hub-expanded="true">

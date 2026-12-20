@@ -95,7 +95,7 @@
       <li><strong>Plan para hoy:</strong> «Cada vez que desbloquee el móvil, leeré la pantalla dos veces y me preguntaré: ¿estoy soñando?».</li>
     </ul>
     <p>Un detalle que se repite es una señal para fijarte, no la prueba de que el sueño tenga un único significado. Las fichas públicas de símbolos de Noctalia son contenido editorial, no un corpus de sueños privados de usuarios; cómo se redactan lo explica nuestra <a class="text-dream-salmon hover:underline" href="/es/metodologia-contenido-suenos">metodología de contenido</a>.</p>
-    <p>Para tener tu propio registro antes de que se borren los detalles, el <a class="text-dream-salmon hover:underline" href="/es/diario-de-suenos-por-voz">diario de sueños por voz</a> en Android te deja contar el sueño nada más despertar. Se transcribe y se guarda, y puedes releer tus entradas una al lado de otra para ver qué lugares y detalles vuelven.</p>
+    <p>Para tener tu propio registro antes de que se borren los detalles, el <a class="text-dream-salmon hover:underline" href="/es/diario-de-suenos-por-voz">diario de sueños por voz</a> te deja contar el sueño nada más despertar. Se transcribe y se guarda, y puedes releer tus entradas una al lado de otra para ver qué lugares y detalles vuelven.</p>
   </div>
 </section>
 

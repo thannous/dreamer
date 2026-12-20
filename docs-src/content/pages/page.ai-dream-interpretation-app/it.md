@@ -38,7 +38,7 @@
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">App interpretazione sogni con IA</h1>
 <p class="text-sm text-purple-300/70 mb-6">Aggiornato il 17 dicembre 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Al risveglio spesso resta solo una scena. Una buona app di interpretazione dei sogni con IA ti permette di fermarla subito e poi ti propone spunti e domande, senza diagnosi né previsioni.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Al risveglio spesso resta solo una scena. Una buona app di interpretazione dei sogni con IA ti permette di fermarla subito e poi ti propone spunti e domande.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -179,7 +179,6 @@
       <li><a href="https://www.oniri.io/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri sito ufficiale</a></li>
       <li><a href="https://www.dreamiary.com/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Dreamiary sito ufficiale</a></li>
     </ul>
-    <p class="mt-4 text-sm text-purple-200/70">Noctalia è uno strumento di riflessione. Non offre diagnosi mediche, psicologiche, legali, finanziarie né predizioni.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">

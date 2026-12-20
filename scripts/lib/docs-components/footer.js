@@ -93,13 +93,13 @@ function dreamDictionaryAppLabel(lang) {
   return 'Dream dictionary app';
 }
 
-function androidDreamAnalysisAppLabel(lang) {
-  if (lang === 'fr') return 'Analyse des rêves sur Android';
-  if (lang === 'es') return 'Análisis de sueños en Android';
-  if (lang === 'de') return 'Android Traumanalyse';
-  if (lang === 'it') return 'Analisi sogni Android';
-  if (lang === 'pt-br') return 'Análise de sonhos Android';
-  return 'Android dream analysis';
+function dreamAnalysisAppLabel(lang) {
+  if (lang === 'fr') return 'Analyse des rêves';
+  if (lang === 'es') return 'Análisis de sueños';
+  if (lang === 'de') return 'Traumanalyse';
+  if (lang === 'it') return 'Analisi dei sogni';
+  if (lang === 'pt-br') return 'Análise de sonhos';
+  return 'Dream analysis';
 }
 
 function voiceDreamJournalLabel(lang) {
@@ -169,7 +169,7 @@ function buildSeoFooterLinks(context) {
     },
     {
       pageId: 'page.android-dream-analysis-app',
-      label: androidDreamAnalysisAppLabel(lang),
+      label: dreamAnalysisAppLabel(lang),
     },
     {
       pageId: 'page.voice-dream-journal',
@@ -318,7 +318,7 @@ function renderFooter(context, { includeReverie = context.meta.layout !== 'landi
     legalLinks,
     '                </ul>',
     `                <h5 class="font-bold mb-4 text-white">${escapeHtml(locale.footerDownload)}</h5>`,
-    '                <div class="flex flex-col gap-3">',
+    '                <div class="footer-downloads flex flex-col gap-3">',
     `                    <a${conversionLink(context, 'footer', 'play')} href="${getAndroidStoreUrl(lang)}" class="glass-button px-4 py-2 rounded-lg flex items-center gap-3 text-left hover:bg-white/10">`,
     '                        <i data-lucide="play" class="w-5 h-5 fill-current"></i>',
     '                        <div class="leading-none">',

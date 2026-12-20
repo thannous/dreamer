@@ -40,7 +40,7 @@
         <div class="space-y-8 text-gray-300 leading-relaxed">
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
                 <h2 class="text-2xl font-serif text-white mb-4">Wer wir sind</h2>
-                <p><strong>Noctalia</strong> ist ein privates Traumtagebuch für Menschen, die flüchtige Traumdetails festhalten und danach Symbole, Emotionen und Muster erkunden möchten, ohne eine KI-Antwort als Diagnose zu behandeln.</p>
+                <p><strong>Noctalia</strong> ist ein privates Traumtagebuch für Menschen, die flüchtige Traumdetails festhalten und danach Symbole, Emotionen und Muster erkunden möchten.</p>
                 <ul class="list-disc pl-5 mt-4 space-y-1">
                     <li><strong>Herausgeber:</strong> TiMax (Einzelunternehmen in Frankreich)</li>
                     <li><strong>Verantwortlich:</strong> Thanh Chau</li>
@@ -91,12 +91,11 @@
                     <div class="flex items-start gap-3">
                         <i data-lucide="shield-check" class="w-5 h-5 text-dream-salmon mt-0.5 flex-shrink-0"></i>
                         <div>
-                            <h3 class="text-white font-medium mb-1">Klare Grenzen</h3>
-                            <p class="text-sm">Unsere Inhalte informieren, sie beraten nicht medizinisch. Die Artikel tragen einen entsprechenden Hinweis, und Artikel zu Gesundheitsthemen sagen, wann du dich an eine Fachperson wenden solltest.</p>
+                            <h3 class="text-white font-medium mb-1">Gesundheitsthemen</h3>
+                            <p class="text-sm">In unseren Artikeln zu Gesundheitsthemen erklären wir, wann fachlicher Rat sinnvoll ist.</p>
                         </div>
                     </div>
                 </div>
-                <p class="mt-6 text-sm text-purple-200/70"><strong>Wichtig:</strong> Unsere Inhalte dienen nur der Information und ersetzen keine medizinische Beratung.</p>
             </section>
 
             <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">

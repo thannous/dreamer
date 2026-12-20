@@ -71,7 +71,7 @@ Ti svegli con un’immagine ancora nitida: una scala che non finisce mai, un tel
 Cerchi un’immagine precisa? Apri il <a class="text-dream-salmon hover:underline" href="../guides/dizionario-simboli-sogni">dizionario dei simboli dei sogni</a> oppure parti da simboli comuni come l’<a class="text-dream-salmon hover:underline" href="../simboli/acqua">acqua</a>, i <a class="text-dream-salmon hover:underline" href="../simboli/denti">denti</a> e i <a class="text-dream-salmon hover:underline" href="../simboli/serpente">serpenti</a>.
 </p>
 <p class="text-sm text-purple-200/70 leading-relaxed mt-3">
-Le guide servono per una consultazione rapida sul web. Se vuoi conservare il sogno, l’<a class="text-dream-salmon hover:underline" href="/it/dizionario-dei-sogni-app">app dizionario dei sogni</a> ti permette di annotarlo per iscritto o a voce su Android e di ritrovarne i simboli nel tuo diario.
+Le guide servono per una consultazione rapida sul web. Se vuoi conservare il sogno, l’<a class="text-dream-salmon hover:underline" href="/it/dizionario-dei-sogni-app">app dizionario dei sogni</a> ti permette di annotarlo per iscritto o a voce e di ritrovarne i simboli nel tuo diario.
 </p>
 </header>
 <section class="glass-panel rounded-2xl p-6 md:p-8 mt-10 border border-dream-salmon/10" data-blog-hub-expanded="true">

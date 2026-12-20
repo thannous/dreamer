@@ -71,7 +71,7 @@ Du wachst auf, und ein Bild ist noch ganz scharf: eine Treppe, die nicht endet, 
 Du suchst ein bestimmtes Bild? Öffne das <a class="text-dream-salmon hover:underline" href="../guides/traumsymbole-lexikon">Lexikon der Traumsymbole</a> oder beginne mit häufigen Symbolen wie <a class="text-dream-salmon hover:underline" href="../traumsymbole/wasser">Wasser</a>, <a class="text-dream-salmon hover:underline" href="../traumsymbole/zaehne">Zähnen</a> und <a class="text-dream-salmon hover:underline" href="../traumsymbole/schlange">Schlangen</a>.
 </p>
 <p class="text-sm text-purple-200/70 leading-relaxed mt-3">
-Die Ratgeber eignen sich zum schnellen Nachschlagen im Web. Wenn du den Traum selbst festhalten möchtest, kannst du ihn mit der <a class="text-dream-salmon hover:underline" href="/de/traumlexikon-app">Traumlexikon-App</a> auf Android aufschreiben oder einsprechen und seine Symbole später in deinem Tagebuch wiederfinden.
+Die Ratgeber eignen sich zum schnellen Nachschlagen im Web. Wenn du den Traum selbst festhalten möchtest, kannst du ihn mit der <a class="text-dream-salmon hover:underline" href="/de/traumlexikon-app">Traumlexikon-App</a> aufschreiben oder einsprechen und seine Symbole später in deinem Tagebuch wiederfinden.
 </p>
 </header>
 <section class="glass-panel rounded-2xl p-6 md:p-8 mt-10 border border-dream-salmon/10" data-blog-hub-expanded="true">

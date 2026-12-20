@@ -442,7 +442,6 @@
   text-underline-offset: 0.2em;
 }
 
-.dictionary-store-cta,
 .dictionary-details-cta,
 .symbol-card-cta,
 .symbol-card-related {
@@ -454,7 +453,6 @@
   line-height: 1.35;
 }
 
-.dictionary-store-cta,
 .dictionary-details-cta,
 .symbol-card-cta {
   padding: var(--oh-space-2) var(--oh-space-4);
@@ -462,11 +460,6 @@
   border: 1px solid var(--oh-line-strong);
   justify-content: center;
   font-weight: 600;
-}
-
-.dictionary-store-cta {
-  color: var(--oh-on-champagne);
-  background: var(--oh-champagne);
 }
 
 .dictionary-conversion-actions svg { flex: none; }
@@ -825,7 +818,6 @@ span.symbol-card-image {
   .dictionary-main :is(.symbol-card-title-link:hover h3, .symbol-card-related:hover, .category-browse-card:hover .category-browse-title) {
     color: var(--oh-champagne);
   }
-  .dictionary-store-cta:hover { background-color: var(--oh-ivory); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

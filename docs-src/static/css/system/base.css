@@ -41,3 +41,45 @@ body > main.pt-32.mx-auto > header h1 {
   color: var(--oh-ivory);
   overflow-wrap: anywhere;
 }
+
+.store-pair {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oh-space-3);
+  max-width: 100%;
+}
+.store-pair a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .8rem 1.25rem;
+  min-height: var(--oh-control);
+  border-radius: 999px;
+  color: var(--oh-on-champagne);
+  background: var(--oh-champagne);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.store-pair a:hover { background: var(--oh-champagne-light); }
+.store-pair svg { width: 1.2em; height: 1.2em; }
+
+:is(.store-pair, .oh-hero-cta, .mobile-menu-surface, .footer-downloads) > a.store-secondary {
+  flex: none;
+  justify-content: center;
+  width: auto;
+  min-height: var(--oh-control);
+  padding: var(--oh-space-2);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--oh-ivory-80);
+  font-size: var(--oh-text-sm);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.oh-hero-cta .store-secondary::after { display: none; }
+:is(.store-pair, .oh-hero-cta, .mobile-menu-surface, .footer-downloads) > a.store-secondary:hover { color: var(--oh-ivory); }

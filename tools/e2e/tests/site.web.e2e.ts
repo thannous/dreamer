@@ -1069,12 +1069,57 @@ test('the Portuguese landing opens the illustrated symbol on a phone with reduce
   expect(await browser.evaluate(() => location.pathname)).toBe('/pt-br/simbolos/voar');
 });
 
+for (const [platform, ua, primary, secondary] of [
+  ['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'apps.apple.com', 'play.google.com'],
+  ['Android', 'Mozilla/5.0 (Linux; Android 15; Pixel 9)', 'play.google.com', 'apps.apple.com'],
+] as const) {
+  test(`the ${platform} store leads and the other store stays accessible`, async ({ app, browser }) => {
+    await browser.addInitScript(value => Object.defineProperty(navigator, 'userAgent', { value }), ua);
+    await browser.emulateMedia({ reducedMotion: 'reduce' });
+    await browser.setViewport(phone);
+    for (const [path, selector, count] of [
+      ['/fr/', '.oh-hero-cta', 2],
+      ['/fr/journal-de-reves-vocal.html', 'main .store-pair', 1],
+      ['/fr/symboles/tigre.html', '.atlas-keep .store-pair', 2],
+    ] as const) {
+      await app.open(path);
+      if (path === '/fr/') {
+        await browser.locator('[data-consent="denied"]').tap();
+        await app.screenshot('homepage-' + platform);
+        const shell = await browser.evaluate(() => Array.from(
+          document.querySelectorAll('.mobile-menu-surface, .footer-downloads'), group =>
+            Array.from(group.querySelectorAll<HTMLAnchorElement>('a[href*="apps.apple.com"], a[href*="play.google.com"]'),
+              link => [link.hostname, link.classList.contains('store-secondary')])
+        ));
+        expect(shell).toEqual(Array(2).fill([[primary, false], [secondary, true]]));
+      }
+      const groups = await browser.evaluate(css => Array.from(document.querySelectorAll(css), group =>
+        Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), a => {
+          const style = getComputedStyle(a);
+          return {
+            host: a.hostname,
+            secondary: style.textDecorationLine.includes('underline') && style.backgroundImage === 'none'
+              && style.backgroundColor === 'rgba(0, 0, 0, 0)',
+            usable: a.getBoundingClientRect().height >= 44 && !!a.textContent.trim(),
+          };
+        })), selector);
+      expect(groups, path).toEqual(Array.from({ length: count }, () => [
+        { host: primary, secondary: false, usable: true },
+        { host: secondary, secondary: true, usable: true },
+      ]));
+    }
+  });
+}
+
 test('the French homepage offers iPhone and Android downloads at both ends of the page', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport(phone);
   await app.open('/fr/');
   await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
   const primary = browser.locator('.oh-hero-cta .oh-btn-primary');
+  // A narrow window alone says nothing about the visitor's operating system.
+  await expect(browser.locator('.oh-hero-cta .store-secondary')).toHaveCount(0);
+  await expect(browser.locator('main')).not.toContainText('diagnostic');
   await expect(primary.first()).toBeVisible();
   await expect(primary.first()).toContainText('Android');
   // The ending is animated into view only when the visitor reaches it.

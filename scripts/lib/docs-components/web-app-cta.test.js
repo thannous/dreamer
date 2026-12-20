@@ -91,16 +91,25 @@ describe('blog web app CTA module', () => {
     }
   });
 
-  it.each(siteConfig.languages)('renders the localized iPhone link once per article callout (%s)', lang => {
+  it.each(siteConfig.languages)('pairs article downloads without losing Play attribution or nesting links (%s)', lang => {
     const options = { lang, locale: locales[lang], pageId: 'blog.water-dreams-meaning', pagePath: '/es/blog/suenos-de-agua' };
-    const bodyHtml = '<article><aside><!-- blog:iphone --></aside></article>';
+    const url = siteConfig.storeLinks.androidBase + '&amp;hl=' + lang + '&amp;utm_content=water';
+    const bodyHtml = `<article><aside><p><a href="${url}">Google Play <i></i></a></p>\n<!-- blog:iphone --></aside></article>`;
     const html = renderBlogWebAppCtaModule({ ...options, bodyHtml });
-    expect(html).toContain(locales[lang].iphoneStore);
+    expect(html).toContain('<p><span class="store-pair">');
+    expect(html).toContain('</a></span></p>');
+    expect(html).toContain(`id="cta-es-water-dreams-meaning-article-play" href="${url}"`);
     expect(html).toContain('id="cta-es-water-dreams-meaning-article-ios"');
     expect(html).toContain('id="cta-es-water-dreams-meaning-final-ios"');
     expect(html.split(siteConfig.storeLinks.iphoneBase)).toHaveLength(3);
     expect(html).not.toContain('<!-- blog:iphone -->');
     expect(renderBlogWebAppCtaModule({ ...options, bodyHtml: html })).toBe(html);
+  });
+
+  it('rejects a marker that would leave an article with a single store', () => {
+    expect(() => renderBlogWebAppCtaModule({
+      bodyHtml: '<article><!-- blog:iphone --></article>', lang: 'fr', locale: locales.fr, pageId: 'blog.x',
+    })).toThrow(/Unpaired store link/);
   });
 
   it('does not reintroduce a pre-launch App Store notice in published articles', () => {
