@@ -68,8 +68,8 @@
     near.observe(section);
   } else addThumbnails();
 
-  section.classList.add('ready');
   choose(hashIndex() >= 0 ? hashIndex() : wide.matches ? 0 : -1);
+  section.classList.add('ready');
   wide.addEventListener('change', () => choose(wide.matches && current < 0 ? last : current));
   window.addEventListener('hashchange', () => goToHash(true));
   window.addEventListener('load', () => {
@@ -110,7 +110,7 @@
     link.addEventListener('click', (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      reading = { link, scroll: window.scrollY, top: link.getBoundingClientRect().top };
+      reading = { link, href: location.href, scroll: window.scrollY, top: link.getBoundingClientRect().top };
       viewer.classList.add('apercu');
       viewer.setAttribute('aria-label', buttons[index].innerText.trim());
       show(index);
@@ -229,12 +229,14 @@
     if (viewer.open) return;
     putBack();
     if (reading) {
-      const { link, top, scroll } = reading;
+      const { link, top, scroll, href } = reading;
       reading = null;
       resetGesture();
       viewer.classList.remove('apercu');
       viewer.setAttribute('aria-label', viewerLabel);
       page.replaceChildren();
+      // A hash navigation can finish between Escape and the queued close event.
+      if (location.href !== href) return;
       link.focus({ preventScroll: true });
       const delta = link.getBoundingClientRect().top - top;
       if (Math.abs(delta) > 0.5) {

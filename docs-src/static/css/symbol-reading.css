@@ -622,6 +622,9 @@ html:has(#lecteur[open]) {
 [data-scene-reading] #scenes {
   grid-row: 2;
 }
+/* Avoid fetching supplemental landscape/portrait copies before the selected
+   reading is known. Without scripts, the texts and dedicated artwork remain. */
+#scenes:not(.ready) .scenery,
 #scenes:not(.ready) .open-scenes,
 .open-scenes[hidden],
 #lecteur:not([open]) {
