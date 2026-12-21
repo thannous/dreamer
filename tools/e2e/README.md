@@ -404,8 +404,16 @@ also keeps its English visit and the German masked highlights at 14 seconds.
 New paths, changed markup, long unbroken words and changes outside the
 selected prose paragraphs get their own browser visits. Plain text in simple
 paragraphs, leads and scene excerpts can share a visit. Only the current build
-stamp on the five known stylesheets and scripts is normalized. Their actual
-bytes and every other shared input still invalidate all visits on change. A plain SDK list without a site snapshot shows
+stamp on the five known stylesheets and scripts is normalized. Each pack
+includes the byte hashes of the scripts and stylesheets its six pages load.
+The [profile](site-pack-profile.ts) follows static imports, re-exports and
+literal lazy imports. A changed stylesheet used only by pricing and comparison
+pages leaves the symbol groups intact. A change to a script used by a subset
+of symbols expands those packs. A missing dependency, CSS import or computed
+module path requires individual visits for the affected packs. Fonts, media,
+the generator and the common tooling still apply to all packs. The pricing,
+comparison and other independent journeys remain in the campaign.
+A plain SDK list without a site snapshot shows
 the conservative full inventory. The release collector lists against the
 same generated site as the four shards. Each shard retains a hashed
 `symbol-pages-<id>.json` per completed group with the visited entry and the
@@ -417,9 +425,9 @@ A direct `--grep` restores individual visits for selection by name.
 Use `E2E_SITE_ALL_LOCALES=1` for exhaustive rendering.
 
 [The reference](site-pack-reference.json) records the six generated pages
-per symbol and shared inputs from a full interaction run. Missing inputs or
-changes to shared assets, generator, preview server or dependency locks
-restore the full journeys. The runner never updates the reference or reuses
+per symbol and shared inputs from a full interaction run. Missing shared inputs
+or changes to the common resources, generator, preview server or dependency
+locks restore the full journeys. The runner never updates the reference or reuses
 a test verdict. To refresh after an exhaustive four-shard campaign, check
 the successful collection and matching revision, then review the output
 of `node tools/e2e/site-pack-profile.ts <path-to-source-start.json>` on that
