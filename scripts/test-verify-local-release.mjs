@@ -5,17 +5,91 @@
 // each test builds its own scratch repository. Run: npm run test:verify-local
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 
-import { attemptName, readProof, RUN_MAX_MS, sweepStaleCopies, claimCopy, COPY_SLOTS, verify } from './verify-local.mjs';
+import { attemptName, readProof, readRunLog, runLogName, RUN_MAX_MS, sweepStaleCopies, claimCopy, COPY_SLOTS, verify } from './verify-local.mjs';
 
 import { ENGINE, scratch, makeRepository } from './test-support/verify-fixture.mjs';
 
 describe('verify:release and the deploy guard', () => {
+  test('two worktrees qualifying the same site commit admit one owner, even with --force', async () => {
+    const repo = makeRepository();
+    repo.env.DB_AVAILABLE = '1';
+    const config = readFileSync(path.join(repo.work, 'verify-local.config.mjs'), 'utf8')
+      .replace('echo lint >> "$RUN_LOG"', 'echo lint >> "$RUN_LOG" && node wait.cjs');
+    const head = repo.commit('site', {
+      'verify-local.config.mjs': config,
+      'wait.cjs': [
+        "const done = process.env.RUN_LOG + '.continue';",
+        "const deadline = Date.now() + 30000;",
+        "while (!require('node:fs').existsSync(done) && Date.now() < deadline)",
+        '  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);',
+      ].join('\n'),
+    });
+    const sibling = path.join(repo.base, 'other');
+    repo.git(['worktree', 'add', '--quiet', '--detach', sibling, head]);
+    const args = [ENGINE, 'release', '--target', 'site'];
+    const owner = spawn(process.execPath, args, { cwd: repo.work, env: repo.env, stdio: 'ignore' });
+    const finished = once(owner, 'exit');
+    const log = () => readRunLog(path.join(repo.work, '.git'), head);
+    try {
+      for (let i = 0; i < 500 && !repo.runs().length && owner.exitCode === null; i++) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      assert.equal(repo.runs()[0], 'lint');
+      const duplicate = spawnSync(process.execPath, [...args, '--force'], {
+        cwd: sibling, env: repo.env, encoding: 'utf8', timeout: 10000,
+      });
+      assert.equal(duplicate.status, 75, duplicate.stdout + duplicate.stderr);
+      assert.match(duplicate.stdout, new RegExp('already running for ' + head + ' .*PID ' + owner.pid));
+      assert.deepEqual(log().map(run => run.pid), [owner.pid]);
+      assert.deepEqual(repo.runs(), ['lint']);
+    } finally {
+      writeFileSync(repo.env.RUN_LOG + '.continue', '');
+      await finished;
+    }
+    assert.equal(owner.exitCode, 0);
+    assert.deepEqual(log().map(run => run.result), ['passed']);
+    assert.equal((await verify('release', ['--target', 'site'], repo.options)).status, 0);
+    assert.deepEqual(log().map(run => run.result), ['passed', 'passed']);
+  });
+
+  test('site admission closes a dead owner, ignores app-only starts, and leaves plans read-only', async () => {
+    const repo = makeRepository();
+    repo.env.DB_AVAILABLE = '1';
+    const head = repo.git(['rev-parse', 'HEAD']);
+    const common = path.join(repo.work, '.git');
+    const dir = path.join(common, 'verify-proofs');
+    mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, runLogName(head));
+    const start = { kind: 'release', sha: head, result: 'started', startedAt: new Date().toISOString(),
+      host: os.hostname(), checks: [], selected: ['site-e2e'], targets: ['site'] };
+    const dead = spawnSync(process.execPath, ['-e', '']).pid;
+    const entries = [{ ...start, runId: 'stale', pid: dead },
+      { ...start, runId: 'app', pid: process.ppid, targets: ['app'], selected: ['bundle'] }];
+    const original = entries.map(e => JSON.stringify(e) + '\n').join('');
+    writeFileSync(file, original);
+    const args = ['--target', 'site'];
+    assert.equal((await verify('release', [...args, '--plan'], repo.options)).status, 0);
+    assert.equal(readFileSync(file, 'utf8'), original);
+    assert.equal((await verify('release', args, repo.options)).status, 0);
+    const log = readRunLog(common, head);
+    assert.equal(log.find(item => item.runId === 'stale').closedBy, 'a later run');
+    assert.equal(log.find(item => item.runId === 'app').unended, true);
+    assert.equal(log.filter(item => item.result === 'passed').length, 1);
+    repo.clearRuns();
+    writeFileSync(path.join(dir, '.proof.lock'), 'busy');
+    const refused = await verify('release', args, { ...repo.options, proofLock: { waitMs: 100 } });
+    assert.equal(refused.status, 1);
+    assert.deepEqual(repo.runs(), []);
+    assert.ok(readRunLog(common, head).some(item => item.proofLock === 'timeout' && item.result === 'failed'));
+  });
+
   test('release runs every check again, even one the PR proof of the same tree passed, and covers the requested targets', async () => {
     const repo = makeRepository();
     // The release runs the database check too: say the database is up.

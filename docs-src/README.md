@@ -339,6 +339,13 @@ npm run docs:deploy:prod
 Run `npm run verify:release:site` on the approved `master` SHA. It builds once
 in an isolated copy, checks the full site, content depth and allowed upload
 surface, then runs the browser campaign against the same generated files.
+Only one site qualification per commit can run at a time across worktrees
+of this local clone. A second request exits with code 75 and identifies the
+active process and run. It records no test result and grants no permission
+to publish. Follow the first run in its checkout. Once it finishes, a new
+request runs the checks again. A dead process is recorded as interrupted
+before the next attempt. This also applies to `--force` and mixed targets.
+
 The checkout retains only the checked public directory under
 `.cache/noctalia-site-release`. Its SHA-256 digest is part of the site proof.
 `docs:release-check` remains a standalone rehearsal and cannot issue that proof.

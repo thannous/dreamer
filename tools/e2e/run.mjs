@@ -10,7 +10,7 @@ import { normalizeAvdName, appInputs, nativeInputs, binaryInputs, releaseMetadat
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { personaContracts } from './persona-contract.mjs';
 import { seedDurations, keepDurations } from './duration-history.mjs';
-import { packLayouts, verifyPackReceipts } from './site-pack-profile.ts';
+import { packProfile, verifyPackReceipts } from './site-pack-profile.ts';
 import { readNativeBackendState } from './native-backend-state.ts';
 import { acquireNativeBackendRunLock, releaseNativeBackendRunLock } from './native-backend-lock.mjs';
 import { personaModels, personaEnvironment } from './persona-models.mjs';
@@ -638,7 +638,7 @@ try {
   if (product === 'site' && command !== 'list' && !existsSync(join(root, 'docs/en/index.html')))
     throw new Error('Build the generated site with npm run docs:build before running.');
   const diffSha256 = await trackedDiffSha256(root, env);
-  if (product === 'site') sourceBefore.layouts = packLayouts(sourceBefore);
+  if (product === 'site') Object.assign(sourceBefore, packProfile(sourceBefore));
   writeOnce(join(output, 'source-start.json'), sourceBefore);
   writeOnce(join(output, 'evidence.json'), {
     startedAt: new Date(startedAt).toISOString(), product, platform, device: env.E2E_DEVICE ?? null, deviceIdentity, bundle, binary,

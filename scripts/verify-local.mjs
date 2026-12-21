@@ -455,16 +455,24 @@ export function closeUnended(commonDir, sha, at, proofLock = {}) {
 }
 
 function closeUnendedLocked(commonDir, sha, at) {
+  let siteOwner;
   for (const entry of readRunLog(commonDir, sha).filter((item) => item.unended)) {
     // This process runs one verify at a time, so its own earlier start is over;
     // past RUN_MAX_MS, a live pid is a recycled one, not the run.
     const running = Number.isInteger(entry.pid) && entry.pid !== process.pid && entry.host === os.hostname()
       && Date.now() - Date.parse(entry.startedAt) < RUN_MAX_MS && processAlive(entry.pid);
-    if (running) continue;
+    if (running) {
+      // Older starts recorded only the selected check names.
+      if (entry.kind === 'release' && (entry.targets?.includes('site') || entry.selected?.includes('testerarmy-site'))) {
+        siteOwner = entry;
+      }
+      continue;
+    }
     const closed = { ...entry, finishedAt: at, closedBy: 'a later run' };
     delete closed.unended;
     appendRun(commonDir, sha, closed);
   }
+  return siteOwner;
 }
 
 /** Whether a check result really ran here or came with external evidence (not reused, not out of scope). */
@@ -2336,11 +2344,35 @@ async function runVerify(kind, argv = [], {
     return step;
   };
   mkdirSync(proofsDir(commonDir), { recursive: true });
-  closeUnended(commonDir, sha, startedAt, proofLock);
-  appendRun(commonDir, sha, {
+  const start = {
     kind, sha, tree, runId, result: 'started', startedAt, pid: process.pid, host: os.hostname(), shell: shellRecord, known: config.checks.map((check) => check.name),
-    selected: selected.map((check) => check.name), checks: [],
-  });
+    targets, selected: selected.map((check) => check.name), checks: [],
+  };
+  if (kind === 'release' && targets.includes('site')) {
+    // One checkout owns the timestamped artifact. Elect it atomically in the
+    // common Git directory before creating a worktree or taking a fleet slot.
+    // A competing invocation must neither open checks nor authorize a deploy.
+    const admission = withProofLock(commonDir, () => {
+      const owner = closeUnendedLocked(commonDir, sha, startedAt);
+      if (!owner) appendRun(commonDir, sha, start);
+      return owner;
+    }, proofLock);
+    if (!admission.locked) {
+      // As on a timeout at completion, a previous pass cannot authorize a
+      // deployment after this failed attempt. No checks actually ran.
+      appendRun(commonDir, sha, { ...start, finishedAt: now().toISOString(), result: 'failed', proofLock: 'timeout' });
+      log(PREFIX + ' could not reserve the site release under the proof lock. No checks started. This run counts as failed.');
+      return { status: 1, proof: null };
+    }
+    if (admission.value) {
+      const { pid, startedAt: since, runId: id } = admission.value;
+      log(`${PREFIX} site release already running for ${sha} (run ${id}, PID ${pid}, since ${since}). No second run started. Wait for its result and publish only from its checkout.`);
+      return { status: 75, proof: null };
+    }
+  } else {
+    closeUnended(commonDir, sha, startedAt, proofLock);
+    appendRun(commonDir, sha, start);
+  }
   const results = [];
   let worktree = null;
   let failed = false;

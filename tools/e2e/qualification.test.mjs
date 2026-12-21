@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { editorialLayout, groupPacks, packInputs, packReference, unchangedPacks, verifyPackReceipts } from './site-pack-profile.ts';
+import { assetResolver, editorialLayout, groupPacks, packInputs, packReference, unchangedPacks, verifyPackReceipts } from './site-pack-profile.ts';
 import { SDK_PINS, digest, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
 test('only plain paragraph edits and current stamps on known assets share the rendered layout', () => {
@@ -54,6 +54,69 @@ test('only matching six-language symbol packs share template interactions', () =
     }
   }
   assert.deepEqual([...unchangedPacks(reference, { ...reference, pages: {} })], []);
+});
+
+test('symbol layouts follow the linked stylesheet, script and lazy chunks of each language', () => {
+  const sources = {
+    'docs/css/compare.css': 'body{color: red}',
+    'docs/css/site.css': 'body{color: blue}',
+    'docs/js/site.js': 'import "./shared.js";',
+    'docs/js/shared.js': 'export { render } from "./render.js";',
+    'docs/js/render.js': 'export function render() {}',
+    'docs/js/relief.js': 'import("/js/chunk.js?v=1");',
+    'docs/js/chunk.js': 'import "./relief.js";',
+    'docs/img/symbol.webp': '', 'docs/logo/icon.svg': '', 'docs/fonts/title.woff2': '',
+  };
+  const hashes = obj => Object.fromEntries(Object.keys(obj).map(path => [path, sha(obj[path])]));
+  const snapshot = {
+    revision: 'a'.repeat(40), files: Object.fromEntries(packInputs.map(path => [path, sha(path)])), servedOutputs: hashes(sources),
+    layouts: {}, dependencies: {},
+  };
+  const resolve = assetResolver(path => sources[path], snapshot.servedOutputs);
+  const base = '<link href="/css/site.css?v=1" rel="stylesheet"><script src="/js/site.js"></script>';
+  const symbols = ['plain', 'relief'].map(id => ({
+    id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
+  }));
+  for (const prefix of ['fr/symboles', 'en/symbols', 'es/simbolos', 'de/traumsymbole', 'it/simboli', 'pt-br/simbolos']) {
+    for (const { id } of symbols) {
+      const file = 'docs/' + prefix + '/' + id + '.html';
+      const html = base + (file.endsWith('simbolos/relief.html') ? '<script src="/js/relief.js"></script>' : '');
+      snapshot.servedOutputs[file] = snapshot.layouts[file] = sha(html);
+      snapshot.dependencies[file] = resolve(html, file);
+    }
+  }
+  const reference = packReference(snapshot, symbols);
+  const affected = file => {
+    const next = structuredClone(snapshot);
+    next.servedOutputs[file] = sha('changed');
+    const same = unchangedPacks(packReference(next, symbols), reference);
+    return symbols.map(s => s.id).filter(id => !same.has(id));
+  };
+  assert.deepEqual(affected('docs/css/compare.css'), []);
+  assert.deepEqual(affected('docs/css/site.css'), ['plain', 'relief']);
+  assert.deepEqual(affected('docs/js/render.js'), ['plain', 'relief']);
+  assert.deepEqual(affected('docs/js/chunk.js'), ['relief']);
+  assert.deepEqual(affected('docs/fonts/title.woff2'), ['plain', 'relief']);
+  delete snapshot.dependencies['docs/de/traumsymbole/plain.html'];
+  assert.deepEqual([...unchangedPacks(packReference(snapshot, symbols), reference)], ['relief']);
+});
+
+test('missing files, unsupported imports and uncertain URL resolution require a browser visit', () => {
+  const html = '<link rel="stylesheet" href="/css/site.css"><script src="/js/index.js"></script>';
+  const page = 'docs/fr/symboles/test.html';
+  function resolve(js, css = 'body{}', markup = html) {
+    const files = { 'docs/js/index.js': js, 'docs/css/site.css': css };
+    const hashes = Object.fromEntries(Object.entries(files).map(([file, text]) => [file, sha(text)]));
+    return assetResolver(file => files[file], hashes)(markup, page);
+  }
+  assert.deepEqual(resolve(''), ['docs/css/site.css', 'docs/js/index.js']);
+  for (const js of ['import "./missing.js";', 'import(path)', 'import("./" + key)', 'import "package"', 'export {']) {
+    assert.equal(resolve(js), null, js);
+  }
+  assert.equal(resolve('', '@import "other.css"'), null);
+  assert.equal(resolve('', '', '<base href="/">' + html), null);
+  assert.equal(resolve('', '', html.replace('site.css', 'missing.css')), null);
+  assert.equal(resolve('', '', html.replace('/js/index.js', 'index.js')), null);
 });
 
 test('each dictionary entry is read once, even when a changed translation gets its own visit', () => {
