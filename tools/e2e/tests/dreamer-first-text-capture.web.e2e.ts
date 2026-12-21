@@ -53,8 +53,9 @@ async function doubleWebText(browser: Browser, testID: string) {
 
 async function firstEditor({ app, browser, screen }: Fixtures) {
   await app.open();
-  // The intro's "Passer l'introduction" opens the journal; capture is one tab away.
-  const skip = screen.getByRole('button', 'Passer l’introduction', { exact: true, visible: true });
+  // Skipping from the welcome screen opens the journal. Capture is one tab away.
+  const skip = screen.getByRole('button', 'Passer', { exact: true, visible: true });
+  await expect(screen.getByTestId('component.onboarding.intro')).toContainText('Quelques mots suffisent pour commencer.');
   await expect(skip).toBeVisible();
   expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBeNull();
   await markObservation(browser, 'before-skip');
@@ -119,6 +120,44 @@ test('first French text capture opens directly, saves on one press and can be re
   expect(reopened).toHaveLength(1);
   expect(reopened[0]).toMatchObject({ transcript: story, clientRequestId: records[0].clientRequestId });
 });
+
+test('the editor and the reader keep literal words between angle brackets after reload in both themes', options,
+  async ({ app, screen, browser }) => {
+    await browser.setViewport({ width: 390, height: 844 });
+    const text = 'Je marche sur le sable. Le mot <lune> apparaît dans le ciel.';
+    const visible = (id: string) => screen.getByTestId(id, { visible: true });
+    const editor = await firstEditor({ app, screen, browser });
+    await editor.fill('Je marche sur le sable, le soir.');
+    await visible('btn.saveDream').tap();
+    await visible('btn.aiConsent.decline').tap();
+    await visible('btn.editDream').tap();
+    await editor.fill(text);
+    await visible('btn.saveDreamEdit').tap();
+    await expect(visible('text.dreamDetail.transcript')).toHaveText(text);
+    await visible('btn.editDream').tap();
+    await expect(editor).toHaveValue(text);
+    await visible('btn.cancelDreamEdit').tap();
+    await browser.reload();
+    await visible('tab.journal').tap();
+    for (const mode of ['light', 'dark']) {
+      await visible('btn.header.journal.settings').tap();
+      await visible(`quick-settings.theme.${mode}`).tap();
+      await visible('quick-settings.close').tap();
+      await screen.getByTestId(/^dream\.item\./, { visible: true }).tap();
+      const prose = visible('text.dreamDetail.transcript');
+      await expect(prose).toHaveText(text);
+      await prose.scrollIntoView();
+      await app.screenshot(`literal-story-${mode}`);
+      await visible('btn.navigateJournal').tap();
+    }
+
+    // Exercise the real Markdown renderer as well as the selectable plain story.
+    await screen.getByTestId(/^dream\.item\./, { visible: true }).tap();
+    await visible('btn.editDream').tap();
+    await editor.fill('**La <lune>** éclaire le sable.');
+    await visible('btn.saveDreamEdit').tap();
+    await expect(visible('text.dreamDetail.transcript')).toHaveText('La <lune> éclaire le sable.');
+  });
 
 test('a guest can cancel a deletion and recover the memory with its three details after reload', options, async ({ app, screen, browser }) => {
   await browser.setViewport({ width: 390, height: 844 });

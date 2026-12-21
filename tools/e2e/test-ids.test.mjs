@@ -14,8 +14,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-// The native tsc checks the journeys. The AST walker needs the compiler API.
-import ts from '@typescript/typescript6';
+import { parseSync, visitorKeys } from 'oxc-parser';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -49,29 +48,42 @@ const OUTSIDE_THE_APP = new Set([
   'Return',
 ]);
 
-const parse = (text, name = 'source.ts') => ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+function parse(text, name = 'source.ts') {
+  const { program, errors } = parseSync(name, text);
+  assert.deepEqual(errors, [], `Could not parse ${name} for test IDs`);
+  return program;
+}
 
-function visit(node, each) {
+// Link parents so a call can be traced back to its enclosing function or assertion.
+function visit(node, each, parent) {
+  if (!node) return;
+  node.parent = parent;
   each(node);
-  ts.forEachChild(node, child => visit(child, each));
+  for (const key of visitorKeys[node.type]) {
+    const child = node[key];
+    if (Array.isArray(child)) {
+      for (const item of child) visit(item, each, node);
+    } else visit(child, each, node);
+  }
 }
 
 /** The registry's entries: `TID.Button.SaveDream` → the text that writes its ID ('btn.saveDream', or a template). */
 export function registryEntries(text) {
   const entries = new Map();
+  const source = node => text.slice(node.start, node.end);
   const walk = (object, path) => {
     for (const property of object.properties) {
-      if (!ts.isPropertyAssignment(property)) continue;
-      const key = [...path, property.name.getText()];
-      if (ts.isObjectLiteralExpression(property.initializer)) walk(property.initializer, key);
-      else entries.set(key.join('.'), property.initializer.getText());
+      if (property.type !== 'Property' || property.method || property.shorthand || property.computed) continue;
+      const key = [...path, source(property.key)];
+      if (property.value.type === 'ObjectExpression') walk(property.value, key);
+      else entries.set(key.join('.'), source(property.value));
     }
   };
   visit(parse(text), node => {
-    if (!ts.isVariableDeclaration(node) || node.name.getText() !== 'TID') return;
-    let value = node.initializer;
-    while (value && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value))) value = value.expression;
-    if (value && ts.isObjectLiteralExpression(value)) walk(value, ['TID']);
+    if (node.type !== 'VariableDeclarator' || node.id.name !== 'TID') return;
+    let value = node.init;
+    while (value?.type === 'TSAsExpression' || value?.type === 'TSSatisfiesExpression') value = value.expression;
+    if (value?.type === 'ObjectExpression') walk(value, ['TID']);
   });
   return entries;
 }
@@ -134,44 +146,57 @@ export function sourceWrites(source, id) {
   return false;
 }
 
-const calledName = call => ts.isIdentifier(call.expression) ? call.expression.text
-  : ts.isPropertyAccessExpression(call.expression) ? call.expression.name.text : undefined;
+const calledName = ({ callee }) => callee.type === 'Identifier' ? callee.name
+  : callee.type === 'MemberExpression' && !callee.computed ? callee.property.name : undefined;
 
 /** The strings an argument can be: 'id', `id`, or a choice between them. */
 function literals(node) {
-  if (ts.isStringLiteralLike(node)) return [node.text];
-  if (ts.isParenthesizedExpression(node)) return literals(node.expression);
-  if (ts.isConditionalExpression(node)) return [...literals(node.whenTrue), ...literals(node.whenFalse)];
+  if (node.type === 'Literal' && typeof node.value === 'string') return [node.value];
+  if (node.type === 'TemplateLiteral' && !node.expressions.length) return [node.quasis[0].value.cooked];
+  if (node.type === 'ParenthesizedExpression') return literals(node.expression);
+  if (node.type === 'ConditionalExpression') return [...literals(node.consequent), ...literals(node.alternate)];
   return [];
 }
 
+function bindingTarget(binding) {
+  if (binding.type === 'AssignmentPattern') return binding.left;
+  if (binding.type === 'RestElement') return binding.argument;
+  return binding;
+}
+
 function bindsName(binding, name) {
-  if (ts.isIdentifier(binding)) return binding.text === name;
-  return binding.elements.some(element => !ts.isOmittedExpression(element) && bindsName(element.name, name));
+  const target = bindingTarget(binding);
+  if (target.type === 'ObjectPattern') return target.properties.some(p => bindsName(p.value ?? p, name));
+  if (target.type === 'ArrayPattern') return target.elements.some(e => e && bindsName(e, name));
+  return target.type === 'Identifier' && target.name === name;
 }
 
 function declaresName(node, name) {
-  const list = ts.isForOfStatement(node) || ts.isForInStatement(node) || ts.isForStatement(node) ? node.initializer : undefined;
-  if (list && ts.isVariableDeclarationList(list)) return list.declarations.some(declaration => bindsName(declaration.name, name));
-  if (!ts.isBlock(node) && !ts.isSourceFile(node)) return false;
-  return node.statements.some(statement => ts.isVariableStatement(statement) && statement.declarationList.declarations.some(declaration => bindsName(declaration.name, name)));
+  const declares = statement => statement?.type === 'VariableDeclaration' && statement.declarations.some(d => bindsName(d.id, name));
+  if (node.type === 'ForStatement') return declares(node.init);
+  if (node.type === 'ForOfStatement' || node.type === 'ForInStatement') return declares(node.left);
+  if (node.type !== 'BlockStatement' && node.type !== 'Program') return false;
+  return node.body.some(statement => declares(statement.declaration ?? statement));
 }
 
+const isFunction = node => node.type === 'FunctionDeclaration' || node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression';
+
 function functionName(fn) {
-  if (fn.name && ts.isIdentifier(fn.name)) return fn.name.text;
+  if (fn.id) return fn.id.name;
   const { parent } = fn;
-  if ((ts.isVariableDeclaration(parent) || ts.isPropertyAssignment(parent)) && ts.isIdentifier(parent.name)) return parent.name.text;
+  if (parent.type === 'VariableDeclarator') return parent.id.name;
+  if ((parent.type === 'Property' || parent.type === 'MethodDefinition') && !parent.computed) return parent.key.name;
   return undefined;
 }
 
 /** The named function and the position of the parameter that `identifier` reads, if it reads one. */
 function parameterOf(identifier) {
   for (let node = identifier.parent; node; node = node.parent) {
-    if (ts.isFunctionLike(node)) {
-      const at = node.parameters.findIndex(parameter => bindsName(parameter.name, identifier.text));
+    if (isFunction(node)) {
+      const at = node.params.findIndex(parameter => bindsName(parameter, identifier.name));
       // A destructured parameter is not the ID itself.
-      if (at >= 0) return ts.isIdentifier(node.parameters[at].name) ? { name: functionName(node), at } : undefined;
-    } else if (declaresName(node, identifier.text)) return undefined;
+      if (at >= 0) return bindingTarget(node.params[at]).type === 'Identifier' ? { name: functionName(node), at } : undefined;
+    } else if (declaresName(node, identifier.name)) return undefined;
   }
   return undefined;
 }
@@ -179,11 +204,11 @@ function parameterOf(identifier) {
 /** Only asserted absent: `expect(getByTestId(id)).toHaveCount(0)`, an ID that may be gone on purpose. */
 function assertedAbsent(call) {
   const expectation = call.parent;
-  if (!ts.isCallExpression(expectation) || calledName(expectation) !== 'expect' || expectation.arguments[0] !== call) return false;
+  if (expectation.type !== 'CallExpression' || calledName(expectation) !== 'expect' || expectation.arguments[0] !== call) return false;
   const matcher = expectation.parent;
-  if (!ts.isPropertyAccessExpression(matcher) || matcher.name.text !== 'toHaveCount') return false;
+  if (matcher.type !== 'MemberExpression' || matcher.computed || matcher.property.name !== 'toHaveCount') return false;
   const count = matcher.parent;
-  return ts.isCallExpression(count) && count.arguments.length === 1 && count.arguments[0].getText() === '0';
+  return count.type === 'CallExpression' && count.arguments.length === 1 && count.arguments[0].raw === '0';
 }
 
 /** Where a relative import of `file` points among the journeys, if it points to one. */
@@ -198,12 +223,14 @@ function readJourneys(sources) {
   const journeys = new Map(sources.map(({ file, text }) => [file, { ast: parse(text, file), calls: [], defines: new Set(), links: new Map() }]));
   for (const [file, journey] of journeys) {
     visit(journey.ast, node => {
-      if (ts.isCallExpression(node)) journey.calls.push(node);
-      if (ts.isFunctionLike(node) && functionName(node)) journey.defines.add(functionName(node));
-      const named = ts.isImportDeclaration(node) ? node.importClause?.namedBindings : ts.isExportDeclaration(node) ? node.exportClause : undefined;
-      const from = named && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier) ? moduleAt(file, node.moduleSpecifier.text, journeys) : undefined;
-      if (from && (ts.isNamedImports(named) || ts.isNamedExports(named))) {
-        for (const element of named.elements) journey.links.set(element.name.text, { from, name: (element.propertyName ?? element.name).text });
+      if (node.type === 'CallExpression') journey.calls.push(node);
+      if (isFunction(node) && functionName(node)) journey.defines.add(functionName(node));
+      if ((node.type !== 'ImportDeclaration' && node.type !== 'ExportNamedDeclaration') || !node.source) return;
+      const from = moduleAt(file, node.source.value, journeys);
+      if (!from) return;
+      for (const specifier of node.specifiers) {
+        if (specifier.type === 'ImportSpecifier') journey.links.set(specifier.local.name, { from, name: specifier.imported.name });
+        if (specifier.type === 'ExportSpecifier') journey.links.set(specifier.exported.name, { from, name: specifier.local.name });
       }
     });
   }
@@ -233,7 +260,7 @@ function testIdHelpers(journeys) {
       for (const call of calls) {
         for (const at of positions(journeys, helpers, file, call)) {
           const argument = call.arguments[at];
-          const parameter = argument && ts.isIdentifier(argument) ? parameterOf(argument) : undefined;
+          const parameter = argument?.type === 'Identifier' ? parameterOf(argument) : undefined;
           if (!parameter?.name) continue;
           const key = `${file}#${parameter.name}`;
           if (!helpers.has(key)) helpers.set(key, new Set());
@@ -250,8 +277,8 @@ function testIdHelpers(journeys) {
 /** The positions at which `call` takes a test ID: `getByTestId`'s first, or a helper's. */
 function positions(journeys, helpers, file, call) {
   if (calledName(call) === 'getByTestId') return [0];
-  if (!ts.isIdentifier(call.expression)) return [];
-  return [...helpers.get(definition(journeys, file, call.expression.text)) ?? []];
+  if (call.callee.type !== 'Identifier') return [];
+  return [...helpers.get(definition(journeys, file, call.callee.name)) ?? []];
 }
 
 /** The literal IDs that journeys expect to find, themselves or through a helper, as [id, file] in reading order. */
@@ -369,6 +396,27 @@ test("an ID handed to a helper that calls getByTestId is expected, at that helpe
     ['btn.first', 'tools/e2e/tests/journey.ts'],
     ['btn.explore', 'tools/e2e/tests/explorer.ts'],
   ]);
+});
+
+test('Oxc keeps Unicode offsets, re-exported helper arguments and local bindings distinct', () => {
+  const registry = '// 🌙 é\nexport const TID = { Action: { Save: "id.save" } } as const satisfies Registry;';
+  assert.equal(registryEntries(registry).get('TID.Action.Save'), '"id.save"');
+  const sources = [
+    { file: 'lib/helpers.ts', text: `
+      export const pick = (context, id = "default") => screen.getByTestId(id);
+      export function shadow(id) {
+        for (const { key: id } of items) screen.getByTestId(id);
+      }
+    ` },
+    { file: 'lib/index.ts', text: "export { pick as select, shadow } from './helpers';" },
+    { file: 'tests/check.ts', text: `
+      import { select, shadow } from '../lib';
+      select(screen, active ? 'id.écran' : 'id.other');
+      shadow('ignored');
+    ` },
+  ];
+  assert.deepEqual(askedTestIds(sources).map(([id]) => id), ['id.écran', 'id.other']);
+  assert.throws(() => expectedTestIds('screen.getByTestId("unfinished'), /Could not parse/);
 });
 
 test('indexed lookups agree with the text scan for literals, composed IDs and missing controls', () => {

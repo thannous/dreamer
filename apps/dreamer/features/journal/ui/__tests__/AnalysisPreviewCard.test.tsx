@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
 
 import { HttpError } from '@/shared/network/http';
@@ -74,6 +75,19 @@ it('invites to prepare the analysis, with consent, then shows its start and lock
   expect(screen.getByText('journal.detail.preview.or_free:1er novembre')).toBeTruthy();
   fireEvent.press(screen.getByTestId('btn.analysisPreview.plus'));
   expect(onOpenPlus).toHaveBeenCalledWith(true);
+});
+
+it('keeps a single seal below the invitation and above the prepared symbols', async () => {
+  mockFetchPreview.mockResolvedValueOnce({ state: 'available', preview: null, preparedAt: null, retryAt: null })
+    .mockResolvedValueOnce(preview());
+  const screen = render(<AnalysisPreviewCard remoteDreamId={7} transcript="Je marchais." onOpenPlus={jest.fn()}
+    seal={<Text>Sceau et partage</Text>} />);
+  await screen.findByTestId('btn.analysisPreview.prepare');
+  const order = () => screen.getAllByText(/invite_cta|Sceau et partage|Ton rêve fait|^Rivière$/).map(node => node.props.children);
+  expect(order()).toEqual(['journal.detail.preview.invite_cta', 'Sceau et partage']);
+  fireEvent.press(screen.getByTestId('btn.analysisPreview.prepare'));
+  await screen.findByText('Rivière');
+  expect(order()).toEqual(['Ton rêve fait de la rivière un passage.', 'Sceau et partage', 'Rivière']);
 });
 
 it('holds the page’s offer while it offers one, and gives it back on a weekly note', async () => {
@@ -227,9 +241,11 @@ it('says when the next prepared analysis comes after this week’s', async () =>
 
 it('steps aside for a refused dream, and offers a retry after a failed preparation', async () => {
   mockFetchPreview.mockRejectedValueOnce(new HttpError({ status: 409, statusText: '', url: '', bodyText: '', body: { code: 'CAN_ANALYZE' } }));
-  const refused = renderCard();
+  const refused = render(<AnalysisPreviewCard remoteDreamId={7} transcript="Je marchais." onOpenPlus={jest.fn()}
+    seal={<Text>Sceau et partage</Text>} />);
   await waitFor(() => expect(mockFetchPreview).toHaveBeenCalledTimes(1));
   expect(refused.queryByTestId('component.analysisPreview')).toBeNull();
+  expect(refused.getByText('Sceau et partage')).toBeTruthy();
   refused.unmount();
 
   mockFetchPreview.mockReset();

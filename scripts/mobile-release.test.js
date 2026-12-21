@@ -344,8 +344,8 @@ describe('release planning against real Git histories', () => {
     const id = '12345678-1234-4234-8234-123456789abc';
     const android = internalSubmitArgs('android', id);
     const ios = internalSubmitArgs('ios', id);
-    expect(android).toEqual(['--yes', 'eas-cli@25.1.1', 'submit', '--platform', 'android', '--profile', 'internal', '--id', id, '--non-interactive']);
-    expect(ios).toEqual(['--yes', 'eas-cli@25.1.1', 'submit', '--platform', 'ios', '--profile', 'production', '--id', id, '--non-interactive', '--no-auto-testflight-setup']);
+    expect(android).toEqual(['--yes', 'eas-cli@28.5.0', 'submit', '--platform', 'android', '--profile', 'internal', '--id', id, '--non-interactive']);
+    expect(ios).toEqual(['--yes', 'eas-cli@28.5.0', 'submit', '--platform', 'ios', '--profile', 'production', '--id', id, '--non-interactive', '--no-auto-testflight-setup']);
     expect([...android, ...ios]).not.toContain('--what-to-test');
     expect(() => internalSubmitArgs('android', 'latest')).toThrow('build ID');
     expect(parseArgs(['submit-internal', '--app', 'noctalia', '--platform', 'ios', '--id', id, '--dry-run']).dryRun).toBe(true);
@@ -421,7 +421,7 @@ describe('release planning against real Git histories', () => {
     expect(() => profileEnv(eas, 'missing')).toThrow('Unknown');
   });
   it('publishes an update only on the production channel, per platform, with a message', () => {
-    expect(updateArgs('ios', ' Quote marks per language ')).toEqual(['--yes', 'eas-cli@25.1.1', 'update', '--channel', 'production',
+    expect(updateArgs('ios', ' Quote marks per language ')).toEqual(['--yes', 'eas-cli@28.5.0', 'update', '--channel', 'production',
       '--environment', 'production', '--platform', 'ios', '--message', 'Quote marks per language', '--non-interactive']);
     expect(() => updateArgs('all', 'x')).toThrow('--platform');
     expect(() => updateArgs('android', '  ')).toThrow('--message');

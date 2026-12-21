@@ -11,8 +11,7 @@ import type { SkyText, SkyWorld } from './skyWorlds';
 export type SkyScene = SkyText & {
   world: SkyWorld;
   selected: DreamAnalysis;
-  select: (id: number, replay?: boolean) => void;
-  replay: boolean;
+  select: (dream: DreamAnalysis) => void;
   moving: boolean;
   reduced: boolean;
   onOpenDream: (dream: DreamAnalysis) => void;

@@ -205,7 +205,7 @@
 <h4 class="font-serif text-lg text-dream-cream mb-2">Anota la noche junto con el sueño</h4>
 <p class="text-sm text-gray-400 mb-4">En Noctalia puedes grabar tu sueño por voz nada más despertar y añadir una línea sobre la noche: calor, ruido, luz. Al releer tus entradas una al lado de otra, ves si algunos sueños vuelven tras ciertas noches.</p>
 <a class="inline-flex items-center gap-2 px-6 py-3 bg-dream-salmon text-dream-dark rounded-full text-sm font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=dia-sueno-medio-ambiente-suenos_es" rel="nofollow noopener noreferrer" target="_blank">Descargar Noctalia en Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a>
-<p class="text-xs text-purple-300/70 mt-3">Disponible en Android (Google Play) · Próximamente en el App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 </div>
 </aside>

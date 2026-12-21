@@ -125,8 +125,8 @@ test('an analyzed dream offers Plus once the included analyses are used', async 
 test('the chat message limit opens the Plus offer for a free account', async ({ page }) => {
   await selectProfile(page, 'existing');
   await openDream(page, 'The Infinite Library');
-  // Below the plate, the seal and the reading (PR #358), the story brings its action into the dock.
-  await page.getByTestId('component.transcriptCard').scrollIntoViewIfNeeded();
+  // The story can already be visible. Scrolling to the analysis reveals the dock.
+  await page.getByTestId('component.dreamDetail.readingZone').scrollIntoViewIfNeeded();
   await page.getByTestId('component.dreamDetail.actionCard').click();
   await page.getByTestId('btn.dreamCategory.freeChat').click();
   const input = page.getByTestId('chat.input.message');
@@ -168,7 +168,7 @@ test('the chat message limit opens the Plus offer for a free account', async ({ 
 test('a Plus subscriber chats with no message count', async ({ page }) => {
   await selectProfile(page, 'plus');
   await openDream(page, 'The Infinite Library');
-  await page.getByTestId('component.transcriptCard').scrollIntoViewIfNeeded();
+  await page.getByTestId('component.dreamDetail.readingZone').scrollIntoViewIfNeeded();
   await page.getByTestId('component.dreamDetail.actionCard').click();
   await page.getByTestId('btn.dreamCategory.freeChat').click();
   const input = page.getByTestId('chat.input.message');
@@ -219,7 +219,8 @@ test('the account screen keeps its own way to Plus for a free account', async ({
 test('Trends points to Plus only when used analyses leave dreams unread', async ({ page }) => {
   await selectProfile(page, 'existing');
   await page.getByTestId('tab.stats').filter({ visible: true }).click();
-  const hint = page.getByTestId('trends.returns.plusHint');
+  await page.getByTestId('trends.voyage.map').click();
+  const hint = page.getByTestId('trends.sky.plusHint');
   await hint.scrollIntoViewIfNeeded();
   await expect(hint).toContainText(comeBack);
   await expect(hint).toContainText(/With Plus, you can analyze (these \d+ dreams|this dream) now so (they join|it joins) your trends/);
@@ -231,8 +232,9 @@ test('Trends points to Plus only when used analyses leave dreams unread', async 
 test('Trends says nothing about Plus to a subscriber', async ({ page }) => {
   await selectProfile(page, 'plus');
   await page.getByTestId('tab.stats').filter({ visible: true }).click();
-  await page.getByTestId('trends.section.returns').scrollIntoViewIfNeeded();
-  await expect(page.getByTestId('trends.returns.plusHint')).toHaveCount(0);
+  await page.getByTestId('trends.voyage.map').click();
+  await page.getByTestId('trends.sky.legend').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('trends.sky.plusHint')).toHaveCount(0);
 });
 
 test('the weekly recap shows a free account its recurring emotion, with no Plus lock', async ({ page }) => {

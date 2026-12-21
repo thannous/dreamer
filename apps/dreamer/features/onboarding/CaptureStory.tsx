@@ -8,7 +8,7 @@ import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { DreamGlobe } from './DreamGlobe';
+import { DreamGlobe, type GlobePosition } from './DreamGlobe';
 import { STORY_DEMO_STEP } from './FeatureStory';
 import { Sheen } from './story/Sheen';
 import { STORY_EXIT, useLinger } from './story/StorySwap';
@@ -111,8 +111,8 @@ const tint = (hex: string, alpha: number) => `${hex}${Math.round(alpha * 255).to
  * Raconter, told as a night: a dream appears, slips away on waking, then comes
  * back once it is told. Each scene plays once when its slide arrives.
  */
-export function CaptureStory({ step, reduced, tokens, stageHeight, onDreamChange }: {
-  step: number; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; onDreamChange?: (index: number) => void;
+export function CaptureStory({ step, reduced, tokens, stageHeight, globe }: {
+  step: number; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; globe: GlobePosition;
 }) {
   // The camera that reached the door pulls back: the dream is one among many. Hidden from
   // its first frame, like every entrance.
@@ -123,7 +123,7 @@ export function CaptureStory({ step, reduced, tokens, stageHeight, onDreamChange
       to: { opacity: 1, ...(!reduced ? { transform: [{ scale: 1 }] } : {}) },
     },
     animationDuration: DURATION.slow, animationTimingFunction: EASE.out, animationFillMode: 'both',
-  }}><DreamGlobe tokens={tokens} stageHeight={stageHeight} onSelectionChange={onDreamChange} /></Animated.View>;
+  }}><DreamGlobe tokens={tokens} stageHeight={stageHeight} position={globe} /></Animated.View>;
   return <DreamTold step={step} reduced={reduced} tokens={tokens} stageHeight={stageHeight} />;
 }
 

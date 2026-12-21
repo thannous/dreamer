@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { STATIC_DATA_DIR } = require('./docs-site-config');
+const { STATIC_DATA_DIR, getLanguageTag, getStaticPagePath, siteConfig } = require('./docs-site-config');
 const { escapeHtml } = require('./docs-source-utils');
 
 const COMPARISON_DATA_PATH = path.join(
@@ -12,7 +12,9 @@ const REQUIRED_COLUMNS = ['app', 'source_url', 'last_reviewed'];
 const TABLE_COPY_KEYS = [
   'alternativesTableCaption',
   'alternativesTableHint',
+  'alternativesTableJump',
   'alternativesTableSource',
+  'alternativesTableSourceNote',
   'alternativesTableReviewed',
 ];
 
@@ -28,8 +30,47 @@ function comparisonFeatureCounts(rows) {
 }
 
 function comparisonChartPath(lang) {
-  const suffix = lang === 'en' ? '' : `-${lang}`;
-  return `/img/research/dream-journal-apps-feature-snapshot-2026${suffix}.svg`;
+  return `${getStaticPagePath('page.alternatives', lang)}-2026.svg`;
+}
+
+// The chart belongs to the dated CSV. Generate it beside each public comparison
+// so a data revision never overwrites an earlier, immutable media release.
+function renderComparisonChart(lang, locale) {
+  const rows = [...loadComparisonData().values()];
+  const counts = comparisonFeatureCounts(rows);
+  const version = rows.map((row) => row.last_reviewed).sort().at(-1);
+  const { title, scope, labels } = locale.alternativesChart;
+  if (labels.length !== counts.length) throw new Error(`Missing chart labels for ${lang}`);
+  const description = counts.map((n, i) => `${labels[i]} ${n} / ${rows.length}`).join(', ');
+  const bars = counts.map((n, i) => {
+    const y = 230 + i * 87;
+    const width = Math.round(535 * n / rows.length);
+    return `<g transform="translate(0 ${y})">
+    <text x="64" y="9" fill="#ede5f8" font-size="26">${escapeHtml(labels[i])}</text>
+    <rect x="440" y="-13" width="535" height="26" rx="13" fill="#36294b"/>
+    <rect x="440" y="-13" width="${width}" height="26" rx="13" fill="url(#ink)"/>
+    <text x="1136" y="10" text-anchor="end" font-size="28" font-weight="600">${n} / ${rows.length}</text>
+  </g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description" xml:lang="${getLanguageTag(lang)}">
+  <title id="title">${escapeHtml(title)}</title>
+  <desc id="description">${escapeHtml(scope)} ${escapeHtml(description)}.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#0a0514"/><stop offset="1" stop-color="#231638"/></linearGradient>
+    <linearGradient id="ink"><stop stop-color="#ccabf0"/><stop offset="1" stop-color="#f6d5aa"/></linearGradient>
+  </defs>
+  <rect width="1200" height="675" rx="28" fill="url(#sky)"/>
+  <g fill="#fff9ef" font-family="Outfit, system-ui, sans-serif">
+    <text x="64" y="65" font-size="21" letter-spacing="3" fill="#ead4b4">NOCTALIA</text>
+    <text x="1136" y="65" text-anchor="end" font-size="21" fill="#ead4b4">${formatReviewDate(version, getLanguageTag(lang))}</text>
+    <text x="64" y="145" font-size="46" font-weight="600">${escapeHtml(title)}</text>
+    ${bars.join('\n    ')}
+    <path d="M64 555H1136" stroke="#ead4b4" stroke-opacity=".28"/>
+    <text x="64" y="598" font-size="21" fill="#ede5f8">${escapeHtml(scope)}</text>
+    <text x="64" y="638" font-size="21" fill="#ead4b4">noctalia.app${getStaticPagePath('page.alternatives', lang)}</text>
+  </g>
+</svg>
+`;
 }
 
 function parseCsvRows(input) {
@@ -191,19 +232,20 @@ function formatReviewDate(value, languageTag) {
   }).format(date);
 }
 
-function renderRowHeader({ attributes, content, app, record, labels, languageTag, columnLabel }) {
+function renderRowHeader({ attributes, content, app, record, noteId, labels, languageTag, columnLabel }) {
   let tag = `<th${attributes}>`;
   tag = setAttribute(tag, 'scope', 'row');
   tag = setAttribute(tag, 'data-label', columnLabel);
   tag = updateClassNames(tag, { add: ['alternatives-table-row-header'] });
 
-  const sourceLabel = labels.alternativesTableSource;
+  const sourceLabel = noteId ? labels.alternativesTableSourceNote : labels.alternativesTableSource;
+  const href = noteId ? `#${noteId}` : record.source_url;
   const reviewedLabel = labels.alternativesTableReviewed;
   const sourceLink = [
-    `<a href="${escapeHtml(record.source_url)}"`,
+    `<a href="${escapeHtml(href)}"`,
     ' class="alternatives-table-source-link"',
     ` aria-label="${escapeHtml(`${sourceLabel}: ${app}`)}"`,
-    ' rel="nofollow noopener noreferrer" target="_blank">',
+    noteId ? '>' : ' rel="nofollow noopener noreferrer" target="_blank">',
     `${escapeHtml(sourceLabel)}</a>`,
   ].join('');
   const reviewDate = `<time datetime="${escapeHtml(record.last_reviewed)}">${escapeHtml(
@@ -261,6 +303,7 @@ function enhanceAlternativesTable(
 
   let rowCount = 0;
   const seenApps = new Set();
+  const jumps = [];
   const enhancedTbody = tbody.replace(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi, (_row, rowAttrs, rowHtml) => {
     const cells = [...rowHtml.matchAll(/<td\b([^>]*)>([\s\S]*?)<\/td>/gi)];
     if (cells.length !== columnLabels.length) {
@@ -276,6 +319,15 @@ function enhanceAlternativesTable(
     seenApps.add(app);
     rowCount += 1;
 
+    // The English CSV uses a shareable URL. On the site, open the note in the reader's language.
+    const slug = app.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const fragment = `source-${slug}`;
+    const noteId = record.source_url === `${siteConfig.domain}${getStaticPagePath('page.alternatives', 'en')}#${fragment}`
+      ? fragment : null;
+    if (noteId && !source.includes(`id="${noteId}"`)) {
+      throw new Error(`Missing comparison source note for ${app} in ${lang}`);
+    }
+
     let cellIndex = 0;
     const enhancedCells = rowHtml.replace(
       /<td\b([^>]*)>([\s\S]*?)<\/td>/gi,
@@ -289,6 +341,7 @@ function enhanceAlternativesTable(
             content,
             app,
             record,
+            noteId,
             labels,
             languageTag,
             columnLabel,
@@ -299,7 +352,9 @@ function enhanceAlternativesTable(
         return `${tag}<span class="alternatives-table-value">${content}</span></td>`;
       }
     );
-    return `<tr${rowAttrs}>${enhancedCells}</tr>`;
+    const id = 'compare-' + slug;
+    jumps.push(`<a href="#${id}">${escapeHtml(app)}</a>`);
+    return `<tr${rowAttrs} id="${id}">${enhancedCells}</tr>`;
   });
 
   if (rowCount !== comparisonData.size || seenApps.size !== comparisonData.size) {
@@ -326,6 +381,10 @@ function enhanceAlternativesTable(
       )}</caption>`
     );
   const enhancedTable = [
+    '<details class="alternatives-jumps">',
+    `<summary>${escapeHtml(labels.alternativesTableJump)}</summary>`,
+    `<div>${jumps.join(' ')}</div>`,
+    '</details>',
     `<p class="alternatives-table-hint" id="${escapeHtml(hintId)}">${escapeHtml(
       labels.alternativesTableHint
     )}</p>`,
@@ -368,4 +427,5 @@ module.exports = {
   loadComparisonData,
   parseComparisonData,
   parseCsvRows,
+  renderComparisonChart,
 };

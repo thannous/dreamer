@@ -181,7 +181,7 @@ test('Quick Settings changes language and theme without losing the Capture draft
   await screen.getByTestId('quick-settings.close', { visible: true }).tap();
   await expect(screen.getByRole('radio')).toHaveCount(0);
   await expect(screen.getByTestId('btn.recording.inputMode.text', { visible: true })).toContainText('Écrire');
-  for (const [theme, background] of [['dark', 'rgba(20, 19, 26, 0.84)'], ['light', 'rgba(245, 234, 219, 0.88)']]) {
+  for (const [theme, background] of [['dark', 'rgb(23, 29, 51)'], ['light', 'rgb(255, 248, 235)']]) {
     await browser.setViewport({ width: theme === 'dark' ? 390 : 1280, height: 844 });
     // Desktop Capture returns to Today for the Settings control.
     if (theme === 'light') {
@@ -215,7 +215,11 @@ test('the onboarding story bridges capture to understanding and exploration', {
 }, async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await app.open();
-  await screen.getByTestId('btn.onboarding.feature.capture', { visible: true }).tap();
+  await expect(screen.getByTestId('btn.onboarding.intro.next', { visible: true })).toContainText('Watch the demo');
+  await expect(screen.getByTestId('btn.onboarding.feature.capture')).toHaveCount(0);
+  await screen.getByTestId('btn.onboarding.intro.next', { visible: true }).tap();
+  await expect(screen.getByTestId('component.onboarding.story.capture.0', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('btn.onboarding.feature.capture', { visible: true })).toBeVisible();
   // In the default motion setting, each narrated chapter advances to its example.
   await expect(screen.getByTestId('component.onboarding.story.capture.3', { visible: true })).toBeVisible();
   await screen.getByTestId('btn.onboarding.globeCard.1', { visible: true }).tap();

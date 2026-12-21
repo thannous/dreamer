@@ -1,6 +1,10 @@
 import React, { forwardRef, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextInputInstance } from 'react-native';
 
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { JournalPaintingEdge } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
+import { captureWritingSurface } from './captureWritingSurface';
+import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import { ListeningHalo } from '@/apps/dreamer/features/capture/ui/ListeningHalo';
 import { MicButton, type MicButtonStatus } from '@/apps/dreamer/features/capture/ui/MicButton';
 import { getRecordingComposerLayout, LARGE_TEXT_FONT_SCALE } from '@/shared/design/layout';
@@ -33,6 +37,7 @@ export interface RecordingTextInputProps {
   /** False when the device cannot capture speech at all: the mic is hidden, not just disabled. */
   voiceSupported?: boolean;
   voiceStatus?: MicButtonStatus;
+  listeningLabel?: string;
   recordingDurationLabel?: React.ReactNode;
   showVoiceHint?: boolean;
   onVoiceHintDismiss?: () => void;
@@ -66,6 +71,7 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
       switchToVoiceLabel,
       voiceSupported = true,
       voiceStatus = 'idle',
+      listeningLabel,
       recordingDurationLabel,
       showVoiceHint = false,
       onVoiceHintDismiss,
@@ -81,7 +87,9 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
     },
     ref
   ) {
-    const { colors, mode } = useTheme();
+    const { colors, mode, ambience } = useTheme();
+    const ink = journalAppearance(mode, ambience);
+    const field = captureWritingSurface(mode, ambience);
     const { t } = useTranslation();
     const { width, height, fontScale } = useContentWindow();
     const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
@@ -91,6 +99,8 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
     );
     const hasValue = value.trim().length > 0;
     const [isFocused, setIsFocused] = useState(false);
+    const onPaper = expanded || (compact && !chat);
+    const singleAction = chat && !voiceSupported;
     const compactMinHeight = chat ? Math.max(64, 24 * fontScale + 40) : Math.max(96, 23 * fontScale + 70);
     const isVoicePreparing = voiceStatus === 'preparing';
     const isVoiceFirst = layout === 'voiceFirst';
@@ -106,7 +116,10 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
       showDetails || Boolean(footerActions) || (!isVoiceFirst && voiceSupported) || Boolean(onClear && hasValue);
 
     const textEditor = (
-      <View style={[styles.editor, expanded && styles.editorExpanded, chat && styles.chatEditor]}>
+      <View style={[
+        styles.editor, expanded && styles.editorExpanded, chat && styles.chatEditor,
+        isFocused && { borderColor: ink.accent },
+      ]}>
         {!hasValue && !expanded && !chat ? (
           <View
             style={[styles.placeholderIcon, compact && styles.placeholderIconCompact]}
@@ -133,6 +146,7 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
               { minHeight: compactMinHeight, maxHeight: undefined },
               styles.textMeasurement,
               chat && styles.chatInput,
+              singleAction && styles.singleActionInput,
             ]}
             testID={`${inputTestID}-measurement`}
           >
@@ -163,22 +177,27 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
             showInlineActions && styles.textInputWithInlineActions,
             compact && showInlineActions && styles.textInputWithInlineActionsCompact,
             chat && styles.chatInput,
-            {
-              backgroundColor: noctalia.surface.translucent,
-              borderColor: isFocused ? noctalia.accent.base : noctalia.surface.border,
-              color: noctalia.text.primary,
-            },
+            singleAction && styles.singleActionInput,
+            field,
+            isFocused && { borderColor: ink.accent, outlineColor: ink.accent, outlineStyle: 'solid', outlineWidth: 0 },
           ]}
           multiline
           editable={!disabled}
           placeholder={placeholder || t('recording.placeholder')}
-          placeholderTextColor={noctalia.text.secondary}
+          placeholderTextColor={ink.secondary}
+          selectionColor={ink.accent}
+          underlineColorAndroid="transparent"
           testID={inputTestID}
           accessibilityLabel={inputAccessibilityLabel ?? t('recording.placeholder.accessibility')}
           autoFocus={autoFocus}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
         />
+        {onPaper && hasValue ? (
+          <View pointerEvents="none" style={[styles.textEdges, showInlineActions && { bottom: compact ? 48 : 60 }]}>
+            <JournalPaintingEdge paper={field.backgroundColor} wash={false} top={14} bottom={10} />
+          </View>
+        ) : null}
         {showInlineActions ? (
           <View
             // The bar lies over the input's foot, the whole width: a touch beside its buttons
@@ -190,15 +209,20 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
               expanded && styles.inlineActionFooterExpanded,
               compact && styles.inlineActionFooterCompact,
               chat && styles.chatActions,
-              // Same veil as the input: it overlaps the input's foot, where two layers
-              // read the same as one over the plain ground below the painting.
-              { backgroundColor: noctalia.surface.translucent },
+              singleAction && styles.singleActionBar,
+              // Long drafts scroll behind this bar. Keep text out from under the actions.
+              { backgroundColor: field.backgroundColor },
             ]}
           >
+            {onPaper ? (
+              <View pointerEvents="none" style={styles.actionRule}>
+                <JournalSeparator testID="capture.separator.actions" />
+              </View>
+            ) : null}
             {/* Dictating into the text: the same listening halo as Tell, in the area's foot. */}
             {!chat && voiceStatus === 'recording' ? (
               <View pointerEvents="none" style={[styles.inlineListening, compact && styles.inlineListeningCompact]}>
-                <ListeningHalo size="inline" label={t('recording.conversation.listening')} testID="recording-write-listening-status" />
+                <ListeningHalo size="inline" label={listeningLabel ?? t('recording.conversation.listening')} testID="recording-write-listening-status" />
               </View>
             ) : null}
             <View pointerEvents="box-none" style={[styles.inlineActions, onClear && hasValue && voiceStatus === 'idle' && styles.separateActions]}>
@@ -389,6 +413,8 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
 const styles = StyleSheet.create({
   chatEditor: { borderRadius: 16 },
   chatInput: { fontFamily: Fonts.outfit.regular, fontStyle: 'normal', fontSize: 16, lineHeight: 24, paddingLeft: 14, paddingRight: 116, paddingTop: 20, paddingBottom: 20, maxHeight: 180, borderRadius: 16 },
+  singleActionInput: { paddingRight: 64 },
+  singleActionBar: { width: 44 },
   chatActions: { bottom: 8, right: 8, left: 'auto', width: 96, minHeight: 44, paddingRight: 0, paddingBottom: 0 },
   composer: { gap: 16 },
   composerExpanded: { flex: 1, gap: 12, width: '100%', maxWidth: 512, alignSelf: 'center' },
@@ -398,9 +424,15 @@ const styles = StyleSheet.create({
     flex: 1,
     maxHeight: '100%',
     borderRadius: 16,
-    paddingLeft: 20,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingTop: 18,
+    fontSize: 18,
+    lineHeight: 28,
   },
-  inlineActionFooterExpanded: { borderBottomLeftRadius: 15, borderBottomRightRadius: 15 },
+  textEdges: { ...StyleSheet.absoluteFill, margin: 1, overflow: 'hidden', borderTopLeftRadius: 15, borderTopRightRadius: 15 },
+  actionRule: { position: 'absolute', top: -8, left: 0, right: 0 },
+  inlineActionFooterExpanded: { borderBottomLeftRadius: 15, borderBottomRightRadius: 15, paddingBottom: 0 },
   textInputSection: {
     width: '100%',
     maxWidth: 512,

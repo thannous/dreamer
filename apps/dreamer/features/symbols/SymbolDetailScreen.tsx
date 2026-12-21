@@ -1,6 +1,7 @@
+import { DreamFilm } from '@/apps/dreamer/features/guides/films/DreamFilms';
 import { EASE } from '@/shared/ui/motion/motion';
 import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
-import { SymbolArtwork, SymbolBackdrop } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
+import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
 import {
   SymbolInterpretation,
   SymbolInterpretationUnavailable,
@@ -20,7 +21,8 @@ import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
-import { useTheme } from '@/shared/design/ThemeContext';
+import { ThemeModeScope } from '@/shared/design/ThemeContext';
+import { ScopedTheme } from 'uniwind';
 import { useExtendedSymbolContent } from '@/apps/dreamer/features/symbols/useExtendedSymbolContent';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
@@ -28,7 +30,6 @@ import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAt
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
 import { trackProductEvent } from '@/shared/analytics/analytics';
-import { atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
 import { useBadgeReading } from '@/apps/dreamer/features/badges/useBadgeReading';
 import { TID } from '@/shared/platform/testIDs';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
@@ -57,11 +58,9 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TypeScale } from '@/shared/design/typeScale';
 
-type Tokens = ReturnType<typeof getNoctaliaDesignTokens>;
-
-// The hero always sits on painted night artwork, whatever the app theme, like the
-// site's symbol pages. The reading column below follows the user's theme.
-const HERO_TOKENS = getNoctaliaDesignTokens(DarkTheme, 'dark');
+// The reading page continues the painting in every journal theme.
+const NIGHT = '#0D0919';
+const INK = getNoctaliaDesignTokens(DarkTheme, 'dark');
 const SKY_FALLBACK = DREAMER_ARTWORK.symbols;
 const TOP_BAR_HEIGHT = 52;
 // How much of the painting, from its foot, the title and description may cover before the
@@ -90,15 +89,20 @@ const COPY_RISE = {
   animationFillMode: 'both',
 } as const;
 
-/** The same colour at zero alpha, so a fade never darkens a light page. */
-const transparentOf = (color: string) =>
-  /^#[0-9a-f]{6}$/i.test(color) ? `${color}00` : 'transparent';
-
 export function SymbolDetailScreen() {
+  // Scope both token consumers and utility classes, leaving the underlying dictionary alone.
+  return (
+    <ThemeModeScope mode="dark">
+      <ScopedTheme theme="dark">
+        <SymbolDetailContent />
+      </ScopedTheme>
+    </ThemeModeScope>
+  );
+}
+
+function SymbolDetailContent() {
   const { id, source } = useLocalSearchParams<{ id: string; source?: string }>();
   const { state: onboardingState } = useOnboarding();
-  const { colors, mode } = useTheme();
-  const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t, currentLang } = useTranslation();
   // Direct assignment on purpose: it is a compile error if AppLanguage ever
   // gains a language the bundled dictionary has no content for.
@@ -170,28 +174,23 @@ export function SymbolDetailScreen() {
     if (symbolId) recordBadgeEvent({ type: 'symbol_read', symbolId });
   });
 
-  // On the paper theme the night scene needs room to dawn into the page below its copy.
-  const heroDusk = mode === 'light' ? 120 : 0;
   // A living painting takes most of the screen: the page opens inside it.
   const paintingHeight = living
-    ? Math.max(460, windowHeight * 0.75)
+    ? Math.max(460, windowHeight * 0.72)
     : Math.min(560, Math.max(380, windowHeight * 0.58));
   // The copy rests on the painting's darkened lower part. A short, narrow window (the folded
   // iPhone Duo) wraps the description into more lines than that part holds, so the painting
   // grows instead of laying the copy over its bright middle.
-  const copyFitHeight = Math.min(windowHeight * 0.9, Math.max(0, heroCopyHeight - heroDusk) / HERO_COPY_SHARE);
-  const heroHeight = Math.round(Math.max(paintingHeight, copyFitHeight)) + heroDusk;
+  const copyFitHeight = Math.min(windowHeight * 0.9, heroCopyHeight / HERO_COPY_SHARE);
+  const heroHeight = Math.round(Math.max(
+    paintingHeight, copyFitHeight, heroCopyHeight + insets.top + TOP_BAR_HEIGHT + 16,
+  ));
   // Even grown (up to 90 % of the window), the painting can leave a long description's title
   // and first lines on its lighter middle: the copy then brings a veil of its own, deeper the
   // higher it climbs. Measured against the whole hero, as the painting's own veil is.
   const copyShare = heroHeight > 0 ? heroCopyHeight / heroHeight : 0;
   const copyVeil = Math.min(1, Math.max(0, (copyShare - VEIL_DARK_SHARE) / 0.15)) * 0.5;
   const heroFrame = useMemo(() => ({ width: heroWidth, height: heroHeight }), [heroHeight, heroWidth]);
-  const backdropSource = useMemo(
-    // The smallest width is plenty under a 40 point blur.
-    () => (living && symbol ? atlasPictureSources(living.atlas, symbol.id, living.entry.portrait)[0] : undefined),
-    [living, symbol],
-  );
   const collapseAt = heroHeight - insets.top - TOP_BAR_HEIGHT;
 
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -225,9 +224,9 @@ export function SymbolDetailScreen() {
 
   if (!symbol) {
     return (
-      <View style={[styles.emptyState, { backgroundColor: noctalia.screen.background }]}>
+      <View style={[styles.emptyState, { backgroundColor: NIGHT }]}>
         <DreamerArtworkWindow scene="symbols" />
-        <Text style={[styles.emptyText, { color: noctalia.text.secondary }]}>
+        <Text style={[styles.emptyText, { color: INK.text.secondary }]}>
           {t('symbols.not_found')}
         </Text>
       </View>
@@ -237,23 +236,10 @@ export function SymbolDetailScreen() {
   const name = symbol.names[lang] ?? symbol.names.en;
   const categoryName = getCategoryName(symbol.category, lang);
   const illustration = getSymbolIllustration(symbol.id, 'hero');
-  const background = noctalia.screen.background;
 
   return (
     <ScrollPerfProvider activity={scrollPerf.activity}>
-      <View style={[styles.screen, { backgroundColor: background }]} testID={TID.Screen.SymbolDetail}>
-        {mode === 'dark' ? (
-          // The reading column keeps the symbol's night around it instead of
-          // falling onto flat black once the hero has scrolled away.
-          <View pointerEvents="none" style={StyleSheet.absoluteFill} accessible={false} importantForAccessibility="no-hide-descendants">
-            <SymbolBackdrop symbolId={symbol.id} source={backdropSource ?? illustration ?? SKY_FALLBACK} />
-            <LinearGradient
-              colors={['rgba(3,4,13,0.42)', 'rgba(3,4,13,0.72)', 'rgba(3,4,13,0.9)']}
-              locations={[0, 0.45, 1]}
-              style={StyleSheet.absoluteFill}
-            />
-          </View>
-        ) : null}
+      <View style={styles.screen} testID={TID.Screen.SymbolDetail}>
         <Animated.ScrollView
           style={styles.scrollView}
           contentContainerStyle={{ paddingBottom: insets.bottom + 56 }}
@@ -306,7 +292,7 @@ export function SymbolDetailScreen() {
             </Link.AppleZoomTarget>
             <LinearGradient
               pointerEvents="none"
-              colors={['rgba(8,3,15,0.55)', 'rgba(8,3,15,0.04)', 'rgba(8,3,15,0.45)', `rgba(9,4,19,${heroDusk ? 0.78 : 0.92})`]}
+              colors={['rgba(8,3,15,0.55)', 'rgba(8,3,15,0.04)', 'rgba(8,3,15,0.45)', 'rgba(13,9,25,0.94)']}
               locations={[0, 0.3, 0.56, 0.9]}
               style={StyleSheet.absoluteFill}
             />
@@ -320,30 +306,26 @@ export function SymbolDetailScreen() {
             ) : null}
             <LinearGradient
               pointerEvents="none"
-              colors={mode === 'dark'
-                ? ['rgba(9,4,19,0)', 'rgba(3,4,13,0.42)']
-                // Night dawns slowly into paper below the copy, on an ease-in-out curve, so the
-                // painting dissolves into the page rather than ending on a dark band.
-                : ['rgba(9,4,19,0)', `${background}12`, `${background}3D`, `${background}80`, `${background}C2`, `${background}EE`, background]}
-              locations={mode === 'dark' ? undefined : [0, 0.16, 0.32, 0.5, 0.68, 0.85, 1]}
-              style={[styles.heroFade, heroDusk ? { height: heroDusk + 36 } : null]}
+              colors={[`${NIGHT}00`, NIGHT]}
+              style={styles.heroFade}
             />
             <Animated.View
               onLayout={(event: LayoutChangeEvent) => setHeroCopyHeight(Math.ceil(event.nativeEvent.layout.height))}
-              style={[styles.heroCopy, heroDusk ? { paddingBottom: 30 + heroDusk } : null, living && !reducedMotion ? COPY_RISE : null]}>
-              <View style={[styles.chip, { borderColor: 'rgba(234,212,180,0.45)' }]}>
-                <Text style={[styles.chipText, { color: HERO_TOKENS.accent.text }]}>{categoryName}</Text>
+              style={[styles.heroCopy, living && !reducedMotion ? COPY_RISE : null]}>
+              <View style={styles.category}>
+                <View style={styles.categoryLine} />
+                <Text style={styles.categoryText}>{categoryName}</Text>
               </View>
               <Text
                 selectable
                 accessibilityRole="header"
-                style={[styles.title, { color: HERO_TOKENS.text.primary }]}
+                style={[styles.title, { color: INK.text.primary }]}
               >
                 {name}
               </Text>
               <MarkdownText
                 selectable
-                style={[styles.lede, { color: HERO_TOKENS.text.secondary }]}
+                style={styles.lede}
               >
                 {reading?.shortDescription ?? ''}
               </MarkdownText>
@@ -360,10 +342,12 @@ export function SymbolDetailScreen() {
                 its opening; then the reader finds their own dream (its scene, its
                 situation, a few questions). */}
             {extended?.fullInterpretation ? (
-              <SymbolInterpretation html={extended.fullInterpretation} ink={noctalia} />
+              <SymbolInterpretation html={extended.fullInterpretation} ink={INK} />
             ) : extendedStatus === 'unavailable' ? (
               <SymbolInterpretationUnavailable />
             ) : null}
+
+            {symbol.id === 'ocean' && <DreamFilm id="meaning" language={lang} />}
 
             {living && sceneReadings.length > 0 ? (
               <SymbolSection label={t('symbols.scenes')}>
@@ -372,17 +356,17 @@ export function SymbolDetailScreen() {
                   symbolId={symbol.id}
                   readings={sceneReadings}
                   width={Math.min(SCENES_MAX_WIDTH, bodyWidth - BODY_GUTTER * 2)}
-                  noctalia={noctalia}
+                  noctalia={INK}
                 />
               </SymbolSection>
             ) : null}
 
             {extended?.variations && extended.variations.length > 0 ? (
-              <SymbolVariations variations={extended.variations} ink={noctalia} />
+              <SymbolVariations variations={extended.variations} ink={INK} />
             ) : null}
 
             {reading && reading.askYourself.length > 0 ? (
-              <SymbolQuestions questions={reading.askYourself} ink={noctalia} />
+              <SymbolQuestions questions={reading.askYourself} ink={INK} />
             ) : null}
 
             {relatedSymbols.length > 0 ? (
@@ -394,7 +378,7 @@ export function SymbolDetailScreen() {
                   contentContainerStyle={styles.relatedPosters}
                 >
                   {relatedSymbols.map((related) => (
-                    <RelatedPoster key={related.id} symbol={related} lang={lang} noctalia={noctalia} />
+                    <RelatedPoster key={related.id} symbol={related} lang={lang} />
                   ))}
                 </ScrollView>
               </SymbolSection>
@@ -409,9 +393,9 @@ export function SymbolDetailScreen() {
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, barStyle]}
           >
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: background }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: NIGHT }]} />
             <LinearGradient
-              colors={[background, transparentOf(background)]}
+              colors={[NIGHT, `${NIGHT}00`]}
               style={styles.topBarEdge}
             />
           </Animated.View>
@@ -422,13 +406,13 @@ export function SymbolDetailScreen() {
             accessibilityLabel={t('journal.back_button')}
             hitSlop={8}
           >
-            <IconSymbol name="chevron.left" size={21} color={HERO_TOKENS.text.primary} />
+            <IconSymbol name="chevron.left" size={21} color={INK.text.primary} />
           </Pressable>
           <Animated.Text
             numberOfLines={1}
             accessible={false}
             importantForAccessibility="no"
-            style={[styles.barTitle, { color: noctalia.text.primary }, barStyle]}
+            style={[styles.barTitle, { color: INK.text.primary }, barStyle]}
           >
             {name}
           </Animated.Text>
@@ -438,7 +422,7 @@ export function SymbolDetailScreen() {
   );
 }
 
-function RelatedPoster({ symbol, lang, noctalia }: { symbol: DreamSymbol; lang: SymbolLanguage; noctalia: Tokens }) {
+function RelatedPoster({ symbol, lang }: { symbol: DreamSymbol; lang: SymbolLanguage }) {
   const name = symbol.names[lang] ?? symbol.names.en;
   // Large text widens the poster so a long single word never breaks mid-word.
   const { fontScale } = useWindowDimensions();
@@ -451,7 +435,7 @@ function RelatedPoster({ symbol, lang, noctalia }: { symbol: DreamSymbol; lang: 
       style={({ pressed }) => [
         styles.poster,
         { width: posterWidth },
-        { backgroundColor: noctalia.surface.soft, borderColor: noctalia.surface.border },
+        { backgroundColor: INK.surface.soft, borderColor: INK.surface.border },
         pressed && styles.posterPressed,
       ]}
     >
@@ -462,11 +446,11 @@ function RelatedPoster({ symbol, lang, noctalia }: { symbol: DreamSymbol; lang: 
         locations={[0.35, 1]}
         style={StyleSheet.absoluteFill}
       />
-      <Text style={[styles.posterCategory, { color: HERO_TOKENS.accent.text }]} numberOfLines={1}>
+      <Text style={[styles.posterCategory, { color: INK.accent.text }]} numberOfLines={1}>
         {getCategoryName(symbol.category, lang)}
       </Text>
       <Text
-        style={[styles.posterName, { color: HERO_TOKENS.text.primary }]}
+        style={[styles.posterName, { color: INK.text.primary }]}
         numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
@@ -478,7 +462,7 @@ function RelatedPoster({ symbol, lang, noctalia }: { symbol: DreamSymbol; lang: 
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flex: 1, backgroundColor: NIGHT },
   scrollView: { flex: 1 },
   emptyState: {
     flex: 1,
@@ -488,23 +472,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   emptyText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.body.fontSize },
-  hero: { overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: '#090413' },
-  heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 36 },
+  hero: { overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: NIGHT },
   copyVeil: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  heroCopy: { paddingHorizontal: 24, paddingBottom: 30, gap: 14 },
-  chip: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderRadius: 3,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    backgroundColor: 'rgba(9,4,19,0.35)',
-  },
-  chipText: {
+  heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 80 },
+  heroCopy: { paddingHorizontal: BODY_GUTTER, paddingBottom: 4, gap: 12 },
+  category: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  categoryLine: { width: 21, height: 1, backgroundColor: INK.accent.text, opacity: 0.76 },
+  categoryText: {
+    flexShrink: 1,
     fontFamily: Fonts.outfit.medium,
     fontSize: TypeScale.overline.fontSize,
     lineHeight: TypeScale.overline.lineHeight,
-    letterSpacing: TypeScale.overline.letterSpacing,
+    letterSpacing: 2,
+    color: INK.accent.text,
     textTransform: 'uppercase',
   },
   title: {
@@ -516,9 +496,9 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 18,
   },
-  lede: { fontFamily: Fonts.fraunces.regular, fontSize: TypeScale.h3.fontSize, lineHeight: 27 },
+  lede: { fontFamily: Fonts.fraunces.regular, fontSize: TypeScale.h3.fontSize, lineHeight: 28, color: '#E4DBE8' },
   // A reading measure on a wide window: lines stay short enough to follow.
-  body: { width: '100%', maxWidth: BODY_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: BODY_GUTTER, paddingTop: 8 },
+  body: { width: '100%', maxWidth: BODY_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: BODY_GUTTER },
   relatedScroller: { marginHorizontal: -24 },
   relatedPosters: { gap: 12, paddingHorizontal: 24 },
   poster: { width: 140, height: 184, borderRadius: 16, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', justifyContent: 'flex-end', padding: 12, gap: 4 },

@@ -13,6 +13,7 @@
 //     [--resources 1] instead measures cold onboarding and a first full symbol reading
 //     on a Brotli-compressed export. Uses a fresh browser context for each run.
 //     [--baseline-dist <dir>] alternates the order of baseline and candidate per pair
+//     [--sky 365] instead opens Trends and replays a full page of synthetic nights
 //     [--mbps 10 --latency 50] optional network shaping for --resources (Mbps, ms)
 //     [--media 1 --dpr 3] additionally price requested symbol artwork at the
 //     checked-in media manifest sizes. Serve local placeholders, never live art.
@@ -37,6 +38,10 @@ const label = required(args, 'label');
 const runs = Number(args.runs ?? 5);
 const attribute = args.attribute === '1';
 const resources = args.resources === '1';
+const sky = Number(args.sky ?? 0);
+if ('sky' in args && (!dist || resources || !Number.isInteger(sky) || sky < 2 || sky > 365)) {
+  throw new Error('--sky requires 2–365 nights on a local mock export');
+}
 const media = args.media === '1';
 const dpr = Number(args.dpr ?? 1);
 if (media && !resources) throw new Error('--media requires --resources');
@@ -234,6 +239,52 @@ async function scrollScreen(page, cdp, name, tab, screen) {
   return down;
 }
 
+function seedNights(count) {
+  const today = new Date();
+  const types = ['Symbolic Dream', 'Lucid Dream', 'Nightmare', 'Recurring Dream', 'Everyday Dream', 'Fantastical Dream'];
+  const dreams = Array.from({ length: count }, (_, i) => {
+    const id = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i, 0).getTime();
+    return {
+      id, title: 'Night ' + i, transcript: 'I walked through a forest.', theme: 'mystical',
+      isAnalyzed: true, analyzedAt: id + 3000, analysisStatus: 'done', interpretation: 'A familiar place',
+      dreamType: types[i % types.length], symbols: [], imageUrl: '', shareableQuote: '', chatHistory: [],
+      emotions: [{ name: i % 2 ? 'Joy' : 'Serenity', insight: 'Light' }],
+    };
+  });
+  localStorage.setItem('noctalia_mock_dogfood_v1:gemini_dream_journal_dreams', JSON.stringify(dreams));
+}
+
+async function measureSky(page, cdp) {
+  const results = [];
+  const click = async id => (await visible(page, id)).click();
+  const waitForStars = () => page.waitForFunction(count =>
+    document.querySelectorAll('[data-testid="trends.sky.corona"]').length === count, sky);
+  results.push(await measure(page, cdp, 'trends.open', () => openTab(page, 'tab.stats', 'screen.trends')));
+  await click('trends.period.all');
+  await page.waitForFunction(count =>
+    document.querySelector('[data-testid="trends.figure.dreams.value"]')?.textContent === String(count), sky);
+  await (await visible(page, 'trends.voyage.map')).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1000);
+  results.push(await measure(page, cdp, 'map.open', async () => {
+    await click('trends.voyage.map');
+    await waitForStars();
+  }));
+  const replay = await visible(page, 'trends.sky.replay');
+  await replay.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  results.push(await measure(page, cdp, 'map.replay', async () => {
+    await replay.click();
+    await page.getByLabel('Stop the replay', { exact: true }).waitFor();
+    await page.getByLabel('Replay the period: watch your nights light up in order', { exact: true }).waitFor();
+    await waitForStars();
+  }));
+  results.push(await measure(page, cdp, 'map.emotions', async () => {
+    await click('trends.sky.lens.emotions');
+    await visible(page, 'trends.sky.halo');
+  }));
+  return results;
+}
+
 async function run(browser, baseURL, index) {
   const artwork = new Set();
   const context = await browser.newContext({
@@ -342,8 +393,14 @@ async function run(browser, baseURL, index) {
     await context.close();
     return windows;
   }
+  if (sky) await page.addInitScript(seedNights, sky);
   await preparePlusProfile(page, baseURL);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
+  if (sky) {
+    const windows = await measureSky(page, cdp);
+    await context.close();
+    return windows.map(result => ({ run: index, nights: sky, ...result }));
+  }
 
   const results = [];
   // Visit each tab once so the retained tabs are mounted, as after a few minutes of use.

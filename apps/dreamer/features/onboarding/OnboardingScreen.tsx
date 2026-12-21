@@ -4,9 +4,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
 import { DURATION, EASE } from '@/shared/ui/motion/motion';
-import type { OnboardingFeature } from '@/apps/dreamer/features/onboarding/OnboardingFeatureSheet';
 import type { DoorAssociation } from './doorQuestion';
-import { LoopConstellation, type LoopNode } from '@/apps/dreamer/features/onboarding/story/LoopConstellation';
 import { NightSky } from '@/apps/dreamer/features/onboarding/story/NightSky';
 import { STORY, TRAVEL, reducedDelay } from '@/apps/dreamer/features/onboarding/story/storyMotion';
 import { StorySwap, useOutgoing } from '@/apps/dreamer/features/onboarding/story/StorySwap';
@@ -36,7 +34,7 @@ import {
 import { TID } from '@/shared/platform/testIDs';
 import { Asset } from 'expo-asset';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -45,7 +43,6 @@ import {
   Linking,
   Platform,
   Pressable,
-  StatusBar,
   StyleSheet,
   Text,
   View,
@@ -80,14 +77,6 @@ const PATHS: PathDefinition[] = [
   { id: 'dictionary', icon: 'book.closed.fill' },
 ];
 
-// The intro tells the product loop — tell it, notice, connect — rather than listing
-// features. Each beat keeps the id of the feature preview it opens when previews are on.
-const SIGNALS = [
-  { id: 'capture', copy: 'capture', icon: 'quote.opening' as const },
-  { id: 'connect', copy: 'decode', icon: 'sparkles' as const },
-  { id: 'explore', copy: 'profile', icon: 'arrow.triangle.2.circlepath' as const },
-] satisfies { id: OnboardingFeature; copy: string; icon: React.ComponentProps<typeof IconSymbol>['name'] }[];
-
 // Keep the disabled previews from initializing their motion/gesture modules. Enabled, they
 // are fetched while the intro is read, so the sheet rises the moment it is asked for.
 const loadFeatureSheet = () => import('@/apps/dreamer/features/onboarding/OnboardingFeatureSheet');
@@ -101,7 +90,7 @@ const BACKGROUND_IMAGE = require('@/assets/images/onboarding-reverie-background.
 // the user's app theme. The privacy sheet retains the app's own palette.
 const ONBOARDING_TOKENS = getNoctaliaDesignTokens(DarkTheme, 'dark');
 // As narrow as Split View on the open iPhone Duo (about 290 pt): the top bar can no longer
-// hold the full-size wordmark, the step counter and the skip button side by side.
+// hold the full-size wordmark and the skip button side by side.
 const NARROW_TOP_BAR_WIDTH = 360;
 // The folded iPhone Duo (678 pt) or a small iPhone: the three choices tighten so they, the
 // question and the painting above it all fit over the call to action.
@@ -156,14 +145,11 @@ export function OnboardingScreen() {
   const [isStepTransitioning, setIsStepTransitioning] = useState(false);
   const [failedAction, setFailedAction] = useState<FailedAction | null>(null);
   const [showPrivacySheet, setShowPrivacySheet] = useState(false);
-  // The chapter the stories opened on, kept until their sheet has left the screen.
-  const [activeFeature, setActiveFeature] = useState<OnboardingFeature | null>(null);
+  const [storiesMounted, setStoriesMounted] = useState(false);
   const [storiesOpen, setStoriesOpen] = useState(false);
   // The cross asked whether to leave: the story waits for the answer.
   const [leaveAsked, setLeaveAsked] = useState(false);
   const storiesCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // "Commencer" tells the three stories in order once, then moves on to the path.
-  const guidedTourSeenRef = useRef(false);
   // The stories end by walking through the blue door into the path step.
   const [doorPassage, setDoorPassage] = useState(false);
   // Keep the choice on this screen until Capture itself is the destination.
@@ -172,8 +158,6 @@ export function OnboardingScreen() {
   useEffect(() => { keptQuestion.current = undefined; }, [doorQuestion]);
   // Behind the door's light the next step waits a little low, then rises as the light lifts.
   const [doorHold, setDoorHold] = useState(false);
-  const featureTriggers = useRef<Partial<Record<OnboardingFeature, ViewInstance | null>>>({});
-  const featureFocusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   // The usage box in the privacy sheet: saved only when the reader answers.
   const [usageChecked, setUsageChecked] = useState(false);
@@ -194,27 +178,20 @@ export function OnboardingScreen() {
   const selectionVersionRef = useRef(0);
 
   useEffect(() => () => {
-    if (featureFocusTimer.current) clearTimeout(featureFocusTimer.current);
     if (storiesCloseTimer.current) clearTimeout(storiesCloseTimer.current);
   }, []);
 
-  const openStories = (feature: OnboardingFeature) => {
-    // A sheet still sliding away is left to go: it would come back on the page it was closed on.
-    if (activeFeature) return;
-    setActiveFeature(feature);
-    setStoriesOpen(true);
-  };
   // The sheet slides away with the night it holds, then leaves the tree: unmounted while
   // shown, the platform sheet would leave as an empty white panel.
   const closeStories = () => {
     setStoriesOpen(false);
     if (storiesCloseTimer.current) clearTimeout(storiesCloseTimer.current);
-    storiesCloseTimer.current = setTimeout(() => setActiveFeature(null), STORY.sheetLeave);
+    storiesCloseTimer.current = setTimeout(() => setStoriesMounted(false), STORY.sheetLeave);
   };
 
   useEffect(() => {
-    if (activeFeature) void loadDoorPassage();
-  }, [activeFeature]);
+    if (storiesMounted) void loadDoorPassage();
+  }, [storiesMounted]);
 
   useEffect(() => {
     if (!featureSheetsEnabled) return;
@@ -222,12 +199,6 @@ export function OnboardingScreen() {
     return () => task.cancel();
   }, [featureSheetsEnabled]);
 
-
-  useFocusEffect(useCallback(() => {
-    if (Platform.OS === 'web') return;
-    const entry = StatusBar.pushStackEntry({ barStyle: 'light-content' });
-    return () => StatusBar.popStackEntry(entry);
-  }, []));
 
   const step: OnboardingStep = isReplay ? replayStep : state.step === 'path' ? 'path' : 'intro';
   // The first act plays once. Coming back to the intro replays a quick entrance, and a
@@ -265,7 +236,7 @@ export function OnboardingScreen() {
   const [pathLeft, setPathLeft] = useState(false);
   if (leavingStep === 'path' && !pathLeft) setPathLeft(true);
   const enter = (active: boolean, delay: number, travel: number, firstSight: boolean): CSSStyle<Pick<ViewStyle, 'opacity' | 'transform'>> => {
-    if (!active) return { animationName: 'none' };
+    if (!active) return { animationName: 'none', animationDuration: 0 };
     // A step come to from another lets it start leaving first, without leaving the screen empty.
     const scaled = arrival ? delay : (firstSight ? delay : delay * STORY.returnScale) + STORY.stepLeave / 4;
     return {
@@ -281,7 +252,7 @@ export function OnboardingScreen() {
   };
   // Come back to from the path, the intro comes down from above.
   const introEnter = (delay: number) => enter(step === 'intro', delay, arrival ? TRAVEL.arrive : -TRAVEL.arrive, arrival);
-  // One soft ring once the loop has been told: an invitation, not a nag. Never repeats.
+  // Invite the first entry once the title has settled.
   const ctaInvite: CSSStyle<Pick<ViewStyle, 'opacity' | 'transform'>> = {
     animationName: {
       '0%': { opacity: 0, transform: [{ scaleX: 1 }, { scaleY: 1 }] },
@@ -315,12 +286,6 @@ export function OnboardingScreen() {
     transitionDelay: isLeaving ? STORY.exitFadeDelay : 0,
     transitionTimingFunction: EASE.inOut,
   };
-  const signalNodes = useMemo<LoopNode[]>(() => SIGNALS.map((signal) => ({
-    id: signal.id,
-    icon: signal.icon,
-    title: t(`onboarding.intro.signal.${signal.copy}.title`),
-    body: viewportHeight < SHORT_WINDOW_HEIGHT || fontScale > 1.2 ? '' : t(`onboarding.intro.signal.${signal.copy}.body`),
-  })), [t, viewportHeight, fontScale]);
   const pathEnter = (delay: number) => enter(step === 'path', delay, TRAVEL.step, !pathLeft);
   const titleAccent = noctalia.accent.text;
   const background = noctalia.screen.background;
@@ -339,12 +304,12 @@ export function OnboardingScreen() {
   // The painting opens above each step's copy. Whenever the copy would reach the call to
   // action (a short window such as the folded iPhone Duo, a long translation), the opening
   // keeps only what the copy leaves above the button, so the button never covers the last
-  // choice or the privacy link. Longer copy scrolls in its own viewport.
+  // choice. Longer copy scrolls in its own viewport.
   const artworkSpaceFor = (renderedStep: OnboardingStep) => {
     const artworkFraction = renderedStep === 'path'
       ? (largeText ? 0.10 : 0.18)
-      : (largeText ? 0.18 : 0.25);
-    const ideal = Math.max(72, Math.min(260, viewportHeight * artworkFraction));
+      : (largeText ? 0.22 : 0.41);
+    const ideal = Math.max(72, Math.min(renderedStep === 'intro' ? 480 : 260, viewportHeight * artworkFraction));
     const copyHeight = copyHeights[renderedStep];
     if (!copyHeight || !scrollHeight || stageTop === undefined) return ideal;
     const copyGap = (renderedStep === 'path' ? styles.paths : styles.intro).gap;
@@ -390,7 +355,11 @@ export function OnboardingScreen() {
     markPerformance('onboarding.step_rendered', { step: renderedStep });
     focusedStepRef.current = renderedStep;
     if (process.env.EXPO_OS === 'web') {
-      (renderedStep === 'intro' ? introTitleRef : pathTitleRef).current?.focus();
+      // The initial artwork height is still being measured. Centering the
+      // heading now can scroll the wordmark and skip button off a short screen.
+      const title = (renderedStep === 'intro' ? introTitleRef : pathTitleRef).current;
+      if (title instanceof HTMLElement) title.focus({ preventScroll: true });
+      else title?.focus();
     } else {
       const node = findNodeHandle(
         (renderedStep === 'intro' ? introTitleRef : pathTitleRef).current
@@ -457,26 +426,26 @@ export function OnboardingScreen() {
     });
   }, [isReplay, transition]);
 
+  const showExample = featureSheetsEnabled && !visitedPath;
   const startIntro = () => {
-    if (!featureSheetsEnabled || guidedTourSeenRef.current) {
+    // Ignore a second tap while the sheet is opening or sliding away.
+    if (storiesMounted) return;
+    if (!showExample) {
       void runStepTransition('path');
       return;
     }
-    guidedTourSeenRef.current = true;
-    openStories('capture');
+    setStoriesMounted(true);
+    setStoriesOpen(true);
   };
 
   const passThroughDoor = (question?: DoorAssociation) => {
     keptQuestion.current = isReplay ? undefined : question;
-    guidedTourSeenRef.current = true;
     closeStories();
     setDoorPassage(true);
   };
 
-  // Closing the guided stories skips straight to the path.
   // Leaving the stories skips to the path step, the last one of the onboarding.
   const leaveStories = () => {
-    guidedTourSeenRef.current = true;
     closeStories();
     void runStepTransition('path');
   };
@@ -763,7 +732,6 @@ export function OnboardingScreen() {
     setShowPrivacySheet(false);
   };
   const ctaLabel = step === 'intro' ? t('journal.tonight.write') : t('common.continue');
-  const showExample = featureSheetsEnabled && !visitedPath;
   const tallestStep = Math.max(stepHeights.intro ?? 0, stepHeights.path ?? 0);
   const layeredStepHeight = tallestStep || undefined;
 
@@ -784,7 +752,7 @@ export function OnboardingScreen() {
           </>
         ) : (
           <NightSky step={step} leaving={isLeaving} arrival={arrival} lifted={featureSheetsEnabled && storiesOpen}
-            covered={(featureSheetsEnabled && activeFeature !== null) || doorPassage} />
+            covered={(featureSheetsEnabled && storiesMounted) || doorPassage} />
         )}
       </View>
       <Animated.ScrollView
@@ -831,19 +799,6 @@ export function OnboardingScreen() {
             </PressableScale>
             </Animated.View>
           </View>
-          <View style={[styles.stepProgress, narrowTopBar && styles.stepProgressNarrow]} accessible accessibilityLabel={t('onboarding.progress', { current: step === 'intro' ? 1 : 2, total: 2 })}>
-            <View accessible={false} style={styles.stepMarks}>
-              {[0, 1].map((index) => <Animated.View key={index} style={[styles.stepMark, {
-                backgroundColor: titleAccent,
-                opacity: index <= (step === 'intro' ? 0 : 1) ? 1 : 0.25,
-                transitionProperty: 'opacity', transitionDuration: DURATION.fast, transitionTimingFunction: EASE.out,
-              }]} />)}
-            </View>
-            {narrowTopBar ? null : (
-              <StorySwap swapKey={step} value={step} fadeIn duration={DURATION.fast}
-                render={(shown) => <Text accessible={false} style={[styles.stepNumber, { color: noctalia.text.secondary }]}>{shown === 'intro' ? '01' : '02'}{' / 02'}</Text>} />
-            )}
-          </View>
           <PressableScale
             accessibilityRole="button"
             onPress={() => void skip()}
@@ -852,7 +807,7 @@ export function OnboardingScreen() {
             testID={TID.Button.OnboardingSkip}
           >
             <Text style={[styles.skipText, { color: noctalia.text.secondary }]}>
-              {t(step === 'intro' ? 'onboarding.story.leave' : 'onboarding.skip')}
+              {t('onboarding.skip')}
             </Text>
           </PressableScale>
         </View>
@@ -889,7 +844,7 @@ export function OnboardingScreen() {
             <Animated.View collapsable={false} style={[styles.intro, { width: '100%' }, stepFade('intro')]}>
 
             <View style={{ height: introArtworkSpace }} accessible={false} />
-            {/* A soft dark pool behind the copy, so the subtitle and legends stay readable
+            {/* A soft dark pool behind the copy, so the title and subtitle stay readable
                 wherever the painting's moon and clouds fall at this screen size. */}
             <View pointerEvents="none" accessible={false} style={[styles.copyVeil, { top: introArtworkSpace - 70 }]}>
               <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
@@ -913,84 +868,22 @@ export function OnboardingScreen() {
                   accessibilityRole="header"
                   accessibilityLabel={`${t('onboarding.intro.title_lead')} ${t('onboarding.intro.title_accent')}`}
                   onLayout={() => handleTitleLayout('intro')}
-                  style={[styles.title, webTitleFocusResetStyle, { color: noctalia.text.primary }]}
+                  style={[styles.title, narrowTopBar && styles.shortHeading, webTitleFocusResetStyle, { color: noctalia.text.primary }]}
                 >
                   {t('onboarding.intro.title_lead')}
                 </Text>
               </Animated.View>
               {/* The header's label already says this line: hidden from assistive technology on every platform (the web reads only aria-hidden). */}
               <Animated.View style={introEnter(STORY.titleAccent)} accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Text style={[styles.title, styles.titleAccent, { color: titleAccent }]}>
+                <Text style={[styles.title, narrowTopBar && styles.shortHeading, styles.titleAccent, { color: titleAccent }]}>
                   {t('onboarding.intro.title_accent')}
                 </Text>
               </Animated.View>
             </View>
-            {!shortWindow ? <Animated.View style={introEnter(STORY.subtitle)}>
+            <Animated.View style={introEnter(STORY.subtitle)}>
               <Text style={[styles.subtitle, { color: noctalia.text.secondary }]}>
                 {t('onboarding.intro.subtitle')}
               </Text>
-            </Animated.View> : null}
-            <Animated.View
-              style={[styles.signalList, visitedPath ? introEnter(STORY.node) : null]}
-              testID={TID.Component.OnboardingIntroSignals}
-            >
-              <LoopConstellation
-                nodes={signalNodes}
-                accent={titleAccent as string}
-                text={noctalia.text.primary as string}
-                muted={noctalia.text.secondary as string}
-                play={arrival && step === 'intro'}
-                renderNode={(node, content) => {
-                  if (!featureSheetsEnabled) {
-                    return <View testID={`btn.onboarding.feature.${node.id}`}>{content}</View>;
-                  }
-                  const feature = node.id as OnboardingFeature;
-                  return (
-                    <PressableScale
-                      ref={(handle) => { featureTriggers.current[feature] = handle; }}
-                      accessibilityRole="button"
-                      accessibilityLabel={node.title}
-                      accessibilityHint={t('onboarding.feature.open_hint')}
-                      onPress={() => {
-                        if (featureFocusTimer.current) clearTimeout(featureFocusTimer.current);
-                        openStories(feature);
-                      }}
-                      disabled={isLeaving || isStepTransitioning}
-                      testID={`btn.onboarding.feature.${node.id}`}
-                    >
-                      {content}
-                    </PressableScale>
-                  );
-                }}
-              />
-            </Animated.View>
-            <Animated.View style={[styles.introLinks, introEnter(STORY.privacy)]}>
-              <PressableScale
-                accessibilityRole="button"
-                onPress={openPrivacy}
-                style={styles.introLink}
-                testID={TID.Button.OnboardingPrivacy}
-              >
-                <Text style={[styles.introLinkText, { color: titleAccent }]}>
-                  {t('onboarding.privacy.link')}
-                </Text>
-              </PressableScale>
-              {scope === 'guest' && !isReplay ? (
-                <>
-                  <View accessible={false} style={[styles.linkDot, { backgroundColor: noctalia.text.tertiary }]} />
-                  <PressableScale
-                    accessibilityRole="link"
-                    onPress={() => router.push(SIGN_IN_ROUTE)}
-                    disabled={isLeaving || isStepTransitioning}
-                    style={styles.introLink}
-                    testID="btn.onboarding.signIn"
-                  >
-                    <Text style={[styles.introLinkText, { color: noctalia.text.secondary }]}>
-                      {t('settings.account.button.sign_in')}
-                    </Text>
-                  </PressableScale>
-                </>
-              ) : null}
             </Animated.View>
             </View>
             </Animated.View>
@@ -1190,12 +1083,43 @@ export function OnboardingScreen() {
             </Text>
           </PressableScale>
         ) : null}
+        {step === 'intro' ? (
+          <View style={styles.introLinks}>
+            {scope === 'guest' && !isReplay ? (
+              <>
+                <PressableScale
+                  accessibilityRole="link"
+                  onPress={() => router.push(SIGN_IN_ROUTE)}
+                  disabled={isLeaving || isStepTransitioning}
+                  style={styles.introLink}
+                  testID="btn.onboarding.signIn"
+                >
+                  <Text style={[styles.introLinkText, { color: noctalia.text.secondary }]}>
+                    {t('settings.account.button.sign_in')}
+                  </Text>
+                </PressableScale>
+                <View accessible={false} style={[styles.linkDot, { backgroundColor: noctalia.text.tertiary }]} />
+              </>
+            ) : null}
+            <PressableScale
+              accessibilityRole="button"
+              onPress={openPrivacy}
+              disabled={isLeaving || isStepTransitioning}
+              style={styles.introLink}
+              testID={TID.Button.OnboardingPrivacy}
+            >
+              <Text style={[styles.introLinkText, { color: noctalia.text.secondary }]}>
+                {t('onboarding.privacy.link')}
+              </Text>
+            </PressableScale>
+          </View>
+        ) : null}
         </Animated.View>
       </View>
 
-      {featureSheetsEnabled && activeFeature ? (
+      {featureSheetsEnabled && storiesMounted ? (
         <React.Suspense fallback={null}>
-          <OnboardingFeatureSheet feature={activeFeature} visible={storiesOpen} held={leaveAsked} onClose={confirmLeaveStories} ending={{
+          <OnboardingFeatureSheet feature="capture" visible={storiesOpen} held={leaveAsked} onClose={confirmLeaveStories} ending={{
               label: t('onboarding.narrative.finish_guided'),
               canKeepQuestion: !isReplay,
               onFinish: passThroughDoor,
@@ -1286,13 +1210,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  stepProgress: { alignItems: 'center', gap: 6, marginLeft: -20 },
-  // The marks alone (the bar keeps its spoken label), sitting where the space falls.
-  stepProgressNarrow: { marginLeft: 0 },
-  stepMarks: { flexDirection: 'row', gap: 5 },
-  stepMark: { width: 18, height: 2, borderRadius: 1 },
-  // A halo of the night keeps the counter legible where the painting's moon rises behind it.
-  stepNumber: { fontFamily: Fonts.outfit.medium, fontSize: 11, lineHeight: 14, letterSpacing: 1.5, textShadowColor: 'rgba(3,4,13,0.85)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 },
   topBarLeading: { position: 'relative', minWidth: 80, height: 44, justifyContent: 'center' },
   topBarBack: { position: 'absolute', top: 0, left: 0 },
   brand: { fontFamily: Fonts.fraunces.regular, fontSize: TypeScale.h1.fontSize, lineHeight: TypeScale.h1.lineHeight, minWidth: 80 },
@@ -1315,16 +1232,15 @@ const styles = StyleSheet.create({
     lineHeight: TypeScale.body.lineHeight,
     textAlign: 'center',
   },
-  signalList: { width: '100%', alignItems: 'center' },
   titleBlock: { alignItems: 'center' },
   titleAccent: { marginTop: -2 },
-  introLinks: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
+  introLinks: { marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
   introLink: { minHeight: 44, flexShrink: 1, justifyContent: 'center', paddingHorizontal: 8 },
-  introLinkText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, textAlign: 'center', textDecorationLine: 'underline' },
+  introLinkText: { fontFamily: Fonts.outfit.regular, fontSize: TypeScale.bodySm.fontSize, textAlign: 'center' },
   linkDot: { width: 3, height: 3, borderRadius: 2 },
   stepStage: { position: 'relative', alignSelf: 'stretch' },
   column: { width: '100%', maxWidth: 560, alignSelf: 'center' },
-  copyVeil: { position: 'absolute', left: -60, right: -60, height: 560 },
+  copyVeil: { position: 'absolute', left: -60, right: -60, bottom: -90 },
   stepLayer: { position: 'absolute', top: 0, left: 0, right: 0 },
   paths: { gap: 12 },
   hiddenStep: { display: 'none' },
@@ -1349,7 +1265,7 @@ const styles = StyleSheet.create({
   footer: { flexShrink: 0, paddingHorizontal: 24, paddingTop: 10 },
   primaryButton: { minHeight: 56, borderRadius: 28, borderCurve: 'continuous', borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 18 },
   primaryBusy: { opacity: 0.78 },
-  introNext: { alignSelf: 'center', minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 12, justifyContent: 'center', marginTop: 2 },
+  introNext: { alignSelf: 'center', minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 12, justifyContent: 'center', marginTop: 8 },
   introNextText: { flexShrink: 1, fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: 20 },
   primarySwap: { flex: 1 },
   primaryContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 14 },

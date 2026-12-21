@@ -86,6 +86,30 @@ function auditDocsShell(docsDir = DOCS_DIR) {
       }
     }
 
+    // The depth relief rides on the living painting: its framings name the same hero files, and every
+    // map it reads is served beside its engine.
+    const relief = html.match(/<script\b[^>]*\bid=["']symbol-relief-config["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (relief) {
+      try {
+        if (!motion) pageErrors.push('symbol-relief-config without symbol-living-config');
+        const filenames = Array.from(html.matchAll(/\/([a-z0-9_-]+\.(?:avif|webp))\b/gi), (hit) => hit[1]);
+        const page = JSON.parse(relief[1]);
+        const maps = page.scenes.map((scene) => scene.depth);
+        for (const [name, view] of Object.entries(page.views)) {
+          if (!/^[a-z0-9][a-z0-9_-]*-$/i.test(view.match) || !filenames.some((filename) => filename.startsWith(view.match))) {
+            pageErrors.push(`invalid relief filename prefix on ${name}`);
+          }
+          maps.push(view.depth, view.back);
+        }
+        for (const map of maps) {
+          const served = /^\/js\/symbol-relief\/maps\/[a-z0-9-]+\.(?:png|webp)\?v=[a-f0-9]{12}$/.test(map);
+          if (!served || !fs.existsSync(path.join(docsDir, map.split('?')[0]))) pageErrors.push(`missing relief map ${map}`);
+        }
+      } catch {
+        pageErrors.push('invalid symbol-relief-config');
+      }
+    }
+
     if (!/<nav\b[^>]*\bid=["']navbar["'][^>]*>/i.test(html)) {
       pageErrors.push('missing nav#navbar');
     }

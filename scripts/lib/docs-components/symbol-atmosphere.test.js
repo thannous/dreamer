@@ -11,6 +11,40 @@ const symbols = Object.values(manifest.collections.symbols.entries)
 const shared = sharedTextures(packs);
 const drawings = symbols.map(symbol => symbolAtmosphere(symbol, packs[symbol.id], shared));
 
+it('pairs the winter paintings with their own traces and two registered effects in every framing', () => {
+  const { symbols: brief } = require('../../../data/symbol-lots/lot-260/images.json');
+  const { symbols: artwork } = require('../../../data/symbol-lots/lot-260/artwork.json');
+  const paths = new Map(symbols.map(({ id }, index) => [id, drawings[index].flight]));
+  const hashes = new Set();
+  expect(Object.keys(artwork).sort()).toEqual(brief.map(s => s.id).sort());
+  for (const symbol of brief) {
+    const { sceneIds, motion, sources } = artwork[symbol.id];
+    paths.set(symbol.id, symbolAtmosphere(symbol, packs[symbol.id], shared).flight);
+    expect(sceneIds).toHaveLength(3);
+    expect(Object.keys(sources).sort()).toEqual([
+      'hero', 'portrait', 'plate', 'layer', 'accent', ...sceneIds.map(id => 'scene-' + id),
+    ].sort());
+    for (const hash of Object.values(sources)) {
+      expect(hash).toMatch(/^[a-f0-9]{64}$/);
+      hashes.add(hash);
+    }
+    const scenes = sceneIds.map(id => motion.scenes[id] ?? motion.thumb);
+    for (const pair of [motion.hero.landscape, motion.hero.portrait, motion.plate, ...scenes]) {
+      expect(pair.map(layer => layer.texture)).toEqual(['layer', 'accent']);
+      expect(pair[0].place.at).not.toEqual(pair[1].place.at);
+      expect(pair[0].dur).not.toEqual(pair[1].dur);
+      for (const { place } of pair) {
+        expect(place.at).toHaveLength(2);
+        expect(place.at.every(n => n >= 0 && n <= 1)).toBe(true);
+        expect(place.zoom).toBeGreaterThanOrEqual(0.1);
+        expect(place.zoom).toBeLessThanOrEqual(4);
+      }
+    }
+  }
+  expect(new Set(paths.values()).size).toBe(paths.size);
+  expect(hashes.size).toBe(160);
+});
+
 it('gives each symbol its own continuous light path and secondary detail in both framings', () => {
   for (const key of ['flight', 'lines']) {
     const paths = drawings.map(d => d[key].replace(/[ ,]+/g, ' '));

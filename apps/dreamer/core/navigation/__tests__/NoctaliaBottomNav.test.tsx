@@ -12,6 +12,7 @@ let mockWindowHeight = 844;
 let mockFontScale = 1;
 let mockActiveAnalysis: { dreamId: number } | null = null;
 const mockDismissTo = jest.fn();
+let mockMeasureBar: ((event: { nativeEvent: { layout: { height: number; y: number } } }) => void) | undefined;
 
 jest.mock('react-native', () => {
   const React = require('react');
@@ -96,23 +97,28 @@ jest.mock('react-native', () => {
     ),
     View: ({
       children,
+      onLayout,
       className,
       style,
       accessible,
     }: {
       children?: React.ReactNode;
+      onLayout?: typeof mockMeasureBar;
       className?: string;
       style?: unknown;
       accessible?: boolean;
-    }) => (
-      <div
-        data-native-class={className}
-        data-native-style={JSON.stringify(flattenStyle(style))}
-        data-accessible={accessible === false ? 'false' : undefined}
-      >
-        {children}
-      </div>
-    ),
+    }) => {
+      if (onLayout) mockMeasureBar = onLayout;
+      return (
+        <div
+          data-native-class={className}
+          data-native-style={JSON.stringify(flattenStyle(style))}
+          data-accessible={accessible === false ? 'false' : undefined}
+        >
+          {children}
+        </div>
+      );
+    },
     ActivityIndicator: () => <span data-testid="nav-analysis-busy" />,
     useWindowDimensions: () => ({
       width: mockWindowWidth,
@@ -176,6 +182,7 @@ afterEach(() => {
   mockWindowHeight = 844;
   mockFontScale = 1;
   mockActiveAnalysis = null;
+  mockMeasureBar = undefined;
   mockDismissTo.mockClear();
 });
 
@@ -193,6 +200,17 @@ const barLabels = () =>
   );
 
 describe('NoctaliaBottomNav', () => {
+  it('reserves the same space when a transparent Android status bar shifts layout coordinates', () => {
+    mockPlatformOS = 'android';
+    const report = jest.fn();
+    render(<NoctaliaBottomNav activeKey="addDream" onBarHeightChange={report} />);
+    for (const y of [710, 758]) {
+      mockMeasureBar?.({ nativeEvent: { layout: { height: 82, y } } });
+    }
+    // Measured height, bottom gap and raised capture action.
+    expect(report.mock.calls).toEqual([[112], [112]]);
+  });
+
   it('stays available on a wide Android window', () => {
     mockPlatformOS = 'android';
     mockWindowWidth = 1280;

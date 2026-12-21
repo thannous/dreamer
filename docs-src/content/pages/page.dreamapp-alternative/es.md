@@ -4,126 +4,101 @@
   "layout": "content",
   "lang": "es",
   "slug": "alternativa-dreamapp",
-  "title": "Alternativa a DreamApp para diario de sueños | Noctalia",
-  "description": "Compara DreamApp y Noctalia en interpretación de sueños, voz, precio, Android, privacidad y cuándo elegir cada diario onírico.",
+  "title": "Alternativa a DreamApp | Noctalia en iPhone y Android",
+  "description": "Compara DreamApp y Noctalia en iPhone y Android por dictado, temas del sueño, reflexión guiada, orientación profesional, precios y privacidad.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
-  "ogTitle": "Alternativa a DreamApp para diario de sueños",
-  "ogDescription": "Compara DreamApp y Noctalia en interpretación de sueños, voz, precio, Android, privacidad y cuándo elegir cada diario onírico.",
+  "ogTitle": "¿DreamApp o Noctalia?",
+  "ogDescription": "Compara DreamApp y Noctalia en iPhone y Android por dictado, temas del sueño, reflexión guiada, orientación profesional, precios y privacidad.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream journal app",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Alternativa a DreamApp para diario de sueños",
-  "twitterDescription": "Compara DreamApp y Noctalia en interpretación de sueños, voz, precio, Android, privacidad y cuándo elegir cada diario onírico.",
+  "twitterTitle": "¿DreamApp o Noctalia?",
+  "twitterDescription": "Compara DreamApp y Noctalia en iPhone y Android por dictado, temas del sueño, reflexión guiada, orientación profesional, precios y privacidad.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream journal app",
   "publishedTime": "2026-05-20T00:00:00+02:00",
-  "modifiedTime": "2026-10-10T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\",\n  \"name\": \"Alternativa a DreamApp para diario de sueños\",\n  \"description\": \"Compara DreamApp y Noctalia en interpretación de sueños, voz, precio, Android, privacidad y cuándo elegir cada diario onírico.\",\n  \"url\": \"https://noctalia.app/es/alternativa-dreamapp\",\n  \"inLanguage\": \"es\",\n  \"dateModified\": \"2026-10-10T00:00:00+02:00\",\n  \"publisher\": {\n    \"@id\": \"https://noctalia.app/#organization\"\n  }\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"BreadcrumbList\",\n  \"itemListElement\": [\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 1,\n      \"name\": \"Inicio\",\n      \"item\": \"https://noctalia.app/es/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 2,\n      \"name\": \"Alternativa a DreamApp para diario de sueños\",\n      \"item\": \"https://noctalia.app/es/alternativa-dreamapp\"\n    }\n  ]\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Elige DreamApp si\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Elige DreamApp si quieres una app generalista muy conocida, con versión para iOS y enfoque terapéutico.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Elige Noctalia si\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Elige Noctalia si olvidas los sueños antes de escribirlos y quieres dictarlos en Android, guardarlos como tarjetas visuales, explorarlos con preguntas guiadas y saber con claridad quién trata tus datos.\"\n      }\n    }\n  ]\n}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"¿DreamApp o Noctalia?\",\"description\":\"Compara DreamApp y Noctalia en iPhone y Android por dictado, temas del sueño, reflexión guiada, orientación profesional, precios y privacidad.\",\"url\":\"https://noctalia.app/es/alternativa-dreamapp\",\"inLanguage\":\"es\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"datePublished\":\"2026-05-20T00:00:00+02:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Inicio\",\"item\":\"https://noctalia.app/es/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Alternativa a DreamApp\",\"item\":\"https://noctalia.app/es/alternativa-dreamapp\"}]}",
+    "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"¿Cuándo me conviene quedarme con DreamApp?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Si ya utilizas su diccionario o el servicio de orientación, comprueba qué incluye tu plan. En Noctalia, una IA genera las preguntas de seguimiento. No conversas con un terapeuta.\"}},{\"@type\":\"Question\",\"name\":\"¿Y si solo recuerdo un fragmento del sueño?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Dicta un lugar, una sensación o un sonido. Cuando vuelvas al relato, añade lo que recuerdes y comprueba si el mismo detalle aparece en otros sueños.\"}},{\"@type\":\"Question\",\"name\":\"¿Puedo probar Noctalia sin suscribirme?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sí. Con una cuenta gratuita puedes registrar todos los sueños que quieras, analizar tres al mes y enviar hasta 10 mensajes de seguimiento por sueño analizado. Comprueba el precio y el período de renovación antes de elegir Plus.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Alternativa a DreamApp para diario de sueños en Android</h1>
-<p class="text-sm text-purple-300/70 mb-6">Actualizado el 10 de octubre de 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">DreamApp es una app de interpretación de sueños muy extendida. Noctalia es una alternativa más concreta para Android: dictas el sueño nada más despertar, pides una imagen si quieres y la interpretación queda como una pista para pensar, no como un veredicto. Su política de privacidad indica además con claridad quién trata tus datos.</p>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">¿DreamApp o Noctalia?</h1>
+<p class="text-sm text-purple-300/70 mb-6">Actualizado el 17 de diciembre de 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Recuerdas una estación de tren, pero has olvidado el destino. DreamApp te invita a explorar el significado de los temas del sueño. En Noctalia puedes dictar los detalles que recuerdas y buscar esa estación en otros relatos.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Resumen</h2>
-    <p>DreamApp destaca por su tamaño y por su enfoque en el significado de los sueños. Noctalia destaca en un momento concreto: despertar, contar el sueño antes de olvidarlo, recibir una tarjeta estructurada, revisar símbolos, generar una imagen y continuar con reflexión guiada.</p>
-    <p class="mt-4 text-sm text-purple-200/70">Noctalia es una herramienta de reflexión. No ofrece asesoramiento médico, psicológico, jurídico, financiero ni predictivo.</p>
+  <section id="comparison" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5 plan-sheet">
+    <h2 class="text-2xl font-serif text-white mb-4">Compara los dos diarios</h2>
+    <table class="plan-table">
+      <caption class="sr-only">¿DreamApp o Noctalia?</caption>
+      <thead><tr><th scope="col">Criterio</th><th scope="col">DreamApp</th><th scope="col">Noctalia</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Disponibilidad</th><td data-label="DreamApp">iPhone y Android</td><td data-label="Noctalia">iPhone, Android y diario en el navegador</td></tr>
+        <tr><th scope="row">Al despertar</th><td data-label="DreamApp">La ficha destaca el relato y los temas que identificas.</td><td data-label="Noctalia">Dicta el recuerdo o escribe unas palabras y vuelve después para completar el relato.</td></tr>
+        <tr><th scope="row">Para profundizar</th><td data-label="DreamApp">Diccionario, interpretación y posibilidad de hablar con un terapeuta según la oferta.</td><td data-label="Noctalia">Recupera los símbolos, pide una imagen y explora ese sueño con preguntas de seguimiento.</td></tr>
+        <tr><th scope="row">Privacidad</th><td data-label="DreamApp">Las fichas de las tiendas muestran las categorías de datos declaradas por el desarrollador.</td><td data-label="Noctalia">Diario alojado en la UE. Noctalia usa el audio para transcribirlo y no lo guarda de forma permanente.</td></tr>
+        <tr><th scope="row">Precio</th><td data-label="DreamApp">Descarga gratuita con compras integradas. Consulta las condiciones de cada plan en tu dispositivo.</td><td data-label="Noctalia">Cuenta Soñador gratis. Suscripción Plus opcional al precio que muestra el App Store o Google Play.</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-links mt-4"><a href="/es/precios" class="text-dream-salmon hover:underline">Planes y precios</a> <a href="/es/politica-privacidad" class="text-dream-salmon hover:underline">Política de privacidad</a></div>
+  </section>
+
+  <section id="faq" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Preguntas antes de elegir</h2>
+    <div class="guide-answer"><h3>¿Cuándo me conviene quedarme con DreamApp?</h3><p>Si ya utilizas su diccionario o el servicio de orientación, comprueba qué incluye tu plan. En Noctalia, una IA genera las preguntas de seguimiento. No conversas con un terapeuta.</p></div>
+    <div class="guide-answer"><h3>¿Y si solo recuerdo un fragmento del sueño?</h3><p>Dicta un lugar, una sensación o un sonido. Cuando vuelvas al relato, añade lo que recuerdes y comprueba si el mismo detalle aparece en otros sueños.</p></div>
+    <div class="guide-answer"><h3>¿Puedo probar Noctalia sin suscribirme?</h3><p>Sí. Con una cuenta gratuita puedes registrar todos los sueños que quieras, analizar tres al mes y enviar hasta 10 mensajes de seguimiento por sueño analizado. Comprueba el precio y el período de renovación antes de elegir Plus.</p></div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Comparación por categoría</h2>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm min-w-[900px]">
-        <thead class="text-purple-200"><tr><th class="py-3 pr-4">Categoría</th><th class="py-3 pr-4">DreamApp</th><th class="py-3 pr-4">Noctalia</th><th class="py-3 pr-4">Conclusión</th></tr></thead>
-        <tbody class="divide-y divide-white/10">
-          <tr><td class="py-4 pr-4 text-white font-medium">Captura al despertar</td><td class="py-4 pr-4 ">Las fichas públicas destacan relato, análisis IA, temas y enfoque terapéutico.</td><td class="py-4 pr-4 ">La voz es el flujo principal, con texto como alternativa.</td><td class="py-4 pr-4 ">Noctalia si escribir al despertar te hace perder detalles.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Interpretación</td><td class="py-4 pr-4 ">Se centra en el significado y la sanación, con la advertencia de que los significados no son universales.</td><td class="py-4 pr-4 ">Análisis reflexivo, símbolos recurrentes y preguntas en reflexión guiada.</td><td class="py-4 pr-4 ">Las dos interpretan. Noctalia ofrece pistas y seguimiento en el tiempo, no certezas.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Memoria visual</td><td class="py-4 pr-4 ">Menciona funciones visuales, pero no son lo que más destaca.</td><td class="py-4 pr-4 ">La imagen generada a petición es parte central del diario.</td><td class="py-4 pr-4 ">Noctalia da más peso al diario ilustrado.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Privacidad</td><td class="py-4 pr-4 ">Google Play muestra categorías de datos compartidos o recopilados.</td><td class="py-4 pr-4 ">Noctalia explica el alojamiento en la UE, el audio, los proveedores de IA, la gestión de suscripciones, que no vende datos y que no usa publicidad dirigida.</td><td class="py-4 pr-4 ">Noctalia no promete privacidad perfecta, sino explicaciones claras.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Precio con fuente</td><td class="py-4 pr-4 ">Descarga gratis con compras integradas; el catálogo completo no es público en Google Play.</td><td class="py-4 pr-4 ">Plan gratuito más Noctalia Plus; Google Play muestra el precio aplicable antes de comprar.</td><td class="py-4 pr-4 ">Compara los precios que muestra la tienda al comprar, no un «más barato» genérico.</td></tr>
-          <tr><td class="py-4 pr-4 text-white font-medium">Plataforma</td><td class="py-4 pr-4 ">Android e iOS con presencia pública grande.</td><td class="py-4 pr-4 ">Android y recursos web hoy.</td><td class="py-4 pr-4 ">DreamApp si necesitas iOS; Noctalia para Android al despertar.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="grid md:grid-cols-2 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Precio con fuente</h2>
-      <p><strong>Nota de precio:</strong> DreamApp aparece como gratis con compras integradas; Google Play no muestra todo el catálogo. Noctalia ofrece un plan gratuito y Noctalia Plus. Google Play muestra antes de comprar el precio, el periodo de facturación y la elegibilidad aplicables según el país, los impuestos y las promociones.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Popularidad y matiz</h2>
-      <p><strong>Cifras públicas:</strong> el 20 de mayo de 2026, DreamApp mostraba en Google Play 1M+ descargas, 4,0 estrellas y unas 12,5K reseñas; App Store mostraba 4,6 estrellas y unas 3,8K valoraciones. Noctalia todavía no tiene ese alcance. Júzgala por lo que hace: la captura por voz, las tarjetas visuales y unos límites dichos con claridad.</p>
-    </div>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Ruta de migración</h2>
-    <ol class="list-decimal pl-5 space-y-2">
-      <li>Exporta o copia primero los sueños importantes.</li>
-      <li>Empieza por tus últimos 10 a 20 sueños para recuperar los temas y símbolos recientes.</li>
-      <li>Recrea favoritos y etiquetas a partir de lo que se repite ahora.</li>
-      <li>Mantén DreamApp si iOS o el enfoque terapéutico son lo esencial.</li>
+    <h2 class="text-2xl font-serif text-white mb-4">Prueba otro diario sin perder tus sueños</h2>
+    <ol class="list-decimal pl-5 space-y-3">
+      <li>Guarda una copia de los relatos importantes antes de cambiar de diario. Comprueba que puedas leerla fuera de la app.</li>
+      <li>Durante tres mañanas, anota un detalle al despertar, aunque solo sea un color o un lugar. Por la noche, intenta encontrar el sueño sin recordar el título.</li>
+      <li>Conserva el diario anterior mientras compruebas qué relatos e imágenes quieres guardar.</li>
     </ol>
   </section>
 
-  <section class="grid md:grid-cols-3 gap-6">
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Elige DreamApp si</h2>
-      <p>Elige DreamApp si quieres una app generalista muy conocida, con versión para iOS y enfoque terapéutico.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
-      <h2 class="text-2xl font-serif text-white mb-4">Elige Noctalia si</h2>
-      <p>Elige Noctalia si olvidas los sueños antes de escribirlos y quieres dictarlos en Android, guardarlos como tarjetas visuales, explorarlos con preguntas guiadas y saber con claridad quién trata tus datos.</p>
-    </div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-      <h2 class="text-2xl font-serif text-white mb-4">No cambies si</h2>
-      <p>No cambies solo por una promesa vaga de precio o privacidad. Cambia si la forma de anotar los sueños de Noctalia encaja mejor con tus mañanas.</p>
+  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Prueba Noctalia gratis</h2>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
     </div>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Seguir comparando</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="/es/apps-diario-de-suenos" class="text-dream-salmon hover:underline">Mejores apps de diario de sueños 2026</a></li>
-      <li><a href="/es/alternativa-oniri" class="text-dream-salmon hover:underline">Alternativa a Oniri</a></li>
-      <li><a href="/es/app-interpretacion-suenos-ia" class="text-dream-salmon hover:underline">App de interpretación de sueños con IA</a></li>
-      <li><a href="/es/politica-privacidad" class="text-dream-salmon hover:underline">Política de privacidad</a></li>
+  <section id="sources" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Fuentes y método</h2>
+    <p>Noctalia publica esta comparativa a partir de las fichas públicas de las tiendas y las webs oficiales. No hemos probado las suscripciones de la competencia. Las funciones y los precios pueden variar según el país.</p>
+    <ul class="list-disc pl-5 space-y-2 mt-4">
+      <li><a href="https://apps.apple.com/us/app/dreamapp-dream-interpretation/id1524421486" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamApp · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.dreamapp.app&amp;hl=en_US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamApp · Google Play</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
     </ul>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Fuentes revisadas</h2>
-    <ul class="list-disc pl-5 space-y-2">
-      <li><a href="https://play.google.com/store/apps/details?id=com.dreamapp.app&hl=en-US" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamApp en Google Play</a></li>
-      <li><a href="https://apps.apple.com/us/app/dreamapp-dream-interpretation/id1524421486" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamApp en App Store</a></li>
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia en Google Play</a></li>
-      <li><a href="https://noctalia.app/es/politica-privacidad" class="text-dream-salmon hover:underline">Política de privacidad de Noctalia</a></li>
-      <li><span class="text-purple-200/80">data/competitive-dream-apps.json</span></li>
-    </ul>
-  </section>
-
-  <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Probar Noctalia</h2>
-    <p>En Android, dicta tu sueño al despertar. Noctalia lo guarda, lo ilustra si se lo pides y te ayuda a seguir los símbolos que vuelven.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=en" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Guardar mi próximo sueño con Noctalia</a></p>
+    <h2 class="text-2xl font-serif text-white mb-4">Sigue explorando</h2>
+    <div class="guide-links">
+      <a href="/es/apps-diario-de-suenos" class="text-dream-salmon hover:underline">Comparar las 11 apps</a>
+      <a href="/es/alternativa-oniri" class="text-dream-salmon hover:underline">Alternativa a Oniri</a>
+      <a href="/es/alternativa-dream-journal-ultimate" class="text-dream-salmon hover:underline">Alternativa a Dream Journal Ultimate</a>
+      <a href="/es/alternativa-dreamkit" class="text-dream-salmon hover:underline">Alternativa a DreamKit</a>
+    </div>
   </section>
 </div>

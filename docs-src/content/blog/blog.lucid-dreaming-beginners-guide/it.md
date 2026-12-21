@@ -320,7 +320,7 @@ Tratta la lucidità come qualcosa che ti alleni a notare, non come un risultato 
 Conserva ogni sogno nel tuo <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=guida-ai-sogni-lucidi-per-principianti-prendi-il-c_it" rel="nofollow noopener noreferrer" target="_blank">
                     Scarica Noctalia su Google Play <i class="w-5 h-5" data-lucide="arrow-right"></i>
                 </a>
-<p class="text-xs text-purple-300/70 mt-4">Disponibile su Android (Google Play) · Presto su App Store (iOS)</p> su Noctalia, a voce o per iscritto, poi rileggili uno accanto all’altro. I luoghi, le persone e le incongruenze che ritornano sono i dettagli da tenere d’occhio già stanotte.
+<!-- blog:iphone --> su Noctalia, a voce o per iscritto, poi rileggili uno accanto all’altro. I luoghi, le persone e le incongruenze che ritornano sono i dettagli da tenere d’occhio già stanotte.
 </p>
 <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="/it/">
 Inizia il mio diario dei sogni <i class="w-5 h-5" data-lucide="arrow-right"></i>

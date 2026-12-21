@@ -26,7 +26,9 @@ describe('docs shared components', () => {
     expect(html).toContain('>Guide interactif</span>');
     expect(html).not.toContain('À propos');
     expect(html).not.toContain('rv-open');
-    expect(html).toContain('Télécharger l&#39;app');
+    expect(html).toContain('<span>Télécharger</span>');
+    expect(html).toContain('<details class="nav-download">');
+    expect(html).not.toContain('href="/fr/#download"');
   });
 
 

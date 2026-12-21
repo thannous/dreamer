@@ -1,3 +1,4 @@
+const { renderStoreBadge } = require('./store-links');
 const { renderReverie } = require('./reverie');
 const { explorationLinks, renderExploreLink } = require('./exploration');
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
@@ -30,8 +31,9 @@ function pressKitLabel(lang) {
 }
 
 function alternativesLabel(lang) {
-  if (lang === 'fr') return 'Applications de reves';
-  if (lang === 'es') return 'Apps de suenos';
+  if (lang === 'fr') return 'Comparatif des journaux de rêves';
+  if (lang === 'es') return 'Comparativa de diarios de sueños';
+  if (lang === 'pt-br') return 'Comparativo de diários de sonhos';
   if (lang === 'de') return 'Traumtagebuch-Apps';
   if (lang === 'it') return 'App diario dei sogni';
   return 'Dream journal apps';
@@ -57,7 +59,8 @@ function faqLabel(lang) {
 }
 
 function dreamAppAlternativeLabel(lang) {
-  if (lang === 'fr') return 'Alternative DreamApp';
+  if (lang === 'fr') return 'Alternative à DreamApp';
+  if (lang === 'pt-br') return 'Alternativa ao DreamApp';
   if (lang === 'es') return 'Alternativa DreamApp';
   if (lang === 'de') return 'DreamApp Alternative';
   if (lang === 'it') return 'Alternativa DreamApp';
@@ -65,7 +68,8 @@ function dreamAppAlternativeLabel(lang) {
 }
 
 function oniriAlternativeLabel(lang) {
-  if (lang === 'fr') return 'Alternative Oniri';
+  if (lang === 'fr') return 'Alternative à Oniri';
+  if (lang === 'pt-br') return 'Alternativa ao Oniri';
   if (lang === 'es') return 'Alternativa Oniri';
   if (lang === 'de') return 'Oniri Alternative';
   if (lang === 'it') return 'Alternativa Oniri';
@@ -73,8 +77,8 @@ function oniriAlternativeLabel(lang) {
 }
 
 function aiDreamAppLabel(lang) {
-  if (lang === 'fr') return 'Application reves IA';
-  if (lang === 'es') return 'App suenos IA';
+  if (lang === 'fr') return 'Interprétation des rêves par IA';
+  if (lang === 'es') return 'Interpretación de sueños con IA';
   if (lang === 'de') return 'KI-Traumdeutung-App';
   if (lang === 'it') return 'App sogni IA';
   if (lang === 'pt-br') return 'App de sonhos com IA';
@@ -82,26 +86,26 @@ function aiDreamAppLabel(lang) {
 }
 
 function dreamDictionaryAppLabel(lang) {
-  if (lang === 'fr') return 'Dictionnaire de reves app';
-  if (lang === 'es') return 'Diccionario de suenos app';
+  if (lang === 'fr') return 'Dictionnaire des rêves';
+  if (lang === 'es') return 'Diccionario de sueños';
   if (lang === 'de') return 'Traumlexikon App';
   if (lang === 'it') return 'Dizionario sogni app';
   if (lang === 'pt-br') return 'App dicionário de sonhos';
   return 'Dream dictionary app';
 }
 
-function androidDreamAnalysisAppLabel(lang) {
-  if (lang === 'fr') return 'Analyse de reve Android';
-  if (lang === 'es') return 'Analisis suenos Android';
-  if (lang === 'de') return 'Android Traumanalyse';
-  if (lang === 'it') return 'Analisi sogni Android';
-  if (lang === 'pt-br') return 'Análise de sonhos Android';
-  return 'Android dream analysis';
+function dreamAnalysisAppLabel(lang) {
+  if (lang === 'fr') return 'Analyse des rêves';
+  if (lang === 'es') return 'Análisis de sueños';
+  if (lang === 'de') return 'Traumanalyse';
+  if (lang === 'it') return 'Analisi dei sogni';
+  if (lang === 'pt-br') return 'Análise de sonhos';
+  return 'Dream analysis';
 }
 
 function voiceDreamJournalLabel(lang) {
-  if (lang === 'fr') return 'Journal de reves vocal';
-  if (lang === 'es') return 'Diario suenos por voz';
+  if (lang === 'fr') return 'Journal de rêves vocal';
+  if (lang === 'es') return 'Diario de sueños por voz';
   if (lang === 'de') return 'Traumtagebuch Sprache';
   if (lang === 'it') return 'Diario sogni vocale';
   if (lang === 'pt-br') return 'Diário de sonhos por voz';
@@ -166,7 +170,7 @@ function buildSeoFooterLinks(context) {
     },
     {
       pageId: 'page.android-dream-analysis-app',
-      label: androidDreamAnalysisAppLabel(lang),
+      label: dreamAnalysisAppLabel(lang),
     },
     {
       pageId: 'page.voice-dream-journal',
@@ -296,9 +300,9 @@ function renderFooter(context, { includeReverie = context.meta.layout !== 'landi
     `    <footer class="${footerClass}">`,
     '        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-10 mb-16">',
     '            <div class="xl:col-span-2">',
-    `                <a href="${homeHref}" class="flex items-center gap-2 mb-4">`,
+    `                <a href="${homeHref}" class="noctalia-brand mb-4">`,
     '                    <span class="noctalia-brand-mark" aria-hidden="true"></span>',
-    '                    <h4 class="font-serif text-2xl text-dream-cream">Noctalia</h4>',
+    '                    <h4 class="noctalia-premium-brand-text">Noctalia</h4>',
     '                </a>',
     `                <p class="text-sm text-gray-500 max-w-xs mb-6">${escapeHtml(locale.footerTagline)}</p>`,
     `                <nav class="noctalia-footer-links" aria-label="${escapeHtml(locale.footerResources)}">${explorationLinks(context).map(link => renderExploreLink(link)).join('')}</nav>`,
@@ -315,14 +319,9 @@ function renderFooter(context, { includeReverie = context.meta.layout !== 'landi
     legalLinks,
     '                </ul>',
     `                <h5 class="font-bold mb-4 text-white">${escapeHtml(locale.footerDownload)}</h5>`,
-    '                <div class="flex flex-col gap-3">',
-    `                    <a${conversionLink(context, 'footer', 'play')} href="${getAndroidStoreUrl(lang)}" class="glass-button px-4 py-2 rounded-lg flex items-center gap-3 text-left hover:bg-white/10">`,
-    '                        <i data-lucide="play" class="w-5 h-5 fill-current"></i>',
-    '                        <div class="leading-none">',
-    `                            <div class="text-[9px] uppercase">${escapeHtml(locale.availableOn)}</div>`,
-    `                            <div class="text-sm font-bold">${escapeHtml(locale.googlePlay)}</div>`,
-    '                        </div>',
-    '                    </a>',
+    '                <div class="footer-downloads flex flex-col gap-3">',
+    `                    <a${conversionLink(context, 'footer', 'ios')} href="${siteConfig.storeLinks.iphoneBase}">${renderStoreBadge(lang, 'ios')}</a>`,
+    `                    <a${conversionLink(context, 'footer', 'play')} href="${escapeHtml(getAndroidStoreUrl(lang))}">${renderStoreBadge(lang, 'play')}</a>`,
     `                    <a${conversionLink(context, 'footer', 'web')} href="${getWebAppUrl({ medium: 'footer' })}" class="glass-button px-4 py-2 rounded-lg flex items-center gap-3 text-left hover:bg-white/10 footer-webapp-cta" rel="noopener">`,
     '                        <i data-lucide="globe" class="w-5 h-5"></i>',
     '                        <div class="leading-none">',

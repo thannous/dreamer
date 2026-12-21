@@ -27,9 +27,10 @@ test('compact resources keep their descriptions and explicit or system themes', 
   // Sleep sounds are native-only; web must not invent a disabled destination.
   await expect(page.getByTestId('btn.explorer.sleepSounds')).toHaveCount(0);
   await expect(page.getByTestId('btn.explore.collection')).toBeInViewport();
+  await expect(screen.getByTestId('explore.section.separator')).toHaveCount(3);
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    const background = theme === 'light' ? 'rgb(240, 228, 212)' : 'rgb(3, 4, 13)';
+    const background = theme === 'light' ? 'rgb(251, 239, 218)' : 'rgb(10, 14, 32)';
     await expect(screen).toHaveCSS('background-color', background);
     await page.emulateMedia({ colorScheme: theme === 'light' ? 'dark' : 'light' });
     await expect(screen).toHaveCSS('background-color', background);
@@ -65,9 +66,9 @@ test('compact resources keep their descriptions and explicit or system themes', 
   }
   await chooseTheme(page, 'auto');
   await page.emulateMedia({ colorScheme: 'light' });
-  await expect(screen).toHaveCSS('background-color', 'rgb(240, 228, 212)');
+  await expect(screen).toHaveCSS('background-color', 'rgb(251, 239, 218)');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(screen).toHaveCSS('background-color', 'rgb(3, 4, 13)');
+  await expect(screen).toHaveCSS('background-color', 'rgb(10, 14, 32)');
 });
 
 test('resource navigation and ritual cancellation, selection and return remain usable', async ({ page }, info) => {

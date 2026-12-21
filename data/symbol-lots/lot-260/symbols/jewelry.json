@@ -1,0 +1,200 @@
+{
+  "id": "jewelry",
+  "category": "objects",
+  "priority": 2,
+  "relatedSymbols": ["ring", "gold", "gift", "burglar", "wedding"],
+  "locales": {
+    "fr": {
+      "slug": "bijoux",
+      "name": "Bijoux",
+      "seoTitle": "bijoux, de bijoux en or, d'en perdre ou d'en trouver",
+      "documentTitle": "Rêver de bijoux : or, bijou perdu ou trouvé",
+      "documentMetaDescription": "Rêver de bijoux en or, de perdre un bijou, d'en trouver, de bijoux volés ou cassés : ce que la scène peut dire de ce qui a de la valeur pour vous et des liens.",
+      "shortDescription": "Des bijoux en rêve, c'est un éclat dans une boîte, un fermoir qui lâche, un collier que l'on reconnaît pour l'avoir vu sur quelqu'un. Ce rêve est souvent associé à ce qui a de la valeur pour vous, aux liens que l'on porte sur soi et à l'image que l'on donne. Regardez d'abord d'où venait le bijou, et qui le portait.",
+      "askYourself": [
+        "D'où venait ce bijou : un cadeau, un héritage, un achat, une trouvaille ?",
+        "Est-ce que je le portais, le cachais, le cherchais ou le montrais ?",
+        "Qu'est-ce qui a de la valeur pour moi en ce moment, et que j'ai peur de perdre ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de bijoux ?", "Les bijoux sont souvent associés à ce qui a de la valeur, aux liens que l'on porte sur soi et à l'image que l'on montre. La scène peut accompagner un cadeau, un héritage, une relation ou la question de sa propre valeur. Elle n'annonce ni richesse ni mariage : regardez d'où venait le bijou et ce que vous en faisiez."],
+        ["Que signifie rêver de perdre un bijou ?", "Perdre un bijou touche rarement au prix de l'objet : c'est le lien qu'il représente qui inquiète. Le rêve peut faire écho à la crainte de perdre une personne, un souvenir ou une part de soi que l'on tenait pour acquise. Il ne prédit pas de perte. Demandez-vous qui vous avait donné ce bijou."],
+        ["Que signifie rêver de trouver des bijoux ?", "Trouver des bijoux peut accompagner la découverte d'une ressource, d'un talent ou d'une marque d'estime à laquelle vous ne vous attendiez pas. Le rêve n'annonce pas une rentrée d'argent. Regardez où vous les trouviez, et si vous vous sentiez le droit de les garder."],
+        ["Pourquoi rêver de bijoux en or ?", "L'or ajoute la durée : ce qui ne ternit pas, ce qui se transmet. Des bijoux en or peuvent ramener un héritage, une promesse ou l'envie d'une reconnaissance solide. Un or qui se révèle faux rejoint souvent un doute sur la sincérité de quelqu'un. Notez si le bijou vous semblait vrai."]
+      ],
+      "p": [
+        "<strong>Vous ouvrez une petite boîte, quelque chose brille sur le velours, et vous savez tout de suite à qui ce bijou a appartenu.</strong> Les bijoux en rêve sont souvent associés à ce qui a de la valeur pour vous, aux liens que l'on porte sur soi et à l'image que l'on donne. C'est une association fréquente, pas une règle. Un cadeau à choisir pour les fêtes, une bague que l'on ne quitte jamais, un héritage à partager, une vitrine regardée en passant ou un bijou réellement égaré suffisent à faire briller la scène.",
+        "<strong>D'où venait ce bijou, et qu'en faisiez-vous ?</strong> Des bijoux en or ramènent la durée et la transmission. Perdre un bijou touche moins au prix qu'au lien qu'il représente : une personne, une promesse, un souvenir. En trouver peut accompagner la découverte d'une ressource ou d'une marque d'estime inattendue. Un bijou qui se casse fait souvent écho à un lien fragilisé, et des bijoux volés au sentiment d'avoir été dépossédé de quelque chose d'intime. Porter les bijoux de quelqu'un d'autre pose la question de la place que l'on prend. Aucune de ces scènes ne prédit une perte ni une fortune.",
+        "<strong>Des bijoux, pas seulement de l'or :</strong> l'[[s:gold|or]] brut parle de valeur en général ; un bijou a une histoire, un donateur et une place sur le corps. La [[s:ring|bague]] resserre le rêve sur l'engagement, quand un collier ou une montre de famille parlent de filiation. Le [[s:gift|cadeau]] met en avant le geste de donner, le bijou ce qui reste une fois le papier jeté. Et quand un [[s:burglar|cambrioleur]] emporte la boîte, c'est l'intrusion qui domine. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Des bijoux en or", "Le bijou vous semblait-il vrai, et à qui avait-il appartenu ? L'or ajoute la durée et la transmission : un héritage, une promesse, une reconnaissance solide. Un or qui se révèle faux rejoint souvent un doute sur la sincérité de quelqu'un. Le portiez-vous, ou le gardiez-vous caché ?"],
+        ["Perdre un bijou", "Qui vous l'avait donné ? Perdre un bijou touche rarement au prix : c'est le lien qu'il représente qui inquiète. Le rêve peut faire écho à la crainte de perdre une personne, un souvenir ou une part de vous. Il ne prédit pas de perte. Où l'avez-vous cherché en premier ?"],
+        ["Trouver des bijoux", "Où les trouviez-vous, et vous sentiez-vous le droit de les garder ? Trouver des bijoux peut accompagner la découverte d'une ressource, d'un talent ou d'une estime inattendue. Le rêve n'annonce pas d'argent. Les montriez-vous à quelqu'un ?"],
+        ["Un bijou qui se casse", "Était-ce le fermoir, la chaîne, la pierre ? Un bijou qui se brise fait souvent écho à un lien fragilisé : une dispute, une distance, une promesse mise à l'épreuve. Il peut aussi suivre un vrai accident. Pensiez-vous pouvoir le réparer, et qui alliez-vous devoir prévenir ?"],
+        ["Des bijoux volés", "Saviez-vous qui les avait pris ? Des bijoux volés rejoignent le sentiment d'être dépossédé de quelque chose d'intime : une place, une confiance, un souvenir. Le rêve peut suivre une trahison ou une comparaison blessante. Il ne prédit pas de vol. Que contenait la boîte ?"],
+        ["Les bijoux de quelqu'un d'autre", "À qui étaient-ils, et vous allaient-ils ? Porter les bijoux d'une mère, d'une amie ou d'une inconnue pose la question de la place que l'on prend, ou de ce que l'on envie. Le rêve peut accompagner un héritage ou un rôle dont on hérite. Vous les avait-on prêtés ?"]
+      ]
+    },
+    "en": {
+      "slug": "jewelry",
+      "name": "Jewelry",
+      "seoTitle": "jewelry, gold jewelry, losing or finding a piece",
+      "documentTitle": "Dreaming About Jewelry: Gold, Lost or Found",
+      "documentMetaDescription": "Dreaming of gold jewelry, losing a piece, finding jewelry, stolen or broken jewelry: what the scene may say about what you value and your ties.",
+      "shortDescription": "Jewelry in a dream is a gleam in a box, a clasp that gives way, a necklace you recognize from seeing it on someone. It is often associated with what you value, the ties you wear on your body and the image you give. Look first at where the piece came from, and who was wearing it.",
+      "askYourself": [
+        "Where did this piece come from: a gift, an inheritance, a purchase, a find?",
+        "Was I wearing it, hiding it, looking for it or showing it?",
+        "What do I value right now that I am afraid of losing?"
+      ],
+      "faq": [
+        ["What does it mean to dream about jewelry?", "Jewelry is often associated with what has value, with ties worn on the body and with the image you show. The scene can go with a gift, an inheritance, a relationship or the question of your own worth. It does not predict wealth or a wedding: look at where the piece came from and what you did with it."],
+        ["What does it mean to dream of losing jewelry?", "Losing a piece of jewelry is rarely about the price of the object: it is the tie it stands for that worries you. The dream can echo a fear of losing a person, a memory or a part of yourself you took for granted. It does not predict a loss. Ask yourself who gave you this piece."],
+        ["What does it mean to dream of finding jewelry?", "Finding jewelry can go with discovering a resource, a talent or a mark of esteem you were not expecting. The dream does not predict money coming in. Look at where you found it, and whether you felt you had the right to keep it."],
+        ["Why do I dream of gold jewelry?", "Gold adds duration: what does not tarnish, what gets handed down. Gold jewelry can bring back an inheritance, a promise or a wish for solid recognition. Gold that turns out to be fake often joins a doubt about someone's sincerity. Note whether the piece felt real to you."]
+      ],
+      "p": [
+        "<strong>You open a small box, something shines on the velvet, and you know at once whose it used to be.</strong> Jewelry in a dream is often associated with what you value, the ties you wear on your body and the image you give. That is a common association, not a rule. A present to choose for the holidays, a ring you never take off, an inheritance to divide, a shop window glanced at in passing or a piece you really have mislaid are enough to make the scene shine.",
+        "<strong>Where did this piece come from, and what did you do with it?</strong> Gold jewelry brings back duration and what is handed down. Losing a piece is less about the price than about the tie it stands for: a person, a promise, a memory. Finding some can go with discovering a resource or an unexpected mark of esteem. Jewelry that breaks often echoes a weakened bond, and stolen jewelry the feeling of being stripped of something intimate. Wearing someone else's jewelry raises the question of the place you are taking. None of these scenes predicts a loss or a fortune.",
+        "<strong>Jewelry, not just gold:</strong> raw [[s:gold|gold]] is about value in general; a piece of jewelry has a story, a giver and a place on the body. A [[s:ring|ring]] tightens the dream around commitment, where a family necklace or watch is about lineage. A [[s:gift|gift]] brings the act of giving forward, jewelry what remains once the paper is thrown away. And when a [[s:burglar|burglar]] takes the box, intrusion is what dominates, more than the value of what was taken. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Gold jewelry", "Did the piece feel real, and whose had it been? Gold adds duration and what is handed down: an inheritance, a promise, solid recognition. Gold that turns out to be fake often joins a doubt about someone's sincerity. Were you wearing it, or keeping it hidden?"],
+        ["Losing a piece of jewelry", "Who gave it to you? Losing a piece is rarely about the price: it is the tie it stands for that worries you. The dream can echo a fear of losing a person, a memory or a part of yourself. It does not predict a loss. Where did you look first?"],
+        ["Finding jewelry", "Where did you find it, and did you feel you had the right to keep it? Finding jewelry can go with discovering a resource, a talent or unexpected esteem. The dream does not predict money. Did you show it to anyone?"],
+        ["Jewelry that breaks", "Was it the clasp, the chain, the stone? A piece that breaks often echoes a weakened bond: an argument, a distance, a promise put to the test. It can also follow a real accident. Did you think you could mend it, and who would you have to tell?"],
+        ["Stolen jewelry", "Did you know who had taken it? Stolen jewelry joins the feeling of being stripped of something intimate: a place, a trust, a memory. The dream can follow a betrayal or a hurtful comparison. It does not predict a theft. What was in the box?"],
+        ["Someone else's jewelry", "Whose was it, and did it suit you? Wearing the jewelry of a mother, a friend or a stranger raises the question of the place you are taking, or of what you envy. The dream can go with an inheritance or a role handed down to you. Had it been lent to you?"]
+      ]
+    },
+    "es": {
+      "slug": "joyas",
+      "name": "Joyas",
+      "seoTitle": "joyas, joyas de oro, perder o encontrar una joya",
+      "documentTitle": "Soñar con joyas: oro, joya perdida o encontrada",
+      "documentMetaDescription": "Soñar con joyas de oro, perder una joya, encontrar joyas, joyas robadas o rotas: qué puede decir la escena de lo que valoras y de tus vínculos.",
+      "shortDescription": "Las joyas en sueños son un brillo en una caja, un cierre que cede, un collar que reconoces por habérselo visto a alguien. Se asocian a menudo con lo que valoras, los vínculos que llevas puestos y la imagen que das. Fíjate primero en de dónde venía la joya y en quién la llevaba.",
+      "askYourself": [
+        "¿De dónde venía esa joya: un regalo, una herencia, una compra, un hallazgo?",
+        "¿La llevaba puesta, la escondía, la buscaba o la enseñaba?",
+        "¿Qué valoro ahora mismo y temo perder?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con joyas?", "Las joyas se asocian a menudo con lo que tiene valor, con los vínculos que se llevan puestos y con la imagen que muestras. La escena puede acompañar un regalo, una herencia, una relación o la pregunta por tu propio valor. No anuncia riqueza ni boda: fíjate en de dónde venía la joya y en qué hacías con ella."],
+        ["¿Qué significa soñar que pierdo una joya?", "Perder una joya rara vez tiene que ver con el precio del objeto: lo que inquieta es el vínculo que representa. El sueño puede hacer eco del miedo a perder a una persona, un recuerdo o una parte de ti que dabas por segura. No anuncia una pérdida. Pregúntate quién te había dado esa joya."],
+        ["¿Qué significa soñar que encuentro joyas?", "Encontrar joyas puede acompañar el descubrimiento de un recurso, un talento o una muestra de aprecio que no esperabas. El sueño no anuncia una entrada de dinero. Fíjate en dónde las encontrabas, y en si sentías que tenías derecho a quedártelas."],
+        ["¿Por qué sueño con joyas de oro?", "El oro añade la duración: lo que no se empaña, lo que se transmite. Unas joyas de oro pueden traer una herencia, una promesa o las ganas de un reconocimiento sólido. Un oro que resulta falso suele unirse a una duda sobre la sinceridad de alguien. Anota si la joya te parecía auténtica."]
+      ],
+      "p": [
+        "<strong>Abres una cajita, algo brilla sobre el terciopelo, y sabes al instante de quién fue esa joya.</strong> Las joyas en sueños se asocian a menudo con lo que valoras, los vínculos que llevas puestos y la imagen que das. Es una asociación frecuente, no una regla. Un regalo por elegir para las fiestas, un anillo que nunca te quitas, una herencia por repartir, un escaparate mirado de pasada o una joya que has extraviado de verdad bastan para que la escena brille.",
+        "<strong>¿De dónde venía esa joya, y qué hacías con ella?</strong> Las joyas de oro traen la duración y lo que se transmite. Perder una joya tiene menos que ver con el precio que con el vínculo que representa: una persona, una promesa, un recuerdo. Encontrarlas puede acompañar el descubrimiento de un recurso o de un aprecio inesperado. Una joya que se rompe suele hacer eco de un vínculo debilitado, y unas joyas robadas, de la sensación de que te han quitado algo íntimo. Llevar las joyas de otra persona plantea la pregunta del lugar que ocupas. Ninguna de estas escenas anuncia una pérdida ni una fortuna.",
+        "<strong>Joyas, no solo oro:</strong> el [[s:gold|oro]] en bruto habla del valor en general; una joya tiene una historia, alguien que la dio y un sitio en el cuerpo. El [[s:ring|anillo]] cierra el sueño en torno al compromiso, mientras que un collar o un reloj de familia hablan de linaje. El [[s:gift|regalo]] pone delante el gesto de dar, la joya lo que queda cuando se tira el papel. Y cuando un [[s:burglar|ladrón]] se lleva la caja, lo que domina es la intrusión. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Joyas de oro", "¿La joya te parecía auténtica, y de quién había sido? El oro añade la duración y lo que se transmite: una herencia, una promesa, un reconocimiento sólido. Un oro que resulta falso suele unirse a una duda sobre la sinceridad de alguien. ¿La llevabas puesta, o la guardabas escondida?"],
+        ["Perder una joya", "¿Quién te la había dado? Perder una joya rara vez tiene que ver con el precio: lo que inquieta es el vínculo que representa. El sueño puede hacer eco del miedo a perder a una persona, un recuerdo o una parte de ti. No anuncia una pérdida. ¿Dónde buscaste primero?"],
+        ["Encontrar joyas", "¿Dónde las encontrabas, y sentías que tenías derecho a quedártelas? Encontrar joyas puede acompañar el descubrimiento de un recurso, un talento o un aprecio inesperado. El sueño no anuncia dinero. ¿Se las enseñabas a alguien?"],
+        ["Una joya que se rompe", "¿Era el cierre, la cadena, la piedra? Una joya que se rompe suele hacer eco de un vínculo debilitado: una discusión, una distancia, una promesa puesta a prueba. También puede seguir a un accidente real. ¿Creías poder arreglarla, y a quién tendrías que avisar?"],
+        ["Joyas robadas", "¿Sabías quién se las había llevado? Unas joyas robadas se unen a la sensación de que te han quitado algo íntimo: un lugar, una confianza, un recuerdo. El sueño puede seguir a una traición o a una comparación que duele. No anuncia un robo. ¿Qué había en la caja?"],
+        ["Las joyas de otra persona", "¿De quién eran, y te quedaban bien? Llevar las joyas de una madre, una amiga o una desconocida plantea la pregunta del lugar que ocupas, o de lo que envidias. El sueño puede acompañar una herencia o un papel que heredas. ¿Te las habían prestado?"]
+      ]
+    },
+    "de": {
+      "slug": "schmuck",
+      "name": "Schmuck",
+      "seoTitle": "Schmuck, Goldschmuck, verlorenem oder gefundenem Schmuck",
+      "documentTitle": "Von Schmuck träumen: Gold, verloren, gefunden",
+      "documentMetaDescription": "Von Goldschmuck, verlorenem, gefundenem, gestohlenem oder zerbrochenem Schmuck träumen: was die Szene über das sagen kann, was dir wertvoll ist.",
+      "shortDescription": "Schmuck im Traum ist ein Glanz in einer Schachtel, ein Verschluss, der nachgibt, eine Kette, die du von jemandem kennst. Der Traum wird oft mit dem verbunden, was dir wertvoll ist, mit Bindungen, die man am Körper trägt, und dem Bild, das du abgibst. Achte zuerst darauf, woher das Stück kam und wer es getragen hat.",
+      "askYourself": [
+        "Woher kam dieses Schmuckstück: ein Geschenk, ein Erbe, ein Kauf, ein Fund?",
+        "Habe ich es getragen, versteckt, gesucht oder gezeigt?",
+        "Was ist mir gerade wertvoll, und was fürchte ich zu verlieren?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von Schmuck zu träumen?", "Schmuck wird oft mit dem verbunden, was Wert hat, mit Bindungen, die man am Körper trägt, und mit dem Bild, das du zeigst. Die Szene kann ein Geschenk begleiten, ein Erbe, eine Beziehung oder die Frage nach deinem eigenen Wert. Sie sagt weder Reichtum noch eine Hochzeit voraus: Achte darauf, woher das Stück kam und was du damit gemacht hast."],
+        ["Was bedeutet es, im Traum Schmuck zu verlieren?", "Schmuck zu verlieren hat selten mit dem Preis des Gegenstands zu tun: Es ist die Bindung dahinter, die dich beunruhigt. Der Traum kann die Angst aufgreifen, einen Menschen, eine Erinnerung oder einen Teil von dir zu verlieren, den du für sicher gehalten hast. Er sagt keinen Verlust voraus. Frag dich, wer dir das Stück geschenkt hat."],
+        ["Was bedeutet es, im Traum Schmuck zu finden?", "Schmuck zu finden kann die Entdeckung einer Ressource, eines Talents oder einer Wertschätzung begleiten, mit der du nicht gerechnet hast. Der Traum sagt keinen Geldsegen voraus. Achte darauf, wo du ihn gefunden hast und ob du das Gefühl hattest, ihn behalten zu dürfen."],
+        ["Warum träume ich von Goldschmuck?", "Gold bringt Dauer dazu: was nicht anläuft, was weitergegeben wird. Goldschmuck kann ein Erbe zurückbringen, ein Versprechen oder den Wunsch nach handfester Anerkennung. Gold, das sich als unecht erweist, hängt oft mit einem Zweifel an der Aufrichtigkeit eines Menschen zusammen. Notiere, ob dir das Stück echt vorkam."]
+      ],
+      "p": [
+        "<strong>Du öffnest eine kleine Schachtel, auf dem Samt glänzt etwas, und du weißt sofort, wem dieses Stück gehört hat.</strong> Schmuck im Traum wird oft mit dem verbunden, was dir wertvoll ist, mit Bindungen, die man am Körper trägt, und dem Bild, das du abgibst. Das ist eine häufige Verbindung, keine Regel. Ein Geschenk, das du für die Feiertage aussuchen musst, ein Ring, den du nie ablegst, ein Erbe, das geteilt werden soll, ein Schaufenster im Vorbeigehen oder ein wirklich verlegtes Stück reichen, um die Szene zum Glänzen zu bringen.",
+        "<strong>Woher kam dieses Stück, und was hast du damit gemacht?</strong> Goldschmuck bringt Dauer und Weitergabe zurück. Ein Schmuckstück zu verlieren hat weniger mit dem Preis zu tun als mit der Bindung dahinter: einem Menschen, einem Versprechen, einer Erinnerung. Welchen zu finden kann die Entdeckung einer Ressource oder einer unerwarteten Wertschätzung begleiten. Schmuck, der zerbricht, greift oft eine geschwächte Bindung auf, gestohlener Schmuck das Gefühl, um etwas Intimes gebracht worden zu sein. Den Schmuck eines anderen zu tragen stellt die Frage, welchen Platz du einnimmst. Keine dieser Szenen sagt einen Verlust oder ein Vermögen voraus.",
+        "<strong>Schmuck, nicht einfach Gold:</strong> Rohes [[s:gold|Gold]] handelt vom Wert im Allgemeinen; ein Schmuckstück hat eine Geschichte, einen Schenkenden und einen Platz am Körper. Der [[s:ring|Ring]] zieht den Traum um das Versprechen zusammen, während eine Kette oder eine Uhr aus der Familie von Herkunft handelt. Das [[s:gift|Geschenk]] rückt die Geste des Gebens nach vorn, der Schmuck das, was bleibt, wenn das Papier weggeworfen ist. Und wenn ein [[s:burglar|Einbrecher]] die Schachtel mitnimmt, überwiegt das Eindringen. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Goldschmuck", "Kam dir das Stück echt vor, und wem hatte es gehört? Gold bringt Dauer und Weitergabe dazu: ein Erbe, ein Versprechen, handfeste Anerkennung. Gold, das sich als unecht erweist, hängt oft mit einem Zweifel an der Aufrichtigkeit eines Menschen zusammen. Hast du es getragen oder versteckt gehalten?"],
+        ["Ein Schmuckstück verlieren", "Wer hat es dir geschenkt? Ein Schmuckstück zu verlieren hat selten mit dem Preis zu tun: Es ist die Bindung dahinter, die dich beunruhigt. Der Traum kann die Angst aufgreifen, einen Menschen, eine Erinnerung oder einen Teil von dir zu verlieren. Er sagt keinen Verlust voraus. Wo hast du zuerst gesucht?"],
+        ["Schmuck finden", "Wo hast du ihn gefunden, und hattest du das Gefühl, ihn behalten zu dürfen? Schmuck zu finden kann die Entdeckung einer Ressource, eines Talents oder einer unerwarteten Wertschätzung begleiten. Der Traum sagt kein Geld voraus. Hast du ihn jemandem gezeigt?"],
+        ["Schmuck, der zerbricht", "War es der Verschluss, die Kette, der Stein? Ein Stück, das zerbricht, greift oft eine geschwächte Bindung auf: einen Streit, eine Distanz, ein Versprechen auf der Probe. Es kann auch auf ein echtes Missgeschick folgen. Hast du geglaubt, es reparieren zu können, und wem hättest du es sagen müssen?"],
+        ["Gestohlener Schmuck", "Wusstest du, wer ihn genommen hat? Gestohlener Schmuck hängt mit dem Gefühl zusammen, um etwas Intimes gebracht worden zu sein: einen Platz, ein Vertrauen, eine Erinnerung. Der Traum kann auf einen Verrat oder einen verletzenden Vergleich folgen. Er sagt keinen Diebstahl voraus. Was war in der Schachtel?"],
+        ["Der Schmuck eines anderen", "Wem gehörte er, und stand er dir? Den Schmuck einer Mutter, einer Freundin oder einer Fremden zu tragen stellt die Frage, welchen Platz du einnimmst oder worum du jemanden beneidest. Der Traum kann ein Erbe begleiten oder eine Rolle, die auf dich übergeht. Hatte man ihn dir geliehen?"]
+      ]
+    },
+    "it": {
+      "slug": "gioielli",
+      "name": "Gioielli",
+      "seoTitle": "i gioielli, gioielli d'oro, perdere o trovare un gioiello",
+      "documentTitle": "Sognare gioielli: oro, gioiello perso o trovato",
+      "documentMetaDescription": "Sognare gioielli d'oro, perdere un gioiello, trovare gioielli, gioielli rubati o rotti: cosa può dire la scena di ciò che per te ha valore.",
+      "shortDescription": "I gioielli in sogno sono un luccichio in una scatola, una chiusura che cede, una collana che riconosci per averla vista addosso a qualcuno. Vengono spesso associati a ciò che per te ha valore, ai legami che si portano addosso e all'immagine che dai. Guarda prima di tutto da dove veniva il gioiello e chi lo portava.",
+      "askYourself": [
+        "Da dove veniva quel gioiello: un regalo, un'eredità, un acquisto, un ritrovamento?",
+        "Lo portavo, lo nascondevo, lo cercavo o lo mostravo?",
+        "Cosa ha valore per me in questo periodo, e cosa ho paura di perdere?"
+      ],
+      "faq": [
+        ["Cosa significa sognare gioielli?", "I gioielli vengono spesso associati a ciò che ha valore, ai legami che si portano addosso e all'immagine che mostri. La scena può accompagnare un regalo, un'eredità, una relazione o la domanda sul tuo valore. Non annuncia ricchezza né un matrimonio: guarda da dove veniva il gioiello e cosa ne facevi."],
+        ["Cosa significa sognare di perdere un gioiello?", "Perdere un gioiello riguarda raramente il prezzo dell'oggetto: a preoccupare è il legame che rappresenta. Il sogno può riprendere la paura di perdere una persona, un ricordo o una parte di te che davi per scontata. Non annuncia una perdita. Chiediti chi ti aveva regalato quel gioiello."],
+        ["Cosa significa sognare di trovare gioielli?", "Trovare gioielli può accompagnare la scoperta di una risorsa, di un talento o di un segno di stima che non ti aspettavi. Il sogno non annuncia soldi in arrivo. Guarda dove li trovavi, e se sentivi di avere il diritto di tenerli."],
+        ["Perché sogno gioielli d'oro?", "L'oro aggiunge la durata: ciò che non si ossida, ciò che si tramanda. Dei gioielli d'oro possono riportare un'eredità, una promessa o la voglia di un riconoscimento solido. Un oro che si rivela falso si lega spesso a un dubbio sulla sincerità di qualcuno. Annota se il gioiello ti sembrava vero."]
+      ],
+      "p": [
+        "<strong>Apri una scatolina, qualcosa brilla sul velluto, e sai subito a chi è appartenuto quel gioiello.</strong> I gioielli in sogno vengono spesso associati a ciò che per te ha valore, ai legami che si portano addosso e all'immagine che dai. È un'associazione frequente, non una regola. Un regalo da scegliere per le feste, un anello che non togli mai, un'eredità da dividere, una vetrina guardata di passaggio o un gioiello che hai smarrito davvero bastano a far brillare la scena.",
+        "<strong>Da dove veniva quel gioiello, e cosa ne facevi?</strong> I gioielli d'oro riportano la durata e ciò che si tramanda. Perdere un gioiello riguarda meno il prezzo che il legame che rappresenta: una persona, una promessa, un ricordo. Trovarne può accompagnare la scoperta di una risorsa o di una stima inattesa. Un gioiello che si rompe riprende spesso un legame indebolito, e dei gioielli rubati la sensazione di essere stati privati di qualcosa di intimo. Portare i gioielli di qualcun altro pone la domanda del posto che stai occupando. Nessuna di queste scene prevede una perdita o una fortuna.",
+        "<strong>Gioielli, non solo oro:</strong> l'[[s:gold|oro]] grezzo parla del valore in generale; un gioiello ha una storia, qualcuno che l'ha donato e un posto sul corpo. L'[[s:ring|anello]] stringe il sogno intorno all'impegno, mentre una collana o un orologio di famiglia parlano di discendenza. Il [[s:gift|regalo]] mette avanti il gesto del dare, il gioiello ciò che resta quando la carta è stata buttata. E quando un [[s:burglar|ladro]] porta via la scatola, a dominare è l'intrusione. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Gioielli d'oro", "Il gioiello ti sembrava vero, e a chi era appartenuto? L'oro aggiunge la durata e ciò che si tramanda: un'eredità, una promessa, un riconoscimento solido. Un oro che si rivela falso si lega spesso a un dubbio sulla sincerità di qualcuno. Lo portavi, o lo tenevi nascosto?"],
+        ["Perdere un gioiello", "Chi te l'aveva regalato? Perdere un gioiello riguarda raramente il prezzo: a preoccupare è il legame che rappresenta. Il sogno può riprendere la paura di perdere una persona, un ricordo o una parte di te. Non annuncia una perdita. Dove l'hai cercato per primo?"],
+        ["Trovare gioielli", "Dove li trovavi, e sentivi di avere il diritto di tenerli? Trovare gioielli può accompagnare la scoperta di una risorsa, di un talento o di una stima inattesa. Il sogno non annuncia soldi. Li mostravi a qualcuno?"],
+        ["Un gioiello che si rompe", "Era la chiusura, la catena, la pietra? Un gioiello che si spezza riprende spesso un legame indebolito: una lite, una distanza, una promessa messa alla prova. Può anche seguire un incidente vero. Pensavi di poterlo riparare, e a chi avresti dovuto dirlo?"],
+        ["Gioielli rubati", "Sapevi chi li aveva presi? Dei gioielli rubati si legano alla sensazione di essere stati privati di qualcosa di intimo: un posto, una fiducia, un ricordo. Il sogno può seguire un tradimento o un confronto che ferisce. Non annuncia un furto. Cosa c'era nella scatola?"],
+        ["I gioielli di qualcun altro", "Di chi erano, e ti stavano bene? Portare i gioielli di una madre, di un'amica o di una sconosciuta pone la domanda del posto che stai occupando, o di ciò che invidi. Il sogno può accompagnare un'eredità o un ruolo che erediti. Te li avevano prestati?"]
+      ]
+    },
+    "pt": {
+      "slug": "joias",
+      "name": "Joias",
+      "seoTitle": "joias, joias de ouro, perder ou encontrar uma joia",
+      "documentTitle": "Sonhar com joias: ouro, joia perdida ou achada",
+      "documentMetaDescription": "Sonhou com joias de ouro, que perdeu uma joia, que achou joias, com joias roubadas ou quebradas? Veja o que a cena pode dizer sobre o que você valoriza.",
+      "shortDescription": "Joias em sonho são um brilho dentro de uma caixa, um fecho que cede, um colar que você reconhece por ter visto em alguém. Elas costumam ser associadas ao que você valoriza, aos vínculos que a gente carrega no corpo e à imagem que você passa. Observe primeiro de onde vinha a joia e quem a usava.",
+      "askYourself": [
+        "De onde vinha essa joia: um presente, uma herança, uma compra, um achado?",
+        "Eu usava, escondia, procurava ou mostrava a joia?",
+        "O que tem valor para mim neste momento, e o que eu tenho medo de perder?"
+      ],
+      "faq": [
+        ["O que significa sonhar com joias?", "Joias costumam ser associadas ao que tem valor, aos vínculos que a gente carrega no corpo e à imagem que você mostra. A cena pode acompanhar um presente, uma herança, um relacionamento ou a pergunta sobre o seu próprio valor. Ela não anuncia riqueza nem casamento: observe de onde vinha a joia e o que você fazia com ela."],
+        ["O que significa sonhar que perdi uma joia?", "Perder uma joia raramente tem a ver com o preço do objeto: o que preocupa é o vínculo que ela representa. O sonho pode fazer eco ao medo de perder uma pessoa, uma lembrança ou uma parte de você que parecia garantida. Ele não anuncia perda. Pergunte-se quem tinha dado essa joia a você."],
+        ["O que significa sonhar que achei joias?", "Achar joias pode acompanhar a descoberta de um recurso, de um talento ou de um sinal de estima que você não esperava. O sonho não anuncia dinheiro entrando. Observe onde você achava as joias, e se sentia que tinha o direito de ficar com elas."],
+        ["Por que sonhei com joias de ouro?", "O ouro acrescenta a duração: o que não escurece, o que passa de geração em geração. Joias de ouro podem trazer de volta uma herança, uma promessa ou a vontade de um reconhecimento sólido. Um ouro que se revela falso costuma se ligar a uma dúvida sobre a sinceridade de alguém. Anote se a joia parecia verdadeira."]
+      ],
+      "p": [
+        "<strong>Você abre uma caixinha, alguma coisa brilha sobre o veludo, e você sabe na hora de quem era aquela joia.</strong> Joias em sonho costumam ser associadas ao que você valoriza, aos vínculos que a gente carrega no corpo e à imagem que você passa. É uma associação frequente, não uma regra. Um presente para escolher para as festas, um anel que você nunca tira, uma herança para dividir, uma vitrine olhada de passagem ou uma joia que você perdeu de verdade bastam para fazer a cena brilhar.",
+        "<strong>De onde vinha essa joia, e o que você fazia com ela?</strong> Joias de ouro trazem a duração e o que passa de geração em geração. Perder uma joia tem menos a ver com o preço do que com o vínculo que ela representa: uma pessoa, uma promessa, uma lembrança. Achar joias pode acompanhar a descoberta de um recurso ou de uma estima inesperada. Uma joia que quebra costuma fazer eco a um vínculo enfraquecido, e joias roubadas, à sensação de ter sido privado de algo íntimo. Usar as joias de outra pessoa levanta a pergunta do lugar que você está ocupando. Nenhuma dessas cenas prevê perda ou fortuna.",
+        "<strong>Joias, não só ouro:</strong> o ouro bruto fala de valor em geral; uma joia tem uma história, alguém que deu e um lugar no corpo. O anel fecha o sonho em torno do compromisso, enquanto um colar ou um relógio de família falam de linhagem. O presente põe na frente o gesto de dar, a joia o que fica depois que o papel vai para o lixo. E quando um ladrão leva a caixa, o que domina é a invasão, mais do que o valor do que foi levado. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Joias de ouro", "A joia parecia verdadeira, e de quem tinha sido? O ouro acrescenta a duração e o que passa de geração em geração: uma herança, uma promessa, um reconhecimento sólido. Um ouro que se revela falso costuma se ligar a uma dúvida sobre a sinceridade de alguém. Você usava a joia, ou guardava escondida?"],
+        ["Perder uma joia", "Quem tinha dado a joia a você? Perder uma joia raramente tem a ver com o preço: o que preocupa é o vínculo que ela representa. O sonho pode fazer eco ao medo de perder uma pessoa, uma lembrança ou uma parte de você. Ele não anuncia perda. Onde você procurou primeiro?"],
+        ["Achar joias", "Onde você achava as joias, e sentia que tinha o direito de ficar com elas? Achar joias pode acompanhar a descoberta de um recurso, de um talento ou de uma estima inesperada. O sonho não anuncia dinheiro. Você mostrava as joias a alguém?"],
+        ["Uma joia que quebra", "Era o fecho, a corrente, a pedra? Uma joia que quebra costuma fazer eco a um vínculo enfraquecido: uma briga, uma distância, uma promessa posta à prova. Ela também pode vir depois de um acidente real. Você achava que dava para consertar, e a quem teria que contar?"],
+        ["Joias roubadas", "Você sabia quem tinha levado? Joias roubadas se ligam à sensação de ter sido privado de algo íntimo: um lugar, uma confiança, uma lembrança. O sonho pode vir depois de uma traição ou de uma comparação que machuca. Ele não anuncia roubo. O que havia na caixa?"],
+        ["As joias de outra pessoa", "De quem eram, e ficavam bem em você? Usar as joias de uma mãe, de uma amiga ou de uma desconhecida levanta a pergunta do lugar que você está ocupando, ou do que você inveja. O sonho pode acompanhar uma herança ou um papel que você herda. Tinham emprestado as joias a você?"]
+      ]
+    }
+  }
+}

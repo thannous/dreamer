@@ -21,6 +21,7 @@ test('a first Dreamer reading publishes its parallel illustration', async ({ app
   const statusResponse = page.waitForResponse(async (response) => {
     return isWorkflowStatus(response) && (await response.json()).status === 'succeeded';
   });
+  await page.getByTestId('component.dreamDetail.savedMoment').scrollIntoViewIfNeeded();
   await page.getByTestId('btn.dream.primaryCta').click();
   await page.getByTestId('modal.aiConsent').getByTestId('btn.aiConsent.accept').click();
 
@@ -30,7 +31,7 @@ test('a first Dreamer reading publishes its parallel illustration', async ({ app
     return data;
   };
   await expect.poll(async () => (await readDream()).image_url, { timeout: 45_000 }).toContain('/dream-images/');
-  expect((await readDream()).analysis_details.promptVersion).toBe('analysis-2026-12-14.direct-illustration2');
+  expect((await readDream()).analysis_details.promptVersion).toBe('analysis-2026-12-19.direct-illustration4');
   expect((await readDream()).analysis_details.illustrationJobId).toBeUndefined();
   const { data: jobs, error } = await admin().from('ai_jobs')
     .select('job_type, status, client_request_id, attempt_count, request_payload, result_payload')

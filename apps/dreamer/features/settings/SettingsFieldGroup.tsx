@@ -13,7 +13,10 @@ import {
 } from 'react-native';
 
 import { QAMasterStatus } from '@/apps/dreamer/core/qa/QAMasterStatus';
+import { installedReleaseNotes } from '@/apps/dreamer/core/releaseNotes';
+import { WhatsNewModal } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { getQaRevision } from '@/shared/platform/appVersion';
+import { isOnboardingFeatureSheetsEnabled } from '@/shared/platform/env';
 import { PressableScale } from '@/shared/ui/motion';
 import { DateTimePicker } from '@/shared/ui/DateTimePicker';
 import {
@@ -114,7 +117,7 @@ function getPreferenceOptionIcon(kind: PreferenceKind, value: string) {
   if (kind === 'journal') {
     return value === 'compact'
       ? 'list.bullet.rectangle.fill' as const
-      : 'book.closed.fill' as const;
+      : 'rectangle.stack.fill' as const;
   }
   return 'globe' as const;
 }
@@ -181,6 +184,7 @@ function PreferenceSheet<T extends string>({
                 accessibilityLabel={option.label}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: option.current, disabled: controller.saving }}
+                {...(Platform.OS === 'web' ? { 'aria-checked': option.current } : {})}
                 disabled={controller.saving}
                 key={option.value}
                 onPress={selectOption}
@@ -238,7 +242,7 @@ function PreferenceSheet<T extends string>({
 }
 
 type PreferenceRowProps = {
-  icon: 'sun.max.fill' | 'globe' | 'book.closed.fill' | 'arrow.clockwise' | 'star.fill';
+  icon: 'sun.max.fill' | 'globe' | 'book.closed.fill' | 'arrow.clockwise' | 'star.fill' | 'sparkles';
   isLast?: boolean;
   label: string;
   noctalia: NoctaliaDesignTokens;
@@ -334,31 +338,28 @@ export function SettingsFieldGroup({
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const noctalia = getNoctaliaDesignTokens(colors, mode);
-  const { theme, language } = useSettingsPreferences();
+  const { theme, language, journalLayout } = useSettingsPreferences();
   const notifications = useNotificationSettingsController();
   const sounds = useSignatureSoundsPreference();
-  const [themeSheetVisible, setThemeSheetVisible] = useState(false);
-  const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
+  const { releases } = installedReleaseNotes();
+  const [showHistory, setShowHistory] = useState(false);
+  const [openPreference, setOpenPreference] = useState<PreferenceKind | null>(null);
   const [activeTimePicker, setActiveTimePicker] = useState<'weekday' | 'weekend' | null>(null);
   const weekdayPickerVisible = activeTimePicker !== null;
   const setWeekdayPickerVisible = (visible: boolean) => setActiveTimePicker(visible ? 'weekday' : null);
 
   useEffect(() => {
-    if (
-      Platform.OS !== 'android' ||
-      (!themeSheetVisible && !languageSheetVisible)
-    ) {
+    if (Platform.OS !== 'android' || !openPreference) {
       return;
     }
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (languageSheetVisible) setLanguageSheetVisible(false);
-      else setThemeSheetVisible(false);
+      setOpenPreference(null);
       return true;
     });
 
     return () => subscription.remove();
-  }, [languageSheetVisible, themeSheetVisible]);
+  }, [openPreference]);
 
   const { weekdayEnabled, weekdayTime, weekendEnabled, weekendTime } = notifications.settings;
   const activePickerTime =
@@ -408,9 +409,17 @@ export function SettingsFieldGroup({
               icon="sun.max.fill"
               label={theme.title}
               noctalia={noctalia}
-              onPress={() => setThemeSheetVisible(true)}
+              onPress={() => setOpenPreference('theme')}
               testID="settings-theme-choice"
               value={theme.currentLabel}
+            />
+            <PreferenceRow
+              icon="book.closed.fill"
+              label={journalLayout.title}
+              noctalia={noctalia}
+              onPress={() => setOpenPreference('journal')}
+              testID="settings-journal-layout-choice"
+              value={journalLayout.currentLabel}
             />
             {/* The web plays no signature sound, so it offers no switch for them. */}
             {Platform.OS !== 'web' ? (
@@ -434,12 +443,22 @@ export function SettingsFieldGroup({
                 <SettingsToggle onValueChange={sounds.toggle} value={sounds.enabled} />
               </Pressable>
             ) : null}
+            {releases.length > 0 && (
+              <PreferenceRow
+                icon="sparkles"
+                label={t('release_notes.history')}
+                value={releases[0].version}
+                noctalia={noctalia}
+                onPress={() => setShowHistory(true)}
+                testID={TID.Button.SettingsWhatsNew}
+              />
+            )}
             <PreferenceRow
               icon="globe"
               isLast={!onReplayOnboarding && !onRateApp}
               label={language.title}
               noctalia={noctalia}
-              onPress={() => setLanguageSheetVisible(true)}
+              onPress={() => setOpenPreference('language')}
               testID="settings-language-choice"
               value={language.currentLabel}
             />
@@ -447,7 +466,7 @@ export function SettingsFieldGroup({
             {onReplayOnboarding ? <PreferenceRow
               icon="arrow.clockwise"
               isLast={!onRateApp}
-              label={t('settings.onboarding_replay')}
+              label={t(isOnboardingFeatureSheetsEnabled() ? 'settings.onboarding_replay' : 'settings.intro_replay')}
               noctalia={noctalia}
               onPress={onReplayOnboarding}
               testID="settings-onboarding-replay"
@@ -455,7 +474,7 @@ export function SettingsFieldGroup({
             {onRateApp ? <PreferenceRow
               icon="star.fill"
               isLast
-              label={t('settings.rate_app')}
+              label={t(Platform.OS === 'android' ? 'settings.feedback.play' : 'settings.rate_app')}
               noctalia={noctalia}
               onPress={onRateApp}
               testID="settings-rate-app"
@@ -672,18 +691,28 @@ export function SettingsFieldGroup({
         </ScrollView>
       </SettingsContentHost>
 
+      {showHistory && (
+        <WhatsNewModal releases={releases} onClose={() => setShowHistory(false)} />
+      )}
       <PreferenceSheet
         controller={theme}
-        isPresented={themeSheetVisible}
+        isPresented={openPreference === 'theme'}
         kind="theme"
-        onDismiss={() => setThemeSheetVisible(false)}
+        onDismiss={() => setOpenPreference(null)}
         testID="settings-theme-choice"
       />
       <PreferenceSheet
+        controller={journalLayout}
+        isPresented={openPreference === 'journal'}
+        kind="journal"
+        onDismiss={() => setOpenPreference(null)}
+        testID="settings-journal-layout-choice"
+      />
+      <PreferenceSheet
         controller={language}
-        isPresented={languageSheetVisible}
+        isPresented={openPreference === 'language'}
         kind="language"
-        onDismiss={() => setLanguageSheetVisible(false)}
+        onDismiss={() => setOpenPreference(null)}
         testID="settings-language-choice"
       />
 

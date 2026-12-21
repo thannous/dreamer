@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significati dei sogni: interpretazione e simboli\",\n    \"description\": \"Significati dei sogni: guide ai simboli e ai temi più comuni (cadere, denti, essere inseguiti) e un metodo semplice per leggerli nel tuo contesto.\",\n    \"inLanguage\": \"it\",\n    \"url\": \"https://noctalia.app/it/blog/significati-dei-sogni-interpretazione-e-simboli\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significati dei sogni: interpretazione e simboli\",\n    \"description\": \"Significati dei sogni: guide ai simboli e ai temi più comuni (cadere, denti, essere inseguiti) e un metodo semplice per leggerli nel tuo contesto.\",\n    \"inLanguage\": \"it\",\n    \"url\": \"https://noctalia.app/it/blog/significati-dei-sogni-interpretazione-e-simboli\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Home\",\n            \"item\": \"https://noctalia.app/it/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Risorse\",\n            \"item\": \"https://noctalia.app/it/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Significati dei sogni\",\n            \"item\": \"https://noctalia.app/it/blog/significati-dei-sogni-interpretazione-e-simboli\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"
@@ -71,7 +71,7 @@ Ti svegli con un’immagine ancora nitida: una scala che non finisce mai, un tel
 Cerchi un’immagine precisa? Apri il <a class="text-dream-salmon hover:underline" href="../guides/dizionario-simboli-sogni">dizionario dei simboli dei sogni</a> oppure parti da simboli comuni come l’<a class="text-dream-salmon hover:underline" href="../simboli/acqua">acqua</a>, i <a class="text-dream-salmon hover:underline" href="../simboli/denti">denti</a> e i <a class="text-dream-salmon hover:underline" href="../simboli/serpente">serpenti</a>.
 </p>
 <p class="text-sm text-purple-200/70 leading-relaxed mt-3">
-Le guide servono per una consultazione rapida sul web. Se vuoi conservare il sogno, l’<a class="text-dream-salmon hover:underline" href="/it/dizionario-dei-sogni-app">app dizionario dei sogni</a> ti permette di annotarlo per iscritto o a voce su Android e di ritrovarne i simboli nel tuo diario.
+Le guide servono per una consultazione rapida sul web. Se vuoi conservare il sogno, l’<a class="text-dream-salmon hover:underline" href="/it/dizionario-dei-sogni-app">app dizionario dei sogni</a> ti permette di annotarlo per iscritto o a voce e di ritrovarne i simboli nel tuo diario.
 </p>
 </header>
 <section class="glass-panel rounded-2xl p-6 md:p-8 mt-10 border border-dream-salmon/10" data-blog-hub-expanded="true">

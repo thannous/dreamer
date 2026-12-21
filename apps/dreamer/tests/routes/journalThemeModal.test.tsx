@@ -191,7 +191,7 @@ jest.doMock('@/shared/ui/AtmosphericBackground', () => ({
 }));
 
 jest.doMock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
-  NoctaliaScreenHeader: ({ titleKey, actions = [], slot, inlineSlot }: any) => <header data-testid="journal-shared-header"><span>Noctalia</span><span>{titleKey}</span>{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} aria-label={action.accessibilityLabel} onClick={action.onPress} />)}{inlineSlot ?? slot}</header>,
+  HeaderSignInLink: ({ onPress }: { onPress: () => void }) => <button onClick={onPress}>nav.sign_in</button>,
 }));
 jest.doMock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeaderContent: () => <div data-testid="page-header-content" />,
@@ -497,11 +497,18 @@ describe('Journal advanced filter sheet', () => {
     expect(mockPush).toHaveBeenCalledWith('/settings');
     expect(screen.queryByTestId('tab.settings')).toBeNull();
   });
-  it('uses shared header settings and retains the 44 dp filter action', () => {
+
+  it('keeps the journal title, settings and search together with 44 dp settings and filter actions', () => {
     render(<JournalListScreen />);
-    expect(screen.getByTestId('journal-shared-header').contains(screen.getByTestId('btn.header.journal.settings'))).toBe(true);
-    expect(screen.getByTestId('btn.filterMore').className).toContain('min-h-[44px]');
-    expect(screen.getByTestId('btn.filterMore').className).toContain('min-w-[44px]');
+    const controls = screen.getByTestId('journal-search-controls');
+    const settings = screen.getByTestId('btn.header.journal.settings');
+    expect(controls.contains(screen.getByText('nav.journal'))).toBe(true);
+    expect(controls.contains(screen.getByTestId('input.searchDreams'))).toBe(true);
+    expect(controls.contains(settings)).toBe(true);
+    for (const action of [settings, screen.getByTestId('btn.filterMore')]) {
+      expect(action.className).toContain('min-h-[44px]');
+      expect(action.className).toContain('min-w-[44px]');
+    }
   });
 
 

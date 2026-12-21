@@ -196,6 +196,16 @@ describe('the home hero’s dream and CTA', () => {
     shareableQuote: '', imageUrl: '', chatHistory: [], dreamType: 'Symbolic Dream',
   });
 
+  it('does not date a remembered dream by its entry time or let it replace last night', () => {
+    const memory = { ...dream(TODAY + 1), memory: { origin: 'remembered' as const, approximatePeriod: 'childhood' as const } };
+    const recent = { ...dream(TODAY), memory: { recurring: true } };
+    expect(resolveHomeToday([memory], TODAY, false)).toMatchObject({
+      state: { id: 'capture_due' }, featuredDream: null,
+    });
+    expect(resolveTodayState(input({ dreams: [memory] })).id).toBe('capture_due');
+    expect(resolveHomeToday([memory, recent], TODAY, false).featuredDream).toBe(recent);
+  });
+
   it.each(['2026-03-29', '2026-10-25'])('uses local calendar midnights on %s', (date: string) => {
     const now = new Date(date + 'T09:00:00').getTime();
     const midnight = new Date(date + 'T00:00:00');

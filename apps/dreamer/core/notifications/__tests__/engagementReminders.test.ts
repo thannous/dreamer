@@ -50,6 +50,13 @@ describe('getLatestDreamTimestamp', () => {
 });
 
 describe('resolveStreakRiskPlan', () => {
+  it('does not extend a streak when saving an old dream', () => {
+    const now = at(2026, 5, 12, 14);
+    const earlier = [dream(at(2026, 5, 11)), dream(at(2026, 5, 10))];
+    const memory = { ...dream(now), memory: { origin: 'remembered' as const } };
+    expect(resolveStreakRiskPlan([...earlier, memory], now)).toEqual(resolveStreakRiskPlan(earlier, now));
+  });
+
   it('warns tonight when the last dream is from yesterday', () => {
     const dreams = [dream(at(2026, 5, 11, 8)), dream(at(2026, 5, 10, 8)), dream(at(2026, 5, 9, 8))];
     const now = at(2026, 5, 12, 14);

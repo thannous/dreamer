@@ -3,17 +3,18 @@
   "version": "1.0.0",
   "description": "Noctalia landing pages",
   "scripts": {
-    "build:css": "tailwindcss -c tailwind.config.js -i src/input.css -o ../../docs/css/styles.min.css --minify",
-    "watch:css": "tailwindcss -c tailwind.config.js -i src/input.css -o ../../docs/css/styles.min.css --watch"
+    "build:css": "tailwindcss -i src/input.css -o ../../docs/css/styles.min.css --minify",
+    "watch:css": "tailwindcss -i src/input.css -o ../../docs/css/styles.min.css --watch"
   },
   "devDependencies": {
-    "@fontsource-variable/fraunces": "^5.2.9",
-    "@fontsource/outfit": "^5.2.8",
-    "tailwindcss": "^3.4.0",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/outfit": "^5.3.1",
+    "@tailwindcss/cli": "4.3.5",
+    "micromatch": "4.0.8",
+    "tailwindcss": "4.3.5",
     "braces": "file:../../tools/braces"
   },
   "overrides": {
-    "braces": "$braces",
-    "postcss-selector-parser": "7.1.6"
+    "braces": "$braces"
   }
 }

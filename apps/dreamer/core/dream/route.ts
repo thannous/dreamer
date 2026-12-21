@@ -18,6 +18,14 @@ export function getDreamRouteParams(target: DreamTarget): DreamRouteParams {
   };
 }
 
+// The stack normally handles Back. Keep the tab as a fallback after a visit to the sky.
+export function getTodayDreamHref(target: DreamTarget) {
+  return {
+    pathname: '/journal/[id]',
+    params: { ...getDreamRouteParams(target), returnTo: 'home' },
+  } as const;
+}
+
 /** Malformed or ambiguous legacy links must not select an arbitrary dream. */
 export function resolveDreamRoute(dreams: DreamAnalysis[], params: IncomingDreamRouteParams): DreamAnalysis | undefined {
   if (typeof params.id !== 'string' || !params.id.trim() || !Number.isFinite(Number(params.id))) return undefined;

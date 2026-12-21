@@ -139,6 +139,28 @@ describe('article date and content release contracts', () => {
     expect(future.errors).toEqual(['modifiedTime cannot be in the future']);
   });
 
+  it('requires an exact modification date on a dated blog collection only', () => {
+    const meta = { layout: 'blogArticle', modifiedTime: '2026-10-09' };
+    const collection = { '@type': 'CollectionPage' };
+    const options = { now: new Date('2026-10-10T12:00:00Z') };
+    const validate = (schema, page = meta) => validateJsonLdDates([schema], page, options);
+
+    expect(validate(collection).errors).toEqual([
+      'CollectionPage dateModified is required for a blogArticle with modifiedTime',
+    ]);
+    expect(validate({ ...collection, dateModified: meta.modifiedTime })).toEqual({
+      articleCount: 0,
+      datedPageCount: 1,
+      errors: [],
+    });
+    expect(validate({ ...collection, dateModified: '2026-10-08' }).errors).toEqual([
+      'WebPage/CollectionPage dateModified must exactly match modifiedTime',
+    ]);
+    expect(validate(collection, { layout: 'blogArticle', modifiedTime: '' }).errors).toEqual([]);
+    expect(validate(collection, { ...meta, layout: 'content' }).errors).toEqual([]);
+    expect(validate({ '@type': 'WebPage' }).errors).toEqual([]);
+  });
+
   it('applies the page date contract through the renderer without adding datePublished', () => {
     const html = renderJsonLd(
       {

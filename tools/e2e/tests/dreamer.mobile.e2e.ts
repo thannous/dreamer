@@ -1,11 +1,11 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
+import { controlCenter, readingScrollArea, tapWhenStill, trendsClearanceSwipe, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
 import { recordSkyFrames } from '../test-support/sky-frames';
 import { recordAndroidMemory } from '../test-support/android-memory';
-import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
+import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, openFloatingTab, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
 
@@ -123,7 +123,7 @@ test('Dreamer release opens the language choices from the Quick Settings row', a
   await app.screenshot('release-language-choices-open');
 });
 
-test('Dreamer release drawer layout, backdrop and full settings actions remain usable', async ({ app, screen }) => {
+test('Dreamer release drawer layout, backdrop and full settings actions remain usable', async ({ app, screen, platform }) => {
   await openApp(app);
   await app.clearState();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
@@ -146,6 +146,20 @@ test('Dreamer release drawer layout, backdrop and full settings actions remain u
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await settings.tap();
   const all = screen.getByTestId('quick-settings.all', { visible: true });
+  if (platform === 'android') {
+    const feedback = screen.getByTestId('quick-settings.feedback', { visible: true });
+    await screen.scrollUntilVisible(feedback);
+    await tapWhenStill(feedback);
+    // Both destinations are available on first open. Stay inside the app during QA.
+    await expect(screen.getByTestId('settings.feedback.play', { visible: true })).toBeEnabled();
+    await expect(screen.getByTestId('settings.feedback.mail', { visible: true })).toBeEnabled();
+    await app.screenshot('release-feedback-options');
+    await screen.getByTestId('settings.feedback.close', { visible: true }).tap();
+    await waitForNativeDismissal(screen.getByTestId('settings.feedback'));
+    await settings.tap();
+  } else {
+    await expect(screen.getByTestId('quick-settings.feedback')).toHaveCount(0);
+  }
   await drawer.scrollTo('bottom');
   await tapWhenStill(all);
   await expect(screen.getByTestId('screen.settings', { visible: true })).toBeVisible();
@@ -187,7 +201,12 @@ test('Dreamer release opt-in feature story bridges capture to exploration', {
 }, async ({ app, screen }) => {
   await openApp(app);
   await app.clearState();
-  await screen.getByTestId('btn.onboarding.feature.capture', { visible: true }).tap();
+  const demo = screen.getByTestId('btn.onboarding.intro.next', { visible: true });
+  await expect(demo).toBeVisible();
+  await expect(screen.getByTestId('btn.onboarding.feature.capture')).toHaveCount(0);
+  await tapWhenStill(demo);
+  await expect(screen.getByTestId('component.onboarding.story.capture.0', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('btn.onboarding.feature.capture', { visible: true })).toBeVisible();
   // The narration pages turn automatically in the default motion setting.
   await expect(screen.getByTestId('component.onboarding.story.capture.3', { visible: true })).toBeVisible();
   await screen.getByTestId('btn.onboarding.globeCard.1', { visible: true }).tap();
@@ -310,19 +329,51 @@ test('Dreamer release capture widget link starts a closed app on Capture', { tag
 const MOCK_CHAT_REPLY = /^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/;
 
 /** The dream page's header scrolls with it; its return tab stays inside the usable screen. */
-async function releaseJournalFromDream(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
+async function releaseJournalFromDream({ app, screen, platform }: Pick<NativeBackgroundFixtures, 'app' | 'screen' | 'platform'>) {
   const back = screen.getByTestId('btn.navigateJournal', { visible: true });
   await screen.scrollUntilVisible(back, { direction: 'up' });
   if (platform === 'ios') {
-    // The first dream's illustration lands about half a minute after its reading, around the end
-    // of the conversation. Its plate mounts above the reading and carries the header off the
-    // screen: on 7b6237516 a tap sent 69 ms after the scroll opened the picture instead of going
-    // back. The journey waits for the plate, then reaches Back again. Android never showed it.
-    // Only the plate's picture carries this id; the page's illustration id is shared with the
-    // painting wait and the failure card lower in the reading.
-    await expect.poll(() => screen.getByTestId('btn.journal.illustration.expand', { visible: true }).count(),
-      { timeout: 45_000, message: 'the first dream never received its illustration plate' }).toBeGreaterThan(0);
-    await screen.scrollUntilVisible(back, { direction: 'up' });
+    // In 4.2 the painting leaves the seal for the plate only after the reader
+    // brings the seal into view. At the header it can wait there indefinitely.
+    const picture = screen.getByTestId('btn.journal.illustration.expand');
+    const artwork = screen.getByTestId('component.dreamDetail.savedMoment.artwork');
+    const page = screen.getByTestId('screen.dreamDetail', { visible: true });
+    const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+    const scroll = screen.getByTestId('journal.detail.readingScroll', { visible: true });
+    let gestures = 0;
+    let sawArtwork = false;
+    await expect.poll(async () => {
+      if (await picture.count()) return true;
+      // XCTest drops the new plate from its tree while the reader is still on
+      // the seal. Once the painting has left the seal, scroll back to inspect it.
+      const inSeal = await artwork.count();
+      if (sawArtwork && !inSeal && !(await screen.getByTestId('journal.detail.paintingSeal').count())) return true;
+      if (gestures < 3 && inSeal) {
+        sawArtwork = true;
+        await waitUntilStill(scroll);
+        const { x, top, bottom } = await readingScrollArea(page, dock);
+        const seal = await screen.getByTestId('component.savedDream.sealWindow').boundingBox();
+        const y = seal && seal.y + seal.height / 2;
+        if (!y || y > bottom - 32) {
+          gestures += 1;
+          await screen.swipe({ from: { x, y: bottom - 32 },
+            to: { x, y: top + (bottom - top) / 2 }, duration: 650 });
+        }
+      }
+      return false;
+    }, { intervals: [600], timeout: 45_000, message: 'the painting never left the seal' }).toBe(true);
+    // Only the plate's picture can satisfy this check, never a wait or failure card.
+    for (let swipe = 0; swipe < 4 && !(await back.isVisible()); swipe += 1) {
+      const { x, top, bottom } = await readingScrollArea(page, dock);
+      await screen.swipe({ from: { x, y: top + (bottom - top) / 4 },
+        to: { x, y: bottom - 32 }, duration: 450 });
+    }
+    await expect(back).toBeVisible();
+    const plate = screen.getByTestId('btn.journal.illustration.expand', { visible: true });
+    await expect(plate).toHaveCount(1);
+    await expect(plate).toBeVisible();
+    await waitUntilStill(back);
+    await app.screenshot('release-core-loop-illustrated');
   }
   const returnTab = screen.getByTestId('journal.detail.returnTab', { visible: true });
   if (await returnTab.count()) await returnTab.tap();
@@ -340,7 +391,7 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   const second = 'J’avais la clé dans ma poche.';
   const story = [first, second].join('\n\n');
   const pass = screen.getByTestId('btn.onboarding.skip', { visible: true });
-  await expect(screen.getByText('Passer l’introduction', { visible: true, exact: true })).toBeVisible();
+  await expect(screen.getByText('Passer', { visible: true, exact: true })).toBeVisible();
   await pass.tap();
   // Skipping the introduction opens the journal; this journey starts from capture.
   await screen.getByTestId('tab.addDream', { visible: true }).tap();
@@ -433,8 +484,7 @@ test('a guest can leave a personal note, return to its draft and save it', {
   const note = screen.getByTestId('dream.note.input', { visible: true });
   const draft = 'Au réveil, la lumière était dorée. 🌙';
   await note.fill(draft);
-  const done = screen.getByTestId('dream.note.dismissKeyboard', { visible: true });
-  if (await done.count()) await tapWhenStill(done);
+  await expect(screen.getByTestId('dream.note.dismissKeyboard')).toHaveCount(0);
   // From the editor, scroll the reading to its top. A half-visible header under the
   // iOS status bar receives a scroll-to-top gesture instead of the Back tap.
   const frame = await screen.getByTestId('screen.dreamDetail', { visible: true }).boundingBox();
@@ -448,7 +498,23 @@ test('a guest can leave a personal note, return to its draft and save it', {
   const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
   await expect(entry).toHaveCount(1);
   await entry.tap();
-  await screen.scrollUntilVisible(note);
+  // The journal can still be on screen when the tap returns. Wait for this story
+  // before scrolling the reading, and remeasure the dock as the cover moves away.
+  const page = screen.getByTestId('screen.dreamDetail', { visible: true });
+  const reading = screen.getByTestId('journal.detail.readingScroll', { visible: true });
+  const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+  await expect(page).toBeVisible();
+  await expect(transcript).toContainText(story.slice(1));
+  await expect(reading).toBeVisible();
+  for (let swipe = 0; swipe < 4; swipe += 1) {
+    await waitUntilStill(reading);
+    if (await note.isVisible()) break;
+    const area = await readingScrollArea(page, dock);
+    await screen.swipe({ from: { x: area.x, y: area.bottom - 32 },
+      to: { x: area.x, y: area.top + (area.bottom - area.top) / 4 }, duration: 450 });
+  }
+  await expect(note).toBeVisible();
+  await waitUntilStill(note);
   await expect(note).toHaveValue(draft);
   await app.screenshot('personal-note-draft-restored');
   await billingTap(screen, 'dream.note.save');
@@ -471,15 +537,17 @@ test('Dreamer release guest reads its first dream and asks one question that sur
   await billingTap(screen, 'btn.saveDream');
   // A guest's first dream is read at once, unasked; iOS first asks to share it with the AI.
   await acceptAiConsent(screen, platform);
-  const reading = screen.getByTestId('component.dreamDetail.interpretation', { visible: true });
-  await expect(reading).toBeVisible();
-  // The reading moves the page as it arrives.
-  await waitUntilStill(reading);
-  // The full transcript follows the analysis and symbols in the journal detail.
+  // The first guest reading keeps the story before the interpretation. Wait for the dock to settle.
+  await expect(screen.getByTestId('text.dreamDetail.actionTitle', { visible: true }))
+    .toHaveText(/^(Discuss this dream|Discuter de ce rêve)$/);
   const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
-  await screen.scrollUntilVisible(transcript, { direction: 'down' });
-  // iOS exposes a separate drop cap and an object-replacement marker in the transcript.
-  await expect(transcript).toContainText(story.slice(1));
+  await screen.scrollUntilVisible(transcript);
+  // Native accessibility can insert an object-replacement marker after the drop cap.
+  expect((await transcript.textContent())?.replace(/\uFFFC/g, '')).toBe(story);
+  const reading = screen.getByTestId('component.dreamDetail.interpretation', { visible: true });
+  await screen.scrollUntilVisible(reading, { direction: 'down' });
+  await expect(reading).toBeVisible();
+  await waitUntilStill(reading);
   await app.screenshot('release-core-loop-reading');
   await billingTap(screen, 'component.dreamDetail.actionCard');
   await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
@@ -504,16 +572,37 @@ test('Dreamer release guest reads its first dream and asks one question that sur
   await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
   await back.tap();
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
-  await releaseJournalFromDream(screen, platform);
+  await releaseJournalFromDream({ app, screen, platform });
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true })).toHaveCount(1);
   await app.restart();
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await billingHome(screen);
-  await screen.getByTestId('tab.journal', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.journal');
   const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
   await expect(entry).toHaveCount(1);
-  await entry.tap();
+  if (platform === 'ios') {
+    // The full-size painting is a child of the card button. The iOS probe
+    // treats it as an obstruction when targeting the entire journal entry.
+    const card = screen.getByRole('button', /^Core loop fixture: a silver train/, { visible: true });
+    const painting = screen.getByTestId(/^journal\.painting\.dream\.item\./, { visible: true });
+    await expect(card).toHaveCount(1);
+    await expect(card).toBeEnabled();
+    await expect(painting).toHaveCount(1);
+    await expect(screen.getByTestId(/^journal\.preview\.dream\.item\./, { visible: true })).toHaveText(story);
+    const point = controlCenter(await waitUntilStill(painting));
+    const box = await card.boundingBox();
+    if (!box || point.x <= box.x || point.x >= box.x + box.width || point.y <= box.y || point.y >= box.y + box.height) {
+      throw new Error('The illustration is outside the saved dream button.');
+    }
+    await screen.tapAt(point);
+  } else {
+    await entry.tap();
+  }
   await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
+  if (platform === 'ios') {
+    await waitUntilStill(screen.getByTestId('journal.detail.readingScroll', { visible: true }));
+    await expect(screen.getByTestId('btn.journal.illustration.expand', { visible: true })).toBeVisible();
+  }
   await screen.scrollUntilVisible(reading);
   await expect(reading).toBeVisible();
   await billingTap(screen, 'component.dreamDetail.actionCard');
@@ -566,7 +655,7 @@ test('Dreamer release every destination opens in system dark mode', {
   await shown('screen.recording', 'capture-dark');
   await billingHome(screen);
   await shown('screen.home', 'home-dark');
-  await screen.getByTestId('tab.journal', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.journal');
   await shown('screen.journal', 'journal-dark');
   const search = screen.getByTestId('input.searchDreams', { visible: true });
   await search.fill('zzqx');
@@ -576,7 +665,7 @@ test('Dreamer release every destination opens in system dark mode', {
   await billingTap(screen, 'btn.empty.clearFilters');
   await expect(search).toHaveValue('');
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true }).first()).toBeVisible();
-  await screen.getByTestId('tab.stats', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.stats');
   await shown('screen.trends', 'trends-dark');
   await screen.scrollUntilVisible(screen.getByTestId('trends.orbit.summary', { visible: true }));
   await shown('trends.orbit.scene', 'planetarium');
@@ -584,11 +673,24 @@ test('Dreamer release every destination opens in system dark mode', {
     await recordSkyFrames(screen);
     await shown('trends.orbit.scene', 'planetarium-after-gesture');
   }
-  await screen.scrollUntilVisible(screen.getByTestId('trends.passages.gap', { visible: true }));
-  await shown('trends.passages', 'passages');
-  await billingTap(screen, 'trends.aurora.star.0');
-  await shown('trends.aurora', 'aurora');
-  await billingTap(screen, 'trends.voyage.print');
+  await expect(screen.getByTestId('trends.expand.passages')).toHaveCount(0);
+  await expect(screen.getByTestId('trends.aurora')).toHaveCount(0);
+  // A visible row can still be under the floating Capture tab. Keep the actual
+  // tap semantic and only scroll when its measured center is in the way.
+  const voyage = async (id: 'trends.voyage.print' | 'trends.voyage.map', direction: 'down' | 'up' = 'down') => {
+    if (platform !== 'ios') return billingTap(screen, id, direction);
+    const target = screen.getByTestId(id, { visible: true });
+    const capture = screen.getByTestId('tab.addDream', { visible: true });
+    const page = screen.getByTestId('screen.trends', { visible: true });
+    await screen.scrollUntilVisible(target, { direction });
+    for (let drag = 0; drag <= 2; drag += 1) {
+      const swipe = trendsClearanceSwipe(await waitUntilStill(target), await capture.boundingBox(), await page.boundingBox());
+      if (!swipe) return target.tap();
+      if (drag === 2) throw new Error('Capture still covers the Trends destination.');
+      await screen.swipe(swipe);
+    }
+  };
+  await voyage('trends.voyage.print');
   await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });
   await shown('trends.print', 'monthly-print');
   await expect(screen.getByTestId('trends.print.title', { visible: true })).toBeVisible();
@@ -597,13 +699,13 @@ test('Dreamer release every destination opens in system dark mode', {
     await shown('trends.print.engraving', 'previous-print');
   }
   // Close the album before tapping the map. A tall print can leave that button under the floating tab bar.
-  await billingTap(screen, 'trends.voyage.print', 'up');
+  await voyage('trends.voyage.print', 'up');
   await expect(screen.getByTestId('trends.print')).toHaveCount(0);
-  await billingTap(screen, 'trends.voyage.map');
+  await voyage('trends.voyage.map', 'up');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);
   await shown('trends.sky.canvas', 'orbital-sky-dark');
-  await screen.getByTestId('tab.explore', { visible: true }).tap();
+  await openFloatingTab(screen, platform, 'tab.explore');
   await shown('screen.explore', 'explore-dark');
   await billingTap(screen, 'btn.explorer.symbols');
   await shown('screen.symbolDictionary', 'symbols-dark');

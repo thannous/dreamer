@@ -84,6 +84,7 @@ function resolveEnvProfilePath(envFile, {
 }
 
 function loadEnvProfile(envFile, {
+  devClient = false,
   cwd = process.cwd(),
   env = process.env,
   readFileSync = fs.readFileSync,
@@ -96,6 +97,18 @@ function loadEnvProfile(envFile, {
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`Unable to load Expo environment profile ${envFile}: ${reason}`);
+  }
+
+  // Test Store has one project key. The existing profile names it for Android.
+  // Read only the chosen profile. Never inherit a live key for this QA client.
+  if (devClient && path.basename(resolvedPath) === '.env.teststore'
+      && env.NOCTALIA_DREAMER_QA_BUILD === '1' && env.EAS_BUILD !== 'true') {
+    const key = parsed.EXPO_PUBLIC_REVENUECAT_IOS_KEY?.trim()
+      || parsed.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY?.trim();
+    if (!key || !/^test_[a-zA-Z0-9_-]+$/.test(key)) {
+      throw new Error('Noctalia QA requires a RevenueCat Test Store key in .env.teststore');
+    }
+    parsed.EXPO_PUBLIC_REVENUECAT_IOS_KEY = key;
   }
 
   Object.assign(env, parsed);
@@ -331,7 +344,10 @@ function main(args = process.argv.slice(2), {
     const lockFlags = extractAndroidLockFlags(parsedArgs.expoArgs);
     parsedArgs.expoArgs = lockFlags.expoArgs;
     if (parsedArgs.envFile) {
-      const resolvedPath = loadEnvProfile(parsedArgs.envFile);
+      const resolvedPath = loadEnvProfile(parsedArgs.envFile, {
+        env,
+        devClient: parsedArgs.expoArgs[0] === 'start' && parsedArgs.expoArgs.includes('--dev-client'),
+      });
       console.error(`[expo] Environment profile: ${path.relative(process.cwd(), resolvedPath)}`);
     }
     if (parsedArgs.expoArgs[0] === 'start' && env.NOCTALIA_DREAMER_QA_BUILD === '1' && env.EAS_BUILD !== 'true') {

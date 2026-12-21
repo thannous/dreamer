@@ -636,6 +636,18 @@ describe('RecordingTextInput', () => {
     );
   });
 
+  it('outlines the writing area at rest and strengthens the border on focus without moving the text', () => {
+    render(<RecordingTextInput expanded value="" disabled={false} onChange={jest.fn()} onSwitchToVoice={jest.fn()} />);
+    const input = screen.getByTestId(TID.Input.DreamTranscript);
+    const style = () => JSON.parse(input.getAttribute('data-native-style') ?? '{}');
+    const idle = style();
+    expect(idle).toMatchObject({ borderWidth: 1, borderColor: '#F4D8B280', backgroundColor: '#171D33' });
+    fireEvent.focus(input);
+    expect(style()).toMatchObject({ borderWidth: idle.borderWidth, borderColor: '#F4D8B2', paddingLeft: idle.paddingLeft });
+    fireEvent.blur(input);
+    expect(style().borderColor).toBe(idle.borderColor);
+  });
+
   // At rest on a short window (the folded iPhone Duo) the expanded editor gives up height rather
   // than run under Save. With the keyboard up it keeps its 260 points as far as the room the
   // screen shows it in (down to the same floor), and on desktop it keeps them.

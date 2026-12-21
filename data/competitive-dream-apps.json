@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-08-09",
+  "checkedAt": "2026-12-19",
   "maintainer": "Noctalia marketing/SEO",
   "methodology": [
     "Use public store pages, official product pages, and Noctalia owned pages as the source of truth.",
@@ -11,16 +11,17 @@
   "apps": {
     "noctalia": {
       "name": "Noctalia",
-      "positioning": "Android-first AI dream journal for fast voice capture, structured reflection, generated dream images, symbols, and guided reflection.",
-      "platforms": ["Android", "Web resources"],
+      "checkedAt": "2026-12-19",
+      "positioning": "Dream journal for voice capture, AI reflection, generated images, recurring symbols and guided questions.",
+      "platforms": ["Android", "iOS", "Browser journal"],
       "pricing": {
-        "model": "Freemium with premium plan advertised on Noctalia owned pages",
+        "model": "Free Dreamer account with an optional Noctalia Plus subscription",
         "publicPriceSignals": [
-          "Free Dreamer tier",
-          "Onironaut premium advertised at EUR 2.99/month or EUR 19/year on Noctalia owned pricing copy",
-          "Google Play lists in-app purchases but does not expose the full purchase catalog publicly"
+          "Free Dreamer account with three analyses per month",
+          "The App Store and Google Play list in-app purchases",
+          "The purchase screen shows the applicable local price and billing period"
         ],
-        "comparisonRule": "Use exact owned-site price where shown. Avoid broad 'cheaper than competitors' claims unless all compared store prices were rechecked in the same market."
+        "comparisonRule": "Compare the same market, store, date and renewal period. Check the purchase screen for current local prices."
       },
       "strengths": [
         "Voice-first morning capture",
@@ -30,7 +31,7 @@
         "EU-hosted journal data disclosed in privacy copy"
       ],
       "limitations": [
-        "Android-first; no iOS App Store listing yet",
+        "Offline voice transcription requires a compatible Android device running Android 13 or later",
         "Not an advanced lucid dreaming training product",
         "Public social proof is early compared with established competitors"
       ],
@@ -41,20 +42,24 @@
         "Disclose AI, speech, infrastructure, and subscription providers when discussing privacy."
       ],
       "bestFor": [
-        "Android users who forget dream details if they have to type",
+        "People who forget dream details if they have to type",
         "Users who want reflective AI questions rather than a deterministic meaning oracle",
         "Users who value visual dream memory and recurring symbol tracking"
       ],
       "notIdealFor": [
-        "Users who need iOS today",
         "Users seeking deep lucid dreaming alarms, audio cues, and technique coaching",
         "Users who want offline-only or fully local AI processing"
       ],
       "sources": [
         {
-          "label": "Noctalia homepage and pricing",
-          "url": "https://noctalia.app/",
-          "observedFacts": ["free tier", "EUR 2.99/month", "EUR 19/year", "Android Google Play CTA"]
+          "label": "Noctalia pricing",
+          "url": "https://noctalia.app/en/pricing",
+          "observedFacts": ["free tier", "optional Noctalia Plus", "price at checkout"]
+        },
+        {
+          "label": "Noctalia App Store",
+          "url": "https://apps.apple.com/app/id6805876363",
+          "observedFacts": ["iPhone", "free download", "in-app purchases"]
         },
         {
           "label": "Noctalia Google Play",
@@ -70,6 +75,7 @@
     },
     "dreamapp": {
       "name": "DreamApp",
+      "checkedAt": "2026-12-19",
       "positioning": "Mainstream dream interpretation app with dream dictionary, AI analysis, and therapist-guided messaging.",
       "platforms": ["Android", "iOS", "iPad"],
       "pricing": {
@@ -77,7 +83,7 @@
         "publicPriceSignals": [
           "Google Play lists in-app purchases",
           "Apple App Store lists free download with in-app purchases",
-          "A visible Google Play review mentions an annual price around $60; treat as user-review evidence, not official pricing"
+          "US Apple listing shows multiple monthly offers. Check the plan and renewal price at purchase"
         ],
         "comparisonRule": "Do not publish exact DreamApp pricing as official unless verified in the store purchase flow or visible App Store IAP table for the target country."
       },
@@ -93,7 +99,7 @@
         "Broad localization signal on App Store"
       ],
       "limitations": [
-        "Public Play listing emphasizes text/reporting more than voice-first morning capture",
+        "Voice dictation and image generation were not confirmed in the store descriptions reviewed",
         "Data safety labels disclose shared or collected data categories",
         "Some public reviews complain about paywall, trial, cancellation, or support clarity"
       ],
@@ -132,12 +138,13 @@
     },
     "oniri": {
       "name": "Oniri",
+      "checkedAt": "2026-12-19",
       "positioning": "Mature dream journal and lucid dreaming app with AI interpretation, oral notes, generated images, statistics, export, and technique training.",
-      "platforms": ["iOS", "iPad", "Android beta / Google Play listing"],
+      "platforms": ["iOS", "iPad", "Android"],
       "pricing": {
         "model": "Free download with Oniri Premium and full-version in-app purchase options",
         "publicPriceSignals": [
-          "Apple App Store lists Oniri Premium $12.99 and $47.99, Full version $49.99, Monthly Premium Subscription $0.99, and Yearly Premium Subscription $5.99 in the US listing",
+          "The core journal is free. Premium pricing varies by country and billing period",
           "Google Play lists in-app purchases and Oniri Premium subscription copy",
           "The App Store description states prices may vary by location"
         ],
@@ -150,12 +157,13 @@
       ],
       "strengths": [
         "Advanced lucid dreaming toolkit with reality checks, WILD, MILD, SSILD, and audio cues",
-        "Dream journal with oral notes, generated images, statistics, PDF export, and password lock",
+        "Voice notes, generated images, statistics and password protection",
+        "Exports to PDF, TXT, CSV and video",
         "Strong App Store reputation and mature iOS presence"
       ],
       "limitations": [
-        "Less focused than Noctalia on Android-first quick voice capture as the primary use case",
-        "Premium gates several features including lucid tools, interpretation panel, vocal notes, statistics, images, and filtered PDF export",
+        "Emphasizes lucid dreaming alongside voice capture",
+        "Premium adds deeper analysis, richer statistics and advanced lucid dreaming training",
         "Users who do not want lucid dreaming training may find the product broader than necessary"
       ],
       "bestFor": [
@@ -175,6 +183,11 @@
       ],
       "sources": [
         {
+          "label": "Oniri pricing FAQ",
+          "url": "https://www.oniri.io/faq",
+          "observedFacts": ["free journal", "advanced training with Premium", "prices vary by region and billing period"]
+        },
+        {
           "label": "Oniri official site",
           "url": "https://www.oniri.io/",
           "observedFacts": ["dream journal", "dream analysis", "lucid dreaming positioning"]
@@ -193,8 +206,9 @@
     },
     "dreamJournalUltimate": {
       "name": "Dream Journal Ultimate",
+      "checkedAt": "2026-12-19",
       "positioning": "Established cross-platform dream journal with voice capture, AI interpretation and images, a public Dream Wall, symbol tools, statistics, and lucid-dreaming training.",
-      "platforms": ["Android", "iOS", "iPad", "Web community and resources"],
+      "platforms": ["Android", "iOS", "iPad", "Apple Watch", "Web community and resources"],
       "pricing": {
         "model": "Free download with in-app purchases and a premium subscription",
         "publicPriceSignals": [
@@ -231,7 +245,7 @@
         "Users whose priority is Noctalia's disclosed EU-hosted journal-data model"
       ],
       "migrationNotes": [
-        "Keep Dream Journal Ultimate if iOS, Dream Wall or advanced lucid training is central to the habit.",
+        "Keep Dream Journal Ultimate if Dream Wall or advanced lucid training is central to the habit.",
         "Copy a small set of recent dreams before switching because Noctalia does not currently advertise a full portable journal import.",
         "Rebuild recurring symbols from recent entries rather than promising automatic migration parity."
       ],
@@ -260,12 +274,13 @@
     },
     "dreamKit": {
       "name": "DreamKit",
+      "checkedAt": "2026-12-19",
       "positioning": "Former dream journal whose store pages are no longer verified as available; relevant mainly to existing users preserving or exporting an installed archive.",
       "platforms": ["Official informational website", "Former Android package unavailable", "Former iOS identifier now belongs to Arcana"],
       "pricing": {
         "model": "No current DreamKit store price verified",
         "publicPriceSignals": [
-          "The former Google Play package returned HTTP 404 in US and French checks on 2026-08-09",
+          "The former Google Play package returned HTTP 404 in the US, Brazil, France, Spain, Italy and Germany on 2026-12-19",
           "The former DreamKit App Store identifier now belongs to Arcana, which lists its own separate in-app purchase"
         ],
         "comparisonRule": "Do not reuse historic DreamKit iOS pricing or describe Arcana pricing as DreamKit pricing."
@@ -287,7 +302,7 @@
         "DreamKit is no longer a current iOS listing under its former App Store identifier, which belongs to Arcana",
         "No current DreamKit download or store price could be verified",
         "The privacy policy says journal and interpretation content is saved and processed by third-party services and generated images are accessible on the public internet",
-        "Google Play says the app may collect location, personal information and other data categories and that data is not encrypted"
+        "The former Google Play listing disclosed possible collection of location, personal information and other categories and reported no encryption"
       ],
       "bestFor": [
         "Existing users whose installed DreamKit version still supports PDF export or cloud backup",
@@ -322,7 +337,7 @@
         },
         {
           "label": "Former DreamKit App Store identifier",
-          "url": "https://apps.apple.com/us/app/arcana-astrology-tarot-chat/id1572753006",
+          "url": "https://apps.apple.com/us/app/arcana-ai-tarot-chat/id1572753006",
           "observedFacts": ["current Arcana product name", "Neural Candy LLC", "major rebranding in January 2026", "not a current DreamKit-branded dream-journal listing"]
         }
       ]

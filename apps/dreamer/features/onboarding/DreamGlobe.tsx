@@ -131,22 +131,30 @@ export function DreamArtwork({ index }: { index: number }) {
   return <Image source={IMAGES[index]} style={StyleSheet.absoluteFill} contentFit="cover" />;
 }
 
-export function DreamGlobe({ tokens, stageHeight, onSelectionChange }: {
-  tokens: NoctaliaDesignTokens; stageHeight: number; onSelectionChange?: (index: number) => void;
+/** Kept by the sheet while the globe itself unmounts between chapters. */
+export function useDreamGlobePosition() {
+  const [selected, setSelected] = useState<number | null>(null);
+  const rotation = useSharedValue(OPENING_YAW);
+  return { selected, setSelected, rotation };
+}
+
+export type GlobePosition = ReturnType<typeof useDreamGlobePosition>;
+
+export function DreamGlobe({ tokens, stageHeight, position }: {
+  tokens: NoctaliaDesignTokens; stageHeight: number; position: GlobePosition;
 }) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const [width, setWidth] = useState(300);
-  const [selected, setSelected] = useState<number | null>(null);
+  const { selected, setSelected, rotation } = position;
   const entryTitle = useRef<ViewInstance | null>(null);
   const cardButtons = useRef<(ViewInstance | null)[]>([]);
-  const previousSelection = useRef<number | null>(null);
-  const rotation = useSharedValue(OPENING_YAW);
+  const previousSelection = useRef(selected);
   const origin = useSharedValue(0);
   useEffect(() => {
     const previous = previousSelection.current;
     previousSelection.current = selected;
-    if (selected === null && previous === null) return;
+    if (previous === selected) return;
     const timer = setTimeout(() => {
       const target = selected !== null ? entryTitle.current : cardButtons.current[previous!];
       if (Platform.OS === 'web') target?.focus();
@@ -182,7 +190,6 @@ export function DreamGlobe({ tokens, stageHeight, onSelectionChange }: {
   const select = (index: number) => {
     cancelAnimation(rotation);
     setSelected(index);
-    onSelectionChange?.(index);
   };
 
   if (selected !== null) {

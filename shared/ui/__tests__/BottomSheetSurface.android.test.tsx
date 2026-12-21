@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { BottomSheetSurface } from '../BottomSheetSurface.android';
 
 let mockFinishHide: () => void;
+const mockExpand = jest.fn(async () => {});
 const mockHide = jest.fn(
   () =>
     new Promise<void>((resolve) => {
@@ -23,13 +24,16 @@ jest.mock('@expo/ui/jetpack-compose', () => {
     Host: ({ children }: any) => <div>{children}</div>,
     Column: ({ children }: any) => <div>{children}</div>,
     ModalBottomSheet: React.forwardRef(function Sheet(
-      { children, onDismissRequest }: any,
+      { children, onDismissRequest, properties, sheetGesturesEnabled }: any,
       ref: any,
     ) {
-      React.useImperativeHandle(ref, () => ({ hide: mockHide }));
+      React.useImperativeHandle(ref, () => ({ hide: mockHide, expand: mockExpand }));
       return (
         <div role="dialog">
           <button onClick={onDismissRequest}>Native dismiss</button>
+          <button disabled={!properties.shouldDismissOnBackPress} onClick={onDismissRequest}>Back</button>
+          <button disabled={!properties.shouldDismissOnClickOutside} onClick={onDismissRequest}>Scrim</button>
+          <button disabled={!sheetGesturesEnabled} onClick={onDismissRequest}>Drag</button>
           {children}
         </div>
       );
@@ -85,6 +89,23 @@ it('does not let a stale close completion unmount a reopened sheet', async () =>
   );
   await act(async () => mockFinishHide());
   expect(screen.getByRole('dialog')).toBeTruthy();
+});
+
+it('allows Android Back to request confirmation without allowing a swipe or backdrop dismissal', () => {
+  const onDismiss = jest.fn();
+  const onRequestBack = jest.fn();
+  render(
+    <BottomSheetSurface isPresented dismissible={false} onDismiss={onDismiss} onRequestBack={onRequestBack}>
+      Story
+    </BottomSheetSurface>,
+  );
+  fireEvent.click(screen.getByText('Drag'));
+  fireEvent.click(screen.getByText('Scrim'));
+  expect(onRequestBack).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Back'));
+  expect(onRequestBack).toHaveBeenCalledTimes(1);
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+  expect(onDismiss).not.toHaveBeenCalled();
 });
 
 it('rejects native dismissal during protected work and accepts it after unlocking', () => {

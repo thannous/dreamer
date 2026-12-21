@@ -4,10 +4,11 @@ const {
   DOCS_SRC_DIR,
   getAndroidStoreUrl,
   getStaticPageConfig,
+  loadLocales,
   siteConfig,
 } = require('./lib/docs-site-config');
 const { readSourceDocument } = require('./lib/docs-source-utils');
-const { comparisonChartPath, comparisonFeatureCounts, loadComparisonData } = require('./lib/alternatives-table');
+const { comparisonChartPath, comparisonFeatureCounts, loadComparisonData, renderComparisonChart } = require('./lib/alternatives-table');
 
 const PAGE_ID = 'page.alternatives';
 const DATASET_IDENTIFIER = 'noctalia-dream-journal-apps-comparison-2026';
@@ -45,14 +46,38 @@ function schemaByType(meta, type) {
 
 describe('dream journal app comparison contract', () => {
   const page = getStaticPageConfig(PAGE_ID);
+  const locales = loadLocales();
   const languages = siteConfig.languages.filter((lang) => page.slugs?.[lang] != null);
 
-  it('keeps the evidence-rich page limited to the five demand-backed locales', () => {
-    expect(languages).toEqual(['en', 'fr', 'es', 'de', 'it']);
-    expect(page.slugs['pt-br']).toBeUndefined();
+  it('publishes the comparison in every site language including Brazilian Portuguese', () => {
+    expect(languages).toEqual(['en', 'fr', 'es', 'de', 'it', 'pt-br']);
+    expect(page.slugs['pt-br']).toBe('apps-diario-de-sonhos');
   });
 
-  it.each(['en', 'fr', 'es', 'de', 'it'])(
+  it('counts the documented voice inputs, including the archived DreamMirror entry', () => {
+    expect(loadComparisonData().get('DreamNotes').voice_capture).toBe('Yes');
+    expect(loadComparisonData().get('DreamMirror').last_reviewed).toBe('2026-08-09');
+    expect(featureCounts).toEqual([10, 9, 6, 4]);
+  });
+
+  it.each(languages)('matches the %s chart and its accessible description to the CSV', lang => {
+    const { body } = sourceFor(lang);
+    const locale = locales[lang];
+    const svg = renderComparisonChart(lang, locale);
+    const labels = locale.alternativesChart.labels;
+    const counts = [...svg.matchAll(/>(\d+) \/ 11<\/text>/g)].map(([, n]) => Number(n));
+    expect(counts).toEqual(featureCounts);
+    const alt = labels.map((label, index) => `${label} ${featureCounts[index]}/11`).join(', ');
+    expect(body).toContain(`alt="${alt}"`);
+    expect(svg).toContain(alt.replaceAll('/', ' / '));
+    expect(locale.alternativesChart.scope).toContain('DreamMirror');
+    const notes = body.match(/<tr><td [^>]+>DreamNotes<\/td>(.*?)<\/tr>/)?.[1];
+    expect(notes).toContain('Siri');
+    expect(notes).toContain('Apple Watch');
+    if (lang !== 'fr') expect(body).not.toContain('Gratuit avec options payantes');
+  });
+
+  it.each(languages)(
     'keeps %s content, conversion and evidence modules in parity',
     (lang) => {
       const { meta, body } = sourceFor(lang);
@@ -62,7 +87,8 @@ describe('dream journal app comparison contract', () => {
       expect(meta.description.length).toBeGreaterThanOrEqual(110);
       expect(meta.description.length).toBeLessThanOrEqual(160);
       expect(quickAnswer).toContain('href="#methodology"');
-      expect(quickAnswer).toContain(`href="${getAndroidStoreUrl(lang)}"`);
+      expect(quickAnswer.replaceAll('&amp;', '&')).toContain(`href="${getAndroidStoreUrl(lang)}"`);
+      expect(quickAnswer).toContain(`href="${siteConfig.storeLinks.iphoneBase}"`);
       expect(body).toContain('id="findings"');
       expect(body).toContain('id="feature-snapshot"');
       expect(body).toContain('id="methodology"');
@@ -75,7 +101,7 @@ describe('dream journal app comparison contract', () => {
     }
   );
 
-  it.each(['en', 'fr', 'es', 'de', 'it'])(
+  it.each(languages)(
     'keeps %s comparison schema aligned with the visible page',
     (lang) => {
       const { meta } = sourceFor(lang);
@@ -106,6 +132,8 @@ describe('dream journal app comparison contract', () => {
         encodingFormat: 'image/svg+xml',
         width: 1200,
         height: 675,
+        contentUrl: siteConfig.domain + comparisonChartPath(lang),
+        dateCreated: datasetVersion,
         creditText: 'Noctalia',
         copyrightNotice: '© 2026 Noctalia',
       });

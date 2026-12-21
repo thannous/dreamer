@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significado de sueños: interpretación y símbolos\",\n    \"description\": \"Significado de sueños: guías sobre los símbolos y temas más comunes (caer, dientes, persecución) y un método sencillo para leerlos según tu contexto.\",\n    \"inLanguage\": \"es\",\n    \"url\": \"https://noctalia.app/es/blog/significado-de-suenos\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Significado de sueños: interpretación y símbolos\",\n    \"description\": \"Significado de sueños: guías sobre los símbolos y temas más comunes (caer, dientes, persecución) y un método sencillo para leerlos según tu contexto.\",\n    \"inLanguage\": \"es\",\n    \"url\": \"https://noctalia.app/es/blog/significado-de-suenos\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Inicio\",\n            \"item\": \"https://noctalia.app/es/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Recursos\",\n            \"item\": \"https://noctalia.app/es/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Significado de sueños\",\n            \"item\": \"https://noctalia.app/es/blog/significado-de-suenos\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"
@@ -71,7 +71,7 @@ Te despiertas con una imagen todavía nítida: una escalera que no se acaba, un 
 ¿Buscas una imagen concreta? Abre el <a class="text-dream-salmon hover:underline" href="../guides/diccionario-simbolos-suenos">diccionario de símbolos de sueños</a> o empieza por símbolos frecuentes como el <a class="text-dream-salmon hover:underline" href="../simbolos/agua">agua</a>, los <a class="text-dream-salmon hover:underline" href="../simbolos/dientes">dientes</a> y las <a class="text-dream-salmon hover:underline" href="../simbolos/serpiente">serpientes</a>.
 </p>
 <p class="text-sm text-purple-200/70 leading-relaxed mt-3">
-Las guías sirven para una consulta rápida en la web. Si quieres conservar el sueño en sí, la <a class="text-dream-salmon hover:underline" href="/es/diccionario-de-suenos-app">app Android de diccionario de sueños</a> te permite anotarlo por escrito o con la voz y volver a encontrar sus símbolos en tu diario.
+Las guías sirven para una consulta rápida en la web. Si quieres conservar el sueño en sí, la <a class="text-dream-salmon hover:underline" href="/es/diccionario-de-suenos-app">app de diccionario de sueños</a> te permite anotarlo por escrito o con la voz y volver a encontrar sus símbolos en tu diario.
 </p>
 </header>
 <section class="glass-panel rounded-2xl p-6 md:p-8 mt-10 border border-dream-salmon/10" data-blog-hub-expanded="true">

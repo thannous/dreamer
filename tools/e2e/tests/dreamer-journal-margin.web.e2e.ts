@@ -71,7 +71,7 @@ test('a phone shows the first title and a highlighted passage without scrolling'
 });
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`journal shows each painting whole with its dream on a veil in ${theme}`, async ({ page, context }, testInfo) => {
+  test(`journal separates painting and reading in ${theme}`, async ({ page, context }, testInfo) => {
     await page.clock.setFixedTime(new Date(theme === 'light' ? '2026-10-03T12:00:00+02:00' : '2026-10-03T23:00:00+02:00'));
     // Optional private 9:16 artwork for local visual QA; CI uses the bright image
     // supplied by the offline-services fixture. No external image fetch occurs.
@@ -111,7 +111,8 @@ for (const theme of ['light', 'dark'] as const) {
         return { top: box.top - coverRect.top, bottom: box.bottom - coverRect.top, left: box.left - coverRect.left, width: box.width };
       };
       return { width: coverRect.width, height: coverRect.height, text: relative(`journal.text.${cardId}`),
-        date: relative(`journal.date.${cardId}`),
+        date: relative(`journal.date.${cardId}`), title: relative(`journal.title.${cardId}`),
+        painting: relative(`journal.painting.${cardId}`), preview: relative(`journal.preview.${cardId}`),
         actions: [relative(`journal.favorite.${cardId}`), relative(`journal.edit.${cardId}`), relative(`journal.share.${cardId}`)] };
     }, id);
     // The painting spans the list, and the dream's text sits at its foot, inside it.
@@ -119,26 +120,38 @@ for (const theme of ['light', 'dark'] as const) {
     expect(layout.text.top).toBeGreaterThanOrEqual(layout.height / 2);
     expect(Math.abs(layout.text.bottom - layout.height)).toBeLessThanOrEqual(1);
     expect(await text.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
-    const lines = await text.evaluate(node => [node.children[0],
+    const lines = await card.evaluate(node => [node.querySelector('[data-testid^="journal.title."]')!,
       node.querySelector('[data-testid^="journal.preview."]')!].map(child => {
       return Math.round(child.getBoundingClientRect().height / parseFloat(getComputedStyle(child).lineHeight));
     }));
-    // Revised 2026-10-20 (was the date's line above the title): the owner moved the date to the
-    // icons' line, so the veil holds at most two lines of title and three of the dream.
     expect(lines[0]).toBeLessThanOrEqual(2);
     expect(lines[1]).toBeLessThanOrEqual(3);
-    // The three actions sit over the painting's top right.
+    expect(layout.painting.bottom).toBeLessThanOrEqual(layout.text.top + 1);
+    expect(layout.painting.bottom - layout.painting.top).toBeGreaterThan(156);
     for (const action of layout.actions) {
       expect(action.width).toBeGreaterThanOrEqual(44);
-      expect(action.top).toBeLessThan(60);
+      expect(action.bottom - action.top).toBeGreaterThanOrEqual(44);
       expect(action.left).toBeGreaterThan(layout.width / 2);
     }
-    // The date leads that line, as tall as the icons and clear of the heart.
-    expect(Math.abs(layout.date.top - layout.actions[0].top)).toBeLessThanOrEqual(1);
-    expect(Math.abs(layout.date.bottom - layout.actions[0].bottom)).toBeLessThanOrEqual(1);
-    expect(layout.date.left).toBeLessThan(layout.width / 2);
-    expect(layout.date.left + layout.date.width).toBeLessThanOrEqual(layout.actions[0].left);
-    await expect(card.getByTestId(`journal.date.${id}`)).toHaveText(/^\d{1,2}\D/);
+    const date = card.getByTestId(`journal.date.${id}`);
+    if (theme === 'light') {
+      expect(layout.date.bottom).toBeLessThanOrEqual(layout.title.top);
+      expect(layout.title.bottom).toBeLessThanOrEqual(layout.painting.top);
+      for (const action of layout.actions) {
+        expect(action.top).toBeGreaterThanOrEqual(layout.preview.bottom);
+        expect(action.bottom).toBeLessThanOrEqual(layout.text.bottom);
+      }
+      await expect(date).toHaveText(/\d{4}/);
+    } else {
+      expect(layout.title.top).toBeGreaterThanOrEqual(layout.painting.bottom - 1);
+      expect(layout.date.left + layout.date.width).toBeLessThanOrEqual(layout.actions[0].left);
+      for (const action of layout.actions) {
+        expect(action.top).toBeLessThan(60);
+        expect(Math.abs(layout.date.top - action.top)).toBeLessThanOrEqual(1);
+        expect(Math.abs(layout.date.bottom - action.bottom)).toBeLessThanOrEqual(1);
+      }
+      await expect(date).toHaveText(/^\d{1,2}\D/);
+    }
     // The arrow follows the dream's last line, at the foot of the painting, folded or not.
     const expand = card.getByTestId(`journal.expand.${id}`);
     const preview = card.getByTestId(`journal.preview.${id}`);
@@ -149,6 +162,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect.poll(arrowGap).toBeLessThanOrEqual(2);
     await expand.click();
     await expect(expand).toHaveAccessibleName('Show less');
+    await expect.poll(async () => {
+      const current = await card.getByTestId(`journal.painting.${id}`).boundingBox();
+      return current ? Math.abs(current.height - (layout.painting.bottom - layout.painting.top)) : Infinity;
+    }).toBeLessThanOrEqual(1);
     await expect.poll(async () => (await preview.boundingBox())!.height).toBeGreaterThan(3 * 22 + 1);
     await expect.poll(arrowGap).toBeLessThanOrEqual(2);
     await expand.click();
@@ -224,6 +241,15 @@ for (const theme of ['light', 'dark'] as const) {
     }, noImageId);
     expect(sealPlace).toEqual({ centred: true, clearOfIcons: true, aboveText: true, textAtFoot: true });
     await page.screenshot({ path: testInfo.outputPath(`${theme}-text-only.png`) });
+    const unfold = noImage.getByTestId(`journal.expand.${noImageId}`);
+    await unfold.click();
+    await expect(unfold).toHaveAccessibleName('Show less');
+    expect(await noImage.evaluate((node) => {
+      const seal = node.querySelector('[data-testid^="journal.seal."]')!.getBoundingClientRect();
+      const story = node.querySelector('[data-testid^="journal.text."]')!.getBoundingClientRect();
+      return seal.bottom < story.top;
+    })).toBe(true);
+    await unfold.click();
     for (const viewport of [{ width: 768, height: 1024 }, { width: 1440, height: 1000 }, { width: 320, height: 640 }]) {
       await page.setViewportSize(viewport);
       // Rotation changes the number of columns and remounts the list. Observe
@@ -264,10 +290,10 @@ for (const theme of ['light', 'dark'] as const) {
 test('the first dream opens the same writing mode as the capture tab', async ({ page }) => {
   await startGuest(page);
   const editor = page.getByTestId('input.dreamTranscript').filter({ visible: true });
-  await expect(editor).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await expect(editor).toHaveAttribute('placeholder', 'What do you remember? Even one detail is enough…');
   await openJournal(page);
   await page.getByTestId('btn.journal.empty.start-dream').click();
-  await expect(editor).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await expect(editor).toHaveAttribute('placeholder', 'What do you remember? Even one detail is enough…');
   await expect(page.getByTestId('btn.recording.remembered.metadata.toggle')).toHaveCount(0);
 });
 
@@ -397,7 +423,13 @@ test.describe('French quick filters', () => {
     await page.getByTestId('journal-filter-scroll').evaluate(node => { node.scrollLeft = 0; });
     await page.getByTestId('btn.filterAll').click();
     await more.click();
-    await expect(page.getByTestId('modal.advancedFilters')).toBeVisible();
+    const panel = page.getByTestId('modal.advancedFilters');
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText('Vue et filtres');
+    await expect(panel.getByRole('button', { name: 'Cartes' })).toBeInViewport({ ratio: 0.999 });
+    await expect(panel.getByRole('button', { name: 'Compact' })).toBeInViewport({ ratio: 0.999 });
+    await expect(panel.getByRole('button', { name: 'Appliquer' })).toBeInViewport({ ratio: 0.999 });
+    await page.screenshot({ path: testInfo.outputPath(`journal-vue-filtres-${width}.png`) });
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('modal.advancedFilters')).not.toBeVisible();
     // The first read can come before the screen renders at the new width; after these
@@ -407,4 +439,154 @@ test.describe('French quick filters', () => {
   }
 });
 
+});
+
+test.describe('French journal in the dynamic theme', () => {
+  test.use({ locale: 'fr-FR', reducedMotion: 'reduce' });
+  test('an open journal keeps the same illustrated dream across a change of theme', async ({ page }, info) => {
+    await page.clock.setFixedTime(new Date('2026-10-03T13:00:00+02:00'));
+    await populatedJournal(page);
+    const journal = page.getByTestId('screen.journal').filter({ visible: true });
+    const first = journal.getByTestId(/^dream\.item\./).filter({ hasText: 'The Infinite Library' });
+    const id = await first.getAttribute('data-testid');
+    await first.getByTestId(`journal.edit.${id}`).click();
+    const detail = page.getByTestId('screen.dreamDetail').filter({ visible: true });
+    const title = 'Le chat des étoiles';
+    await detail.getByTestId('input.dreamTitle').fill(title);
+    await detail.getByTestId('input.dreamTranscript').fill(
+      'Le chat attendait à la fenêtre. Chaque fois qu’il clignait des yeux, une étoile se posait sur le rebord.\n\nAu matin, il en restait une dans ma main.');
+    await detail.getByTestId('btn.saveDreamEdit').click();
+    await expect(detail.getByTestId('component.transcriptCard')).toContainText('Le chat attendait');
+    await detail.getByTestId('btn.navigateJournal').click();
+    const card = journal.getByTestId(id!);
+    const painting = card.getByTestId(`journal.painting.${id}`).locator('img[src*="cat"]').first();
+    await expect(painting).toHaveCSS('opacity', '1');
+    const original = await painting.getAttribute('src');
+    for (const [mode, paper] of [['dark', 'rgb(10, 14, 32)'], ['dynamic', 'rgb(251, 239, 218)']] as const) {
+      await journal.getByTestId('btn.header.journal.settings').click();
+      await page.getByTestId(`quick-settings.theme.${mode}`).click();
+      await page.getByTestId('quick-settings.close').click();
+      await expect(page.getByTestId('quick-settings.profile')).not.toBeInViewport();
+      await expect(journal).toHaveCSS('background-color', paper);
+      await expect(painting).toHaveAttribute('src', original!);
+      await expect(painting).toHaveCSS('opacity', '1');
+      await expect(card.getByText(title, { exact: true })).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: info.outputPath(`chat-${mode}-cartes.png`) });
+      await card.getByText(title, { exact: true }).click();
+      await expect(detail.getByRole('heading', { name: title })).toBeInViewport({ ratio: 1 });
+      await expect(detail.getByTestId('btn.journal.illustration.expand').locator('img[src*="cat"]').last()).toHaveCSS('opacity', '1');
+      await page.screenshot({ path: info.outputPath(`chat-${mode}-recit.png`) });
+      await detail.getByTestId('btn.navigateJournal').click();
+      await expect(card).toBeInViewport();
+    }
+  });
+
+  for (const [hour, name] of [['13', 'velin'], ['23', 'maree']] as const) {
+    test(`the reading keeps its place with a painting, a seal or no analysis at ${hour}`, async ({ page }, info) => {
+      await page.clock.setFixedTime(new Date(`2026-10-03T${hour}:00:00+02:00`));
+      await populatedJournal(page);
+      let reference: number[] | undefined;
+      for (const [title, state] of [
+        ['The Infinite Library', 'illustration'], ['Garden in the Clouds', 'sceau'], ['The Broken Mirror', 'sans-analyse'],
+      ] as const) {
+        const card = await findDream(page, title);
+        await card.getByText(title, { exact: true }).click();
+        const detail = page.getByTestId('screen.dreamDetail').filter({ visible: true });
+        const painted = state === 'illustration';
+        const plate = detail.getByTestId(painted ? 'component.journal.illustration' : 'journal.detail.sealCover');
+        const head = plate.getByTestId('component.metadataCard');
+        const story = detail.getByTestId('component.transcriptCard');
+        await expect(head.getByRole('heading', { name: title })).toBeInViewport({ ratio: 1 });
+        await expect(head).toContainText('2026');
+        await expect(story).toBeInViewport();
+        await expect(detail.getByTestId('btn.journal.illustration.expand')).toHaveCount(painted ? 1 : 0);
+        if (!painted) await expect(plate.locator('svg').first()).toBeVisible();
+        if (state === 'sans-analyse') {
+          await expect(detail.getByText('Non analysé', { exact: true })).toHaveCount(0);
+          await expect(detail.getByText('Non classé', { exact: true })).toHaveCount(0);
+          await expect(detail.getByTestId('component.savedDream.sealDate')).toHaveCount(1);
+          await expect(detail.getByTestId('btn.dream.shareSeal')).toHaveCount(1);
+          await expect(detail.getByTestId('component.dreamDetail.readingZone')).toHaveCount(0);
+        }
+        const nav = (await plate.getByTestId('btn.navigateJournal').boundingBox())!;
+        const label = (await head.boundingBox())!;
+        const text = (await story.boundingBox())!;
+        // Vélin aligns the top of the title. Marée aligns the bottom of the whole
+        // heading, including the ornament and epigraph only when a reading exists.
+        const epigraph = plate.getByTestId('text.dreamDetail.quote');
+        const quoted = state !== 'sans-analyse';
+        await expect(epigraph).toHaveCount(quoted ? 1 : 0);
+        let headingEnd = label.y + label.height;
+        if (quoted) {
+          const box = (await epigraph.boundingBox())!;
+          expect(box.y).toBeGreaterThanOrEqual(headingEnd);
+          expect(box.y + box.height).toBeLessThanOrEqual(text.y);
+          headingEnd += await epigraph.evaluate(node => node.parentElement!.getBoundingClientRect().height);
+        }
+        const positions = [nav.x, nav.y, label.x, name === 'maree' ? headingEnd : label.y, text.x, text.y];
+        reference ??= positions;
+        expect(positions.map(Math.round)).toEqual(reference.map(Math.round));
+        await page.screenshot({ path: info.outputPath(`${name}-detail-${state}.png`) });
+        await detail.getByTestId('btn.navigateJournal').click();
+      }
+    });
+  }
+
+  for (const [hour, name, paper] of [
+    ['07', 'matin', 'rgb(255, 226, 204)'], ['13', 'velin', 'rgb(251, 239, 218)'],
+    ['19', 'soir', 'rgb(34, 20, 37)'], ['23', 'maree', 'rgb(10, 14, 32)'],
+  ] as const) {
+    test(`dynamic journal follows local time in cards, compact and reading at ${hour}`, async ({ page }, info) => {
+      await page.clock.setFixedTime(new Date(`2026-10-03T${hour}:00:00+02:00`));
+      await populatedJournal(page);
+      const journal = page.getByTestId('screen.journal').filter({ visible: true });
+      const first = journal.getByTestId(/^dream\.item\./).filter({ hasText: 'The Infinite Library' });
+      await expect(journal).toHaveCSS('background-color', paper);
+      await expect(first.getByTestId(/^journal\.text\./)).toHaveCSS('background-color', paper);
+      await expect(first.getByTestId(/^journal\.title\./)).toBeInViewport({ ratio: 1 });
+      await expect(first.getByTestId(/^journal\.share\./)).toBeInViewport({ ratio: 1 });
+      const painting = first.getByTestId(/^journal\.painting\./).locator('img[src*="cat"]').first();
+      await expect(painting).toHaveCSS('opacity', '1');
+      await page.screenshot({ path: info.outputPath(`${name}-cartes.png`) });
+      const line = journal.getByTestId('journal.card.separator').first();
+      await line.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect(line).toBeInViewport({ ratio: 1 });
+      await expect(line).toHaveCSS('background-image', /linear-gradient/);
+      await expect(line).toHaveCSS('pointer-events', 'none');
+      const rule = (await line.boundingBox())!;
+      const above = (await first.boundingBox())!;
+      const below = (await journal.getByTestId(/^dream\.item\./).nth(1).boundingBox())!;
+      expect(rule.height).toBe(1);
+      expect(rule.width / above.width).toBeCloseTo(0.9, 2);
+      expect(rule.y - (above.y + above.height)).toBeGreaterThanOrEqual(30);
+      expect(below.y - (rule.y + rule.height)).toBeGreaterThanOrEqual(29);
+      await page.screenshot({ path: info.outputPath(`${name}-separation.png`) });
+      await journal.getByTestId('list.dreams').evaluate(node => { node.scrollTop = 0; });
+      await journal.getByTestId('btn.filterMore').click();
+      const panel = page.getByTestId('modal.advancedFilters');
+      await panel.getByRole('button', { name: 'Compact' }).click();
+      await panel.getByRole('button', { name: 'Appliquer' }).click();
+      await expect(panel).not.toBeVisible();
+      await expect(journal.getByTestId('journal.card.separator')).toHaveCount(0);
+      const title = first.getByTestId(/^journal\.compact\.title\./);
+      await expect(title).toBeInViewport({ ratio: 1 });
+      const rowId = await first.getAttribute('data-testid');
+      // Controls are siblings of the open-dream button in compact layout.
+      await expect(journal.getByTestId(`journal.share.${rowId}`)).toBeInViewport({ ratio: 1 });
+      await expect(journal).toHaveCSS('background-color', paper);
+      await expect(first.locator('img[src*="cat"]').first()).toHaveCSS('opacity', '1');
+      await page.screenshot({ path: info.outputPath(`${name}-compact.png`) });
+      await title.click();
+      const cover = page.getByTestId('component.journal.illustration').filter({ visible: true });
+      await expect(cover).toHaveCSS('background-color', paper);
+      const heading = cover.getByRole('heading', { name: 'The Infinite Library' });
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      const image = cover.getByTestId('btn.journal.illustration.expand');
+      await expect(image.locator('img[src*="cat"]').last()).toHaveCSS('opacity', '1');
+      await expect(page.getByTestId('component.transcriptCard')).toBeInViewport();
+      await page.screenshot({ path: info.outputPath(`${name}-recit.png`) });
+      await page.getByTestId('btn.navigateJournal').click();
+      await expect(title).toBeInViewport();
+    });
+  }
 });

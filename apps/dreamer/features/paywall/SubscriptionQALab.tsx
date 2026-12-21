@@ -599,7 +599,7 @@ export function SubscriptionQALab({ presentation = 'card' }: SubscriptionQALabPr
         <ActionGroup title="App · mock only">
           <QaButton
             label="Show what's new"
-            hint="The release notes, as after an update"
+            hint="Preview the newest release notes, including the next update"
             onPress={replayReleaseNotesForQa}
             testID="btn.subscription.qa.releaseNotes"
           />

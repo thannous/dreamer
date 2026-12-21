@@ -2,6 +2,9 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QuickSettingsProvider } from '../QuickSettingsProvider';
+import { Platform } from 'react-native';
+import { openContactMail } from '@/apps/dreamer/core/lib/contact';
+import { openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 
 let mockPath = '/journal';
@@ -16,6 +19,8 @@ const mockPush = jest.fn();
 const mockThemeSelect = jest.fn();
 const mockLanguageSelect = jest.fn();
 const mockLayoutSelect = jest.fn();
+jest.mock('@/apps/dreamer/core/lib/contact', () => ({ CONTACT_EMAIL: 'team@example.test', openContactMail: jest.fn() }));
+jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({ openStoreReviewPage: jest.fn(async () => true) }));
 jest.mock('expo-router', () => ({ router: { push: (...args: any[]) => mockPush(...args) }, usePathname: () => mockPath }));
 jest.mock('react-native', () => {
   const React = require('react');
@@ -24,6 +29,7 @@ jest.mock('react-native', () => {
     'aria-checked': accessibilityState?.checked,
   }, children); };
   return { View: element('div'), ScrollView: element('div'), Text: element('span'), Pressable: element('button'),
+    Modal: ({ children, onRequestClose }: any) => <div role="dialog" onKeyDown={onRequestClose}>{children}</div>,
     Platform: { OS: 'web' }, Keyboard: { dismiss: jest.fn() }, useWindowDimensions: () => ({ width: 390 }),
     BackHandler: { addEventListener: (_: string, fn: () => boolean) => { mockHardwareBack = fn; return { remove: jest.fn() }; } },
   };
@@ -57,6 +63,70 @@ function Page() {
   return <><button onClick={open}>Open quick settings</button><input aria-label="Search" defaultValue="garden" /></>;
 }
 afterEach(() => { cleanup(); jest.clearAllMocks(); mockPath = '/journal'; mockReduced = false; mockDrawerKeepsContent = false; mockUser = null; mockAuthLoading = false; mockPlusActive = false; mockSubscriptionLoading = false; });
+
+describe('voluntary feedback', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each(['ios', 'web'] as const)('does not present a custom rating prompt on %s', (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    render(<QuickSettingsProvider><Page /></QuickSettingsProvider>);
+    fireEvent.click(screen.getByText('Open quick settings'));
+    expect(screen.queryByTestId('quick-settings.feedback')).toBeNull();
+  });
+
+  function showFeedback() {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const app = render(<QuickSettingsProvider><Page /></QuickSettingsProvider>);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByText('Open quick settings'));
+    fireEvent.click(screen.getByTestId('quick-settings.feedback'));
+    expect(screen.queryByTestId('quick-settings.drawer')).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    return app;
+  }
+
+  it('lets anyone reach Play directly, retry a failed launch and avoid duplicate launches', async () => {
+    jest.mocked(openStoreReviewPage).mockResolvedValueOnce(false);
+    showFeedback();
+    const play = screen.getByRole('link', { name: /settings.feedback.play.*settings.feedback.public/ });
+    await act(async () => { fireEvent.click(play); });
+    expect(screen.getByRole('alert').textContent).toBe('settings.feedback.unavailable');
+    await act(async () => { fireEvent.click(play); fireEvent.click(play); });
+    expect(openStoreReviewPage).toHaveBeenCalledTimes(2);
+    expect(openContactMail).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens a private email with no journal, account or rating attached', () => {
+    showFeedback();
+    fireEvent.click(screen.getByRole('link', { name: /settings.feedback.private/ }));
+    expect(openContactMail).toHaveBeenCalledWith({
+      unavailableTitle: 'settings.legal.contact', unavailableMessage: 'contact.mail_unavailable',
+    });
+    expect(openStoreReviewPage).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('can be dismissed without choosing a destination or losing the current page', () => {
+    mockReduced = true;
+    showFeedback();
+    const input = screen.getByRole('textbox');
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('textbox')).toBe(input);
+    expect(openStoreReviewPage).not.toHaveBeenCalled();
+    expect(openContactMail).not.toHaveBeenCalled();
+  });
+
+  it('stays dismissed when navigation leaves and returns to the original page', () => {
+    const app = showFeedback();
+    for (const path of ['/capture', '/journal']) {
+      mockPath = path;
+      app.rerender(<QuickSettingsProvider><Page /></QuickSettingsProvider>);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
+  });
+});
 
 it.each([false, true])('closes with Android Back without remounting the page (reduced motion=%s)', (reduced) => {
   mockReduced = reduced;

@@ -3,6 +3,7 @@ const path = require('path');
 const { imageSize } = require('../../apps/site/dependencies')('image-size');
 const {
   DOCS_SRC_DIR,
+  getCollectionLanguages,
   getLanguageTag,
   loadLocales,
   readAssetVersion,
@@ -17,13 +18,14 @@ const { renderFooter: renderSharedFooter } = require('./docs-components/footer')
 const { renderPageHero } = require('./docs-components/hero');
 const { blogScene } = require('./docs-components/guide-scenes');
 const { renderLanding } = require('./docs-components/landing');
+const { renderStoreLinks } = require('./docs-components/store-links');
 const { renderReading } = require('./docs-components/reading');
 const { renderNavigation } = require('./docs-components/navigation');
 const { observatoryEdition, observatoryHeader, renderObservatory } = require('./docs-components/observatory');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
 const { loadContentHubRegistry } = require('./content-hub-registry');
-const { inlineLucideIcons } = require('./lucide-inline');
+const { finalizeSiteHtml } = require('./docs-components/finalize-site-html');
 const {
   synchronizeJsonLdDates,
   synchronizeVisibleArticleDate,
@@ -498,6 +500,11 @@ function renderStyles(meta, assetVersion, entryId = '') {
 
   if (meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium')) {
     lines.push(`    <link rel="stylesheet" href="/css/blog-premium.css?v=${assetVersion}">`);
+  }
+
+  if (['page.pricing', 'page.alternatives', 'page.ai-dream-interpretation-app'].includes(entryId) ||
+      entryId.endsWith('-alternative')) {
+    lines.push(`    <link rel="stylesheet" href="/css/compare.css?v=${assetVersion}">`);
   }
 
   if (entryId === 'page.alternatives') {
@@ -1051,6 +1058,27 @@ function optimizeBlogIndexImages(bodyHtml, lookupCover) {
   });
 }
 
+function renderMethodologyCounts(html, context, registry) {
+  const symbolLanguages = getCollectionLanguages('symbols');
+  const names = new Intl.DisplayNames(context.lang, { type: 'language' });
+  const languageList = new Intl.ListFormat(context.lang).format(
+    symbolLanguages.map(lang => names.of(getLanguageTag(lang)))
+  );
+  // The blog manifest gives articles and topic hubs the same layout.
+  // Count their published translations directly, excluding the blog index.
+  const blog = Object.values(context.manifest.collections.blog.entries)
+    .filter(entry => entry.type === 'blogArticle');
+  const hubs = blog.filter(entry => registry.getHubByPageId(entry.id));
+  const pages = blog.flatMap(entry => Object.values(entry.locales)).filter(locale => locale.path);
+  return html
+    .replaceAll('{symbolLanguageCount}', String(symbolLanguages.length))
+    .replaceAll('{symbolLanguages}', escapeHtml(languageList))
+    .replaceAll('{articleCount}', String(blog.length - hubs.length))
+    .replaceAll('{blogHubCount}', String(hubs.length))
+    .replaceAll('{blogLanguageCount}', String(getCollectionLanguages('blog').length))
+    .replaceAll('{blogPageCount}', String(pages.length));
+}
+
 function renderManagedPage({
   manifest,
   entryId,
@@ -1103,6 +1131,7 @@ function renderManagedPage({
   const header = edition ? observatoryHeader(renderMeta) : null;
   const navHtml = renderNavigation(context, header?.actions);
   let renderedBodyHtml = synchronizeVisibleArticleDate(bodyHtml, renderMeta);
+  renderedBodyHtml = renderedBodyHtml.replaceAll('<!-- page:stores -->', () => renderStoreLinks(context.lang));
   if (renderMeta.layout === 'landing') renderedBodyHtml = renderLanding(renderedBodyHtml, context);
   renderedBodyHtml = protectMailtoLinksFromCloudflareObfuscation(renderedBodyHtml);
   if (renderMeta.layout === 'blogIndex') {
@@ -1135,16 +1164,17 @@ function renderManagedPage({
   }
 
   const headHtml = renderCommonHead(renderMeta, entry, assetVersion, renderedBodyHtml);
+  const registry = contentHubRegistry || getContentHubRegistry(manifest);
   const renderedContentBodyHtml = renderContentHubModule({
     bodyHtml: renderedBodyHtml,
     pageId: entryId,
     lang: context.lang,
     locale: context.locale,
-    registry: contentHubRegistry || getContentHubRegistry(manifest),
+    registry,
     currentPath: entry?.locales?.[context.lang]?.path || renderMeta.currentPath,
   });
 
-  const html = renderTemplate({
+  let html = renderTemplate({
     HTML_ATTRS: htmlAttributes(renderMeta),
     BODY_ATTRS: bodyAttributes(renderMeta),
     HEAD_HTML: headHtml,
@@ -1160,7 +1190,17 @@ function renderManagedPage({
     SCRIPTS_HTML: renderScripts(renderMeta, assetVersion),
   });
 
-  return inlineLucideIcons(html);
+  // Resolve the same count in the page copy, metadata and embedded FAQ.
+  // Category pages and dated snapshots are not live dictionary entries.
+  if (html.includes('{symbolCount}')) {
+    const count = Object.values(manifest.collections.symbols.entries)
+      .filter(item => item.type === 'symbol' && item.locales[context.lang]?.path).length;
+    html = html.replaceAll('{symbolCount}', String(count));
+  }
+  if (entryId === 'page.dream-content-methodology') {
+    html = renderMethodologyCounts(html, context, registry);
+  }
+  return finalizeSiteHtml(html);
 }
 
 module.exports = {

@@ -1,0 +1,200 @@
+{
+  "id": "smoking",
+  "category": "actions",
+  "priority": 2,
+  "relatedSymbols": ["alcohol", "fire", "fog", "mouth", "hiding"],
+  "locales": {
+    "en": {
+      "slug": "smoking",
+      "name": "Smoking",
+      "seoTitle": "smoking, smoking after quitting, as a non-smoker or smoking a cigar",
+      "documentTitle": "Dreaming About Smoking: After Quitting, Cigar",
+      "documentMetaDescription": "Dreaming about smoking after you have quit, when you have never smoked, a cigar or in secret: what the scene may say about habit, craving and guilt.",
+      "shortDescription": "Smoking in a dream is a lit cigarette you did not mean to light, smoke in your throat, the thought that you have just ruined everything. This dream is often associated with habit, craving, a pause you allow yourself and guilt. Look first at whether you smoke in waking life, and how you felt on waking.",
+      "askYourself": [
+        "Do I smoke, did I quit, or have I never smoked at all?",
+        "Did I enjoy the cigarette in the dream, or feel guilty straight away?",
+        "What habit or relief am I holding back from right now?"
+      ],
+      "faq": [
+        ["What does it mean to dream about smoking?", "Smoking in a dream is often associated with habit, craving, a break you allow yourself and guilt. The meaning depends a lot on your history with tobacco: a smoker, a former smoker and someone who never smoked do not dream the same cigarette. The dream predicts nothing about your health. Look at how you felt while smoking and on waking."],
+        ["Why do I dream about smoking after I have quit?", "Dreams of smoking are very common in the weeks and months after quitting, and they tend to fade with time. They often end in panic or guilt, then relief on waking. They are not a relapse and do not announce one. If cravings are hard to handle, a doctor or a stop-smoking service can help."],
+        ["Why do I dream about smoking when I have never smoked?", "For someone who has never smoked, the cigarette usually stands for something else: a habit you disapprove of, a risk you are tempted by, a wish for a pause, or a person you associate with smoking. The dream does not reveal a hidden craving for tobacco. Ask yourself who smokes around you and what you were allowing yourself in the scene."],
+        ["Does dreaming about smoking mean I am going to relapse?", "No. A dream cannot predict what you will do, and research on people who have quit describes these dreams as a normal part of the process, more frequent early on. What counts is the waking part: how strong the craving feels during the day and what support you have. If the dream leaves you shaken, note what set it off the day before."]
+      ],
+      "p": [
+        "<strong>The cigarette is already lit between your fingers, you take a drag, and only then do you remember that you stopped months ago.</strong> Smoking in a dream is often associated with habit, craving, a pause you allow yourself and guilt. That is a common association, not a rule. A recent attempt to quit, an evening with smokers, a stressful week, the smell of tobacco in a stairwell, a film scene or the memory of a relative who smoked are enough to light it.",
+        "<strong>Do you smoke in waking life, and how did you feel on waking?</strong> Smoking after you have quit is a very common dream in the months after stopping, and it is not a relapse. Smoking when you have never smoked usually points to another habit, risk or pause, not to tobacco. Smoking a cigar brings in success, power and taking your time. Someone else smoking puts the question on that person and on what you put up with. Smoking while pregnant often carries the fear of doing harm. Smoking in secret is about what you hide and from whom. None of these scenes predicts an illness or a relapse.",
+        "<strong>Smoking, not just any habit:</strong> [[s:alcohol|alcohol]] loosens control for a whole evening, a cigarette cuts out a few minutes for yourself. [[s:fire|Fire]] spreads and destroys, while the ember is a small fire you hold in your hand. [[s:fog|Fog]] hides the road without anyone having made it; smoke is a veil you produce yourself. The [[s:mouth|mouth]] is where you take things in and speak, and smoking keeps it busy. And [[s:hiding|hiding]] asks who you were afraid would see you. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Smoking after you have quit", "Did you feel guilty in the dream, or only on waking? This dream is very common in the months after quitting and tends to fade. It is not a relapse and does not announce one. The relief on waking shows how much stopping matters to you. What set off the craving the day before?"],
+        ["Smoking when you have never smoked", "Who gave you the cigarette? For a non-smoker it usually stands for something else: a habit you disapprove of, a risk that tempts you, a wish for a pause. The dream does not reveal a hidden craving for tobacco. What were you allowing yourself in that scene?"],
+        ["Smoking a cigar", "Were you celebrating something? A cigar brings in success, status and time taken without hurry. It can go with a result you are proud of, or with a figure of authority who smoked them. It may also show a wish to be seen as someone who has arrived. Who was in the room with you?"],
+        ["Someone else smoking", "Who was smoking, and did the smoke bother you? When another person smokes, the question moves to them: a worry about their health, a habit of theirs you put up with, or a memory tied to their smell of tobacco. Did you say anything, or step away?"],
+        ["Smoking while pregnant", "Were you pregnant in the dream only, or in waking life too? This scene often carries the fear of doing harm without meaning to, common during pregnancy and in any period of heavy responsibility. It says nothing about what you will do. What are you afraid of getting wrong at the moment?"],
+        ["Smoking in secret", "Who were you hiding from? Smoking in secret is about what you keep out of sight: a habit, a pleasure, a decision not yet announced. The dream can accompany a promise that is hard to keep. What would happen if that person found out?"]
+      ]
+    },
+    "fr": {
+      "slug": "fumer",
+      "name": "Fumer",
+      "seoTitle": "fumer, de fumer après avoir arrêté, sans avoir jamais fumé ou un cigare",
+      "documentTitle": "Rêver de fumer : après l'arrêt, cigare, en secret",
+      "documentMetaDescription": "Rêver de fumer alors qu'on a arrêté, sans avoir jamais fumé, un cigare ou en cachette : ce que la scène peut dire de l'envie et de la culpabilité.",
+      "shortDescription": "Fumer en rêve, c'est une cigarette allumée sans l'avoir voulu, la fumée dans la gorge, l'idée d'avoir tout gâché. Ce rêve est souvent associé à l'habitude, à l'envie, à la pause que l'on s'accorde et à la culpabilité. Regardez d'abord si vous fumez dans la vie, et ce que vous avez ressenti au réveil.",
+      "askYourself": [
+        "Est-ce que je fume, ai-je arrêté, ou n'ai-je jamais fumé ?",
+        "Ai-je aimé cette cigarette dans le rêve, ou me suis-je senti coupable aussitôt ?",
+        "De quelle habitude ou de quel soulagement est-ce que je me prive en ce moment ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de fumer ?", "Fumer en rêve est souvent associé à l'habitude, à l'envie, à la pause que l'on s'accorde et à la culpabilité. Le sens dépend beaucoup de votre histoire avec le tabac : un fumeur, un ancien fumeur et quelqu'un qui n'a jamais fumé ne rêvent pas la même cigarette. Le rêve ne prédit rien sur votre santé. Regardez ce que vous ressentiez en fumant, puis au réveil."],
+        ["Pourquoi rêver de fumer alors que j'ai arrêté ?", "Les rêves de cigarette sont très fréquents dans les semaines et les mois qui suivent l'arrêt, et ils s'espacent avec le temps. Ils finissent souvent dans la panique ou la culpabilité, puis le soulagement au réveil. Ce n'est pas une rechute, et cela n'en annonce pas. Si l'envie pèse, un médecin ou un service d'aide à l'arrêt peut vous accompagner."],
+        ["Pourquoi rêver de fumer alors que je n'ai jamais fumé ?", "Pour quelqu'un qui n'a jamais fumé, la cigarette représente le plus souvent autre chose : une habitude que vous désapprouvez, un risque qui vous tente, une envie de pause, ou une personne que vous associez au tabac. Le rêve ne révèle pas une envie cachée de fumer. Demandez-vous qui fume autour de vous, et ce que vous vous autorisiez dans la scène."],
+        ["Rêver de fumer veut-il dire que je vais rechuter ?", "Non. Un rêve ne peut pas prédire ce que vous ferez, et les études menées auprès de personnes qui ont arrêté décrivent ces rêves comme une étape normale, plus fréquente au début. Ce qui compte se passe éveillé : la force de l'envie pendant la journée et le soutien dont vous disposez. Si le rêve vous secoue, notez ce qui l'a déclenché la veille."]
+      ],
+      "p": [
+        "<strong>La cigarette est déjà allumée entre vos doigts, vous tirez une bouffée, et c'est seulement là que vous vous rappelez avoir arrêté depuis des mois.</strong> Fumer en rêve est souvent associé à l'habitude, à l'envie, à la pause que l'on s'accorde et à la culpabilité. C'est une association fréquente, pas une règle. Un arrêt récent, une soirée avec des fumeurs, une semaine tendue, une odeur de tabac dans une cage d'escalier, une scène de film ou le souvenir d'un proche qui fumait suffisent à l'allumer.",
+        "<strong>Fumez-vous dans la vie, et qu'avez-vous ressenti au réveil ?</strong> Fumer alors qu'on a arrêté est un rêve très courant dans les mois qui suivent l'arrêt, et ce n'est pas une rechute. Fumer sans avoir jamais fumé renvoie le plus souvent à une autre habitude, à un risque ou à une pause, pas au tabac. Fumer un cigare met en jeu la réussite, le pouvoir et le temps que l'on prend. Quelqu'un d'autre qui fume déplace la question vers cette personne et vers ce que vous supportez. Fumer enceinte porte souvent la peur de nuire. Fumer en cachette parle de ce que l'on cache, et à qui. Aucune de ces scènes ne prédit une maladie ni une rechute.",
+        "<strong>Fumer, pas n'importe quelle habitude :</strong> l'[[s:alcohol|alcool]] relâche le contrôle pour toute une soirée, la cigarette découpe quelques minutes pour soi. Le [[s:fire|feu]] se propage et détruit, quand la braise est un petit feu que l'on tient dans la main. Le [[s:fog|brouillard]] cache la route sans que personne l'ait fabriqué ; la fumée est un voile que l'on produit soi-même. La [[s:mouth|bouche]] est l'endroit par où l'on absorbe et où l'on parle, et fumer l'occupe. Et [[s:hiding|se cacher]] demande qui vous aviez peur de croiser. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Fumer alors qu'on a arrêté", "Vous sentiez-vous coupable dans le rêve, ou seulement au réveil ? Ce rêve est très courant dans les mois qui suivent l'arrêt et s'espace avec le temps. Ce n'est pas une rechute et il n'en annonce pas. Le soulagement au réveil montre combien l'arrêt compte pour vous. Qu'est-ce qui a réveillé l'envie la veille ?"],
+        ["Fumer sans avoir jamais fumé", "Qui vous a tendu la cigarette ? Pour un non-fumeur, elle représente le plus souvent autre chose : une habitude que l'on désapprouve, un risque qui tente, une envie de pause. Le rêve ne révèle pas une envie cachée de tabac. Que vous autorisiez-vous dans cette scène ?"],
+        ["Fumer un cigare", "Fêtiez-vous quelque chose ? Le cigare met en jeu la réussite, le statut et le temps que l'on prend sans se presser. Il peut accompagner un résultat dont vous êtes fier, ou une figure d'autorité qui en fumait. Il peut aussi montrer l'envie d'être vu comme quelqu'un d'arrivé. Qui était dans la pièce ?"],
+        ["Quelqu'un d'autre qui fume", "Qui fumait, et la fumée vous gênait-elle ? Quand une autre personne fume, la question se déplace vers elle : une inquiétude pour sa santé, une habitude que vous supportez, ou un souvenir lié à son odeur de tabac. Avez-vous dit quelque chose, ou vous êtes-vous écarté ?"],
+        ["Fumer enceinte", "Étiez-vous enceinte seulement dans le rêve, ou aussi dans la vie ? Cette scène porte souvent la peur de nuire sans le vouloir, fréquente pendant la grossesse et dans toute période de grande responsabilité. Elle ne dit rien de ce que vous ferez. Que craignez-vous de mal faire en ce moment ?"],
+        ["Fumer en cachette", "De qui vous cachiez-vous ? Fumer en cachette parle de ce que l'on garde hors de vue : une habitude, un plaisir, une décision pas encore annoncée. Le rêve peut accompagner une promesse difficile à tenir. Que se passerait-il si cette personne l'apprenait ?"]
+      ]
+    },
+    "es": {
+      "slug": "fumar",
+      "name": "Fumar",
+      "seoTitle": "fumar, fumar después de dejarlo, sin haber fumado nunca o un puro",
+      "documentTitle": "Soñar con fumar: tras dejarlo o sin fumar",
+      "documentMetaDescription": "Soñar con fumar después de haberlo dejado, sin haber fumado nunca, un puro o a escondidas: lo que la escena puede decir del hábito, las ganas y la culpa.",
+      "shortDescription": "Fumar en sueños es un cigarrillo encendido sin querer, el humo en la garganta, la idea de haberlo echado todo a perder. Este sueño se asocia a menudo con el hábito, las ganas, la pausa que te concedes y la culpa. Fíjate primero en si fumas en la vida real y en lo que sentiste al despertar.",
+      "askYourself": [
+        "¿Fumo, lo dejé o no he fumado nunca?",
+        "¿Disfruté ese cigarrillo en el sueño o me sentí culpable enseguida?",
+        "¿De qué hábito o de qué alivio me estoy privando ahora mismo?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con fumar?", "Fumar en sueños se asocia a menudo con el hábito, las ganas, la pausa que te concedes y la culpa. El sentido depende mucho de tu historia con el tabaco: un fumador, un exfumador y alguien que nunca ha fumado no sueñan el mismo cigarrillo. El sueño no predice nada sobre tu salud. Fíjate en lo que sentías al fumar y al despertar."],
+        ["¿Por qué sueño que fumo si lo he dejado?", "Los sueños de fumar son muy frecuentes en las semanas y los meses posteriores a dejarlo, y se espacian con el tiempo. Suelen acabar en pánico o culpa, y luego en alivio al despertar. No son una recaída ni la anuncian. Si las ganas se te hacen difíciles, un médico o un servicio de ayuda para dejar de fumar puede acompañarte."],
+        ["¿Por qué sueño que fumo si nunca he fumado?", "Para alguien que nunca ha fumado, el cigarrillo suele representar otra cosa: un hábito que desapruebas, un riesgo que te tienta, unas ganas de pausa o una persona a la que asocias con el tabaco. El sueño no revela un deseo oculto de fumar. Pregúntate quién fuma a tu alrededor y qué te estabas permitiendo en la escena."],
+        ["¿Soñar que fumo significa que voy a recaer?", "No. Un sueño no puede predecir lo que harás, y los estudios con personas que lo han dejado describen estos sueños como una parte normal del proceso, más frecuente al principio. Lo que cuenta ocurre despierto: la fuerza de las ganas durante el día y el apoyo que tienes. Si el sueño te deja removido, anota qué lo despertó el día anterior."]
+      ],
+      "p": [
+        "<strong>El cigarrillo ya está encendido entre tus dedos, das una calada, y solo entonces recuerdas que lo dejaste hace meses.</strong> Fumar en sueños se asocia a menudo con el hábito, las ganas, la pausa que te concedes y la culpa. Es una asociación frecuente, no una regla. Un intento reciente de dejarlo, una noche con fumadores, una semana tensa, el olor a tabaco en una escalera, una escena de película o el recuerdo de un familiar que fumaba bastan para encenderlo.",
+        "<strong>¿Fumas en la vida real, y qué sentiste al despertar?</strong> Fumar después de haberlo dejado es un sueño muy corriente en los meses posteriores, y no es una recaída. Fumar sin haber fumado nunca suele remitir a otro hábito, a un riesgo o a una pausa, no al tabaco. Fumar un puro pone en juego el éxito, el poder y el tiempo que uno se toma. Que fume otra persona traslada la pregunta a ella y a lo que tú aguantas. Fumar estando embarazada lleva a menudo el miedo a hacer daño. Fumar a escondidas habla de lo que ocultas y a quién. Ninguna de estas escenas anuncia una enfermedad ni una recaída.",
+        "<strong>Fumar, no un hábito cualquiera:</strong> el [[s:alcohol|alcohol]] afloja el control durante toda una noche, el cigarrillo recorta unos minutos para ti. El [[s:fire|fuego]] se extiende y destruye, mientras que la brasa es un fuego pequeño que sostienes en la mano. La [[s:fog|niebla]] tapa el camino sin que nadie la haya fabricado; el humo es un velo que produces tú. La [[s:mouth|boca]] es por donde tomas las cosas y hablas, y fumar la mantiene ocupada. Y [[s:hiding|esconderse]] pregunta a quién temías encontrarte. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Fumar después de haberlo dejado", "¿Te sentiste culpable en el sueño o solo al despertar? Este sueño es muy corriente en los meses posteriores a dejarlo y se va espaciando. No es una recaída ni la anuncia. El alivio al despertar muestra cuánto te importa haberlo dejado. ¿Qué despertó las ganas el día anterior?"],
+        ["Fumar sin haber fumado nunca", "¿Quién te dio el cigarrillo? Para quien no fuma, suele representar otra cosa: un hábito que desapruebas, un riesgo que tienta, unas ganas de pausa. El sueño no revela un deseo oculto de tabaco. ¿Qué te estabas permitiendo en esa escena?"],
+        ["Fumar un puro", "¿Celebrabas algo? El puro pone en juego el éxito, el estatus y el tiempo que uno se toma sin prisa. Puede acompañar un resultado del que estás orgulloso, o una figura de autoridad que los fumaba. También puede mostrar las ganas de que te vean como alguien que ha llegado. ¿Quién estaba contigo?"],
+        ["Otra persona fumando", "¿Quién fumaba, y te molestaba el humo? Cuando fuma otra persona, la pregunta se traslada a ella: una preocupación por su salud, un hábito suyo que aguantas o un recuerdo ligado a su olor a tabaco. ¿Dijiste algo o te apartaste?"],
+        ["Fumar estando embarazada", "¿Estabas embarazada solo en el sueño o también en la vida real? Esta escena lleva a menudo el miedo a hacer daño sin querer, frecuente durante el embarazo y en cualquier época de mucha responsabilidad. No dice nada de lo que harás. ¿Qué temes hacer mal ahora mismo?"],
+        ["Fumar a escondidas", "¿De quién te escondías? Fumar a escondidas habla de lo que mantienes fuera de la vista: un hábito, un placer, una decisión que todavía no has anunciado. El sueño puede acompañar una promesa difícil de cumplir. ¿Qué pasaría si esa persona se enterara?"]
+      ]
+    },
+    "de": {
+      "slug": "rauchen",
+      "name": "Rauchen",
+      "seoTitle": "Rauchen, Rauchen nach dem Aufhören, als Nichtraucher oder eine Zigarre",
+      "documentTitle": "Vom Rauchen träumen: nach dem Aufhören, Zigarre",
+      "documentMetaDescription": "Vom Rauchen träumen, obwohl du aufgehört hast, nie geraucht hast, von einer Zigarre oder heimlich: was die Szene über Verlangen und Schuld sagen kann.",
+      "shortDescription": "Rauchen im Traum ist eine Zigarette, die du nicht anzünden wolltest, Rauch im Hals, der Gedanke, gerade alles verdorben zu haben. Dieser Traum wird oft mit Gewohnheit, Verlangen, einer Pause für dich und Schuldgefühlen verbunden. Achte zuerst darauf, ob du im Wachleben rauchst und wie du dich beim Aufwachen gefühlt hast.",
+      "askYourself": [
+        "Rauche ich, habe ich aufgehört oder habe ich nie geraucht?",
+        "Habe ich die Zigarette im Traum genossen oder mich sofort schuldig gefühlt?",
+        "Welche Gewohnheit oder welche Erleichterung versage ich mir gerade?"
+      ],
+      "faq": [
+        ["Was bedeutet es, vom Rauchen zu träumen?", "Rauchen im Traum wird oft mit Gewohnheit, Verlangen, einer Pause für dich und Schuldgefühlen verbunden. Die Bedeutung hängt stark von deiner Geschichte mit Tabak ab: Raucher, ehemalige Raucher und Menschen, die nie geraucht haben, träumen nicht dieselbe Zigarette. Der Traum sagt nichts über deine Gesundheit voraus. Achte darauf, wie du dich beim Rauchen und beim Aufwachen gefühlt hast."],
+        ["Warum träume ich vom Rauchen, obwohl ich aufgehört habe?", "Träume vom Rauchen sind in den Wochen und Monaten nach dem Aufhören sehr häufig und werden mit der Zeit seltener. Oft enden sie in Panik oder Schuld und dann in Erleichterung beim Aufwachen. Sie sind kein Rückfall und kündigen keinen an. Wenn das Verlangen schwer auszuhalten ist, kann eine Ärztin, ein Arzt oder eine Rauchstoppberatung helfen."],
+        ["Warum träume ich vom Rauchen, obwohl ich nie geraucht habe?", "Für Menschen, die nie geraucht haben, steht die Zigarette meist für etwas anderes: eine Gewohnheit, die du ablehnst, ein Risiko, das dich reizt, den Wunsch nach einer Pause oder einen Menschen, den du mit Rauchen verbindest. Der Traum verrät kein verstecktes Verlangen nach Tabak. Frag dich, wer in deinem Umfeld raucht und was du dir in der Szene erlaubt hast."],
+        ["Bedeutet ein Traum vom Rauchen, dass ich rückfällig werde?", "Nein. Ein Traum kann nicht vorhersagen, was du tun wirst, und Studien mit Menschen, die aufgehört haben, beschreiben diese Träume als normalen Teil des Weges, am Anfang häufiger. Entscheidend ist das Wachleben: wie stark das Verlangen am Tag ist und welche Unterstützung du hast. Wenn der Traum dich aufwühlt, notiere, was ihn am Vortag ausgelöst hat."]
+      ],
+      "p": [
+        "<strong>Die Zigarette brennt schon zwischen deinen Fingern, du nimmst einen Zug, und erst dann fällt dir ein, dass du vor Monaten aufgehört hast.</strong> Rauchen im Traum wird oft mit Gewohnheit, Verlangen, einer Pause für dich und Schuldgefühlen verbunden. Das ist eine häufige Verbindung, keine Regel. Ein frischer Rauchstopp, ein Abend mit Rauchern, eine angespannte Woche, Tabakgeruch im Treppenhaus, eine Filmszene oder die Erinnerung an einen Angehörigen, der rauchte, reichen aus, um sie anzuzünden.",
+        "<strong>Rauchst du im Wachleben, und wie hast du dich beim Aufwachen gefühlt?</strong> Rauchen nach dem Aufhören ist in den Monaten danach ein sehr häufiger Traum und kein Rückfall. Rauchen, obwohl du nie geraucht hast, verweist meist auf eine andere Gewohnheit, ein Risiko oder eine Pause, nicht auf Tabak. Eine Zigarre zu rauchen bringt Erfolg, Macht und Zeit ins Spiel, die man sich nimmt. Raucht jemand anderes, wandert die Frage zu diesem Menschen und zu dem, was du hinnimmst. Rauchen in der Schwangerschaft trägt oft die Angst, zu schaden. Heimlich zu rauchen handelt von dem, was du verbirgst, und vor wem. Keine dieser Szenen sagt eine Krankheit oder einen Rückfall voraus.",
+        "<strong>Rauchen, nicht irgendeine Gewohnheit:</strong> [[s:alcohol|Alkohol]] lockert die Kontrolle für einen ganzen Abend, die Zigarette schneidet ein paar Minuten für dich heraus. [[s:fire|Feuer]] breitet sich aus und zerstört, während die Glut ein kleines Feuer ist, das du in der Hand hältst. [[s:fog|Nebel]] verdeckt den Weg, ohne dass ihn jemand gemacht hat; Rauch ist ein Schleier, den du selbst erzeugst. Der [[s:mouth|Mund]] ist der Ort, an dem du aufnimmst und sprichst, und Rauchen hält ihn beschäftigt. Und [[s:hiding|sich verstecken]] fragt, wem du nicht begegnen wolltest. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Rauchen, obwohl du aufgehört hast", "Hast du dich im Traum schuldig gefühlt oder erst beim Aufwachen? Dieser Traum ist in den Monaten nach dem Aufhören sehr häufig und wird seltener. Er ist kein Rückfall und kündigt keinen an. Die Erleichterung beim Aufwachen zeigt, wie wichtig dir der Rauchstopp ist. Was hat das Verlangen am Vortag geweckt?"],
+        ["Rauchen, obwohl du nie geraucht hast", "Wer hat dir die Zigarette gegeben? Für Nichtraucher steht sie meist für etwas anderes: eine Gewohnheit, die du ablehnst, ein Risiko, das reizt, den Wunsch nach einer Pause. Der Traum verrät kein verstecktes Verlangen nach Tabak. Was hast du dir in dieser Szene erlaubt?"],
+        ["Eine Zigarre rauchen", "Hast du etwas gefeiert? Die Zigarre bringt Erfolg, Status und Zeit ins Spiel, die man sich ohne Eile nimmt. Sie kann ein Ergebnis begleiten, auf das du stolz bist, oder eine Autoritätsfigur, die Zigarren rauchte. Sie kann auch den Wunsch zeigen, als angekommen zu gelten. Wer war mit dir im Raum?"],
+        ["Jemand anderes raucht", "Wer rauchte, und hat dich der Rauch gestört? Raucht ein anderer Mensch, wandert die Frage zu ihm: eine Sorge um seine Gesundheit, eine Gewohnheit, die du hinnimmst, oder eine Erinnerung, die an seinen Tabakgeruch gebunden ist. Hast du etwas gesagt oder bist du weggegangen?"],
+        ["Rauchen in der Schwangerschaft", "Warst du nur im Traum schwanger oder auch im Wachleben? Diese Szene trägt oft die Angst, ungewollt zu schaden, häufig in der Schwangerschaft und in jeder Zeit großer Verantwortung. Sie sagt nichts darüber, was du tun wirst. Was fürchtest du gerade falsch zu machen?"],
+        ["Heimlich rauchen", "Vor wem hast du dich versteckt? Heimlich zu rauchen handelt von dem, was du außer Sicht hältst: eine Gewohnheit, ein Vergnügen, eine Entscheidung, die noch nicht ausgesprochen ist. Der Traum kann ein Versprechen begleiten, das schwer zu halten ist. Was wäre, wenn dieser Mensch es erfährt?"]
+      ]
+    },
+    "it": {
+      "slug": "fumare",
+      "name": "Fumare",
+      "seoTitle": "fumare, fumare dopo aver smesso, senza aver mai fumato o un sigaro",
+      "documentTitle": "Sognare di fumare: dopo aver smesso, un sigaro",
+      "documentMetaDescription": "Sognare di fumare dopo aver smesso, senza aver mai fumato, un sigaro o di nascosto: cosa può dire la scena dell'abitudine, della voglia e della colpa.",
+      "shortDescription": "Fumare in sogno è una sigaretta accesa senza volerlo, il fumo in gola, il pensiero di aver rovinato tutto. Questo sogno viene spesso associato all'abitudine, alla voglia, alla pausa che ti concedi e al senso di colpa. Guarda prima se fumi nella vita reale e che cosa hai provato al risveglio.",
+      "askYourself": [
+        "Fumo, ho smesso o non ho mai fumato?",
+        "Quella sigaretta in sogno mi è piaciuta o mi sono sentito subito in colpa?",
+        "Di quale abitudine o di quale sollievo mi sto privando in questo periodo?"
+      ],
+      "faq": [
+        ["Cosa significa sognare di fumare?", "Fumare in sogno viene spesso associato all'abitudine, alla voglia, alla pausa che ti concedi e al senso di colpa. Il significato dipende molto dalla tua storia con il tabacco: un fumatore, un ex fumatore e chi non ha mai fumato non sognano la stessa sigaretta. Il sogno non prevede nulla sulla tua salute. Guarda che cosa provavi mentre fumavi e al risveglio."],
+        ["Perché sogno di fumare se ho smesso?", "I sogni in cui si fuma sono molto frequenti nelle settimane e nei mesi dopo aver smesso, e si diradano con il tempo. Spesso finiscono nel panico o nella colpa, poi nel sollievo al risveglio. Non sono una ricaduta e non la annunciano. Se la voglia è difficile da gestire, un medico o un centro antifumo possono aiutarti."],
+        ["Perché sogno di fumare se non ho mai fumato?", "Per chi non ha mai fumato, la sigaretta di solito sta per qualcos'altro: un'abitudine che disapprovi, un rischio che ti tenta, una voglia di pausa o una persona che associ al fumo. Il sogno non rivela un desiderio nascosto di tabacco. Chiediti chi fuma intorno a te e che cosa ti stavi concedendo nella scena."],
+        ["Sognare di fumare significa che avrò una ricaduta?", "No. Un sogno non può prevedere che cosa farai, e gli studi su persone che hanno smesso descrivono questi sogni come una parte normale del percorso, più frequente all'inizio. Conta ciò che succede da svegli: quanto è forte la voglia durante il giorno e quale sostegno hai. Se il sogno ti lascia scosso, annota che cosa l'ha acceso il giorno prima."]
+      ],
+      "p": [
+        "<strong>La sigaretta è già accesa tra le dita, fai un tiro, e solo allora ti ricordi che hai smesso da mesi.</strong> Fumare in sogno viene spesso associato all'abitudine, alla voglia, alla pausa che ti concedi e al senso di colpa. È un'associazione frequente, non una regola. Un tentativo recente di smettere, una serata con dei fumatori, una settimana tesa, l'odore di tabacco su una scala, una scena di un film o il ricordo di un parente che fumava bastano ad accenderla.",
+        "<strong>Fumi nella vita reale, e che cosa hai provato al risveglio?</strong> Fumare dopo aver smesso è un sogno molto comune nei mesi successivi, e non è una ricaduta. Fumare senza aver mai fumato rimanda di solito a un'altra abitudine, a un rischio o a una pausa, non al tabacco. Fumare un sigaro mette in gioco il successo, il potere e il tempo che ci si prende. Qualcun altro che fuma sposta la domanda su quella persona e su ciò che sopporti. Fumare in gravidanza porta spesso la paura di fare del male. Fumare di nascosto parla di ciò che nascondi e a chi. Nessuna di queste scene prevede una malattia o una ricaduta.",
+        "<strong>Fumare, non un'abitudine qualsiasi:</strong> l'[[s:alcohol|alcol]] allenta il controllo per un'intera serata, la sigaretta ritaglia qualche minuto per te. Il [[s:fire|fuoco]] si propaga e distrugge, mentre la brace è un piccolo fuoco che tieni in mano. La [[s:fog|nebbia]] nasconde la strada senza che nessuno l'abbia prodotta; il fumo è un velo che fai tu. La [[s:mouth|bocca]] è il punto da cui prendi le cose e parli, e fumare la tiene occupata. E [[s:hiding|nascondersi]] chiede chi avevi paura di incontrare. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Fumare dopo aver smesso", "Ti sei sentito in colpa nel sogno o solo al risveglio? Questo sogno è molto comune nei mesi dopo aver smesso e si dirada. Non è una ricaduta e non la annuncia. Il sollievo al risveglio mostra quanto conta per te aver smesso. Che cosa ha acceso la voglia il giorno prima?"],
+        ["Fumare senza aver mai fumato", "Chi ti ha dato la sigaretta? Per chi non fuma, di solito sta per qualcos'altro: un'abitudine che disapprovi, un rischio che tenta, una voglia di pausa. Il sogno non rivela un desiderio nascosto di tabacco. Che cosa ti stavi concedendo in quella scena?"],
+        ["Fumare un sigaro", "Stavi festeggiando qualcosa? Il sigaro mette in gioco il successo, lo status e il tempo che ci si prende senza fretta. Può accompagnare un risultato di cui vai fiero, o una figura di autorità che li fumava. Può anche mostrare la voglia di essere visto come uno che ce l'ha fatta. Chi c'era nella stanza?"],
+        ["Qualcun altro che fuma", "Chi fumava, e il fumo ti dava fastidio? Quando fuma un'altra persona, la domanda si sposta su di lei: una preoccupazione per la sua salute, una sua abitudine che sopporti o un ricordo legato al suo odore di tabacco. Hai detto qualcosa o ti sei allontanato?"],
+        ["Fumare in gravidanza", "Eri incinta solo nel sogno o anche nella vita reale? Questa scena porta spesso la paura di fare del male senza volerlo, frequente in gravidanza e in ogni periodo di grande responsabilità. Non dice nulla di ciò che farai. Che cosa temi di sbagliare in questo momento?"],
+        ["Fumare di nascosto", "Da chi ti nascondevi? Fumare di nascosto parla di ciò che tieni fuori dalla vista: un'abitudine, un piacere, una decisione non ancora annunciata. Il sogno può accompagnare una promessa difficile da mantenere. Che cosa succederebbe se quella persona lo scoprisse?"]
+      ]
+    },
+    "pt": {
+      "slug": "fumar",
+      "name": "Fumar",
+      "seoTitle": "fumar, fumar depois de parar, sem nunca ter fumado ou um charuto",
+      "documentTitle": "Sonhar que está fumando: após parar, charuto",
+      "documentMetaDescription": "Sonhar que está fumando depois de ter parado, sem nunca ter fumado, um charuto ou escondido: o que a cena pode dizer do hábito, da vontade e da culpa.",
+      "shortDescription": "Fumar em sonho é um cigarro aceso sem querer, a fumaça na garganta, a ideia de ter estragado tudo. Esse sonho costuma ser associado ao hábito, à vontade, à pausa que você se dá e à culpa. Observe primeiro se você fuma na vida real e o que sentiu ao acordar.",
+      "askYourself": [
+        "Eu fumo, parei ou nunca fumei?",
+        "Gostei daquele cigarro no sonho ou me senti culpado na hora?",
+        "De que hábito ou de que alívio estou me privando neste momento?"
+      ],
+      "faq": [
+        ["O que significa sonhar que está fumando?", "Fumar em sonho costuma ser associado ao hábito, à vontade, à pausa que você se dá e à culpa. O sentido depende muito da sua história com o cigarro: um fumante, um ex-fumante e quem nunca fumou não sonham o mesmo cigarro. O sonho não prevê nada sobre a sua saúde. Observe o que você sentia enquanto fumava e ao acordar."],
+        ["Por que sonho que estou fumando se parei?", "Sonhos com cigarro são muito comuns nas semanas e nos meses depois de parar, e vão ficando mais raros com o tempo. Muitas vezes terminam em pânico ou culpa, e depois em alívio ao acordar. Não são uma recaída nem anunciam uma. Se a vontade estiver difícil de lidar, um médico ou um serviço de apoio para parar de fumar pode ajudar."],
+        ["Por que sonho que estou fumando se nunca fumei?", "Para quem nunca fumou, o cigarro geralmente representa outra coisa: um hábito que você desaprova, um risco que tenta você, uma vontade de pausa ou uma pessoa que você associa ao fumo. O sonho não revela um desejo escondido de tabaco. Pergunte a si mesmo quem fuma ao seu redor e o que você estava se permitindo na cena."],
+        ["Sonhar que estou fumando significa que vou ter uma recaída?", "Não. Um sonho não pode prever o que você vai fazer, e estudos com pessoas que pararam descrevem esses sonhos como parte normal do processo, mais frequente no começo. O que conta acontece acordado: a força da vontade durante o dia e o apoio que você tem. Se o sonho deixar você abalado, anote o que o despertou no dia anterior."]
+      ],
+      "p": [
+        "<strong>O cigarro já está aceso entre os seus dedos, você dá uma tragada, e só então lembra que parou há meses.</strong> Fumar em sonho costuma ser associado ao hábito, à vontade, à pausa que você se dá e à culpa. É uma associação frequente, não uma regra. Uma tentativa recente de parar, uma noite com fumantes, uma semana tensa, o cheiro de cigarro em uma escada, uma cena de filme ou a lembrança de um parente que fumava bastam para acendê-lo.",
+        "<strong>Você fuma na vida real, e o que sentiu ao acordar?</strong> Fumar depois de ter parado é um sonho muito comum nos meses seguintes, e não é uma recaída. Fumar sem nunca ter fumado geralmente remete a outro hábito, a um risco ou a uma pausa, não ao tabaco. Fumar um charuto põe em jogo o sucesso, o poder e o tempo que a pessoa se dá. Outra pessoa fumando leva a pergunta para ela e para o que você aguenta. Fumar grávida costuma trazer o medo de fazer mal. Fumar escondido fala do que você esconde e de quem. Nenhuma dessas cenas prevê doença ou recaída.",
+        "<strong>Fumar, não um hábito qualquer:</strong> a bebida afrouxa o controle por uma noite inteira, o cigarro recorta alguns minutos para você. O fogo se espalha e destrói, enquanto a brasa é um fogo pequeno que você segura na mão. A neblina esconde o caminho sem que ninguém a tenha produzido; a fumaça é um véu que você mesmo faz. A boca é por onde você recebe as coisas e fala, e fumar a mantém ocupada. E esconder-se pergunta quem você tinha medo de encontrar. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Fumar depois de ter parado", "Você se sentiu culpado no sonho ou só ao acordar? Esse sonho é muito comum nos meses depois de parar e vai ficando mais raro. Não é uma recaída nem anuncia uma. O alívio ao acordar mostra o quanto parar importa para você. O que despertou a vontade no dia anterior?"],
+        ["Fumar sem nunca ter fumado", "Quem deu o cigarro para você? Para quem não fuma, ele geralmente representa outra coisa: um hábito que você desaprova, um risco que tenta, uma vontade de pausa. O sonho não revela um desejo escondido de tabaco. O que você estava se permitindo naquela cena?"],
+        ["Fumar um charuto", "Você estava comemorando alguma coisa? O charuto põe em jogo o sucesso, o status e o tempo que a pessoa se dá sem pressa. Pode acompanhar um resultado de que você se orgulha, ou uma figura de autoridade que fumava charutos. Também pode mostrar a vontade de ser visto como alguém que chegou lá. Quem estava na sala?"],
+        ["Outra pessoa fumando", "Quem fumava, e a fumaça incomodava você? Quando outra pessoa fuma, a pergunta vai para ela: uma preocupação com a saúde dela, um hábito que você aguenta ou uma lembrança ligada ao cheiro de cigarro. Você disse alguma coisa ou se afastou?"],
+        ["Fumar grávida", "Você estava grávida só no sonho ou também na vida real? Essa cena costuma trazer o medo de fazer mal sem querer, frequente na gravidez e em qualquer fase de muita responsabilidade. Ela não diz nada sobre o que você vai fazer. O que você teme fazer errado neste momento?"],
+        ["Fumar escondido", "De quem você se escondia? Fumar escondido fala do que você mantém fora de vista: um hábito, um prazer, uma decisão ainda não anunciada. O sonho pode acompanhar uma promessa difícil de cumprir. O que aconteceria se essa pessoa descobrisse?"]
+      ]
+    }
+  }
+}

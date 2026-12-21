@@ -1,6 +1,6 @@
 import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
+import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
-import { emotionFamilies } from './model';
 import type { DreamSky, SkyStar } from './sky';
 import { getSkyFacets } from './skyFacets';
 
@@ -33,39 +33,6 @@ export function skyWorlds(sky: DreamSky, allLabel: string, emotionLabel: (id: Em
   }))];
 }
 
-/** Start with the greatest span, then walk adjacent entries without repeating a pair. */
-export function passages(stars: readonly SkyStar[]) {
-  if (stars.length < 2) return [];
-  const pairs = stars.slice(1).map((star, i) => [stars[i].dream, star.dream] as const);
-  if (stars.length > 2) pairs.unshift([stars[0].dream, stars[stars.length - 1].dream]);
-  return pairs;
-}
-
-export function nightGap(a: number, b: number) {
-  const date = (id: number) => {
-    const d = new Date(id);
-    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  };
-  return (date(b) - date(a)) / 86400000;
-}
-
-/** Prefer a sentence containing the selected motif. Always quote the journal verbatim. */
-export function passageText(dream: DreamAnalysis, motif: string) {
-  const text = dream.transcript?.trim() ?? '';
-  if (!text || !motif) return text;
-  const word = motif.toLowerCase();
-  return text.match(/[^.!?…。！？]+[.!?…。！？]*/gu)?.find(sentence =>
-    sentence.toLowerCase().includes(word))?.trim() ?? text;
-}
-
-/** Read the first named family as in the journal. Missing readings have no invented hue. */
-export function auroraNights(stars: readonly SkyStar[]) {
-  return stars.flatMap(({ dream, analyzed }) => {
-    const emotion = analyzed ? emotionFamilies(dream).values().next().value : undefined;
-    return emotion ? [{ dream, emotion }] : [];
-  });
-}
-
 /** Real calendar months, including the part outside a 7/30-night rolling window. */
 export function printMonths(journal: readonly DreamAnalysis[]) {
   // Build each calendar boundary only once. The journal can span years.
@@ -82,7 +49,7 @@ export function printMonths(journal: readonly DreamAnalysis[]) {
       months.set(key, entry);
     }
     entry.dreams.push(dream);
-    entry.days.add(date.getDate());
+    if (hasRecordedNight(dream)) entry.days.add(date.getDate());
   }
   return [...months.values()].sort((a, b) => b.month - a.month).map(({ month, dreams, days }) => ({
     month,

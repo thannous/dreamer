@@ -95,7 +95,7 @@ Stai correndo dietro a un regionale che riparte ogni volta che lo raggiungi, l�
       <li><strong>Piano per oggi:</strong> «Ogni volta che sblocco il telefono, rileggo lo schermo due volte e mi chiedo: sto sognando?»</li>
     </ul>
     <p>Un dettaglio che ritorna è un segnale da notare, non la prova che il sogno abbia un significato unico. Le schede pubbliche dei simboli di Noctalia sono materiale editoriale, non una raccolta di sogni privati degli utenti; come vengono scritte è spiegato nella <a class="text-dream-salmon hover:underline" href="/it/metodologia-contenuti-sogni">metodologia dei contenuti sui sogni</a>.</p>
-    <p>Per tenere traccia dei tuoi sogni prima che i dettagli svaniscano, il <a class="text-dream-salmon hover:underline" href="/it/diario-dei-sogni-vocale">diario dei sogni vocale su Android</a> ti permette di raccontare il sogno appena sveglio. Viene trascritto e salvato, e puoi rileggere i racconti uno accanto all’altro per vedere quali luoghi e dettagli tornano.</p>
+    <p>Per tenere traccia dei tuoi sogni prima che i dettagli svaniscano, il <a class="text-dream-salmon hover:underline" href="/it/diario-dei-sogni-vocale">diario dei sogni vocale</a> ti permette di raccontare il sogno appena sveglio. Viene trascritto e salvato, e puoi rileggere i racconti uno accanto all’altro per vedere quali luoghi e dettagli tornano.</p>
   </div>
 </section>
 

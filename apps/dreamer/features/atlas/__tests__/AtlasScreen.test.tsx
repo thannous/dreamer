@@ -127,15 +127,23 @@ describe('AtlasScreen', () => {
 
   // Before any symbol returns, the atlas explains how a constellation is born and offers to note a dream.
   it('explains the empty atlas and opens the recording', () => {
-    mockDreams = [analyzed(0, ['river'])];
     render(<AtlasScreen />);
 
     expect(screen.getByText('atlas.empty.body')).toBeTruthy();
     expect(screen.queryByTestId('atlas.count')).toBeNull();
     expect(screen.queryAllByTestId(/^atlas\.card\./)).toHaveLength(0);
-    // The lone symbol still shows as a faint entry.
-    expect(screen.getByTestId('atlas.forming.p:zz-river')).toBeTruthy();
     fireEvent.click(screen.getByTestId('atlas.empty.capture'));
+    expect(mockPush).toHaveBeenCalledWith('/recording');
+  });
+
+  it('leads with the first reading and its date before any symbol returns', () => {
+    mockDreams = [analyzed(0, ['river', 'bird'])];
+    render(<AtlasScreen />);
+    expect(screen.queryByTestId('atlas.empty')).toBeNull();
+    expect(screen.getByTestId('atlas.forming.p:zz-river').getAttribute('aria-label')).toContain('on 2 · Dream 0');
+    fireEvent.click(screen.getByTestId('atlas.first.dream'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/journal/[id]', params: { id: String(START) } });
+    fireEvent.click(screen.getByTestId('atlas.first.capture'));
     expect(mockPush).toHaveBeenCalledWith('/recording');
   });
 

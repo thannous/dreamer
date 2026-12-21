@@ -10,7 +10,8 @@ import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination } from '@/s
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/shared/subscription/types';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
-import { supabase } from '@/shared/network/supabase';
+import { isSupabaseConfigured, supabase } from '@/shared/network/supabase';
+import { observeIosSessionRefresh } from '@/shared/auth/iosSessionRefresh';
 
 export type AuthContextValue = {
   user: User | null;
@@ -119,6 +120,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
 
   // Circuit breaker for refresh cascades
   const refreshCircuitBreakerRef = useRef(createCircuitBreaker({ maxAttempts: 3, windowMs: 10000 }));
+
+  useEffect(() => {
+    if (isMockMode || !isSupabaseConfigured) return;
+    return observeIosSessionRefresh(supabase.auth);
+  }, []);
 
   useEffect(() => {
     userRef.current = user;

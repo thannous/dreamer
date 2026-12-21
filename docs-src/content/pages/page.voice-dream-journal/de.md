@@ -5,7 +5,7 @@
   "lang": "de",
   "slug": "traumtagebuch-spracheingabe",
   "title": "Traumtagebuch mit Spracheingabe | Noctalia",
-  "description": "Sprich einen Traum auf Android ein, bevor er verblasst, und bewahre einen durchsuchbaren Eintrag mit Text, Stimmung, Symbolen und Leitfragen.",
+  "description": "Sprich einen Traum auf dem iPhone und auf Android ein, bevor er verblasst, und bewahre einen durchsuchbaren Eintrag mit Text, Stimmung, Symbolen und Leitfragen.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
@@ -29,16 +29,16 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Traumtagebuch mit Spracheingabe\",\"description\":\"Sprich einen Traum auf Android ein, bevor er verblasst, und bewahre einen durchsuchbaren Eintrag mit Text, Stimmung, Symbolen und Leitfragen.\",\"url\":\"https://noctalia.app/de/traumtagebuch-spracheingabe\",\"inLanguage\":\"de\",\"dateModified\":\"2026-10-11T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Traumtagebuch mit Spracheingabe\",\"description\":\"Sprich einen Traum auf dem iPhone und auf Android ein, bevor er verblasst, und bewahre einen durchsuchbaren Eintrag mit Text, Stimmung, Symbolen und Leitfragen.\",\"url\":\"https://noctalia.app/de/traumtagebuch-spracheingabe\",\"inLanguage\":\"de\",\"dateModified\":\"2026-10-11T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Startseite\",\"item\":\"https://noctalia.app/de/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Traumtagebuch mit Spracheingabe\",\"item\":\"https://noctalia.app/de/traumtagebuch-spracheingabe\"}]} ",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Kann ich in Noctalia Träume per Sprache aufnehmen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Auf Android kannst du den Traum kurz nach dem Aufwachen erzählen und das Transkript als Eintrag in deinem Journal speichern.\"}},{\"@type\":\"Question\",\"name\":\"Kann ich schreiben, statt zu sprechen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Sprache ist hilfreich, wenn Details schnell verblassen. Noctalia unterstützt auch geschriebene Einträge zum Korrigieren oder Ergänzen.\"}},{\"@type\":\"Question\",\"name\":\"Was geschieht mit der Audioaufnahme?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Laut Datenschutzerklärung wird Audio zur Transkription verwendet, nicht dauerhaft von Noctalia gespeichert und der transkribierte Text im Journal gesichert.\"}},{\"@type\":\"Question\",\"name\":\"Bietet Noctalia Diagnosen oder Vorhersagen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nein. Noctalia dient zum Festhalten und Erkunden von Träumen. Die App bietet keine medizinische Beratung, psychologische Diagnose oder Vorhersage.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Kann ich in Noctalia Träume per Sprache aufnehmen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Auf dem iPhone und auf Android kannst du den Traum kurz nach dem Aufwachen erzählen und das Transkript als Eintrag in deinem Journal speichern.\"}},{\"@type\":\"Question\",\"name\":\"Kann ich schreiben, statt zu sprechen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Sprache ist hilfreich, wenn Details schnell verblassen. Noctalia unterstützt auch geschriebene Einträge zum Korrigieren oder Ergänzen.\"}},{\"@type\":\"Question\",\"name\":\"Was geschieht mit der Audioaufnahme?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Laut Datenschutzerklärung wird Audio zur Transkription verwendet, nicht dauerhaft von Noctalia gespeichert und der transkribierte Text im Journal gesichert.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Traumtagebuch mit Spracheingabe</h1>
 <p class="text-sm text-purple-300/70 mb-6">Aktualisiert am 11. Oktober 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Ein Traum kann Details verlieren, während du nach den richtigen Worten suchst. Mit Noctalia auf Android erzählst du zuerst, was du erinnerst, und bewahrst das Transkript als durchsuchbaren Eintrag. Die Analyse (Stimmung, Symbole, Leitfragen) und ein Bild kommen danach, wenn du sie anforderst.</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Ein Traum kann Details verlieren, während du nach den richtigen Worten suchst. Mit Noctalia auf dem iPhone und auf Android erzählst du zuerst, was du erinnerst, und bewahrst das Transkript als durchsuchbaren Eintrag. Die Analyse (Stimmung, Symbole, Leitfragen) und ein Bild kommen danach, wenn du sie anforderst.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="grid md:grid-cols-3 gap-6">
@@ -66,7 +66,7 @@
 
   <section class="grid md:grid-cols-2 gap-6">
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Nach dem Erfassen</h2><p>Der gespeicherte Eintrag kann die <a href="/de/android-traumanalyse-app" class="text-dream-salmon hover:underline">Traumanalyse</a>, Symbolsuche und Anschlussfragen unterstützen. Jeder Vorschlag bleibt eine Möglichkeit und keine vorgegebene Wahrheit.</p></div>
-    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Datenschutz in klaren Worten</h2><p>Die <a href="/de/datenschutz" class="text-dream-salmon hover:underline">Datenschutzerklärung</a> sagt, dass Audio zur Transkription genutzt und nicht dauerhaft von Noctalia gespeichert wird. Sie beschreibt außerdem Journaldaten, Anbieter und Löschrechte.</p><p class="mt-4 text-sm text-purple-200/70">Diese Seite wird vom Noctalia-Redaktionsteam geprüft; es wird keine klinische Fachperson als Gutachter genannt.</p></div>
+    <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5"><h2 class="text-2xl font-serif text-white mb-4">Datenschutz in klaren Worten</h2><p>Die <a href="/de/datenschutz" class="text-dream-salmon hover:underline">Datenschutzerklärung</a> sagt, dass Audio zur Transkription genutzt und nicht dauerhaft von Noctalia gespeichert wird. Sie beschreibt außerdem Journaldaten, Anbieter und Löschrechte.</p></div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -103,16 +103,15 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">FAQ zum Sprachjournal</h2>
     <div class="space-y-5">
-      <div><h3 class="text-white font-medium">Kann ich in Noctalia Träume per Sprache aufnehmen?</h3><p class="mt-1">Ja. Auf Android kannst du den Traum kurz nach dem Aufwachen erzählen und das Transkript als Eintrag in deinem Journal speichern.</p></div>
+      <div><h3 class="text-white font-medium">Kann ich in Noctalia Träume per Sprache aufnehmen?</h3><p class="mt-1">Ja. Auf dem iPhone und auf Android kannst du den Traum kurz nach dem Aufwachen erzählen und das Transkript als Eintrag in deinem Journal speichern.</p></div>
       <div><h3 class="text-white font-medium">Kann ich schreiben, statt zu sprechen?</h3><p class="mt-1">Ja. Sprache ist hilfreich, wenn Details schnell verblassen. Noctalia unterstützt auch geschriebene Einträge zum Korrigieren oder Ergänzen.</p></div>
       <div><h3 class="text-white font-medium">Was geschieht mit der Audioaufnahme?</h3><p class="mt-1">Laut Datenschutzerklärung wird Audio zur Transkription verwendet, nicht dauerhaft von Noctalia gespeichert und der transkribierte Text im Journal gesichert.</p></div>
-      <div><h3 class="text-white font-medium">Bietet Noctalia Diagnosen oder Vorhersagen?</h3><p class="mt-1">Nein. Noctalia dient zum Festhalten und Erkunden von Träumen. Die App bietet keine medizinische Beratung, psychologische Diagnose oder Vorhersage.</p></div>
     </div>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Mit einer Sprachnotiz beginnen</h2>
-    <p>Installiere Noctalia auf Android und erzähle morgen früh einen Traum, bevor du deine Nachrichten öffnest.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia bei Google Play installieren</a></p>
+    <p>Installiere Noctalia und erzähle morgen früh einen Traum, bevor du deine Nachrichten öffnest.</p>
+    <p class="mt-4"><!-- page:stores --></p>
   </section>
 </div>

@@ -8,8 +8,7 @@
  * The story is told on one vertical axis, top to bottom of the painting:
  *   I.   Arrival — the night opens its eyes (the sky settles from a slight zoom), the
  *        sentence arrives line by line, and when « une histoire » lands the moon
- *        answers with a halo. Raconter → Repérer → Relier then ignite as a
- *        constellation and a spark runs along the thread: the product loop itself.
+ *        answers with a halo. A single pulse invites the first entry.
  *   II.  Descent — choosing a first step tilts the camera down toward the lake; the
  *        choices rise from below. Going back reverses it.
  *   III. Plunge — committing pushes the camera into the scene while the copy
@@ -19,21 +18,12 @@
  */
 export const STORY = {
   skySettle: 2400,
-  chrome: 200,
   titleLead: 300,
   titleAccent: 620,
   moonHalo: 760,
   subtitle: 900,
-  /** First node; the next ones follow at `nodeStep`. */
-  node: 1100,
-  nodeStep: 360,
-  thread: 420,
-  spark: 1900,
-  sparkTravel: 1100,
-  privacy: 1800,
-  cta: 1250,
-  /** One soft ring around the CTA once the loop is complete. */
-  ctaInvite: 2600,
+  /** One soft ring around the CTA after the subtitle settles. */
+  ctaInvite: 1600,
   /** Once, while the user reads. Never repeats. */
   shootingStar: 3400,
 

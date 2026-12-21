@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.120.1';
 import { classifyTextError } from '../services/claude.ts';
 import { requireUser } from '../lib/guards.ts';
 import { jsonResponse } from '../lib/http.ts';

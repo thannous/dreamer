@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Traumbedeutungen: Interpretation und Symbole\",\n    \"description\": \"Traumbedeutungen verständlich erklärt: Ratgeber zu Traumsymbolen wie Fallen, Zähnen oder Verfolgung und eine einfache Methode, sie im Kontext zu deuten.\",\n    \"inLanguage\": \"de\",\n    \"url\": \"https://noctalia.app/de/blog/traumbedeutungen-interpretation-symbole\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"CollectionPage\",\n    \"name\": \"Traumbedeutungen: Interpretation und Symbole\",\n    \"description\": \"Traumbedeutungen verständlich erklärt: Ratgeber zu Traumsymbolen wie Fallen, Zähnen oder Verfolgung und eine einfache Methode, sie im Kontext zu deuten.\",\n    \"inLanguage\": \"de\",\n    \"url\": \"https://noctalia.app/de/blog/traumbedeutungen-interpretation-symbole\",\n    \"dateModified\": \"2026-10-09\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Startseite\",\n            \"item\": \"https://noctalia.app/de/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Ressourcen\",\n            \"item\": \"https://noctalia.app/de/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Traumbedeutungen\",\n            \"item\": \"https://noctalia.app/de/blog/traumbedeutungen-interpretation-symbole\"\n        }\n    ]\n}"
   ],
   "activeNav": "resources"
@@ -71,7 +71,7 @@ Du wachst auf, und ein Bild ist noch ganz scharf: eine Treppe, die nicht endet, 
 Du suchst ein bestimmtes Bild? Öffne das <a class="text-dream-salmon hover:underline" href="../guides/traumsymbole-lexikon">Lexikon der Traumsymbole</a> oder beginne mit häufigen Symbolen wie <a class="text-dream-salmon hover:underline" href="../traumsymbole/wasser">Wasser</a>, <a class="text-dream-salmon hover:underline" href="../traumsymbole/zaehne">Zähnen</a> und <a class="text-dream-salmon hover:underline" href="../traumsymbole/schlange">Schlangen</a>.
 </p>
 <p class="text-sm text-purple-200/70 leading-relaxed mt-3">
-Die Ratgeber eignen sich zum schnellen Nachschlagen im Web. Wenn du den Traum selbst festhalten möchtest, kannst du ihn mit der <a class="text-dream-salmon hover:underline" href="/de/traumlexikon-app">Traumlexikon-App</a> auf Android aufschreiben oder einsprechen und seine Symbole später in deinem Tagebuch wiederfinden.
+Die Ratgeber eignen sich zum schnellen Nachschlagen im Web. Wenn du den Traum selbst festhalten möchtest, kannst du ihn mit der <a class="text-dream-salmon hover:underline" href="/de/traumlexikon-app">Traumlexikon-App</a> aufschreiben oder einsprechen und seine Symbole später in deinem Tagebuch wiederfinden.
 </p>
 </header>
 <section class="glass-panel rounded-2xl p-6 md:p-8 mt-10 border border-dream-salmon/10" data-blog-hub-expanded="true">

@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"How does dream analysis work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia reads the dream account and suggests themes, symbols, and questions to consider. These are prompts for reflection, not a diagnosis or a single correct meaning.\"}},{\"@type\":\"Question\",\"name\":\"Are my dreams private?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Your transcripts and notes are encrypted in transit and stored securely. Voice audio is used only for transcription and is not persistently stored by Noctalia. Noctalia does not sell personal data or use targeted advertising; access is limited to you and the service providers needed to deliver the app.\"}},{\"@type\":\"Question\",\"name\":\"Can I type my dreams instead of speaking?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. If you prefer not to wake your partner or simply enjoy writing, a full text editor is available alongside voice capture.\"}},{\"@type\":\"Question\",\"name\":\"Does the app work offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You can type and save a dream without a connection. Voice transcription works offline on Android 13 or later when a compatible speech model is installed. Analysis, image generation, and server sync require a connection and resume after you reconnect.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Noctalia develops an Android dream journal for voice or text capture and guided reflection.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"en\",\"fr\",\"es\",\"de\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Record dreams by voice or text, review possible symbols and emotions, generate an optional image, and compare saved entries.\",\"operatingSystem\":\"Android\",\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Voice dream recording\",\"Text dream entry\",\"Guided reflection questions\",\"Optional dream image generation\",\"Saved-entry comparison\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"description\":\"The Android app is free to install. Google Play shows optional Noctalia Plus monthly or annual purchases available for the user's country and account.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"How does dream analysis work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia picks out themes and symbols in your dream and suggests questions to help you explore them.\"}},{\"@type\":\"Question\",\"name\":\"Are my dreams private?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Your transcripts and notes are encrypted in transit and stored securely. Voice audio is used only for transcription and is not persistently stored by Noctalia. Noctalia does not sell personal data or use targeted advertising; access is limited to you and the service providers needed to deliver the app.\"}},{\"@type\":\"Question\",\"name\":\"Can I type my dreams instead of speaking?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. If you prefer not to wake your partner or simply enjoy writing, a full text editor is available alongside voice capture.\"}},{\"@type\":\"Question\",\"name\":\"Does the app work offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You can type and save a dream without a connection. Voice transcription works offline on Android 13 or later when a compatible speech model is installed. Analysis, image generation, and server sync require a connection and resume after you reconnect.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Noctalia develops an Android dream journal for voice or text capture and guided reflection.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"en\",\"fr\",\"es\",\"de\",\"it\",\"pt-BR\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Record dreams by voice or text, review possible symbols and emotions, generate an optional image, and compare saved entries.\",\"operatingSystem\":[\"Android\",\"iOS\"],\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Voice dream recording\",\"Text dream entry\",\"Guided reflection questions\",\"Optional dream image generation\",\"Saved-entry comparison\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"description\":\"Free to install. The App Store and Google Play show the optional Noctalia Plus purchases available for your country and account.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
   ],
   "landingDreams": {
     "firstStar": {
@@ -169,9 +169,6 @@
     "title": "Hold on to",
     "accent": "your dreams.",
     "lede": "Speak or write down a dream when you wake up. Noctalia illustrates it and helps you spot the symbols that keep coming back.",
-    "iphonePending": "iPhone version coming soon",
-    "iphoneDownload": "Download for iPhone",
-    "download": "Download for Android",
     "how": "How it works",
     "excerpt": "Tonight",
     "read": "Read the dream",
@@ -245,7 +242,7 @@
       "question": "Lost, sheltered, or exploring?"
     }
   },
-  "landingAllSymbols": "Explore all 240 symbols"
+  "landingAllSymbols": "Explore all {symbolCount} symbols"
 }
 ---
 
@@ -263,11 +260,11 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="The app in six points">
                 <div><dt>Capture</dt><dd>Voice or text</dd></div>
-                <div><dt>Offline</dt><dd>Writing, plus voice on compatible Android 13+</dd></div>
+                <div><dt>Offline</dt><dd>Typing and dictation where supported</dd></div>
                 <div><dt>Analysis</dt><dd>Symbols, emotions, themes</dd></div>
                 <div><dt>Image</dt><dd>An illustration of the scene</dd></div>
                 <div><dt>Free</dt><dd>Unlimited recordings</dd></div>
-                <div><dt>Data</dt><dd>Encrypted in transit, never sold</dd></div>
+                <div><dt>Data</dt><dd>Encrypted and private</dd></div>
             </dl>
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
@@ -296,7 +293,7 @@
                 <span class="oh-index" aria-hidden="true">7:14 am</span>
                 <h2 class="oh-h2">Dream symbols dictionary</h2>
             </div>
-            <p class="oh-lede">What might it mean to fly over water? Reread your dream, then explore the 240 symbols in the dictionary with those feelings in mind.</p>
+            <p class="oh-lede">What do the symbols in your dreams mean? Pick an image and explore what it brings to mind.</p>
         </div>
 
         <!-- landing:symbols -->
@@ -357,11 +354,6 @@
                 </div>
             </details>
         </div>
-        <p class="oh-readout reveal">
-            <span class="oh-readout-item" data-local-time hidden><span class="oh-readout-label">Local time</span> <time class="oh-readout-value"></time></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Best time to write it down</span> <span class="oh-readout-value">As soon as you wake</span></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Price</span> <span class="oh-readout-value">Free, Plus optional</span></span>
-        </p>
     </section>
 
     <!-- Plans -->
@@ -390,16 +382,20 @@
                 <div class="oh-plan-head">
                     <span class="oh-plan-tag">Paid plan</span>
                     <h3>Noctalia Plus</h3>
-                    <div class="oh-plan-price">Price shown in Google Play</div>
-                    <p class="oh-plan-desc">Unlimited dreams, analyses and chat.</p>
+                    <div class="oh-plan-price">Monthly or annual subscription</div>
+                    <p class="oh-plan-desc">Your price depends on the country of your App Store or Google Play account. <a href="/en/pricing#price">Where can I see my price?</a></p>
                 </div>
                 <ul>
-                    <li>Unlimited dream analyses, each with an image</li>
-                    <li>Unlimited chat under fair use: up to 100 follow-up messages per dream</li>
-                    <li>360° synthesis at the end of a guided exploration</li>
+                    <li>Dream analyses with no monthly limit</li>
+                    <li>Up to 10 analyses and 10 illustrations in any 24 hours</li>
+                    <li aria-details="plus-fair-use">Unlimited chat<sup>*</sup></li>
+                    <li>A recap of your dream conversation, the feelings that stand out and a question to take into your day</li>
                 </ul>
                 <a href="#download" class="oh-plan-cta">View Noctalia Plus</a>
-                <p class="oh-plan-note">Google Play shows the applicable price, billing period and any eligibility before purchase.</p>
+                <details class="oh-plan-note" id="plus-fair-use">
+                    <summary>* Subject to fair use <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>Up to 100 follow-up messages per dream.</p>
+                </details>
             </div>
         </div>
     </section>
@@ -412,7 +408,7 @@
         <div class="oh-faq reveal">
             <details>
                 <summary>How does dream analysis work?</summary>
-                <p>Noctalia reads the dream account and suggests themes, symbols, and questions to consider. These are prompts for reflection, not a diagnosis or a single correct meaning.</p>
+                <p>Noctalia picks out themes and symbols in your dream and suggests questions to help you explore them.</p>
             </details>
             <details>
                 <summary>Are my dreams private?</summary>
@@ -446,9 +442,6 @@
             <div id="download" class="oh-hero-cta">
                 <!-- landing:stores -->
             </div>
-            <p class="oh-hero-note">
-                <i data-lucide="shield-check"></i> A tool for reflection, not diagnosis
-            </p>
         </div>
     </section>
 

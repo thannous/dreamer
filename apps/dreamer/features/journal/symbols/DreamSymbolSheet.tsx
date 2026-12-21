@@ -71,7 +71,7 @@ const plain = (text: string): string => text.replace(/[*_`#>]+/g, '').replace(/\
  * they open it: that opening is its birth, told once, and the confirmation is saved with
  * the dream, so every device of the account sees it.
  */
-export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
+export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose, onOpenDream }: {
   index: SymbolIndex;
   /**
    * The dream whose reading is open: its trace reads "This dream" and does not open. Null
@@ -80,6 +80,7 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
   dream: DreamAnalysis | null;
   /** The symbol to show, or null when the sheet is closed. */
   linkKey: string | null;
+  onOpenDream?: (dream: DreamAnalysis) => void;
   onSelect: (linkKey: string) => void;
   onClose: () => void;
 }) {
@@ -159,7 +160,7 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
     >
       {/* Keyed: another symbol is another page, told from its start. */}
       <SymbolPage key={`${symbol.linkKey}:${born ? 'born' : 'known'}`} symbol={symbol} index={index} dream={dream}
-        correction={correction} born={born} language={currentLang} onSelect={toCompanion} onClose={onClose} />
+        correction={correction} born={born} language={currentLang} onSelect={toCompanion} onClose={onClose} onOpenDream={onOpenDream} />
     </StandardBottomSheet>
   );
 }
@@ -169,7 +170,8 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
  * constellation page. `face` false leaves out the face and the name, for a page whose own
  * hero already shows them.
  */
-export function SymbolPage({ symbol, index, dream, born, language, onSelect, onClose, correction, face = true }: {
+export function SymbolPage({ symbol, index, dream, born, language, onSelect, onClose, onOpenDream, correction, face = true }: {
+  onOpenDream?: (dream: DreamAnalysis) => void;
   correction?: ReturnType<typeof useSymbolCorrection>;
   symbol: LinkedSymbol;
   index: SymbolIndex;
@@ -213,7 +215,9 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
   const sections: React.ReactNode[] = [];
   const openDream = (target: DreamAnalysis) => {
     onClose();
-    if (!sameDream(target, dream)) router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(target) });
+    if (sameDream(target, dream)) return;
+    if (onOpenDream) onOpenDream(target);
+    else router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(target) });
   };
   if (symbol.appearances.length > 1) {
     sections.push(<SymbolChanges key="changes" symbol={symbol} dream={dream} onOpen={openDream} />);

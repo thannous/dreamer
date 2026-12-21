@@ -95,15 +95,22 @@ const firstRunOnboardingKeys = [
   'onboarding.intro.subtitle',
   'onboarding.intro.cta',
   'onboarding.intro.example',
+  'onboarding.narrative.finish_guided',
   'onboarding.story.explore.observation',
+  'onboarding.story.skip',
+  'onboarding.story.skip_answer',
+  'onboarding.story.leave',
+  'onboarding.story.leave.title',
+  'onboarding.story.leave.message',
+  'onboarding.story.leave.stay',
+  'onboarding.story.leave.confirm',
+  'settings.onboarding_replay',
+  'settings.intro_replay',
   'recording.button.save_and_analyze',
   'recording.button.first_reading',
-  'onboarding.intro.signal.capture.title',
-  'onboarding.intro.signal.capture.body',
-  'onboarding.intro.signal.decode.title',
-  'onboarding.intro.signal.decode.body',
-  'onboarding.intro.signal.profile.title',
-  'onboarding.intro.signal.profile.body',
+  'onboarding.feature.capture.title',
+  'onboarding.feature.connect.title',
+  'onboarding.feature.explore.title',
   'onboarding.privacy.link',
   'onboarding.privacy.title',
   'onboarding.privacy.body',
@@ -265,6 +272,14 @@ describe('Recording i18n - bottom sheets', () => {
 
   it('has translations for first-run onboarding paths in all supported languages', async () => {
     expect(await untranslatedCopy(firstRunOnboardingKeys)).toEqual([]);
+  });
+
+  it.each(languages)('names the activity picker and the demo replay location in %s', async (lang: (typeof languages)[number]) => {
+    const copy = await loadTranslations(lang);
+    expect(copy['onboarding.narrative.finish_guided']).toBe(copy['onboarding.intro.cta']);
+    const message = copy['onboarding.story.leave.message'];
+    expect(message).toContain(copy['settings.title']);
+    expect(message).toContain(copy['settings.section.experience']);
   });
 
   it('states the finite guest recording cap in every language', async () => {

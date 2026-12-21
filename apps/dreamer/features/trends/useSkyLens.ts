@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamTypeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import type { DreamSky } from '@/apps/dreamer/features/trends/sky';
 import { getSkyFacets, type SkyFacet, type SkyLens } from '@/apps/dreamer/features/trends/skyFacets';
@@ -21,8 +22,8 @@ export type SkyLensView = {
   selected: string | null;
   chooseFacet: (value: string) => void;
   labelOf: (value: string) => string;
-  /** The dreams the chosen facet lights, by id; null while every star is drawn as usual. */
-  bright: ReadonlySet<number> | null;
+  /** The dreams the chosen facet lights, by identity; null while every star is drawn as usual. */
+  bright: ReadonlySet<string> | null;
   /** Names what lights the stars, so a change of it fades the light across. */
   brightKey: string;
   story: string | null;
@@ -69,7 +70,7 @@ export function useSkyLens(sky: DreamSky, { t, formatNumber, formatDate, onOpenT
   const labelOf = useCallback((value: string) => (lens === 'types'
     ? getDreamTypeLabel(value as DreamType, t)
     : getEmotionFamilyLabel(value as EmotionFamilyId, t)) ?? value, [lens, t]);
-  const bright = useMemo(() => (facet ? new Set(facet.stars.map((index) => sky.stars[index].dream.id)) : null), [facet, sky]);
+  const bright = useMemo(() => (facet ? new Set(facet.stars.map((index) => getDreamIdentityKey(sky.stars[index].dream))) : null), [facet, sky]);
   const story = useMemo(() => (facet ? tellFacet(sky, facet, labelOf(facet.value), { t, formatNumber, formatDate }) : null),
     [facet, formatDate, formatNumber, labelOf, sky, t]);
   const link = useMemo(() => (lens === 'types' && facet && onOpenType ? {

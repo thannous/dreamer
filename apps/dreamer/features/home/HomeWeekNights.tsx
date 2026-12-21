@@ -8,18 +8,15 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { getTodayDreamHref } from '@/apps/dreamer/core/dream/route';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
-import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
+import { getHomeWeekNights, type Night } from '@/apps/dreamer/features/home/weekNights';
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';
 
-const NIGHTS = 7;
 const FACE = 42;
-
-type Night = { key: string; date: Date; dream: DreamAnalysis | null; today: boolean };
 
 /**
  * The last seven nights, each one opening its dream. A night without a dream stays a quiet
@@ -30,24 +27,10 @@ export function HomeWeekNights({ dreams, now }: { dreams: DreamAnalysis[]; now: 
   const ink = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t, currentLang } = useTranslation();
   const locale = getFormattingLocale(currentLang ?? 'en');
-  const nights = useMemo<Night[]>(() => {
-    const latest = new Map<string, DreamAnalysis>();
-    for (const dream of dreams) {
-      const key = getLocalDateKey(new Date(dream.id));
-      const kept = latest.get(key);
-      if (!kept || dream.id > kept.id) latest.set(key, dream);
-    }
-    const today = new Date(now);
-    return Array.from({ length: NIGHTS }, (_, index) => {
-      // Calendar days rather than 24-hour steps: a clock change never skips or repeats a night.
-      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (NIGHTS - 1 - index), 12);
-      const key = getLocalDateKey(date);
-      return { key, date, dream: latest.get(key) ?? null, today: index === NIGHTS - 1 };
-    });
-  }, [dreams, now]);
+  const nights = useMemo(() => getHomeWeekNights(dreams, now), [dreams, now]);
 
   return (
-    <View testID={TID.Component.HomeWeek} className="gap-2 border-t border-line pb-5 pt-2">
+    <View testID={TID.Component.HomeWeek} className="gap-2 pb-5 pt-2">
       <View className="flex-row items-center justify-between gap-3">
         <Text maxFontSizeMultiplier={1.4}
           className="min-w-0 shrink font-sans-medium text-overline uppercase text-ivory-muted">
@@ -118,7 +101,7 @@ function WeekNight({ night, locale }: { night: Night; locale: string }) {
       className="flex-1 items-center gap-1.5 px-0.5">{face}</View>;
   }
   return (
-    <Pressable onPress={() => router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) })}
+    <Pressable onPress={() => router.push(getTodayDreamHref(dream))}
       accessibilityRole="button"
       accessibilityLabel={`${dayLabel}, ${dream.title?.trim() || t('weekly_recap.next.untitled')}`}
       testID={TID.Button.HomeWeekNight(night.key)}

@@ -1,6 +1,7 @@
 import { afterEach, test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
 import { injectAndroidMicrophone, voiceInputUnavailable } from '../native-voice-input';
+import { chooseReadLater } from '../dreamer-native-fixtures';
 import { nativeDismissCaptureKeyboard, nativeGuest, nativeJournal, nativeTranscript } from '../native-backend-fixtures';
 
 type VoiceFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
@@ -75,12 +76,12 @@ async function startMicrophone({ app, screen }: VoiceFixtures) {
   if (await allow.count()) await allow.tap();
 }
 
-async function expectSavedOnceAfterRestart({ app, screen, device }: VoiceFixtures, story: string) {
+async function expectSavedOnceAfterRestart({ app, screen, device, platform }: VoiceFixtures, story: string) {
   await tap(screen, 'btn.saveDream');
   const readLater = screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true });
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   await expect.poll(async () => (await readLater.count()) + (await detail.count())).toBeGreaterThan(0);
-  if (await readLater.count()) await readLater.tap();
+  if (await readLater.count()) await chooseReadLater(screen, platform);
   await nativeTranscript(screen, story);
   await nativeJournal(screen);
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true })).toHaveCount(1);
@@ -199,9 +200,19 @@ test('Dreamer native system speech recognizes a QA audio file before correction 
   if (platform === 'ios') {
     // iOS may separately request speech authorization even with microphone access.
     const speechPrompt = screen.getByText(/(?:Access Speech Recognition|Speech Recognition|reconnaissance vocale)/i, { visible: true });
-    await expect.poll(async () => (await speechPrompt.count()) > 0
-      || (await screen.getByTestId('recording-write-listening-status', { visible: true }).count()) > 0
-      || /blue lighthouse/i.test(await editor.inputValue()), { timeout: 30_000 }).toBe(true);
+    // The fallback toast can disappear before a timeout or permission cleanup.
+    // Record its first appearance for diagnosis, never as proof of speech.
+    const fallback = screen.getByTestId('text.recording.fallbackNotice', { visible: true });
+    let observedFallback = false;
+    await expect.poll(async () => {
+      if (!observedFallback && await fallback.count()) {
+        observedFallback = true;
+        await app.screenshot('native-speech-file-ios-fallback');
+      }
+      return (await speechPrompt.count()) > 0
+        || (await screen.getByTestId('recording-write-listening-status', { visible: true }).count()) > 0
+        || /blue lighthouse/i.test(await editor.inputValue());
+    }, { timeout: 30_000 }).toBe(true);
     if (await speechPrompt.count()) {
       // The owned Simulator uses French system dialogs even when the app is
       // English. Tap the observed affirmative button instead of alert guessing.

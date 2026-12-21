@@ -130,14 +130,22 @@ export const ATLAS_SIX_PAUSE = 'Pause des animations des illustrations';
 // Every painting of the page (hero, side illustration, thumbnails): its state, and for each
 // effect of the scene it shows, its channel, its texture (decoded, with visible pixels where the
 // page shows it) and its current opacity and transform.
-export function readSurfaces(names?: string[]) {
+export async function readSurfaces(names?: string[]) {
   // Canvas readback is expensive. Poll only the painting under test. Callers
   // checking reduced motion or the whole composition still inspect every one.
   const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
-  return surfaces.filter(node => !names || names.includes(node.dataset.livingSurface ?? 'hero')).map(node => {
+  const selected = surfaces.filter(node => !names || names.includes(node.dataset.livingSurface ?? 'hero')).map(node => {
     const layers = Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
       .filter(scene => getComputedStyle(scene).display !== 'none')
       .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l')));
+    const copies = layers.map(layer => Array.from(layer.querySelectorAll<HTMLImageElement>('img.slp-t')));
+    return { node, layers, copies };
+  });
+  // The engine decodes its source images, then mounts clones. Chromium can report
+  // the surface as ready before those clones have pixels. Decode every active
+  // copy before sampling all surfaces together. A broken image must still fail.
+  await Promise.all(selected.flatMap(({ copies }) => copies.flat().map(image => image.decode())));
+  return selected.map(({ node, layers, copies }) => {
     // The texture's visible pixels: as rendered now (its motion included), cut to every box that clips
     // it up to the surface (its layer, the stage on the painted frame, the frame of a thumbnail), and on
     // a masked stage (the side illustration) kept only where the painting's own alpha lets it through.
@@ -184,6 +192,9 @@ export function readSurfaces(names?: string[]) {
       channels: layers.map(layer => layer.dataset.livingChannel ?? ''),
       animationStates: node.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSAnimation).map(animation => animation.playState),
       textures: layers.map(layer => layer.querySelector<HTMLImageElement>('img.slp-t')?.currentSrc.replace(/^.*\//, '') ?? ''),
+      decoded: copies.length > 0 && copies.every(images => images.length > 0 && images.every(
+        image => image.complete && !!image.currentSrc && image.naturalWidth > 0 && image.naturalHeight > 0,
+      )),
       opaque: layers.map(layer => opaque(layer.querySelector<HTMLImageElement>('img.slp-t'))),
       frames: layers.map(layer => { const style = getComputedStyle(layer.querySelector('.slp-t')!); return style.opacity + ' ' + style.transform; }),
       // How far each texture's drawn ratio departs from its own (0: never stretched).
@@ -254,14 +265,14 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
   const message = page + ': ' + names.join(', ');
   expect(names.length, message).toBeGreaterThan(0);
   expect(new Set(names).size, message).toBe(names.length);
-  let start!: ReturnType<typeof readSurfaces>;
+  let start!: Awaited<ReturnType<typeof readSurfaces>>;
   await expect.poll(async () => {
     start = await browser.evaluate(readSurfaces, names);
     return names.map(name => {
       const surface = surfaceNamed(start, name);
-      return surface && [surface.living, surface.state];
+      return surface && [surface.living, surface.state, surface.decoded];
     });
-  }, { intervals: paintIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running']));
+  }, { intervals: paintIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running', true]));
   for (const name of names) {
     const first = surfaceNamed(start, name);
     expect(first.channels, `${page} ${name}`).toEqual(['a', 'b']);
@@ -536,6 +547,26 @@ export const NEW_SYMBOL_PACKS = [
   {"id": "stage", "slug": "etre-sur-scene", "name": "Être sur scène", "scenes": ["forgetting-your-lines-on-stage", "stage-fright-before-going-on", "performing-without-rehearsing"]},
   {"id": "clock", "slug": "horloge", "name": "Horloge", "scenes": ["arretee", "aiguilles", "clocher"]},
   {"id": "candle", "slug": "bougie", "name": "Bougie", "scenes": ["seule", "anniversaire", "ceremonie"]},
+  {"id": "christmas", "slug": "noel", "name": "Noël", "scenes": ["a-decorated-christmas-tree", "christmas-with-a-loved-one-who-has-died", "christmas-out-of-season"]},
+  {"id": "party", "slug": "fete", "name": "Fête", "scenes": ["a-party-full-of-strangers", "a-birthday-party", "nobody-comes-to-your-party"]},
+  {"id": "family", "slug": "repas-de-famille", "name": "Repas de famille", "scenes": ["a-family-meal-around-one-table", "a-relative-who-has-died-sits-at-the-table", "an-argument-during-the-family-meal"]},
+  {"id": "fireworks", "slug": "feu-d-artifice", "name": "Feu d'artifice", "scenes": ["fireworks-in-the-night-sky", "fireworks-going-off-inside-the-house", "fireworks-falling-on-you"]},
+  {"id": "cake", "slug": "gateau", "name": "Gâteau", "scenes": ["a-birthday-cake", "baking-a-cake", "a-cake-you-cannot-eat"]},
+  {"id": "alcohol", "slug": "alcool", "name": "Alcool", "scenes": ["being-drunk", "drinking-again-after-quitting", "a-drunk-relative"]},
+  {"id": "travel", "slug": "voyage", "name": "Voyage", "scenes": ["travelling-to-another-country", "travelling-by-train", "travelling-with-your-family"]},
+  {"id": "dancing", "slug": "danser", "name": "Danser", "scenes": ["dancing-with-someone", "dancing-alone", "dancing-with-someone-who-has-died"]},
+  {"id": "lottery", "slug": "gagner-au-loto", "name": "Gagner au loto", "scenes": ["winning-the-jackpot", "dreaming-of-the-winning-numbers", "someone-else-wins"]},
+  {"id": "jewelry", "slug": "bijoux", "name": "Bijoux", "scenes": ["gold-jewellery", "losing-a-piece-of-jewellery", "finding-jewellery"]},
+  {"id": "urinating", "slug": "uriner", "name": "Uriner", "scenes": ["urinating-in-public", "wetting-the-bed", "being-unable-to-stop"]},
+  {"id": "eggs", "slug": "oeufs", "name": "Œufs", "scenes": ["broken-eggs", "eggs-in-a-nest", "eggs-hatching"]},
+  {"id": "meat", "slug": "viande", "name": "Viande", "scenes": ["raw-meat", "cooking-or-grilling-meat", "buying-meat"]},
+  {"id": "insects", "slug": "insectes", "name": "Insectes", "scenes": ["insects-crawling-on-you", "insects-in-the-house", "insects-in-your-bed"]},
+  {"id": "wedding-dress", "slug": "robe-de-mariee", "name": "Robe de mariée", "scenes": ["wearing-a-wedding-dress", "a-stained-or-torn-wedding-dress", "choosing-a-wedding-dress"]},
+  {"id": "fruit", "slug": "fruits", "name": "Fruits", "scenes": ["ripe-fruit", "rotten-fruit", "picking-fruit-from-the-tree"]},
+  {"id": "cleaning", "slug": "faire-le-menage", "name": "Faire le ménage", "scenes": ["cleaning-the-house", "cleaning-someone-elses-home", "dirt-that-keeps-coming-back"]},
+  {"id": "smoking", "slug": "fumer", "name": "Fumer", "scenes": ["smoking-after-you-have-quit", "smoking-when-you-have-never-smoked", "smoking-a-cigar"]},
+  {"id": "period", "slug": "regles", "name": "Règles", "scenes": ["a-period-that-starts-unexpectedly", "a-stain-on-your-clothes", "a-period-after-the-menopause"]},
+  {"id": "bull", "slug": "taureau", "name": "Taureau", "scenes": ["a-bull-chasing-you", "a-black-bull", "bulls-loose-in-the-street"]},
 ] as const;
 
 // Cover every combination of optional questions and caveats, the longest
@@ -599,9 +630,24 @@ export function symbolLayout(path: string) {
   return parts.every(group => group?.length) ? JSON.stringify(parts) : undefined;
 }
 
+// The two localized web readings have short first-person labels, their own questions
+// and links into longer cards. Paintings stay with the original illustrated cards.
+export const guidedReadings: Record<string, { id: string; label: string; question: string; card: string }[]> = {
+  '/it/simboli/incidente.html': [
+    { id: 'car-accident-while-driving', label: 'Guidavo', question: 'Quando hai capito che dovevi frenare?', card: 'Fare un incidente in auto mentre guidi' },
+    { id: 'passeggero', label: 'Ero in auto ma non guidavo', question: 'Che cosa avresti voluto dire a chi guidava?', card: 'Essere passeggero durante l’incidente' },
+    { id: 'witnessing-an-accident', label: 'Ho visto lo scontro', question: 'Qual è stata la prima cosa che hai fatto?', card: 'Assistere a un incidente stradale altrui' },
+  ],
+  '/es/simbolos/arbol.html': [
+    { id: 'large-healthy-tree', label: 'Era enorme', question: '¿Qué veías desde debajo de sus ramas?', card: 'Árbol grande y saludable' },
+    { id: 'arbol-caido', label: 'Se cayó', question: '¿Qué hiciste al verlo caer?', card: 'Soñar que un árbol se cae' },
+    { id: 'arbol-cortado', label: 'Alguien lo cortó', question: '¿Querías que esa persona se detuviera?', card: 'Soñar que alguien corta un árbol' },
+  ],
+};
+
 // Read the page a visitor actually opened, plus all published translations.
 // A detached translation never runs its scripts or requests its artwork.
-async function readPackContent(paths: string[]) {
+async function readPackContent({ paths, guided }: { paths: string[]; guided: typeof guidedReadings }) {
   const words = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const flat = (node: Element | null) => words(node).replace(/\s+/g, '');
   return Promise.all(paths.map(async path => {
@@ -614,8 +660,20 @@ async function readPackContent(paths: string[]) {
     const inputs = Array.from(doc.querySelectorAll<HTMLInputElement>('.atlas-scene-input'));
     const cards = Array.from(doc.querySelectorAll('#variations .variation-card'));
     const readings = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-reflection .atlas-scene-result'));
-    const choices = inputs.map(input => {
+    const choices = inputs.map((input, index) => {
       const title = words(doc.querySelector('label[for="' + input.id + '"] .atlas-scene-label'));
+      const expected = guided[path]?.[index];
+      if (expected) {
+        const result = readings.filter(node => node.dataset.scene === input.value);
+        const link = result[0]?.querySelector<HTMLAnchorElement>('.atlas-link');
+        const target = doc.getElementById('variante-' + expected.id);
+        const complete = result.length === 1 && title === expected.label &&
+          words(result[0].querySelector('.atlas-scene-question')) === expected.question &&
+          !!words(result[0].querySelector('.atlas-scene-excerpt')) &&
+          !!target && cards.includes(target) && link?.hash === '#' + target.id &&
+          words(target.querySelector('h3')) === expected.card && !!words(target.querySelector('p'));
+        return [input.value, input.checked, complete];
+      }
       const card = cards.find(node => words(node.querySelector('h3')) === title);
       const text = card && flat(card.querySelector('p'));
       const matches = readings.filter(node => node.dataset.scene === input.value);
@@ -634,7 +692,8 @@ async function readPackContent(paths: string[]) {
     // Validate each placement independently, including the final download.
     const actions = Array.from(doc.querySelectorAll('.atlas-actions'), group =>
       Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), link => ({
-        href: link.getAttribute('href') ?? '', labelled: !!words(link),
+        href: link.getAttribute('href') ?? '',
+        labelled: !!(words(link) || link.querySelector<HTMLImageElement>('img.store-badge')?.alt.trim()),
         web: link.classList.contains('symbol-webapp-cta'), primary: link.classList.contains('atlas-primary'),
       })));
     return {
@@ -749,12 +808,14 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
   const all = [{ lang: 'fr', title: page.name, path: french }, ...pages];
   const scenes = page.scenes.flatMap(id => ['scene-' + id, 'scene-' + id + '-expanded']);
   const paths = all.map(p => p.path);
-  const content = await browser.evaluate(readPackContent, paths);
+  const content = await browser.evaluate(readPackContent, { paths, guided: guidedReadings });
   for (const [index, { lang, title, path }] of all.entries()) {
     const text = content[index];
     expect([text.lang.toLowerCase(), text.title, text.meaning], path).toEqual([lang, title, true]);
     expect(text.canonical, path).toBe('https://noctalia.app' + path.replace(/\.html$/, ''));
-    expect(text.surfaces?.map(surface => surface.name).sort(), path).toEqual(['hero', 'plate', ...scenes].sort());
+    const guided = guidedReadings[path];
+    const paintings = guided ? page.scenes.map(id => 'scene-' + id + '-expanded') : scenes;
+    expect(text.surfaces?.map(surface => surface.name).sort(), path).toEqual(['hero', 'plate', ...paintings].sort());
     for (const { name, variants } of text.surfaces) {
       if (name === 'hero') expect(variants.map(v => v.view).sort(), path).toEqual(['landscape', 'portrait']);
       else expect(variants.length, path).toBeGreaterThan(0);
@@ -766,7 +827,14 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
     expect(text.actions.length, path).toBe(2);
     for (const [placement, links] of text.actions.entries()) {
       const calls = links.filter(link => link.primary && !link.web);
-      expect(calls.length, path).toBe(1);
+      // The inline action can be a guide. Every download offers both stores,
+      // including when the page is read without running the site script.
+      const guide = placement === 0 && calls.some(link => link.href.startsWith('/'));
+      expect(calls.length, path).toBe(guide ? 1 : 2);
+      if (!guide) {
+        expect(calls.map(link => new URL(link.href).hostname).sort(), path)
+          .toEqual(['apps.apple.com', 'play.google.com']);
+      }
       if (placement === 1) expect(links.filter(link => link.web).length, path).toBe(1);
       for (const { href, labelled, web, primary } of links) {
         expect(labelled, path).toBe(true);
@@ -774,7 +842,9 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
         if (web) {
           expect([url.origin, url.pathname, url.searchParams.get('utm_content')], path)
             .toEqual(['https://dream.noctalia.app', '/', page.id]);
-        } else if (primary && (placement === 1 || !href.startsWith('/'))) {
+        } else if (primary && !guide && url.hostname === 'apps.apple.com') {
+          expect(href, path).toBe('https://apps.apple.com/app/id6805876363');
+        } else if (primary && !guide) {
           expect([url.origin, url.pathname, url.searchParams.get('id')], path)
             .toEqual(['https://play.google.com', '/store/apps/details', 'com.tanuki75.noctalia']);
         } else {
@@ -784,7 +854,8 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
         }
       }
     }
-    expect(text.choices, path).toEqual(page.scenes.map((scene, i) => [scene, i === 0, true]));
+    const expectedChoices = guided ? guided.map(scene => scene.id) : page.scenes;
+    expect(text.choices, path).toEqual(expectedChoices.map((scene, i) => [scene, i === 0, true]));
     expect(text.portraitWidth, path).toBeGreaterThanOrEqual(780);
     expect(text.portrait, path).toContain('/' + page.id + '/portrait-');
     expect(text.wide, path).toContain('/' + page.id + '/hero-');
@@ -808,7 +879,15 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
       const localized = await browser.evaluate(readAtlasSix);
       expect(localized.src).toContain('/' + page.id + '/' + (viewport.width === 390 ? 'portrait-' : 'hero-'));
       expect(localized.overflow).toBe(false);
-      expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
+      const first = guidedReadings[path]?.[0];
+      const selected = await browser.evaluate(readSixScene);
+      if (first) {
+        expect(selected.checked).toBe(first.id);
+        expect(selected.shown.map(row => [row.scene, row.inReading])).toEqual([[first.id, true]]);
+        expect(selected.shown[0].text.startsWith(first.question.replace(/\s+/g, ''))).toBe(true);
+      } else {
+        expectSixScene(selected, page.scenes[0]);
+      }
     }
   }
   return paths;

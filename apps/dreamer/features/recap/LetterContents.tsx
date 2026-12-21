@@ -10,14 +10,16 @@ import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatti
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
+import { DreamPages } from '@/apps/dreamer/features/journal/ui/DreamPages';
 import { designPrint } from '@/apps/dreamer/features/trends/monthlyPrint';
 import { PrintArtwork } from '@/apps/dreamer/features/trends/PrintArtwork';
 import { useSkyVisible } from '@/apps/dreamer/features/trends/useSkyVisible';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
 import { letterDreams, letterSections } from './letterReading';
-import { saveMoonReply, type MoonLetter } from './moonLetterService';
+import { MOON_REPLY_LIMIT as REPLY_LIMIT, saveMoonReply, type MoonLetter } from './moonLetterService';
 
 function DreamSource({ dream }: { dream: DreamAnalysis }) {
   const { t } = useTranslation();
@@ -61,6 +63,8 @@ function Passage({ children }: React.PropsWithChildren) {
 
 function Reply({ letter, owner }: { letter: MoonLetter; owner: string }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { formatNumber } = useLocaleFormatting();
   const [saved, setSaved] = useState(letter.reply ?? '');
   const [text, setText] = useState(saved);
   const [state, setState] = useState<'idle' | 'saving' | 'error' | 'saved'>('idle');
@@ -81,10 +85,17 @@ function Reply({ letter, owner }: { letter: MoonLetter; owner: string }) {
   return (
     <View className="gap-3 border-t border-line pt-5">
       <Text accessibilityRole="header" className="font-serif text-xl text-ivory">{t('moon_letter.reply')}</Text>
-      <TextInput testID="moon.reply.input" multiline maxLength={1200} textAlignVertical="top"
+      <TextInput testID="moon.reply.input" multiline maxLength={REPLY_LIMIT} textAlignVertical="top"
+        placeholder={t('moon_letter.prompt')} placeholderTextColor={colors.textSecondary}
         className="min-h-[116px] rounded-[16px] border border-line bg-ink-card p-4 font-serif text-body text-ivory"
         accessibilityLabel={t('moon_letter.reply')} value={text} editable={state !== 'saving'}
         onChangeText={value => { setText(value); setState('idle'); }} />
+      {text.length >= REPLY_LIMIT - 100 ? (
+        <Text testID="moon.reply.length" accessibilityLiveRegion="polite" className="text-right font-sans text-caption text-champagne-on">
+          {t(text.length === REPLY_LIMIT ? 'recording.length.reached' : 'recording.length.near',
+            { count: formatNumber(text.length), max: formatNumber(REPLY_LIMIT) })}
+        </Text>
+      ) : null}
       <Text className="font-sans text-caption text-ivory-muted">{t('moon_letter.private')}</Text>
       <Pressable accessibilityRole="button" testID="moon.reply.save" onPress={save}
         disabled={unchanged || state === 'saving'} accessibilityState={{ busy: state === 'saving', disabled: unchanged || state === 'saving' }}
@@ -128,6 +139,9 @@ export function LetterContents({ letter, owner, lastReply }: { letter: MoonLette
           {sources.map(dream => <DreamSource key={dream.id} dream={dream} />)}
         </Passage>
       ))}
+      <Text className="font-sans text-caption text-ivory-muted">
+        {t('moon_letter.footer', { count: letter.dreamCount })}
+      </Text>
       <Reply owner={owner} letter={letter} />
       {print ? (
         <Passage>
@@ -137,6 +151,12 @@ export function LetterContents({ letter, owner, lastReply }: { letter: MoonLette
           </View>
           <Text className="text-center font-sans-medium text-overline uppercase text-ivory-muted">{t('moon_letter.print')}</Text>
         </Passage>
+      ) : null}
+      {entries.length ? (
+        <View className="gap-3">
+          <Text accessibilityRole="header" className="text-center font-serif text-xl text-ivory">{t('moon_letter.dreams')}</Text>
+          <DreamPages id="moon.dreams" dreams={entries} />
+        </View>
       ) : null}
     </View>
   );

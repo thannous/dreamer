@@ -12,7 +12,7 @@ module.exports = {
   // Preserve the Jest 29 file selection; CLI node:test .cjs files have their own runner.
   testMatch: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[jt]s?(x)'],
   // Keep Jest's haste map focused on application trees that actually contain tests.
-  // Script tests run in the separate, transform-free Node project.
+  // JavaScript script tests run in the separate Node project.
   roots: [
     '<rootDir>/app',
     '<rootDir>/apps/dreamer',
@@ -36,7 +36,7 @@ module.exports = {
     '^.+\\.txt$': '<rootDir>/tests/jest/text-asset-transformer.js',
   },
   transformIgnorePatterns: (preset.transformIgnorePatterns ?? []).map((pattern) =>
-    pattern.replace('(.pnpm|react-native', '(.pnpm|.deno|remend|mdast-util-|micromark|unist-util-|decode-named-character-reference|character-entities|culori|devlop|react-native')
+    pattern.replace('(.pnpm|react-native', '(.pnpm|.deno|cross-spawn/|path-key/|remend|mdast-util-|micromark|unist-util-|decode-named-character-reference|character-entities|culori|devlop|react-native')
   ),
   moduleNameMapper: {
     ...(preset.moduleNameMapper ?? {}),

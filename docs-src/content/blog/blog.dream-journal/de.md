@@ -73,7 +73,7 @@
   <div class="prose prose-invert prose-purple max-w-none text-gray-300 leading-relaxed space-y-4">
     <p><strong>Kurz gesagt:</strong> Notiere deinen Traum, bevor du aufstehst, auch wenn nur ein Bild übrig ist, eine Woche lang jeden Morgen. Regelmäßigkeit zählt mehr als Länge.</p>
     <ul><li><strong>Beim Aufwachen:</strong> liegen bleiben und den Traum noch einmal durchgehen.</li><li><strong>Was notieren:</strong> Ort, Personen, Handlung, Gefühl.</li><li><strong>Nach sieben Nächten:</strong> nachlesen, was wiederkehrt.</li></ul>
-    <p>Mit dem <a class="text-dream-salmon hover:underline" href="/de/traumtagebuch-spracheingabe">Traumtagebuch mit Spracheingabe für Android</a> sprichst du einen Traum direkt nach dem Aufwachen ein: Er wird transkribiert und gespeichert, sodass du ihn neben den anderen nachlesen kannst.</p>
+    <p>Mit dem <a class="text-dream-salmon hover:underline" href="/de/traumtagebuch-spracheingabe">Traumtagebuch mit Spracheingabe</a> sprichst du einen Traum direkt nach dem Aufwachen ein: Er wird transkribiert und gespeichert, sodass du ihn neben den anderen nachlesen kannst.</p>
   </div>
 </section>
 

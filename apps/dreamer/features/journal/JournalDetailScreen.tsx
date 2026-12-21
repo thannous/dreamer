@@ -17,12 +17,15 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
+import { JournalEditActions } from '@/apps/dreamer/features/journal/ui/JournalEditActions';
 import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
-import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { BOOK_MEASURE, BookOrnament, BookProse, BookSectionMark } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { MetadataChoice } from '@/apps/dreamer/features/journal/ui/MetadataChoice';
 import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
-import { CollapsibleStory } from '@/apps/dreamer/features/journal/ui/CollapsibleStory';
-import { JournalCoverPlate } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
+import { journalAppearance, journalCoverHeight, journalPlateLayout } from './ui/journalAppearance';
+import { JournalReadingLayout } from './ui/JournalReadingLayout';
+import { JournalCoverHeading } from './ui/JournalCoverHeading';
+import { JournalCoverPlate, JournalStatusBar } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
 import { JournalEditLink } from '@/apps/dreamer/features/journal/ui/JournalEditLink';
 import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
@@ -31,12 +34,13 @@ import {
   JournalPageTurner, JournalSpreadLeaf, useJournalPageLaidOut, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
 } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { StaleAnalysisBanner } from '@/apps/dreamer/features/journal/ui/StaleAnalysisBanner';
-import { DreamStarLink, READING_SEAL_SCALE, SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
+import { DreamStarLink, READING_SEAL_SCALE, SavedDreamMoment, useJournalSeal, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
 import { useSealSurfaceEntrance } from '@/apps/dreamer/features/journal/ui/DreamSealSurface';
 import { CoverFlight } from '@/apps/dreamer/features/journal/story/CoverFlight';
-import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_HEADING_GAP, SEAL_MEASURES, SEAL_NAME_TOP, sealTextScales, sealTitleBlockHeight } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { SEAL_GOLD, SEAL_HEADING_GAP, SEAL_MEASURES, SEAL_NAME_TOP, sealTextScales, sealTitleBlockHeight } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { WrittenTitle } from '@/apps/dreamer/features/journal/story/WrittenTitle';
 import { DreamPaintedArtwork } from '@/apps/dreamer/features/journal/story/DreamPaintedArtwork';
 import { DreamPaintingWait } from '@/apps/dreamer/features/journal/story/DreamPaintingWait';
@@ -82,7 +86,7 @@ import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact'
 import { blurActiveElement } from '@/shared/platform/accessibility';
 import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
 import { trackProductEvent } from '@/shared/analytics/analytics';
-import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
+import { useJournalReview } from './useJournalReview';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
@@ -101,7 +105,7 @@ import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/fres
 import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType } from '@/shared/network/errors';
-import { QuotaError } from '@/apps/dreamer/features/quota/errors';
+import { QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
 import { getDreamImageVersion, getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,
@@ -135,6 +139,7 @@ import React, { memo, useCallback, useEffect, useEffectEvent, useLayoutEffect, u
 import {
   ActivityIndicator,
   Alert,
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
@@ -299,7 +304,12 @@ const PINNED_SEAL_APPROACH = 48;
  * the reader scrolls back up a little, and leaves when the reading goes on or the running
  * head is in sight again.
  */
-function JournalReturnTab({ top, onPress }: { top: number; onPress: () => void }) {
+function JournalReturnTab({ top, introTop, introHeight, onPress }: {
+  top: number;
+  introTop: number;
+  introHeight: number | null;
+  onPress: () => void;
+}) {
   const scrollY = useHeaderScrollY();
   const reduced = useReducedMotion();
   const { t } = useTranslation();
@@ -327,11 +337,18 @@ function JournalReturnTab({ top, onPress }: { top: number; onPress: () => void }
     wanted.set(next);
     // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
     shown.set(withTiming(next, { duration: DURATION.fast, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
-    scheduleOnRN(setReachable, next === 1);
   });
 
+  // Keep the gesture's intent while the heading passes. Its measured position can
+  // change without another scroll event, for example when the font size changes.
+  const clearance = useDerivedValue(() => returnTabVisibility(top, introTop - scrollY.get(), introHeight));
+  useAnimatedReaction(() => wanted.get() === 1 && clearance.get() === 1,
+    (available, previous) => {
+      if (available !== previous) scheduleOnRN(setReachable, available);
+    });
+
   const tab = useAnimatedStyle(() => ({
-    opacity: shown.get(),
+    opacity: shown.get() * clearance.get(),
     transform: [{ translateY: reduced ? 0 : interpolate(shown.get(), [0, 1], [-6, 0]) }],
   }));
 
@@ -357,9 +374,17 @@ function ArrivalLater({ play, ready, children }: { play: boolean; ready: boolean
   return <Reveal key={ready ? 'named' : 'naming'} delay={ready ? 120 : ARRIVAL_NOT_YET} distance={6}>{children}</Reveal>;
 }
 
+// Each page mounts only the sheets it opens. Keep the host for its dismissal animation
+// and pass the current element through, including any new image or action on reopening.
+function OnDemandSheet({ children }: { children: React.ReactElement<{ visible: boolean }> }) {
+  const [opened, setOpened] = useState(false);
+  if (!opened && children.props.visible) setOpened(true);
+  return opened ? children : null;
+}
+
 export function JournalDetailScreen() {
-  const route = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[];
-    recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; share?: string; edit?: string; fromTrendsPreview?: string }>();
+  const route = useLocalSearchParams<{ id: string; returnTo?: string; fromSky?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[];
+    recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; share?: string; edit?: string; fromTrendsPreview?: string; storyY?: string }>();
   // Arriving from the capture seal, the page has its own ceremony: it does not also fall shut.
   const [arrivedFromSeal] = useState(() => isJournalSavedConfirmationParam(route.saved));
   const { user } = useAuth();
@@ -370,7 +395,7 @@ export function JournalDetailScreen() {
   // scroll on arrival, opens on its saved moment, or shows a reading under way, none of which its
   // likeness draws; nor on the web, where a wheel would scroll the page hidden beneath it.
   // On iOS the constellation sheet has already previewed the dream, so open the readable page.
-  const [opensOnLikeness] = useState(() => Platform.OS !== 'web' && !arrivedFromSeal && !route.recall
+  const [opensOnLikeness] = useState(() => Platform.OS !== 'web' && !arrivedFromSeal && !route.recall && !route.storyY
     && !(Platform.OS === 'ios' && route.fromTrendsPreview === '1')
     && !route.autoAnalyze && !route.analyzeAfterPurchase && !route.share && route.edit !== '1' && dream?.analysisStatus !== 'pending'
     && !shouldOfferSavedDreamAnalysis({
@@ -397,6 +422,31 @@ export function JournalDetailScreen() {
       folio: index >= 0 ? pages.length - index : undefined,
     };
   }, [dream, dreams]);
+  // The stack keeps the exact opening screen, including its scroll position.
+  // Visiting a star has already dismissed this stack entry, so popping the
+  // restored reading would loop back to the sky. A capture ends in the Journal.
+  const exitReading = useCallback(() => {
+    if (!arrivedFromSeal && route.fromSky !== '1' && router.canGoBack()) {
+      router.back();
+      return;
+    }
+    const destination = arrivedFromSeal ? 'journal' : route.returnTo;
+    if (destination === 'home') router.dismissTo('/(tabs)');
+    else if (destination === 'trends') router.dismissTo('/(tabs)/statistics');
+    else router.dismissTo('/(tabs)/journal');
+  }, [arrivedFromSeal, route.fromSky, route.returnTo]);
+  // The restored page sits above the sky. Android Back must leave the book
+  // through the same exit as its arrow, even before the page has been drawn.
+  const readingFocused = useOnScreen();
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !readingFocused || route.fromSky !== '1') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      exitReading();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [exitReading, readingFocused, route.fromSky]);
+
   // Turning a page stays on this screen: the page's own arrival and offers do not follow it.
   const turnTo = useCallback((target: DreamAnalysis) => {
     router.setParams({
@@ -404,27 +454,31 @@ export function JournalDetailScreen() {
       remoteId: target.remoteId != null ? String(target.remoteId) : undefined,
       clientRequestId: target.clientRequestId || undefined,
       saved: undefined, recall: undefined, autoAnalyze: undefined, share: undefined, edit: undefined,
-      analyzeAfterPurchase: undefined, analysisOwnerId: undefined, fromTrendsPreview: undefined,
+      analyzeAfterPurchase: undefined, analysisOwnerId: undefined, fromTrendsPreview: undefined, storyY: undefined,
     });
   }, []);
   // Held here, above the turner: once the dream leaves the store, the page is no longer
   // under it and mounts afresh, forgetting it was deleting.
   const [deleting, setDeleting] = useState(false);
+  const onAnalysisRead = useJournalReview(dreams, opensOnLikeness && Boolean(dream?.transcript?.trim()), deleting || !dream);
   const content = <JournalDetailContent key={JSON.stringify([user?.id, route.id, route.remoteId, route.clientRequestId])}
-    dream={dream} folio={neighbours.folio} onDeletingChange={setDeleting} />;
+    dream={dream} folio={neighbours.folio} storyY={route.storyY} onExit={exitReading} onDeletingChange={setDeleting} onAnalysisRead={onAnalysisRead} />;
   // The dream is gone before router.replace lands: the plain ground for those few frames,
   // not the "not found" page.
   if (!dream && deleting) return <View className="flex-1 bg-ink" />;
   return dream
     ? <JournalPageTurner dream={dream} newer={neighbours.newer} older={neighbours.older} folio={neighbours.folio} tonight
-      hint={!arrivedFromSeal} opensOnLikeness={opensOnLikeness} onTurn={turnTo}>{content}</JournalPageTurner>
+      hint={!arrivedFromSeal} opensOnLikeness={opensOnLikeness} onTurn={turnTo} onExit={exitReading}>{content}</JournalPageTurner>
     : content;
 }
 
-const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, onDeletingChange }: {
+const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, storyY, onExit, onDeletingChange, onAnalysisRead }: {
+  storyY?: string;
+  onExit: () => void;
+  onAnalysisRead: () => void;
   dream?: DreamAnalysis; folio?: number; onDeletingChange?: (deleting: boolean) => void;
 }) {
-  const { id, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam, edit: editParam } = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string }>();
+  const { id, returnTo, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam, edit: editParam } = useLocalSearchParams<{ id: string; returnTo?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string }>();
   const recallRequested = isJournalSavedConfirmationParam(recallParam);
   const firstGuestAutoAnalysis = autoAnalyzeParam === 'firstGuest';
   const hasAutoAnalysisIntent = autoAnalyzeParam === '1' || firstGuestAutoAnalysis;
@@ -515,7 +569,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     applyDreamCategorization,
   } = useDreamsActions();
   const { user } = useAuth();
-  const { colors, shadows, mode } = useTheme();
+  const { colors, shadows, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
   const insets = useSafeAreaInsets();
   const windowSize = useContentWindow();
   const sideGutters = useSideGutters();
@@ -524,7 +579,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const spread = useJournalSpread();
   const spreadOpen = spread !== null;
   const { compact: compactTextScale, title: titleTextScale } = sealTextScales(windowSize.fontScale);
-  const metadataTextStyle = { fontSize: 14 * compactTextScale, lineHeight: 20 * compactTextScale };
   // Starts as the window: a page that fills it is not drawn again when its layout says the same.
   const [coverViewport, setCoverViewport] = useState(() => ({ width: windowSize.width, height: windowSize.height }));
   const [readingActionVisible, setReadingActionVisible] = useState(false);
@@ -536,9 +590,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const viewportHeight = coverViewport.height;
   const navigationHeight = insets.top + SEAL_NAME_TOP;
   const readingHeadPadding = navigationHeight - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP;
-  // A page with its illustration opens on it as a plate filling the screen; the dream's
-  // name is set at its foot, at its own measured height (including enlarged native text).
-  const coverHeight = viewportHeight;
+  // On a single leaf, leave room for the first lines of the story below its painting.
+  const coverHeight = journalCoverHeight(viewportHeight, spreadOpen);
+  const plate = journalPlateLayout(coverHeight, coverIntroHeight, insets.top, ink.light);
   // The illustration lies a little deeper than the page and drifts as it scrolls; on the
   // left-hand page of two facing pages it holds still beside the reading.
   const coverTravel = spreadOpen ? 0 : Math.round(coverHeight * 0.06);
@@ -595,7 +649,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [imageErrorNeedsSubscription, setImageErrorNeedsSubscription] = useState(false);
 
   const trackedAnalysisResultRef = useRef<string | null>(null);
-  const storeReviewAfterLeaveRef = useRef(false);
 
   useEffect(() => {
     if (isShareModalVisible) {
@@ -607,6 +660,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     canAnalyzeNow,
     canAnalyze,
     canGenerateImageNow,
+    refreshSubscription,
     tier,
     usage,
     loading: quotaLoading,
@@ -801,7 +855,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const readingActionThreshold = Math.max(1, readingContentTop - viewportHeight + Math.min(144, viewportHeight * 0.2));
   const updateReadingChrome = useCallback((offsetY: number) => {
     setReadingActionVisible(offsetY >= readingActionThreshold);
-  }, [readingActionThreshold]);
+  }, [readingActionThreshold, setReadingActionVisible]);
   // Continuous offsets stay on the UI runtime. Only crossing the dock's threshold
   // changes React state; a long scroll never schedules a JS update per frame.
   // Rotation, text scaling and measured content move the threshold without a scroll
@@ -817,6 +871,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     },
   });
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
+  const resumeFromStar = useRef(Number(storyY));
   const leftPageScrollRef = useRef<ScrollViewInstance | null>(null);
   const editingStoryInputRef = useRef<TextInputInstance | null>(null);
   const recallInputRef = useRef<TextInputInstance | null>(null);
@@ -977,8 +1032,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     void trackProductEvent('analysis_result_viewed', {
       source: isOnboardingResult ? 'recording_flow' : 'journal_detail',
     });
-    storeReviewAfterLeaveRef.current = true;
-    void recordStoreReviewAnalysisRead();
+    onAnalysisRead();
     if (onboardingState.completionReason === 'analyze') {
       void trackProductEvent(
         'first_value_viewed',
@@ -992,13 +1046,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         // safely on the next launch.
       });
     }
-  }, [analysisState.isAnalyzed, dream, onboardingState, transitionOnboarding]);
-  // Ask once the person leaves a reading they have just seen, not while reading it.
-  useEffect(() => () => {
-    if (storeReviewAfterLeaveRef.current) {
-      void requestStoreReviewIfDue({ kind: 'analysis_read' });
-    }
-  }, []);
+  }, [analysisState.isAnalyzed, dream, onAnalysisRead, onboardingState, transitionOnboarding]);
   const reflectionJourney = useMemo(
     () => getReflectionJourney(dream, analysisRecoveryClock, { tier }),
     [analysisRecoveryClock, dream, tier]
@@ -1267,8 +1315,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     finishEditing();
   }, [finishEditing]);
 
+  // A legacy entry without a story can still be renamed.
+  const storyCleared = isEditing && !editableTranscript.trim() && Boolean(dream?.transcript?.trim());
+
   const handleSave = useCallback(async () => {
-    if (!dream) return;
+    if (!dream || storyCleared) return;
 
     const normalizedTitle = editableTitle.trim() || dream.title;
     const normalizedTheme = editableTheme.trim() || dream.theme;
@@ -1323,7 +1374,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       const addedWords = countStoryWords(normalizedTranscript) - countStoryWords(start);
       if (addedWords > 0) recordBadgeEvent({ type: 'narrative_enriched', dream: updatedDream, addedWords });
     }
-  }, [dream, editableTitle, editableTheme, editableDreamType, editableTranscript, finishEditing, formatNumber, t, updateDream]);
+  }, [dream, editableTitle, editableTheme, editableDreamType, editableTranscript, storyCleared, finishEditing, formatNumber, t, updateDream]);
 
   const handlePickImage = useCallback(async () => {
     if (!dream || isAnalysisLocked) return;
@@ -1632,21 +1683,30 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     });
   }, [dream, generateDreamImage, illustrationAccess.allowed, illustrationAccess.bundledRequestId, t, user]);
 
-  const leaveDream = useCallback((destination: 'journal' | 'sky') => {
+  const leaveDream = useCallback((destination: 'back' | 'journal' | 'sky') => {
     autoAnalysisHandledRef.current = true;
     const leave = () => {
       if (destination === 'sky' && dream) {
         const { id: star, ...identity } = getDreamRouteParams(dream);
         // Return to the tab stack under the dream. Pushing a new stack would
         // keep another live sky (and all its stars) for every recorded dream.
-        router.dismissTo({ pathname: '/(tabs)/statistics', params: { star, ...identity } });
+        // A newly saved page has its own layout. Return to the regular page, without replaying the seal.
+        const y = opensOnSavedMoment ? 0 : Math.max(0, Math.round(readingScrollOffset.get()));
+        router.dismissTo({ pathname: '/(tabs)/statistics', params: {
+          star, ...identity, ...(y > 0 ? { storyY: String(y) } : {}),
+          ...(returnTo === 'home' ? { storySource: 'home' } : {}),
+        } });
         return;
       }
-      // Reuse the journal beneath this detail, preserving its filters and scroll.
-      router.dismissTo('/(tabs)/journal');
+      // A pending analysis can also reappear during an ordinary reading. Only the
+      // explicit “Return to journal” action overrides the route's back destination.
+      if (destination === 'journal') router.dismissTo('/(tabs)/journal');
+      else onExit();
     };
     // Epilogue: leaving a just-captured dream for the journal lets its card glow once there.
-    if (destination === 'journal' && dream && opensOnSavedMoment) markDreamStoryEpilogue(getDreamIdentityKey(dream));
+    if (dream && opensOnSavedMoment && (destination === 'journal' || (destination === 'back' && !returnTo))) {
+      markDreamStoryEpilogue(getDreamIdentityKey(dream));
+    }
     const pending = onboardingState.pendingRecordingIntent;
     if (dream && pending?.savedDreamId === dream.id && pending.phase === 'analysis_confirmation') {
       void transitionOnboarding({ type: 'CLEAR_PENDING_INTENT' }).catch(() => {
@@ -1655,8 +1715,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       return;
     }
     leave();
-  }, [dream, onboardingState.pendingRecordingIntent, opensOnSavedMoment, transitionOnboarding]);
-  const handleBackPress = useCallback(() => leaveDream('journal'), [leaveDream]);
+  }, [dream, onExit, onboardingState.pendingRecordingIntent, opensOnSavedMoment, readingScrollOffset, returnTo, transitionOnboarding]);
+  const handleBackPress = useCallback(() => leaveDream('back'), [leaveDream]);
   const openStar = useCallback(() => leaveDream('sky'), [leaveDream]);
 
   const handleJourneyPress = useCallback(() => {
@@ -1669,7 +1729,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   }, [dream, reflectionJourney.primary.resume]);
 
   const showAnalysisNotice = useCallback(
-    (title: string, message: string, tone: AnalysisNotice['tone'] = 'info', retryable = false) => {
+    (title: string, message: string, tone: AnalysisNotice['tone'] = 'info', retryable: AnalysisNotice['retryable'] = false) => {
       const notice = { title, message, tone, retryable };
       setLastAnalysisNotice(notice);
       setAnalysisNotice(notice);
@@ -1740,15 +1800,33 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     router.push('/settings?section=account&auth=signup');
   }, []);
 
+  const showActivationPending = useCallback(() => {
+    showAnalysisNotice(
+      t('subscription.paywall.activation_pending.title'),
+      t('journal.detail.verify_plus'),
+      'warning',
+      'verifyPlus'
+    );
+  }, [showAnalysisNotice, t]);
+
+  // A retry checks the existing subscription. Only the server can confirm Plus.
+  const verifyPlus = useCallback(() => refreshSubscription().catch(() => null).then((access) => {
+    if (access?.serverConfirmed && access.isActive && access.tier === 'plus') return true;
+    showActivationPending();
+    return false;
+  }), [refreshSubscription, showActivationPending]);
+
   const runAnalyze = useCallback(
-    (replaceImage: boolean, skipAllowanceCheck = false, resumePending = false): Promise<void> => {
-      const canObservePending = resumePending && isAnalysisPending && !isAnalyzing;
+    (replaceImage: boolean, skipAllowanceCheck = false, retry: AnalysisNotice['retryable'] = false): Promise<void> => {
+      const canObservePending = retry === true && isAnalysisPending && !isAnalyzing;
       if (!dream || (isAnalysisLaunchBlocked && !canObservePending) || analysisLaunchInFlightRef.current) return Promise.resolve();
       // Lock synchronously, including the asynchronous quota check and consent.
       analysisLaunchInFlightRef.current = true;
-      const consented = skipAllowanceCheck || isResumableAnalysisRequest(dream)
-        ? requestAiConsent(t)
-        : ensureAnalyzeAllowed().then((allowed) => allowed && requestAiConsent(t));
+      const consented = retry === 'verifyPlus'
+        ? verifyPlus().then((allowed) => allowed && requestAiConsent(t))
+        : skipAllowanceCheck || isResumableAnalysisRequest(dream)
+          ? requestAiConsent(t)
+          : ensureAnalyzeAllowed().then((allowed) => allowed && requestAiConsent(t));
       // Nothing on screen changes before the quota check and the consent prompt settle.
       return consented.then(async (granted) => {
         if (!granted) return;
@@ -1781,13 +1859,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             } else {
               setAnalysisPrompt({ kind: 'quota' });
             }
+          } else if (error.code === QuotaErrorCode.ANALYSIS_LIMIT_REACHED && error.tier !== 'plus') {
+            showActivationPending();
           } else {
-            // Plus users should never hit quota errors, but show a notice if they do.
-            showAnalysisNotice(
-              t('common.error_title'),
-              error.userMessage || t('common.unknown_error'),
-              'error'
-            );
+            showAnalysisNotice(t('common.error_title'), t('journal.detail.quota_check_error'), 'error');
           }
         } else {
           const classified = classifyError(error as Error, t);
@@ -1802,6 +1877,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       analyzeDream,
       dream,
       ensureAnalyzeAllowed,
+      verifyPlus,
+      showActivationPending,
       isAnalysisLaunchBlocked,
       isAnalysisPending,
       isAnalyzing,
@@ -1967,7 +2044,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const coverImageFailed = Boolean((failedCoverUri && failedCoverUri === displayImageUrl) || (!displayImageUrl && media.error));
   const hasIllustratedCover = (artworkAtArrival === true || plateRevealed) && Boolean(dream?.imageUrl?.trim())
     && !isEditing && !coverImageFailed;
-  // Only the plate's picture drifts; without a plate its frame is never mounted.
+  // Reopening a dream always keeps the plate, including when a picture is missing
+  // or fails to load. Capture keeps its live seal until the painting lands.
+  const hasCoverPlate = hasIllustratedCover || (!isEditing && !opensOnSavedMoment && !recallRequested);
+  // Only a real painting drifts and waits for image decoding.
   const { frame: coverFrame, onLayout: onCoverLayout, style: coverDrift } = useFrameParallax(hasIllustratedCover ? coverTravel : 0);
   useEffect(() => {
     if (readingStory === 'waiting') {
@@ -1985,9 +2065,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       const top = zoneTop + interpretationTop;
       const visibleBottom = readingScrollOffset.get() + viewportHeight - actionDockHeight;
       // The reader asked for this reading: bring it into view when its first line lands below
-      // the fold, never pull them back up from further down the page. The page stops at the
-      // head of the reading, so the constellation that just lit stays on screen, and goes
-      // further only as far as the first line needs to clear the dock.
+      // the fold, never pull them back up from further down the page. Keep the heading
+      // and the first line of the interpretation clear of the dock.
       if (readingContentTop + top > visibleBottom - 120) {
         const readingHead = readingContentTop + zoneTop - 12;
         const firstLineClear = readingContentTop + top - (viewportHeight - actionDockHeight - 120);
@@ -2051,7 +2130,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     setFailedCoverUri(displayImageUrl);
     setDisplayedArtworkUri(previous => previous === displayImageUrl ? null : previous);
     setLandedArtworkUri(previous => previous === displayImageUrl ? null : previous);
-  }, [displayImageUrl]);
+  }, [displayImageUrl, setFailedCoverUri, setDisplayedArtworkUri, setLandedArtworkUri]);
   useEffect(() => {
     if (!artworkLanding || !displayImageUrl || !onScreen || isEditing || isIllustrationFullscreen) return;
     const timer = setTimeout(() => setLandedArtworkUri(displayImageUrl), DREAM_STORY.paintSettle);
@@ -2088,7 +2167,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   }, [namingWaits, windowHandedOver]);
   // The name is taken as the dream has it at that moment, during render so nothing stale is written.
   if (namingWaits && dream && namingTime !== 'early' && (!initialCategorizationPending || namingTime === 'late')) {
-    const legend = [dreamTypeLabel, dreamThemeLabel].filter(Boolean).join(' · ');
+    const legend = [dream.dreamType === 'Unknown' ? null : dreamTypeLabel, dreamThemeLabel].filter(Boolean).join(' · ');
     const seal = dream.theme ? { theme: dream.theme, legend } : null;
     const title = dream.title || t('journal.detail.untitled_dream');
     setNaming({ stage: showSavedMoment ? 'striking' : windowHandedOver ? 'named' : 'writing', title, seal });
@@ -2127,8 +2206,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // Keep the handoff from capture in place. On revisits the reader's own words
   // come first, even if a pending analysis arrives while they are reading.
   const [storyFirst] = useState(!opensOnSavedMoment || firstGuestAutoAnalysis);
-  const [storyHeight, setStoryHeight] = useState(0);
-  const sealOffset = storyFirst ? storyHeight : 0;
+  const showReadingWait = !isEditing && (isAnalysisPending || readingAwaited);
+  const showReading = !isEditing && showCompletedReading && !showReadingWait;
   const readingBegun = readingInFlight || showCompletedReading;
   // Past its monthly analyses, a free account may still read the start of this dream's analysis,
   // once the server holds the text it reads: an edit still syncing would be read in its former words.
@@ -2146,19 +2225,45 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const sealSticks = !isEditing && (readingInFlight || paintingSealSticks);
   // Follow the scroll only after the seal reaches the safe area. Its caption stays in the page.
   const sealTop = insets.top;
-  const sealVisible = !isEditing && (opensOnSavedMoment || readingBegun || sealSticks);
+  const sealVisible = !isEditing;
+  // Only the capture handoff needs the seal at its original screen position.
+  const captureSealFirst = !storyFirst && !showReading && analysisPreviewDreamId == null;
   const sealArtwork = paintingSealSticks ? (generatedArtwork ? paintedArtwork : null)
     : artworkAtArrival === false ? paintedArtwork : null;
   const sealPainting = paintingSealSticks ? !generatedArtwork || !artworkDisplayed : paintingInProgress && !plateRevealed;
   // Leave the text at its natural size. Only the disk shrinks in a short or narrow pane.
-  const sealScale = storyFirst && !paintingSealSticks ? READING_SEAL_SCALE : sealSticks
+  const sealScale = !captureSealFirst && !paintingSealSticks ? READING_SEAL_SCALE : sealSticks
     ? Math.max(0.45, Math.min(1, viewportHeight * 0.45 / SEAL_MEASURES.orbit, (coverViewport.width - 32) / SEAL_MEASURES.orbit))
     : 1;
   const sealOrbit = SEAL_MEASURES.orbit * sealScale;
   const pinnedOrbit = Math.min(sealOrbit, PINNED_SEAL_ORBIT);
+  // A painting can begin below a long interpretation. Pin from the untransformed
+  // seal container's actual position, whether it is in the reading or by the story.
+  const sealAnchorRef = useRef<ViewInstance | null>(null);
+  const sealOffset = useSharedValue<number | null>(null);
+  const measureSealOffset = useCallback(() => {
+    const content = readingContentRef.current;
+    const anchor = sealAnchorRef.current;
+    if (!sealSticks || !content || !anchor) return;
+    if (Platform.OS === 'web') {
+      const top = (anchor as unknown as HTMLElement).getBoundingClientRect().top;
+      sealOffset.set(top - (content as unknown as HTMLElement).getBoundingClientRect().top);
+      return;
+    }
+    anchor.measureLayout(content, (_, top) => {
+      if (anchor === sealAnchorRef.current) sealOffset.set(top);
+    });
+  }, [sealOffset, sealSticks]);
+  useLayoutEffect(() => {
+    sealOffset.set(null);
+    measureSealOffset();
+  }, [captureSealFirst, measureSealOffset, sealOffset, showReading]);
   const stickyScrollOffset = sealSticks ? readingScrollOffset : null;
-  const sealTravel = useDerivedValue(() => stickyScrollOffset
-    ? sealTop + stickyScrollOffset.get() - readingContentTop - sealOffset : -PINNED_SEAL_APPROACH);
+  const sealTravel = useDerivedValue(() => {
+    const offset = sealOffset.get();
+    return stickyScrollOffset && offset !== null
+      ? sealTop + stickyScrollOffset.get() - readingContentTop - offset : -PINNED_SEAL_APPROACH;
+  });
   const stickySealMotion = useAnimatedStyle(() => {
     const travel = sealTravel.get();
     const approach = Math.min(1, Math.max(0, 1 + travel / PINNED_SEAL_APPROACH));
@@ -2170,27 +2275,17 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     opacity: Math.min(1, Math.max(0, sealTravel.get() / 16)),
     transform: [{ translateY: Math.max(0, sealTravel.get()) }],
   }));
-  // On a page opened again, the seal bears the dream's type and theme as its reading left them.
-  const sealTheme = dream?.theme;
-  const sealDreamType = dream?.dreamType;
-  const pageSeal = useMemo(() => {
-    if (!sealTheme || !(sealTheme in SEAL_EMBLEMS)) return null;
-    const typed = sealDreamType && (analysisState.isAnalyzed || sealDreamType !== 'Symbolic Dream');
-    const legend = [typed ? dreamTypeLabel : null, dreamThemeLabel].filter(Boolean).join(' · ');
-    return { mark: { theme: sealTheme, legend }, settled: true };
-  }, [analysisState.isAnalyzed, sealDreamType, sealTheme, dreamThemeLabel, dreamTypeLabel]);
-  const sealShows = opensOnSavedMoment ? (naming.stage === 'waiting' ? null : sealing) : pageSeal;
+  const pageSeal = useJournalSeal(dream, analysisState.isAnalyzed);
+  const sealShows = captureSealFirst ? (naming.stage === 'waiting' ? null : sealing) : pageSeal;
   // On reopening, an illustrated page keeps the seal behind its cover until scrolled into view.
   // Only a reading already on the page gets this entrance. A reading made during the visit
   // has its own ceremony, including when started from an existing, unread dream.
   const [reopensReading] = useState(() => showCompletedReading && !isSavedArrival && !readingInFlight);
   const strikesSeal = Boolean(sealShows?.mark && !sealShows.settled && !windowHandedOver);
-  const showsReopenedSeal = reopensReading && (spreadOpen || !hasIllustratedCover || readingActionVisible);
+  const showsReopenedSeal = reopensReading && (spreadOpen || !hasCoverPlate || readingActionVisible);
   const surfaceLight = useSealSurfaceEntrance(sealShows?.mark?.theme,
     sealVisible && onScreen && pageVisible && (strikesSeal || showsReopenedSeal),
     strikesSeal ? DREAM_STORY.sealContact : 0);
-  // The seal's rim carries the dream's details, which the name then leaves to it.
-  const detailsOnSeal = sealVisible && Boolean(sealShows?.mark);
 
   // The illustration waits in the seal until the reading has landed and the seal is in
   // sight, then flies out to become the page's plate.
@@ -2213,18 +2308,18 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       // which opens at its top to receive it.
       if (spread) {
         leftPageScrollRef.current?.scrollTo({ y: 0, animated: false });
-        setCoverFlight({ from: { ...centre, size }, to: { top: 0, drift: 0, left: 0, width: spread.spine }, landed: false });
+        setCoverFlight({ from: { ...centre, size }, to: { top: plate.pictureTop, drift: 0, left: 0, width: spread.spine }, landed: false });
         return;
       }
       // The plate takes the place of the running head and the name, above the reading,
       // which stays where the reader has it: on the screen it ends just above the reading.
-      const top = readingContentTop - readingScrollOffset.get() - coverHeight;
+      const top = readingContentTop - readingScrollOffset.get() - plate.plate + plate.pictureTop;
       // As the page lays its picture out there, drifted for its place on the screen.
-      const place = (top + coverHeight / 2 - windowSize.height / 2) / (windowSize.height / 2 + coverHeight / 2);
+      const place = (top + plate.pictureHeight / 2 - windowSize.height / 2) / (windowSize.height / 2 + plate.pictureHeight / 2);
       const drift = reducedMotion ? 0 : -coverTravel * Math.max(-1, Math.min(1, place));
       setCoverFlight({ from: { ...centre, size }, to: { top, drift }, landed: false });
     });
-  }, [coverFlight, coverHeight, coverTravel, insets.top, isEditing, isIllustrationFullscreen, onScreen, readingContentTop,
+  }, [coverFlight, plate.plate, plate.pictureHeight, plate.pictureTop, coverTravel, insets.top, isEditing, isIllustrationFullscreen, onScreen, readingContentTop,
     readingScrollOffset, reducedMotion, revealPlate, sideGutters.left, spread, viewportHeight, windowSize.height]);
   useEffect(() => {
     if (!sealHoldsArtwork) return;
@@ -2337,39 +2432,30 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           textAlignVertical="top"
         />
       ) : (
-        <CollapsibleStory key={dream.id} text={dream.transcript} testID={TID.Text.DreamDetailTranscript} />
+        <BookProse key={dream.id} text={dream.transcript} testID={TID.Text.DreamDetailTranscript} />
       )}
+      {storyCleared ? (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="mt-2 font-sans-medium text-[15px] leading-5 text-ivory">
+          {t('journal.detail.story_required')}
+        </Text>
+      ) : null}
       {isEditing ? <DreamLengthCounter length={editableTranscript.length} style={{ marginTop: 6 }} /> : null}
       {dream.captureOriginalTranscript ? <CaptureOriginal source={dream.captureOriginalTranscript} /> : null}
     </View>
   );
 
-  // The dream's type and theme, under its name as a book sets a subtitle: in italics, a star between them.
-  // A theme still missing is chosen while editing the page.
-  const renderMetadataChips = () => {
-    const typeShown = Boolean(dream.dreamType && (analysisState.isAnalyzed || dream.dreamType !== 'Symbolic Dream'));
-    if (!typeShown && !dreamThemeLabel) return null;
-    return (
-      <View className="flex-row flex-wrap items-center gap-x-2.5 gap-y-2">
-        {typeShown ? (
-          <Text key={`dream-type-${windowSize.fontScale}`} allowFontScaling={false} style={metadataTextStyle} className="max-w-full shrink font-serif-italic text-[14px] text-ivory-muted">{dreamTypeLabel || dream.dreamType}</Text>
-        ) : null}
-        {typeShown && dreamThemeLabel ? <BookStar size={3} opacity={0.7} /> : null}
-        {dreamThemeLabel ? (
-          <Text key={`dream-theme-${windowSize.fontScale}`} allowFontScaling={false} style={metadataTextStyle} className="max-w-full shrink font-serif-italic text-[14px] text-ivory-muted">{dreamThemeLabel}</Text>
-        ) : null}
-      </View>
-    );
-  };
-
   const entryTitle = heldTitle ?? (dream.title || t('journal.detail.untitled_dream'));
-  const headingText = (storyFirst || guestNeedsAccount) && sealVisible && !spreadOpen && !hasIllustratedCover
+  const headingText = (storyFirst || guestNeedsAccount) && sealVisible && !spreadOpen && !hasCoverPlate
     && repeatsOpening(entryTitle, dream.transcript) ? formatDreamDate(dream.id) : entryTitle;
 
+  const coverHeading = hasCoverPlate && !(namingOn && !windowHandedOver);
   const renderMetadataCard = () => (
     <View testID={TID.Component.MetadataCard}
-      className="mx-2" style={{ marginBottom: isEditing || (!opensOnSavedMoment && !sealVisible) ? 28 : SEAL_HEADING_GAP }}>
-      {isEditing ? (
+      className="mx-2" style={{ marginBottom: isEditing ? 28 : SEAL_HEADING_GAP }}>
+      {coverHeading ? (
+        <JournalCoverHeading title={entryTitle} transcript={dream.transcript} date={formatDreamDate(dream.id)} time={formatDreamTime(dream.id)}
+          titleScale={titleTextScale} dateScale={compactTextScale} />
+      ) : isEditing ? (
         <TextInput
           testID={TID.Input.DreamTitle}
           nativeID={TID.Input.DreamTitle}
@@ -2389,7 +2475,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         />
       ) : (
         // Only the capture handoff needs to reserve a fixed height for the seal.
-        <View style={!storyFirst && sealVisible && !hasIllustratedCover && !spreadOpen
+        <View style={captureSealFirst && sealVisible && !hasCoverPlate && !spreadOpen
           ? { minHeight: sealTitleBlockHeight(windowSize.fontScale) } : undefined}>
           {namingOn && !windowHandedOver ? (
             <View className="mb-2">
@@ -2407,7 +2493,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         </View>
       )}
       {/* The date, unless the seal's rim carries it. */}
-      {!isEditing && sealVisible ? null : (
+      {coverHeading || sealVisible ? null : (
         <View className={`${opensOnSavedMoment ? 'mb-2' : 'mb-5'} flex-row items-center justify-between gap-3`}>
           <Text key={`dream-date-${windowSize.fontScale}`} allowFontScaling={false} style={{ fontSize: 13 * compactTextScale, lineHeight: 20 * compactTextScale }} className="shrink font-serif-italic text-[13px] leading-5 text-ivory-muted">
             {formatDreamDate(dream.id)} · {formatDreamTime(dream.id)}
@@ -2448,7 +2534,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         <MetadataChoice field="theme" label={t('journal.detail.theme_label')}
           options={sortedDreamThemes} value={editableTheme} onChange={setEditableTheme}
           display={theme => getDreamThemeLabel(theme as DreamTheme, t) ?? theme} />
-      </> : !opensOnSavedMoment && !detailsOnSeal ? renderMetadataChips() : null}
+      </> : null}
     </View>
   );
 
@@ -2482,15 +2568,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           )}
         </View>
       ) : null}
-      <View className="mt-3 flex-row flex-wrap justify-end gap-3">
-        <Pressable onPress={cancelEditing} testID={TID.Button.CancelDreamEdit} accessibilityRole="button"
-          disabled={isPickingImage} className="min-h-[44px] justify-center px-3">
-          <Text className="font-sans-medium text-ivory">{t('common.cancel')}</Text>
-        </Pressable>
-        <Pressable onPress={handleSave} testID={TID.Button.SaveDreamEdit} accessibilityRole="button"
-          disabled={isAnalysisLocked || isPickingImage} className="min-h-[44px] justify-center rounded-md bg-champagne px-4">
-          <Text className="font-sans-bold text-on-champagne">{t('journal.detail.save_edit')}</Text>
-        </Pressable>
+      <View className="mt-3">
+        <JournalEditActions onCancel={cancelEditing} onSave={handleSave} saveLabel={t('journal.detail.save_edit')}
+          cancelTestID={TID.Button.CancelDreamEdit} saveTestID={TID.Button.SaveDreamEdit}
+          cancelDisabled={isPickingImage} saveDisabled={isAnalysisLocked || isPickingImage || storyCleared} />
       </View>
     </View>
   );
@@ -2655,7 +2736,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const sealSettled = sealVisible && !readingInFlight && !sealReads;
   const sealPaints = sealSettled && sealPainting;
   // Only a dream with no illustration yet: a failed one keeps its own card and its own step.
-  const sealIllustrates = sealSettled && illustrationSidecar === 'empty' && !paintingInProgress
+  const sealIllustrates = showCompletedReading && sealSettled && illustrationSidecar === 'empty' && !paintingInProgress
     && (visibleIllustrationCta === 'illustrate' || visibleIllustrationCta === 'upgrade');
   const sealAction: SavedDreamAction | null = !sealVisible ? null
     : readingInFlight ? null
@@ -2707,7 +2788,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   ) : null;
 
   const renderReturnToJournal = (quiet: boolean) => (
-    <PressableScale accessibilityRole="button" onPress={handleBackPress}
+    <PressableScale accessibilityRole="button" onPress={() => leaveDream('journal')}
       testID="btn.savedDream.returnToJournal"
       className={quiet
         ? 'min-h-[44px] items-center justify-center px-4'
@@ -2978,7 +3059,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       {repaintingCover && (!paintingSealSticks || (!spreadOpen && !readingActionVisible)) ? (
         <PaintingCanvas testID={TID.Component.CoverPainting} travel={coverViewport.width}
           ink={SEAL_GOLD} brush={30} label={t('journal.detail.image.generating_title')}
-          centre={{ bottom: (coverIntroHeight ?? 0) + insets.bottom }} />
+          centre={{ bottom: 0 }} />
       ) : null}
     </PressableScale>
   ) : null;
@@ -3160,7 +3241,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // journal's name and the full moon's seal.
   const runningHead = (
     <JournalRunningHead onBack={handleBackPress} testID="journal.detail.navigation" backTestID={TID.Button.NavigateJournal}
-      label={spreadOpen || hasIllustratedCover || fullMoonSeal ? undefined : t('nav.sidebar_tagline')}
+      label={spreadOpen || (hasCoverPlate && !ink.light) || fullMoonSeal ? undefined : t('nav.sidebar_tagline')}
       aside={spreadOpen ? undefined : fullMoonSeal} />
   );
   const facingHead = (
@@ -3169,10 +3250,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // The weekly preview owns the Plus offer. Visiting a star never uses an analysis.
   // A second tap on Save can land on the new page while automatic reading starts.
   const canVisitStar = !hasAutoAnalysisIntent && !readingInFlight && !sealPainting;
-  const starOnSeal = canVisitStar && sealVisible && savedMomentPhase === 'saved' && !sealArtwork;
-  const showReadingWait = !isEditing && (isAnalysisPending || readingAwaited);
   const storyBlock = (
-    <View collapsable={false} onLayout={storyFirst ? ({ nativeEvent }) => setStoryHeight(nativeEvent.layout.height) : undefined}>
+    <View collapsable={false}>
       {!isEditing && recallRequested ? (
         <DreamRecallAssistantCard
           dreamId={getDreamRecallStorageId(dream, user?.id ?? null)}
@@ -3188,9 +3267,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
       <ArrivalReveal play={!isEditing && opensOnSavedMoment && !windowHandedOver} index={1} className="mt-2 mb-5">
         <View className="px-2">{renderTranscriptBody()}</View>
-        {!isEditing && !starOnSeal && canVisitStar && !recallRequested ? (
-          <DreamStarLink onPress={openStar} />
-        ) : null}
       </ArrivalReveal>
       {showReadingWait ? <DreamReadingWait /> : null}
     </View>
@@ -3198,16 +3274,36 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const sealBlock = (
     <SavedDreamMoment phase={savedMomentPhase} painting={sealPainting} artworkScale={sealScale} sealRef={sealWindowRef}
       sealStyle={stickySealMotion}
-      onOpenStar={starOnSeal ? openStar : undefined}
       pinnedSealTestID={sealSticks ? (paintingSealSticks ? 'journal.detail.paintingSeal' : 'journal.detail.analysisSeal') : undefined}
       handedOver={windowHandedOver} action={sealAction} sealing={sealShows} surfaceLight={reopensReading || strikesSeal ? surfaceLight : undefined}
       artwork={sealArtwork} artworkAway={!paintingSealSticks && (Boolean(coverFlight) || plateRevealed)}
       landArtwork={artworkLanding} onOpenArtwork={() => setIsIllustrationFullscreen(true)}
       onArtworkDisplay={markLandingArtworkDisplayed}
       onArtworkError={markLandingArtworkFailed}
-      date={formatDreamStamp(dream.id)} still={!opensOnSavedMoment && !readingInFlight}
-      announce={opensOnSavedMoment} wordsLine={opensOnSavedMoment && !readingInFlight} />
+      date={formatDreamStamp(dream.id)} still={!captureSealFirst && !readingInFlight}
+      announce={opensOnSavedMoment && !showReading} wordsLine={false} />
   );
+  const sealSection = sealVisible ? (
+    <View ref={sealAnchorRef} collapsable={false} onLayout={measureSealOffset}
+      className={captureSealFirst ? 'mb-8' : '-mx-2'} style={sealSticks ? { zIndex: 2 } : undefined}>
+      {sealSticks ? (
+        <Animated.View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
+          style={[{ position: 'absolute', top: -sealTop, left: -16, right: -16, height: sealTop + pinnedOrbit + 16 }, sealEdgeFade]}>
+          <LinearGradient
+            colors={[noctalia.screen.background, noctalia.screen.background, `${noctalia.screen.background}00`]}
+            locations={[0, (sealTop + pinnedOrbit) / (sealTop + pinnedOrbit + 16), 1]}
+            style={StyleSheet.absoluteFill} />
+        </Animated.View>
+      ) : null}
+      {sealBlock}
+      {hideGuestSavedAnalysisDock && quotaHintLabel ? (
+        <View className="mb-4">{renderQuotaHint('center')}</View>
+      ) : null}
+      {!readingInFlight ? (
+        <JournalSealShare onShare={onShare} disabled={isSharing || isAnalysisLocked} busy={isSharing} />
+      ) : null}
+    </View>
+  ) : null;
   const heading = (
     <View pointerEvents="box-none" className="w-full self-center" style={{ maxWidth: BOOK_MEASURE - 32 }}
       onLayout={({ nativeEvent: { layout } }) => {
@@ -3215,24 +3311,23 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       }}>
       {/* After the seal, the name and date are already in place: they do not enter again. */}
       <ArrivalReveal play={!isEditing && opensOnSavedMoment && !windowHandedOver} index={0}>{renderMetadataCard()}</ArrivalReveal>
-      {/* On two facing pages the reading's last line stands under the name, as an epigraph. */}
-      {spreadOpen && !isEditing && readingBegun && !isAnalysisPending && !readingAwaited ? (
-        <DreamQuote dream={dream} align="start" className="mx-2 mt-4 mb-6" />
-      ) : null}
+      {showReading ? <DreamQuote dream={dream} /> : null}
     </View>
   );
-  // The left-hand page of two facing pages: the plate with the name, or the name and the
-  // illustration's place. It scrolls only when the name and quote outgrow it; the way back
-  // stays pinned at its head, where the plate or the page would print it.
+  // A failed analysis keeps its retry immediately accessible on every cover.
+  const showActionDock = spreadOpen || !hasCoverPlate || readingActionVisible || primaryKind === 'retry_analysis';
+  const coverPlate = hasCoverPlate ? (
+    <JournalCoverPlate testID={hasIllustratedCover ? TID.Component.JournalIllustration : 'journal.detail.sealCover'}
+      height={coverHeight} titleHeight={coverIntroHeight} picture={coverPicture} sealTheme={dream.theme}
+      fixedStatusBar={!spreadOpen} head={spreadOpen ? null : runningHead}>
+      {spreadOpen ? <View style={{ paddingRight: SPREAD_GUTTER - 16 }}>{heading}</View> : heading}
+    </JournalCoverPlate>
+  ) : null;
+  // On a spread, the plate scrolls under the pinned way back.
   const leftPage = spread ? (
     <JournalSpreadLeaf side="left" spread={spread} edges={!isEditing}>
       <ScrollView ref={leftPageScrollRef} className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
-        {hasIllustratedCover ? (
-          <JournalCoverPlate testID={TID.Component.JournalIllustration} height={coverHeight} titleHeight={coverIntroHeight}
-            picture={coverPicture} head={null}>
-            <View style={{ paddingRight: SPREAD_GUTTER - 16 }}>{heading}</View>
-          </JournalCoverPlate>
-        ) : (
+        {coverPlate ?? (
           <View style={{ paddingTop: navigationHeight - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP, paddingBottom: insets.bottom + 24 }}>
             <View style={{ height: RUNNING_HEAD_HEIGHT, marginBottom: RUNNING_HEAD_GAP }} />
             <View className="px-4" style={{ paddingRight: SPREAD_GUTTER }}>
@@ -3248,12 +3343,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     </JournalSpreadLeaf>
   ) : null;
   const coverFlightView = coverFlight && paintedArtwork ? (
-    <CoverFlight source={paintedArtwork} from={coverFlight.from} to={coverFlight.to} height={coverHeight} travel={coverTravel}
+    <CoverFlight source={paintedArtwork} from={coverFlight.from} to={coverFlight.to} height={plate.pictureHeight} travel={coverTravel}
       landed={coverFlight.landed} onArrived={revealPlate} onGone={coverFlightGone} />
   ) : null;
 
   return (
-    <View testID="screen.dreamDetail" className={`relative flex-1 overflow-hidden ${spreadOpen ? '' : 'bg-ink'}`}>
+    <View testID="screen.dreamDetail" className="relative flex-1 overflow-hidden"
+      style={spreadOpen ? undefined : { backgroundColor: ink.paper }}>
       {/* Two facing pages lie each on its own paper, so that a leaf turning shows what lies beneath. */}
       {spreadOpen ? null : <JournalPaper />}
       <KeyboardAvoidingView
@@ -3275,13 +3371,20 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         <ReadingScrollView
           ref={scrollViewRef}
           testID={isEditing ? TID.Component.DreamEditor : 'journal.detail.readingScroll'}
-          onContentSizeChange={revealRecallInput}
+          onContentSizeChange={(_width, height) => {
+            revealRecallInput();
+            const y = resumeFromStar.current;
+            if (Number.isSafeInteger(y) && y > 0 && height > viewportHeight) {
+              resumeFromStar.current = 0;
+              scrollViewRef.current?.scrollTo({ y: Math.min(y, height - viewportHeight), animated: false });
+            }
+          }}
           className="flex-1"
           onLayout={revealStoryInput}
           removeClippedSubviews={sealSticks ? false : undefined}
 
           contentContainerStyle={{
-            paddingTop: hasIllustratedCover && !spreadOpen ? 0 : readingHeadPadding,
+            paddingTop: hasCoverPlate && !spreadOpen ? 0 : readingHeadPadding,
             paddingBottom: (isEditing || previewHidesDock || hideGuestSavedAnalysisDock ? 32 : actionDockHeight + 32) + insets.bottom,
           }}
           scrollEventThrottle={16}
@@ -3297,7 +3400,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             }
           } : handleReadingScroll}
           // The reader's own scroll ends the place kept through a fold.
-          onScrollBeginDrag={() => { keptPlaceRef.current = null; }}
+          onScrollBeginDrag={() => { keptPlaceRef.current = null; resumeFromStar.current = 0; }}
           // Scrolled back to a seal still holding its illustration, the reader sees it leave.
           onScrollEndDrag={sealHoldsArtwork ? releaseArtwork : undefined}
           onMomentumScrollEnd={sealHoldsArtwork ? releaseArtwork : undefined}
@@ -3307,24 +3410,21 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           // native side keeps an anchor it can no longer find and drifts on every update.
           // Two facing pages set the plate beside the reading, which it never moves.
           maintainVisibleContentPosition={!isEditing && holdsReading && !spreadOpen
-            ? { minIndexForVisible: hasIllustratedCover ? 1 : 2 } : undefined}
+            ? { minIndexForVisible: hasCoverPlate ? 1 : 2 } : undefined}
+          keyboardDismissMode={Platform.OS === 'ios' && isInteractingWithNote ? 'interactive' : undefined}
           keyboardShouldPersistTaps="handled"
         >
           {spreadOpen ? (
             <View style={{ marginBottom: RUNNING_HEAD_GAP }} collapsable={false}>{facingHead}</View>
-          ) : hasIllustratedCover ? (
-            <JournalCoverPlate testID={TID.Component.JournalIllustration} height={coverHeight} titleHeight={coverIntroHeight}
-              picture={coverPicture} head={runningHead}>
-              {heading}
-            </JournalCoverPlate>
-          ) : (
+          ) : coverPlate ?? (
             <View style={{ marginBottom: RUNNING_HEAD_GAP }} collapsable={false}>{runningHead}</View>
           )}
           {/* The plate or the facing page already carries the name. */}
-          {hasIllustratedCover || spreadOpen ? null : <View className="px-4" collapsable={false}>{heading}</View>}
+          {hasCoverPlate || spreadOpen ? null : <View className="px-4" collapsable={false}>{heading}</View>}
           <View ref={readingContentRef} collapsable={false} className="w-full self-center px-4 pb-6"
             style={{ maxWidth: BOOK_MEASURE, paddingLeft: spreadOpen ? SPREAD_GUTTER : undefined }}
             onLayout={({ nativeEvent: { layout } }) => {
+              measureSealOffset();
               readingHeightRef.current = layout.height;
               setReadingContentTop((previous) => (previous === layout.y ? previous : layout.y));
               const kept = keptPlaceRef.current;
@@ -3336,44 +3436,26 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               // Above the reading (on the plate or the name), the page opens at its top again.
               scrollViewRef.current?.scrollTo({ y: kept.share <= 0 ? 0 : layout.y + kept.share * layout.height, animated: false });
             }}>
-            {storyFirst ? storyBlock : null}
-            {sealVisible ? (
-              <View collapsable={false} style={sealSticks ? { zIndex: 2 } : undefined}>
-                {sealSticks ? (
-                  <Animated.View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
-                    style={[{ position: 'absolute', top: -sealTop, left: -16, right: -16, height: sealTop + pinnedOrbit + 16 }, sealEdgeFade]}>
-                    <LinearGradient
-                      colors={[noctalia.screen.background, noctalia.screen.background, `${noctalia.screen.background}00`]}
-                      locations={[0, (sealTop + pinnedOrbit) / (sealTop + pinnedOrbit + 16), 1]}
-                      style={StyleSheet.absoluteFill} />
-                  </Animated.View>
-                ) : null}
-                {sealBlock}
-                {hideGuestSavedAnalysisDock && quotaHintLabel ? (
-                  <View className="mb-4">{renderQuotaHint('center')}</View>
-                ) : null}
-              </View>
-            ) : null}
-            {sealVisible && showCompletedReading && !readingInFlight && !isEditing ? (
-              <JournalSealShare onShare={onShare} disabled={isSharing || isAnalysisLocked} busy={isSharing} />
-            ) : null}
-            {storyFirst ? null : storyBlock}
+            {captureSealFirst ? sealSection : null}
+            {storyBlock}
             <View><StaleAnalysisBanner visible={isAnalysisStale && !isEditing} /></View>
-            {analysisPreviewDreamId != null && user ? (
-              <AnalysisPreviewCard remoteDreamId={analysisPreviewDreamId} transcript={dream.transcript}
-                onOpenPlus={(prepared) => router.push(buildAnalysisPaywallHref(dream, user.id, { prepared }))}
-                onOfferChange={setPreviewHoldsOffer} onReadingChange={setPreviewShowsReading} />
-            ) : null}
-            {!isEditing && showCompletedReading && !showReadingWait ? (
+            {showReading ? (
               <View onLayout={({ nativeEvent }) => { readingZoneTopRef.current = nativeEvent.layout.y; }}>
-                <DreamAnalysisContent dream={dream}
-                  withQuote={!spreadOpen}
+                <DreamAnalysisContent dream={dream} seal={sealSection}
                   onInterpretationLayout={({ nativeEvent: { layout } }) => setInterpretationLayout((current) =>
                     current?.key === readingLayoutKey && current.top === layout.y
                       ? current : { key: readingLayoutKey, top: layout.y })}
                   reveal={readingStory === 'revealed'} />
               </View>
+            ) : analysisPreviewDreamId != null && user ? (
+              <AnalysisPreviewCard remoteDreamId={analysisPreviewDreamId} transcript={dream.transcript} seal={sealSection}
+                onOpenPlus={(prepared) => router.push(buildAnalysisPaywallHref(dream, user.id, { prepared }))}
+                onOfferChange={setPreviewHoldsOffer} onReadingChange={setPreviewShowsReading} />
+            ) : sealVisible && !captureSealFirst ? <JournalReadingLayout seal={sealSection} /> : null}
+            {!isEditing && canVisitStar && !recallRequested ? (
+              <View className="mb-3"><DreamStarLink onPress={openStar} /></View>
             ) : null}
+            {!isEditing ? <DreamPersonalNotes key={JSON.stringify([user?.id, dream.clientRequestId ?? getDreamIdentityKey(dream)])} dream={dream} disabled={isAnalysisLocked} onInteractionChange={setIsInteractingWithNote} /> : null}
             {!isEditing && showCompletedReading && !readingInFlight && lastFreeAnalysesNudge ? (
               <FreeAnalysesNudge nudge={lastFreeAnalysesNudge} className="mx-2 mb-6" />
             ) : null}
@@ -3393,17 +3475,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               </View>
             )}
 
-            {opensOnSavedMoment && !isEditing && !detailsOnSeal ? (
-              <ArrivalLater play={!windowHandedOver} ready={!namingOn}>
-                <View className="mx-2 mb-7">{renderMetadataChips()}</View>
-              </ArrivalLater>
-            ) : null}
-
-            {!isEditing ? <DreamPersonalNotes key={JSON.stringify([user?.id, dream.clientRequestId ?? getDreamIdentityKey(dream)])} dream={dream} disabled={isAnalysisLocked} onInteractionChange={setIsInteractingWithNote} /> : null}
-
             {/* A guest reads on into what an account keeps and adds. */}
             {showCompletedReading && !readingInFlight ? renderFirstValueBackupCard() : null}
-            {!isEditing && !hasIllustratedCover && !spreadOpen ? renderIllustrationSection() : null}
+            {!isEditing && !hasIllustratedCover && (!spreadOpen || hasCoverPlate) ? renderIllustrationSection() : null}
             {!isEditing && !recallRequested ? (
               <ArrivalReveal play={opensOnSavedMoment && !windowHandedOver} index={2}>
                 <DreamRecallAssistantCard dreamId={getDreamRecallStorageId(dream, user?.id ?? null)}
@@ -3513,22 +3587,21 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           </Pressable>
         ) : null}
         {/* On a single page the way back and the painting's flight pass under the page's next step. */}
-        {spreadOpen ? null : <JournalReturnTab top={insets.top + 6} onPress={handleBackPress} />}
+        {spreadOpen ? null : (
+          <JournalReturnTab top={insets.top + 6} introTop={hasCoverPlate ? plate.titleTop : navigationHeight}
+            introHeight={coverIntroHeight} onPress={handleBackPress} />
+        )}
         {spreadOpen ? null : coverFlightView}
-        {/* On two facing pages the reading scrolls up to the screen's edge: the paper veils
-            the status bar so its icons never sit on the text. */}
-        {spreadOpen && insets.top > 0 ? (
-          <LinearGradient pointerEvents="none"
-            colors={[noctalia.screen.background, noctalia.screen.background, `${noctalia.screen.background}00`]}
-            locations={[0, 0.6, 1]}
-            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 20 }} />
+        {insets.top > 0 ? (
+          <JournalStatusBar inset={insets.top} paper={ink.paper} scrollY={readingScrollOffset}
+            picture={hasIllustratedCover && !spreadOpen ? plate : undefined} />
         ) : null}
         {/* The page's next step, at the foot of the reading's page. */}
-        {!isEditing && !isInteractingWithNote && !isKeyboardVisible && (spreadOpen || !hasIllustratedCover || readingActionVisible)
+        {!isEditing && !isInteractingWithNote && !isKeyboardVisible && showActionDock
           && !(sealShowsReading && !isSavedArrival) && !previewHidesDock && !hideGuestSavedAnalysisDock ? (
           <View testID="component.dreamDetail.actionDock"
             className={`absolute bottom-0 left-0 right-0 bg-ink px-6 pt-3 ${isSavedArrival ? '' : 'border-t border-line'}`}
-            style={{ paddingBottom: Math.max(insets.bottom, 12), paddingLeft: spreadOpen ? SPREAD_GUTTER : undefined }}
+            style={{ backgroundColor: ink.paper, paddingBottom: Math.max(insets.bottom, 12), paddingLeft: spreadOpen ? SPREAD_GUTTER : undefined }}
             onLayout={({ nativeEvent }) => setActionDockHeight(nativeEvent.layout.height)}>
             <View pointerEvents="none" className="absolute inset-0 overflow-hidden">
               <View style={{ position: 'absolute', left: 0, right: 0, top: actionDockHeight - windowSize.height, height: windowSize.height }}>
@@ -3537,7 +3610,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             </View>
             {isSavedArrival ? (
               <LinearGradient pointerEvents="none"
-                colors={[`${noctalia.screen.background}00`, noctalia.screen.background]}
+                colors={[`${ink.paper}00`, ink.paper]}
                 style={{ position: 'absolute', left: 0, right: 0, top: -32, height: 32 }} />
             ) : null}
             <View className="w-full self-center" style={{ maxWidth: BOOK_MEASURE - 32 }}>
@@ -3549,31 +3622,37 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         {/* On two facing pages the painting flies across the binding, from the seal to the left-hand page. */}
         {spreadOpen ? coverFlightView : null}
 
-        <AnalysisNoticeSheet
-          visible={Boolean(analysisNotice)}
-          onClose={handleDismissAnalysisNotice}
-          notice={displayedAnalysisNotice}
-          onRetry={() => {
-            setAnalysisNotice(null);
-            const includeFirstImage = Boolean(user) && isAnalysisJobsEnabled() && !hasExistingImage && !dream.isAnalyzed;
-            void runAnalyze(includeFirstImage, false, true);
-          }}
-        />
-        <ReplaceImageSheet
-          visible={showReplaceImageSheet}
-          onClose={handleDismissReplaceSheet}
-          onReplace={handleReplaceImage}
-          onKeep={handleKeepImage}
-          isLocked={isAnalysisLocked}
-        />
-        <ReanalyzeSheet
-          visible={showReanalyzeSheet}
-          onClose={handleDismissReanalyzeSheet}
-          onConfirm={handleConfirmReanalyze}
-          isLocked={isAnalysisLocked}
-          imagePolicy={reanalyzeImagePolicy}
-          onImagePolicyChange={handleReanalyzeImagePolicyChange}
-        />
+        <OnDemandSheet>
+          <AnalysisNoticeSheet
+            visible={Boolean(analysisNotice)}
+            onClose={handleDismissAnalysisNotice}
+            notice={displayedAnalysisNotice}
+            onRetry={() => {
+              setAnalysisNotice(null);
+              const includeFirstImage = Boolean(user) && isAnalysisJobsEnabled() && !hasExistingImage && !dream.isAnalyzed;
+              void runAnalyze(includeFirstImage, false, displayedAnalysisNotice?.retryable);
+            }}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <ReplaceImageSheet
+            visible={showReplaceImageSheet}
+            onClose={handleDismissReplaceSheet}
+            onReplace={handleReplaceImage}
+            onKeep={handleKeepImage}
+            isLocked={isAnalysisLocked}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <ReanalyzeSheet
+            visible={showReanalyzeSheet}
+            onClose={handleDismissReanalyzeSheet}
+            onConfirm={handleConfirmReanalyze}
+            isLocked={isAnalysisLocked}
+            imagePolicy={reanalyzeImagePolicy}
+            onImagePolicyChange={handleReanalyzeImagePolicyChange}
+          />
+        </OnDemandSheet>
         <Modal
           visible={isIllustrationFullscreen}
           transparent
@@ -3612,43 +3691,51 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             </PressableScale>
           </View>
         </Modal>
-        <DeleteConfirmSheet
-          visible={showDeleteSheet}
-          onClose={handleCloseDeleteSheet}
-          onConfirm={handleConfirmDelete}
-          isDeleting={isDeleting}
-        />
-        <QuotaLimitSheet
-          visible={showQuotaLimitSheet}
-          onClose={handleQuotaLimitDismiss}
-          onPrimary={handleQuotaLimitPrimary}
-          onSecondary={handleQuotaLimitDismiss}
-          tier={tier}
-          usageLimit={usage?.analysis.limit}
-          onDiscoverPlus={() => {
-            setAnalysisPrompt({ kind: 'closed' });
-            handleDiscoverPlus();
-          }}
-        />
-        <ImageErrorSheet
-          visible={Boolean(imageErrorMessage)}
-          onClose={handleDismissImageError}
-          onRetry={handleRetryImageError}
-          isRetrying={isRetryingImage}
-          message={imageErrorMessage}
-          canRetry={imageErrorCanRetry}
-          onManageSubscription={imageErrorNeedsSubscription ? () => {
-            setImageErrorMessage(null);
-            router.push('/settings?section=account');
-          } : undefined}
-        />
-        <DreamShareComposer
-          dream={dream}
-          visible={isShareSheetVisible}
-          onClose={closeShareSheet}
-          media={shareMedia}
-          locked={isAnalysisLocked}
-        />
+        <OnDemandSheet>
+          <DeleteConfirmSheet
+            visible={showDeleteSheet}
+            onClose={handleCloseDeleteSheet}
+            onConfirm={handleConfirmDelete}
+            isDeleting={isDeleting}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <QuotaLimitSheet
+            visible={showQuotaLimitSheet}
+            onClose={handleQuotaLimitDismiss}
+            onPrimary={handleQuotaLimitPrimary}
+            onSecondary={handleQuotaLimitDismiss}
+            tier={tier}
+            usageLimit={usage?.analysis.limit}
+            onDiscoverPlus={() => {
+              setAnalysisPrompt({ kind: 'closed' });
+              handleDiscoverPlus();
+            }}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <ImageErrorSheet
+            visible={Boolean(imageErrorMessage)}
+            onClose={handleDismissImageError}
+            onRetry={handleRetryImageError}
+            isRetrying={isRetryingImage}
+            message={imageErrorMessage}
+            canRetry={imageErrorCanRetry}
+            onManageSubscription={imageErrorNeedsSubscription ? () => {
+              setImageErrorMessage(null);
+              router.push('/settings?section=account');
+            } : undefined}
+          />
+        </OnDemandSheet>
+        <OnDemandSheet>
+          <DreamShareComposer
+            dream={dream}
+            visible={isShareSheetVisible}
+            onClose={closeShareSheet}
+            media={shareMedia}
+            locked={isAnalysisLocked}
+          />
+        </OnDemandSheet>
         <Modal
           visible={isShareModalVisible}
           transparent

@@ -73,6 +73,23 @@ describe('AdvancedFilterSheet sort order', () => {
     expect(screen.queryByTestId(TID.Component.JournalSortOptions)).toBeNull();
   });
 
+  it('stages the layout until Apply, retains it on Clear and drops it on dismissal', () => {
+    const props = { ...baseProps, value: { ...baseProps.value, layout: 'cards', recurringOnly: true } };
+    const { rerender } = render(<AdvancedFilterSheet {...props} />);
+    const option = (layout: string) => screen.getByText(`settings.journal_layout.option.${layout}.label`);
+    expect(option('cards').closest('button')?.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(option('compact'));
+    fireEvent.click(screen.getByTestId(TID.Button.AdvancedFiltersClear));
+    expect(option('compact').closest('button')?.getAttribute('aria-pressed')).toBe('true');
+    expect(baseProps.onApply).not.toHaveBeenCalled();
+    rerender(<AdvancedFilterSheet {...props} visible={false} />);
+    rerender(<AdvancedFilterSheet {...props} />);
+    expect(option('cards').closest('button')?.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(option('compact'));
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.apply'));
+    expect(baseProps.onApply).toHaveBeenCalledWith({ ...props.value, layout: 'compact' });
+  });
+
   it('offers newest/oldest and forwards the selection', () => {
     render(<AdvancedFilterSheet {...baseProps} value={{ ...baseProps.value, sortOrder: 'newest' }} />);
 

@@ -1,13 +1,16 @@
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { FlatList, Text, View, type ListRenderItem } from 'react-native';
 
+import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import { withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
+import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
+import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeeks, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { PressableScale } from '@/shared/ui/motion';
-import type { WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 
-import { TrendsSectionHead } from './TrendsSectionHead';
 import { WeekConstellationFigure } from './WeekConstellationFigure';
-
-type Translate = (key: string, params?: Record<string, string | number>) => string;
 
 const TILE_WIDTH = 148;
 const FIGURE_HEIGHT = 92;
@@ -48,35 +51,40 @@ const WeekTile = memo(function WeekTile({ week, name, dates, nights, label, onOp
  * its figure, its name and its dates, previewing that week's dreams. Before the first, what
  * makes a week form one.
  */
-export const TrendsConstellations = memo(function TrendsConstellations({ weeks, goal, t, formatNumber, nameOf, datesOf, onOpenWeek }: {
-  weeks: readonly WeekNights[];
-  goal: number;
-  t: Translate;
-  formatNumber: (value: number) => string;
-  /** The week's symbol or theme, or its first day when it has neither. */
-  nameOf: (week: WeekNights) => string;
-  datesOf: (week: WeekNights) => string;
+export const TrendsConstellations = memo(function TrendsConstellations({ dreams, onOpenWeek }: {
+  dreams: readonly DreamAnalysis[];
   onOpenWeek: (week: WeekNights) => void;
 }) {
+  const { t, currentLang } = useTranslation();
+  const { formatDate, formatNumber, locale } = useLocaleFormatting();
+  // Both scans cover the whole journal. Run them only inside the expanded fold.
+  const weeks = useMemo(() => getFormedWeeks(dreams), [dreams]);
+  const names = useMemo(() => nameWeeks(weeks, weeks.length ? getSymbolIndex(dreams, currentLang) : null),
+    [currentLang, dreams, weeks]);
   const count = weeks.length;
   const renderWeek: ListRenderItem<WeekNights> = useCallback(({ item: week }) => {
-    const name = nameOf(week);
-    const dates = datesOf(week);
+    const winner = names.get(week.start);
+    const name = !winner ? t('trends.constellations.week_of', {
+      date: withFirstDayOrdinal(formatDate(week.start, { day: 'numeric', month: 'long' }), locale),
+    }) : 'symbol' in winner ? winner.symbol.name : getDreamThemeLabel(winner.theme, t) ?? winner.theme;
+    const shortDate = (value: number) => formatDate(value, { day: 'numeric', month: 'short' });
+    const dates = t('trends.range', { start: shortDate(week.start), end: shortDate(week.end - 1) });
     const nights = t('trends.constellations.nights', { count: formatNumber(week.count) });
     return <WeekTile week={week} name={name} dates={dates} nights={nights}
       label={t('trends.constellations.open', { name, dates, nights })} onOpenWeek={onOpenWeek} />;
-  }, [datesOf, formatNumber, nameOf, onOpenWeek, t]);
+  }, [formatDate, formatNumber, locale, names, onOpenWeek, t]);
   return (
-    <View className="gap-5" testID="trends.section.constellations" accessible={false} accessibilityRole="none">
-      <TrendsSectionHead title={t('trends.section.constellations')}
-        subtitle={count === 0 ? t('trends.constellations.empty', { goal: formatNumber(goal) })
-          : t(count === 1 ? 'trends.constellations.count_one' : 'trends.constellations.count', { count: formatNumber(count) })} />
+    <>
+      <Text className="font-sans text-body-sm text-ivory-muted">
+        {count === 0 ? t('trends.constellations.empty', { goal: formatNumber(CONSTELLATION_NIGHTS) })
+          : t(count === 1 ? 'trends.constellations.count_one' : 'trends.constellations.count', { count: formatNumber(count) })}
+      </Text>
       {count > 0 ? (
         // A long journal forms many weeks: only the tiles in view are drawn.
         <FlatList horizontal data={weeks} keyExtractor={weekKey} showsHorizontalScrollIndicator={false}
           contentContainerStyle={listSpacing} initialNumToRender={4} windowSize={5} testID="trends.constellations.list"
           renderItem={renderWeek} />
       ) : null}
-    </View>
+    </>
   );
 });

@@ -1,3 +1,10 @@
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+
+/** For memories the timestamp dates the journal entry, not the night of the dream. */
+export function hasRecordedNight(dream: Pick<DreamAnalysis, 'memory'>): boolean {
+  return dream.memory?.origin !== 'remembered';
+}
+
 /**
  * Pure utility functions for calculating dream journaling streaks.
  * Extracted for testability and reusability.

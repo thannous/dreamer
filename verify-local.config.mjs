@@ -111,6 +111,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/quota/limits.ts', 'apps/lucid/core/lib/audio.ts',
   'apps/meditation/eas.json', 'apps/meditation/lib/env.ts',
   'data/app/dream-guides.json', 'data/app/dream-symbols.json', 'data/app/dream-symbols-extended.json',
+  'data/symbol-lots/lot-260/images.json', 'data/symbol-lots/lot-260/artwork.json',
   'data/practicalDreamGuides.ts', 'shared/i18n/language.ts',
   'supabase/functions/api/lib/aiLanguage.ts', 'supabase/functions/api/lib/aiRequestPolicy.ts',
   'supabase/functions/api/lib/constants.ts', 'supabase/functions/api/lib/prompts.ts',
@@ -122,7 +123,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
   'docs-src/config/blog-covers.json', 'docs-src/config/symbol-image-assets.json', 'docs-src/static/data/dream-symbols-extended.json',
-  'docs-src/config/symbol-atlas-six-assets.json', REVERIE_COPY,
+  'docs-src/config/symbol-atlas-six-assets.json', 'docs-src/config/symbol-atlas-pilots.json', REVERIE_COPY,
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/web-ports.mjs',
 ];
 
@@ -291,7 +292,7 @@ const EAS_WORKFLOW_READS = [
 const CI_CONTRACT_READS = [
   '.circleci/', 'package.json', '.nvmrc',
   'vercel.json', 'scripts/vercel-ignore-build.mjs', 'scripts/deploy-switches.test.mjs', '.github/',
-  'tools/e2e/package.json', 'tools/e2e/package-lock.json',
+  'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/compat/',
   'tools/e2e/benchmark-setup.mjs', 'tools/e2e/benchmark-setup.test.mjs',
   'tools/e2e/install-browsers.mjs', 'tools/e2e/install-browsers.test.mjs',
 ];
@@ -411,7 +412,7 @@ export const SMOKE_STACK = Object.freeze([
   'apps/dreamer/core/mock-data/predefinedDreams.ts', 'apps/dreamer/core/mock-data/showcaseDreams.ts',
   'apps/dreamer/core/mock-data/worstCaseDreams.ts',
   'apps/dreamer/core/mock-data/mockDataset.ts',
-  'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
+  'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/compat/', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs', 'tools/e2e/native-driver.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
   'tools/e2e/journey-passes.mjs', 'tools/e2e/managed-app.ts',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',

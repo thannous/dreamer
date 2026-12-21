@@ -1,6 +1,6 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
 import { createParityTest, expect } from '../web-parity-fixtures';
-import { answerExample, footerOffset, leaveStories, openDemo, openOnboarding, reply } from '../onboarding-fixtures';
+import { answerExample, footerOffset, leaveStories, openDemo, openOnboarding, reply, startStory } from '../onboarding-fixtures';
 const test = createParityTest();
 
 test.use({ timezoneId: 'Europe/Paris' });
@@ -14,10 +14,11 @@ test.describe('feature sheet previews', () => {
   // it at once, one page at a time. An example has nothing to skip, except Explorer's
   // unanswered one, where skipping ends the stories through the door.
   test('skipping turns one told page without waiting, and the unanswered Explorer example ends on the path', async ({ page }) => {
-    await page.getByTestId('btn.onboarding.feature.capture').click();
+    await startStory(page);
     const continueButton = page.getByTestId('btn.onboarding.story.continue');
     const skip = page.getByTestId('btn.onboarding.story.skip');
     await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    await expect(skip).toHaveAccessibleName('Skip this step');
     await skip.click();
     await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
     await expect(page.getByTestId('component.onboarding.story.connect.0')).toHaveCount(0);
@@ -38,13 +39,14 @@ test.describe('feature sheet previews', () => {
     }
     // Unanswered, Explorer's example waits for the reader; skipping goes on without an answer.
     await expect(continueButton).toBeDisabled();
+    await expect(skip).toHaveAccessibleName('Continue without answering');
     await skip.click();
     await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
   });
 
   // Product change (owner, 2026-10-24): "À toi" chooses nothing in advance. The story waits
-  // for the reader's answer and Noctalia's reply, and returning to the page asks again.
+  // for the reader's answer and Noctalia's reply. Back within Explorer starts the choice over.
   test('the Explorer example waits for an answer, then forgets it when the page is turned back', async ({ page }) => {
     await openDemo(page, 'explore');
     const continueButton = page.getByTestId('btn.onboarding.story.continue');
@@ -93,7 +95,7 @@ test.describe('feature sheet previews', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
-    await page.getByTestId('btn.onboarding.feature.explore').click();
+    await startStory(page, 'explore');
     const next = page.getByTestId('btn.onboarding.story.next');
     await next.click();
     await expect(page.getByTestId('component.onboarding.story.explore.1')).toBeVisible();
@@ -133,6 +135,14 @@ test.describe('feature sheet previews', () => {
     await expect(keep).toHaveAttribute('aria-checked', 'false');
     await keep.click();
     await expect(keep).toHaveAttribute('aria-checked', 'true');
+    // Visiting another chapter preserves both the answer and the separate opt-in.
+    await page.getByTestId('btn.onboarding.feature.capture').click();
+    await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    await expect(keep).toHaveCount(0);
+    await page.getByTestId('btn.onboarding.feature.explore').click();
+    await expect(page.getByTestId('component.onboarding.story.explore.3')).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.dialogue.home')).toHaveAttribute('aria-checked', 'true');
+    await expect(keep).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('btn.onboarding.story.continue').click();
     await page.getByTestId('btn.onboarding.path.memory').click();
     await page.getByTestId('btn.onboarding.primary').click();
@@ -163,7 +173,7 @@ test.describe('feature sheet previews', () => {
   });
 
   // The Explorer example waits for an answer: its button keeps its place before the answer
-  // and once it has arrived, so "Step through the door" does not move under the thumb.
+  // and once it has arrived, so "Choose an activity" does not move under the thumb.
   test('the Explorer example keeps its button in place, before and after the answer', async ({ page }) => {
     const offset = (id: string) => footerOffset(page, id);
     await openDemo(page, 'explore');

@@ -1,0 +1,10 @@
+{
+  "name": "@noctalia-internal/vercel-xdg",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.cjs",
+  "dependencies": {
+    "xdg-modern": "npm:xdg-app-paths@8.3.0"
+  }
+}

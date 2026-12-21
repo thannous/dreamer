@@ -3,8 +3,15 @@ import React from 'react';
 import { URL as NodeURL } from 'node:url';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { clearReturnToPaywallIntent, requestReturnToPaywallIntent } from '@/shared/auth/navigationIntents';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 
 let mockPlatform = 'ios';
+let mockMode: 'light' | 'dark' = 'dark';
+const mockWindowBackground = jest.fn(async (_color: string) => {});
+const mockStatusBar = jest.fn();
+const mockNavigationBar = jest.fn();
+const mockControllerStyle = jest.fn();
+const mockTopInset = jest.fn();
 const mockReportRuntimeIdentity = jest.fn();
 let mockUser: { id: string } | null = null;
 let mockPathname = '/recording';
@@ -34,17 +41,25 @@ const mockChildren = ({ children }: React.PropsWithChildren) => <>{children}</>;
 let mockAuthProviderProps: Record<string, unknown> = {};
 
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-keyboard-controller/src/animated', () => ({
+  KeyboardProvider: ({ children, statusBarTranslucent }: React.PropsWithChildren<{ statusBarTranslucent?: boolean }>) => {
+    mockTopInset(statusBarTranslucent);
+    return <>{children}</>;
+  },
+}));
+jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: (color: string) => mockWindowBackground(color) }));
 jest.mock('@/apps/dreamer/core/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
 jest.mock('react-native', () => ({
   ...jest.requireActual('@/tests/react-native-stub'),
-  StatusBar: () => null,
+  NativeModules: { KeyboardController: {} },
+  StatusBar: ({ barStyle }: { barStyle: string }) => { mockStatusBar(barStyle); return null; },
   Platform: { get OS() { return mockPlatform; } },
   LogBox: { ignoreLogs: jest.fn() },
   InteractionManager: { runAfterInteractions: (fn: () => void) => { fn(); return { cancel: jest.fn() }; } },
   Linking: { getInitialURL: jest.fn().mockResolvedValue(null), addEventListener: () => ({ remove: jest.fn() }) },
 }));
 jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: ({ children }: React.PropsWithChildren) => <>{children}</> }));
-jest.mock('@zoontek/react-native-navigation-bar', () => ({ NavigationBar: () => null }));
+jest.mock('@zoontek/react-native-navigation-bar', () => ({ NavigationBar: ({ barStyle }: { barStyle: string }) => { mockNavigationBar(barStyle); return null; } }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-localization', () => ({ useLocales: () => [{ languageCode: 'en' }] }));
 jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn().mockResolvedValue(undefined), hideAsync: jest.fn().mockResolvedValue(undefined) }));
@@ -53,7 +68,10 @@ const mockCancelScheduled = jest.fn();
 jest.mock('expo-notifications', () => ({ getAllScheduledNotificationsAsync: () => mockGetScheduled(), cancelScheduledNotificationAsync: (id: string) => mockCancelScheduled(id), getLastNotificationResponse: () => null, clearLastNotificationResponse: jest.fn(), addNotificationResponseReceivedListener: (listener: (response: any) => void) => { mockNotificationListener = listener; return { remove: jest.fn() }; } }));
 jest.mock('expo-router/react-navigation', () => ({ ThemeProvider: ({ children }: React.PropsWithChildren) => <>{children}</>, DarkTheme: {}, DefaultTheme: {} }));
 jest.mock('expo-router', () => {
-  const Stack = Object.assign(({ children }: React.PropsWithChildren) => <>{children}</>, {
+  const Stack = Object.assign(({ children, screenOptions }: React.PropsWithChildren<{ screenOptions: { statusBarStyle?: string } }>) => {
+    mockControllerStyle(screenOptions.statusBarStyle);
+    return <>{children}</>;
+  }, {
     Screen: ({ name }: { name: string }) => <div data-testid={`route:${name}`} />,
     Protected: ({ guard, children }: React.PropsWithChildren<{ guard: boolean }>) => guard ? <>{children}</> : null,
   });
@@ -65,7 +83,7 @@ jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
 jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => { mockAuthProviderProps = props; return mockChildren(props); }, useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: mockMode }) }));
 jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
 jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
@@ -143,6 +161,7 @@ describe('root product composition (real root and DreamsProvider)', () => {
     jest.useFakeTimers(); jest.clearAllMocks();
     mockSplashDone = false; mockFinishSplash = undefined;
     mockPlatform = 'ios';
+    mockMode = 'dark';
     mockReportRuntimeIdentity.mockReset();
     mockGetScheduled.mockResolvedValue([]);
     mockPathname = '/recording'; mockSearchParams = {}; mockAuthReturn = null;
@@ -153,6 +172,62 @@ describe('root product composition (real root and DreamsProvider)', () => {
     require('react-native').Linking.getInitialURL.mockResolvedValue(null);
   });
   afterEach(() => { cleanup(); jest.useRealTimers(); });
+
+  // Web screenshots do not include Android's window behind the clock and battery.
+  it('keeps the Android status bar transparent and the icons readable through theme changes and night scenes', async () => {
+    mockPlatform = 'android';
+    mockUser = null;
+    const view = await mountStartup();
+    const expectBars = (mode: 'light' | 'dark') => {
+      expect(mockTopInset).toHaveBeenLastCalledWith(true);
+      expect(mockWindowBackground).toHaveBeenLastCalledWith(getNoctaliaPalette(mode).background);
+      expect(mockStatusBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
+      expect(mockNavigationBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
+    };
+    expectBars('dark');
+    mockMode = 'light';
+    view.rerender(<RootLayout />);
+    expectBars('light');
+    for (const path of ['/sleep-sounds', '/onboarding', '/symbol-detail/water']) {
+      mockPathname = path;
+      view.rerender(<RootLayout />);
+      expectBars('dark');
+      mockPathname = '/recording';
+      view.rerender(<RootLayout />);
+      expectBars('light');
+    }
+    mockMode = 'dark';
+    view.rerender(<RootLayout />);
+    expectBars('dark');
+  });
+
+  it('updates the iOS view controller for the app theme, night scenes and direct links away from them', async () => {
+    mockUser = null;
+    const view = await mountStartup();
+    expect(mockControllerStyle).toHaveBeenLastCalledWith('light');
+    mockMode = 'light';
+    for (const [path, style] of [
+      ['/dream-guides', 'dark'], ['/sleep-sounds', 'light'], ['/weekly-recap', 'dark'],
+      ['/symbol-detail/water', 'light'], ['/auth/reset-password', 'dark'],
+      ['/onboarding', 'light'], ['/recording', 'dark'],
+    ]) {
+      mockPathname = path;
+      view.rerender(<RootLayout />);
+      expect(mockControllerStyle).toHaveBeenLastCalledWith(style);
+      expect(mockStatusBar).toHaveBeenLastCalledWith(style + '-content');
+    }
+    mockMode = 'dark';
+    view.rerender(<RootLayout />);
+    expect(mockControllerStyle).toHaveBeenLastCalledWith('light');
+  });
+
+  it.each(['ios', 'web'])('leaves the native window background alone on %s', async (platform) => {
+    mockPlatform = platform;
+    mockUser = null;
+    await mountStartup();
+    expect(mockWindowBackground).not.toHaveBeenCalled();
+    expect(mockTopInset).toHaveBeenLastCalledWith(undefined);
+  });
 
   // A visual E2E cannot inspect the native Observe call or hold the splash after
   // route readiness. Keep that counterexample here using the real root lifecycle.
@@ -282,6 +357,24 @@ describe('root product composition (real root and DreamsProvider)', () => {
     await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
 
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it.each(['ios', 'android'])('keeps the recovery route open on foreground before onboarding ends on %s', async (platform) => {
+    mockPlatform = platform;
+    mockUser = null;
+    mockOnboardingStatus = 'in_progress';
+    mockPathname = '/onboarding';
+    const view = await mountStartup();
+    mockPathname = '/auth/reset-password';
+    await act(async () => { view.rerender(<RootLayout />); });
+    mockReplace.mockClear();
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    mockPathname = '/journal';
+    await act(async () => { view.rerender(<RootLayout />); });
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).toHaveBeenCalledWith('/onboarding');
   });
 
   it('keeps the welcome sign-in form open on return from email without skipping onboarding elsewhere', async () => {

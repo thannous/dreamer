@@ -73,7 +73,7 @@
   <div class="prose prose-invert prose-purple max-w-none text-gray-300 leading-relaxed space-y-4">
     <p><strong>Respuesta rápida:</strong> anota el sueño antes de levantarte, aunque solo quede una imagen, cada mañana durante una semana. La constancia importa más que la extensión.</p>
     <ul><li><strong>Al despertar:</strong> no te muevas y repasa el sueño.</li><li><strong>Qué anotar:</strong> lugar, personas, acción, emoción.</li><li><strong>Tras siete noches:</strong> relee y fíjate en lo que se repite.</li></ul>
-    <p>El <a class="text-dream-salmon hover:underline" href="/es/diario-de-suenos-por-voz">diario de sueños por voz para Android</a> te deja contar un sueño al despertar: se transcribe y se guarda para releerlo junto a los demás.</p>
+    <p>El <a class="text-dream-salmon hover:underline" href="/es/diario-de-suenos-por-voz">diario de sueños por voz</a> te deja contar un sueño al despertar: se transcribe y se guarda para releerlo junto a los demás.</p>
   </div>
 </section>
 

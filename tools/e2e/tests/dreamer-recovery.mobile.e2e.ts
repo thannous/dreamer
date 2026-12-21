@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { expect, type TestFixtures } from 'e2e';
+import { controlCenter, waitUntilStill } from '../native-settle';
+import { acceptAiConsent } from '../dreamer-native-fixtures';
 import { test, nativeLogin, nativeJournal } from '../native-backend-fixtures';
 
 // These journeys run in an identified local-backend Release. They use real
@@ -32,26 +34,29 @@ async function tap(screen: TestFixtures['screen'], id: string) {
   await target.tap();
 }
 
-async function openDream(screen: TestFixtures['screen'], journalId: number) {
+async function openDream(screen: TestFixtures['screen'], journalId: number, recoveredTitle?: string) {
   await nativeJournal(screen);
   const card = screen.getByTestId(`dream.item.${journalId}`, { visible: true });
   await expect(card).toHaveCount(1);
-  await card.tap();
-  await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
-}
-
-async function acceptAi(screen: TestFixtures['screen'], platform: TestFixtures['platform']) {
-  // Android asks nothing since 2026-10-29: the AI action itself records the grant.
-  if (platform === 'android') {
-    await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
-    return;
+  const painting = card.getByTestId(`journal.painting.dream.item.${journalId}`, { visible: true });
+  if (recoveredTitle && await painting.count()) {
+    // The recovered image is inside this entry. On iOS its child view
+    // intercepts the driver's actionability check for the outer card.
+    const button = card.getByRole('button', new RegExp(`^${recoveredTitle},`), { visible: true });
+    await expect(button).toHaveCount(1);
+    await expect(button).toBeEnabled();
+    await expect(painting).toHaveCount(1);
+    await expect(card.getByTestId(`journal.title.dream.item.${journalId}`, { visible: true })).toHaveText(recoveredTitle);
+    const point = controlCenter(await waitUntilStill(painting));
+    const box = await button.boundingBox();
+    if (!box || point.x <= box.x || point.x >= box.x + box.width || point.y <= box.y || point.y >= box.y + box.height) {
+      throw new Error('The recovery painting is outside the saved dream button.');
+    }
+    await screen.tapAt(point);
+  } else {
+    await card.tap();
   }
-  // AiConsentModalHost is mounted for Dreamer, so consent is the Noctalia modal, not a system alert.
-  // Do not scroll: a swipe on the dimmed overlay declines.
-  const modal = screen.getByTestId('modal.aiConsent', { visible: true });
-  await expect(modal).toBeVisible();
-  await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
-  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
+  await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
 }
 
 test('Dreamer queued real analysis survives process restart and completes once with one quota claim', recoveryOptions, async ({ app, screen, device, platform, backend }) => {
@@ -79,7 +84,7 @@ test('Dreamer queued real analysis survives process restart and completes once w
     await nativeLogin(fixtures);
     await openDream(screen, journalId);
     await tap(screen, 'btn.dream.primaryCta');
-    await acceptAi(screen, platform);
+    await acceptAiConsent(screen, platform);
     await expect.poll(async () => (await control(token)).analysisDispatches, { timeout: 30_000 }).toBeGreaterThan(0);
     const pending = await admin.from('ai_jobs').select('id,job_type,status,client_request_id,quota_claimed').eq('dream_id', dreamId);
     expect(pending.error).toBeNull();
@@ -95,7 +100,7 @@ test('Dreamer queued real analysis survives process restart and completes once w
       const result = await admin.from('ai_jobs').select('status').eq('id', pending.data![0].id).single();
       expect(result.error).toBeNull(); return result.data?.status;
     }, { timeout: 45_000 }).toBe('succeeded');
-    await openDream(screen, journalId);
+    await openDream(screen, journalId, platform === 'ios' ? title : undefined);
     // A classified dream keeps its stored title. Its actual reading proves recovery.
     // Android keeps the Journal page behind in its tree, and that page quotes the same reading
     // (73ae0652: two matches, one under journal.page.opening). An iPhone lists the open page only.
@@ -108,7 +113,7 @@ test('Dreamer queued real analysis survives process restart and completes once w
     // analysis, even though the original caller was destroyed mid-request.
     await app.restart();
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
-    await openDream(screen, journalId);
+    await openDream(screen, journalId, platform === 'ios' ? title : undefined);
     await screen.scrollUntilVisible(reading);
     await expect(reading).toHaveCount(1);
     const after = await backend.owner.rpc('get_authenticated_quota_snapshot', { p_target_dream_id: dreamId });
@@ -182,7 +187,7 @@ test('Dreamer real chat retries a lost completion without duplicate messages or 
   // The iPhone composer keeps Send above its open keyboard.
   if (platform === 'android') await device.dismissKeyboard();
   await tap(screen, 'chat.button.send');
-  await acceptAi(screen, platform);
+  await acceptAiConsent(screen, platform);
   const retry = screen.getByRole('button', 'Try again', { visible: true });
   await expect(retry).toBeVisible({ timeout: 45_000 });
   const interrupted = await control(token);

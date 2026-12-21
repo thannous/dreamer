@@ -12,6 +12,7 @@ const SHIMS_DIR = path.join(__dirname, 'metro-shims');
 const SHIMS = {
   characterEntities: path.join(SHIMS_DIR, 'character-entities-lite.js'),
   culori: path.join(SHIMS_DIR, 'culori-lite.js'),
+  expoGoMarkdown: path.join(SHIMS_DIR, 'expo-go-markdown.js'),
   framerMotionPresence: path.join(SHIMS_DIR, 'framer-motion-presence.js'),
   qaLabsOff: path.join(SHIMS_DIR, 'qa-labs-off.js'),
   supabaseRealtime: path.join(SHIMS_DIR, 'supabase-realtime.js'),
@@ -61,6 +62,15 @@ function isRevenueCatWebStubDisabled(env = process.env) {
   return !env.EAS_BUILD;
 }
 
+// expo-safe-runner loads the chosen profile before starting the Expo CLI.
+// A mock profile alone must never replace a development build's native reader.
+function isDreamerExpoGoPreview(env = process.env, argv = process.argv) {
+  return !env.EAS_BUILD && isMockModeBuild(env)
+    && (!env.NOCTALIA_APP_VARIANT || env.NOCTALIA_APP_VARIANT === 'noctalia')
+    && (!env.EXPO_PUBLIC_APP_VARIANT || env.EXPO_PUBLIC_APP_VARIANT === 'noctalia')
+    && argv[2] === 'start' && argv.includes('--go') && !argv.includes('--dev-client');
+}
+
 function toPosix(filePath) {
   return String(filePath ?? '').replace(/\\/g, '/');
 }
@@ -105,10 +115,17 @@ const NATIVE_SQLITE_KV_IMPORTERS = new Set([
  * @param {string} platform
  * @param {Record<string, string | undefined>} [env]
  * @param {{ originModulePath?: string, dev?: boolean }} [context] Metro resolution context.
+ * @param {string[]} [argv] Expo CLI invocation.
  */
-function resolveNativeStub(moduleName, platform, env = process.env, context = {}) {
+function resolveNativeStub(moduleName, platform, env = process.env, context = {}, argv = process.argv) {
   const originModulePath = context.originModulePath ?? '';
   const isNative = platform !== 'web';
+  if (moduleName === 'react-native-enriched-markdown'
+    && (platform === 'android' || platform === 'ios') && context.dev === true
+    && toPosix(originModulePath).endsWith('/apps/dreamer/core/ui/MarkdownText.tsx')
+    && isDreamerExpoGoPreview(env, argv)) {
+    return sourceFile(SHIMS.expoGoMarkdown);
+  }
   // react-native-purchases(-ui) statically import RevenueCat's web SDK (~840 KB
   // minified) for Browser/Preview API mode, which they only enter on web, in
   // Expo Go or in the Rork sandbox. Native builds always ship the native
@@ -296,6 +313,7 @@ module.exports = {
   RC_WEB_SDK,
   RC_WEB_STUB_OPT_OUT,
   SHIMS,
+  isDreamerExpoGoPreview,
   isMockModeBuild,
   isQaEnvironmentPickerBuild,
   isRevenueCatWebStubDisabled,

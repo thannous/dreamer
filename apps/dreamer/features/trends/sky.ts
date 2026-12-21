@@ -2,6 +2,7 @@ import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import { emotionFamilies } from '@/apps/dreamer/features/trends/model';
 import { fullMoonMorningKey, fullMoonsBetween } from '@/apps/dreamer/core/dream/fullMoon';
 import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
@@ -155,7 +156,7 @@ export function buildDreamSky(
   const middleOf = (day: number) => Math.min(1, Math.max(0, ((day + endOfLocalDay(day)) / 2 - start) / span));
   const nights: SkyNight[] = [];
   if (nightCount <= MAX_RAIL_NIGHTS) {
-    const dreamt = new Set(inPeriod.map(dream => startOfLocalDay(dream.id)));
+    const dreamt = new Set(inPeriod.filter(hasRecordedNight).map(dream => startOfLocalDay(dream.id)));
     for (let day = start; day <= end; day = endOfLocalDay(day)) {
       nights.push({ x: middleOf(day), dreamt: dreamt.has(day) });
     }
@@ -280,10 +281,17 @@ export function spreadStars<Star extends Drawn>(
   const tighten = Math.min(1, Math.sqrt((SKY_FILL * width * height) / wanted));
   const xs = stars.map((star) => Math.min(box.right, Math.max(box.left, star.x)));
   const ys = stars.map((star) => Math.min(box.bottom, Math.max(box.top, star.y)));
+  // The timeline is usually ordered left to right. Bound the rest of each row
+  // even for an unsorted input, keeping the exact order of the collision pushes.
+  const leftmost = xs.slice();
+  for (let i = leftmost.length - 2; i >= 0; i--) leftmost[i] = Math.min(leftmost[i], leftmost[i + 1]);
+  const maxGap = stars.reduce((gap, star) => Math.max(gap, reach(star, star)), 0) * tighten;
+  let drift = 0;
   for (let pass = 0; pass < SPREAD_PASSES; pass++) {
     let moved = false;
     for (let i = 0; i < stars.length; i++) {
       for (let j = i + 1; j < stars.length; j++) {
+        if (leftmost[j] - xs[i] > maxGap + drift) break;
         const apart = reach(stars[i], stars[j]) * tighten;
         let dx = xs[j] - xs[i];
         let dy = ys[j] - ys[i];
@@ -299,6 +307,8 @@ export function spreadStars<Star extends Drawn>(
         ys[i] = Math.min(box.bottom, Math.max(box.top, ys[i] - dy * push));
         xs[j] = Math.min(box.right, Math.max(box.left, xs[j] + dx * push));
         ys[j] = Math.min(box.bottom, Math.max(box.top, ys[j] + dy * push));
+        // Either star can cross its original bound, including during this pass.
+        drift = Math.max(drift, leftmost[i] - xs[i], leftmost[j] - xs[j]);
         moved = true;
       }
     }

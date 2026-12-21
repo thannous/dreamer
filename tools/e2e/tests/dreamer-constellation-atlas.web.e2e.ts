@@ -92,13 +92,13 @@ test('the atlas waits for a returning symbol, shows the ones taking shape, then 
   await row.scrollIntoViewIfNeeded();
   // The row closes the starry weeks' part of Trends.
   await expect(page.getByTestId('trends.section.constellations').locator('xpath=..').getByTestId('trends.atlas.open')).toHaveCount(1);
-  await expect(page.getByTestId('trends.atlas.subtitle')).toHaveText('Every symbol that returns will become a constellation here');
-  await expect(row).toHaveAccessibleName('Constellation atlas. Every symbol that returns will become a constellation here');
+  await expect(page.getByTestId('trends.atlas.subtitle')).toHaveText('A symbol in two analyzed dreams forms a constellation.');
+  await expect(row).toHaveAccessibleName('Constellation atlas. A symbol in two analyzed dreams forms a constellation.');
   await row.click();
   await expect(atlas(page)).toContainText('Constellation atlas');
   const empty = atlas(page).getByTestId('atlas.empty');
-  await expect(empty).toHaveText('A symbol becomes a constellation when it returns in a second analyzed dream. '
-    + 'Keep capturing your dreams: the first one will light up here.Capture a dream');
+  await expect(empty).toHaveText('After an analysis, the symbols in your dream appear here. '
+    + 'A symbol forms a constellation when it returns in another analyzed dream.Capture a dream');
   await expect(atlas(page).getByTestId('atlas.count')).toHaveCount(0);
   await expect(atlas(page).getByTestId('atlas.forming')).toHaveCount(0);
   await shot(page, info, 'atlas-empty');
@@ -108,21 +108,26 @@ test('the atlas waits for a returning symbol, shows the ones taking shape, then 
   // One read dream: its three symbols are taking shape, none is a constellation yet.
   await readDream(page, LUCID_STORY);
   await openAtlas(page);
-  await expect(atlas(page).getByTestId('atlas.empty')).toHaveCount(1);
+  await expect(atlas(page).getByTestId('atlas.empty')).toHaveCount(0);
+  await expect(atlas(page).getByTestId('atlas.first.capture')).toHaveText('Capture a dream');
   const forming = atlas(page).getByTestId('atlas.forming');
   await expect(forming).toContainText('Taking shape');
   await expect(atlas(page).getByTestId('atlas.forming.count'))
-    .toHaveText('3 symbols have come only once. If they return, they will form their constellations.');
+    .toHaveText('3 symbols have appeared once. Each one forms a constellation when it returns in a second analyzed dream.');
+  await expect(forming.getByTestId('atlas.first.dream')).toContainText(LUCID_STORY);
   for (const key of SYMBOLS) {
-    await expect(atlas(page).getByTestId(`atlas.forming.${key}`)).toContainText('A lone star: this symbol has come only once');
+    await expect(atlas(page).getByTestId(`atlas.forming.${key}`)).toHaveAccessibleName(/Oct 26, 2026 · A lantern/);
   }
+  await shot(page, info, 'atlas-first-reading');
   await expect(atlas(page).getByTestId(/^atlas\.card\./)).toHaveCount(0);
   // A symbol taking shape opens its own page: a lone star, not yet a constellation.
   await atlas(page).getByTestId('atlas.forming.d:water').click();
   await expect(page).toHaveURL(/\/constellation\/d\.water$/);
   await expect(constellation(page).getByTestId('constellation.name')).toHaveText('Water');
   await expect(constellation(page).getByRole('heading', { name: 'Water' })).toHaveCount(1);
-  await expect(constellation(page).getByTestId('constellation.forming')).toHaveText('A lone star: this symbol has come only once');
+  await expect(constellation(page).getByTestId('constellation.forming')).toHaveText('This symbol has appeared in one dream. It forms a constellation if it returns in another analyzed dream.');
+  await expect(constellation(page).getByTestId('atlas.dreams.open')).toContainText(LUCID_STORY);
+  await expect(constellation(page).getByTestId('atlas.dreams.previous')).toHaveCount(0);
   await expect(constellation(page).getByTestId('constellation.stars')).toHaveCount(0);
   await expect(page.getByTestId('sheet.dreamSymbol').filter({ visible: true })).toHaveCount(0);
   await constellation(page).getByTestId('constellation.back').click();
@@ -141,6 +146,15 @@ test('the atlas waits for a returning symbol, shows the ones taking shape, then 
   // The sky tells the constellation chosen, and leads to its symbol.
   await page.getByTestId('trends.voyage').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('trends.orbit.summary')).toHaveText('Light connects 2 dreams');
+  const shortcut = page.getByTestId('trends.voyage.atlas');
+  await expect(shortcut).toHaveAccessibleName('Light. View 2 dreams in the atlas');
+  await expect(page.getByText('Dream analyzed · Tap to open')).toHaveCount(0);
+  await shortcut.scrollIntoViewIfNeeded();
+  await info.attach('sky-to-atlas', { body: await page.screenshot(), contentType: 'image/png' });
+  await shortcut.click();
+  await expect(constellation(page).getByTestId('atlas.dreams.open')).toContainText(SEALED_STORY);
+  await constellation(page).getByTestId('constellation.back').click();
+  await expect(constellation(page)).toHaveCount(0);
   await page.getByTestId('trends.voyage.map').click();
   const caption = page.getByTestId('trends.sky.caption');
   await caption.scrollIntoViewIfNeeded();
@@ -188,6 +202,22 @@ test('the atlas waits for a returning symbol, shows the ones taking shape, then 
   await expect(light.getByTestId('constellation.back')).toHaveAccessibleName('Back');
   // The dreamer's own symbol has no dictionary entry.
   await expect(light.getByTestId('constellation.dictionary')).toHaveCount(0);
+  // The drawing and the accessible controls browse the same journal entries.
+  const marker = light.getByTestId('atlas.selected');
+  const latest = await marker.evaluate(element => ({
+    x: Number(element.getAttribute('cx')), y: Number(element.getAttribute('cy')),
+  }));
+  await expect(light.getByTestId('atlas.dreams.position')).toHaveText('2 / 2');
+  await light.getByRole('button', { name: 'Previous dream' }).click();
+  await expect(light.getByTestId('atlas.dreams.position')).toHaveText('1 / 2');
+  await expect(light.getByTestId('atlas.dreams.open')).toContainText(LUCID_STORY);
+  await info.attach('choosing-a-star', { body: await page.screenshot(), contentType: 'image/png' });
+  await light.getByTestId('atlas.sky').click({ position: latest });
+  await expect(light.getByTestId('atlas.dreams.position')).toHaveText('2 / 2');
+  await light.getByTestId('atlas.dreams.open').click();
+  await expect(dreamPage(page)).toContainText(SEALED_STORY);
+  await page.goBack();
+  await expect(light.getByTestId('atlas.dreams.position')).toHaveText('2 / 2');
   // Its story: both of its dreams, oldest first, each opening its dream page.
   const traces = light.getByTestId(/^dreamSymbol\.appearance\./);
   await expect(traces).toHaveCount(2);

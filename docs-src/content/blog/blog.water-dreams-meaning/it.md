@@ -349,7 +349,7 @@
 <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=sogni-acquatici-significato-dei-sogni-di-annegamen_it" rel="nofollow noopener noreferrer" target="_blank">
                     Scarica Noctalia su Google Play <i class="w-5 h-5" data-lucide="arrow-right"></i>
                 </a>
-<p class="text-xs text-purple-300/70 mt-4">Disponibile su Android (Google Play) · Presto su App Store (iOS)</p>
+<!-- blog:iphone -->
 </aside>
                                                             <!-- Blog Nav Start -->
                                                             <section class="mt-12" aria-label="Navigazione tra articoli" data-blog-nav="">

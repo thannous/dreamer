@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { parseEnv: parseExpoEnv } = require('@expo/env');
-const { sync: spawnPortable } = require('cross-spawn');
+const { spawnSync: spawnPortable } = require('cross-spawn');
 const {
   acquireBuildLock, contextForBuild, iterationPlan, recordBuild,
 } = require('./lib/android-build-iteration');

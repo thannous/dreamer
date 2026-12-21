@@ -74,7 +74,7 @@
 <h2 class="font-serif text-2xl text-dream-cream mb-3">Racconta il sogno, tieni il testo</h2>
 <p>In Noctalia racconta il sogno a voce al risveglio: viene trascritto nel diario e la registrazione non viene conservata. Poi rileggi i tuoi sogni fianco a fianco.</p>
 <p><a class="inline-flex items-center justify-center gap-2 rounded-full bg-dream-salmon px-6 py-3 text-sm font-semibold text-dream-dark hover:bg-dream-cream transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=privacy-ia-diario-sogni_it" rel="nofollow noopener noreferrer" target="_blank">Scarica Noctalia su Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a></p>
-<p class="text-xs text-purple-300/70 mt-3">Disponibile su Android (Google Play) · Presto su App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 </section>
 <section class="mt-16 glass-panel rounded-2xl p-6" id="sources">

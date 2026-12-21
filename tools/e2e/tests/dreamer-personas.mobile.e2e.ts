@@ -1,5 +1,7 @@
 import { test, type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
+import { acceptAiConsent, leaveGuidedStories, settingsScrollUp, waitForIosTopics } from '../dreamer-native-fixtures';
+import { readingScrollArea, tapWhenStill, waitUntilStill } from '../native-settle';
 
 // e2e 0.23 throws ACTION_FAILED when a button exposes no value; read that as collapsed.
 const collapsedWithoutValue = (error: unknown) => {
@@ -37,6 +39,8 @@ if (process.env.E2E_PERSONAS === '1') {
     await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
   }
 
+  // Writing folds the suggestions. The thinking indicator disappears before
+  // streaming ends, so wait for the real Symboles action before typing again.
   async function settings(screen: NativeFixtures['screen']) {
     await home(screen);
     await screen.getByTestId('btn.header.home.settings', { visible: true }).tap();
@@ -50,10 +54,7 @@ if (process.env.E2E_PERSONAS === '1') {
       throw new Error('Personas may reset only the identified persistent mock QA app.');
     await app.clearState();
     await tap(screen, 'btn.onboarding.intro.next');
-    if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
-      await tap(screen, 'btn.onboarding.feature.close');
-      await screen.getByRole('button', /^(Quitter|Leave|Sair|Salir|Esci|Verlassen)$/, { visible: true }).tap();
-    }
+    await leaveGuidedStories(screen);
     await tap(screen, 'btn.onboarding.skip');
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await home(screen);
@@ -124,8 +125,7 @@ if (process.env.E2E_PERSONAS === '1') {
         previousFrame = currentFrame;
         return stableReads >= 2;
       }).toBe(true);
-      await accept.tap();
-      await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
+      await acceptAiConsent(screen, platform);
     }
     if (reading !== 'none') {
       // The pending reading can move the transcript when its result arrives.
@@ -201,12 +201,14 @@ if (process.env.E2E_PERSONAS === '1') {
       // starts on the fixed panel on iOS; drag inside the measured reading area.
       const page = screen.getByTestId('screen.dreamDetail', { visible: true });
       await expect(page).toBeVisible();
-      const bounds = await page.boundingBox();
-      const dock = await screen.getByTestId('component.dreamDetail.actionDock', { visible: true }).boundingBox();
-      if (!bounds || !dock) throw new Error('The dream reading area is unavailable.');
-      const x = bounds.x + bounds.width / 2;
-      await screen.swipe({ from: { x, y: dock.y - 32 },
-        to: { x, y: bounds.y + bounds.height / 4 }, duration: 350 });
+      const dock = screen.getByTestId('component.dreamDetail.actionDock', { visible: true });
+      const { x, top, bottom } = await readingScrollArea(page, dock);
+      // Without a dock, a fixed pixel inset can start an Android Home gesture.
+      // Keep the entire swipe inside the middle half of the reading on Android.
+      const quarter = (bottom - top) / 4;
+      const fromY = platform === 'android' ? bottom - quarter : bottom - 32;
+      await screen.swipe({ from: { x, y: fromY }, to: { x, y: top + quarter }, duration: 350 });
+      await expect(page).toBeVisible();
       await tap(screen, 'btn.editDream');
       const editor = screen.getByTestId('input.dreamTranscript', { visible: true });
       await screen.scrollUntilVisible(editor, { direction: 'up' });
@@ -258,35 +260,38 @@ if (process.env.E2E_PERSONAS === '1') {
       if (platform === 'ios') {
         await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toBeVisible();
         await expect(screen.getByTestId('component.aiConsent.card', { visible: true })).toBeVisible();
-        await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
+        await acceptAiConsent(screen, platform);
       }
       await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
       const savedQuestion = screen.getByText(question, { exact: true, visible: true });
       await expect(savedQuestion).toBeVisible();
       const latest = screen.getByRole('button', 'Aller au dernier message', { exact: true, visible: true });
-      if (await latest.isVisible()) await latest.tap();
+      // iOS reports two nested jump buttons even when the answer is already
+      // visible. Navigate to the reply itself, including on the second visit.
+      if (platform !== 'ios' && await latest.isVisible()) await latest.tap();
       const answer = screen.getByText(/^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/, { visible: true });
+      if (platform === 'ios') await screen.scrollUntilVisible(answer);
       await expect(answer).toBeVisible();
       await expect(screen.getByTestId('chat.loading')).toBeHidden();
-      // The thinking indicator disappears as soon as streaming begins, and
-      // iOS AX reports the microphone's child enabled before its parent.
-      // The quick topic becomes a button only when the send lock is released.
       if (platform === 'ios') {
-        const topic = screen.getByRole('button', 'Symboles', { exact: true, visible: true });
-        await screen.scrollUntilVisible(topic, { direction: 'up' });
-        await expect(topic).toBeVisible();
+        await waitForIosTopics(screen);
         await screen.scrollUntilVisible(answer);
+        await expect(answer).toBeVisible();
       }
       await expect(input).toBeEnabled();
       const response = await answer.textContent();
       if (!response) throw new Error('The conversation has no readable assistant reply.');
-      await screen.getByRole('button', 'Retour', { exact: true, visible: true }).tap();
-      await screen.getByRole('button', 'Retour', { exact: true, visible: true }).tap();
+      const back = screen.getByRole('button', 'Retour', { exact: true, visible: true });
+      await back.tap();
+      if (platform === 'ios') await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
+      await back.tap();
+      if (platform === 'ios') await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
       await journal(screen);
       await agent.act('Reopen your existing conversation about The Infinite Library, with the earlier question and reply on screen. Do not send another message.');
       await screen.scrollUntilVisible(title, { direction: 'up' });
       await expect(title).toBeVisible();
-      if (await latest.isVisible()) await latest.tap();
+      if (platform === 'ios') await screen.scrollUntilVisible(answer);
+      else if (await latest.isVisible()) await latest.tap();
       await expect(savedQuestion).toHaveCount(1);
       await expect(screen.getByText(response, { exact: true, visible: true })).toBeVisible();
       // A native input being enabled alone does not prove that it is editable.
@@ -314,7 +319,14 @@ if (process.env.E2E_PERSONAS === '1') {
       await readableStory(screen, story);
       await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeHidden();
       await app.screenshot('free-dream-preserved-after-offer');
-      await journal(screen);
+      if (platform === 'ios') {
+        // This freshly saved dream has a return action in the dock. Its
+        // alternative in the running head can overlap the story title.
+        const dockBack = screen.getByTestId('btn.savedDream.returnToJournal', { visible: true });
+        await expect(dockBack).toBeEnabled();
+        await tapWhenStill(dockBack);
+        await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
+      } else await journal(screen);
       await settings(screen);
       const quota = screen.getByTestId('quota.analysisValue', { visible: true });
       await screen.scrollUntilVisible(quota);
@@ -323,7 +335,11 @@ if (process.env.E2E_PERSONAS === '1') {
       await screen.scrollUntilVisible(toggle);
       // Android does not expose RN's expanded value; Settings just opened with
       // the QA panel collapsed. iOS exposes that state as an accessibility value.
-      if (platform === 'android' || await toggle.inputValue().catch(collapsedWithoutValue) !== 'expanded') await toggle.tap();
+      if (platform === 'ios') {
+        await settingsScrollUp(fixtures, toggle);
+        if (await toggle.inputValue().catch(collapsedWithoutValue) !== 'expanded') await tapWhenStill(toggle);
+        await expect(toggle).toHaveValue('expanded');
+      } else await toggle.tap();
       for (const id of ['purchaseCalls', 'restoreCalls']) {
         const count = screen.getByTestId(`text.subscription.qa.${id}`, { visible: true });
         await screen.scrollUntilVisible(count);
@@ -345,11 +361,7 @@ if (process.env.E2E_PERSONAS === '1') {
         // The counter advances on acceptance, before the streamed reply has
         // finished and the iOS composer becomes editable again. A quick topic
         // is exposed as a button only after the send lock is released.
-        if (platform === 'ios' && sent > 0) {
-          const topic = screen.getByRole('button', 'Symboles', { exact: true, visible: true });
-          await screen.scrollUntilVisible(topic, { direction: 'up' });
-          await expect(topic).toBeVisible();
-        }
+        if (platform === 'ios' && sent > 0) await waitForIosTopics(screen);
         await input.fill(`Personas limite native ${sent + 1}`);
         if (platform === 'android') await device.dismissKeyboard();
         await tap(screen, 'chat.button.send');
@@ -389,21 +401,33 @@ if (process.env.E2E_PERSONAS === '1') {
         }
         await journal(screen);
       };
-      // Consume the real mock allowance through UI; do not add a native storage backdoor.
+      // The first guest reading is a bonus. Use both monthly readings through
+      // the UI before testing the invitation on the fourth dream.
       await saveGuestDream(fixtures, 'Première nuit : un arbre bleu au milieu de la mer.', 'first');
-      await returnToJournal();
-      await tap(screen, 'tab.addDream');
-      await saveGuestDream(fixtures, 'Deuxième nuit : une horloge de sable sous la lune.', 'next');
+      for (const night of [
+        'Deuxième nuit : une horloge de sable sous la lune.',
+        'Troisième nuit : un voilier rouge traverse un champ de neige.',
+      ]) {
+        await returnToJournal();
+        await tap(screen, 'tab.addDream');
+        await saveGuestDream(fixtures, night, 'next');
+      }
       await returnToJournal();
       await tap(screen, 'tab.addDream');
       const story = 'Personas limite native : un phare turquoise éclaire les nuages.';
       await saveGuestDream(fixtures, story, 'none');
+      await expect(screen.getByTestId('component.dreamDetail.interpretation')).toBeHidden();
       await tap(screen, 'btn.savedDream.discoverPlus');
       await expect(screen.getByTestId('screen.paywall', { visible: true })).toBeVisible();
       await tap(screen, 'btn.paywall.close');
+      await expect(screen.getByTestId('screen.paywall')).toBeHidden();
       await readableStory(screen, story);
+      const message = screen.getByTestId('text.dreamDetail.actionMessage', { visible: true });
+      await expect(message).toHaveText('Tu as utilisé toutes les analyses offertes sans compte. Crée un compte gratuit pour en obtenir d’autres.');
+      // The quota message stays in the dock. Signup is on the seal above the story.
       const invitation = screen.getByTestId('btn.dream.primaryCta', { visible: true });
-      await screen.scrollUntilVisible(invitation);
+      await screen.scrollUntilVisible(invitation, { direction: 'up' });
+      await expect(invitation).toBeEnabled();
       await expect(invitation).toContainText('Créer un compte');
       await agent.act('Follow the invitation to get new offered analyses. Stop at the account form without filling it in.');
       await expectGuestSignup(screen);

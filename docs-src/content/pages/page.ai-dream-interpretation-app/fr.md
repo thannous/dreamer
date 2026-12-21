@@ -5,40 +5,40 @@
   "lang": "fr",
   "slug": "application-interpretation-reves-ia",
   "title": "Application d’interprétation des rêves IA | Noctalia",
-  "description": "Capturez un rêve par voix, obtenez des pistes d’interprétation IA, reliez les symboles et gardez vos récits dans une application Android.",
+  "description": "Dictez un rêve sur iPhone ou Android. Explorez ses symboles, créez une image et retrouvez des pistes de réflexion dans votre journal Noctalia.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
   "bodyClass": "bg-dream-dark text-white font-sans antialiased selection:bg-dream-salmon selection:text-dream-dark",
   "bodyStyle": "",
-  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto",
+  "mainClass": "pt-32 pb-20 px-6 max-w-6xl mx-auto app-guide",
   "ogType": "article",
   "ogTitle": "Application d’interprétation des rêves IA",
-  "ogDescription": "Capturez un rêve par voix, obtenez des pistes d’interprétation IA, reliez les symboles et gardez vos récits dans une application Android.",
+  "ogDescription": "Dictez un rêve sur iPhone ou Android. Explorez ses symboles, créez une image et retrouvez des pistes de réflexion dans votre journal Noctalia.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Application Noctalia de journal et d’interprétation de rêves",
   "twitterCard": "summary_large_image",
   "twitterTitle": "Application d’interprétation des rêves IA",
-  "twitterDescription": "Capturez un rêve par voix, obtenez des pistes d’interprétation IA, reliez les symboles et gardez vos récits dans une application Android.",
+  "twitterDescription": "Dictez un rêve sur iPhone ou Android. Explorez ses symboles, créez une image et retrouvez des pistes de réflexion dans votre journal Noctalia.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Application Noctalia de journal et d’interprétation de rêves",
   "publishedTime": "2026-05-20T00:00:00+02:00",
-  "modifiedTime": "2026-10-15T00:00:00+02:00",
+  "modifiedTime": "2026-12-17T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\",\n  \"name\": \"Application d’interprétation des rêves IA\",\n  \"description\": \"Capturez un rêve par voix, obtenez des pistes d’interprétation IA, reliez les symboles et gardez vos récits dans une application Android.\",\n  \"url\": \"https://noctalia.app/fr/application-interpretation-reves-ia\",\n  \"inLanguage\": \"fr\",\n  \"dateModified\": \"2026-10-15T00:00:00+02:00\",\n  \"publisher\": {\n    \"@id\": \"https://noctalia.app/#organization\"\n  }\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"BreadcrumbList\",\n  \"itemListElement\": [\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 1,\n      \"name\": \"Accueil\",\n      \"item\": \"https://noctalia.app/fr/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 2,\n      \"name\": \"Application d’interprétation des rêves IA\",\n      \"item\": \"https://noctalia.app/fr/application-interpretation-reves-ia\"\n    }\n  ]\n}",
-    "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Que peut analyser une IA dans un rêve ?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation. Elle doit rester un support de réflexion, pas une vérité finale.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Pourquoi un dictionnaire des rêves ne suffit pas toujours ?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Un dictionnaire donne des repères symboliques, mais le sens dépend du contexte personnel, de l’émotion au réveil et des motifs qui reviennent dans votre journal de rêves.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Noctalia donne-t-il une signification définitive ?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Non. Noctalia formule des pistes d’interprétation et des questions de réflexion. Vous gardez la main sur le sens, surtout pour les rêves sensibles ou récurrents.\"\n      }\n    },\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Comment protéger la vie privée de ses rêves ?\",\n      \"acceptedAnswer\": {\n        \"@type\": \"Answer\",\n        \"text\": \"Vérifiez la politique de confidentialité, les options de suppression, le rôle des prestataires IA et les données réellement nécessaires. Les rêves sont intimes et doivent être traités comme tels.\"\n      }\n    }\n  ]\n}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Application d’interprétation des rêves IA\",\"description\":\"Dictez un rêve sur iPhone ou Android. Explorez ses symboles, créez une image et retrouvez des pistes de réflexion dans votre journal Noctalia.\",\"url\":\"https://noctalia.app/fr/application-interpretation-reves-ia\",\"inLanguage\":\"fr\",\"dateModified\":\"2026-12-17T00:00:00+01:00\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Accueil\",\"item\":\"https://noctalia.app/fr/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Application d’interprétation des rêves IA\",\"item\":\"https://noctalia.app/fr/application-interpretation-reves-ia\"}]}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Que peut analyser une IA dans un rêve ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation.\"}},{\"@type\":\"Question\",\"name\":\"Pourquoi un dictionnaire des rêves ne suffit pas toujours ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Un dictionnaire donne des repères symboliques, mais le sens dépend du contexte personnel, de l’émotion au réveil et des motifs qui reviennent dans votre journal de rêves.\"}},{\"@type\":\"Question\",\"name\":\"Noctalia donne-t-il une signification définitive ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Non. Noctalia formule des pistes d’interprétation et des questions de réflexion. Vous gardez la main sur le sens, surtout pour les rêves sensibles ou récurrents.\"}},{\"@type\":\"Question\",\"name\":\"Comment protéger la vie privée de ses rêves ?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Vérifiez la politique de confidentialité, les options de suppression, le rôle des prestataires IA et les données réellement nécessaires. Les rêves sont intimes et doivent être traités comme tels.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Application d’interprétation des rêves IA</h1>
-<p class="text-sm text-purple-300/70 mb-6">Mis à jour le 15 octobre 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Au réveil, il reste souvent une scène et une émotion. Noctalia vous permet de les noter tout de suite, puis de tirer du récit des pistes d’interprétation IA : symboles, émotions, lieux, personnages, images et questions à vous poser. L’interprétation des rêves par IA n’a d’intérêt que si elle part de votre contexte, pas d’un sens imposé.</p>
+<p class="text-sm text-purple-300/70 mb-6">Mis à jour le 17 décembre 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Au réveil, il reste souvent une scène et une émotion. Noctalia vous permet de les noter tout de suite, puis de tirer du récit des pistes d’interprétation IA : symboles, émotions, lieux, personnages, images et questions à vous poser.</p>
 
 <div class="grid md:grid-cols-3 gap-4 mb-10 text-sm">
   <a href="/fr/blog/comment-se-souvenir-de-ses-reves" class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors">
@@ -58,7 +58,7 @@
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">En bref</h2>
-    <p>Sur Android, vous dictez le rêve, Noctalia le transcrit et le range dans votre journal, avec ses symboles, une image souvenir et une exploration guidée. L’ordre compte : garder le rêve d’abord, le relire ensuite, puis demander à l’IA des pistes que vous pouvez accepter, nuancer ou ignorer.</p>
+    <p>Sur iPhone et Android, vous dictez le rêve, Noctalia le transcrit et le range dans votre journal, avec ses symboles, une image souvenir et une exploration guidée. L’ordre compte : garder le rêve d’abord, le relire ensuite, puis demander à l’IA des pistes que vous pouvez accepter, nuancer ou ignorer.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -145,20 +145,14 @@
     </ul>
   </section>
 
-  <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Limites et précautions</h2>
-    <p>Noctalia est un outil de réflexion. Il ne remplace pas un avis médical, psychologique, juridique ou financier, et ne prédit pas l’avenir. Les rêves récurrents, effrayants ou liés à une détresse persistante méritent l’écoute d’un professionnel qualifié.</p>
-    <p class="mt-4">La meilleure interprétation reste une conversation entre le rêve, votre journal et votre contexte. L’IA peut structurer cette conversation, mais elle ne doit pas vous retirer votre propre lecture.</p>
-  </section>
-
   <section class="grid md:grid-cols-2 gap-6">
     <div class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
       <h2 class="text-2xl font-serif text-white mb-4">Quand choisir Noctalia</h2>
-      <p>Choisissez Noctalia si vous utilisez Android, oubliez vite vos rêves, voulez une capture vocale et préférez des pistes d’interprétation reliées à vos symboles et à votre journal.</p>
+      <p>Choisissez Noctalia si vous oubliez vite vos rêves, voulez une capture vocale et préférez des pistes d’interprétation reliées à vos symboles et à votre journal.</p>
     </div>
     <div class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
       <h2 class="text-2xl font-serif text-white mb-4">Quand garder un autre outil</h2>
-      <p>Gardez votre outil actuel si vous avez besoin d’iOS aujourd’hui, d’alarmes de rêve lucide avancées, d’IA entièrement hors ligne ou d’un suivi clinique spécialisé.</p>
+      <p>Gardez votre outil actuel si vous avez besoin d’alarmes de rêve lucide avancées, d’IA entièrement hors ligne ou d’un suivi clinique spécialisé.</p>
     </div>
   </section>
 
@@ -167,7 +161,7 @@
     <div class="space-y-4">
       <details class="rounded-xl border border-white/10 bg-white/5 p-4">
         <summary class="text-dream-cream font-medium cursor-pointer">Que peut analyser une IA dans un rêve ?</summary>
-        <p class="mt-3 text-sm text-gray-400">Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation. Elle doit rester un support de réflexion, pas une vérité finale.</p>
+        <p class="mt-3 text-sm text-gray-400">Une IA peut comparer le récit, les émotions, les lieux, les personnages et les symboles du rêve pour proposer des pistes d’interprétation.</p>
       </details>
       <details class="rounded-xl border border-white/10 bg-white/5 p-4">
         <summary class="text-dream-cream font-medium cursor-pointer">Pourquoi un dictionnaire des rêves ne suffit pas toujours ?</summary>
@@ -197,7 +191,8 @@
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Sources</h2>
     <ul class="list-disc pl-5 space-y-2">
-      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia Google Play</a></li>
+      <li><a href="https://apps.apple.com/app/id6805876363" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Noctalia · Google Play</a></li>
       <li><a href="https://www.oniri.io/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Oniri site officiel</a></li>
       <li><a href="https://dreamresearch.net/" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">DreamResearch.net</a></li>
     </ul>
@@ -205,7 +200,11 @@
 
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Garder votre prochain rêve</h2>
-    <p>Sur Android, notez le rêve avant que les détails s’effacent, puis revenez-y une fois bien réveillé : ses symboles, une image souvenir et des pistes d’interprétation guidées.</p>
-    <p class="mt-4"><a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=fr" class="text-dream-salmon hover:underline" rel="nofollow noopener noreferrer" target="_blank">Enregistrer mon prochain rêve avec Noctalia</a></p>
+    <p>Sur iPhone et Android, notez le rêve avant que les détails s’effacent, puis revenez-y une fois bien réveillé : ses symboles, une image souvenir et des pistes d’interprétation guidées.</p>
+    <div class="store-pair">
+      <a href="https://apps.apple.com/app/id6805876363" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" aria-hidden="true"></i> App Store <span>iPhone</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="play" aria-hidden="true"></i> Google Play <span>Android</span></a>
+    </div>
+    <div class="guide-links"><a href="/fr/tarifs" class="text-dream-salmon hover:underline">Offres et tarifs</a></div>
   </section>
 </div>

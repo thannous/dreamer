@@ -8,7 +8,9 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TID } from '@/shared/platform/testIDs';
-import type { MicButtonStatus } from './MicButton';
+import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
+import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { MicButton, type MicButtonStatus } from './MicButton';
 import { RecordingTextInput } from './RecordingTextInput';
 import { CaptureConversationCard } from './CaptureConversationCard';
 import { attempt } from '@/shared/platform/attempt';
@@ -21,6 +23,7 @@ type Props = {
   /** A note at the top of the scrollable thread, outside the question and answer model. */
   marginNote?: React.ReactNode;
   compact?: boolean;
+  roomForMic?: boolean;
   finishDisabled?: boolean;
   review?: { source: string; text: string; woven?: boolean };
   /** The answers are being woven into one account. */
@@ -42,6 +45,7 @@ type Props = {
   disabled: boolean;
   voiceSupported: boolean;
   voiceStatus: MicButtonStatus;
+  listeningLabel?: string;
   onVoice: () => void;
   onMute: () => Promise<void>;
   onReview: () => void;
@@ -54,14 +58,16 @@ export function RecordingConversation(props: Props) {
   // Called below, so taken out of `props`: a call written `props.onMute()` reads the whole
   // `props` object, and what is built from it would be built again on every render.
   const { onAnswerSubmit, onMute, onVoice: startVoice, onContinueQuestions } = props;
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
+  const ink = journalAppearance(mode, ambience);
   const tokens = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
   const [switching, setSwitching] = useState(false);
   const thread = useRef<ScrollViewInstance>(null);
   const nearBottom = useRef(true);
   const reduced = useReducedMotion();
-  // The page lands where the reader can see it begin: its top, not the end of the thread.
+  // Let even a short review occupy the viewport. The earlier messages remain above it.
+  const [threadHeight, setThreadHeight] = useState(0);
   const reviewTop = useRef<number | null>(null);
   const revealReview = useRef(false);
   const reviewShown = Boolean(props.review);
@@ -106,33 +112,48 @@ export function RecordingConversation(props: Props) {
     : props.done ? t('recording.conversation.ready')
     : props.needsDecision ? t('recording.conversation.edited')
     : props.question ?? (hasStory ? t('dream_recall.question.what_else') : null);
+  // A single microphone. Keep it within reach in the composer once there are replies to read.
+  const invite = props.roomForMic && props.voiceSupported && !props.compact && !props.marginNote
+    && !props.review && !hasStory && !currentQuestion && (!props.answer || listening || preparing);
   return <View style={[styles.container, props.compact && styles.compact]} testID="recording-conversation">
     <ScrollView ref={thread} style={[styles.thread, props.compact && styles.threadCompact]}
-      contentContainerStyle={styles.messages} scrollEnabled={!props.compact} nestedScrollEnabled
+      contentContainerStyle={[styles.messages, invite && styles.invite]} scrollEnabled={!props.compact} nestedScrollEnabled
       keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} testID="capture-chat-thread"
       onScroll={({ nativeEvent }) => { nearBottom.current = nativeEvent.contentSize.height - nativeEvent.contentOffset.y - nativeEvent.layoutMeasurement.height < 48; }}
       scrollEventThrottle={32}
       onContentSizeChange={() => { if (nearBottom.current) thread.current?.scrollToEnd({ animated: false }); }}
       // When the thread gets shorter (the listening halo, the keyboard), keep the question being
       // answered in view. Not once the woven page shows: it is read from its top.
-      onLayout={() => { if (!reviewShown && nearBottom.current) thread.current?.scrollToEnd({ animated: false }); }}>
+      onLayout={({ nativeEvent }) => {
+        if (!props.compact) setThreadHeight(nativeEvent.layout.height);
+        if (!reviewShown && nearBottom.current) thread.current?.scrollToEnd({ animated: false });
+      }}>
+      {invite ? <>
+        <MicButton size="compact" status={props.voiceStatus} onPress={() => { void onVoice(); }}
+          interaction={locked ? 'disabled' : 'enabled'} accessibilityLabel={voiceLabel} testID={TID.Button.RecordToggle} />
+        {!listening ? (
+          <Text aria-hidden onPress={locked ? undefined : () => { void onVoice(); }}
+            style={[styles.inviteLabel, { color: ink.title }]}>{voiceLabel}</Text>
+        ) : null}
+      </> : null}
       {props.marginNote}
       {sections.map((section, index) => section.text.trim() ? <React.Fragment key={index}>
-        {section.question ? <MarkdownText style={[styles.question, { color: tokens.text.primary }]}>{section.question}</MarkdownText> : null}
+        {section.question ? <MarkdownText style={[styles.question, { color: ink.title }]}>{section.question}</MarkdownText> : null}
         <Pressable onPress={props.onReview} disabled={locked || !!props.review} accessibilityRole="button" accessibilityLabel={t('recording.tell.edit')}
-          style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]} testID="capture-chat-user">
-          <Text selectable style={[styles.message, { color: tokens.text.primary }]} testID={index === 0 ? 'recording-voice-preview' : undefined}>{section.text.trim()}</Text>
+          style={[styles.bubble, { backgroundColor: ink.accent + '0E' }]} testID="capture-chat-user">
+          <Text selectable style={[styles.message, { color: ink.prose }]} testID={index === 0 ? 'recording-voice-preview' : undefined}>{section.text.trim()}</Text>
         </Pressable>
       </React.Fragment> : null)}
       {/* No opening prompt: the empty thread and the reply field already invite the dream. */}
-      {currentQuestion ? <MarkdownText accessibilityLiveRegion="polite" style={[styles.question, { color: tokens.text.primary }]} testID="recording-conversation-question">{currentQuestion}</MarkdownText> : null}
+      {currentQuestion ? <MarkdownText accessibilityLiveRegion="polite" style={[styles.question, { color: ink.title }]} testID="recording-conversation-question">{currentQuestion}</MarkdownText> : null}
       {props.weaving && !props.review ? <CaptureWeaving /> : null}
       {props.loading ? <ActivityIndicator color={tokens.text.primary} accessibilityLabel={t('recording.conversation.thinking')} /> : null}
       {/* A general question stands on its own: the reader is not told the personalized help failed. */}
-      {props.review ? <View onLayout={({ nativeEvent }) => {
-        reviewTop.current = nativeEvent.layout.y;
-        if (revealReview.current) revealReview.current = !scrollToReview();
-      }}>
+      {props.review ? <View style={!props.compact && { minHeight: Math.max(0, threadHeight - 24) }}
+        onLayout={({ nativeEvent }) => {
+          reviewTop.current = nativeEvent.layout.y;
+          if (revealReview.current) revealReview.current = !scrollToReview();
+        }}>
         <CaptureConversationCard text={props.review.text} woven={props.review.woven} disabled={props.disabled || listening || preparing}
           saveLabel={props.saveLabel} saveNotice={props.saveNotice}
           pending={Boolean(props.answer.trim())} onChange={props.onReviewChange ?? (() => {})}
@@ -146,32 +167,36 @@ export function RecordingConversation(props: Props) {
     </Pressable> : null}
     {/* Once there is a story, two labelled actions frame it above the reply: a quiet way to
         start over on the left, the way to close the questions on the right. */}
-    {!props.review && hasStory ? <View style={styles.tools}>
-      <Pressable onPress={props.onRestart} disabled={locked} accessibilityRole="button" accessibilityLabel={t('recording.conversation.restart')}
-        style={[styles.tool, { opacity: locked ? 0.4 : 1 }]} hitSlop={4} testID="recording-conversation-restart">
-        <IconSymbol name="trash" size={15} color={tokens.text.secondary} />
-        <Text style={[styles.toolLabel, { color: tokens.text.secondary }]}>{t('recording.conversation.restart')}</Text>
-      </Pressable>
-      {props.onFinish ? <Pressable onPress={props.onFinish} disabled={locked || props.loading || props.finishDisabled} accessibilityRole="button"
-        accessibilityLabel={t('recording.conversation.done')} accessibilityState={{ disabled: locked || props.loading || props.finishDisabled }}
-        style={[styles.finish, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border, opacity: locked || props.loading || props.finishDisabled ? 0.4 : 1 }]}
-        testID="recording-conversation-finish">
-        <IconSymbol name="checkmark" size={15} color={tokens.text.primary} />
-        <Text style={[styles.finishLabel, { color: tokens.text.primary }]}>{t('recording.conversation.done')}</Text>
-      </Pressable> : null}
+    {!props.review && hasStory ? <View>
+      <JournalSeparator testID="capture.separator.reply" />
+      <View style={styles.tools}>
+        <Pressable onPress={props.onRestart} disabled={locked} accessibilityRole="button" accessibilityLabel={t('recording.conversation.restart')}
+          style={[styles.tool, { opacity: locked ? 0.4 : 1 }]} hitSlop={4} testID="recording-conversation-restart">
+          <IconSymbol name="trash" size={15} color={tokens.text.secondary} />
+          <Text style={[styles.toolLabel, { color: tokens.text.secondary }]}>{t('recording.conversation.restart')}</Text>
+        </Pressable>
+        {props.onFinish ? <Pressable onPress={props.onFinish} disabled={locked || props.loading || props.finishDisabled} accessibilityRole="button"
+          accessibilityLabel={t('recording.conversation.done')} accessibilityState={{ disabled: locked || props.loading || props.finishDisabled }}
+          style={[styles.finish, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border, opacity: locked || props.loading || props.finishDisabled ? 0.4 : 1 }]}
+          testID="recording-conversation-finish">
+          <IconSymbol name="checkmark" size={15} color={tokens.text.primary} />
+          <Text style={[styles.finishLabel, { color: tokens.text.primary }]}>{t('recording.conversation.done')}</Text>
+        </Pressable> : null}
+      </View>
     </View> : null}
     {/* Noctalia listening: a halo that follows the voice, above the reply. */}
-    {listening ? <ListeningHalo label={t('recording.conversation.listening')} style={styles.listening} testID="recording-listening-status" /> : null}
+    {listening ? <ListeningHalo label={props.listeningLabel ?? t('recording.conversation.listening')} style={styles.listening} testID="recording-listening-status" /> : null}
     <RecordingTextInput chat compact autoFocus={false} value={props.answer} onChange={props.onAnswerChange}
-      disabled={locked || props.loading || listening} voiceSupported={props.voiceSupported}
+      disabled={locked || props.loading || listening} voiceSupported={props.voiceSupported && !invite}
       voiceStatus={props.voiceStatus} switchToVoiceLabel={t('recording.conversation.reply_voice')} onSwitchToVoice={() => { void onVoice(); }}
       placeholder={t(props.review ? 'recording.chat.add_detail' : 'recording.conversation.answer_placeholder')}
       inputAccessibilityLabel={t('recording.conversation.answer_placeholder')} inputTestID="recording-conversation-answer"
       footerActions={<>
-        {props.voiceSupported ? <Pressable onPress={() => { void onVoice(); }} disabled={locked || props.loading}
+        {props.voiceSupported && !invite ? <Pressable onPress={() => { void onVoice(); }} disabled={locked || props.loading}
           accessibilityRole="button" accessibilityLabel={voiceLabel} accessibilityState={{ disabled: locked || props.loading, busy: preparing }}
           style={[styles.control, { borderColor: tokens.surface.border, opacity: locked || props.loading ? 0.4 : 1 }]} testID={TID.Button.RecordToggle}>
-          <IconSymbol name={listening ? 'stop.fill' : 'mic.fill'} size={20} color={tokens.text.primary} />
+          {preparing ? <ActivityIndicator size="small" color={tokens.text.primary} />
+            : <IconSymbol name={listening ? 'stop.fill' : 'mic.fill'} size={20} color={tokens.text.primary} />}
         </Pressable> : null}
         <Pressable onPress={() => { void submit(); }} disabled={submitDisabled} accessibilityRole="button"
           accessibilityLabel={t('recording.chat.send')} accessibilityState={{ disabled: submitDisabled, busy: switching }}
@@ -186,14 +211,16 @@ const styles = StyleSheet.create({
   thread: { flex: 1, minHeight: 0 },
   threadCompact: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   messages: { gap: 18, paddingTop: 6, paddingBottom: 12 },
-  question: { fontFamily: Fonts.outfit.regular, fontSize: 16, lineHeight: 24 },
-  bubble: { maxWidth: '86%', alignSelf: 'flex-end', borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 14 },
-  message: { fontFamily: Fonts.outfit.regular, fontSize: 16, lineHeight: 24 },
+  invite: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  inviteLabel: { fontFamily: Fonts.fraunces.regular, fontSize: 20, lineHeight: 28, textAlign: 'center' },
+  question: { fontFamily: Fonts.fraunces.regular, fontSize: 20, lineHeight: 28, paddingHorizontal: 8 },
+  bubble: { maxWidth: '90%', alignSelf: 'flex-end', borderRadius: 16, padding: 16 },
+  message: { fontFamily: Fonts.lora.regular, fontSize: 17, lineHeight: 26 },
   hint: { fontFamily: Fonts.outfit.regular, fontSize: 13, lineHeight: 20 },
   tools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 4 },
-  tool: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 8 },
-  toolLabel: { fontFamily: Fonts.outfit.regular, fontSize: 13, lineHeight: 18 },
-  finish: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  tool: { flexShrink: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 8 },
+  toolLabel: { flexShrink: 1, fontFamily: Fonts.outfit.regular, fontSize: 13, lineHeight: 18 },
+  finish: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
   finishLabel: { fontFamily: Fonts.outfit.medium, fontSize: 14, lineHeight: 20 },
   secondary: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   control: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

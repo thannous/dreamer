@@ -43,6 +43,25 @@ function props() {
   };
 }
 
+it('places a single microphone on the empty page, then beside the reply', async () => {
+  const callbacks = { ...props(), transcript: '', storyTranscript: '', question: null };
+  const view = render(<RecordingConversation {...callbacks} roomForMic />);
+  const mic = TID.Button.RecordToggle;
+  expect(view.getAllByTestId(mic)).toHaveLength(1);
+  fireEvent.press(within(view.getByTestId('capture-chat-thread')).getByTestId(mic));
+  expect(callbacks.onVoice).toHaveBeenCalledTimes(1);
+  fireEvent.press(view.getByText('recording.conversation.begin', { includeHiddenElements: true }));
+  expect(callbacks.onVoice).toHaveBeenCalledTimes(2);
+  view.rerender(<RecordingConversation {...callbacks} roomForMic voiceStatus="recording" answer="Un jardin." />);
+  await act(async () => { fireEvent.press(within(view.getByTestId('capture-chat-thread')).getByTestId(mic)); });
+  expect(callbacks.onMute).toHaveBeenCalledTimes(1);
+  view.rerender(<RecordingConversation {...callbacks} roomForMic answer="Un jardin." />);
+  expect(view.getAllByTestId(mic)).toHaveLength(1);
+  expect(within(view.getByTestId('capture-chat-thread')).queryByTestId(mic)).toBeNull();
+  view.rerender(<RecordingConversation {...callbacks} roomForMic voiceSupported={false} />);
+  expect(view.queryByTestId(mic)).toBeNull();
+});
+
 it('keeps the door prompt out of the voice transcript, questions and replies', () => {
   const callbacks = { ...props(), transcript: '', storyTranscript: '', question: null };
   function FirstDream() {

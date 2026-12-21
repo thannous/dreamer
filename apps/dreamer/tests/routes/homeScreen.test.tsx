@@ -159,6 +159,8 @@ jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
 jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaintingEdge', () => ({ JournalPaintingEdge: () => null }));
 jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
   TodayHero: ({ state, onPressCta, onOpenSettings }: {
     state: unknown;
@@ -209,7 +211,11 @@ jest.mock('@/apps/dreamer/features/home/HomeRecurringCard', () => ({
   HomeRecurringCard: () => null,
 }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ testID, pointerEvents, style }: {
+    testID?: string; pointerEvents?: string; style?: React.CSSProperties;
+  }) => <div data-testid={testID} data-pointer-events={pointerEvents} style={style} />,
+}));
 jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-icon={name} />,
 }));
@@ -412,7 +418,7 @@ describe('Home Accueil Aujourd’hui', () => {
 
     fireEvent.click(screen.getByTestId(TID.Button.HomeTodayCta));
     expect(mockPush).toHaveBeenCalledWith('/recording');
-    expect(mockPush).not.toHaveBeenCalledWith(`/journal/${noonToday}`);
+    expect(mockPush).not.toHaveBeenCalledWith(expect.objectContaining({ pathname: '/journal/[id]' }));
   });
 
   it('asks for capture on a silent day that already has a journal', async () => {
@@ -430,11 +436,13 @@ describe('Home Accueil Aujourd’hui', () => {
   });
 
   it('continues an unanalyzed today dream', async () => {
-    await renderHome([buildDream({ id: noonToday })]);
+    await renderHome([buildDream({ id: noonToday, remoteId: 7 })]);
 
     expect(screen.getByTestId(TID.Text.HomeTodayState).textContent).toBe('continue_today');
     fireEvent.click(screen.getByTestId(TID.Button.HomeTodayCta));
-    expect(mockPush).toHaveBeenCalledWith(`/journal/${noonToday}`);
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/journal/[id]', params: { id: String(noonToday), remoteId: '7', returnTo: 'home' },
+    });
   });
 
   it('offers optional deepen after analysis', async () => {
@@ -442,7 +450,9 @@ describe('Home Accueil Aujourd’hui', () => {
 
     expect(screen.getByTestId(TID.Text.HomeTodayState).textContent).toBe('optional_deepen');
     fireEvent.click(screen.getByTestId(TID.Button.HomeTodayCta));
-    expect(mockPush).toHaveBeenCalledWith(`/journal/${noonToday}`);
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/journal/[id]', params: { id: String(noonToday), returnTo: 'home' },
+    });
   });
 
   it('rests after a completed today dream by opening the journal', async () => {
@@ -653,6 +663,24 @@ describe('Home Accueil Aujourd’hui', () => {
     fireEvent.click(screen.getByTestId(TID.Button.HomeTodayCta));
     expect(mockPush).toHaveBeenCalledWith('/recording');
     setIntervalSpy.mockRestore();
+  });
+
+  it('keeps one fading rule per visible section, outside the buttons', async () => {
+    nowMs = new Date(2026, 9, 3, 12).getTime();
+    mockUser = { id: 'user-1' };
+    mockQuota = { tier: 'free', loading: false, usage: { analysis: { used: 2, limit: 3, remaining: 1 } } };
+    const { rerender } = await renderHome([]);
+    const lines = screen.getAllByTestId('home.section.separator');
+    expect(lines).toHaveLength(2);
+    expect(lines[0].nextElementSibling).toBe(screen.getByTestId(TID.Button.FreeAnalysesNudge));
+    expect(lines[0].getAttribute('data-pointer-events')).toBe('none');
+    expect(lines[0].style.height).toBe('1px');
+    expect(parseFloat(lines[0].style.width)).toBeCloseTo(mockWidth * 0.9);
+
+    mockQuota = { tier: 'plus', loading: false };
+    rerender(<HomeScreen />);
+    const only = screen.getByTestId('home.section.separator');
+    expect(only.nextElementSibling?.contains(screen.getByTestId(TID.Component.HomeResources))).toBe(true);
   });
 
   it('leaves the morning screen to the dream while several analyses remain', async () => {

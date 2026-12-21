@@ -21,9 +21,40 @@ export async function turnPage(page: Page, feature: string, step: number) {
   await expect(page.getByTestId(`component.onboarding.preview.${feature}`)).toHaveCount(1);
 }
 
-export async function openDemo(page: Page, feature: string) {
-  await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
+const chapters = ['capture', 'connect', 'explore'] as const;
+type Chapter = typeof chapters[number];
+
+// The introduction offers a single demo. Its chapter choices live inside the sheet.
+export async function startStory(page: Page, feature: Chapter = 'capture') {
+  await page.getByTestId('btn.onboarding.intro.next').click();
+  await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+  if (feature !== 'capture') {
+    await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
+    await expect(page.getByTestId(`component.onboarding.story.${feature}.0`)).toBeVisible();
+  }
+}
+
+export async function openDemo(page: Page, feature: Chapter) {
+  await startStory(page, feature);
   await readToExample(page, feature);
+}
+
+// Closing any chapter takes the reader to the path. Back keeps that choice on this
+// visit, so start a fresh visit from the intro before testing the next chapter.
+export async function visitEachStory(page: Page, visit: (feature: Chapter) => Promise<void>) {
+  for (const feature of chapters) {
+    if (feature !== 'capture') {
+      await page.reload();
+      await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
+      await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
+    }
+    await startStory(page, feature);
+    await visit(feature);
+    await leaveStories(page);
+    await page.getByTestId('btn.onboarding.back').click();
+    await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.intro.next')).toBeEnabled();
+  }
 }
 
 // Noctalia's reply arrives word by word, spaced by a gap rather than space characters, so
@@ -42,20 +73,18 @@ export async function leaveStories(page: Page) {
   let question = '';
   await withDialog(page, async (dialog) => { question = dialog.message; await dialog.accept(); },
     () => page.getByTestId('btn.onboarding.feature.close').click());
-  expect(question).toContain('Leave the introduction?');
+  expect(question).toContain('Leave the demo?');
   await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
   await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
 }
 
 // Declining the question keeps the reader in the story.
 export async function keepReading(page: Page) {
-  await withDialog(page, 'dismiss', () => page.getByTestId('btn.onboarding.feature.close').click());
+  let question = '';
+  await withDialog(page, async (dialog) => { question = dialog.message; await dialog.dismiss(); },
+    () => page.getByTestId('btn.onboarding.feature.close').click());
   await expect(page.getByTestId('sheet.onboarding.feature')).toBeVisible();
-}
-
-export async function backToIntroduction(page: Page) {
-  await page.getByTestId('btn.onboarding.back').click();
-  await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
+  return question;
 }
 
 export async function expectCloseButton(page: Page) {
@@ -83,9 +112,13 @@ export async function expectCloseButton(page: Page) {
 }
 
 export async function openOnboarding({ page }: { page: Page }) {
+  await openOnboardingAt(page, { width: 390, height: 844 });
+}
+
+export async function openOnboardingAt(page: Page, viewport: { width: number; height: number }) {
   // The default dynamic theme follows local time; fix it for repeatable captures.
   await page.clock.setFixedTime(new Date('2026-10-02T12:00:00+02:00'));
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(viewport);
   await page.goto('/');
   await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
   // The startup overlay ignores pointer events; wait until it leaves before captures or taps.

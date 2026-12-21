@@ -14,7 +14,7 @@ let mockPathname = '/journal';
 jest.mock('react-native', () => {
   const React = require('react');
   // Use the installed RNW mapper so accessibilityState alone cannot fake web state.
-  const createDOMProps = jest.requireActual('react-native-web/dist/cjs/modules/createDOMProps');
+  const createDOMProps = jest.requireActual('react-native-web/dist/modules/createDOMProps').default;
   return {
     Pressable: ({
       'aria-current': ariaCurrent,

@@ -59,6 +59,7 @@ jest.mock('react-native', () => {
     Image: () => null,
     KeyboardAvoidingView: Box,
     TextInput: Input,
+    ActivityIndicator: () => <span role="progressbar" />,
     Pressable: ({ children, onPress, disabled, testID, accessibilityLabel }: any) => (
       <button type="button" onClick={onPress} disabled={disabled} data-testid={testID}
         aria-label={accessibilityLabel}>
@@ -125,8 +126,18 @@ jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
 jest.mock('@/apps/dreamer/features/capture/conversation/api', () => ({
   requestCaptureQuestion: jest.fn(async () => ({ question: 'De quoi te souviens-tu ?', done: false })),
 }));
+jest.mock('expo-audio', () => ({
+  AudioModule: { getRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })) },
+  setAudioModeAsync: jest.fn(async () => {}),
+}));
+jest.mock('@/apps/dreamer/features/capture/ui/ListeningHalo', () => ({
+  ListeningHalo: ({ testID }: { testID: string }) => <span data-testid={testID} />,
+}));
 jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
-  resolveDeviceSpeechCapability: jest.fn(), shouldRestartHandsFreeSpeech: () => false,
+  startNativeSpeechSession: jest.fn(),
+  supportsCaptureSessionIOS: jest.fn(async () => false),
+  resolveDeviceSpeechCapability: jest.fn(async () => ({ tier: 'on_device' })),
+  shouldRestartHandsFreeSpeech: () => false,
 }));
 jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRecordingInputModePreference: jest.fn(async () => 'text'),
@@ -163,6 +174,42 @@ describe('Recording draft hydration boundary', () => {
     mockNoteInput.mockImplementation(() => mockHydrated);
   });
   afterEach(cleanup);
+
+  it('keeps the actual capture microphone busy between the iOS handle and its first listening event', async () => {
+    const { Platform } = require('react-native');
+    const speech = require('@/apps/dreamer/core/speech/useRecordingSession');
+    const real = jest.requireActual('@/apps/dreamer/core/speech/useRecordingSession') as typeof import('@/apps/dreamer/core/speech/useRecordingSession');
+    const native = require('@/apps/dreamer/core/speech/nativeRecognition') as typeof import('@/apps/dreamer/core/speech/nativeRecognition');
+    const start = jest.mocked(native.startNativeSpeechSession);
+    const stop = jest.fn(async () => ({ transcript: 'Un lac.' }));
+    start.mockResolvedValueOnce({ stop, abort: jest.fn() });
+    const os = jest.replaceProperty(Platform, 'OS', 'ios');
+    const hook = jest.spyOn(speech, 'useRecordingSession').mockImplementation(real.useRecordingSession);
+    try {
+      mockHydrated = true;
+      render(<RecordingScreen />);
+      await act(async () => {});
+      const tapMic = () => fireEvent.click(screen.getByTestId(TID.Button.RecordToggle));
+      await act(async () => { tapMic(); });
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('progressbar')).toBeTruthy();
+      expect(screen.queryByTestId('recording-write-listening-status')).toBeNull();
+      tapMic();
+      expect(stop).not.toHaveBeenCalled();
+      const session = start.mock.calls[0][1];
+      await act(async () => { session?.onListeningChange?.(true); });
+      expect(screen.getByTestId('recording-write-listening-status')).toBeTruthy();
+      expect(screen.queryByRole('progressbar')).toBeNull();
+      act(() => session?.onPartial?.('Un lac.'));
+      await act(async () => { tapMic(); });
+      expect(stop).toHaveBeenCalledTimes(1);
+      expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe('Un lac.');
+    } finally {
+      cleanup();
+      hook.mockRestore();
+      os.restore();
+    }
+  });
 
   it('disables real editor, mode, microphone and save controls until restore completes', async () => {
     const view = render(<RecordingScreen />);

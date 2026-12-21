@@ -200,9 +200,9 @@ test('the mobile navigation opens questions and the full article archive', async
 });
 
 for (const [width, height] of [[390, 844], [1440, 900]]) {
-  test(`French guide illustrations lead to a dictionary suggestion and back to browsing at ${width}px`, async ({ app, browser }) => {
+  test(`French guide illustrations lead to dictionary search and full-card navigation at ${width}px`, async ({ app, browser }) => {
     await serveCleanUrls(browser);
-    if (width === 390) await browser.emulateMedia({ reducedMotion: 'reduce' });
+    await browser.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
     await browser.setViewport({ width, height });
     const overflow = () => browser.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     const checkArt = async (card: string, count: number) => {
@@ -226,6 +226,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
     await app.open('/fr/guides/');
     await checkArt('.guides-card', 6);
+    await expect(browser.locator('.guides-kicker, .guides-depth')).toHaveCount(0);
     const dictionary = '/fr/guides/dictionnaire-symboles-reves';
     const cta = browser.locator('.guides-dictionary-cta');
     expect(await browser.evaluate(() => document.querySelector('.guides-dictionary-cta')!.closest('a')!.getAttribute('href'))).toBe(dictionary);
@@ -234,26 +235,59 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await checkArt('.category-browse-card', 8);
 
     const search = browser.locator('#heroSearch');
-    const suggestion = browser.locator('button.dictionary-suggestion').first();
-    const name = (await suggestion.textContent())!.trim();
+    await expect(browser.locator('.dictionary-hero-intro, .dictionary-suggestions, .quick-browse-copy p, .symbol-card-question, .dictionary-reflection-guide')).toHaveCount(0);
+    const download = browser.locator('.dictionary-download');
+    await expect(download).toContainText('Retrouvez tous les symboles dans Noctalia');
+    await expect(browser.locator('.dictionary-download + #symbolsList')).toHaveCount(1);
+    await expect(browser.locator('.dictionary-download a[href*="apps.apple.com"]')).toHaveCount(1);
+    await expect(browser.locator('.dictionary-download a[href*="play.google.com"]')).toHaveCount(1);
+    const name = 'Lune';
     const results = () => browser.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.symbol-card'))
       .filter(node => getComputedStyle(node).display !== 'none').map(node => node.dataset.symbol ?? ''));
     const categories = browser.locator('.category-browse-card').first();
-    await suggestion.tap();
+    await search.fill(name);
     await expect(browser.locator('#searchFeedback')).toBeVisible();
+    await expect(download).toBeHidden();
     await expect(categories).toBeHidden();
     expect(await search.inputValue()).toBe(name);
     expect(await browser.locator('#searchFeedbackText').textContent()).toContain(name);
-    const suggested = await results();
-    expect(suggested.length).toBeGreaterThan(0);
+    expect(await results()).toContain('lune');
     expect(await overflow()).toBe(false);
     await browser.locator('#searchFeedbackClear').tap();
     await expect(categories).toBeVisible();
+    await expect(download).toBeVisible();
     await expect(browser.locator('#searchFeedback')).toBeHidden();
     expect(await search.inputValue()).toBe('');
     expect(await overflow()).toBe(false);
-    await search.fill(name);
-    expect(await results()).toEqual(suggested);
+    // The card opens the entry even away from the title. Related reading
+    // remains a separate link above the card's main hit area.
+    const related = browser.locator('.symbol-card[data-symbol="abeille"] .symbol-card-related');
+    await related.tap();
+    await expect(browser).toHaveURL('/fr/guides/symboles-reves-animaux');
+    await app.open(dictionary);
+    await search.fill('Abandon');
+    const card = browser.locator('.symbol-card[data-symbol="abandon"]');
+    await expect.poll(() => browser.evaluate(() =>
+      document.querySelector<HTMLImageElement>('[data-symbol="abandon"] img')?.naturalWidth ?? 0,
+    )).toBeGreaterThan(0);
+    if (width === 1440) {
+      await card.tap();
+      await expect(browser.locator('.dictionary-passage img')).toBeVisible();
+      await browser.keyboard.press('Escape');
+      await expect(browser.locator('.dictionary-passage')).toHaveCount(0);
+      await expect(browser).toHaveURL(dictionary);
+    }
+    const thumbnail = await browser.evaluate(() =>
+      document.querySelector<HTMLImageElement>('[data-symbol="abandon"] img')!.currentSrc);
+    await card.tap();
+    await expect(browser).toHaveURL('/fr/symboles/abandon');
+    if (width === 1440) {
+      await expect.poll(() => browser.evaluate(() =>
+        document.querySelector<HTMLImageElement>('.ob-landing img')?.src ?? '',
+      )).toBe(thumbnail);
+    }
+    await expect(browser.locator('.ob-landing')).toHaveCount(0);
+    await expect(browser.locator('.symbol-hero-media img')).toBeVisible();
   });
 }
 
@@ -302,7 +336,7 @@ test('on 3G the landing opens without video and the visitor can start and skip t
   expect(await browser.evaluate(() => document.activeElement?.matches('.oh-intro-skip') ?? false)).toBe(true);
   await screen.getByRole('button', { name: 'Passer l’intro' }).tap();
   await expect.poll(hero).toEqual(ready);
-  await expect(screen.getByRole('link', { name: 'Télécharger pour Android', exact: true }).first()).toBeVisible();
+  await expect(screen.getByRole('link', { name: 'Disponible sur Google Play', exact: true }).first()).toBeVisible();
 });
 
 test('the blog carousel, search and reading-time sort work without animation libraries', async ({ app, browser, screen }) => {
@@ -444,11 +478,21 @@ test('tablet navigation stays usable across the desktop breakpoint and with redu
   await menu.tap();
   await browser.setViewport({ width: 1024, height: 768 });
   await expect(browser.locator('#navDesktopLinks')).toBeVisible();
-  await expect(screen.getByRole('link', { name: "Télécharger l'app", exact: true }).first()).toBeVisible();
+  const download = browser.locator('#navbar .nav-download summary');
+  await expect(download).toBeVisible();
+  await expect(download).toContainText('Télécharger');
+  await download.tap();
+  await expect(browser.locator('.nav-store-options a[href="https://apps.apple.com/app/id6805876363"]')).toBeVisible();
+  await expect(browser.locator('.nav-store-options a[href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=fr"]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('details.nav-download[open]')).toHaveCount(0);
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.matches('.nav-download summary') ?? false)).toBe(true);
   await expect.poll(() => browser.evaluate(() =>
     !document.querySelector('main')!.inert && document.querySelector('#mobileMenuPanel')!.getClientRects().length === 0
   )).toBe(true);
+  await download.tap();
   await screen.getByRole('button', { name: 'Choisir la langue' }).tap();
+  await expect(browser.locator('details.nav-download[open]')).toHaveCount(0);
   await expect(screen.getByRole('menuitem', { name: 'English' })).toBeVisible();
   await browser.keyboard.press('Escape');
   await expect.poll(() => browser.evaluate(() => document.activeElement?.id ?? null)).toBe('languageDropdownButton');

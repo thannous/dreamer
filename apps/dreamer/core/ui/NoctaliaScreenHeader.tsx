@@ -1,4 +1,5 @@
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { ArtworkStatusBar } from '@/apps/dreamer/core/ui/ArtworkStatusBar';
 import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
 import { useGuestSignIn } from '@/apps/dreamer/core/navigation/GuestSignInContext';
 import type { DreamerScene } from '@/shared/design/dreamerArtwork';
@@ -78,6 +79,8 @@ interface NoctaliaScreenHeaderProps {
   includeTopInset?: boolean;
   /** `tab` only: false leaves the wordmark out. Its row stays, so the title keeps its height. */
   brand?: boolean;
+  /** A contextual way back in place of the tab wordmark. */
+  leadingSlot?: ReactNode;
   /** Main tabs offer sign-in. Capture also has a compact layout and may be recording. */
   showSignIn?: boolean;
   actions?: NoctaliaHeaderAction[];
@@ -106,6 +109,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   variant = 'standard',
   includeTopInset = true,
   brand = true,
+  leadingSlot,
   showSignIn,
   actions = [],
   chips = [],
@@ -194,7 +198,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
             immersive={Boolean(stageHeight)} titleTop={titleTop} />
         ) : null}
         <View pointerEvents={passThrough} style={[styles.tabBrandRow, { paddingHorizontal: horizontalPadding }]}>
-          {showBrand ? (
+          {leadingSlot ?? (showBrand ? (
             <View pointerEvents={pinned ? 'none' : undefined} style={styles.tabBrand} accessible accessibilityLabel="Noctalia">
               <IconSymbol name="moon.stars.fill" size={22} color={chrome.accent.text} />
               <Text
@@ -209,7 +213,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
                 Noctalia
               </Text>
             </View>
-          ) : <View pointerEvents={pinned ? 'none' : undefined} style={styles.tabBrand} />}
+          ) : <View pointerEvents={pinned ? 'none' : undefined} style={styles.tabBrand} />)}
           {link || actions.length > 0 ? (
             <View pointerEvents={passThrough} style={styles.headerActions}>
               {link}
@@ -277,6 +281,9 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
       style={[fadeStyle, styles.container, isProminent && styles.prominentContainer, variant === 'editorial' && styles.editorialContainer, { paddingTop: (includeTopInset ? insets.top : 0) + ThemeLayout.spacing.sm, borderBottomColor: noctalia.surface.border }]}>
       {/* Same as the tab header: the painting fills the header from the top of the screen. */}
       {scene && backdrop ? <NightSkyBand height={(measuredHeight || insets.top + 160) + 40} background={noctalia.screen.background} scene={scene} fadeEnd={measuredHeight || undefined} fadeOnScroll={false} /> : null}
+      {scene && backdrop && includeTopInset ? (
+        <ArtworkStatusBar inset={insets.top} ground={noctalia.screen.background} />
+      ) : null}
       <View style={[styles.titleRow, isNarrow && styles.titleRowNarrow, stackActions && styles.titleRowStacked, wrapInlineSlot && styles.searchRowWrapped]}>
         <View style={[styles.titleBlock, stackActions && styles.titleBlockStacked,
           Boolean(inlineSlot) && (canInlineSlot

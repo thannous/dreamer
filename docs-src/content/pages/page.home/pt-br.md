@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Como funciona a análise dos sonhos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"O Noctalia lê o relato do sonho e sugere temas, símbolos e perguntas para considerar. São pontos de partida para a reflexão, não um diagnóstico nem um significado único e correto.\"}},{\"@type\":\"Question\",\"name\":\"Meus sonhos são privados?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. Suas transcrições e textos são criptografados em trânsito e armazenados com segurança. O áudio de voz serve apenas para a transcrição e não é guardado de forma permanente pelo Noctalia. O Noctalia não revende seus dados e não usa publicidade direcionada; o acesso é limitado a você e aos prestadores necessários ao serviço.\"}},{\"@type\":\"Question\",\"name\":\"Posso escrever meus sonhos em vez de falar?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. Se você prefere não acordar quem dorme ao seu lado, ou simplesmente gosta de escrever, há um editor de texto completo junto com a captura por voz.\"}},{\"@type\":\"Question\",\"name\":\"O aplicativo funciona offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Você pode escrever e salvar um sonho sem conexão. A transcrição por voz funciona offline no Android 13 ou superior quando um modelo de voz compatível está instalado. A análise, a geração de imagens e a sincronização precisam de conexão e são retomadas assim que você se reconectar.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Aplicativo inteligente de diário de sonhos para capturar e explorar seus sonhos.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"pt-BR\",\"en\",\"fr\",\"es\",\"de\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Aplicativo de diário de sonhos Noctalia. Capture seus sonhos por voz, explore-os com uma análise personalizada e entenda melhor suas noites.\",\"operatingSystem\":\"Android\",\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"pt-BR\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Registro de sonhos por voz\",\"Análise de sonhos Noctalia\",\"Geração de imagens de sonhos\",\"Diário de sonhos\",\"Acompanhamento emocional\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"BRL\",\"url\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"description\":\"Instalação gratuita; as compras opcionais do Noctalia Plus são exibidas no Google Play.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Como funciona a análise dos sonhos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"O Noctalia identifica temas e símbolos no seu relato e sugere perguntas para você explorá-los.\"}},{\"@type\":\"Question\",\"name\":\"Meus sonhos são privados?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. Suas transcrições e textos são criptografados em trânsito e armazenados com segurança. O áudio de voz serve apenas para a transcrição e não é guardado de forma permanente pelo Noctalia. O Noctalia não revende seus dados e não usa publicidade direcionada; o acesso é limitado a você e aos prestadores necessários ao serviço.\"}},{\"@type\":\"Question\",\"name\":\"Posso escrever meus sonhos em vez de falar?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. Se você prefere não acordar quem dorme ao seu lado, ou simplesmente gosta de escrever, há um editor de texto completo junto com a captura por voz.\"}},{\"@type\":\"Question\",\"name\":\"O aplicativo funciona offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Você pode escrever e salvar um sonho sem conexão. A transcrição por voz funciona offline no Android 13 ou superior quando um modelo de voz compatível está instalado. A análise, a geração de imagens e a sincronização precisam de conexão e são retomadas assim que você se reconectar.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Aplicativo inteligente de diário de sonhos para capturar e explorar seus sonhos.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"pt-BR\",\"en\",\"fr\",\"es\",\"de\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Aplicativo de diário de sonhos Noctalia. Capture seus sonhos por voz, explore-os com uma análise personalizada e entenda melhor suas noites.\",\"operatingSystem\":[\"Android\",\"iOS\"],\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"pt-BR\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Registro de sonhos por voz\",\"Análise de sonhos Noctalia\",\"Geração de imagens de sonhos\",\"Diário de sonhos\",\"Acompanhamento emocional\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"BRL\",\"url\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"description\":\"Instalação gratuita. As compras opcionais do Noctalia Plus aparecem na App Store e no Google Play.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
   ],
   "landingDreams": {
     "firstStar": {
@@ -168,9 +168,6 @@
     "title": "Guarde",
     "accent": "seus sonhos.",
     "lede": "Ao acordar, conte seu sonho em voz alta ou por escrito. A Noctalia cria uma ilustração e ajuda você a perceber os símbolos que se repetem.",
-    "iphonePending": "Versão para iPhone em breve",
-    "iphoneDownload": "Baixar para iPhone",
-    "download": "Baixar para Android",
     "how": "Como funciona",
     "excerpt": "Esta noite",
     "read": "Ler o sonho",
@@ -244,7 +241,7 @@
       "question": "Perdido, protegido ou explorando?"
     }
   },
-  "landingAllSymbols": "Explorar os 240 símbolos"
+  "landingAllSymbols": "Explorar os {symbolCount} símbolos"
 }
 ---
 
@@ -262,11 +259,11 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="O app em seis pontos">
                 <div><dt>Registro</dt><dd>Por voz ou por texto</dd></div>
-                <div><dt>Offline</dt><dd>Escrita, e voz no Android 13+ compatível</dd></div>
+                <div><dt>Offline</dt><dd>Texto e ditado se disponível</dd></div>
                 <div><dt>Análise</dt><dd>Símbolos, emoções, temas</dd></div>
                 <div><dt>Imagem</dt><dd>Uma ilustração da cena</dd></div>
                 <div><dt>Grátis</dt><dd>Registros ilimitados</dd></div>
-                <div><dt>Dados</dt><dd>Criptografados em trânsito, nunca revendidos</dd></div>
+                <div><dt>Dados</dt><dd>Criptografados e privados</dd></div>
             </dl>
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
@@ -295,7 +292,7 @@
                 <span class="oh-index" aria-hidden="true">7h14</span>
                 <h2 class="oh-h2">Dicionário de símbolos</h2>
             </div>
-            <p class="oh-lede">O que pode significar voar sobre a água? Releia seu sonho e explore os 240 símbolos do dicionário pensando no que você sentiu.</p>
+            <p class="oh-lede">O que significam os símbolos dos seus sonhos? Escolha uma imagem e explore o que ela desperta em você.</p>
         </div>
 
         <!-- landing:symbols -->
@@ -311,7 +308,7 @@
                 <summary><span class="oh-feature-num" aria-hidden="true">01</span><h3 class="oh-feature-title">Sonho ilustrado</h3></summary>
                 <div class="oh-feature-body">
                     <p>Abra uma página do diário para rever seu relato e a ilustração do sonho.</p>
-                    <p class="oh-feature-links"><a href="/pt-br/diario-de-sonhos-por-voz">Diário de sonhos por voz <i data-lucide="arrow-up-right"></i></a> <a href="/pt-br/app-android-analise-de-sonhos">App Android de análise de sonhos <i data-lucide="arrow-up-right"></i></a></p>
+                    <p class="oh-feature-links"><a href="/pt-br/diario-de-sonhos-por-voz">Diário de sonhos por voz <i data-lucide="arrow-up-right"></i></a> <a href="/pt-br/app-android-analise-de-sonhos">App de análise de sonhos <i data-lucide="arrow-up-right"></i></a></p>
                 </div>
                 <div class="oh-feature-object">
                     <!-- landing:screen:dream -->
@@ -356,11 +353,6 @@
                 </div>
             </details>
         </div>
-        <p class="oh-readout reveal">
-            <span class="oh-readout-item" data-local-time hidden><span class="oh-readout-label">Horário local</span> <time class="oh-readout-value"></time></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">O melhor momento para anotar</span> <span class="oh-readout-value">Assim que acordar</span></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Preço</span> <span class="oh-readout-value">Grátis, Plus opcional</span></span>
-        </p>
     </section>
 
     <!-- Plans -->
@@ -389,16 +381,20 @@
                 <div class="oh-plan-head">
                     <span class="oh-plan-tag">Plano pago</span>
                     <h3>Noctalia Plus</h3>
-                    <div class="oh-plan-price">Preço exibido no Google Play</div>
-                    <p class="oh-plan-desc">Sonhos, análises e chat ilimitados.</p>
+                    <div class="oh-plan-price">Assinatura mensal ou anual</div>
+                    <p class="oh-plan-desc">O preço depende do país da sua conta na App Store ou no Google Play. <a href="/pt-br/precos#price">Onde vejo o preço?</a></p>
                 </div>
                 <ul>
-                    <li>Análises de sonhos ilimitadas, cada uma com uma imagem</li>
-                    <li>Chat ilimitado com uso razoável: até 100 mensagens de acompanhamento por sonho</li>
-                    <li>Síntese 360° no fim de uma exploração guiada</li>
+                    <li>Análises de sonhos sem limite mensal</li>
+                    <li>Até 10 análises e 10 ilustrações em 24 horas</li>
+                    <li aria-details="plus-fair-use">Chat ilimitado<sup>*</sup></li>
+                    <li>Um resumo da conversa sobre seu sonho, com as emoções que se destacam e uma pergunta para o dia</li>
                 </ul>
                 <a href="#download" class="oh-plan-cta">Ver o Noctalia Plus</a>
-                <p class="oh-plan-note">O Google Play mostra o preço aplicável, o período de cobrança e qualquer elegibilidade antes da compra.</p>
+                <details class="oh-plan-note" id="plus-fair-use">
+                    <summary>* Sujeito ao uso razoável <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>Até 100 mensagens de acompanhamento por sonho.</p>
+                </details>
             </div>
         </div>
     </section>
@@ -411,7 +407,7 @@
         <div class="oh-faq reveal">
             <details>
                 <summary>Como funciona a análise dos sonhos?</summary>
-                <p>O Noctalia lê o relato do sonho e sugere temas, símbolos e perguntas para considerar. São pontos de partida para a reflexão, não um diagnóstico nem um significado único e correto.</p>
+                <p>O Noctalia identifica temas e símbolos no seu relato e sugere perguntas para você explorá-los.</p>
             </details>
             <details>
                 <summary>Meus sonhos são privados?</summary>
@@ -445,9 +441,6 @@
             <div id="download" class="oh-hero-cta">
                 <!-- landing:stores -->
             </div>
-            <p class="oh-hero-note">
-                <i data-lucide="shield-check"></i> Ferramenta de reflexão, não diagnóstico
-            </p>
         </div>
     </section>
 

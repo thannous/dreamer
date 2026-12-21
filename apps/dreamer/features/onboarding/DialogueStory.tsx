@@ -29,6 +29,12 @@ export type QuestionChoice = {
   kept: DoorAssociation | undefined;
   onChange: (choice?: DoorAssociation) => void;
 };
+export type DialogueReply = { association: DoorAssociation; duration: number };
+export type DialogueControls = {
+  answer?: DoorAssociation;
+  onAnswer: (reply: DialogueReply) => void;
+  questionChoice?: QuestionChoice;
+};
 /** The blue door of "Cette nuit", in the 800 px painting so it stays sharp this large. */
 const STAIRCASE = require('../../../../docs-src/static/img/dreams/staircase-800w.webp');
 /** The example in order: the door and its question, then the two answers, one after the other. */
@@ -68,31 +74,32 @@ const EXAMPLE_BOTTOM = 8;
  * chosen in advance; once the reader picks one, Noctalia answers it and the story
  * can go on. `onAnswer` gives how long that reply takes to be told.
  */
-function DialogueExample({ tokens, stageHeight, onAnswer, questionChoice }: {
-  tokens: NoctaliaDesignTokens; stageHeight: number; onAnswer?: (replyDuration: number) => void;
-  questionChoice?: QuestionChoice;
+function DialogueExample({ tokens, stageHeight, controls }: {
+  tokens: NoctaliaDesignTokens; stageHeight: number; controls: DialogueControls;
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  const [association, setAssociation] = useState<DoorAssociation | null>(null);
+  const { answer: association, onAnswer, questionChoice } = controls;
+  // Only a new choice should make the reader wait for another typed reply.
+  const [resumed, setResumed] = useState(association !== undefined);
   const { fontScale } = useWindowDimensions();
   const compact = compactDialogue(stageHeight, fontScale);
   const followup = association ? t(`onboarding.story.explore.followup_${association}`) : '';
-  const replyEnd = afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(followup, REPLY_STAGGER);
+  const replyEnd = reduced || resumed ? 0 : afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(followup, REPLY_STAGGER);
   const choose = (next: DoorAssociation) => {
     if (next === association) return;
-    setAssociation(next);
+    setResumed(false);
     const text = t(`onboarding.story.explore.followup_${next}`);
     // iOS has no live regions: Noctalia's reply is announced as it starts to be written.
     // Android reads the reply's live region by itself.
     if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(text);
-    onAnswer?.(afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(text, REPLY_STAGGER) + DURATION.normal);
+    onAnswer({ association: next, duration: afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(text, REPLY_STAGGER) + DURATION.normal });
   };
   // As large as the stage allows, the door is what the question is about; on a small
   // phone it gives way so both answers stay above the button.
   const doorHeight = compact ? 48 : Math.round(Math.max(96, Math.min(188, stageHeight * 0.45)));
   const doorWidth = Math.round(doorHeight * 0.8);
-  const answered = association !== null;
+  const answered = association !== undefined;
   // The stage's height is kept before and after the answer, so the footer never moves. The
   // example's headline stands alone, without the sentence other examples set under it: its
   // room is given back here.
@@ -140,7 +147,7 @@ function DialogueExample({ tokens, stageHeight, onAnswer, questionChoice }: {
         style={compact ? styles.compactDialogue : styles.choices}>
         {ASSOCIATIONS.map((option, index) => {
           const selected = association === option;
-          return <StoryScene key={option} delay={compact ? 0 : EXAMPLE_BEATS.choices + index * EXAMPLE_BEATS.choiceStagger}
+          return <StoryScene key={option} delay={compact || resumed ? 0 : EXAMPLE_BEATS.choices + index * EXAMPLE_BEATS.choiceStagger}
             style={compact ? styles.compactSlot : styles.choiceSlot}>
             <PressableScale accessibilityRole="radio" accessibilityState={{ checked: selected }} aria-checked={selected}
               onPress={() => choose(option)}
@@ -165,13 +172,13 @@ function DialogueExample({ tokens, stageHeight, onAnswer, questionChoice }: {
       {association ? <Bubble speaker="noctalia" key={`followup-${association}`} delay={120} accessibilityLiveRegion="polite"
         style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]} testID="component.onboarding.dialogue.followup">
         <Text style={[styles.speaker, { color: tokens.accent.text }]}>Noctalia</Text>
-        <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} />
-        <WordReveal text={followup} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
+        {!resumed ? <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} /> : null}
+        <WordReveal text={followup} delay={resumed ? 0 : afterTyping(EXPLORE_BEATS.typing)} stagger={resumed ? 0 : REPLY_STAGGER} align="left"
           style={[styles.message, { color: tokens.text.primary }]} />
       </Bubble> : null}
       {/* Only the first visit can carry the question into a new capture. */}
-      {association ? <StoryScene key={`closing-${association}`} delay={reduced ? 0 : replyEnd}>
-        {questionChoice ? <KeepQuestion choice={questionChoice} association={association} tokens={tokens} delay={reduced ? 0 : replyEnd} />
+      {association ? <StoryScene key={`closing-${association}`} delay={replyEnd}>
+        {questionChoice ? <KeepQuestion choice={questionChoice} association={association} tokens={tokens} delay={replyEnd} />
           : <Text style={[styles.closing, { color: tokens.accent.text }]} testID="text.onboarding.dialogue.closing">{t('onboarding.story.explore.closing')}</Text>}
       </StoryScene> : null}
     </View>
@@ -228,15 +235,14 @@ function Bubble({ speaker, delay, style, children, ...props }: ComponentProps<ty
   }]}>{children}</Animated.View>;
 }
 
-export function DialogueStory({ step, tokens, onAnswer, stageHeight, questionChoice }: {
+export function DialogueStory({ step, tokens, stageHeight, controls, resumed }: {
   step: number; tokens: NoctaliaDesignTokens; stageHeight: number;
-  /** In the example, called when the reader picks an answer, with how long Noctalia's reply takes. */
-  onAnswer?: (replyDuration: number) => void;
-  questionChoice?: QuestionChoice;
+  controls: DialogueControls;
+  resumed: boolean;
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  if (step === STORY_DEMO_STEP) return <DialogueExample tokens={tokens} stageHeight={stageHeight} onAnswer={onAnswer} questionChoice={questionChoice} />;
+  if (step === STORY_DEMO_STEP) return <DialogueExample tokens={tokens} stageHeight={stageHeight} controls={controls} />;
   return <View style={[styles.root, styles.storyRoot, { height: stageHeight }]}>
     <View style={styles.doorSpot}>
       {/* The door is what each question is about: light gathers around it, once, as the
@@ -258,17 +264,17 @@ export function DialogueStory({ step, tokens, onAnswer, stageHeight, questionCho
         Noctalia types, then asks; you answer; Noctalia types again. */}
     <StorySwap swapKey={step} value={step} leave={{ translateY: -6 }} render={(line) => line === 0 ? <Bubble speaker="noctalia" delay={BUBBLE_IN} style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]}>
       <Text style={[styles.speaker, { color: tokens.accent.text }]}>Noctalia</Text>
-      <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} />
-      <WordReveal text={t('onboarding.feature.explore.question')} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
+      {!resumed ? <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} /> : null}
+      <WordReveal text={t('onboarding.feature.explore.question')} delay={resumed ? 0 : afterTyping(EXPLORE_BEATS.typing)} stagger={resumed ? 0 : REPLY_STAGGER} align="left"
         style={[styles.message, { color: tokens.text.primary }]} />
     </Bubble> : line === 1 ? <Bubble speaker="reader" delay={BUBBLE_IN} style={[styles.bubble, styles.reply, { backgroundColor: tokens.surface.active, borderColor: tokens.surface.border }]}>
       <Text style={[styles.speaker, { color: tokens.accent.text }]}>{t('onboarding.feature.explore.you')}</Text>
       <WordReveal text={t('onboarding.feature.explore.answer')}
-        delay={ANSWER.delay} stagger={ANSWER.stagger} align="left" caret={tokens.accent.text} style={[styles.message, { color: tokens.text.primary }]} />
+        delay={resumed ? 0 : ANSWER.delay} stagger={resumed ? 0 : ANSWER.stagger} align="left" caret={resumed ? undefined : tokens.accent.text} style={[styles.message, { color: tokens.text.primary }]} />
     </Bubble> : <Bubble speaker="noctalia" delay={BUBBLE_IN} style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]}>
       <Text style={[styles.speaker, { color: tokens.accent.text }]}>Noctalia</Text>
-      <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} />
-      <WordReveal text={t(EXPLORE_FOLLOWUP.key)} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
+      {!resumed ? <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} /> : null}
+      <WordReveal text={t(EXPLORE_FOLLOWUP.key)} delay={resumed ? 0 : afterTyping(EXPLORE_BEATS.typing)} stagger={resumed ? 0 : REPLY_STAGGER} align="left"
         style={[styles.message, { color: tokens.text.primary }]} />
     </Bubble>} />
   </View>;

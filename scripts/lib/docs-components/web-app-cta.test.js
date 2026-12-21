@@ -1,6 +1,8 @@
 /* global describe, it, expect */
 
-const { getAndroidStoreUrl, getWebAppUrl, loadLocales, siteConfig } = require('../docs-site-config');
+const fs = require('node:fs');
+const path = require('node:path');
+const { DOCS_SRC_DIR, getAndroidStoreUrl, getWebAppUrl, loadLocales, siteConfig } = require('../docs-site-config');
 const {
   blogArticleContentId,
   insertBlogWebAppCta,
@@ -29,7 +31,7 @@ describe('blog web app CTA module', () => {
     expect(html).toContain(locales.fr.webAppNote.replace(/'/g, '&#39;'));
 
     // Play stays available in the same module with its usual attributes.
-    expect(html).toContain(`href="${getAndroidStoreUrl('fr')}" rel="nofollow noopener noreferrer" target="_blank"`);
+    expect(html).toContain(`href="${getAndroidStoreUrl('fr').replaceAll('&', '&amp;')}" rel="nofollow noopener noreferrer" target="_blank"`);
 
     // Continue in this tab so the CTA also works when new windows are blocked.
     const webAppAnchor = html.match(/<a [^>]*dream\.noctalia\.app[^>]*>/g);
@@ -84,7 +86,39 @@ describe('blog web app CTA module', () => {
       expect(html).toContain(`>${locales[lang].webAppCta.replace(/'/g, '&#39;')} <`);
       expect(html).toContain(getWebAppUrl({ medium: 'blog', content: 'dream-journal-guide' }));
       expect(html).toContain(siteConfig.storeLinks.androidBase);
+      expect(html).toContain(`href="${siteConfig.storeLinks.iphoneBase}"`);
+      expect(html).toContain(`src="/logo/stores/apple-${lang}.svg"`);
+      expect(html).toContain(`src="/logo/stores/google-${lang}.png"`);
     }
+  });
+
+  it.each(siteConfig.languages)('pairs article downloads without losing Play attribution or nesting links (%s)', lang => {
+    const options = { lang, locale: locales[lang], pageId: 'blog.water-dreams-meaning', pagePath: '/es/blog/suenos-de-agua' };
+    const url = siteConfig.storeLinks.androidBase + '&amp;hl=' + lang + '&amp;utm_content=water';
+    const bodyHtml = `<article><aside><p><a href="${url}">Google Play <i></i></a></p>\n<!-- blog:iphone --></aside></article>`;
+    const html = renderBlogWebAppCtaModule({ ...options, bodyHtml });
+    expect(html).toContain('<p><span class="store-pair">');
+    expect(html).toContain('</a></span></p>');
+    expect(html).toContain(`id="cta-es-water-dreams-meaning-article-play" href="${url}"`);
+    expect(html).toContain('id="cta-es-water-dreams-meaning-article-ios"');
+    expect(html).toContain('id="cta-es-water-dreams-meaning-final-ios"');
+    expect(html.split(siteConfig.storeLinks.iphoneBase)).toHaveLength(3);
+    expect(html).not.toContain('<!-- blog:iphone -->');
+    expect(renderBlogWebAppCtaModule({ ...options, bodyHtml: html })).toBe(html);
+  });
+
+  it('rejects a marker that would leave an article with a single store', () => {
+    expect(() => renderBlogWebAppCtaModule({
+      bodyHtml: '<article><!-- blog:iphone --></article>', lang: 'fr', locale: locales.fr, pageId: 'blog.x',
+    })).toThrow(/Unpaired store link/);
+  });
+
+  it('does not reintroduce a pre-launch App Store notice in published articles', () => {
+    const blog = path.join(DOCS_SRC_DIR, 'content/blog');
+    const pending = /(?:coming soon to the|bientôt sur l[’']|próximamente en el|bald im|presto su|em breve na)\s*app store/i;
+    const stale = fs.readdirSync(blog, { recursive: true })
+      .filter(file => file.endsWith('.md') && pending.test(fs.readFileSync(path.join(blog, file), 'utf8')));
+    expect(stale).toEqual([]);
   });
 
   it('fails loudly when a locale misses the shared CTA labels', () => {

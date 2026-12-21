@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
+import * as weekArchive from '@/apps/dreamer/features/trends/weekConstellations';
 
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
@@ -142,6 +143,8 @@ jest.mock('react-native', () => {
       select: (values: Record<string, any>) => values?.[mockPlatformOS] ?? values?.default,
     },
     Image: () => null,
+    FlatList: ({ data, renderItem, keyExtractor }: any) => data.map((item: unknown) =>
+      React.createElement(React.Fragment, { key: keyExtractor(item) }, renderItem({ item }))),
     Pressable: createElement('button'),
     ScrollView: ({ children, ...props }: any) => React.createElement('div', { 'data-testid': 'trends-scroll', ...toDomProps(props) }, children),
     Text: createElement('span'),
@@ -160,11 +163,17 @@ jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
   useDreamMedia: () => ({ imageUrl: '', loading: false }),
 }));
 jest.mock('@/shared/ui/StandardBottomSheet', () => ({
-  StandardBottomSheet: ({ children, actions }: {
+  StandardBottomSheet: ({ children, actions, visible, onClose, onDismissedIOS, closeButton }: {
     children: React.ReactNode;
+    visible: boolean;
+    onClose: () => void;
+    onDismissedIOS?: () => void;
+    closeButton?: { testID: string };
     actions?: { primaryTestID: string; onPrimary: () => void };
   }) => (
-    <div>
+    <div data-testid="preview.sheet" data-presented={visible}>
+      {closeButton && <button data-testid={closeButton.testID} onClick={onClose} />}
+      {onDismissedIOS && <button data-testid="ios.dismissed" onClick={onDismissedIOS} />}
       {children}
       {actions ? <button type="button" data-testid={actions.primaryTestID} onClick={actions.onPrimary} /> : null}
     </div>
@@ -205,36 +214,38 @@ jest.mock('@/apps/dreamer/features/trends/TrendsPeriodSwitch', () => ({
 jest.mock('@/apps/dreamer/features/trends/TrendsNights', () => ({
   TrendsNights: () => <div data-testid="trends.section.nights" />,
 }));
-jest.mock('@/apps/dreamer/features/trends/TrendsReturns', () => ({
-  TrendsReturns: ({ onOpenUnanalyzed, onOpenType, plusHint }: any) => (
-    <div data-testid="trends.section.returns">
-      <button type="button" data-testid="returns.unanalyzed" onClick={onOpenUnanalyzed} />
-      <button type="button" data-testid="returns.type" onClick={() => onOpenType('Nightmare')} />
-      {plusHint ? <button type="button" data-testid="returns.plusHint" onClick={plusHint.onPress}>{plusHint.text}</button> : null}
-    </div>
-  ),
-}));
+jest.mock('@/apps/dreamer/features/trends/WeekConstellationFigure', () => ({ WeekConstellationFigure: () => null }));
 jest.mock('@/apps/dreamer/features/trends/SkyJourney', () => ({
-  SkyJourney: ({ sky, onOpenDream, focusIndex, onReadTogether, pair, firstDream, periodUnread, period, onChangePage }: any) => (
-    <div data-testid="trends.section.sky" data-stars={sky.stars.length} data-selected={sky.stars[focusIndex]?.dream.title}
-      data-first={firstDream} data-unread={periodUnread} data-period={period}>
-      <button type="button" data-testid="sky.older" onClick={() => onChangePage(1)} />
-      <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
-      {pair ? <button type="button" data-testid="sky.pair"
-        onClick={() => onReadTogether(...pair.stars.map((i: number) => sky.stars[i].dream))} /> : null}
-    </div>
-  ),
+  // This fixture shows the map directly. TrendsSky.test covers the planetarium-to-map transition.
+  SkyJourney: ({ sky, onOpenUnanalyzed, onOpenType, analysisHint, onOpenDream, focusIndex, onReadTogether, findPair, firstDream, periodUnread, period, onChangePage }: any) => {
+    const pair = findPair();
+    return (
+      <div data-testid="trends.section.sky" data-stars={sky.stars.length} data-selected={sky.stars[focusIndex]?.dream.title}
+        data-first={firstDream} data-unread={periodUnread} data-period={period}>
+        <button type="button" data-testid="sky.unanalyzed" onClick={onOpenUnanalyzed} />
+        <button type="button" data-testid="sky.type" onClick={() => onOpenType('Nightmare')} />
+        {analysisHint}
+        <button type="button" data-testid="sky.older" onClick={() => onChangePage(1)} />
+        <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
+        {pair ? <button type="button" data-testid="sky.pair"
+          onClick={() => onReadTogether(...pair.stars.map((i: number) => sky.stars[i].dream))} /> : null}
+      </div>
+    );
+  },
 }));
 jest.mock('@/apps/dreamer/features/journal/symbols/DreamSymbolSheet', () => ({ DreamSymbolSheet: () => null }));
 jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({
     titleKey,
+    leadingSlot,
     actions = [],
   }: {
     titleKey: string;
+    leadingSlot?: React.ReactNode;
     actions?: { testID?: string; accessibilityLabel?: string; onPress?: () => void }[];
   }) => (
     <header>
+      {leadingSlot}
       <span>{titleKey}</span>
       {actions.map((action) => (
         <button
@@ -371,6 +382,45 @@ describe('Tendances screen', () => {
     expect(screen.queryByTestId(TID.Tab.Settings)).toBeNull();
   });
 
+  it('goes straight from the wheel to the sky, even with recurring emotions', () => {
+    const feelings = { emotions: [{ name: 'joy', insight: '' }] };
+    renderJournal([analyzed(nightsAgo(1), feelings), analyzed(nightsAgo(3), feelings),
+      analyzed(nightsAgo(8)), analyzed(nightsAgo(9))]);
+    const wheel = screen.getByTestId('trends.section.seal');
+    expect(wheel.compareDocumentPosition(screen.getByTestId('trends.section.sky')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByTestId('trends.expand.patterns')).toBeNull();
+    expect(screen.queryByTestId('trends.section.returns')).toBeNull();
+    expect(screen.queryByTestId('trends.section.nights')).toBeNull();
+    fireEvent.click(screen.getByTestId('trends.period.7'));
+    expect(screen.getByTestId('trends.section.seal')).toBe(wheel);
+    fireEvent.click(screen.getByTestId('trends.expand.nights'));
+    expect(screen.getByTestId('trends.section.nights')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('trends.expand.nights'));
+    expect(screen.queryByTestId('trends.section.nights')).toBeNull();
+  });
+
+  it('builds and names the week archive only when expanded, independently of the period', () => {
+    const group = jest.spyOn(weekArchive, 'getFormedWeeks');
+    const name = jest.spyOn(weekArchive, 'nameWeeks');
+    try {
+      // The entire formed week lies outside the seven nights being shown.
+      renderJournal([15, 16, 17, 18, 19].map(days => analyzed(nightsAgo(days), { theme: 'calm' })));
+      fireEvent.click(screen.getByTestId('trends.period.7'));
+      expect(group).not.toHaveBeenCalled();
+      expect(name).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('trends.expand.weeks'));
+      const week = screen.getByTestId(`trends.constellations.week.${localDay(2026, 7, 10, 0)}`);
+      expect(week.textContent).toContain('dream.theme.calm');
+      expect(week.textContent).toContain('trends.range:start=2026-08-10|end=2026-08-16');
+      fireEvent.click(screen.getByTestId('trends.period.all'));
+      expect(group).toHaveBeenCalledTimes(1);
+      expect(name).toHaveBeenCalledTimes(1);
+    } finally {
+      group.mockRestore();
+      name.mockRestore();
+    }
+  });
+
   it('says where the month leans, against the 30 nights before, and opens those dreams', () => {
     renderJournal([
       analyzed(nightsAgo(0), { theme: 'mystical' }),
@@ -380,8 +430,9 @@ describe('Tendances screen', () => {
       analyzed(nightsAgo(40), { theme: 'mystical' }),
     ]);
 
-    expect(screen.getByTestId('trends.range').textContent).toBe('trends.range:start=2026-07-31|end=2026-08-29 · trends.compare.30');
+    expect(screen.getByTestId('trends.range').textContent).toBe('trends.range:start=2026-07-31|end=2026-08-29\ntrends.compare.30');
     expect(lastSeal()).toMatchObject({ shown: 'mystical', selected: null });
+    expect(lastSeal().themeName('mystical')).toBe('dream.theme.mystical');
     expect(sentence()).toBe(
       'trends.seal.leans:scope=trends.scope.30|toward=trends.seal.toward.mystical|count=3|total=4, '
       + 'trends.compare.more:count=2|previous=trends.previous.30.',
@@ -433,19 +484,36 @@ describe('Tendances screen', () => {
 
     fireEvent.click(screen.getByTestId('trends.period.7'));
     expect(sentence()).toBe('trends.seal.quiet');
-    fireEvent.click(screen.getByTestId('returns.unanalyzed'));
+    fireEvent.click(screen.getByTestId('sky.unanalyzed'));
     expect(mockNavigate).toHaveBeenLastCalledWith({
       pathname: '/(tabs)/journal',
       params: { filter: expect.any(String), analysis: 'unanalyzed', from: '2026-08-23', to: '2026-08-29' },
     });
 
     fireEvent.click(screen.getByTestId('trends.period.all'));
-    expect(screen.getByTestId('trends.range').textContent).toBe('trends.range.since:date=2026-08-09 · trends.compare.all:count=3');
-    fireEvent.click(screen.getByTestId('returns.type'));
+    expect(screen.getByTestId('trends.range').textContent).toBe('trends.range.since:date=2026-08-09\ntrends.compare.all:count=3');
+    fireEvent.click(screen.getByTestId('sky.type'));
     expect(mockNavigate).toHaveBeenLastCalledWith({
       pathname: '/(tabs)/journal',
       params: { filter: expect.any(String), type: 'Nightmare', analysis: 'analyzed' },
     });
+  });
+
+  it.each(['sky.newest', 'sky.pair'])('keeps the iOS preview painted until the close animation ends for %s', (entry: string) => {
+    mockPlatformOS = 'ios';
+    renderJournal([analyzed(nightsAgo(2)), analyzed(nightsAgo(1))]);
+    fireEvent.click(screen.getByTestId(entry));
+    const content = entry === 'sky.pair' ? 'trends.preview.story.0' : 'trends.preview.dreamTitle';
+    const story = screen.getByTestId(content);
+    fireEvent.click(screen.getByTestId('trends.preview.close'));
+    expect(screen.getByTestId('preview.sheet').getAttribute('data-presented')).toBe('false');
+    expect(screen.getByTestId(content)).toBe(story);
+    fireEvent.click(screen.getByTestId('trends.preview.open' + (entry === 'sky.pair' ? '.0' : '')));
+    fireEvent.click(screen.getByTestId('ios.dismissed'));
+    expect(screen.queryByTestId(content)).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId(entry));
+    expect(screen.getByTestId('preview.sheet').getAttribute('data-presented')).toBe('true');
   });
 
   it.each(['web', 'ios'] as const)('previews the star and opens the right journal route on %s', (platform: 'web' | 'ios') => {
@@ -460,9 +528,13 @@ describe('Tendances screen', () => {
     expect(screen.getByTestId('trends.preview.dreamTitle').textContent).toBe(newest.title);
     expect(mockPush).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('trends.preview.open'));
+    if (platform === 'ios') {
+      expect(mockPush).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('ios.dismissed'));
+    }
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/journal/[id]',
-      params: { id: String(newest.id), ...(platform === 'ios' ? { fromTrendsPreview: '1' } : {}) },
+      params: { id: String(newest.id), returnTo: 'trends', ...(platform === 'ios' ? { fromTrendsPreview: '1' } : {}) },
     });
     expect(screen.queryByTestId('trends.preview.dreamTitle')).toBeNull();
   });
@@ -499,15 +571,15 @@ describe('Tendances screen', () => {
     expect(screen.getByText(transcript)).toBe(screen.getByTestId('trends.preview.transcript'));
   });
 
-  it('moves a single sky above the dates without calling a filtered dream the first', () => {
+  it('keeps the period control in place when only one dream matches', () => {
     renderJournal([0, 8, 10, 12, 16, 19].map(days => analyzed(nightsAgo(days))));
     expect(screen.getByText('trends.title')).toBeTruthy();
     fireEvent.click(screen.getByTestId('trends.period.7'));
-    expect(screen.getByText('trends.sky.header')).toBeTruthy();
+    expect(screen.getByText('trends.title')).toBeTruthy();
     const sky = screen.getByTestId('trends.section.sky');
     expect(sky.getAttribute('data-first')).toBe('false');
     expect(sky.getAttribute('data-stars')).toBe('1');
-    expect(sky.compareDocumentPosition(screen.getByTestId('trends.section.period')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(sky.compareDocumentPosition(screen.getByTestId('trends.section.period')) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     fireEvent.click(screen.getByTestId('trends.period.all'));
     expect(screen.getByText('trends.title')).toBeTruthy();
     expect(screen.getByTestId('trends.section.sky').getAttribute('data-stars')).toBe('6');
@@ -537,14 +609,63 @@ describe('Tendances screen', () => {
     expect(screen.getByTestId('trends.section.sky').getAttribute('data-selected')).toBe('The requested entry');
     expect(screen.getByTestId('trends.section.sky').getAttribute('data-stars')).toBe('3');
     expect(screen.queryByTestId('trends.preview.open')).toBeNull();
-    expect(mockSetParams).toHaveBeenCalledWith({ star: undefined, remoteId: undefined, clientRequestId: undefined });
+    expect(mockSetParams).toHaveBeenCalledWith({ star: undefined, remoteId: undefined, clientRequestId: undefined, storyY: undefined, storySource: undefined });
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('returns to the exact source dream after the sky moves to another period', () => {
+    const old = nightsAgo(42);
+    const entries = [analyzed(nightsAgo(0)), analyzed(old, { remoteId: 7 }),
+      analyzed(old, { remoteId: 8, clientRequestId: 'original-8' })];
+    const view = renderJournal(entries);
+    expect(screen.queryByTestId('trends.sky.backToDream')).toBeNull();
+    mockParams = { star: String(old), remoteId: '8', storyY: '725' };
+    view.rerender(<StatisticsScreen />);
+    mockParams = {};
+    view.rerender(<StatisticsScreen />);
+    fireEvent.click(screen.getByTestId('trends.period.7'));
+    expect(screen.getByTestId('trends.section.sky').getAttribute('data-selected')).toBeNull();
+    fireEvent.click(screen.getByTestId('trends.sky.backToDream'));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: {
+      id: String(old), remoteId: '8', clientRequestId: 'original-8', fromSky: '1', storyY: '725',
+    } });
+  });
+
+  it('returns a star visit to the reading from Today without a scroll offset', () => {
+    const source = analyzed(nightsAgo(0), { remoteId: 8 });
+    const view = renderJournal([source]);
+    mockParams = { star: String(source.id), remoteId: '8', storySource: 'home' };
+    view.rerender(<StatisticsScreen />);
+    mockParams = {};
+    view.rerender(<StatisticsScreen />);
+    fireEvent.click(screen.getByTestId('trends.sky.backToDream'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: {
+      id: String(source.id), remoteId: '8', fromSky: '1', returnTo: 'home',
+    } });
+  });
+
+  it('drops the return to a dream on deletion or a session change', () => {
+    const source = analyzed(nightsAgo(0), { remoteId: 8 });
+    const sibling = analyzed(source.id, { remoteId: 7 });
+    mockParams = { star: String(source.id), remoteId: '8' };
+    const view = renderJournal([source, sibling]);
+    expect(screen.getByTestId('trends.sky.backToDream')).toBeTruthy();
+    mockParams = {};
+    mockUseDreams.mockReturnValue({ dreams: [sibling], loaded: true });
+    view.rerender(<StatisticsScreen />);
+    expect(screen.queryByTestId('trends.sky.backToDream')).toBeNull();
+    mockSessionGeneration++;
+    mockUseDreams.mockReturnValue({ dreams: [source, sibling], loaded: true });
+    view.rerender(<StatisticsScreen />);
+    expect(screen.queryByTestId('trends.sky.backToDream')).toBeNull();
   });
 
   it('leaves an ambiguous legacy star unselected', () => {
     mockParams = { star: String(nightsAgo(0)) };
     renderJournal([analyzed(nightsAgo(0), { remoteId: 1 }), analyzed(nightsAgo(0), { remoteId: 2 })]);
     expect(screen.getByTestId('trends.section.sky').getAttribute('data-selected')).toBeNull();
+    expect(screen.queryByTestId('trends.sky.backToDream')).toBeNull();
     expect(screen.queryByTestId('trends.preview.open')).toBeNull();
   });
 
@@ -557,7 +678,7 @@ describe('Tendances screen', () => {
     expect(screen.getByTestId('trends.preview.story.0').textContent).toBe(a.transcript);
     expect(screen.getByTestId('trends.preview.story.1').textContent).toBe(b.transcript);
     fireEvent.click(screen.getByTestId('trends.preview.open.1'));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: String(b.id), remoteId: '55' } });
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: String(b.id), remoteId: '55', returnTo: 'trends' } });
   });
 
   it('reads on the new day once midnight passes with the page open', () => {
@@ -574,7 +695,7 @@ describe('Tendances screen', () => {
   it('tells a journal younger than two weeks in nights', () => {
     renderJournal([analyzed(nightsAgo(0), { theme: 'calm' })]);
     fireEvent.click(screen.getByTestId('trends.period.all'));
-    expect(screen.getByTestId('trends.range').textContent).toBe('trends.range.since:date=2026-08-29 · trends.compare.all_nights_one:count=1');
+    expect(screen.getByTestId('trends.range').textContent).toBe('trends.range.since:date=2026-08-29\ntrends.compare.all_nights_one:count=1');
   });
 
   it.each([[1, false], [2, true]] as const)('at fontScale %s stacks the figures: %s', (fontScale: number, stacked: boolean) => {
@@ -628,9 +749,10 @@ describe('Tendances screen', () => {
     mockWindow.width = 320;
     renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
 
+    fireEvent.click(screen.getByTestId('trends.expand.nights'));
     expect(lastSeal().size).toBe(280);
     expect(mockFiguresProps.mock.calls.at(-1)?.[0]).toMatchObject({ stacked: false });
-    for (const id of ['trends.section.period', 'trends.section.seal', 'trends.section.nights', 'trends.section.returns', 'trends.section.sky', 'trends.layout.compact']) {
+    for (const id of ['trends.section.period', 'trends.section.seal', 'trends.section.nights', 'trends.section.sky', 'trends.layout.compact']) {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
   });
@@ -640,8 +762,8 @@ describe('Tendances screen', () => {
     const unread = { isAnalyzed: false, analysisStatus: 'none', interpretation: '', analyzedAt: undefined } as Partial<DreamAnalysis>;
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(2), unread), analyzed(nightsAgo(3), unread)]);
 
-    const hint = screen.getByTestId('returns.plusHint');
-    expect(hint.textContent).toMatch(/^trends\.returns\.plus_hint:date=.+\|count=2$/);
+    const hint = screen.getByTestId('trends.sky.plusHint');
+    expect(hint.textContent).toMatch(/^trends\.returns\.plus_hint:date=.+\|count=2trends\.returns\.plus_cta$/);
     fireEvent.click(hint);
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/paywall', params: { trigger: 'stats_profile' } });
   });
@@ -656,11 +778,11 @@ describe('Tendances screen', () => {
       analysisRequestId: '8f14e45f-ceea-4e6b-9a3c-2b1d0f6a7c11',
     } as Partial<DreamAnalysis>;
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(2), unread), analyzed(nightsAgo(3), pending)]);
-    expect(screen.getByTestId('returns.plusHint').textContent).toMatch(/^trends\.returns\.plus_hint_one:date=.+$/);
+    expect(screen.getByTestId('trends.sky.plusHint').textContent).toMatch(/^trends\.returns\.plus_hint_one:date=.+$/);
 
     cleanup();
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(3), pending)]);
-    expect(screen.queryByTestId('returns.plusHint')).toBeNull();
+    expect(screen.queryByTestId('trends.sky.plusHint')).toBeNull();
   });
 
   it('says nothing about Plus while free analyses remain', () => {
@@ -669,6 +791,6 @@ describe('Tendances screen', () => {
     const unread = { isAnalyzed: false, analysisStatus: 'none', interpretation: '', analyzedAt: undefined } as Partial<DreamAnalysis>;
     renderJournal([analyzed(nightsAgo(1)), analyzed(nightsAgo(2), unread)]);
 
-    expect(screen.queryByTestId('returns.plusHint')).toBeNull();
+    expect(screen.queryByTestId('trends.sky.plusHint')).toBeNull();
   });
 });

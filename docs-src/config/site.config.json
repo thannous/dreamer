@@ -46,7 +46,7 @@
     "pt-br": "simbolos"
   },
   "storeLinks": {
-    "iphoneAvailable": false,
+    "iphoneBase": "https://apps.apple.com/app/id6805876363",
     "androidBase": "https://play.google.com/store/apps/details?id=com.tanuki75.noctalia",
     "webAppBase": "https://dream.noctalia.app/",
     "hlOverrides": {

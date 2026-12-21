@@ -7,28 +7,37 @@ const { DOCS_SRC_DIR, getAndroidStoreUrl, siteConfig } = require('../docs-site-c
 const { readSourceDocument } = require('../docs-source-utils');
 const { createRenderContext } = require('./context');
 const { renderLanding } = require('./landing');
+const { renderNavigation } = require('./navigation');
+const { renderFooter } = require('./footer');
 
-it.each(siteConfig.languages)('links iPhone visitors only after the store opens (%s)', lang => {
+it.each(siteConfig.languages)('offers both stores in the landing, menu, footer and structured data (%s)', lang => {
   const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.home', lang + '.md'));
   const context = createRenderContext({ manifest, entryId: 'page.home', meta });
-  for (const iphoneAvailable of [false, true]) {
-    const page = document.createElement('div');
-    page.innerHTML = renderLanding(body, {
-      ...context,
-      siteConfig: { ...siteConfig, storeLinks: { ...siteConfig.storeLinks, iphoneAvailable } },
-    });
-    const iphone = iphoneAvailable ? 'https://apps.apple.com/app/id6805876363' : null;
-    const label = iphoneAvailable ? meta.landingHero.iphoneDownload : meta.landingHero.iphonePending;
-    expect(label).toContain('iPhone');
-    expect(page.querySelectorAll('a[href*="apps.apple.com"]')).toHaveLength(iphoneAvailable ? 2 : 0);
-    for (const slot of ['header .oh-hero-cta', '.oh-ending #download']) {
-      const buttons = page.querySelector(slot);
-      expect(buttons.querySelector('.oh-iphone').getAttribute('href')).toBe(iphone);
-      expect(buttons.querySelector('.oh-iphone').textContent.trim()).toBe(label);
-      expect(buttons.querySelector('.oh-btn-primary').getAttribute('href')).toBe(getAndroidStoreUrl(lang));
-    }
-    expect(page.querySelectorAll('a[href="#download"]')).toHaveLength(3);
+  const page = document.createElement('div');
+  page.innerHTML = renderNavigation(context) + renderLanding(body, context) + renderFooter(context);
+  const iphone = 'https://apps.apple.com/app/id6805876363';
+  expect(page.querySelector('details.nav-download > summary.noctalia-premium-download')).toBeTruthy();
+  expect(page.querySelectorAll('a[href="#download"]')).toHaveLength(3);
+  expect(page.querySelectorAll('a.noctalia-brand .noctalia-brand-mark[aria-hidden="true"]')).toHaveLength(2);
+  for (const slot of ['header .oh-hero-cta', '.oh-ending #download', '.nav-download', '#mobileMenuPanel', 'footer']) {
+    const buttons = page.querySelector(slot);
+    expect(buttons.querySelectorAll(`a[href="${iphone}"]`)).toHaveLength(1);
+    expect(buttons.querySelectorAll(`a[href="${getAndroidStoreUrl(lang)}"]`)).toHaveLength(1);
+    if (slot === '#mobileMenuPanel' || slot === '.nav-download') continue;
+    const apple = buttons.querySelector(`a[href="${iphone}"] img`);
+    const google = buttons.querySelector(`a[href="${getAndroidStoreUrl(lang)}"] img`);
+    expect(apple.getAttribute('src')).toBe(`/logo/stores/apple-${lang}.svg`);
+    expect(google.getAttribute('src')).toBe(`/logo/stores/google-${lang}.png`);
+    expect(apple.alt).toContain('App Store');
+    expect(google.alt).toContain('Google Play');
+    expect(apple.alt).toBe(context.locale.appStoreBadge);
+    expect(google.alt).toBe(context.locale.googlePlayBadge);
   }
+  const app = JSON.parse(meta.jsonLd[0])['@graph'].find(node => node['@type'] === 'MobileApplication');
+  expect(app.operatingSystem).toEqual(['Android', 'iOS']);
+  expect(app.downloadUrl).toEqual([siteConfig.storeLinks.androidBase, iphone]);
+  expect(app.offers.url).toEqual(app.downloadUrl);
+  expect(app.offers.price).toBe('0');
 });
 
 it('provides a direct contact and both store instructions on the Brazilian support page', () => {
@@ -93,8 +102,10 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   expect(hero.querySelector('[data-step="1"]').getAttribute('aria-label')).toBe(copy.next);
   expect(hero.querySelector('[aria-live="polite"]').contains(samples[0])).toBe(true);
 
-  const links = new Map(Array.from(hero.querySelectorAll('a'), link => [text(link), link.getAttribute('href')]));
-  expect(links.get(copy.download)).toBe(getAndroidStoreUrl(lang));
+  const links = new Map(Array.from(hero.querySelectorAll('a'), link =>
+    [link.querySelector('img.store-badge')?.alt || text(link), link.getAttribute('href')]));
+  expect(links.get(context.locale.appStoreBadge)).toBe(siteConfig.storeLinks.iphoneBase);
+  expect(links.get(context.locale.googlePlayBadge)).toBe(getAndroidStoreUrl(lang));
   expect(links.get(copy.how)).toBe('#' + page.querySelector('.oh-wake').id);
   const dictionary = manifest.collections.guides.entries['guide.dictionary'].locales[lang].path;
   expect([...links.values()]).not.toContain(dictionary);

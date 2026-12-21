@@ -2,7 +2,7 @@
   "expo": {
     "name": "Noctalia",
     "slug": "noctalia",
-    "version": "4.1.0",
+    "version": "4.2.0",
     "icon": "./assets/images/icon.png",
     "scheme": "noctalia",
     "userInterfaceStyle": "automatic",
@@ -62,10 +62,10 @@
           }
         ]
       },
-      "buildNumber": "28"
+      "buildNumber": "29"
     },
     "android": {
-      "versionCode": 92,
+      "versionCode": 94,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

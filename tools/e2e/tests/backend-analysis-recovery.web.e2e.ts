@@ -47,6 +47,8 @@ test('Plus reanalysis survives reload and completes once while preserving its im
     await page.getByTestId('btn.editDream').click();
     await page.getByTestId('input.dreamTranscript').fill(revised);
     await page.getByTestId('btn.saveDreamEdit').click();
+    // Editing returns to the cover. Read down to the seal to reveal the action dock.
+    await page.getByTestId('component.dreamDetail.savedMoment').scrollIntoViewIfNeeded();
     await page.getByTestId('btn.dream.staleCta').click();
     const replaceImage = page.getByRole('checkbox', { name: 'Also regenerate the dream image', exact: true });
     await expect(replaceImage).toBeVisible();
@@ -96,7 +98,7 @@ test('Plus reanalysis survives reload and completes once while preserving its im
     expect(receipts.data).toHaveLength(1);
     const state = await recovery.state();
     expect(state.analysisProviderCalls).toBe(1);
-    expect(state.hydrogenCalls).toBe(1);
+    expect(state.geminiAnalysisCalls).toBe(1);
     expect(new Set(state.analysisRequests).size).toBe(1);
     expect(state.blockedExternalRequests).toBe(0);
     expect(state.workerFailures).toBe(0);
@@ -138,6 +140,7 @@ test('provider outage retries within budget, refunds, and offers a complete noti
     await page.getByTestId('btn.editDream').click();
     await page.getByTestId('input.dreamTranscript').fill(revised);
     await page.getByTestId('btn.saveDreamEdit').click();
+    await page.getByTestId('component.dreamDetail.savedMoment').scrollIntoViewIfNeeded();
     await page.getByTestId('btn.dream.staleCta').click();
     await page.getByRole('button', { name: 'Update', exact: true }).click();
     await page.getByTestId('modal.aiConsent').getByTestId('btn.aiConsent.accept').click();
@@ -158,7 +161,7 @@ test('provider outage retries within budget, refunds, and offers a complete noti
     expect(recovered[1].client_request_id).not.toBe(failed[0].client_request_id);
     const state = await recovery.state();
     expect(state.analysisProviderCalls).toBe(4);
-    expect(state.hydrogenCalls).toBe(4);
+    expect(state.geminiAnalysisCalls).toBe(4);
     expect(state.blockedExternalRequests).toBe(0);
     expect(state.workerFailures).toBe(0);
   } finally {

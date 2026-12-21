@@ -126,6 +126,7 @@ export function DreamGuidesScreen() {
               <Text accessibilityRole="alert" style={[styles.dictionaryBody, { color: noctalia.text.secondary }]}>{readingCopy.pending}</Text>
               <Pressable accessibilityRole="button" onPress={() => { void retryGuideReading(reading.scope); }} style={styles.readingAction}><Text style={{ color: noctalia.accent.text }}>{readingCopy.retry}</Text></Pressable>
             </View> : null}
+
             <View>
               <Text accessibilityRole="header" style={[styles.sectionLabel, { color: noctalia.accent.text }]}>
                 {copy.practicalLabel}
@@ -137,7 +138,6 @@ export function DreamGuidesScreen() {
                   language={language}
                   progressLabel={reading.ready ? readingCopy.status[guideReadingStatus(reading.entries[guide.id])] : undefined}
                   status={reading.ready ? guideReadingStatus(reading.entries[guide.id]) : undefined}
-                  metaLabel={copy.readingTime(guide.readingMinutes)}
                   onPress={handleGuidePress}
                   showSeparator={index < generalGuides.length - 1}
                 />

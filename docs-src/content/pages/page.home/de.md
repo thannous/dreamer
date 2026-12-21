@@ -29,7 +29,7 @@
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Wie funktioniert die Traumanalyse?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia liest deine Traumerzählung und schlägt Themen, Symbole und Fragen zum Nachdenken vor. Das sind Denkanstöße, keine Diagnose und keine einzig richtige Bedeutung.\"}},{\"@type\":\"Question\",\"name\":\"Sind meine Träume privat?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Deine Transkripte und Notizen werden bei der Übertragung verschlüsselt und sicher gespeichert. Sprachaudio wird nur für die Transkription verwendet und von Noctalia nicht dauerhaft gespeichert. Noctalia verkauft keine personenbezogenen Daten und nutzt keine zielgerichtete Werbung; Zugriff haben nur du und die für den App-Betrieb nötigen Dienstleister.\"}},{\"@type\":\"Question\",\"name\":\"Kann ich meine Träume tippen statt zu sprechen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Wenn du niemanden neben dir wecken möchtest oder einfach gern schreibst, steht neben der Spracheingabe ein vollständiger Texteditor bereit.\"}},{\"@type\":\"Question\",\"name\":\"Funktioniert die App offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Du kannst einen Traum ohne Verbindung schreiben und speichern. Die Sprachtranskription funktioniert offline ab Android 13, wenn ein kompatibles Sprachmodell installiert ist. Analyse, Bilderzeugung und Synchronisierung brauchen eine Verbindung und laufen weiter, sobald du wieder online bist.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Traumtagebuch-App zum Erfassen und Erkunden deiner Träume.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"de\",\"en\",\"fr\",\"es\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Traumtagebuch-App. Erfasse Träume per Sprache, erkunde sie mit Noctalia-Insights und verstehe deine Nächte besser.\",\"operatingSystem\":\"Android\",\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"de\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Sprachaufnahme von Träumen\",\"Traum-Insights\",\"Traumbild-Generierung\",\"Traumtagebuch\",\"Emotionales Tracking\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"description\":\"Kostenlose Installation; optionale Noctalia-Plus-Käufe werden in Google Play angezeigt.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Wie funktioniert die Traumanalyse?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia erkennt Themen und Symbole in deinem Traumbericht und schlägt dir passende Fragen dazu vor.\"}},{\"@type\":\"Question\",\"name\":\"Sind meine Träume privat?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Deine Transkripte und Notizen werden bei der Übertragung verschlüsselt und sicher gespeichert. Sprachaudio wird nur für die Transkription verwendet und von Noctalia nicht dauerhaft gespeichert. Noctalia verkauft keine personenbezogenen Daten und nutzt keine zielgerichtete Werbung; Zugriff haben nur du und die für den App-Betrieb nötigen Dienstleister.\"}},{\"@type\":\"Question\",\"name\":\"Kann ich meine Träume tippen statt zu sprechen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Wenn du niemanden neben dir wecken möchtest oder einfach gern schreibst, steht neben der Spracheingabe ein vollständiger Texteditor bereit.\"}},{\"@type\":\"Question\",\"name\":\"Funktioniert die App offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Du kannst einen Traum ohne Verbindung schreiben und speichern. Die Sprachtranskription funktioniert offline ab Android 13, wenn ein kompatibles Sprachmodell installiert ist. Analyse, Bilderzeugung und Synchronisierung brauchen eine Verbindung und laufen weiter, sobald du wieder online bist.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Traumtagebuch-App zum Erfassen und Erkunden deiner Träume.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"de\",\"en\",\"fr\",\"es\",\"it\",\"pt-BR\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Traumtagebuch-App. Erfasse Träume per Sprache, erkunde sie mit Noctalia-Insights und verstehe deine Nächte besser.\",\"operatingSystem\":[\"Android\",\"iOS\"],\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"de\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Sprachaufnahme von Träumen\",\"Traum-Insights\",\"Traumbild-Generierung\",\"Traumtagebuch\",\"Emotionales Tracking\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"description\":\"Kostenlose Installation. Optionale Käufe für Noctalia Plus werden im App Store und bei Google Play angezeigt.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
   ],
   "landingDreams": {
     "firstStar": {
@@ -169,9 +169,6 @@
     "title": "Halte deine",
     "accent": "Träume fest.",
     "lede": "Erzähle deinen Traum gleich nach dem Aufwachen oder schreib ihn auf. Noctalia illustriert ihn und hilft dir, wiederkehrende Symbole zu erkennen.",
-    "iphonePending": "iPhone-Version in Vorbereitung",
-    "iphoneDownload": "Für iPhone herunterladen",
-    "download": "Für Android herunterladen",
     "how": "So funktioniert es",
     "excerpt": "Heute Nacht",
     "read": "Traum lesen",
@@ -245,7 +242,7 @@
       "question": "Verirrt, geborgen oder auf Erkundung?"
     }
   },
-  "landingAllSymbols": "Alle 240 Symbole ansehen"
+  "landingAllSymbols": "Alle {symbolCount} Symbole ansehen"
 }
 ---
 
@@ -263,11 +260,11 @@
         <div class="oh-wake-signature">
             <dl class="oh-specs reveal" aria-label="Die App in sechs Punkten">
                 <div><dt>Eingabe</dt><dd>Per Sprache oder Text</dd></div>
-                <div><dt>Offline</dt><dd>Schreiben, Sprache auf kompatiblem Android 13+</dd></div>
+                <div><dt>Offline</dt><dd>Text und Diktat, falls verfügbar</dd></div>
                 <div><dt>Analyse</dt><dd>Symbole, Gefühle, Themen</dd></div>
                 <div><dt>Bild</dt><dd>Eine Illustration der Szene</dd></div>
                 <div><dt>Kostenlos</dt><dd>Unbegrenzte Aufnahmen</dd></div>
-                <div><dt>Daten</dt><dd>Verschlüsselt übertragen, nie verkauft</dd></div>
+                <div><dt>Daten</dt><dd>Verschlüsselt und privat</dd></div>
             </dl>
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
@@ -296,7 +293,7 @@
                 <span class="oh-index" aria-hidden="true">7:14 Uhr</span>
                 <h2 class="oh-h2">Traumsymbol-Lexikon</h2>
             </div>
-            <p class="oh-lede">Was könnte es bedeuten, über Wasser zu fliegen? Lies deinen Traum noch einmal und erkunde die 240 Symbole im Lexikon. Was hast du dabei gefühlt?</p>
+            <p class="oh-lede">Was bedeuten die Symbole in deinen Träumen? Wähle ein Bild und entdecke, was du damit verbindest.</p>
         </div>
 
         <!-- landing:symbols -->
@@ -357,11 +354,6 @@
                 </div>
             </details>
         </div>
-        <p class="oh-readout reveal">
-            <span class="oh-readout-item" data-local-time hidden><span class="oh-readout-label">Ortszeit</span> <time class="oh-readout-value"></time></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Der beste Moment zum Notieren</span> <span class="oh-readout-value">Gleich nach dem Aufwachen</span></span>
-            <span class="oh-readout-item"><span class="oh-readout-label">Preis</span> <span class="oh-readout-value">Kostenlos, Plus optional</span></span>
-        </p>
     </section>
 
     <!-- Plans -->
@@ -390,16 +382,20 @@
                 <div class="oh-plan-head">
                     <span class="oh-plan-tag">Bezahlabo</span>
                     <h3>Noctalia Plus</h3>
-                    <div class="oh-plan-price">Preis in Google Play</div>
-                    <p class="oh-plan-desc">Träume, Analysen und Chat ohne Limit.</p>
+                    <div class="oh-plan-price">Monats- oder Jahresabo</div>
+                    <p class="oh-plan-desc">Der Preis richtet sich nach dem Land, das in deinem Konto im App Store oder bei Google Play hinterlegt ist. <a href="/de/preise#price">Wo finde ich meinen Preis?</a></p>
                 </div>
                 <ul>
-                    <li>Unbegrenzte Traumanalysen, jede mit einem Bild</li>
-                    <li>Unbegrenzter Chat bei fairer Nutzung: bis zu 100 Folgenachrichten pro Traum</li>
-                    <li>360°-Synthese am Ende einer geführten Erkundung</li>
+                    <li>Traumanalysen ohne monatliches Limit</li>
+                    <li>Bis zu 10 Analysen und 10 Illustrationen pro 24 Stunden</li>
+                    <li aria-details="plus-fair-use">Unbegrenzter Chat<sup>*</sup></li>
+                    <li>Eine Zusammenfassung eures Gesprächs über den Traum mit den wichtigsten Gefühlen und einer Frage für den Tag</li>
                 </ul>
                 <a href="#download" class="oh-plan-cta">Noctalia Plus ansehen</a>
-                <p class="oh-plan-note">Google Play zeigt vor dem Kauf den geltenden Preis, den Abrechnungszeitraum und etwaige Voraussetzungen.</p>
+                <details class="oh-plan-note" id="plus-fair-use">
+                    <summary>* Bei fairer Nutzung <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>Bis zu 100 Folgenachrichten pro Traum.</p>
+                </details>
             </div>
         </div>
     </section>
@@ -412,7 +408,7 @@
         <div class="oh-faq reveal">
             <details>
                 <summary>Wie funktioniert die Traumanalyse?</summary>
-                <p>Noctalia liest deine Traumerzählung und schlägt Themen, Symbole und Fragen zum Nachdenken vor. Das sind Denkanstöße, keine Diagnose und keine einzig richtige Bedeutung.</p>
+                <p>Noctalia erkennt Themen und Symbole in deinem Traumbericht und schlägt dir passende Fragen dazu vor.</p>
             </details>
             <details>
                 <summary>Sind meine Träume privat?</summary>
@@ -446,9 +442,6 @@
             <div id="download" class="oh-hero-cta">
                 <!-- landing:stores -->
             </div>
-            <p class="oh-hero-note">
-                <i data-lucide="shield-check"></i> Reflexionstool, keine Diagnose
-            </p>
         </div>
     </section>
 

@@ -18,7 +18,7 @@ async function enter(page: Page, profile: 'plus' | 'new') {
 const test = createParityTest({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
 for (const mode of ['light', 'dark'] as const) {
-  test(`dream opens with title and metadata before adaptive artwork and complete analysis in ${mode}`, async ({ page }, info) => {
+  test(`dream opens with title and metadata around adaptive artwork and complete analysis in ${mode}`, async ({ page }, info) => {
     await page.route('https://picsum.photos/**', route => route.fulfill({ path: artwork }));
     await page.emulateMedia({ colorScheme: mode === 'light' ? 'dark' : 'light' });
     await enter(page, 'plus');
@@ -59,14 +59,15 @@ for (const mode of ['light', 'dark'] as const) {
       await page.setViewportSize(viewport);
       await expect(heading).toBeInViewport({ ratio: 1 });
       await expect(metadata).toBeInViewport({ ratio: 1 });
-      // The date is engraved on the rim of the seal at the head of the reading (PR #358).
-      await expect(page.getByTestId('component.savedDream.sealDate')).toContainText(/\d{4}/);
-      // The plate fills the screen, the dream's name set at its foot (PR #358); it never runs past it.
+      // The date is engraved on the seal inside the reading.
+      await expect(page.getByTestId('component.dreamDetail.readingZone').getByTestId('component.savedDream.sealDate')).toContainText(/\d{4}/);
+      // The plate shares the first screen with the start of the story. Its illustration fits in either orientation.
       await expect.poll(async () => (await image.boundingBox())?.height ?? 0).toBeLessThanOrEqual(viewport.height);
       await page.screenshot({ path: info.outputPath(`dream-${mode}-arrival-${viewport.width}x${viewport.height}.png`) });
     }
     await page.setViewportSize({ width: 320, height: 568 });
-    const enlargedText = await page.addStyleTag({ content: '[data-testid="component.metadataCard"] [role="heading"] { font-size: 42px !important; line-height: 54px !important; }' });
+    const enlargedText = await page.addStyleTag({ content: '[data-testid="component.metadataCard"] :is(h1,h2,h3,h4,h5,h6,[role="heading"]) { font-size: 42px !important; line-height: 54px !important; }' });
+    await expect(heading).toHaveCSS('font-size', '42px');
     await expect(heading).toBeInViewport({ ratio: 1 });
     await expect(metadata).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath(`dream-${mode}-arrival-large-title.png`) });
@@ -94,10 +95,14 @@ for (const mode of ['light', 'dark'] as const) {
     await journalEntry.click();
     const originalSource = await renderedImage.getAttribute('src');
     await page.emulateMedia({ colorScheme: mode });
-    await expect(page.getByTestId('screen.dreamDetail')).toHaveCSS('background-color', mode === 'dark' ? 'rgb(3, 4, 13)' : 'rgb(240, 228, 212)');
+    await expect(page.getByTestId('screen.dreamDetail')).toHaveCSS('background-color', mode === 'dark' ? 'rgb(10, 14, 32)' : 'rgb(251, 239, 218)');
     await expect(renderedImage).toHaveAttribute('src', originalSource!);
     await page.screenshot({ path: info.outputPath(`dream-${mode}-hero.png`) });
-    await page.getByTestId('component.transcriptCard').scrollIntoViewIfNeeded();
+    // The story already starts on the first screen. A real scroll, including
+    // for a very short story, brings in the discussion action.
+    const transcript = page.getByTestId('component.transcriptCard');
+    await expect(transcript).toBeInViewport();
+    await transcript.evaluate(node => node.scrollIntoView({ block: 'center' }));
     const action = page.getByTestId('component.dreamDetail.actionCard');
     await expect(action).toBeInViewport();
     await expect(action.getByTestId('text.dreamDetail.actionTitle')).toHaveText('Discuter de ce rêve');
@@ -139,7 +144,19 @@ test('a dream without an image analyzes inline and keeps editing and stale-analy
   await expect(page.getByTestId('analysis.reading.modal')).toHaveCount(0);
   await page.getByTestId('btn.editDream').click();
   await expect(page.getByTestId('component.dreamDetail.actionCard')).toBeHidden();
-  await page.getByTestId('input.dreamTranscript').fill(story + ' I found a silver door.');
+  const transcript = page.getByTestId('input.dreamTranscript');
+  const save = page.getByTestId('btn.saveDreamEdit');
+  const warning = page.getByTestId('component.transcriptCard').getByRole('alert');
+  await transcript.fill('     ');
+  await expect(warning).toBeVisible();
+  await expect(save).toBeDisabled();
+  await page.getByTestId('btn.cancelDreamEdit').click();
+  await expect(page.getByTestId('component.transcriptCard')).toContainText(story);
+  await page.getByTestId('btn.editDream').click();
+  await expect(transcript).toHaveValue(story);
+  await transcript.fill(story + ' I found a silver door.');
+  await expect(warning).toHaveCount(0);
+  await expect(save).toBeEnabled();
   await page.getByTestId('btn.saveDreamEdit').click();
   await expect(page.getByTestId('component.transcriptCard')).toContainText('silver door');
   await expect(page.getByTestId('component.dreamDetail.staleBanner')).toBeVisible();

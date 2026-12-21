@@ -18,13 +18,18 @@ describe('scoped conversion link attribution', () => {
       pageId: context.entryId,
       pagePath: context.entry.locales.es.path,
     });
-    const links = html.match(/<a\b[^>]*(?:play\.google\.com|dream\.noctalia\.app)[^>]*>/g);
+    const links = html.match(/<a\b[^>]*(?:play\.google\.com|apps\.apple\.com|dream\.noctalia\.app)[^>]*>/g);
     const ids = links.map((link) => link.match(/\bid="([^"]+)"/)?.[1]);
-    expect(links).toHaveLength(8);
-    expect(ids.every(Boolean)).toBe(true);
+    const prefix = 'cta-es-water-dreams-meaning-';
+    const placements = ['nav-desktop', 'nav-mobile', 'footer', 'final'];
+    const expected = placements.flatMap(slot => ['play', 'ios', 'web'].map(target => `${slot}-${target}`));
+    expect(ids.slice().sort()).toEqual(expected.map(id => prefix + id).sort());
     expect(new Set(ids).size).toBe(links.length);
-    expect(ids.some((id) => id.includes('nav-desktop'))).toBe(true);
-    expect(ids.some((id) => id.includes('nav-mobile'))).toBe(true);
+    for (const [index, id] of ids.entries()) {
+      if (id.endsWith('-ios')) expect(links[index]).toContain('href="https://apps.apple.com/app/id6805876363"');
+      if (id.endsWith('-play')) expect(links[index]).toContain('href="https://play.google.com/');
+      if (id.endsWith('-web')) expect(links[index]).toContain('href="https://dream.noctalia.app/');
+    }
     expect(html).not.toMatch(/\bonclick=|gtag\(/);
   });
 

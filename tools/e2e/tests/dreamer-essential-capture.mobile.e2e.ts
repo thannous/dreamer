@@ -1,5 +1,6 @@
 import { expect } from 'e2e';
-import { waitForNativeDismissal } from '../native-settle';
+import { chooseReadLater, openReadingEditor } from '../dreamer-native-fixtures';
+import { waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import {
   test,
   nativeCapture,
@@ -44,8 +45,19 @@ test('Dreamer native first capture survives a mode switch and restart with exact
   await expect(save).toBeDisabled();
 
   const story = 'First capture QA: a blue lighthouse above a quiet sea.';
+  const closeWritingKeyboard = async () => {
+    if (platform === 'ios') {
+      // Both entering text and switching back to Write can move the page.
+      // During that motion a tap on the heading only stops the scroll.
+      await expect(editor).toHaveValue(story);
+      await waitUntilStill(editor);
+      await waitUntilStill(screen.getByText(/^Capture$/, { visible: true }).first());
+    }
+    await nativeDismissCaptureKeyboard(fixtures);
+    await expect(editor).toHaveValue(story);
+  };
   await editor.fill(story);
-  await nativeDismissCaptureKeyboard(fixtures);
+  await closeWritingKeyboard();
   await nativeTap(screen, 'btn.recording.inputMode.voice', 'up');
   const consent = screen.getByTestId('modal.aiConsent', { visible: true });
   // iOS asks before the first question and is declined here; Android asks nothing (2026-10-29).
@@ -56,17 +68,26 @@ test('Dreamer native first capture survives a mode switch and restart with exact
   await expect(consent).toHaveCount(0);
   const writing = screen.getByTestId('btn.recording.inputMode.text', { visible: true });
   await screen.scrollUntilVisible(writing, { direction: 'up' });
-  // iOS exposes the underlying tree before the consent Modal finishes fading.
-  // Selection is idempotent; only this transition may repeat its tap. Once Write
-  // focuses the editor it hides the selector, so the editor also proves arrival.
-  await expect.poll(async () => {
-    if (await editor.count()) return true;
-    if (await writing.count()) await writing.tap();
-    return (await editor.count()) === 1;
-  }).toBe(true);
+  if (platform === 'ios') {
+    // The full-screen consent backdrop can still intercept touches after
+    // the modal leaves the accessibility tree. Never tap inside a poll.
+    await waitForNativeDismissal(consent);
+    await expect(writing).toHaveCount(1);
+    await expect(writing).toBeEnabled();
+    await waitUntilStill(writing);
+    await writing.tap();
+    await expect(editor).toHaveCount(1);
+  } else {
+    // Selecting Write focuses the editor and can hide the selector.
+    await expect.poll(async () => {
+      if (await editor.count()) return true;
+      if (await writing.count()) await writing.tap();
+      return (await editor.count()) === 1;
+    }).toBe(true);
+  }
   await expect(editor).toHaveValue(story);
   // Returning to Write focuses the editor and opens its keyboard.
-  await nativeDismissCaptureKeyboard(fixtures);
+  await closeWritingKeyboard();
   await expect(save).toBeEnabled();
   await nativeTap(screen, 'btn.saveDream');
   await dismissUnavailableCategorization(fixtures);
@@ -81,7 +102,7 @@ test('Dreamer native first capture survives a mode switch and restart with exact
     await expect(consent).toHaveCount(0);
   }
   await expect.poll(async () => (await later.count()) + (await detail.count())).toBeGreaterThan(0);
-  if (await later.count()) await later.tap();
+  if (await later.count()) await chooseReadLater(screen, platform);
   await nativeTranscript(screen, story);
   await nativeJournal(screen);
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true })).toHaveCount(1);
@@ -151,7 +172,7 @@ test('Dreamer native capture reviews its original story and saves an added detai
     await waitForNativeDismissal(consent);
   }
   await expect.poll(async () => (await later.count()) + (await dream.count())).toBeGreaterThan(0);
-  if (await later.count()) await later.tap();
+  if (await later.count()) await chooseReadLater(screen, platform);
   const reviewedStory = `${story}\n\n${detail}`;
   await nativeTranscript(screen, reviewedStory);
   await nativeJournal(screen);
@@ -167,24 +188,7 @@ test('Dreamer native capture reviews its original story and saves an added detai
   await nativeTranscript(screen, reviewedStory);
   // Text matchers normalize paragraph breaks. The editor exposes the persisted
   // value verbatim, so also assert both paragraphs after restart without saving.
-  const edit = screen.getByTestId('btn.editDream', { visible: true });
-  // The compact Duo's fixed dock covers the default viewport swipe's start.
-  // Drag only through the measured free reading area to reveal the last action.
-  for (let scroll = 0; scroll < 6; scroll += 1) {
-    const page = await dream.boundingBox();
-    const dock = await screen.getByTestId('component.dreamDetail.actionDock', { visible: true }).boundingBox();
-    if (!page || !dock) throw new Error('Journal scroll geometry is unavailable.');
-    const rect = await edit.count() ? await edit.boundingBox() : null;
-    if (rect && rect.y >= page.y && rect.y + rect.height <= dock.y) break;
-    const fromY = dock.y - 24;
-    const toY = page.y + 100;
-    if (fromY - toY < 80) throw new Error('Journal has no clear scroll region above its dock.');
-    const x = Math.min(page.x + page.width / 2, dock.x + dock.width / 2);
-    await screen.swipe({ from: { x, y: fromY }, to: { x, y: toY }, duration: 350 });
-  }
-  await expect(edit).toBeVisible();
-  await edit.tap();
-  await expect(screen.getByTestId('component.dreamEditor', { visible: true })).toBeVisible();
+  await openReadingEditor(screen, platform);
   const persistedStory = screen.getByTestId('input.dreamTranscript', { visible: true });
   await screen.scrollUntilVisible(persistedStory);
   await expect(persistedStory).toHaveValue(reviewedStory);

@@ -33,6 +33,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
 import { TypeScale } from '@/shared/design/typeScale';
 
+import { DreamFilm, GUIDE_FILMS } from './films/DreamFilms';
+
 export function DreamGuideDetailScreen() {
   // This screen's own scroll, published to its header painting and title.
   const onHeaderScroll = useHeaderScroll();
@@ -60,10 +62,8 @@ export function DreamGuideDetailScreen() {
   // Sections are measured inside the reading measure, which starts below the artwork.
   const measureTop = useRef(0);
   const resuming = useRef(false);
-  const practicalTop = useRef(0);
-  const practicalListOffset = useRef(0);
   const itemPositions = useRef<Record<number, number>>({});
-  const itemCount = guide?.kind === 'practical' ? getPracticalDreamGuideContent(guide, language).essentialPoints.length : symbols.length;
+  const itemCount = guide?.kind === 'practical' ? getPracticalDreamGuideContent(guide, language).sections.length : symbols.length;
   const conclusionSection = itemCount + 1;
   useEffect(() => {
     if (guide && reading.ready && !progress) updateGuideReading(reading.scope, guide.id, 0);
@@ -223,37 +223,34 @@ export function DreamGuideDetailScreen() {
               </Text>
             </FlatGlassCard>
 
-            {practicalContent ? (
-              <View style={styles.practicalSection} onLayout={event => { practicalTop.current = event.nativeEvent.layout.y; listTop.current = practicalTop.current + practicalListOffset.current; }}>
-                <View style={styles.sectionHeadingRow}>
-                  <IconSymbol name="checkmark.circle.fill" size={19} color={noctalia.accent.text} />
-                  <Text style={[styles.sectionHeading, { color: noctalia.text.primary }]}>
-                    {copy.essentialsHeading}
-                  </Text>
-                </View>
-                <View style={styles.practicalList} onLayout={event => { practicalListOffset.current = event.nativeEvent.layout.y; listTop.current = practicalTop.current + practicalListOffset.current; }}>
-                  {practicalContent.essentialPoints.map((point, index) => (
-                    <View key={index} testID={`guide.section.${index + 1}`} onLayout={event => { itemPositions.current[index + 1] = event.nativeEvent.layout.y; }}>
-                    <FlatGlassCard
-                      intensity="subtle"
-                      style={styles.practicalPointCard}
-                    >
-                      <View style={[styles.pointIndex, { backgroundColor: noctalia.surface.soft }]}>
-                        <Text style={[styles.pointIndexText, { color: noctalia.accent.text }]}>
-                          {index + 1}
-                        </Text>
-                      </View>
-                      <Text
-                        selectable
-                        testID={`dream-guide-point-${index}`}
-                        style={[styles.practicalPointText, { color: noctalia.text.secondary }]}
-                      >
-                        {point}
+            {guide.kind === 'practical' && practicalContent ? (
+              <View style={styles.practicalList} onLayout={event => { listTop.current = event.nativeEvent.layout.y; }}>
+                {practicalContent.sections.map(({ heading, paragraphs, notes }, index) => (
+                  <View key={index} testID={`guide.section.${index + 1}`} style={styles.chapter}
+                    onLayout={event => { itemPositions.current[index + 1] = event.nativeEvent.layout.y; }}>
+                    <View style={styles.sectionHeadingRow}>
+                      <Text style={[styles.number, { color: noctalia.accent.text }]}>0{index + 1}</Text>
+                      <Text accessibilityRole="header" style={[styles.sectionHeading, { color: noctalia.text.primary }]}>
+                        {heading}
                       </Text>
-                    </FlatGlassCard>
                     </View>
-                  ))}
-                </View>
+                    {index === 1 && <DreamFilm key={reading.scope} id={GUIDE_FILMS[guide.id]} language={language} />}
+                    {paragraphs.map((paragraph, n) => (
+                      <Text key={n} selectable testID={n === 0 ? `dream-guide-point-${index}` : undefined}
+                        style={[styles.paragraph, { color: noctalia.text.secondary }]}>
+                        {paragraph}
+                      </Text>
+                    ))}
+                    {notes?.map(note => (
+                      <View key={note.label} style={[styles.note, {
+                        borderLeftColor: noctalia.accent.base, backgroundColor: noctalia.surface.soft,
+                      }]}>
+                        <Text style={[styles.noteLabel, { color: noctalia.accent.text }]}>{note.label}</Text>
+                        <Text selectable style={[styles.noteText, { color: noctalia.text.primary }]}>{note.text}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ))}
               </View>
             ) : (
               <>
@@ -461,37 +458,13 @@ const styles = StyleSheet.create({
   symbolList: {
     marginHorizontal: -ThemeLayout.spacing.md,
   },
-  practicalSection: {
-    gap: 12,
-  },
-  practicalList: {
-    gap: 10,
-  },
-  practicalPointCard: {
-    borderRadius: 20,
-    borderCurve: 'continuous',
-    padding: ThemeLayout.spacing.md,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-  },
-  pointIndex: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pointIndexText: {
-    fontFamily: Fonts.outfit.bold,
-    fontSize: TypeScale.caption.fontSize,
-  },
-  practicalPointText: {
-    flex: 1,
-    fontFamily: Fonts.outfit.regular,
-    fontSize: TypeScale.bodySm.fontSize,
-    lineHeight: 21,
-  },
+  practicalList: { gap: 30 },
+  chapter: { gap: 14 },
+  number: { fontFamily: Fonts.outfit.medium, ...TypeScale.bodySm, fontVariant: ['tabular-nums'] },
+  paragraph: { fontFamily: Fonts.outfit.regular, ...TypeScale.body, lineHeight: 26 },
+  note: { gap: 6, padding: ThemeLayout.spacing.md, borderLeftWidth: 2, borderRadius: 12 },
+  noteLabel: { fontFamily: Fonts.outfit.medium, ...TypeScale.bodySm },
+  noteText: { fontFamily: Fonts.fraunces.regular, ...TypeScale.h3, lineHeight: 27 },
   conclusionSection: {
     gap: 12,
   },

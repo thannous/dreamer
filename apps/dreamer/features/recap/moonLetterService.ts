@@ -30,7 +30,8 @@ const isText = (value: unknown, max: number): value is string => typeof value ==
 const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 const isDate = (value: unknown): value is string => typeof value === 'string' && Number.isFinite(Date.parse(value));
 
-const validReply = (value: unknown) => value == null || isText(value, 1200);
+export const MOON_REPLY_LIMIT = 1200;
+const validReply = (value: unknown) => value == null || isText(value, MOON_REPLY_LIMIT);
 
 function parseResult(value: unknown): MoonLetterResult {
   const result = value as MoonLetterResult | null;
@@ -105,7 +106,7 @@ export async function fetchMoonLetter(options: {
 
 export async function saveMoonReply(owner: string, fullMoonAt: string, lang: string, reply: string) {
   const value = reply.trim();
-  if (value.length > 1200) throw new Error('Invalid reply');
+  if (value.length > MOON_REPLY_LIMIT) throw new Error('Invalid reply');
   if (isMockModeEnabled()) {
     const key = replyKey(owner, fullMoonAt);
     if (value) mockStorage[key] = value;

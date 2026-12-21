@@ -139,6 +139,7 @@
 </div>
 <div class="flex flex-col gap-3 shrink-0">
 <a id="cta-es-water-dreams-meaning-inline-play" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=plan_a_existing_pages&amp;utm_content=water-dreams-meaning" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-dream-salmon text-dream-dark font-bold hover:bg-dream-salmon/90 transition-colors">Instalar en Google Play <i data-lucide="arrow-right" class="w-5 h-5"></i></a>
+<!-- blog:stores-inline -->
 <a id="cta-es-water-dreams-meaning-inline-web" href="https://dream.noctalia.app/?utm_source=noctalia.app&amp;utm_medium=blog&amp;utm_campaign=web_app&amp;utm_content=water-dreams-meaning" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full glass-button text-dream-cream font-bold transition-colors" rel="noopener">Probar en el navegador</a>
 </div>
 </div>
@@ -331,7 +332,7 @@
 <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=suenos-de-agua_es" rel="nofollow noopener noreferrer" target="_blank">
                     Descargar Noctalia en Google Play <i class="w-5 h-5" data-lucide="arrow-right"></i>
                 </a>
-<p class="text-xs text-purple-300/70 mt-4">Disponible en Android (Google Play) · Próximamente en el App Store (iOS)</p>
+<!-- blog:iphone -->
 </aside>
 <!-- Sources / Trust -->
 <section class="mt-16 glass-panel rounded-2xl p-6" id="sources">

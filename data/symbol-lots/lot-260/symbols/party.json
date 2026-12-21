@@ -1,0 +1,200 @@
+{
+  "id": "party",
+  "category": "actions",
+  "priority": 2,
+  "relatedSymbols": ["christmas", "dancing", "crowd", "alcohol", "stranger"],
+  "locales": {
+    "fr": {
+      "slug": "fete",
+      "name": "Fête",
+      "seoTitle": "fête, d'une soirée pleine d'inconnus ou d'un anniversaire",
+      "documentTitle": "Rêver de fête : inconnus, anniversaire, oubli",
+      "documentMetaDescription": "Rêver d'une fête, d'une soirée pleine d'inconnus, d'un anniversaire ou d'une fête où personne ne vient : ce que la scène dit de votre place parmi les autres.",
+      "shortDescription": "Une fête en rêve, c'est de la musique derrière une porte, des verres, des visages connus ou non, et vous quelque part au milieu ou sur le seuil. Ce rêve est souvent associé à l'appartenance, au regard des autres et à l'envie de célébrer. Regardez d'abord si vous étiez invité, hôte ou en trop.",
+      "askYourself": [
+        "Étais-je invité, hôte, ou entré sans que personne ne m'attende ?",
+        "Est-ce que je m'amusais, ou est-ce que je cherchais quelqu'un ou la sortie ?",
+        "Dans quel groupe ai-je envie d'avoir ma place en ce moment ?"
+      ],
+      "faq": [
+        ["Que signifie rêver d'une fête ?", "Une fête est souvent associée à l'appartenance, à l'envie de célébrer et au regard des autres. La scène peut accompagner un besoin de lien, une invitation à venir ou la crainte de ne pas être à sa place. Elle n'annonce ni bonne nouvelle ni rencontre : regardez où vous étiez dans la pièce et ce que vous ressentiez."],
+        ["Pourquoi rêver d'une fête où je ne connais personne ?", "Une soirée pleine d'inconnus revient souvent quand on arrive dans un nouveau travail, une nouvelle ville ou une belle-famille. Elle peut accompagner l'effort de trouver sa place et la fatigue de faire bonne figure. Demandez-vous dans quel groupe vous vous sentez encore nouveau."],
+        ["Que signifie rêver que personne ne vient à ma fête ?", "Ce rêve est fréquent avant un anniversaire, un mariage ou une invitation que l'on a lancée. Il peut faire écho à la peur de ne pas compter pour les autres, ou à un silence réel après un message. Il ne dit pas ce que vos proches pensent de vous : notez de qui vous attendiez la venue."],
+        ["Que signifie rêver d'une fête d'anniversaire ?", "Un anniversaire en rêve met souvent en jeu l'âge, le temps qui passe et la place que l'on vous donne. Être fêté peut accompagner un besoin de reconnaissance ; un anniversaire oublié, la crainte de passer inaperçu. Demandez-vous à quel âge ou à quelle étape cette fête vous a fait penser."]
+      ],
+      "p": [
+        "<strong>Vous poussez une porte, la musique vous arrive d'un coup, et vous cherchez dans la pièce un visage que vous connaissez.</strong> Une fête en rêve est souvent associée à l'appartenance, à l'envie de célébrer et au regard des autres. C'est une association fréquente, pas une règle. Une invitation reçue la veille, un pot de départ, un anniversaire qui approche, des photos de soirée vues sur un téléphone ou un week-end passé seul suffisent à installer le décor.",
+        "<strong>Étiez-vous au milieu de la pièce, dans la cuisine, ou sur le pas de la porte ?</strong> Une fête où l'on s'amuse peut accompagner une envie de légèreté ou une période où les liens comptent. Une soirée pleine d'inconnus rejoint souvent un nouveau milieu où l'on cherche sa place. Un anniversaire ramène l'âge et la reconnaissance. Une fête où personne ne vient peut faire écho à la peur de ne pas compter. Préparer une fête qui n'est jamais prête rappelle la pression de recevoir, et une fête qui dégénère, l'impression de ne plus tenir le cadre. Aucune de ces scènes ne prédit une invitation ni une rencontre.",
+        "<strong>Une fête, pas une simple foule :</strong> dans une [[s:crowd|foule]], personne ne vous a choisi et vous pouvez disparaître ; à une fête, il y a une liste d'invités, et la question devient celle de votre place sur cette liste. [[s:christmas|Noël]] ajoute la famille et une date imposée, alors qu'une soirée ordinaire tient au choix de chacun. [[s:dancing|Danser]] recentre le rêve sur le corps et le lâcher-prise plutôt que sur le groupe. Quand l'[[s:alcohol|alcool]] prend toute la place, la question devient celle des limites plus que celle des invités. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Une fête pleine d'inconnus", "Cherchiez-vous quelqu'un, ou vous laissiez-vous porter ? Une soirée où l'on ne connaît personne revient souvent quand on arrive dans un nouveau travail, une nouvelle ville ou une belle-famille. Elle peut accompagner l'effort de trouver sa place. Quelqu'un vous a-t-il adressé la parole ?"],
+        ["Une fête d'anniversaire", "Était-ce votre anniversaire ou celui d'un autre ? Être fêté peut accompagner un besoin de reconnaissance, ou une étape d'âge qui travaille. Un anniversaire oublié ou raté fait souvent écho à la crainte de passer inaperçu. Quel âge fêtait-on dans le rêve ?"],
+        ["Personne ne vient à votre fête", "Depuis combien de temps attendiez-vous devant la table dressée ? Ce rêve est fréquent avant un événement que l'on organise. Il peut faire écho à la peur de ne pas compter, ou à un message resté sans réponse. Il ne dit rien de ce que pensent vos proches. Qui espériez-vous voir arriver en premier ?"],
+        ["Préparer une fête", "Qu'est-ce qui manquait encore : les courses, les chaises, le temps ? Des préparatifs qui n'en finissent pas accompagnent souvent la pression de bien recevoir et la peur du jugement. Ils peuvent aussi suivre une période où vous organisez beaucoup pour les autres. Pour qui était cette fête ?"],
+        ["Une fête surprise", "La surprise vous faisait-elle plaisir, ou vous mettait-elle mal à l'aise ? Être fêté sans l'avoir prévu peut accompagner un besoin d'attention que l'on n'ose pas demander, ou au contraire la gêne d'être au centre. Qui avait tout organisé dans le rêve ?"],
+        ["Une fête qui dégénère", "À quel moment la soirée a-t-elle basculé : le bruit, une dispute, des dégâts ? Une fête qui échappe à tout contrôle peut faire écho à une situation où vous ne tenez plus le cadre, chez vous ou au travail. Était-ce chez vous, et qui devait ranger ensuite ?"]
+      ]
+    },
+    "en": {
+      "slug": "party",
+      "name": "Party",
+      "seoTitle": "a party, a room full of strangers or a birthday party",
+      "documentTitle": "Dreaming About a Party: Strangers, Birthday",
+      "documentMetaDescription": "Dreaming of a party, a room full of strangers, a birthday or a party nobody comes to: what the scene may say about your place among other people.",
+      "shortDescription": "A party in a dream is music behind a door, glasses, faces you know or do not, and you somewhere in the middle or on the doorstep. It is often associated with belonging, being seen by others and a wish to celebrate. Look first at whether you were a guest, the host or one too many.",
+      "askYourself": [
+        "Was I invited, was I the host, or had I walked in without anyone expecting me?",
+        "Was I enjoying myself, or was I looking for someone or for the way out?",
+        "Which group do I want to have a place in right now?"
+      ],
+      "faq": [
+        ["What does it mean to dream about a party?", "A party is often associated with belonging, a wish to celebrate and how other people see you. The scene can go with a need for connection, an invitation coming up, or a fear of not fitting in. It does not predict good news or a meeting: look at where you were in the room and how you felt."],
+        ["Why do I dream of a party where I know nobody?", "A party full of strangers often comes back when you start a new job, move to a new town or join a partner's family. It can go with the effort of finding your place and the tiredness of keeping up appearances. Ask yourself which group you still feel new in."],
+        ["What does it mean to dream that nobody comes to my party?", "This dream is common before a birthday, a wedding or an invitation you have sent out. It can echo a fear of not mattering to others, or a real silence after a message. It does not tell you what the people close to you think: note whose arrival you were waiting for."],
+        ["What does it mean to dream about a birthday party?", "A birthday in a dream often brings up age, time passing and the place you are given. Being celebrated can go with a need for recognition; a forgotten birthday, with a fear of going unnoticed. Ask yourself which age or stage of life this party made you think of."]
+      ],
+      "p": [
+        "<strong>You push a door open, the music hits you all at once, and you scan the room for a face you know.</strong> A party in a dream is often associated with belonging, a wish to celebrate and how other people see you. That is a common association, not a rule. An invitation that arrived the day before, a leaving do, a birthday coming up, party photos seen on a phone or a weekend spent alone are enough to set the scene.",
+        "<strong>Were you in the middle of the room, in the kitchen, or on the doorstep?</strong> A party you enjoy can go with a wish for lightness, or with a time when your ties matter. A room full of strangers often joins a new setting where you are looking for your place. A birthday brings back age and recognition. A party nobody comes to can echo a fear of not mattering. Preparing a party that is never ready recalls the pressure of hosting, and a party that gets out of hand, the feeling that you can no longer hold things together. None of these scenes predicts an invitation or a meeting.",
+        "<strong>A party, not just a crowd:</strong> in a [[s:crowd|crowd]] nobody chose you and you can disappear; at a party there is a guest list, and the question becomes your place on it. [[s:christmas|Christmas]] adds family and a fixed date, whereas an ordinary party depends on who chooses to come. [[s:dancing|Dancing]] moves the dream towards the body and letting go rather than the group. When [[s:alcohol|alcohol]] takes over the scene, the question becomes one of limits more than of guests. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["A party full of strangers", "Were you looking for someone, or letting yourself drift? A party where you know nobody often comes back when you start a new job, move to a new town or join a partner's family. It can go with the effort of finding your place. Did anyone speak to you?"],
+        ["A birthday party", "Was it your birthday or someone else's? Being celebrated can go with a need for recognition, or with an age milestone that is on your mind. A forgotten or spoiled birthday often echoes a fear of going unnoticed. What age was being celebrated in the dream?"],
+        ["Nobody comes to your party", "How long had you been waiting by the laid table? This dream is common before an event you are organizing. It can echo a fear of not mattering, or a message that went unanswered. It says nothing about what the people close to you think. Who were you hoping would arrive first?"],
+        ["Preparing a party", "What was still missing: the shopping, the chairs, the time? Preparations that never end often go with the pressure of hosting well and a fear of being judged. They can also follow a time when you organize a lot for other people. Who was this party for?"],
+        ["A surprise party", "Did the surprise please you, or make you uncomfortable? Being celebrated without planning it can go with a need for attention you do not dare ask for, or on the contrary with the unease of being at the center. Who had organized everything in the dream?"],
+        ["A party that gets out of hand", "When did the evening tip over: the noise, an argument, something broken? A party that slips out of control can echo a situation where you can no longer hold things together, at home or at work. Was it at your place, and who had to clear up afterwards?"]
+      ]
+    },
+    "es": {
+      "slug": "fiesta",
+      "name": "Fiesta",
+      "seoTitle": "una fiesta, una sala llena de desconocidos o un cumpleaños",
+      "documentTitle": "Soñar con una fiesta: desconocidos o cumpleaños",
+      "documentMetaDescription": "Soñar con una fiesta, una sala llena de desconocidos, un cumpleaños o una fiesta a la que no viene nadie: qué puede decir la escena de tu lugar entre los demás.",
+      "shortDescription": "Una fiesta en sueños es música detrás de una puerta, vasos, caras conocidas o no, y tú en algún punto entre el centro y el umbral. Se asocia a menudo con la pertenencia, la mirada de los demás y las ganas de celebrar. Fíjate primero en si eras invitado, anfitrión o estabas de más.",
+      "askYourself": [
+        "¿Estaba invitado, era el anfitrión, o había entrado sin que nadie me esperase?",
+        "¿Me lo estaba pasando bien, o buscaba a alguien o la salida?",
+        "¿En qué grupo quiero tener un sitio ahora mismo?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con una fiesta?", "Una fiesta se asocia a menudo con la pertenencia, las ganas de celebrar y la mirada de los demás. La escena puede acompañar una necesidad de vínculo, una invitación próxima o el miedo a no encajar. No anuncia buenas noticias ni un encuentro: fíjate en dónde estabas en la sala y en cómo te sentías."],
+        ["¿Por qué sueño con una fiesta donde no conozco a nadie?", "Una fiesta llena de desconocidos vuelve a menudo cuando empiezas en un trabajo, te mudas de ciudad o entras en la familia de tu pareja. Puede acompañar el esfuerzo de encontrar tu sitio y el cansancio de quedar bien. Pregúntate en qué grupo te sigues sintiendo nuevo."],
+        ["¿Qué significa soñar que nadie viene a mi fiesta?", "Este sueño es frecuente antes de un cumpleaños, una boda o una invitación que has enviado. Puede hacer eco del miedo a no importar a los demás, o de un silencio real tras un mensaje. No dice lo que piensan de ti los tuyos: anota a quién esperabas ver llegar."],
+        ["¿Qué significa soñar con una fiesta de cumpleaños?", "Un cumpleaños en sueños suele poner en juego la edad, el paso del tiempo y el lugar que te dan. Que te celebren puede acompañar una necesidad de reconocimiento; un cumpleaños olvidado, el miedo a pasar desapercibido. Pregúntate en qué edad o etapa te hizo pensar esa fiesta."]
+      ],
+      "p": [
+        "<strong>Empujas una puerta, la música te llega de golpe y buscas en la sala una cara conocida.</strong> Una fiesta en sueños se asocia a menudo con la pertenencia, las ganas de celebrar y la mirada de los demás. Es una asociación frecuente, no una regla. Una invitación recibida el día anterior, una despedida en el trabajo, un cumpleaños que se acerca, fotos de una noche vistas en el móvil o un fin de semana a solas bastan para montar el decorado.",
+        "<strong>¿Estabas en medio de la sala, en la cocina o en el umbral?</strong> Una fiesta en la que te diviertes puede acompañar unas ganas de ligereza o una época en la que los vínculos cuentan. Una sala llena de desconocidos suele unirse a un entorno nuevo donde buscas tu sitio. Un cumpleaños trae la edad y el reconocimiento. Una fiesta a la que no viene nadie puede hacer eco del miedo a no importar. Preparar una fiesta que nunca está lista recuerda la presión de recibir, y una fiesta que se descontrola, la sensación de no poder ya sostener el marco. Ninguna de estas escenas anuncia una invitación ni un encuentro.",
+        "<strong>Una fiesta, no una simple multitud:</strong> en una [[s:crowd|multitud]] nadie te ha elegido y puedes desaparecer; en una fiesta hay una lista de invitados, y la pregunta pasa a ser tu lugar en esa lista. La [[s:christmas|Navidad]] añade la familia y una fecha impuesta, mientras que una fiesta corriente depende de quién decide venir. [[s:dancing|Bailar]] lleva el sueño hacia el cuerpo y el soltarse más que hacia el grupo. Cuando el [[s:alcohol|alcohol]] ocupa toda la escena, la pregunta pasa a ser la de los límites más que la de los invitados. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Una fiesta llena de desconocidos", "¿Buscabas a alguien, o te dejabas llevar? Una fiesta donde no conoces a nadie vuelve a menudo cuando empiezas en un trabajo, te mudas o entras en la familia de tu pareja. Puede acompañar el esfuerzo de encontrar tu sitio. ¿Alguien te dirigió la palabra?"],
+        ["Una fiesta de cumpleaños", "¿Era tu cumpleaños o el de otra persona? Que te celebren puede acompañar una necesidad de reconocimiento, o una edad que te da vueltas. Un cumpleaños olvidado o estropeado suele hacer eco del miedo a pasar desapercibido. ¿Qué edad se celebraba en el sueño?"],
+        ["Nadie viene a tu fiesta", "¿Cuánto llevabas esperando junto a la mesa puesta? Este sueño es frecuente antes de algo que organizas tú. Puede hacer eco del miedo a no importar, o de un mensaje que quedó sin respuesta. No dice nada de lo que piensan los tuyos. ¿A quién esperabas ver llegar primero?"],
+        ["Preparar una fiesta", "¿Qué faltaba todavía: la compra, las sillas, el tiempo? Unos preparativos que no acaban suelen acompañar la presión de recibir bien y el miedo a que te juzguen. También pueden seguir a una época en la que organizas mucho para los demás. ¿Para quién era la fiesta?"],
+        ["Una fiesta sorpresa", "¿La sorpresa te gustaba, o te incomodaba? Que te celebren sin haberlo previsto puede acompañar una necesidad de atención que no te atreves a pedir o, al contrario, la incomodidad de ser el centro. ¿Quién lo había organizado todo en el sueño?"],
+        ["Una fiesta que se descontrola", "¿En qué momento se torció la noche: el ruido, una discusión, algo roto? Una fiesta que se va de las manos puede hacer eco de una situación en la que ya no sostienes el marco, en casa o en el trabajo. ¿Era en tu casa, y a quién le tocaba recoger después?"]
+      ]
+    },
+    "de": {
+      "slug": "feier",
+      "name": "Feier",
+      "seoTitle": "einer Feier, einer Party voller Fremder oder einem Geburtstag",
+      "documentTitle": "Von einer Feier träumen: Fremde, Geburtstag",
+      "documentMetaDescription": "Von einer Feier, einer Party voller Fremder, einem Geburtstag oder einem Fest ohne Gäste träumen: was die Szene über deinen Platz unter anderen sagen kann.",
+      "shortDescription": "Eine Feier im Traum ist Musik hinter einer Tür, Gläser, bekannte oder fremde Gesichter und du irgendwo zwischen Mitte und Türschwelle. Der Traum wird oft mit Zugehörigkeit, dem Blick der anderen und der Lust zu feiern verbunden. Achte zuerst darauf, ob du Gast, Gastgeber oder überzählig warst.",
+      "askYourself": [
+        "War ich eingeladen, Gastgeber, oder bin ich hereingekommen, ohne dass mich jemand erwartet hat?",
+        "Habe ich mich amüsiert, oder habe ich jemanden oder den Ausgang gesucht?",
+        "In welcher Gruppe möchte ich gerade meinen Platz haben?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von einer Feier zu träumen?", "Eine Feier wird oft mit Zugehörigkeit, der Lust zu feiern und dem Blick der anderen verbunden. Die Szene kann ein Bedürfnis nach Nähe begleiten, eine bevorstehende Einladung oder die Angst, nicht dazuzupassen. Sie sagt weder gute Nachrichten noch eine Begegnung voraus: Achte darauf, wo du im Raum warst und wie du dich gefühlt hast."],
+        ["Warum träume ich von einer Party, auf der ich niemanden kenne?", "Eine Party voller Fremder kommt oft wieder, wenn du eine neue Stelle antrittst, umziehst oder in die Familie deines Partners kommst. Sie kann die Mühe begleiten, deinen Platz zu finden, und die Erschöpfung, einen guten Eindruck zu machen. Frag dich, in welcher Gruppe du dich noch neu fühlst."],
+        ["Was bedeutet es, wenn im Traum niemand zu meiner Feier kommt?", "Dieser Traum ist häufig vor einem Geburtstag, einer Hochzeit oder einer Einladung, die du verschickt hast. Er kann die Angst aufgreifen, anderen nicht wichtig zu sein, oder ein echtes Schweigen nach einer Nachricht. Er sagt nicht, was deine Nächsten von dir denken: Notiere, auf wen du gewartet hast."],
+        ["Was bedeutet es, von einer Geburtstagsfeier zu träumen?", "Ein Geburtstag im Traum bringt oft das Alter, die vergehende Zeit und den Platz ins Spiel, den man dir gibt. Gefeiert zu werden kann ein Bedürfnis nach Anerkennung begleiten, ein vergessener Geburtstag die Angst, übersehen zu werden. Frag dich, an welches Alter oder welchen Lebensabschnitt dich diese Feier erinnert hat."]
+      ],
+      "p": [
+        "<strong>Du drückst eine Tür auf, die Musik schlägt dir entgegen, und du suchst im Raum nach einem Gesicht, das du kennst.</strong> Eine Feier im Traum wird oft mit Zugehörigkeit, der Lust zu feiern und dem Blick der anderen verbunden. Das ist eine häufige Verbindung, keine Regel. Eine Einladung vom Vortag, ein Abschied im Büro, ein nahender Geburtstag, Partyfotos auf dem Handy oder ein Wochenende allein reichen, um die Kulisse aufzubauen.",
+        "<strong>Standest du mitten im Raum, in der Küche oder auf der Türschwelle?</strong> Eine Feier, auf der du Spaß hast, kann den Wunsch nach Leichtigkeit begleiten oder eine Zeit, in der Bindungen zählen. Eine Party voller Fremder hängt oft mit einer neuen Umgebung zusammen, in der du deinen Platz suchst. Ein Geburtstag bringt Alter und Anerkennung zurück. Ein Fest, zu dem niemand kommt, kann die Angst aufgreifen, nicht wichtig zu sein. Eine Feier vorzubereiten, die nie fertig wird, erinnert an den Druck des Gastgebens, und eine Feier, die aus dem Ruder läuft, an das Gefühl, den Rahmen nicht mehr halten zu können. Keine dieser Szenen sagt eine Einladung oder eine Begegnung voraus.",
+        "<strong>Eine Feier, nicht einfach eine Menschenmenge:</strong> In einer [[s:crowd|Menschenmenge]] hat dich niemand ausgesucht, und du kannst verschwinden; bei einer Feier gibt es eine Gästeliste, und die Frage wird dein Platz auf dieser Liste. [[s:christmas|Weihnachten]] bringt die Familie und ein festes Datum dazu, während eine gewöhnliche Feier davon abhängt, wer kommen will. [[s:dancing|Tanzen]] lenkt den Traum auf den Körper und das Loslassen statt auf die Gruppe. Wenn [[s:alcohol|Alkohol]] die ganze Szene einnimmt, geht es mehr um Grenzen als um die Gäste. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["Eine Party voller Fremder", "Hast du jemanden gesucht oder dich treiben lassen? Eine Party, auf der du niemanden kennst, kommt oft wieder, wenn du eine neue Stelle antrittst, umziehst oder in die Familie deines Partners kommst. Sie kann die Mühe begleiten, deinen Platz zu finden. Hat dich jemand angesprochen?"],
+        ["Eine Geburtstagsfeier", "War es dein Geburtstag oder der eines anderen? Gefeiert zu werden kann ein Bedürfnis nach Anerkennung begleiten oder ein Alter, das dich beschäftigt. Ein vergessener oder verdorbener Geburtstag greift oft die Angst auf, übersehen zu werden. Welches Alter wurde im Traum gefeiert?"],
+        ["Niemand kommt zu deiner Feier", "Wie lange hast du schon am gedeckten Tisch gewartet? Dieser Traum ist häufig vor etwas, das du selbst organisierst. Er kann die Angst aufgreifen, nicht wichtig zu sein, oder eine Nachricht ohne Antwort. Er sagt nichts darüber, was deine Nächsten denken. Auf wen hast du zuerst gehofft?"],
+        ["Eine Feier vorbereiten", "Was fehlte noch: der Einkauf, die Stühle, die Zeit? Vorbereitungen ohne Ende begleiten oft den Druck, ein guter Gastgeber zu sein, und die Angst vor dem Urteil. Sie können auch auf eine Zeit folgen, in der du viel für andere organisierst. Für wen war diese Feier?"],
+        ["Eine Überraschungsparty", "Hat dich die Überraschung gefreut, oder war sie dir unangenehm? Unerwartet gefeiert zu werden kann ein Bedürfnis nach Aufmerksamkeit begleiten, um die du nicht zu bitten wagst, oder im Gegenteil das Unbehagen, im Mittelpunkt zu stehen. Wer hatte im Traum alles organisiert?"],
+        ["Eine Feier, die aus dem Ruder läuft", "Wann ist der Abend gekippt: der Lärm, ein Streit, etwas Zerbrochenes? Eine Feier, die außer Kontrolle gerät, kann eine Lage aufgreifen, in der du den Rahmen nicht mehr halten kannst, zu Hause oder bei der Arbeit. War es bei dir, und wer musste danach aufräumen?"]
+      ]
+    },
+    "it": {
+      "slug": "festa",
+      "name": "Festa",
+      "seoTitle": "una festa, una serata piena di sconosciuti o un compleanno",
+      "documentTitle": "Sognare una festa: sconosciuti o compleanno",
+      "documentMetaDescription": "Sognare una festa, una serata piena di sconosciuti, un compleanno o una festa a cui non viene nessuno: cosa può dire la scena del tuo posto tra gli altri.",
+      "shortDescription": "Una festa in sogno è musica dietro una porta, bicchieri, facce note o no, e tu da qualche parte tra il centro e la soglia. Viene spesso associata all'appartenenza, allo sguardo degli altri e alla voglia di festeggiare. Guarda prima di tutto se eri invitato, padrone di casa o di troppo.",
+      "askYourself": [
+        "Ero invitato, ero il padrone di casa, o ero entrato senza che nessuno mi aspettasse?",
+        "Mi stavo divertendo, o cercavo qualcuno o l'uscita?",
+        "In quale gruppo vorrei avere un posto in questo periodo?"
+      ],
+      "faq": [
+        ["Cosa significa sognare una festa?", "Una festa viene spesso associata all'appartenenza, alla voglia di festeggiare e allo sguardo degli altri. La scena può accompagnare un bisogno di legami, un invito in arrivo o la paura di non essere al proprio posto. Non annuncia buone notizie né un incontro: guarda dov'eri nella stanza e come ti sentivi."],
+        ["Perché sogno una festa dove non conosco nessuno?", "Una festa piena di sconosciuti torna spesso quando inizi un nuovo lavoro, cambi città o entri nella famiglia del partner. Può accompagnare lo sforzo di trovare il tuo posto e la fatica di fare bella figura. Chiediti in quale gruppo ti senti ancora nuovo."],
+        ["Cosa significa sognare che nessuno viene alla mia festa?", "Questo sogno è frequente prima di un compleanno, di un matrimonio o di un invito che hai mandato. Può riprendere la paura di non contare per gli altri, o un silenzio reale dopo un messaggio. Non dice cosa pensano di te le persone vicine: annota chi aspettavi di veder arrivare."],
+        ["Cosa significa sognare una festa di compleanno?", "Un compleanno in sogno mette spesso in gioco l'età, il tempo che passa e il posto che ti viene dato. Essere festeggiati può accompagnare un bisogno di riconoscimento; un compleanno dimenticato, la paura di passare inosservati. Chiediti a quale età o fase della vita ti ha fatto pensare quella festa."]
+      ],
+      "p": [
+        "<strong>Spingi una porta, la musica ti arriva addosso tutta insieme, e cerchi nella stanza una faccia che conosci.</strong> Una festa in sogno viene spesso associata all'appartenenza, alla voglia di festeggiare e allo sguardo degli altri. È un'associazione frequente, non una regola. Un invito arrivato il giorno prima, un saluto in ufficio, un compleanno in arrivo, le foto di una serata viste sul telefono o un fine settimana passato da soli bastano a montare la scena.",
+        "<strong>Eri in mezzo alla stanza, in cucina o sulla soglia?</strong> Una festa in cui ti diverti può accompagnare una voglia di leggerezza o un periodo in cui i legami contano. Una serata piena di sconosciuti si lega spesso a un ambiente nuovo in cui cerchi il tuo posto. Un compleanno riporta l'età e il riconoscimento. Una festa a cui non viene nessuno può riprendere la paura di non contare. Preparare una festa che non è mai pronta ricorda la pressione di ricevere, e una festa che degenera la sensazione di non riuscire più a tenere le cose insieme. Nessuna di queste scene prevede un invito o un incontro.",
+        "<strong>Una festa, non una semplice folla:</strong> in una [[s:crowd|folla]] nessuno ti ha scelto e puoi sparire; a una festa c'è una lista di invitati, e la domanda diventa il tuo posto su quella lista. Il [[s:christmas|Natale]] aggiunge la famiglia e una data obbligata, mentre una festa qualsiasi dipende da chi sceglie di venire. [[s:dancing|Ballare]] sposta il sogno sul corpo e sul lasciarsi andare più che sul gruppo. Quando l'[[s:alcohol|alcol]] occupa tutta la scena, la domanda diventa quella dei limiti più che degli invitati. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Una festa piena di sconosciuti", "Cercavi qualcuno, o ti lasciavi portare? Una festa dove non conosci nessuno torna spesso quando inizi un nuovo lavoro, cambi città o entri nella famiglia del partner. Può accompagnare lo sforzo di trovare il tuo posto. Qualcuno ti ha rivolto la parola?"],
+        ["Una festa di compleanno", "Era il tuo compleanno o quello di un altro? Essere festeggiati può accompagnare un bisogno di riconoscimento, o un'età che ti dà da pensare. Un compleanno dimenticato o rovinato riprende spesso la paura di passare inosservati. Quanti anni si festeggiavano nel sogno?"],
+        ["Nessuno viene alla tua festa", "Da quanto aspettavi accanto alla tavola apparecchiata? Questo sogno è frequente prima di qualcosa che organizzi tu. Può riprendere la paura di non contare, o un messaggio rimasto senza risposta. Non dice nulla di ciò che pensano le persone vicine. Chi speravi di veder arrivare per primo?"],
+        ["Preparare una festa", "Cosa mancava ancora: la spesa, le sedie, il tempo? Preparativi che non finiscono mai accompagnano spesso la pressione di ricevere bene e la paura del giudizio. Possono anche seguire un periodo in cui organizzi molto per gli altri. Per chi era quella festa?"],
+        ["Una festa a sorpresa", "La sorpresa ti faceva piacere, o ti metteva a disagio? Essere festeggiati senza averlo previsto può accompagnare un bisogno di attenzione che non osi chiedere o, al contrario, l'imbarazzo di stare al centro. Chi aveva organizzato tutto nel sogno?"],
+        ["Una festa che degenera", "In quale momento la serata è cambiata: il rumore, una lite, qualcosa di rotto? Una festa che sfugge di mano può riprendere una situazione in cui non riesci più a tenere le cose insieme, a casa o al lavoro. Era a casa tua, e chi doveva rimettere in ordine dopo?"]
+      ]
+    },
+    "pt": {
+      "slug": "festa",
+      "name": "Festa",
+      "seoTitle": "festa, festa cheia de desconhecidos ou aniversário",
+      "documentTitle": "Sonhar com festa: desconhecidos ou aniversário",
+      "documentMetaDescription": "Sonhou com festa, uma sala cheia de desconhecidos, um aniversário ou uma festa em que ninguém aparece? Veja o que a cena diz do seu lugar entre os outros.",
+      "shortDescription": "Uma festa em sonho é música atrás de uma porta, copos, rostos conhecidos ou não, e você em algum ponto entre o meio da sala e a porta. Ela costuma ser associada ao pertencimento, ao olhar dos outros e à vontade de comemorar. Observe primeiro se você era convidado, anfitrião ou estava sobrando.",
+      "askYourself": [
+        "Eu era convidado, anfitrião, ou tinha entrado sem ninguém me esperar?",
+        "Eu estava me divertindo, ou procurava alguém ou a saída?",
+        "Em que grupo eu quero ter um lugar neste momento?"
+      ],
+      "faq": [
+        ["O que significa sonhar com festa?", "Uma festa costuma ser associada ao pertencimento, à vontade de comemorar e ao olhar dos outros. A cena pode acompanhar uma necessidade de vínculo, um convite que está chegando ou o medo de não se encaixar. Ela não anuncia notícia boa nem encontro: observe onde você estava na sala e como se sentia."],
+        ["Por que sonhei com uma festa em que não conheço ninguém?", "Uma festa cheia de desconhecidos volta com frequência quando você começa em um emprego, muda de cidade ou entra na família do parceiro. Ela pode acompanhar o esforço de achar o seu lugar e o cansaço de manter as aparências. Pergunte-se em que grupo você ainda se sente novo."],
+        ["O que significa sonhar que ninguém vai à minha festa?", "Esse sonho é comum antes de um aniversário, de um casamento ou de um convite que você mandou. Ele pode fazer eco ao medo de não ser importante para os outros, ou a um silêncio real depois de uma mensagem. Não diz o que as pessoas próximas pensam de você: anote quem você esperava ver chegar."],
+        ["O que significa sonhar com festa de aniversário?", "Um aniversário em sonho costuma pôr em jogo a idade, o tempo que passa e o lugar que dão a você. Ser homenageado pode acompanhar uma necessidade de reconhecimento; um aniversário esquecido, o medo de passar despercebido. Pergunte-se em que idade ou fase da vida essa festa fez você pensar."]
+      ],
+      "p": [
+        "<strong>Você empurra uma porta, a música chega de uma vez, e você procura na sala um rosto conhecido.</strong> Uma festa em sonho costuma ser associada ao pertencimento, à vontade de comemorar e ao olhar dos outros. É uma associação frequente, não uma regra. Um convite recebido na véspera, uma despedida no trabalho, um aniversário chegando, fotos de uma balada vistas no celular ou um fim de semana sozinho bastam para montar o cenário.",
+        "<strong>Você estava no meio da sala, na cozinha ou na porta?</strong> Uma festa em que você se diverte pode acompanhar uma vontade de leveza ou uma fase em que os vínculos contam. Uma sala cheia de desconhecidos costuma se ligar a um ambiente novo em que você procura o seu lugar. Um aniversário traz a idade e o reconhecimento. Uma festa em que ninguém aparece pode fazer eco ao medo de não ser importante. Preparar uma festa que nunca fica pronta lembra a pressão de receber, e uma festa que sai do controle, a sensação de não conseguir mais segurar as coisas. Nenhuma dessas cenas prevê um convite ou um encontro.",
+        "<strong>Uma festa, não uma simples multidão:</strong> em uma multidão ninguém escolheu você, e dá para sumir; em uma festa existe uma lista de convidados, e a pergunta passa a ser o seu lugar nessa lista. O Natal acrescenta a família e uma data marcada, enquanto uma festa comum depende de quem decide vir. Dançar leva o sonho para o corpo e para o soltar-se, mais do que para o grupo. Quando a bebida toma conta da cena, a pergunta passa a ser a dos limites, mais do que a dos convidados. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Uma festa cheia de desconhecidos", "Você procurava alguém, ou se deixava levar? Uma festa em que você não conhece ninguém volta com frequência quando você começa em um emprego, muda de cidade ou entra na família do parceiro. Ela pode acompanhar o esforço de achar o seu lugar. Alguém falou com você?"],
+        ["Uma festa de aniversário", "Era o seu aniversário ou o de outra pessoa? Ser homenageado pode acompanhar uma necessidade de reconhecimento, ou uma idade que anda mexendo com você. Um aniversário esquecido ou estragado costuma fazer eco ao medo de passar despercebido. Que idade se comemorava no sonho?"],
+        ["Ninguém vai à sua festa", "Há quanto tempo você esperava ao lado da mesa posta? Esse sonho é comum antes de algo que você mesmo organiza. Ele pode fazer eco ao medo de não ser importante, ou a uma mensagem que ficou sem resposta. Não diz nada sobre o que as pessoas próximas pensam. Quem você esperava ver chegar primeiro?"],
+        ["Preparar uma festa", "O que ainda faltava: as compras, as cadeiras, o tempo? Preparativos que não acabam costumam acompanhar a pressão de receber bem e o medo do julgamento. Eles também podem vir depois de uma fase em que você organiza muita coisa para os outros. Para quem era essa festa?"],
+        ["Uma festa surpresa", "A surpresa agradava você, ou deixava você sem jeito? Ser homenageado sem ter planejado pode acompanhar uma necessidade de atenção que você não tem coragem de pedir ou, ao contrário, o incômodo de ficar no centro. Quem tinha organizado tudo no sonho?"],
+        ["Uma festa que sai do controle", "Em que momento a noite virou: o barulho, uma briga, alguma coisa quebrada? Uma festa que foge do controle pode fazer eco a uma situação em que você não consegue mais segurar as coisas, em casa ou no trabalho. Era na sua casa, e quem ia ter que arrumar depois?"]
+      ]
+    }
+  }
+}

@@ -195,7 +195,7 @@ function readMotionLoads() {
 }
 
 test('at a phone viewport a missing motion script keeps the dedicated portrait readable', async ({ app, browser, screen }) => {
-  // All 240 symbols have packs. Exercise actual degradation instead of expecting the former
+  // All symbols have packs. Exercise actual degradation instead of expecting the former
   // unpacked deer. The generator's missing-pack branch remains covered by the atlas fixture.
   await browser.setViewport({ width: 390, height: 844 });
   await browser.route(/\/js\/symbol-living\/.*\.js$/, route => route.fulfill({ status: 404, body: '' }));
@@ -505,7 +505,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await app.screenshot('tiger-atlas-390-variant');
 
   // Deer now has its complete pack too: its own content stays in the article,
-  // with the three scenes, side painting and common engine after the 240-pack rollout.
+  // with the three scenes, side painting and common engine.
   await app.open('/fr/symboles/cerf.html');
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await browser.evaluate(() => ({
@@ -1069,38 +1069,216 @@ test('the Portuguese landing opens the illustrated symbol on a phone with reduce
   expect(await browser.evaluate(() => location.pathname)).toBe('/pt-br/simbolos/voar');
 });
 
-test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser, screen }) => {
+for (const [platform, ua, primary, secondary] of [
+  ['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'apps.apple.com', 'play.google.com'],
+  ['Android', 'Mozilla/5.0 (Linux; Android 15; Pixel 9)', 'play.google.com', 'apps.apple.com'],
+] as const) {
+  test(`the ${platform} store leads and the other store stays accessible`, async ({ app, browser }) => {
+    await browser.addInitScript(value => Object.defineProperty(navigator, 'userAgent', { value }), ua);
+    await browser.emulateMedia({ reducedMotion: 'reduce' });
+    await browser.setViewport(phone);
+    for (const [path, selector, count] of [
+      ['/fr/', '.oh-hero-cta', 2],
+      ['/fr/journal-de-reves-vocal.html', 'main .store-pair', 1],
+      ['/fr/symboles/tigre.html', '.atlas-keep .store-pair', 2],
+    ] as const) {
+      await app.open(path);
+      if (path === '/fr/') {
+        await browser.locator('[data-consent="denied"]').tap();
+        const download = browser.locator('#navbar a.nav-download');
+        await expect(download).toBeVisible();
+        expect(await download.getAttribute('href')).toBe(platform === 'iPhone'
+          ? 'https://apps.apple.com/app/id6805876363'
+          : 'https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=fr');
+        await expect(browser.locator('details.nav-download')).toHaveCount(0);
+        await app.screenshot('homepage-' + platform);
+        const shell = await browser.evaluate(() => Array.from(
+          document.querySelectorAll('.mobile-menu-surface, .footer-downloads'), group =>
+            Array.from(group.querySelectorAll<HTMLAnchorElement>('a[href*="apps.apple.com"], a[href*="play.google.com"]'),
+              link => [link.hostname, link.classList.contains('store-secondary')])
+        ));
+        expect(shell).toEqual(Array(2).fill([[primary, false], [secondary, true]]));
+      }
+      const groups = await browser.evaluate(css => Array.from(document.querySelectorAll(css), group =>
+        Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), a => {
+          const style = getComputedStyle(a);
+          const badge = a.querySelector<HTMLImageElement>('img.store-badge');
+          return {
+            host: a.hostname,
+            badge: badge?.getAttribute('src') ?? null,
+            secondary: style.textDecorationLine.includes('underline') && style.backgroundImage === 'none'
+              && style.backgroundColor === 'rgba(0, 0, 0, 0)',
+            usable: a.getBoundingClientRect().height >= 44 && (badge
+              ? badge.naturalWidth > 0 && !!badge.alt && badge.getBoundingClientRect().height >= 40
+              : !!a.textContent.trim()),
+          };
+        })), selector);
+      expect(groups, path).toEqual(Array.from({ length: count }, () => [
+        { host: primary, badge: platform === 'iPhone' ? '/logo/stores/apple-fr.svg' : '/logo/stores/google-fr.png', secondary: false, usable: true },
+        { host: secondary, badge: null, secondary: true, usable: true },
+      ]));
+    }
+  });
+}
+
+test('the English Google Play badge fits its frame at 320px', async ({ app, browser }) => {
+  await browser.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 15)' }));
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 320, height: 812 });
+  await app.open('/');
+  await browser.locator('[data-consent="denied"]').tap();
+  const badge = browser.locator('header .oh-hero-cta .store-badge--play');
+  await expect(badge).toBeVisible();
+  const fits = await browser.evaluate(() => {
+    const image = document.querySelector<HTMLImageElement>('header .store-badge--play')!;
+    const link = image.closest('a')!;
+    const box = link.getBoundingClientRect();
+    const ray = parseFloat(getComputedStyle(link, '::before').width);
+    // The official English PNG includes transparent pixels on both sides.
+    const art = image.getBoundingClientRect().width * 564 / 646;
+    return image.naturalWidth === 646 && Math.abs(art - link.clientWidth) <= 5
+      && box.left >= ray && box.right + ray <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+  });
+  expect(fits).toBe(true);
+  await app.screenshot('homepage-English-320');
+});
+
+test('desktop store badges stay side by side and readable on the French homepage', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open('/fr/');
+  await browser.locator('[data-consent="denied"]').tap();
+  const badges = await browser.evaluate(() => Array.from(
+    document.querySelectorAll<HTMLImageElement>('header .oh-hero-cta .store-badge'), image => {
+      const link = image.closest('a')!;
+      const box = link.getBoundingClientRect();
+      return {
+        host: link.hostname, top: box.top, left: box.left, right: box.right,
+        readable: image.naturalWidth > 0 && image.getBoundingClientRect().height >= 40 && box.height >= 44,
+      };
+    },
+  ));
+  expect(badges.map(item => item.host)).toEqual(['apps.apple.com', 'play.google.com']);
+  expect(badges.every(item => item.readable)).toBe(true);
+  expect(badges[0].top).toBe(badges[1].top);
+  expect(badges[0].right).toBeLessThan(badges[1].left);
+  await app.screenshot('homepage-desktop-stores');
+});
+
+test('the French homepage offers iPhone and Android downloads at both ends of the page', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport(phone);
   await app.open('/fr/');
   await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
   const primary = browser.locator('.oh-hero-cta .oh-btn-primary');
+  // A narrow window alone says nothing about the visitor's operating system.
+  await expect(browser.locator('.oh-hero-cta .store-secondary')).toHaveCount(0);
+  await expect(browser.locator('main')).not.toContainText('diagnostic');
+  await expect(browser.locator('.oh-specs')).toContainText('Écriture et dictée si disponible');
+  await expect(browser.locator('.oh-specs')).toContainText('Chiffrées et privées');
+  await expect(browser.locator('.oh-readout')).toHaveCount(0);
+  const catalog = JSON.parse(readFileSync(new URL('../../../data/dream-symbols.json', import.meta.url), 'utf8'));
+  await expect(browser.locator('.oh-symbols-cta a')).toContainText(`Explorer les ${catalog.symbols.length} symboles`);
+  expect(await browser.locator('.oh-plan-desc a').getAttribute('href')).toBe('/fr/tarifs#price');
+  await expect(browser.locator('.oh-plan--plus ul')).toContainText('Chat illimité*');
+  await expect(browser.locator('.oh-plan--plus ul')).toContainText('une question pour la journée');
   await expect(primary.first()).toBeVisible();
-  await expect(primary.first()).toContainText('Android');
+  await expect(screen.getByRole('link', { name: 'Télécharger dans l’App Store', exact: true }).first()).toBeVisible();
   // The ending is animated into view only when the visitor reaches it.
   const labels = await browser.evaluate(() => Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('.oh-hero-cta a[href*="play.google.com"]'), link => link.textContent.trim(),
+    document.querySelectorAll<HTMLImageElement>('.oh-hero-cta a[href*="play.google.com"] img'), image => image.alt,
   ));
-  expect(labels).toEqual(['Télécharger pour Android', 'Télécharger pour Android']);
+  expect(labels).toEqual(['Disponible sur Google Play', 'Disponible sur Google Play']);
   const iphone = browser.locator('header .oh-iphone');
   await expect(iphone).toBeVisible();
-  await expect(iphone).toContainText('iPhone');
   const destinations = await browser.evaluate(() => Array.from(
     document.querySelectorAll('.oh-hero-cta .oh-iphone'),
-    item => [item.tagName, item.getAttribute('href'), item.textContent?.trim()],
+    item => [item.tagName, item.getAttribute('href'), item.querySelector('img')?.alt ?? null],
   ));
   expect(destinations).toHaveLength(2);
   expect(destinations[0]).toEqual(destinations[1]);
-  expect(destinations[0]).toEqual(destinations[0][0] === 'A'
-    ? ['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger pour iPhone']
-    : ['SPAN', null, 'Version iPhone en préparation']);
-  await app.screenshot('homepage-fr-android-390');
+  expect(destinations[0]).toEqual(['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger dans l’App Store']);
+  await app.screenshot('homepage-fr-stores-390');
+  const fairUse = browser.locator('#plus-fair-use summary');
+  await fairUse.tap();
+  await expect(browser.locator('#plus-fair-use p')).toBeVisible();
+  await expect(browser.locator('#plus-fair-use p')).toContainText('100 messages de suivi par rêve');
+  await fairUse.tap();
   await browser.locator('.oh-plan--free .oh-plan-cta').tap();
   await expect.poll(() => browser.evaluate(() => {
     const target = document.querySelector('#download .oh-btn-primary')!;
     const box = target.getBoundingClientRect();
     return location.hash === '#download' && target.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
   })).toBe(true);
+});
+
+test('the mobile journal comparison leads to Brazilian pricing and both stores', async ({ app, browser }) => {
+  await serveCleanUrls(browser);
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport(phone);
+  await app.open('/pt-br/apps-diario-de-sonhos.html');
+  await browser.locator('[data-consent="denied"]').tap();
+  await browser.locator('.alternatives-jumps summary').tap();
+  await browser.locator('.alternatives-jumps a[href="#compare-dreamkit"]').tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const row = document.querySelector('#compare-dreamkit')!.getBoundingClientRect();
+    const nav = document.querySelector('#navbar')!.getBoundingClientRect();
+    return location.hash === '#compare-dreamkit' && row.top >= nav.bottom && row.top < innerHeight;
+  })).toBe(true);
+  await browser.locator('.comparison-intro a[href="/pt-br/alternativa-ao-dreamkit"]').tap();
+  await expect(browser.locator('main h1')).toContainText('DreamKit');
+  await browser.locator('#comparison a[href="/pt-br/precos"]').tap();
+  await expect(browser.locator('main h1')).toContainText('Planos e preços');
+  const stores = await browser.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLAnchorElement>('main .store-pair a'), link => link.href));
+  expect(stores).toEqual([
+    'https://apps.apple.com/app/id6805876363',
+    'https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&hl=pt-BR',
+  ]);
+  await browser.locator('.plan-price a').tap();
+  await expect.poll(() => browser.evaluate(() => location.hash)).toBe('#price');
+  await browser.locator('#faq details:last-child summary').tap();
+  await expect(browser.locator('#faq details:last-child p')).toContainText('Apple');
+  await expect(browser.locator('#faq details:last-child p')).toContainText('Google Play');
+  expect(await browser.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('French pricing opens the same chat terms from the Plus plan and comparison', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport(phone);
+  await app.open('/fr/tarifs.html');
+  await browser.locator('[data-consent="denied"]').tap();
+  const limit = browser.locator('#plus-chat-limit');
+  for (const section of ['.plan-plus', '.plan-table']) {
+    const link = browser.locator(section + ' a[href="#plus-chat-limit"]');
+    await expect(link).toContainText('Chat illimité*');
+    await link.tap();
+    await expect(limit).toBeVisible();
+    await expect(limit).toContainText('100 messages de suivi par rêve');
+    await browser.locator('#plus-fair-use summary').tap();
+    await expect(limit).toBeHidden();
+  }
+});
+
+test('French pricing keeps the footer colon on the same line at 360px', async ({ app, browser }) => {
+  await browser.setViewport({ width: 360, height: 800 });
+  await app.open('/fr/tarifs.html');
+  const result = await browser.evaluate(async () => {
+    await document.fonts.ready;
+    const label = document.querySelector('footer a[href="/fr/blog/comment-se-souvenir-de-ses-reves"]')!.firstChild!;
+    const index = label.textContent!.indexOf(':');
+    const topAt = (offset: number) => {
+      const range = document.createRange();
+      range.setStart(label, offset);
+      range.setEnd(label, offset + 1);
+      return range.getBoundingClientRect().top;
+    };
+    return {
+      together: index > 1 && topAt(index - 2) === topAt(index),
+      fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    };
+  });
+  expect(result).toEqual({ together: true, fits: true });
 });
 
 test('Brazilian iPhone users can contact support directly without opening an FAQ', async ({ app, browser }) => {
@@ -1162,11 +1340,11 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   const filtered = await results();
   expect(filtered.shown).toContain('wasser');
   expect(filtered.shown).not.toContain('hund');
-  expect(filtered.shown.length).toBeLessThan(240);
+  expect(filtered.shown.length).toBeLessThan(260);
 
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).first().tap();
   await expect.poll(results).toMatchObject({ hero: '', sticky: '', emptyShown: false });
-  expect((await results()).shown).toHaveLength(240);
+  expect((await results()).shown).toHaveLength(260);
 
   // The intended entry appears first even if other descriptions contain all the words.
   for (const [query, slug] of [['Zahnausfall', 'zaehne'], ['verfolgt werden', 'verfolgung'], ['freier Fall', 'fallen'], ['Wasser im Haus', 'ueberschwemmung']]) {
@@ -1177,7 +1355,7 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
         .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.dataset.symbol ?? null,
     )).toBe(slug);
     await screen.getByRole('button', { name: 'Suche löschen', exact: true }).last().tap();
-    await expect.poll(() => results().then(state => state.shown.length)).toBe(240);
+    await expect.poll(() => results().then(state => state.shown.length)).toBe(260);
   }
 
   // A subsequent search can reach the empty state and be cleared too.
@@ -1185,7 +1363,7 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   await browser.keyboard.type('zzzxqz');
   await expect.poll(results).toMatchObject({ sticky: 'zzzxqz', shown: [], emptyShown: true });
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).last().tap();
-  await expect.poll(() => results().then(state => [state.sticky, state.shown.length, state.emptyShown])).toEqual(['', 240, false]);
+  await expect.poll(() => results().then(state => [state.sticky, state.shown.length, state.emptyShown])).toEqual(['', 260, false]);
   await app.screenshot('dictionary-de-search-cleared-390');
 
   // On desktop focus stays in the original field and its own clear button works.
@@ -1195,7 +1373,7 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   await browser.keyboard.type('Wasser');
   await expect.poll(results).toMatchObject({ focus: 'heroSearch', hero: 'Wasser', sticky: 'Wasser' });
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).first().tap();
-  await expect.poll(() => results().then(state => [state.hero, state.shown.length])).toEqual(['', 240]);
+  await expect.poll(() => results().then(state => [state.hero, state.shown.length])).toEqual(['', 260]);
 });
 
 test('the pt-br dictionary links every pt-br symbol, searches and filters in Portuguese, and its translations link to each other', { timeout: 180_000 }, async ({ app, browser, screen }) => {
@@ -1214,8 +1392,8 @@ test('the pt-br dictionary links every pt-br symbol, searches and filters in Por
     };
   });
   const dictionary = await links();
-  // 240 symbols and 8 categories, nothing outside pt-br, no blog.
-  expect([dictionary.lang, dictionary.symbols, dictionary.foreign, dictionary.blog]).toEqual(['pt-BR', 248, [], []]);
+  // 260 symbols and 8 categories, nothing outside pt-br, no blog.
+  expect([dictionary.lang, dictionary.symbols, dictionary.foreign, dictionary.blog]).toEqual(['pt-BR', 268, [], []]);
   expect(dictionary.alternates).toEqual({
     en: '/en/guides/dream-symbols-dictionary', fr: '/fr/guides/dictionnaire-symboles-reves', es: '/es/guides/diccionario-simbolos-suenos',
     de: '/de/guides/traumsymbole-lexikon', it: '/it/guides/dizionario-simboli-sogni', 'pt-BR': '/pt-br/guides/dicionario-simbolos-sonhos',
@@ -1258,7 +1436,7 @@ test('the pt-br dictionary links every pt-br symbol, searches and filters in Por
   await expect.poll(results).toMatchObject({ sticky: 'cemiterio', shown: ['caixao', 'cemiterio', 'igreja'] });
   await search.fill('');
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect.poll(() => results().then(read => read.shown.length)).toBe(240);
+  await expect.poll(() => results().then(read => read.shown.length)).toBe(260);
   await screen.getByRole('link', { name: /^Lugares/ }).tap();
   await expect(screen.getByRole('heading', { level: 1, name: 'Símbolos dos sonhos: Lugares' })).toBeVisible();
   expect(await browser.evaluate(() => {
@@ -1367,6 +1545,36 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     });
     const map = screen.getByRole('button', 'Ce qui les relie', { visible: true });
     await expect(map).toBeVisible();
+    const phrase = browser.locator('.oh-journey-phrase[aria-hidden="false"]');
+    await expect(phrase).toHaveText('ILLUSTREZ VOS RÊVES');
+    // Leave the heading without advancing a step, then reveal it again near
+    // the bottom of the viewport, before the whole scene is pinned.
+    const scale = () => browser.evaluate(() => {
+      const current = document.querySelector('.oh-journey-phrase.is-current');
+      return current ? new DOMMatrixReadOnly(getComputedStyle(current).transform).a : 0;
+    });
+    await expect.poll(scale).toBe(1);
+    const entry = await browser.evaluate(() => {
+      const track = document.querySelector('.oh-dreamspace')!;
+      const heading = document.querySelector('.oh-journey-title')!;
+      const top = track.getBoundingClientRect().top + scrollY;
+      const y = top + heading.getBoundingClientRect().top;
+      scrollTo({ top: y - innerHeight - 80, behavior: 'instant' });
+      return { y, top };
+    });
+    await expect(phrase).toHaveCount(0);
+    await expect.poll(() => browser.evaluate(() => {
+      const first = document.querySelector('.oh-journey-phrase')!;
+      return new DOMMatrixReadOnly(getComputedStyle(first).transform).a;
+    })).toBeGreaterThan(1);
+    await browser.evaluate(y => {
+      scrollTo({ top: y - innerHeight * .85, behavior: 'instant' });
+      return true;
+    }, entry.y);
+    await expect.poll(scale).toBeGreaterThan(1);
+    await expect.poll(scale).toBe(1);
+    await browser.evaluate(scrollToY, entry.top + 80);
+    await expect(map).toBeVisible();
     expect(await browser.locator('.oh-dream-slot').count()).toBe(3);
     expect(await browser.locator('.oh-starmap-progress').count()).toBe(0);
     expect(await browser.locator('.oh-star').count()).toBe(6);
@@ -1376,7 +1584,10 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await expect(writer).toBeVisible();
     await closeWriter.tap();
     await expect.poll(() => browser.evaluate(() => document.activeElement === document.querySelector('.oh-dream-write'))).toBe(true);
+    await screen.getByRole('button', 'Comprenez leur sens', { visible: true }).tap();
+    await expect(phrase).toHaveText('COMPRENEZ LEUR SENS');
     await map.tap();
+    await expect(phrase).toHaveText('CE QUI LES RELIE');
     // The same buttons span all three steps. Wait for the map itself.
     await expect(browser.locator('.oh-starmap:not([inert])')).toBeVisible();
     const next = screen.getByRole('button', 'Rêve suivant', { visible: true });
@@ -1433,7 +1644,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     // Changing the OS preference must not reload the local writing sheet.
     await expect.poll(() => browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');
     expect(await browser.locator('.oh-writer-page[srcdoc]').count()).toBe(1);
-    expect(await browser.locator('.oh-orbit-dust').count()).toBe(0);
+    expect(await browser.locator('.oh-orbit-dust, .oh-journey-phrase').count()).toBe(0);
     await app.open('/fr/');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');

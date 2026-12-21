@@ -1,0 +1,200 @@
+{
+  "id": "travel",
+  "category": "actions",
+  "priority": 2,
+  "relatedSymbols": ["suitcase", "airport", "train", "plane", "passport"],
+  "locales": {
+    "fr": {
+      "slug": "voyage",
+      "name": "Voyage",
+      "seoTitle": "voyage, de partir à l'étranger, en train ou en famille",
+      "documentTitle": "Rêver de voyage : étranger, train ou famille",
+      "documentMetaDescription": "Rêver de voyage, de partir dans un autre pays, de voyager en train, en avion ou en famille : ce que la scène peut dire d'un changement en cours.",
+      "shortDescription": "Un voyage en rêve, c'est un quai, un billet dans la poche, un paysage qui défile et une arrivée qui n'est pas toujours celle prévue. Ce rêve est souvent associé à un changement en cours, à l'envie d'ailleurs et à la direction que prend une vie. Regardez d'abord si vous partiez, étiez en route ou n'arriviez pas à partir.",
+      "askYourself": [
+        "Est-ce que je partais de mon plein gré, ou est-ce qu'on m'emmenait ?",
+        "Savais-je où j'allais, et qui voyageait avec moi ?",
+        "Qu'est-ce qui est en train de changer dans ma vie, ou que j'aimerais quitter ?"
+      ],
+      "faq": [
+        ["Que signifie rêver de voyage ?", "Un voyage est souvent associé à un changement en cours, à une envie d'ailleurs et à la direction que prend une vie. La scène peut accompagner un départ réel, une décision à prendre ou une lassitude du quotidien. Elle n'annonce pas de départ : regardez qui choisissait la destination et comment vous vous sentiez en route."],
+        ["Pourquoi rêver que je voyage dans un autre pays ?", "Un pays étranger met en jeu l'inconnu : une langue que l'on ne parle pas, des règles que l'on ne connaît pas. Le rêve revient souvent quand on entre dans un nouveau milieu, un nouveau poste ou une nouvelle relation. Il peut aussi suivre de vraies vacances. Notez si vous étiez curieux ou perdu."],
+        ["Que signifie rêver d'un voyage qui ne commence jamais ?", "Faire sa valise sans fin, chercher son billet ou rester sur le quai rejoint souvent un projet que l'on n'arrive pas à lancer. Le rêve peut faire écho à une hésitation, à un obstacle pratique ou à la peur de ce qui attend à l'arrivée. Demandez-vous ce qui vous retient vraiment de partir."],
+        ["Que signifie rêver de voyager avec sa famille ?", "Voyager en famille déplace tout le groupe : qui décide de la route, qui traîne, qui se dispute à l'arrière. Le rêve peut accompagner des vacances à organiser, un déménagement ou un changement qui touche tout le monde. Regardez quelle place vous aviez dans le véhicule."]
+      ],
+      "p": [
+        "<strong>Le quai s'éloigne, vous avez un billet dans la poche dont vous ne lisez pas la destination, et le paysage commence à défiler.</strong> Un voyage en rêve est souvent associé à un changement en cours, à l'envie d'ailleurs et à la direction que prend une vie. C'est une association fréquente, pas une règle. Des vacances à réserver, un trajet pour les fêtes, une offre d'emploi dans une autre ville, un documentaire vu la veille ou la simple fatigue du quotidien suffisent à vous mettre en route.",
+        "<strong>Partiez-vous de votre plein gré, et saviez-vous où vous alliez ?</strong> Voyager dans un autre pays met en jeu l'inconnu et la capacité à s'y débrouiller. Le train suit des rails et un horaire : la route est tracée, vous êtes passager. L'avion va vite et de haut, avec ce que cela suppose de confiance. Voyager en famille déplace tout le groupe et ses tensions. Un voyage qui ne commence jamais rejoint un projet que l'on n'arrive pas à lancer. Le bus ou le car ajoute les arrêts, la lenteur et les inconnus assis à côté. Aucune de ces scènes ne prédit un départ ni un accident.",
+        "<strong>Le voyage, pas seulement le moyen de transport :</strong> le [[s:train|train]], l'[[s:plane|avion]] ou la voiture parlent de la manière d'avancer ; le voyage parle de la raison du départ et de ce que l'on laisse. La [[s:suitcase|valise]] concentre la scène sur ce que l'on emporte, et l'[[s:airport|aéroport]] sur l'attente et les contrôles avant de partir. Le [[s:passport|passeport]] pose la question du droit de passer. Et un voyage où l'on se retrouve [[s:lost|perdu]] parle davantage d'un manque de repères que d'un changement. Ce sont des pistes à confronter à votre vie actuelle, pas des prédictions."
+      ],
+      "variations": [
+        ["Voyager dans un autre pays", "Compreniez-vous la langue, et étiez-vous curieux ou perdu ? Un pays étranger met en jeu l'inconnu et la capacité à s'y débrouiller. Le rêve revient souvent à l'entrée dans un nouveau milieu, un nouveau poste ou une relation. Il peut aussi suivre de vraies vacances. Qu'y cherchiez-vous ?"],
+        ["Voyager en train", "Étiez-vous assis dans le bon sens, et connaissiez-vous l'arrêt ? Le train suit des rails et un horaire : la route est tracée et vous êtes passager. Le rêve peut accompagner une période où les choses avancent sans que vous teniez les commandes. Qui était dans le wagon ?"],
+        ["Voyager en famille", "Qui décidait de la route, et où étiez-vous assis ? Voyager en famille déplace tout le groupe et ses habitudes. Le rêve peut accompagner des vacances à organiser, un déménagement ou un changement qui touche tout le monde. Y avait-il quelqu'un qui manquait dans le véhicule ?"],
+        ["Voyager en avion", "Étiez-vous serein, ou guettiez-vous chaque secousse ? L'avion va vite, de haut, et demande de s'en remettre à d'autres. Le rêve peut accompagner un grand changement, une ambition, ou la peur de ne rien contrôler. Il arrive aussi avant un vrai vol. Saviez-vous où vous alliez atterrir ?"],
+        ["Un voyage qui ne commence jamais", "Qu'est-ce qui vous retenait : la valise, le billet, l'heure ? Préparer sans fin ou rester sur le quai rejoint souvent un projet que l'on n'arrive pas à lancer. Le rêve peut faire écho à une hésitation ou à la peur de ce qui attend à l'arrivée. Qui partait sans vous ?"],
+        ["Voyager en bus ou en car", "Le trajet vous semblait-il long, et connaissiez-vous les autres passagers ? Le bus ajoute les arrêts, la lenteur et le fait de dépendre d'un chauffeur. Le rêve peut accompagner une avancée collective, plus lente que vous ne le voudriez. Avez-vous raté votre arrêt ?"]
+      ]
+    },
+    "en": {
+      "slug": "travel",
+      "name": "Travel",
+      "seoTitle": "travel, going abroad, by train or with your family",
+      "documentTitle": "Dreaming About Traveling: Abroad, Train, Family",
+      "documentMetaDescription": "Dreaming of traveling, going to another country, by train, by plane or with your family: what the scene may say about a change under way and your direction.",
+      "shortDescription": "Travel in a dream is a platform, a ticket in your pocket, scenery sliding past and an arrival that is not always the one planned. It is often associated with a change under way, a wish to be elsewhere and the direction a life is taking. Look first at whether you were leaving, on the way, or unable to set off.",
+      "askYourself": [
+        "Was I leaving of my own accord, or was I being taken somewhere?",
+        "Did I know where I was going, and who was traveling with me?",
+        "What is changing in my life right now, or what would I like to leave behind?"
+      ],
+      "faq": [
+        ["What does it mean to dream about traveling?", "Travel is often associated with a change under way, a wish to be elsewhere and the direction a life is taking. The scene can go with a real departure, a decision to make or weariness with daily routine. It does not predict a trip: look at who chose the destination and how you felt on the way."],
+        ["Why do I dream of traveling to another country?", "A foreign country brings up the unknown: a language you do not speak, rules you do not know. The dream often comes back when you enter a new setting, a new job or a new relationship. It can also follow a real holiday. Note whether you were curious or lost."],
+        ["What does it mean to dream of a trip that never starts?", "Packing endlessly, hunting for your ticket or staying on the platform often joins a project you cannot get off the ground. The dream can echo hesitation, a practical obstacle or a fear of what is waiting at the other end. Ask yourself what is really holding you back from leaving."],
+        ["What does it mean to dream of traveling with my family?", "Traveling with your family moves the whole group: who decides the route, who lags behind, who argues in the back seat. The dream can go with a holiday to plan, a house move or a change that affects everyone. Look at where you were sitting in the vehicle."]
+      ],
+      "p": [
+        "<strong>The platform slides away, there is a ticket in your pocket whose destination you cannot read, and the scenery starts to move.</strong> Travel in a dream is often associated with a change under way, a wish to be elsewhere and the direction a life is taking. That is a common association, not a rule. A holiday to book, a journey home for the holidays, a job offer in another city, a documentary seen the day before or plain weariness with routine are enough to set you on the road.",
+        "<strong>Were you leaving of your own accord, and did you know where you were going?</strong> Traveling to another country brings up the unknown and your ability to manage in it. A train follows rails and a timetable: the route is set and you are a passenger. A plane goes fast and high, with all the trust that takes. Traveling with your family moves the whole group and its tensions. A trip that never starts joins a project you cannot get off the ground. A bus or coach adds stops, slowness and strangers in the next seat. None of these scenes predicts a departure or an accident.",
+        "<strong>Travel, not just the means of transport:</strong> a [[s:train|train]], a [[s:plane|plane]] or a car is about how you move forward; travel is about why you are leaving and what you leave behind. A [[s:suitcase|suitcase]] narrows the scene to what you take with you, and an [[s:airport|airport]] to the waiting and the checks before you go. A [[s:passport|passport]] raises the question of your right to cross. And a journey on which you end up [[s:lost|lost]] is more about missing landmarks than about change. These are leads to compare with your current life, not predictions."
+      ],
+      "variations": [
+        ["Traveling to another country", "Did you understand the language, and were you curious or lost? A foreign country brings up the unknown and your ability to manage in it. The dream often comes back when you enter a new setting, a new job or a relationship. It can also follow a real holiday. What were you looking for there?"],
+        ["Traveling by train", "Were you facing forwards, and did you know your stop? A train follows rails and a timetable: the route is set and you are a passenger. The dream can go with a time when things move forward without you at the controls. Who was in the carriage?"],
+        ["Traveling with your family", "Who decided the route, and where were you sitting? Traveling with your family moves the whole group and its habits. The dream can go with a holiday to plan, a house move or a change that affects everyone. Was anyone missing from the vehicle?"],
+        ["Traveling by plane", "Were you calm, or bracing for every bump? A plane goes fast and high, and asks you to rely on others. The dream can go with a big change, an ambition, or a fear of controlling nothing. It also comes before a real flight. Did you know where you were going to land?"],
+        ["A trip that never starts", "What was holding you back: the suitcase, the ticket, the time? Endless preparing, or staying on the platform, often joins a project you cannot get off the ground. The dream can echo hesitation or a fear of what is waiting at the other end. Who was leaving without you?"],
+        ["Traveling by bus or coach", "Did the journey feel long, and did you know the other passengers? A bus adds stops, slowness and depending on a driver. The dream can go with progress made as a group, slower than you would like. Did you miss your stop?"]
+      ]
+    },
+    "es": {
+      "slug": "viaje",
+      "name": "Viaje",
+      "seoTitle": "un viaje, viajar a otro país, en tren o en familia",
+      "documentTitle": "Soñar con un viaje: otro país, tren o familia",
+      "documentMetaDescription": "Soñar con un viaje, con viajar a otro país, en tren, en avión o en familia: qué puede decir la escena de un cambio en marcha y de tu rumbo.",
+      "shortDescription": "Un viaje en sueños es un andén, un billete en el bolsillo, un paisaje que pasa y una llegada que no siempre es la prevista. Se asocia a menudo con un cambio en marcha, las ganas de estar en otra parte y el rumbo que toma una vida. Fíjate primero en si te ibas, estabas en camino o no conseguías salir.",
+      "askYourself": [
+        "¿Me iba por voluntad propia, o me llevaban?",
+        "¿Sabía adónde iba, y quién viajaba conmigo?",
+        "¿Qué está cambiando en mi vida, o qué me gustaría dejar atrás?"
+      ],
+      "faq": [
+        ["¿Qué significa soñar con un viaje?", "Un viaje se asocia a menudo con un cambio en marcha, las ganas de estar en otra parte y el rumbo que toma una vida. La escena puede acompañar una partida real, una decisión pendiente o el cansancio de la rutina. No anuncia un viaje: fíjate en quién elegía el destino y en cómo te sentías por el camino."],
+        ["¿Por qué sueño que viajo a otro país?", "Un país extranjero pone en juego lo desconocido: un idioma que no hablas, unas normas que no conoces. El sueño vuelve a menudo cuando entras en un entorno nuevo, un puesto nuevo o una relación nueva. También puede seguir a unas vacaciones reales. Anota si sentías curiosidad o te veías perdido."],
+        ["¿Qué significa soñar con un viaje que nunca empieza?", "Hacer la maleta sin fin, buscar el billete o quedarte en el andén suele unirse a un proyecto que no consigues poner en marcha. El sueño puede hacer eco de una duda, de un obstáculo práctico o del miedo a lo que espera al llegar. Pregúntate qué te impide de verdad salir."],
+        ["¿Qué significa soñar que viajo con mi familia?", "Viajar en familia mueve a todo el grupo: quién decide la ruta, quién se retrasa, quién discute en el asiento de atrás. El sueño puede acompañar unas vacaciones por organizar, una mudanza o un cambio que afecta a todos. Fíjate en qué sitio ocupabas en el vehículo."]
+      ],
+      "p": [
+        "<strong>El andén se aleja, llevas en el bolsillo un billete cuyo destino no consigues leer, y el paisaje empieza a pasar.</strong> Un viaje en sueños se asocia a menudo con un cambio en marcha, las ganas de estar en otra parte y el rumbo que toma una vida. Es una asociación frecuente, no una regla. Unas vacaciones por reservar, la vuelta a casa por las fiestas, una oferta de trabajo en otra ciudad, un documental visto la víspera o el simple cansancio de la rutina bastan para ponerte en camino.",
+        "<strong>¿Te ibas por voluntad propia, y sabías adónde ibas?</strong> Viajar a otro país pone en juego lo desconocido y tu capacidad de apañarte en él. El tren sigue unos raíles y un horario: la ruta está trazada y tú eres pasajero. El avión va rápido y alto, con la confianza que eso exige. Viajar en familia mueve a todo el grupo y sus tensiones. Un viaje que nunca empieza se une a un proyecto que no consigues poner en marcha. El autobús añade las paradas, la lentitud y los desconocidos del asiento de al lado. Ninguna de estas escenas anuncia una partida ni un accidente.",
+        "<strong>El viaje, no solo el medio de transporte:</strong> el [[s:train|tren]], el [[s:plane|avión]] o el coche hablan de la manera de avanzar; el viaje habla de por qué te vas y de lo que dejas. La [[s:suitcase|maleta]] concentra la escena en lo que te llevas, y el [[s:airport|aeropuerto]] en la espera y los controles antes de salir. El [[s:passport|pasaporte]] plantea la pregunta del derecho a pasar. Y un viaje en el que acabas [[s:lost|perdido]] habla más de falta de referencias que de cambio. Son pistas para comparar con tu vida actual, no predicciones."
+      ],
+      "variations": [
+        ["Viajar a otro país", "¿Entendías el idioma, y sentías curiosidad o te veías perdido? Un país extranjero pone en juego lo desconocido y tu capacidad de apañarte. El sueño vuelve a menudo al entrar en un entorno nuevo, un puesto nuevo o una relación. También puede seguir a unas vacaciones reales. ¿Qué buscabas allí?"],
+        ["Viajar en tren", "¿Ibas sentado en el sentido de la marcha, y conocías tu parada? El tren sigue unos raíles y un horario: la ruta está trazada y tú eres pasajero. El sueño puede acompañar una época en la que las cosas avanzan sin que lleves los mandos. ¿Quién iba en el vagón?"],
+        ["Viajar en familia", "¿Quién decidía la ruta, y dónde ibas sentado? Viajar en familia mueve a todo el grupo y sus costumbres. El sueño puede acompañar unas vacaciones por organizar, una mudanza o un cambio que afecta a todos. ¿Faltaba alguien en el vehículo?"],
+        ["Viajar en avión", "¿Ibas tranquilo, o pendiente de cada sacudida? El avión va rápido, alto, y pide ponerse en manos de otros. El sueño puede acompañar un gran cambio, una ambición o el miedo a no controlar nada. También llega antes de un vuelo real. ¿Sabías dónde ibas a aterrizar?"],
+        ["Un viaje que nunca empieza", "¿Qué te retenía: la maleta, el billete, la hora? Preparar sin fin o quedarte en el andén suele unirse a un proyecto que no consigues poner en marcha. El sueño puede hacer eco de una duda o del miedo a lo que espera al llegar. ¿Quién se iba sin ti?"],
+        ["Viajar en autobús o en autocar", "¿Se te hacía largo el trayecto, y conocías a los demás pasajeros? El autobús añade las paradas, la lentitud y depender de un conductor. El sueño puede acompañar un avance en grupo, más lento de lo que querrías. ¿Se te pasó tu parada?"]
+      ]
+    },
+    "de": {
+      "slug": "reise",
+      "name": "Reise",
+      "seoTitle": "einer Reise, einer Reise ins Ausland, mit dem Zug oder der Familie",
+      "documentTitle": "Von einer Reise träumen: Ausland, Zug, Familie",
+      "documentMetaDescription": "Von einer Reise, einer Fahrt in ein anderes Land, mit dem Zug, dem Flugzeug oder der Familie träumen: was die Szene über einen Wandel sagen kann.",
+      "shortDescription": "Eine Reise im Traum ist ein Bahnsteig, eine Fahrkarte in der Tasche, eine vorbeiziehende Landschaft und eine Ankunft, die nicht immer die geplante ist. Der Traum wird oft mit einem laufenden Wandel, Fernweh und der Richtung eines Lebens verbunden. Achte zuerst darauf, ob du aufgebrochen, unterwegs oder nicht losgekommen bist.",
+      "askYourself": [
+        "Bin ich aus freien Stücken aufgebrochen, oder wurde ich mitgenommen?",
+        "Wusste ich, wohin es geht, und wer ist mit mir gereist?",
+        "Was verändert sich gerade in meinem Leben, oder was würde ich gern hinter mir lassen?"
+      ],
+      "faq": [
+        ["Was bedeutet es, von einer Reise zu träumen?", "Eine Reise wird oft mit einem laufenden Wandel, mit Fernweh und der Richtung eines Lebens verbunden. Die Szene kann einen echten Aufbruch begleiten, eine anstehende Entscheidung oder Überdruss am Alltag. Sie sagt keine Reise voraus: Achte darauf, wer das Ziel gewählt hat und wie du dich unterwegs gefühlt hast."],
+        ["Warum träume ich von einer Reise in ein anderes Land?", "Ein fremdes Land bringt das Unbekannte ins Spiel: eine Sprache, die du nicht sprichst, Regeln, die du nicht kennst. Der Traum kommt oft wieder, wenn du in ein neues Umfeld, eine neue Stelle oder eine neue Beziehung eintrittst. Er kann auch auf einen echten Urlaub folgen. Notiere, ob du neugierig oder verloren warst."],
+        ["Was bedeutet eine Reise, die im Traum nie beginnt?", "Endlos zu packen, die Fahrkarte zu suchen oder am Bahnsteig zu bleiben hängt oft mit einem Vorhaben zusammen, das du nicht in Gang bekommst. Der Traum kann ein Zögern aufgreifen, ein praktisches Hindernis oder die Angst vor dem, was am Ziel wartet. Frag dich, was dich wirklich vom Aufbruch abhält."],
+        ["Was bedeutet es, im Traum mit der Familie zu verreisen?", "Mit der Familie zu reisen bewegt die ganze Gruppe: Wer bestimmt die Route, wer trödelt, wer streitet auf der Rückbank. Der Traum kann einen Urlaub begleiten, den du planen musst, einen Umzug oder einen Wandel, der alle betrifft. Achte darauf, welchen Platz du im Fahrzeug hattest."]
+      ],
+      "p": [
+        "<strong>Der Bahnsteig gleitet weg, in deiner Tasche steckt eine Fahrkarte, deren Ziel du nicht lesen kannst, und die Landschaft beginnt vorbeizuziehen.</strong> Eine Reise im Traum wird oft mit einem laufenden Wandel, mit Fernweh und der Richtung eines Lebens verbunden. Das ist eine häufige Verbindung, keine Regel. Ein Urlaub, der gebucht werden muss, die Heimfahrt zu den Feiertagen, ein Stellenangebot in einer anderen Stadt, eine Dokumentation vom Vortag oder schlichte Alltagsmüdigkeit reichen, um dich auf den Weg zu bringen.",
+        "<strong>Bist du aus freien Stücken aufgebrochen, und wusstest du, wohin es geht?</strong> In ein anderes Land zu reisen bringt das Unbekannte ins Spiel und deine Fähigkeit, dich dort zurechtzufinden. Der Zug folgt Schienen und einem Fahrplan: Die Strecke steht fest, und du bist Fahrgast. Das Flugzeug ist schnell und hoch, mit all dem Vertrauen, das dazugehört. Mit der Familie zu reisen bewegt die ganze Gruppe samt ihren Spannungen. Eine Reise, die nie beginnt, hängt mit einem Vorhaben zusammen, das du nicht in Gang bekommst. Der Bus bringt Haltestellen, Langsamkeit und Fremde auf dem Nebensitz dazu. Keine dieser Szenen sagt einen Aufbruch oder einen Unfall voraus.",
+        "<strong>Die Reise, nicht nur das Verkehrsmittel:</strong> Der [[s:train|Zug]], das [[s:plane|Flugzeug]] oder das Auto handeln davon, wie du vorankommst; die Reise handelt davon, warum du gehst und was du zurücklässt. Der [[s:suitcase|Koffer]] lenkt die Szene auf das, was du mitnimmst, der [[s:airport|Flughafen]] auf das Warten und die Kontrollen vor dem Aufbruch. Der [[s:passport|Reisepass]] stellt die Frage, ob du durchgelassen wirst. Und eine Reise, auf der du dich [[s:lost|verirrst]], handelt mehr von fehlender Orientierung als von Wandel. Das sind Spuren, die du mit deinem jetzigen Leben vergleichen kannst, keine Vorhersagen."
+      ],
+      "variations": [
+        ["In ein anderes Land reisen", "Hast du die Sprache verstanden, und warst du neugierig oder verloren? Ein fremdes Land bringt das Unbekannte ins Spiel und deine Fähigkeit, dich zurechtzufinden. Der Traum kommt oft beim Eintritt in ein neues Umfeld, eine neue Stelle oder eine Beziehung. Er kann auch auf einen echten Urlaub folgen. Was hast du dort gesucht?"],
+        ["Mit dem Zug reisen", "Hast du in Fahrtrichtung gesessen, und kanntest du deinen Halt? Der Zug folgt Schienen und einem Fahrplan: Die Strecke steht fest, und du bist Fahrgast. Der Traum kann eine Zeit begleiten, in der es vorangeht, ohne dass du am Steuer sitzt. Wer war im Abteil?"],
+        ["Mit der Familie reisen", "Wer hat die Route bestimmt, und wo hast du gesessen? Mit der Familie zu reisen bewegt die ganze Gruppe samt ihren Gewohnheiten. Der Traum kann einen Urlaub begleiten, den du planen musst, einen Umzug oder einen Wandel, der alle betrifft. Hat jemand im Fahrzeug gefehlt?"],
+        ["Mit dem Flugzeug reisen", "Warst du gelassen, oder hast du auf jedes Ruckeln gelauert? Das Flugzeug ist schnell, hoch und verlangt, dich auf andere zu verlassen. Der Traum kann einen großen Wandel begleiten, einen Ehrgeiz oder die Angst, nichts zu kontrollieren. Er kommt auch vor einem echten Flug. Wusstest du, wo ihr landen würdet?"],
+        ["Eine Reise, die nie beginnt", "Was hat dich aufgehalten: der Koffer, die Fahrkarte, die Uhrzeit? Endloses Packen oder am Bahnsteig zu bleiben hängt oft mit einem Vorhaben zusammen, das du nicht in Gang bekommst. Der Traum kann ein Zögern aufgreifen oder die Angst vor dem, was am Ziel wartet. Wer ist ohne dich losgefahren?"],
+        ["Mit dem Bus oder Reisebus fahren", "Kam dir die Fahrt lang vor, und kanntest du die anderen Fahrgäste? Der Bus bringt Haltestellen, Langsamkeit und die Abhängigkeit von einem Fahrer dazu. Der Traum kann ein gemeinsames Vorankommen begleiten, langsamer, als du es dir wünschst. Hast du deine Haltestelle verpasst?"]
+      ]
+    },
+    "it": {
+      "slug": "viaggio",
+      "name": "Viaggio",
+      "seoTitle": "un viaggio, partire per un altro paese, in treno o in famiglia",
+      "documentTitle": "Sognare un viaggio: estero, treno o famiglia",
+      "documentMetaDescription": "Sognare un viaggio, partire per un altro paese, viaggiare in treno, in aereo o con la famiglia: cosa può dire la scena di un cambiamento in corso.",
+      "shortDescription": "Un viaggio in sogno è un binario, un biglietto in tasca, un paesaggio che scorre e un arrivo che non è sempre quello previsto. Viene spesso associato a un cambiamento in corso, alla voglia di altrove e alla direzione che prende una vita. Guarda prima di tutto se partivi, eri in cammino o non riuscivi a partire.",
+      "askYourself": [
+        "Partivo di mia volontà, o mi stavano portando via?",
+        "Sapevo dove stavo andando, e chi viaggiava con me?",
+        "Cosa sta cambiando nella mia vita, o cosa vorrei lasciarmi alle spalle?"
+      ],
+      "faq": [
+        ["Cosa significa sognare un viaggio?", "Un viaggio viene spesso associato a un cambiamento in corso, alla voglia di altrove e alla direzione che prende una vita. La scena può accompagnare una partenza vera, una decisione da prendere o la stanchezza della routine. Non annuncia una partenza: guarda chi sceglieva la destinazione e come ti sentivi lungo la strada."],
+        ["Perché sogno di viaggiare in un altro paese?", "Un paese straniero mette in gioco l'ignoto: una lingua che non parli, regole che non conosci. Il sogno torna spesso quando entri in un ambiente nuovo, in un nuovo ruolo o in una nuova relazione. Può anche seguire una vacanza vera. Annota se eri curioso o smarrito."],
+        ["Cosa significa sognare un viaggio che non comincia mai?", "Fare la valigia all'infinito, cercare il biglietto o restare sul binario si lega spesso a un progetto che non riesci ad avviare. Il sogno può riprendere un'esitazione, un ostacolo pratico o la paura di ciò che aspetta all'arrivo. Chiediti cosa ti trattiene davvero dal partire."],
+        ["Cosa significa sognare di viaggiare con la famiglia?", "Viaggiare con la famiglia sposta tutto il gruppo: chi decide la strada, chi resta indietro, chi litiga sul sedile dietro. Il sogno può accompagnare una vacanza da organizzare, un trasloco o un cambiamento che tocca tutti. Guarda quale posto avevi nel veicolo."]
+      ],
+      "p": [
+        "<strong>Il binario si allontana, hai in tasca un biglietto di cui non riesci a leggere la destinazione, e il paesaggio comincia a scorrere.</strong> Un viaggio in sogno viene spesso associato a un cambiamento in corso, alla voglia di altrove e alla direzione che prende una vita. È un'associazione frequente, non una regola. Una vacanza da prenotare, il rientro a casa per le feste, un'offerta di lavoro in un'altra città, un documentario visto la sera prima o la semplice stanchezza della routine bastano a metterti in cammino.",
+        "<strong>Partivi di tua volontà, e sapevi dove stavi andando?</strong> Viaggiare in un altro paese mette in gioco l'ignoto e la tua capacità di cavartela. Il treno segue i binari e un orario: la strada è tracciata e tu sei un passeggero. L'aereo va veloce e in alto, con tutta la fiducia che richiede. Viaggiare con la famiglia sposta tutto il gruppo e le sue tensioni. Un viaggio che non comincia mai si lega a un progetto che non riesci ad avviare. L'autobus aggiunge le fermate, la lentezza e gli sconosciuti seduti accanto. Nessuna di queste scene prevede una partenza o un incidente.",
+        "<strong>Il viaggio, non solo il mezzo di trasporto:</strong> il [[s:train|treno]], l'[[s:plane|aereo]] o la macchina parlano del modo di avanzare; il viaggio parla del perché parti e di ciò che lasci. La [[s:suitcase|valigia]] concentra la scena su ciò che porti con te, e l'[[s:airport|aeroporto]] sull'attesa e sui controlli prima di partire. Il [[s:passport|passaporto]] pone la domanda del diritto di passare. E un viaggio in cui finisci per [[s:lost|perderti]] parla più di mancanza di riferimenti che di cambiamento. Sono piste da confrontare con la tua vita di adesso, non previsioni."
+      ],
+      "variations": [
+        ["Viaggiare in un altro paese", "Capivi la lingua, ed eri curioso o smarrito? Un paese straniero mette in gioco l'ignoto e la capacità di cavartela. Il sogno torna spesso quando entri in un ambiente nuovo, in un nuovo ruolo o in una relazione. Può anche seguire una vacanza vera. Cosa cercavi lì?"],
+        ["Viaggiare in treno", "Eri seduto nel senso di marcia, e conoscevi la tua fermata? Il treno segue i binari e un orario: la strada è tracciata e tu sei un passeggero. Il sogno può accompagnare un periodo in cui le cose vanno avanti senza che tu tenga i comandi. Chi c'era nel vagone?"],
+        ["Viaggiare con la famiglia", "Chi decideva la strada, e dov'eri seduto? Viaggiare con la famiglia sposta tutto il gruppo e le sue abitudini. Il sogno può accompagnare una vacanza da organizzare, un trasloco o un cambiamento che tocca tutti. Mancava qualcuno nel veicolo?"],
+        ["Viaggiare in aereo", "Eri sereno, o aspettavi ogni scossone? L'aereo va veloce, in alto, e chiede di affidarsi ad altri. Il sogno può accompagnare un grande cambiamento, un'ambizione o la paura di non controllare nulla. Arriva anche prima di un volo vero. Sapevi dove saresti atterrato?"],
+        ["Un viaggio che non comincia mai", "Cosa ti tratteneva: la valigia, il biglietto, l'orario? Preparare all'infinito o restare sul binario si lega spesso a un progetto che non riesci ad avviare. Il sogno può riprendere un'esitazione o la paura di ciò che aspetta all'arrivo. Chi partiva senza di te?"],
+        ["Viaggiare in autobus o in pullman", "Il tragitto ti sembrava lungo, e conoscevi gli altri passeggeri? L'autobus aggiunge le fermate, la lentezza e il dipendere da un autista. Il sogno può accompagnare un avanzare in gruppo, più lento di quanto vorresti. Hai saltato la tua fermata?"]
+      ]
+    },
+    "pt": {
+      "slug": "viagem",
+      "name": "Viagem",
+      "seoTitle": "viagem, viajar para outro país, de trem ou em família",
+      "documentTitle": "Sonhar com viagem: outro país, trem ou família",
+      "documentMetaDescription": "Sonhou com viagem, que viajava para outro país, de trem, de avião ou com a família? Veja o que a cena pode dizer sobre uma mudança em andamento.",
+      "shortDescription": "Uma viagem em sonho é uma plataforma, uma passagem no bolso, uma paisagem que corre e uma chegada que nem sempre é a planejada. Ela costuma ser associada a uma mudança em andamento, à vontade de estar em outro lugar e ao rumo que a vida toma. Observe primeiro se você partia, estava a caminho ou não conseguia sair.",
+      "askYourself": [
+        "Eu partia por vontade própria, ou estava sendo levado?",
+        "Eu sabia para onde ia, e quem viajava comigo?",
+        "O que está mudando na minha vida, ou o que eu gostaria de deixar para trás?"
+      ],
+      "faq": [
+        ["O que significa sonhar com viagem?", "Uma viagem costuma ser associada a uma mudança em andamento, à vontade de estar em outro lugar e ao rumo que a vida toma. A cena pode acompanhar uma partida real, uma decisão a tomar ou o cansaço da rotina. Ela não anuncia viagem: observe quem escolhia o destino e como você se sentia no caminho."],
+        ["Por que sonhei que viajava para outro país?", "Um país estrangeiro põe em jogo o desconhecido: uma língua que você não fala, regras que você não conhece. O sonho volta com frequência quando você entra em um ambiente novo, um cargo novo ou um relacionamento novo. Ele também pode vir depois de férias de verdade. Anote se você estava curioso ou perdido."],
+        ["O que significa sonhar com uma viagem que nunca começa?", "Fazer a mala sem parar, procurar a passagem ou ficar na plataforma costuma se ligar a um projeto que você não consegue tirar do papel. O sonho pode fazer eco a uma hesitação, a um obstáculo prático ou ao medo do que espera na chegada. Pergunte-se o que de fato segura você."],
+        ["O que significa sonhar que viajo com a família?", "Viajar em família desloca o grupo inteiro: quem decide o caminho, quem atrasa, quem briga no banco de trás. O sonho pode acompanhar férias para organizar, uma mudança de casa ou uma mudança que atinge todo mundo. Observe que lugar você ocupava no veículo."]
+      ],
+      "p": [
+        "<strong>A plataforma vai ficando para trás, você tem no bolso uma passagem cujo destino não consegue ler, e a paisagem começa a correr.</strong> Uma viagem em sonho costuma ser associada a uma mudança em andamento, à vontade de estar em outro lugar e ao rumo que a vida toma. É uma associação frequente, não uma regra. Férias para reservar, a volta para casa nas festas, uma proposta de emprego em outra cidade, um documentário visto na véspera ou o simples cansaço da rotina bastam para colocar você na estrada.",
+        "<strong>Você partia por vontade própria, e sabia para onde ia?</strong> Viajar para outro país põe em jogo o desconhecido e a sua capacidade de se virar nele. O trem segue trilhos e um horário: o caminho está traçado e você é passageiro. O avião vai rápido e alto, com toda a confiança que isso pede. Viajar em família desloca o grupo inteiro e as suas tensões. Uma viagem que nunca começa se liga a um projeto que você não consegue tirar do papel. O ônibus acrescenta as paradas, a lentidão e os desconhecidos no banco ao lado. Nenhuma dessas cenas prevê partida ou acidente.",
+        "<strong>A viagem, não só o meio de transporte:</strong> o trem, o avião ou o carro falam do jeito de avançar; a viagem fala do motivo da partida e do que você deixa. A mala concentra a cena no que você leva, e o aeroporto na espera e nas conferências antes de embarcar. O passaporte levanta a pergunta do direito de passar. E uma viagem em que você se perde fala mais de falta de referência do que de mudança de verdade. São pistas para comparar com a sua vida de agora, não previsões."
+      ],
+      "variations": [
+        ["Viajar para outro país", "Você entendia a língua, e estava curioso ou perdido? Um país estrangeiro põe em jogo o desconhecido e a capacidade de se virar. O sonho volta com frequência quando você entra em um ambiente novo, um cargo novo ou um relacionamento. Ele também pode vir depois de férias de verdade. O que você procurava lá?"],
+        ["Viajar de trem", "Você estava sentado de frente, e conhecia a sua parada? O trem segue trilhos e um horário: o caminho está traçado e você é passageiro. O sonho pode acompanhar uma fase em que as coisas avançam sem você estar no comando. Quem estava no vagão?"],
+        ["Viajar com a família", "Quem decidia o caminho, e onde você estava sentado? Viajar em família desloca o grupo inteiro e os seus hábitos. O sonho pode acompanhar férias para organizar, uma mudança de casa ou uma mudança que atinge todo mundo. Faltava alguém no veículo?"],
+        ["Viajar de avião", "Você estava tranquilo, ou atento a cada sacudida? O avião vai rápido, alto, e pede que você confie em outras pessoas. O sonho pode acompanhar uma grande mudança, uma ambição ou o medo de não controlar nada. Ele também vem antes de um voo de verdade. Você sabia onde ia pousar?"],
+        ["Uma viagem que nunca começa", "O que segurava você: a mala, a passagem, o horário? Preparar sem parar ou ficar na plataforma costuma se ligar a um projeto que você não consegue tirar do papel. O sonho pode fazer eco a uma hesitação ou ao medo do que espera na chegada. Quem partia sem você?"],
+        ["Viajar de ônibus", "O trajeto parecia longo, e você conhecia os outros passageiros? O ônibus acrescenta as paradas, a lentidão e o fato de depender de um motorista. O sonho pode acompanhar um avanço em grupo, mais lento do que você gostaria. Você perdeu o seu ponto?"]
+      ]
+    }
+  }
+}

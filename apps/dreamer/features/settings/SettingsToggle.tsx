@@ -18,10 +18,6 @@ type Props = {
 export function SettingsToggle({ value, onValueChange, disabled, testID }: Props) {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  // RN Web uses activeThumbColor for ON; native uses thumbColor for both states.
-  const thumbProps = Platform.OS === 'web'
-    ? { thumbColor: colors.textPrimary, activeThumbColor: colors.textOnAccentSurface }
-    : { thumbColor: value ? colors.textOnAccentSurface : colors.textPrimary };
   return (
     <View className="min-w-[72px] shrink-0 items-end gap-1">
       <Switch
@@ -30,7 +26,7 @@ export function SettingsToggle({ value, onValueChange, disabled, testID }: Props
         onValueChange={onValueChange}
         style={Platform.OS === 'web' ? WEB_SWITCH_STYLE : SWITCH_STYLE}
         testID={testID}
-        {...thumbProps}
+        thumbColor={value ? colors.textOnAccentSurface : colors.textPrimary}
         trackColor={{ false: colors.divider, true: colors.accent }}
         value={value}
       />

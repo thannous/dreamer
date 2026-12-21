@@ -1,0 +1,92 @@
+diff --git a/node_modules/expo/build/dom/webview-wrapper.js b/node_modules/expo/build/dom/webview-wrapper.js
+index 02f713b75..7d6d6b8e3 100644
+--- a/node_modules/expo/build/dom/webview-wrapper.js
++++ b/node_modules/expo/build/dom/webview-wrapper.js
+@@ -5,5 +5,5 @@
+ // iOS https://github.com/expo/expo/blob/main/packages/%40expo/log-box/ios/ExpoLogBoxWebViewWrapper.swift
+ import React from 'react';
+-import { AppState } from 'react-native';
++import { AppState, Platform } from 'react-native';
+ import { getBaseURL } from './base';
+ import { _emitGlobalEvent } from './global-events';
+@@ -50,5 +50,11 @@
+     const { debugZeroHeightStyle, debugOnLayout } = useDebugZeroHeight(dom);
+     const emit = React.useCallback((detail)=>{
+-        webviewRef.current?.injectJavaScript(getInjectEventScript(detail));
++        const view = webviewRef.current;
++        if (!view) return;
++        // The native command can finish after this particular view has been removed.
++        void Promise.resolve(view.injectJavaScript(getInjectEventScript(detail))).catch((error) => {
++          if (error?.code === 'ERR_VIEW_NOT_FOUND' && webviewRef.current !== view) return;
++          console.error(error);
++        });
+     }, [
+         webviewRef
+@@ -70,6 +76,9 @@
+     // `injectedJavaScriptObject` changes.
+     const initialPropsRef = React.useRef(smartActions);
++    const domReadyRef = React.useRef(false);
+     // When the `marshalProps` change, emit them to the webview.
+     React.useEffect(()=>{
++        // Initial props are embedded. DOM_READY replays updates once iOS can resolve the native tag.
++        if (Platform.OS === 'ios' && useExpoDOMWebView && !domReadyRef.current) return;
+         emit({
+             type: '$$props',
+@@ -78,5 +87,6 @@
+     }, [
+         emit,
+-        smartActions
++        smartActions,
++        useExpoDOMWebView
+     ]);
+     return /*#__PURE__*/ React.createElement(webView, {
+@@ -155,4 +165,5 @@
+             }
+             if (type === DOM_READY) {
++                domReadyRef.current = true;
+                 // Re-send the props the DOM side missed while the WebView was loading.
+                 emit({
+diff --git a/node_modules/expo/src/dom/webview-wrapper.tsx b/node_modules/expo/src/dom/webview-wrapper.tsx
+index c9d79a41e..caefde371 100644
+--- a/node_modules/expo/src/dom/webview-wrapper.tsx
++++ b/node_modules/expo/src/dom/webview-wrapper.tsx
+@@ -5,5 +5,5 @@
+ // iOS https://github.com/expo/expo/blob/main/packages/%40expo/log-box/ios/ExpoLogBoxWebViewWrapper.swift
+ import React from 'react';
+-import { AppState } from 'react-native';
++import { AppState, Platform } from 'react-native';
+
+ import { getBaseURL } from './base';
+@@ -82,5 +82,11 @@
+   const emit = React.useCallback(
+     (detail: BridgeMessage<any>) => {
+-      webviewRef.current?.injectJavaScript(getInjectEventScript(detail));
++      const view = webviewRef.current;
++      if (!view) return;
++      // The native command can finish after this particular view has been removed.
++      void Promise.resolve(view.injectJavaScript(getInjectEventScript(detail))).catch((error) => {
++        if (error?.code === 'ERR_VIEW_NOT_FOUND' && webviewRef.current !== view) return;
++        console.error(error);
++      });
+     },
+     [webviewRef]
+@@ -108,9 +114,12 @@
+   // `injectedJavaScriptObject` changes.
+   const initialPropsRef = React.useRef(smartActions);
++  const domReadyRef = React.useRef(false);
+
+   // When the `marshalProps` change, emit them to the webview.
+   React.useEffect(() => {
++    // Initial props are embedded. DOM_READY replays updates once iOS can resolve the native tag.
++    if (Platform.OS === 'ios' && useExpoDOMWebView && !domReadyRef.current) return;
+     emit({ type: '$$props', data: smartActions });
+-  }, [emit, smartActions]);
++  }, [emit, smartActions, useExpoDOMWebView]);
+
+   return React.createElement(webView, {
+@@ -180,4 +189,5 @@
+
+       if (type === DOM_READY) {
++        domReadyRef.current = true;
+         // Re-send the props the DOM side missed while the WebView was loading.
+         emit({ type: '$$props', data: smartActions });

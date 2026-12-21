@@ -1,7 +1,7 @@
 {
   "snake": {
     "slug": "serpent",
-    "caveat": "Ce sont des associations fréquentes, pas des règles",
+    "caveat": null,
     "scenes": [
       {
         "id": "morsure",
@@ -458,7 +458,7 @@
   },
   "house": {
     "slug": "maison",
-    "caveat": "Ce sont des pistes à confronter à votre vie actuelle",
+    "caveat": null,
     "scenes": [
       {
         "id": "inconnue",
@@ -614,7 +614,7 @@
   },
   "falling": {
     "slug": "chute",
-    "caveat": "Un rêve de chute ne prédit ni accident ni échec",
+    "caveat": null,
     "scenes": [
       {
         "id": "hauteur",
@@ -46626,6 +46626,5834 @@
           "blend": "screen"
         }
       ]
+    }
+  },
+  "christmas": {
+    "slug": "noel",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "a-decorated-christmas-tree",
+        "variation": "Un sapin de Noël décoré"
+      },
+      {
+        "id": "christmas-with-a-loved-one-who-has-died",
+        "variation": "Noël avec un proche disparu"
+      },
+      {
+        "id": "christmas-out-of-season",
+        "variation": "Noël hors saison"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.34,
+              "at": [
+                0.61,
+                0.26
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.034,
+              0.15
+            ],
+            "dur": 11,
+            "op": [
+              0.16,
+              0.33
+            ],
+            "depth": [
+              -0.009,
+              -0.025
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.19,
+              "at": [
+                0.84,
+                0.42
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.7,
+            "op": [
+              0.09,
+              0.39
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.54,
+              "at": [
+                0.52,
+                0.27
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.034,
+              0.15
+            ],
+            "dur": 11,
+            "op": [
+              0.16,
+              0.33
+            ],
+            "depth": [
+              -0.009,
+              -0.025
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.772,
+                0.406
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.7,
+            "op": [
+              0.09,
+              0.39
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.38,
+            "at": [
+              0.49,
+              0.31
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.034,
+            0.15
+          ],
+          "dur": 11,
+          "op": [
+            0.16,
+            0.33
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.25,
+            "at": [
+              0.72,
+              0.47
+            ]
+          },
+          "motion": "pulse",
+          "dur": 4.7,
+          "op": [
+            0.09,
+            0.39
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.33,
+            "at": [
+              0.84,
+              0.22
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.034,
+            0.15
+          ],
+          "dur": 11,
+          "op": [
+            0.176,
+            0.363
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.21,
+            "at": [
+              0.57,
+              0.45
+            ]
+          },
+          "motion": "pulse",
+          "dur": 4.7,
+          "op": [
+            0.099,
+            0.429
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "christmas-with-a-loved-one-who-has-died": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.26,
+              "at": [
+                0.84,
+                0.19
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.034,
+              0.15
+            ],
+            "dur": 11,
+            "op": [
+              0.176,
+              0.363
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.2,
+              "at": [
+                0.48,
+                0.32
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.7,
+            "op": [
+              0.099,
+              0.429
+            ],
+            "blend": "screen"
+          }
+        ],
+        "christmas-out-of-season": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.285,
+                0.6
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.034,
+              0.15
+            ],
+            "dur": 11,
+            "op": [
+              0.176,
+              0.363
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.32,
+              "at": [
+                0.5,
+                0.5
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.7,
+            "op": [
+              0.099,
+              0.429
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "party": {
+    "slug": "fete",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "a-party-full-of-strangers",
+        "variation": "Une fête pleine d'inconnus"
+      },
+      {
+        "id": "a-birthday-party",
+        "variation": "Une fête d'anniversaire"
+      },
+      {
+        "id": "nobody-comes-to-your-party",
+        "variation": "Personne ne vient à votre fête"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.62,
+              "at": [
+                0.67,
+                0.37
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.061,
+              0.16
+            ],
+            "dur": 14,
+            "op": [
+              0.14,
+              0.29
+            ],
+            "depth": [
+              0.034,
+              -0.108
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.4,
+              "at": [
+                0.7,
+                0.16
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.7,
+            "op": [
+              0.07,
+              0.29
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.79,
+              "at": [
+                0.62,
+                0.29
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.061,
+              0.16
+            ],
+            "dur": 14,
+            "op": [
+              0.14,
+              0.29
+            ],
+            "depth": [
+              0.034,
+              -0.108
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.61,
+              "at": [
+                0.67,
+                0.24
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.7,
+            "op": [
+              0.07,
+              0.29
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.66,
+            "at": [
+              0.58,
+              0.39
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.061,
+            0.16
+          ],
+          "dur": 14,
+          "op": [
+            0.14,
+            0.29
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.51,
+            "at": [
+              0.61,
+              0.29
+            ]
+          },
+          "motion": "pulse",
+          "dur": 7.7,
+          "op": [
+            0.07,
+            0.29
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.69,
+            "at": [
+              0.51,
+              0.28
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.061,
+            0.16
+          ],
+          "dur": 14,
+          "op": [
+            0.154,
+            0.319
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.43,
+            "at": [
+              0.55,
+              0.14
+            ]
+          },
+          "motion": "pulse",
+          "dur": 7.7,
+          "op": [
+            0.077,
+            0.319
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "a-birthday-party": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.54,
+              "at": [
+                0.45,
+                0.31
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.061,
+              0.16
+            ],
+            "dur": 14,
+            "op": [
+              0.154,
+              0.319
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.47,
+                0.39
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.7,
+            "op": [
+              0.077,
+              0.319
+            ],
+            "blend": "screen"
+          }
+        ],
+        "nobody-comes-to-your-party": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.39,
+              "at": [
+                0.3,
+                0.35
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.061,
+              0.16
+            ],
+            "dur": 14,
+            "op": [
+              0.154,
+              0.319
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.24,
+              "at": [
+                0.57,
+                0.54
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.7,
+            "op": [
+              0.077,
+              0.319
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "family": {
+    "slug": "repas-de-famille",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "a-family-meal-around-one-table",
+        "variation": "Un repas de famille autour d'une table"
+      },
+      {
+        "id": "a-relative-who-has-died-sits-at-the-table",
+        "variation": "Un proche décédé assis à table"
+      },
+      {
+        "id": "an-argument-during-the-family-meal",
+        "variation": "Une dispute pendant le repas"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.1,
+              "at": [
+                0.583,
+                0.259
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.2,
+            "op": [
+              0.09,
+              0.41
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.22,
+              "at": [
+                0.66,
+                0.38
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.032,
+              -0.14
+            ],
+            "dur": 9,
+            "op": [
+              0.08,
+              0.23
+            ],
+            "depth": [
+              0.017,
+              -0.049
+            ],
+            "copies": 2
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.16,
+              "at": [
+                0.746,
+                0.34
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.2,
+            "op": [
+              0.09,
+              0.41
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.34,
+              "at": [
+                0.58,
+                0.34
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.032,
+              -0.14
+            ],
+            "dur": 9,
+            "op": [
+              0.08,
+              0.23
+            ],
+            "depth": [
+              0.017,
+              -0.049
+            ],
+            "copies": 2
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.12,
+            "at": [
+              0.58,
+              0.41
+            ]
+          },
+          "motion": "pulse",
+          "dur": 3.2,
+          "op": [
+            0.09,
+            0.41
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.3,
+            "at": [
+              0.65,
+              0.41
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.032,
+            -0.14
+          ],
+          "dur": 9,
+          "op": [
+            0.08,
+            0.23
+          ],
+          "copies": 2
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.17,
+            "at": [
+              0.82,
+              0.44
+            ]
+          },
+          "motion": "pulse",
+          "dur": 3.2,
+          "op": [
+            0.099,
+            0.451
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.29,
+            "at": [
+              0.56,
+              0.22
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.032,
+            -0.14
+          ],
+          "dur": 9,
+          "op": [
+            0.088,
+            0.253
+          ],
+          "copies": 2
+        }
+      ],
+      "scenes": {
+        "a-relative-who-has-died-sits-at-the-table": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.12,
+              "at": [
+                0.043,
+                0.26
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.2,
+            "op": [
+              0.099,
+              0.451
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.22,
+              "at": [
+                0.29,
+                0.49
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.032,
+              -0.14
+            ],
+            "dur": 9,
+            "op": [
+              0.088,
+              0.253
+            ],
+            "copies": 2
+          }
+        ],
+        "an-argument-during-the-family-meal": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.13,
+              "at": [
+                0.518,
+                0.435
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.2,
+            "op": [
+              0.099,
+              0.451
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.24,
+              "at": [
+                0.64,
+                0.53
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.032,
+              -0.14
+            ],
+            "dur": 9,
+            "op": [
+              0.088,
+              0.253
+            ],
+            "copies": 2
+          }
+        ]
+      }
+    }
+  },
+  "fireworks": {
+    "slug": "feu-d-artifice",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "fireworks-in-the-night-sky",
+        "variation": "Un feu d'artifice dans le ciel"
+      },
+      {
+        "id": "fireworks-going-off-inside-the-house",
+        "variation": "Un feu d'artifice dans la maison"
+      },
+      {
+        "id": "fireworks-falling-on-you",
+        "variation": "Un feu d'artifice qui vous retombe dessus"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.49,
+              "at": [
+                0.73,
+                0.3
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.012,
+              0.12
+            ],
+            "dur": 9.4,
+            "op": [
+              0.15,
+              0.35
+            ],
+            "depth": [
+              0.011,
+              -0.051
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.25,
+              "at": [
+                0.55,
+                0.73
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.3,
+            "op": [
+              0.14,
+              0.43
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.66,
+              "at": [
+                0.65,
+                0.33
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.012,
+              0.12
+            ],
+            "dur": 9.4,
+            "op": [
+              0.15,
+              0.35
+            ],
+            "depth": [
+              0.011,
+              -0.051
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.43,
+              "at": [
+                0.54,
+                0.51
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.3,
+            "op": [
+              0.14,
+              0.43
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.6,
+            "at": [
+              0.62,
+              0.39
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.012,
+            0.12
+          ],
+          "dur": 9.4,
+          "op": [
+            0.15,
+            0.35
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.42,
+            "at": [
+              0.48,
+              0.69
+            ]
+          },
+          "motion": "pulse",
+          "dur": 5.3,
+          "op": [
+            0.14,
+            0.43
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.49,
+            "at": [
+              0.59,
+              0.41
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.012,
+            0.12
+          ],
+          "dur": 9.4,
+          "op": [
+            0.165,
+            0.385
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.16,
+            "at": [
+              0.64,
+              0.82
+            ]
+          },
+          "motion": "pulse",
+          "dur": 5.3,
+          "op": [
+            0.154,
+            0.473
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "fireworks-going-off-inside-the-house": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.48,
+              "at": [
+                0.65,
+                0.3
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.012,
+              0.12
+            ],
+            "dur": 9.4,
+            "op": [
+              0.165,
+              0.385
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.15,
+              "at": [
+                0.6,
+                0.65
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.3,
+            "op": [
+              0.154,
+              0.473
+            ],
+            "blend": "screen"
+          }
+        ],
+        "fireworks-falling-on-you": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.62,
+              "at": [
+                0.53,
+                0.25
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.012,
+              0.12
+            ],
+            "dur": 9.4,
+            "op": [
+              0.165,
+              0.385
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.4,
+              "at": [
+                0.55,
+                0.8
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.3,
+            "op": [
+              0.154,
+              0.473
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "cake": {
+    "slug": "gateau",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "a-birthday-cake",
+        "variation": "Un gâteau d'anniversaire"
+      },
+      {
+        "id": "baking-a-cake",
+        "variation": "Préparer un gâteau"
+      },
+      {
+        "id": "a-cake-you-cannot-eat",
+        "variation": "Un gâteau qu'on ne peut pas manger"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.12,
+              "at": [
+                0.743,
+                0.32
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.7,
+            "op": [
+              0.11,
+              0.44
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.64,
+                0.31
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.065,
+              0.124
+            ],
+            "dur": 12,
+            "op": [
+              0.15,
+              0.34
+            ],
+            "depth": [
+              -0.026,
+              -0.1
+            ],
+            "copies": 2
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.21,
+              "at": [
+                0.688,
+                0.195
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.7,
+            "op": [
+              0.11,
+              0.44
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.55,
+              "at": [
+                0.55,
+                0.21
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.065,
+              0.124
+            ],
+            "dur": 12,
+            "op": [
+              0.15,
+              0.34
+            ],
+            "depth": [
+              -0.026,
+              -0.1
+            ],
+            "copies": 2
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.16,
+            "at": [
+              0.685,
+              0.2
+            ]
+          },
+          "motion": "pulse",
+          "dur": 3.7,
+          "op": [
+            0.11,
+            0.44
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.42,
+            "at": [
+              0.49,
+              0.26
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.065,
+            0.124
+          ],
+          "dur": 12,
+          "op": [
+            0.15,
+            0.34
+          ],
+          "copies": 2
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.13,
+            "at": [
+              0.503,
+              0.07
+            ]
+          },
+          "motion": "pulse",
+          "dur": 3.7,
+          "op": [
+            0.121,
+            0.484
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.35,
+            "at": [
+              0.43,
+              0.33
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.065,
+            0.124
+          ],
+          "dur": 12,
+          "op": [
+            0.165,
+            0.374
+          ],
+          "copies": 2
+        }
+      ],
+      "scenes": {
+        "baking-a-cake": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.14,
+              "at": [
+                0.79,
+                0.24
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.7,
+            "op": [
+              0.121,
+              0.484
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.34,
+              "at": [
+                0.39,
+                0.28
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.065,
+              0.124
+            ],
+            "dur": 12,
+            "op": [
+              0.165,
+              0.374
+            ],
+            "copies": 2
+          }
+        ],
+        "a-cake-you-cannot-eat": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.1,
+              "at": [
+                0.58,
+                0.28
+              ]
+            },
+            "motion": "pulse",
+            "dur": 3.7,
+            "op": [
+              0.121,
+              0.484
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.37,
+              "at": [
+                0.56,
+                0.39
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.065,
+              0.124
+            ],
+            "dur": 12,
+            "op": [
+              0.165,
+              0.374
+            ],
+            "copies": 2
+          }
+        ]
+      }
+    }
+  },
+  "alcohol": {
+    "slug": "alcool",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "being-drunk",
+        "variation": "Être ivre"
+      },
+      {
+        "id": "drinking-again-after-quitting",
+        "variation": "Reboire après avoir arrêté"
+      },
+      {
+        "id": "a-drunk-relative",
+        "variation": "Un proche ivre"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.64,
+              "at": [
+                0.4,
+                0.37
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.067,
+              0.028
+            ],
+            "dur": 13,
+            "op": [
+              0.13,
+              0.32
+            ],
+            "depth": [
+              0.012,
+              -0.038
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.25,
+              "at": [
+                0.73,
+                0.4
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.7,
+            "op": [
+              0.05,
+              0.41
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.72,
+              "at": [
+                0.52,
+                0.34
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.067,
+              0.028
+            ],
+            "dur": 13,
+            "op": [
+              0.13,
+              0.32
+            ],
+            "depth": [
+              0.012,
+              -0.038
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.32,
+              "at": [
+                0.7,
+                0.41
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.7,
+            "op": [
+              0.05,
+              0.41
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.61,
+            "at": [
+              0.44,
+              0.39
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.067,
+            0.028
+          ],
+          "dur": 13,
+          "op": [
+            0.13,
+            0.32
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.31,
+            "at": [
+              0.72,
+              0.48
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6.7,
+          "op": [
+            0.05,
+            0.41
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.44,
+            "at": [
+              0.38,
+              0.54
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.067,
+            0.028
+          ],
+          "dur": 13,
+          "op": [
+            0.143,
+            0.352
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.27,
+            "at": [
+              0.37,
+              0.57
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6.7,
+          "op": [
+            0.055,
+            0.451
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "drinking-again-after-quitting": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.48,
+              "at": [
+                0.39,
+                0.34
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.067,
+              0.028
+            ],
+            "dur": 13,
+            "op": [
+              0.143,
+              0.352
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.19,
+              "at": [
+                0.57,
+                0.48
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.7,
+            "op": [
+              0.055,
+              0.451
+            ],
+            "blend": "screen"
+          }
+        ],
+        "a-drunk-relative": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.51,
+              "at": [
+                0.6,
+                0.66
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.067,
+              0.028
+            ],
+            "dur": 13,
+            "op": [
+              0.143,
+              0.352
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.25,
+              "at": [
+                0.57,
+                0.73
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.7,
+            "op": [
+              0.055,
+              0.451
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "travel": {
+    "slug": "voyage",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "travelling-to-another-country",
+        "variation": "Voyager dans un autre pays"
+      },
+      {
+        "id": "travelling-by-train",
+        "variation": "Voyager en train"
+      },
+      {
+        "id": "travelling-with-your-family",
+        "variation": "Voyager en famille"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.57,
+              "at": [
+                0.52,
+                0.26
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.105,
+              -0.012
+            ],
+            "dur": 17,
+            "op": [
+              0.18,
+              0.43
+            ],
+            "depth": [
+              -0.009,
+              -0.027
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.79,
+                0.29
+              ]
+            },
+            "motion": "pulse",
+            "dur": 8.7,
+            "op": [
+              0.09,
+              0.47
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.81,
+              "at": [
+                0.48,
+                0.25
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.105,
+              -0.012
+            ],
+            "dur": 17,
+            "op": [
+              0.18,
+              0.43
+            ],
+            "depth": [
+              -0.009,
+              -0.027
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.4,
+              "at": [
+                0.73,
+                0.34
+              ]
+            },
+            "motion": "pulse",
+            "dur": 8.7,
+            "op": [
+              0.09,
+              0.47
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.63,
+            "at": [
+              0.5,
+              0.32
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.105,
+            -0.012
+          ],
+          "dur": 17,
+          "op": [
+            0.18,
+            0.43
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.44,
+            "at": [
+              0.74,
+              0.4
+            ]
+          },
+          "motion": "pulse",
+          "dur": 8.7,
+          "op": [
+            0.09,
+            0.47
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.45,
+            "at": [
+              0.6,
+              0.17
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.105,
+            -0.012
+          ],
+          "dur": 17,
+          "op": [
+            0.198,
+            0.473
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.38,
+            "at": [
+              0.73,
+              0.31
+            ]
+          },
+          "motion": "pulse",
+          "dur": 8.7,
+          "op": [
+            0.099,
+            0.517
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "travelling-by-train": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.44,
+              "at": [
+                0.69,
+                0.22
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.105,
+              -0.012
+            ],
+            "dur": 17,
+            "op": [
+              0.198,
+              0.473
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.26,
+              "at": [
+                0.74,
+                0.39
+              ]
+            },
+            "motion": "pulse",
+            "dur": 8.7,
+            "op": [
+              0.099,
+              0.517
+            ],
+            "blend": "screen"
+          }
+        ],
+        "travelling-with-your-family": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.42,
+              "at": [
+                0.46,
+                0.17
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.105,
+              -0.012
+            ],
+            "dur": 17,
+            "op": [
+              0.198,
+              0.473
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.48,
+              "at": [
+                0.52,
+                0.37
+              ]
+            },
+            "motion": "pulse",
+            "dur": 8.7,
+            "op": [
+              0.099,
+              0.517
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "dancing": {
+    "slug": "danser",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "dancing-with-someone",
+        "variation": "Danser avec quelqu'un"
+      },
+      {
+        "id": "dancing-alone",
+        "variation": "Danser seul"
+      },
+      {
+        "id": "dancing-with-someone-who-has-died",
+        "variation": "Danser avec un proche décédé"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.51,
+              "at": [
+                0.64,
+                0.65
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.07,
+              -0.038
+            ],
+            "dur": 8.6,
+            "op": [
+              0.15,
+              0.38
+            ],
+            "depth": [
+              0.029,
+              -0.107
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.42,
+              "at": [
+                0.74,
+                0.32
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.06,
+              -0.072
+            ],
+            "dur": 12.1,
+            "op": [
+              0.12,
+              0.29
+            ],
+            "depth": [
+              -0.011,
+              -0.037
+            ],
+            "copies": 2
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.79,
+              "at": [
+                0.56,
+                0.46
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.07,
+              -0.038
+            ],
+            "dur": 8.6,
+            "op": [
+              0.15,
+              0.38
+            ],
+            "depth": [
+              0.029,
+              -0.107
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.64,
+              "at": [
+                0.66,
+                0.31
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.06,
+              -0.072
+            ],
+            "dur": 12.1,
+            "op": [
+              0.12,
+              0.29
+            ],
+            "depth": [
+              -0.011,
+              -0.037
+            ],
+            "copies": 2
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.68,
+            "at": [
+              0.55,
+              0.67
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.07,
+            -0.038
+          ],
+          "dur": 8.6,
+          "op": [
+            0.15,
+            0.38
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.49,
+            "at": [
+              0.66,
+              0.36
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.06,
+            -0.072
+          ],
+          "dur": 12.1,
+          "op": [
+            0.12,
+            0.29
+          ],
+          "copies": 2
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.43,
+            "at": [
+              0.6,
+              0.68
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.07,
+            -0.038
+          ],
+          "dur": 8.6,
+          "op": [
+            0.165,
+            0.418
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.48,
+            "at": [
+              0.45,
+              0.38
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.06,
+            -0.072
+          ],
+          "dur": 12.1,
+          "op": [
+            0.132,
+            0.319
+          ],
+          "copies": 2
+        }
+      ],
+      "scenes": {
+        "dancing-alone": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.43,
+              "at": [
+                0.37,
+                0.62
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.07,
+              -0.038
+            ],
+            "dur": 8.6,
+            "op": [
+              0.165,
+              0.418
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.49,
+              "at": [
+                0.63,
+                0.38
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.06,
+              -0.072
+            ],
+            "dur": 12.1,
+            "op": [
+              0.132,
+              0.319
+            ],
+            "copies": 2
+          }
+        ],
+        "dancing-with-someone-who-has-died": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.45,
+              "at": [
+                0.6,
+                0.7
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.07,
+              -0.038
+            ],
+            "dur": 8.6,
+            "op": [
+              0.165,
+              0.418
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.46,
+              "at": [
+                0.67,
+                0.35
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.06,
+              -0.072
+            ],
+            "dur": 12.1,
+            "op": [
+              0.132,
+              0.319
+            ],
+            "copies": 2
+          }
+        ]
+      }
+    }
+  },
+  "lottery": {
+    "slug": "gagner-au-loto",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "winning-the-jackpot",
+        "variation": "Gagner le gros lot"
+      },
+      {
+        "id": "dreaming-of-the-winning-numbers",
+        "variation": "Rêver des numéros gagnants"
+      },
+      {
+        "id": "someone-else-wins",
+        "variation": "Quelqu'un d'autre gagne"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.43,
+              "at": [
+                0.62,
+                0.4
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.03,
+              0.13
+            ],
+            "dur": 11.9,
+            "op": [
+              0.09,
+              0.31
+            ],
+            "depth": [
+              0.014,
+              -0.052
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.25,
+              "at": [
+                0.43,
+                0.31
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.036,
+              -0.104
+            ],
+            "dur": 10,
+            "op": [
+              0.42,
+              0.71
+            ],
+            "depth": [
+              -0.03,
+              -0.112
+            ]
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.69,
+              "at": [
+                0.57,
+                0.33
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.03,
+              0.13
+            ],
+            "dur": 11.9,
+            "op": [
+              0.09,
+              0.31
+            ],
+            "depth": [
+              0.014,
+              -0.052
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.38,
+              "at": [
+                0.32,
+                0.41
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.036,
+              -0.104
+            ],
+            "dur": 10,
+            "op": [
+              0.42,
+              0.71
+            ],
+            "depth": [
+              -0.03,
+              -0.112
+            ]
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.65,
+            "at": [
+              0.58,
+              0.39
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.03,
+            0.13
+          ],
+          "dur": 11.9,
+          "op": [
+            0.09,
+            0.31
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.3,
+            "at": [
+              0.41,
+              0.37
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.036,
+            -0.104
+          ],
+          "dur": 10,
+          "op": [
+            0.42,
+            0.71
+          ]
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.48,
+            "at": [
+              0.57,
+              0.29
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.03,
+            0.13
+          ],
+          "dur": 11.9,
+          "op": [
+            0.099,
+            0.341
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.27,
+            "at": [
+              0.18,
+              0.78
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.036,
+            -0.104
+          ],
+          "dur": 10,
+          "op": [
+            0.462,
+            0.781
+          ]
+        }
+      ],
+      "scenes": {
+        "dreaming-of-the-winning-numbers": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.57,
+              "at": [
+                0.54,
+                0.25
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.03,
+              0.13
+            ],
+            "dur": 11.9,
+            "op": [
+              0.099,
+              0.341
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.63,
+                0.25
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.036,
+              -0.104
+            ],
+            "dur": 10,
+            "op": [
+              0.462,
+              0.781
+            ]
+          }
+        ],
+        "someone-else-wins": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.48,
+              "at": [
+                0.37,
+                0.32
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.03,
+              0.13
+            ],
+            "dur": 11.9,
+            "op": [
+              0.099,
+              0.341
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.19,
+              "at": [
+                0.74,
+                0.47
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.036,
+              -0.104
+            ],
+            "dur": 10,
+            "op": [
+              0.462,
+              0.781
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "jewelry": {
+    "slug": "bijoux",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "gold-jewellery",
+        "variation": "Des bijoux en or"
+      },
+      {
+        "id": "losing-a-piece-of-jewellery",
+        "variation": "Perdre un bijou"
+      },
+      {
+        "id": "finding-jewellery",
+        "variation": "Trouver des bijoux"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.65,
+                0.53
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.8,
+            "op": [
+              0.12,
+              0.58
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.33,
+              "at": [
+                0.63,
+                0.22
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.125,
+              -0.018
+            ],
+            "dur": 14,
+            "op": [
+              0.08,
+              0.24
+            ],
+            "depth": [
+              0.006,
+              -0.023
+            ]
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.45,
+              "at": [
+                0.6,
+                0.47
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.8,
+            "op": [
+              0.12,
+              0.58
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.47,
+              "at": [
+                0.63,
+                0.26
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.125,
+              -0.018
+            ],
+            "dur": 14,
+            "op": [
+              0.08,
+              0.24
+            ],
+            "depth": [
+              0.006,
+              -0.023
+            ]
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.43,
+            "at": [
+              0.56,
+              0.55
+            ]
+          },
+          "motion": "pulse",
+          "dur": 4.8,
+          "op": [
+            0.12,
+            0.58
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.33,
+            "at": [
+              0.59,
+              0.25
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.125,
+            -0.018
+          ],
+          "dur": 14,
+          "op": [
+            0.08,
+            0.24
+          ]
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.43,
+            "at": [
+              0.51,
+              0.4
+            ]
+          },
+          "motion": "pulse",
+          "dur": 4.8,
+          "op": [
+            0.132,
+            0.638
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.35,
+            "at": [
+              0.62,
+              0.47
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.125,
+            -0.018
+          ],
+          "dur": 14,
+          "op": [
+            0.088,
+            0.264
+          ]
+        }
+      ],
+      "scenes": {
+        "losing-a-piece-of-jewellery": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.32,
+              "at": [
+                0.35,
+                0.7
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.8,
+            "op": [
+              0.132,
+              0.638
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.75,
+                0.71
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.125,
+              -0.018
+            ],
+            "dur": 14,
+            "op": [
+              0.088,
+              0.264
+            ]
+          }
+        ],
+        "finding-jewellery": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.31,
+              "at": [
+                0.58,
+                0.68
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.8,
+            "op": [
+              0.132,
+              0.638
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.76,
+                0.33
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.125,
+              -0.018
+            ],
+            "dur": 14,
+            "op": [
+              0.088,
+              0.264
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "urinating": {
+    "slug": "uriner",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "urinating-in-public",
+        "variation": "Uriner en public"
+      },
+      {
+        "id": "wetting-the-bed",
+        "variation": "Faire pipi au lit"
+      },
+      {
+        "id": "being-unable-to-stop",
+        "variation": "Ne plus pouvoir s'arrêter"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.41,
+              "at": [
+                0.65,
+                0.78
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.2,
+            "op": [
+              0.11,
+              0.49
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.59,
+              "at": [
+                0.33,
+                0.51
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.092,
+              0.007
+            ],
+            "dur": 15,
+            "op": [
+              0.16,
+              0.36
+            ],
+            "depth": [
+              0.011,
+              -0.034
+            ]
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.63,
+              "at": [
+                0.59,
+                0.56
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.2,
+            "op": [
+              0.11,
+              0.49
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.76,
+              "at": [
+                0.38,
+                0.43
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.092,
+              0.007
+            ],
+            "dur": 15,
+            "op": [
+              0.16,
+              0.36
+            ],
+            "depth": [
+              0.011,
+              -0.034
+            ]
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.55,
+            "at": [
+              0.58,
+              0.69
+            ]
+          },
+          "motion": "pulse",
+          "dur": 7.2,
+          "op": [
+            0.11,
+            0.49
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.57,
+            "at": [
+              0.33,
+              0.48
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.092,
+            0.007
+          ],
+          "dur": 15,
+          "op": [
+            0.16,
+            0.36
+          ]
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.49,
+            "at": [
+              0.65,
+              0.79
+            ]
+          },
+          "motion": "pulse",
+          "dur": 7.2,
+          "op": [
+            0.121,
+            0.539
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.56,
+            "at": [
+              0.41,
+              0.53
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.092,
+            0.007
+          ],
+          "dur": 15,
+          "op": [
+            0.176,
+            0.396
+          ]
+        }
+      ],
+      "scenes": {
+        "wetting-the-bed": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.23,
+              "at": [
+                0.81,
+                0.83
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.2,
+            "op": [
+              0.121,
+              0.539
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.52,
+              "at": [
+                0.42,
+                0.38
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.092,
+              0.007
+            ],
+            "dur": 15,
+            "op": [
+              0.176,
+              0.396
+            ]
+          }
+        ],
+        "being-unable-to-stop": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.42,
+              "at": [
+                0.61,
+                0.82
+              ]
+            },
+            "motion": "pulse",
+            "dur": 7.2,
+            "op": [
+              0.121,
+              0.539
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.4,
+              "at": [
+                0.72,
+                0.48
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.092,
+              0.007
+            ],
+            "dur": 15,
+            "op": [
+              0.176,
+              0.396
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "eggs": {
+    "slug": "oeufs",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "broken-eggs",
+        "variation": "Des œufs cassés"
+      },
+      {
+        "id": "eggs-in-a-nest",
+        "variation": "Des œufs dans un nid"
+      },
+      {
+        "id": "eggs-hatching",
+        "variation": "Des œufs qui éclosent"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.19,
+              "at": [
+                0.75,
+                0.45
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6,
+            "op": [
+              0.12,
+              0.47
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.33,
+              "at": [
+                0.57,
+                0.38
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.056,
+              -0.045
+            ],
+            "dur": 13,
+            "op": [
+              0.11,
+              0.28
+            ],
+            "depth": [
+              0.025,
+              -0.104
+            ],
+            "copies": 2
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.33,
+              "at": [
+                0.67,
+                0.39
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6,
+            "op": [
+              0.12,
+              0.47
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.45,
+              "at": [
+                0.45,
+                0.39
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.056,
+              -0.045
+            ],
+            "dur": 13,
+            "op": [
+              0.11,
+              0.28
+            ],
+            "depth": [
+              0.025,
+              -0.104
+            ],
+            "copies": 2
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.23,
+            "at": [
+              0.61,
+              0.54
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6,
+          "op": [
+            0.12,
+            0.47
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.38,
+            "at": [
+              0.47,
+              0.45
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.056,
+            -0.045
+          ],
+          "dur": 13,
+          "op": [
+            0.11,
+            0.28
+          ],
+          "copies": 2
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.23,
+            "at": [
+              0.42,
+              0.64
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6,
+          "op": [
+            0.132,
+            0.517
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.32,
+            "at": [
+              0.26,
+              0.34
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.056,
+            -0.045
+          ],
+          "dur": 13,
+          "op": [
+            0.121,
+            0.308
+          ],
+          "copies": 2
+        }
+      ],
+      "scenes": {
+        "eggs-in-a-nest": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.21,
+              "at": [
+                0.5,
+                0.66
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6,
+            "op": [
+              0.132,
+              0.517
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.32,
+              "at": [
+                0.59,
+                0.39
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.056,
+              -0.045
+            ],
+            "dur": 13,
+            "op": [
+              0.121,
+              0.308
+            ],
+            "copies": 2
+          }
+        ],
+        "eggs-hatching": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.48,
+                0.56
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6,
+            "op": [
+              0.132,
+              0.517
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.38,
+              "at": [
+                0.71,
+                0.35
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.056,
+              -0.045
+            ],
+            "dur": 13,
+            "op": [
+              0.121,
+              0.308
+            ],
+            "copies": 2
+          }
+        ]
+      }
+    }
+  },
+  "meat": {
+    "slug": "viande",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "raw-meat",
+        "variation": "De la viande crue"
+      },
+      {
+        "id": "cooking-or-grilling-meat",
+        "variation": "Cuire ou griller de la viande"
+      },
+      {
+        "id": "buying-meat",
+        "variation": "Acheter de la viande"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.34,
+              "at": [
+                0.75,
+                0.36
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.05,
+              0
+            ],
+            "dur": 9,
+            "op": [
+              0.07,
+              0.31
+            ],
+            "depth": [
+              0.002,
+              -0.009
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.51,
+              "at": [
+                0.62,
+                0.54
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.1,
+              0.015
+            ],
+            "dur": 14,
+            "op": [
+              0.14,
+              0.38
+            ],
+            "depth": [
+              -0.019,
+              -0.059
+            ]
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.49,
+              "at": [
+                0.63,
+                0.36
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.05,
+              0
+            ],
+            "dur": 9,
+            "op": [
+              0.07,
+              0.31
+            ],
+            "depth": [
+              0.002,
+              -0.009
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.57,
+              "at": [
+                0.53,
+                0.45
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.1,
+              0.015
+            ],
+            "dur": 14,
+            "op": [
+              0.14,
+              0.38
+            ],
+            "depth": [
+              -0.019,
+              -0.059
+            ]
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.42,
+            "at": [
+              0.65,
+              0.42
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.05,
+            0
+          ],
+          "dur": 9,
+          "op": [
+            0.07,
+            0.31
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.61,
+            "at": [
+              0.51,
+              0.59
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.1,
+            0.015
+          ],
+          "dur": 14,
+          "op": [
+            0.14,
+            0.38
+          ]
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.44,
+            "at": [
+              0.66,
+              0.29
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.05,
+            0
+          ],
+          "dur": 9,
+          "op": [
+            0.077,
+            0.341
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.48,
+            "at": [
+              0.55,
+              0.43
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.1,
+            0.015
+          ],
+          "dur": 14,
+          "op": [
+            0.154,
+            0.418
+          ]
+        }
+      ],
+      "scenes": {
+        "cooking-or-grilling-meat": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.32,
+              "at": [
+                0.23,
+                0.23
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.05,
+              0
+            ],
+            "dur": 9,
+            "op": [
+              0.077,
+              0.341
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.45,
+              "at": [
+                0.58,
+                0.5
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.1,
+              0.015
+            ],
+            "dur": 14,
+            "op": [
+              0.154,
+              0.418
+            ]
+          }
+        ],
+        "buying-meat": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.41,
+              "at": [
+                0.42,
+                0.25
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.05,
+              0
+            ],
+            "dur": 9,
+            "op": [
+              0.077,
+              0.341
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.41,
+              "at": [
+                0.73,
+                0.53
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.1,
+              0.015
+            ],
+            "dur": 14,
+            "op": [
+              0.154,
+              0.418
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "insects": {
+    "slug": "insectes",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "insects-crawling-on-you",
+        "variation": "Des insectes sur le corps"
+      },
+      {
+        "id": "insects-in-the-house",
+        "variation": "Des insectes dans la maison"
+      },
+      {
+        "id": "insects-in-your-bed",
+        "variation": "Des insectes dans le lit"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.38,
+              "at": [
+                0.57,
+                0.45
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.061,
+              -0.106
+            ],
+            "dur": 8.2,
+            "op": [
+              0.28,
+              0.62
+            ],
+            "depth": [
+              0.037,
+              -0.13
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.31,
+              "at": [
+                0.69,
+                0.38
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.9,
+            "op": [
+              0.13,
+              0.55
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.65,
+              "at": [
+                0.57,
+                0.38
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.061,
+              -0.106
+            ],
+            "dur": 8.2,
+            "op": [
+              0.28,
+              0.62
+            ],
+            "depth": [
+              0.037,
+              -0.13
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.49,
+              "at": [
+                0.69,
+                0.35
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.9,
+            "op": [
+              0.13,
+              0.55
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.53,
+            "at": [
+              0.51,
+              0.41
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.061,
+            -0.106
+          ],
+          "dur": 8.2,
+          "op": [
+            0.28,
+            0.62
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.35,
+            "at": [
+              0.65,
+              0.41
+            ]
+          },
+          "motion": "pulse",
+          "dur": 4.9,
+          "op": [
+            0.13,
+            0.55
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.19,
+            "at": [
+              0.49,
+              0.49
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.061,
+            -0.106
+          ],
+          "dur": 8.2,
+          "op": [
+            0.308,
+            0.682
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.24,
+            "at": [
+              0.44,
+              0.45
+            ]
+          },
+          "motion": "pulse",
+          "dur": 4.9,
+          "op": [
+            0.143,
+            0.605
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "insects-in-the-house": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.39,
+              "at": [
+                0.63,
+                0.36
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.061,
+              -0.106
+            ],
+            "dur": 8.2,
+            "op": [
+              0.308,
+              0.682
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.26,
+              "at": [
+                0.67,
+                0.28
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.9,
+            "op": [
+              0.143,
+              0.605
+            ],
+            "blend": "screen"
+          }
+        ],
+        "insects-in-your-bed": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.21,
+              "at": [
+                0.46,
+                0.68
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.061,
+              -0.106
+            ],
+            "dur": 8.2,
+            "op": [
+              0.308,
+              0.682
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.57,
+                0.73
+              ]
+            },
+            "motion": "pulse",
+            "dur": 4.9,
+            "op": [
+              0.143,
+              0.605
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "wedding-dress": {
+    "slug": "robe-de-mariee",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "wearing-a-wedding-dress",
+        "variation": "Porter une robe de mariée"
+      },
+      {
+        "id": "a-stained-or-torn-wedding-dress",
+        "variation": "Une robe de mariée tachée ou déchirée"
+      },
+      {
+        "id": "choosing-a-wedding-dress",
+        "variation": "Choisir une robe de mariée"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.33,
+              "at": [
+                0.61,
+                0.28
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.069,
+              -0.041
+            ],
+            "dur": 12,
+            "op": [
+              0.14,
+              0.39
+            ],
+            "depth": [
+              -0.026,
+              -0.094
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.36,
+              "at": [
+                0.83,
+                0.27
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.047,
+              -0.103
+            ],
+            "dur": 15,
+            "op": [
+              0.13,
+              0.32
+            ],
+            "depth": [
+              0.011,
+              -0.04
+            ],
+            "copies": 2
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.54,
+              "at": [
+                0.43,
+                0.32
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.069,
+              -0.041
+            ],
+            "dur": 12,
+            "op": [
+              0.14,
+              0.39
+            ],
+            "depth": [
+              -0.026,
+              -0.094
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.46,
+              "at": [
+                0.76,
+                0.27
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.047,
+              -0.103
+            ],
+            "dur": 15,
+            "op": [
+              0.13,
+              0.32
+            ],
+            "depth": [
+              0.011,
+              -0.04
+            ],
+            "copies": 2
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.39,
+            "at": [
+              0.51,
+              0.36
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.069,
+            -0.041
+          ],
+          "dur": 12,
+          "op": [
+            0.14,
+            0.39
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.43,
+            "at": [
+              0.73,
+              0.34
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.047,
+            -0.103
+          ],
+          "dur": 15,
+          "op": [
+            0.13,
+            0.32
+          ],
+          "copies": 2
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.37,
+            "at": [
+              0.26,
+              0.47
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.069,
+            -0.041
+          ],
+          "dur": 12,
+          "op": [
+            0.154,
+            0.429
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.4,
+            "at": [
+              0.35,
+              0.29
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.047,
+            -0.103
+          ],
+          "dur": 15,
+          "op": [
+            0.143,
+            0.352
+          ],
+          "copies": 2
+        }
+      ],
+      "scenes": {
+        "a-stained-or-torn-wedding-dress": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.42,
+              "at": [
+                0.32,
+                0.47
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.069,
+              -0.041
+            ],
+            "dur": 12,
+            "op": [
+              0.154,
+              0.429
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.65,
+                0.48
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.047,
+              -0.103
+            ],
+            "dur": 15,
+            "op": [
+              0.143,
+              0.352
+            ],
+            "copies": 2
+          }
+        ],
+        "choosing-a-wedding-dress": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.45,
+              "at": [
+                0.69,
+                0.59
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.069,
+              -0.041
+            ],
+            "dur": 12,
+            "op": [
+              0.154,
+              0.429
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.45,
+              "at": [
+                0.54,
+                0.3
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.047,
+              -0.103
+            ],
+            "dur": 15,
+            "op": [
+              0.143,
+              0.352
+            ],
+            "copies": 2
+          }
+        ]
+      }
+    }
+  },
+  "fruit": {
+    "slug": "fruits",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "ripe-fruit",
+        "variation": "Des fruits mûrs"
+      },
+      {
+        "id": "rotten-fruit",
+        "variation": "Des fruits pourris"
+      },
+      {
+        "id": "picking-fruit-from-the-tree",
+        "variation": "Cueillir des fruits sur l'arbre"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.46,
+                0.27
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.049,
+              0.082
+            ],
+            "dur": 11,
+            "op": [
+              0.36,
+              0.71
+            ],
+            "depth": [
+              0.029,
+              -0.104
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.32,
+              "at": [
+                0.69,
+                0.34
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.2,
+            "op": [
+              0.09,
+              0.54
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.37,
+              "at": [
+                0.3,
+                0.45
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.049,
+              0.082
+            ],
+            "dur": 11,
+            "op": [
+              0.36,
+              0.71
+            ],
+            "depth": [
+              0.029,
+              -0.104
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.51,
+              "at": [
+                0.63,
+                0.39
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.2,
+            "op": [
+              0.09,
+              0.54
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.33,
+            "at": [
+              0.42,
+              0.46
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.049,
+            0.082
+          ],
+          "dur": 11,
+          "op": [
+            0.36,
+            0.71
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.38,
+            "at": [
+              0.65,
+              0.41
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6.2,
+          "op": [
+            0.09,
+            0.54
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.26,
+            "at": [
+              0.58,
+              0.23
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.049,
+            0.082
+          ],
+          "dur": 11,
+          "op": [
+            0.396,
+            0.781
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.37,
+            "at": [
+              0.65,
+              0.42
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6.2,
+          "op": [
+            0.099,
+            0.594
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "rotten-fruit": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.27,
+              "at": [
+                0.22,
+                0.23
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.049,
+              0.082
+            ],
+            "dur": 11,
+            "op": [
+              0.396,
+              0.781
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.25,
+              "at": [
+                0.46,
+                0.32
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.2,
+            "op": [
+              0.099,
+              0.594
+            ],
+            "blend": "screen"
+          }
+        ],
+        "picking-fruit-from-the-tree": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.74,
+                0.17
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.049,
+              0.082
+            ],
+            "dur": 11,
+            "op": [
+              0.396,
+              0.781
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.26,
+              "at": [
+                0.57,
+                0.15
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.2,
+            "op": [
+              0.099,
+              0.594
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "cleaning": {
+    "slug": "faire-le-menage",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "cleaning-the-house",
+        "variation": "Nettoyer la maison"
+      },
+      {
+        "id": "cleaning-someone-elses-home",
+        "variation": "Faire le ménage chez quelqu'un d'autre"
+      },
+      {
+        "id": "dirt-that-keeps-coming-back",
+        "variation": "Une saleté qui revient toujours"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.4,
+              "at": [
+                0.7,
+                0.8
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.8,
+            "op": [
+              0.14,
+              0.44
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.46,
+              "at": [
+                0.52,
+                0.49
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.042,
+              -0.13
+            ],
+            "dur": 10.7,
+            "op": [
+              0.09,
+              0.28
+            ],
+            "depth": [
+              -0.023,
+              -0.082
+            ],
+            "copies": 2
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.47,
+              "at": [
+                0.59,
+                0.54
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.8,
+            "op": [
+              0.14,
+              0.44
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.55,
+              "at": [
+                0.62,
+                0.32
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.042,
+              -0.13
+            ],
+            "dur": 10.7,
+            "op": [
+              0.09,
+              0.28
+            ],
+            "depth": [
+              -0.023,
+              -0.082
+            ],
+            "copies": 2
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.41,
+            "at": [
+              0.61,
+              0.69
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6.8,
+          "op": [
+            0.14,
+            0.44
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.48,
+            "at": [
+              0.46,
+              0.46
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.042,
+            -0.13
+          ],
+          "dur": 10.7,
+          "op": [
+            0.09,
+            0.28
+          ],
+          "copies": 2
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.37,
+            "at": [
+              0.38,
+              0.7
+            ]
+          },
+          "motion": "pulse",
+          "dur": 6.8,
+          "op": [
+            0.154,
+            0.484
+          ],
+          "blend": "screen"
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.49,
+            "at": [
+              0.59,
+              0.38
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.042,
+            -0.13
+          ],
+          "dur": 10.7,
+          "op": [
+            0.099,
+            0.308
+          ],
+          "copies": 2
+        }
+      ],
+      "scenes": {
+        "cleaning-someone-elses-home": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.29,
+              "at": [
+                0.35,
+                0.8
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.8,
+            "op": [
+              0.154,
+              0.484
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.37,
+              "at": [
+                0.69,
+                0.28
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.042,
+              -0.13
+            ],
+            "dur": 10.7,
+            "op": [
+              0.099,
+              0.308
+            ],
+            "copies": 2
+          }
+        ],
+        "dirt-that-keeps-coming-back": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.28,
+              "at": [
+                0.42,
+                0.92
+              ]
+            },
+            "motion": "pulse",
+            "dur": 6.8,
+            "op": [
+              0.154,
+              0.484
+            ],
+            "blend": "screen"
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.49,
+              "at": [
+                0.32,
+                0.36
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.042,
+              -0.13
+            ],
+            "dur": 10.7,
+            "op": [
+              0.099,
+              0.308
+            ],
+            "copies": 2
+          }
+        ]
+      }
+    }
+  },
+  "smoking": {
+    "slug": "fumer",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "smoking-after-you-have-quit",
+        "variation": "Fumer alors qu'on a arrêté"
+      },
+      {
+        "id": "smoking-when-you-have-never-smoked",
+        "variation": "Fumer sans avoir jamais fumé"
+      },
+      {
+        "id": "smoking-a-cigar",
+        "variation": "Fumer un cigare"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.34,
+              "at": [
+                0.6,
+                0.35
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.049,
+              -0.129
+            ],
+            "dur": 10,
+            "op": [
+              0.13,
+              0.29
+            ],
+            "depth": [
+              0.012,
+              -0.057
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.13,
+              "at": [
+                0.6,
+                0.48
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.4,
+            "op": [
+              0.11,
+              0.49
+            ],
+            "blend": "screen"
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.5,
+              "at": [
+                0.6,
+                0.33
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.049,
+              -0.129
+            ],
+            "dur": 10,
+            "op": [
+              0.13,
+              0.29
+            ],
+            "depth": [
+              0.012,
+              -0.057
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.21,
+              "at": [
+                0.61,
+                0.435
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.4,
+            "op": [
+              0.11,
+              0.49
+            ],
+            "blend": "screen"
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.44,
+            "at": [
+              0.59,
+              0.42
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.049,
+            -0.129
+          ],
+          "dur": 10,
+          "op": [
+            0.13,
+            0.29
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.16,
+            "at": [
+              0.56,
+              0.54
+            ]
+          },
+          "motion": "pulse",
+          "dur": 5.4,
+          "op": [
+            0.11,
+            0.49
+          ],
+          "blend": "screen"
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.32,
+            "at": [
+              0.6,
+              0.18
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            0.049,
+            -0.129
+          ],
+          "dur": 10,
+          "op": [
+            0.143,
+            0.319
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.14,
+            "at": [
+              0.597,
+              0.3
+            ]
+          },
+          "motion": "pulse",
+          "dur": 5.4,
+          "op": [
+            0.121,
+            0.539
+          ],
+          "blend": "screen"
+        }
+      ],
+      "scenes": {
+        "smoking-when-you-have-never-smoked": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.3,
+              "at": [
+                0.44,
+                0.16
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.049,
+              -0.129
+            ],
+            "dur": 10,
+            "op": [
+              0.143,
+              0.319
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.15,
+              "at": [
+                0.431,
+                0.278
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.4,
+            "op": [
+              0.121,
+              0.539
+            ],
+            "blend": "screen"
+          }
+        ],
+        "smoking-a-cigar": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.41,
+              "at": [
+                0.5,
+                0.21
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              0.049,
+              -0.129
+            ],
+            "dur": 10,
+            "op": [
+              0.143,
+              0.319
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.14,
+              "at": [
+                0.49,
+                0.43
+              ]
+            },
+            "motion": "pulse",
+            "dur": 5.4,
+            "op": [
+              0.121,
+              0.539
+            ],
+            "blend": "screen"
+          }
+        ]
+      }
+    }
+  },
+  "period": {
+    "slug": "regles",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "a-period-that-starts-unexpectedly",
+        "variation": "Des règles qui arrivent par surprise"
+      },
+      {
+        "id": "a-stain-on-your-clothes",
+        "variation": "Une tache sur les vêtements"
+      },
+      {
+        "id": "a-period-after-the-menopause",
+        "variation": "Des règles après la ménopause"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.42,
+              "at": [
+                0.7,
+                0.48
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.01,
+              -0.039
+            ],
+            "dur": 14.8,
+            "op": [
+              0.14,
+              0.37
+            ],
+            "depth": [
+              0.007,
+              -0.021
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.31,
+              "at": [
+                0.69,
+                0.68
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.066,
+              -0.118
+            ],
+            "dur": 11,
+            "op": [
+              0.4,
+              0.72
+            ],
+            "depth": [
+              -0.033,
+              -0.124
+            ]
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.49,
+              "at": [
+                0.66,
+                0.42
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.01,
+              -0.039
+            ],
+            "dur": 14.8,
+            "op": [
+              0.14,
+              0.37
+            ],
+            "depth": [
+              0.007,
+              -0.021
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.49,
+              "at": [
+                0.64,
+                0.55
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.066,
+              -0.118
+            ],
+            "dur": 11,
+            "op": [
+              0.4,
+              0.72
+            ],
+            "depth": [
+              -0.033,
+              -0.124
+            ]
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.43,
+            "at": [
+              0.63,
+              0.53
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.01,
+            -0.039
+          ],
+          "dur": 14.8,
+          "op": [
+            0.14,
+            0.37
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.34,
+            "at": [
+              0.59,
+              0.68
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.066,
+            -0.118
+          ],
+          "dur": 11,
+          "op": [
+            0.4,
+            0.72
+          ]
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.31,
+            "at": [
+              0.8,
+              0.85
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            -0.01,
+            -0.039
+          ],
+          "dur": 14.8,
+          "op": [
+            0.154,
+            0.407
+          ]
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.31,
+            "at": [
+              0.31,
+              0.79
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.066,
+            -0.118
+          ],
+          "dur": 11,
+          "op": [
+            0.44,
+            0.792
+          ]
+        }
+      ],
+      "scenes": {
+        "a-stain-on-your-clothes": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.34,
+              "at": [
+                0.71,
+                0.35
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.01,
+              -0.039
+            ],
+            "dur": 14.8,
+            "op": [
+              0.154,
+              0.407
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.34,
+              "at": [
+                0.41,
+                0.77
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.066,
+              -0.118
+            ],
+            "dur": 11,
+            "op": [
+              0.44,
+              0.792
+            ]
+          }
+        ],
+        "a-period-after-the-menopause": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.32,
+              "at": [
+                0.69,
+                0.22
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              -0.01,
+              -0.039
+            ],
+            "dur": 14.8,
+            "op": [
+              0.154,
+              0.407
+            ]
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.28,
+              "at": [
+                0.55,
+                0.44
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.066,
+              -0.118
+            ],
+            "dur": 11,
+            "op": [
+              0.44,
+              0.792
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "bull": {
+    "slug": "taureau",
+    "caveat": null,
+    "scenes": [
+      {
+        "id": "a-bull-chasing-you",
+        "variation": "Un taureau qui vous court après"
+      },
+      {
+        "id": "a-black-bull",
+        "variation": "Un taureau noir"
+      },
+      {
+        "id": "bulls-loose-in-the-street",
+        "variation": "Des taureaux lâchés dans la rue"
+      }
+    ],
+    "portraitPosition": "50% 50%",
+    "motion": {
+      "parallax": 0.4,
+      "hero": {
+        "landscape": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.22,
+              "at": [
+                0.53,
+                0.56
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.093,
+              -0.012
+            ],
+            "dur": 8.7,
+            "op": [
+              0.22,
+              0.48
+            ],
+            "depth": [
+              0.025,
+              -0.088
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.67,
+              "at": [
+                0.65,
+                0.68
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.096,
+              -0.018
+            ],
+            "dur": 19,
+            "op": [
+              0.39,
+              0.69
+            ],
+            "depth": [
+              -0.012,
+              -0.029
+            ]
+          }
+        ],
+        "portrait": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.35,
+              "at": [
+                0.36,
+                0.43
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.093,
+              -0.012
+            ],
+            "dur": 8.7,
+            "op": [
+              0.22,
+              0.48
+            ],
+            "depth": [
+              0.025,
+              -0.088
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.8,
+              "at": [
+                0.59,
+                0.48
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.096,
+              -0.018
+            ],
+            "dur": 19,
+            "op": [
+              0.39,
+              0.69
+            ],
+            "depth": [
+              -0.012,
+              -0.029
+            ]
+          }
+        ]
+      },
+      "plate": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.32,
+            "at": [
+              0.42,
+              0.56
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.093,
+            -0.012
+          ],
+          "dur": 8.7,
+          "op": [
+            0.22,
+            0.48
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.69,
+            "at": [
+              0.55,
+              0.66
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.096,
+            -0.018
+          ],
+          "dur": 19,
+          "op": [
+            0.39,
+            0.69
+          ]
+        }
+      ],
+      "thumb": [
+        {
+          "texture": "layer",
+          "place": {
+            "fit": "width",
+            "zoom": 0.21,
+            "at": [
+              0.46,
+              0.52
+            ]
+          },
+          "motion": "flow",
+          "move": [
+            -0.093,
+            -0.012
+          ],
+          "dur": 8.7,
+          "op": [
+            0.242,
+            0.528
+          ],
+          "copies": 2
+        },
+        {
+          "texture": "accent",
+          "place": {
+            "fit": "width",
+            "zoom": 0.55,
+            "at": [
+              0.49,
+              0.61
+            ]
+          },
+          "motion": "drift",
+          "move": [
+            0.096,
+            -0.018
+          ],
+          "dur": 19,
+          "op": [
+            0.429,
+            0.759
+          ]
+        }
+      ],
+      "scenes": {
+        "a-black-bull": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.16,
+              "at": [
+                0.72,
+                0.38
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.093,
+              -0.012
+            ],
+            "dur": 8.7,
+            "op": [
+              0.242,
+              0.528
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.73,
+              "at": [
+                0.58,
+                0.77
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.096,
+              -0.018
+            ],
+            "dur": 19,
+            "op": [
+              0.429,
+              0.759
+            ]
+          }
+        ],
+        "bulls-loose-in-the-street": [
+          {
+            "texture": "layer",
+            "place": {
+              "fit": "width",
+              "zoom": 0.21,
+              "at": [
+                0.34,
+                0.66
+              ]
+            },
+            "motion": "flow",
+            "move": [
+              -0.093,
+              -0.012
+            ],
+            "dur": 8.7,
+            "op": [
+              0.242,
+              0.528
+            ],
+            "copies": 2
+          },
+          {
+            "texture": "accent",
+            "place": {
+              "fit": "width",
+              "zoom": 0.56,
+              "at": [
+                0.43,
+                0.61
+              ]
+            },
+            "motion": "drift",
+            "move": [
+              0.096,
+              -0.018
+            ],
+            "dur": 19,
+            "op": [
+              0.429,
+              0.759
+            ]
+          }
+        ]
+      }
     }
   }
 }

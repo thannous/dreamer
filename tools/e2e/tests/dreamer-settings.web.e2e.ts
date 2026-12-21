@@ -28,8 +28,11 @@ test('welcome sign-in next to privacy leads to signup and back to the introducti
   await expect(signIn).toBeInViewport({ ratio: 0.99 });
   await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
   await expect.poll(() => signIn.evaluate(el => el.checkVisibility({ checkOpacity: true }))).toBe(true);
-  const left = (await privacy.boundingBox())!;
-  const right = (await signIn.boundingBox())!;
+  await expect(privacy).toBeInViewport({ ratio: 0.99 });
+  const left = (await signIn.boundingBox())!;
+  const right = (await privacy.boundingBox())!;
+  const demo = (await page.getByTestId('btn.onboarding.intro.next').boundingBox())!;
+  expect(Math.min(left.y, right.y)).toBeGreaterThanOrEqual(demo.y + demo.height);
   expect(Math.abs(left.y - right.y)).toBeLessThan(2);
   expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
   await page.screenshot({ path: testInfo.outputPath('welcome-fr.png'), animations: 'disabled' });
@@ -256,11 +259,16 @@ test('Settings replays the introduction without reopening a finished onboarding'
   await leaveOnboarding(page);
   await expect(page.getByTestId('screen.recording').filter({ visible: true })).toHaveCount(1);
   await openSettings(page);
-  await page.getByTestId('settings-onboarding-replay').click();
+  const replay = page.getByTestId('settings-onboarding-replay');
+  const demoEnabled = process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true';
+  await expect(replay).toContainText(demoEnabled ? 'Revoir la démo' : 'Revoir la présentation');
+  await replay.click();
   await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
   await page.getByTestId('btn.onboarding.intro.next').click();
-  // With feature sheets, "Commencer" first tells the three stories; the cross moves on.
-  if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
+  // A fresh demo starts at the first scene, even after a completed onboarding.
+  if (demoEnabled) {
+    await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
+    await expect(page.getByTestId('btn.onboarding.story.back')).toHaveCount(0);
     await withDialog(page, 'accept', () => page.getByTestId('btn.onboarding.feature.close').click());
   }
   await expect(page.getByTestId('component.onboarding.path')).toBeVisible();

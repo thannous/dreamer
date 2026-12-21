@@ -320,7 +320,7 @@ Treat lucidity as something you practice noticing, not a result you are owed by 
 Keep every dream in your Noctalia <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=lucid-dreaming-beginners-guide_en" rel="nofollow noopener noreferrer" target="_blank">
                     Get Noctalia on Google Play <i class="w-5 h-5" data-lucide="arrow-right"></i>
                 </a>
-<p class="text-xs text-purple-300/70 mt-4">Available now on Android (Google Play) · Coming soon to the App Store (iOS)</p>, by voice or in writing, then read them side by side. The places, people and glitches that keep coming back are the details to watch for tonight.
+<!-- blog:iphone -->, by voice or in writing, then read them side by side. The places, people and glitches that keep coming back are the details to watch for tonight.
 </p>
 <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="/">
 Start my dream journal <i class="w-5 h-5" data-lucide="arrow-right"></i>

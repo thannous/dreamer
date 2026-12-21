@@ -18,25 +18,30 @@
 
 const crypto = require('crypto');
 const fs = require('fs');
+const { renderStoreLinks } = require('../../scripts/lib/docs-components/store-links');
 const { conversionLinkAttributes } = require('../../scripts/lib/docs-components/conversion-link');
 const path = require('path');
 const { createRenderContext } = require('../../scripts/lib/docs-components/context');
-const { getAndroidStoreUrl, getCollectionLanguages, getLanguageTag, getStaticPagePath, getWebAppUrl, loadLocales, siteConfig } = require('../../scripts/lib/docs-site-config');
+const { getCollectionLanguages, getLanguageTag, getStaticPagePath, getWebAppUrl, loadLocales, siteConfig } = require('../../scripts/lib/docs-site-config');
 const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup');
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
 const { renderReverie } = require('../../scripts/lib/docs-components/reverie');
+const { renderAtlasArrival } = require('../../scripts/lib/docs-components/atlas-covers');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
 const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
-const { inlineLucideIcons } = require('../../scripts/lib/lucide-inline');
+const { finalizeSiteHtml } = require('../../scripts/lib/docs-components/finalize-site-html');
 const { canonicalOrganization } = require('../../scripts/lib/canonical-organization');
 // Texture boxes and sizes, shared with the app's copy of the atlas.
 const { ATLAS_SIX_IMAGES, atlasSixBox, atlasSixLayerSrc } = require('../../scripts/lib/atlas-motion');
+// Depth relief of a pack's paintings: settings read and checked beside the engine's own config.
+const { VIEWS: SYMBOL_RELIEF_VIEWS, SITE_LEVEL: SYMBOL_RELIEF_LEVEL, SCENE_LOOK: SYMBOL_RELIEF_SCENE_LOOK, loadSymbolRelief, reliefMaps, reliefView } = require('../../scripts/lib/symbol-relief');
 const { renderAhrefsAnalyticsScript } = require('../../scripts/lib/ahrefs-analytics');
 const { renderResponsivePicture } = require('../../scripts/lib/image-seo-assets');
 const { getPageIllustration } = require('../../scripts/lib/page-illustrations');
 const {
   SYMBOL_DETAIL_RESPONSIVE_WIDTHS,
+  TIGER_LIVING,
   buildResponsiveSymbolImage,
   getGeneratedSymbolImage,
   loadSymbolImageRegistry,
@@ -153,7 +158,7 @@ function writeGeneratedHtml(filepath, html, options = {}) {
     preserveDateOnlyChanges = true,
     preserveExistingModifiedDate = false,
   } = options;
-  let nextHtml = inlineLucideIcons(html);
+  let nextHtml = finalizeSiteHtml(html);
 
   if (!fs.existsSync(filepath)) {
     fs.writeFileSync(filepath, nextHtml, 'utf8');
@@ -309,12 +314,12 @@ function getSymbolCtaUrl(lang) {
 }
 
 const SYMBOL_CONVERSION_COPY = {
-  en: { store: 'Get Noctalia on Google Play', details: 'See how Noctalia adds your context' },
-  fr: { store: 'Télécharger Noctalia sur Google Play', details: 'Voir comment Noctalia relie votre contexte' },
-  es: { store: 'Descargar Noctalia en Google Play', details: 'Ver cómo Noctalia añade tu contexto' },
-  de: { store: 'Noctalia bei Google Play herunterladen', details: 'So bezieht Noctalia deinen Kontext ein' },
-  it: { store: 'Scarica Noctalia su Google Play', details: 'Scopri come Noctalia usa il tuo contesto' },
-  'pt-br': { store: 'Baixar o Noctalia no Google Play', details: 'Veja como o Noctalia considera o seu contexto' },
+  en: { details: 'See how Noctalia adds your context' },
+  fr: { details: 'Voir comment Noctalia relie votre contexte' },
+  es: { details: 'Ver cómo Noctalia añade tu contexto' },
+  de: { details: 'So bezieht Noctalia deinen Kontext ein' },
+  it: { details: 'Scopri come Noctalia usa il tuo contesto' },
+  'pt-br': { details: 'Veja como o Noctalia considera o seu contexto' },
 };
 
 // `content` identifies the page family entry (canonical symbol id, or a
@@ -328,9 +333,7 @@ function renderSymbolConversionActions(lang, content, pagePath = '') {
                     <a${conversionLinkAttributes(pagePath, 'final', 'web')} href="${webAppHref}" class="symbol-webapp-cta inline-flex items-center justify-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" rel="noopener">
                         ${escapeHtml(sharedLocale.webAppCta)} <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </a>
-                    <a${conversionLinkAttributes(pagePath, 'final', 'play')} href="${getAndroidStoreUrl(lang)}" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" rel="nofollow noopener noreferrer" target="_blank">
-                        ${escapeHtml(copy.store)} <i data-lucide="external-link" class="w-5 h-5"></i>
-                    </a>
+                    ${renderStoreLinks(lang, { pagePath })}
                     <a href="${getSymbolCtaUrl(lang)}" class="inline-flex items-center justify-center gap-2 px-8 py-4 glass-button text-dream-cream rounded-full font-bold hover:border-dream-salmon/40 transition-colors">
                         ${escapeHtml(copy.details)} <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </a>
@@ -474,8 +477,14 @@ function aliasCurationPage(page) {
 
 function generateMetaTitle(symbol, i18n, lang) {
   const template = i18n[lang].meta_title_template;
-  const name = symbol[lang].seoTitle || symbol[lang].name;
-  return template.replace(/{symbol}/g, name);
+  const { name, seoTitle } = symbol[lang];
+  if (lang === 'fr') {
+    // Catalog labels are capitalized in the index. Keep authored phrases such as Noël intact.
+    const subject = seoTitle || name.toLocaleLowerCase('fr');
+    const elide = /^(?:[aeiouàâäéèêëîïôöùûüœ]|hôpital|hôtel|horloge)/iu.test(subject);
+    return template.replace('de {symbol}', (elide ? 'd’' : 'de ') + subject);
+  }
+  return template.replace(/{symbol}/g, seoTitle || name);
 }
 
 // Truncate a meta description to a maximum length, cutting at the last sentence or word boundary
@@ -620,17 +629,6 @@ function renderJsonLd(data, indent = 4) {
   );
 }
 
-// The tiger's own living-painting files, in the V4 folder: its portrait painting and the two
-// textures (mist, lantern glow) its paintings move with the packs' engine (see TIGER_ATLAS_ASSETS).
-// The former pilot scripts stay published for pages still cached, but no page loads them. On a phone
-// held upright the hero takes 75svh and shows the dedicated portrait painting; the landscape image,
-// SEO and cards stay shared.
-const TIGER_LIVING = {
-  assets: '/js/tiger-living/22c79c696a2f/assets',
-  media: '(max-width: 767px) and (orientation: portrait)',
-  portrait: { name: 'tiger-mobile-v4', width: 984, height: 1599, widths: [480, 984] },
-};
-
 function tigerLivingSourcesHtml() {
   const { assets, media, portrait } = TIGER_LIVING;
   return ['avif', 'webp'].map((format) => {
@@ -765,14 +763,13 @@ function sentenceStarting(text, prefix, where) {
 
 // The existing final CTA links (same URLs, tracking and copy), laid out for a
 // column. The browser-journal promotion is paused sitewide (styles.min.css hides
-// its link and [data-web-app-cta]); its note follows the same switch, and Google
-// Play leads meanwhile.
+// its link and [data-web-app-cta]); its note follows the same switch.
 function renderTigerAtlasActions(lang, content, pagePath, placement) {
   const copy = SYMBOL_CONVERSION_COPY[lang] || SYMBOL_CONVERSION_COPY.en;
   const sharedLocale = SHARED_LOCALES[lang] || SHARED_LOCALES.en;
   return `<div class="atlas-actions">
                             <a${conversionLinkAttributes(pagePath, placement, 'web')} href="${getWebAppUrl({ medium: 'symbol_page', content })}" class="symbol-webapp-cta atlas-primary" rel="noopener"><i data-lucide="arrow-up-right" class="w-5 h-5"></i>${escapeHtml(sharedLocale.webAppCta)}</a>
-                            <a${conversionLinkAttributes(pagePath, placement, 'play')} href="${getAndroidStoreUrl(lang)}" class="atlas-primary" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="arrow-up-right" class="w-5 h-5"></i>${escapeHtml(copy.store)}</a>
+                            ${renderStoreLinks(lang, { pagePath, placement, linkClass: 'atlas-primary' })}
                             <a href="${getSymbolCtaUrl(lang)}" class="atlas-secondary"><i data-lucide="arrow-right" class="w-4 h-4"></i>${escapeHtml(copy.details)}</a>
                         </div>
                         <p class="symbol-webapp-note atlas-note" data-web-app-cta>${escapeHtml(sharedLocale.webAppNote)}</p>`;
@@ -814,11 +811,40 @@ function renderAtlasArticle(c, atlas) {
   if (atlas.scenes && (!opening || continuation.length === 0)) throw new Error(`${atlas.name} atlas: the interpretation needs an opening and a continuation`);
   const caveat = atlas.caveat ? sentenceStarting(plainText(interpretation), atlas.caveat, 'the interpretation') : '';
 
-  const scenes = (atlas.scenes?.choices || []).map((choice, index) => {
-    const variation = c.variations.find((v) => looseSpaces(plainText(v.context)) === choice.variation);
-    if (!variation) throw new Error(`${atlas.name} atlas: variation "${choice.variation}" is missing`);
+  const intro = c.symbolData.documentIntro;
+  const guided = intro?.scenes;
+  if (guided && (!atlas.scenes || !intro.scenePrompt || guided.length !== 3)) {
+    throw new Error(`${atlas.name} atlas: expected a prompt and three guided scenes`);
+  }
+  const paintings = new Map();
+  const cardAnchors = new Map();
+  // A local reading can offer different choices from the illustrated atlas. Keep each
+  // painting and its published link with the original card, including unselected ones.
+  const illustrated = (atlas.scenes?.choices || []).map(choice => {
+    const card = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === choice.variation);
+    if (card < 0) throw new Error(`${atlas.name} atlas: variation "${choice.variation}" is missing`);
+    cardAnchors.set(card, choice.anchor);
+    if (guided && choice.image) paintings.set(card, choice.image);
+    return { ...choice, card };
+  });
+  const registerCard = ({ variation, anchor }) => {
+    const card = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === variation);
+    if (card < 0) throw new Error(`${atlas.name} atlas: missing introductory variation "${variation}"`);
+    if (!cardAnchors.has(card)) {
+      if (!/^[a-z0-9-]+$/.test(anchor || '') || [...cardAnchors.values()].includes(anchor)) {
+        throw new Error(`${atlas.name} atlas: invalid introductory anchor for "${variation}"`);
+      }
+      cardAnchors.set(card, anchor);
+    }
+    return cardAnchors.get(card);
+  };
+  const scenes = guided ? guided.map((choice, index) => {
+    const anchor = registerCard(choice);
+    return { ...choice, anchor, id: anchor, checked: index === 0 };
+  }) : illustrated.map((choice, index) => {
+    const variation = c.variations[choice.card];
     const meaning = plainText(sanitizeEmDashes(variation.meaning));
-    const scene = { ...choice, label: choice.label || choice.variation, checked: index === 0, card: c.variations.indexOf(variation) };
+    const scene = { ...choice, label: choice.label || choice.variation, checked: index === 0 };
     if (atlas.sceneText === 'excerpt') {
       const question = meaning.slice(0, meaning.indexOf('?') + 1);
       const rest = meaning.slice(question.length).trim();
@@ -830,12 +856,15 @@ function renderAtlasArticle(c, atlas) {
     const question = first !== -1 && meaning[first] === '?' ? meaning.slice(0, first + 1) : '';
     return { ...scene, question, excerpt: meaning.slice(question.length).trim() };
   });
+  if (new Set(scenes.map(scene => scene.id)).size !== scenes.length) {
+    throw new Error(`${atlas.name} atlas: each scene needs a distinct variation`);
+  }
   const sceneChoicesHtml = scenes.map((scene) => `
                                 <input class="atlas-scene-input" type="radio" name="atlas-scene" id="atlas-scene-${scene.id}" value="${scene.id}" aria-controls="atlas-scene-results"${scene.checked ? ' checked' : ''}>
                                 <label class="atlas-scene${scene.image ? '' : ' atlas-scene--text'}" for="atlas-scene-${scene.id}">${scene.image ? `
                                     ${atlas.scenePicture(scene.image)}` : ''}
                                     <span class="atlas-scene-text">
-                                        <span class="atlas-scene-label">${escapeHtml(scene.label)}</span>${scene.label !== scene.variation ? `
+                                        <span class="atlas-scene-label">${escapeHtml(scene.label)}</span>${!guided && scene.label !== scene.variation ? `
                                         <span class="atlas-scene-variation">${escapeHtml(scene.variation)}</span>` : ''}
                                     </span>
                                     <span class="atlas-scene-mark" aria-hidden="true"><i data-lucide="arrow-right" class="w-4 h-4"></i></span>
@@ -851,12 +880,22 @@ function renderAtlasArticle(c, atlas) {
                             </div>
                         </div>`).join('');
 
+  // Web introductions can point straight to existing readings, even without a painted scene.
+  // Match by localized context so that editorial reordering never changes a link's destination.
+  const shortcuts = (intro?.links || []).map(link =>
+    `<a class="atlas-link" href="#${anchors.variation}-${registerCard(link)}">${escapeHtml(link.label)}</a>`);
+  const shortcutsHtml = shortcuts.length ? `
+                        <nav class="flex flex-wrap gap-3" aria-label="${escapeHtml(intro.linksLabel)}">
+                            ${shortcuts.join('\n                            ')}
+                        </nav>` : '';
+
   // Each scene's source link lands on its own variation card.
   let card = -1;
   const variationsHtml = c.variationsHtml.replace(/<div class="variation-card">/g, () => {
     card += 1;
-    const scene = scenes.find((s) => s.card === card);
-    return scene ? `<div class="variation-card" id="${anchors.variation}-${scene.anchor}">` : '<div class="variation-card">';
+    const anchor = cardAnchors.get(card);
+    const picture = paintings.get(card);
+    return anchor ? `<div class="variation-card" id="${anchors.variation}-${anchor}">${picture ? atlas.scenePicture(picture, true) : ''}` : '<div class="variation-card">';
   });
   if (card !== c.variations.length - 1) throw new Error(`${atlas.name} atlas: the variation cards no longer match the variations`);
 
@@ -867,8 +906,8 @@ function renderAtlasArticle(c, atlas) {
   const hasRelated = Boolean(c.relatedSymbolsHtml.trim());
   const hasFurther = hasRelated || Boolean(c.relatedReadingCard);
   const sections = {
-    ...(opening ? { meaning: spaced(c.t.section_interpretation) } : {}),
-    ...(scenes.length ? { scenes: escapeHtml(atlas.scenes.title) } : {}),
+    ...(opening ? { meaning: intro?.heading ? escapeHtml(intro.heading) : spaced(c.t.section_interpretation) } : {}),
+    ...(scenes.length ? { scenes: escapeHtml(intro?.scenePrompt || atlas.scenes.title) } : {}),
     questions: c.t.section_ask_yourself,
     ...(continuation.length ? { [anchors.reading]: escapeHtml(atlas.continuationTitle) } : {}),
     ...(c.variations.length ? { variations: c.t.section_variations } : {}),
@@ -890,6 +929,7 @@ function renderAtlasArticle(c, atlas) {
                 </div>
             </aside>`;
   };
+  const inlineInvitation = keep(anchors.keepInline, 'inline');
   const decorHtml = atlas.decorHtml();
   const questionsHtml = `<!-- Ask Yourself -->
             <section id="questions" class="symbol-questions symbol-section atlas-questions" aria-labelledby="atlas-questions-title">
@@ -898,7 +938,7 @@ function renderAtlasArticle(c, atlas) {
                 </ul>
             </section>`;
 
-  return `<article class="atlas">
+  const html = `<article class="atlas">
             <div class="atlas-top">
                 <nav class="atlas-rail" aria-labelledby="atlas-rail-title">
                     <p class="atlas-kicker" id="atlas-rail-title">${escapeHtml(atlas.navLabel)}</p>
@@ -907,9 +947,9 @@ function renderAtlasArticle(c, atlas) {
                     </ol>
                 </nav>
 
-                <div class="atlas-plate${decorHtml ? '' : ' atlas-plate--text'}">
+                <div class="atlas-plate${decorHtml ? '' : ' atlas-plate--text'}${guided ? ' atlas-plate--scenes-first' : ''}">
                     <div class="atlas-reading">
-                        <p class="symbol-summary atlas-lead">${escapeHtml(c.symbolData.shortDescription)}</p>
+                        <p class="symbol-summary atlas-lead">${escapeHtml(intro?.lead || c.symbolData.shortDescription)}</p>${shortcutsHtml}
 
                         <nav class="symbol-jump-nav" aria-label="${escapeHtml(c.sheetLabels.jumpNav)}" style="grid-template-columns: repeat(${c.jumpCount}, minmax(0, 1fr));">${c.jumpNavHtml}
                         </nav>${opening ? `
@@ -917,14 +957,14 @@ function renderAtlasArticle(c, atlas) {
                         <section id="meaning" class="symbol-meaning atlas-meaning" aria-labelledby="atlas-meaning-title">
                             ${heading('meaning')}
                             <div class="prose prose-invert prose-purple max-w-none leading-relaxed space-y-4">
-                                ${opening}
+                                ${intro?.text ? `<p>${escapeHtml(intro.text)}</p>` : opening}
                             </div>
                         </section>` : ''}
                         ${c.reverie}
                     </div>
                     ${decorHtml || questionsHtml}
-                    <!-- The app, right after the meaning -->
-                    ${keep(anchors.keepInline, 'inline')}${scenes.length ? `
+                    ${guided ? '' : `<!-- The app, right after the meaning -->
+                    ${inlineInvitation}`}${scenes.length ? `
                     <!-- The scene list, and the chosen scene's reading beside it (under it on a phone) -->
                     <section class="atlas-scenes" id="${atlas.scenes.id}" aria-labelledby="atlas-scenes-title">
                         ${heading('scenes')}
@@ -939,7 +979,7 @@ function renderAtlasArticle(c, atlas) {
                                 <p class="atlas-caveat">${escapeHtml(caveat)}</p>` : ''}
                             </section>
                         </div>
-                    </section>` : ''}
+                    </section>` : ''}${guided ? inlineInvitation : ''}
                 </div>
             </div>
 
@@ -1010,6 +1050,7 @@ function renderAtlasArticle(c, atlas) {
                 })();
             </script>
         </article>`;
+  return { html, sceneStyles: renderSceneStyles(scenes) };
 }
 
 // Only the association between each native radio and its reading is unique
@@ -1304,6 +1345,63 @@ function checkSymbolLivingScript() {
   if (!SYMBOL_LIVING_DIR.endsWith(`/${hash}`)) throw new Error(`symbol-living.js hashes to ${hash}: move it to /js/symbol-living/${hash}/ and update SYMBOL_LIVING_DIR`);
 }
 
+// Depth relief (js/symbol-relief): on the pages named in docs-src/config/symbol-relief.json, a WebGL
+// canvas laid over the hero and over an opened scene gives the painting real depth from a greyscale
+// depth map, at the level chosen on the prototype. It is an enhancement of the living painting, never
+// a replacement: without a graphics card, on a device that cannot hold the frame rate or with reduced
+// motion, the page keeps the shared motion above. The engine sits in a folder named after its hash;
+// the maps are small files beside it, each addressed with its own hash (immutable /js/* cache).
+const SYMBOL_RELIEF_DIR = '/js/symbol-relief/ddc50172802f';
+const SYMBOL_RELIEF_MAPS = '/js/symbol-relief/maps';
+const SYMBOL_RELIEF_PATH = path.join(DOCS_SRC_DIR, 'config', 'symbol-relief.json');
+function loadSymbolReliefPages() {
+  const settings = loadSymbolRelief(SYMBOL_RELIEF_PATH);
+  const file = path.relative(ROOT_DIR, SYMBOL_RELIEF_PATH);
+  const fail = (message) => { throw new Error(`Symbol relief (${file}): ${message}`); };
+  const engine = path.join(DOCS_SRC_DIR, 'static', SYMBOL_RELIEF_DIR, 'symbol-relief.js');
+  const engineHash = crypto.createHash('sha256').update(fs.readFileSync(engine)).digest('hex').slice(0, 12);
+  if (!SYMBOL_RELIEF_DIR.endsWith(`/${engineHash}`)) fail(`symbol-relief.js hashes to ${engineHash}: move it to /js/symbol-relief/${engineHash}/ and update SYMBOL_RELIEF_DIR`);
+  const mapsDir = path.join(DOCS_SRC_DIR, 'static', SYMBOL_RELIEF_MAPS);
+  const used = new Set();
+  const address = (id, name) => {
+    const map = path.join(mapsDir, name);
+    if (!fs.existsSync(map)) fail(`${id}: missing map ${path.relative(ROOT_DIR, map)}`);
+    used.add(name);
+    return `${SYMBOL_RELIEF_MAPS}/${name}?v=${crypto.createHash('sha256').update(fs.readFileSync(map)).digest('hex').slice(0, 12)}`;
+  };
+  const pages = {};
+  for (const [id, relief] of Object.entries(settings)) {
+    const pilot = SYMBOL_ATLAS_SIX[id];
+    const assets = ATLAS_SIX_ASSETS[id];
+    if (!pilot || !assets) fail(`${id} is not a page of ${path.relative(ROOT_DIR, ATLAS_PILOTS_PATH)}`);
+    for (const role of ['hero', 'portrait', 'layer', 'accent']) if (!assets[role]) fail(`${id}: its pack has no ${role}`);
+    const maps = reliefMaps(id, relief);
+    const views = {};
+    for (const [name, files] of Object.entries(maps.views)) {
+      views[name] = {
+        match: `${SYMBOL_RELIEF_VIEWS[name]}-`,
+        depth: address(id, files.depth),
+        back: address(id, files.back),
+        ...reliefView(relief, name, pilot, assets, (texture) => atlasSixLayerSrc(assets[texture], 960)),
+      };
+    }
+    const scenes = pilot.scenes.filter((scene) => Object.hasOwn(maps.scenes, scene.id)).map((scene) => ({
+      surface: `scene-${scene.id}-expanded`,
+      depth: address(id, maps.scenes[scene.id]),
+      ...relief.scenes[scene.id],
+    }));
+    const unknown = Object.keys(maps.scenes).filter((scene) => !pilot.scenes.some((entry) => entry.id === scene));
+    if (unknown.length > 0) fail(`${id}.scenes: ${unknown.join(', ')} is not a scene of the page`);
+    pages[id] = { ...SYMBOL_RELIEF_LEVEL, spark: relief.spark, motes: relief.motes, views, scenes, sceneLook: SYMBOL_RELIEF_SCENE_LOOK };
+  }
+  // A map no page reads would still ship and weigh on every visitor's cache: it stops the build.
+  const stray = fs.readdirSync(mapsDir).filter((name) => !used.has(name));
+  if (stray.length > 0) fail(`${path.relative(ROOT_DIR, mapsDir)} holds unused maps: ${stray.join(', ')}`);
+  return pages;
+}
+const SYMBOL_RELIEF_PAGES = loadSymbolReliefPages();
+const atlasArrival = renderAtlasArrival();
+
 function atlasSixSrcset(files) {
   return Object.entries(files)
     .sort(([a], [b]) => Number(a) - Number(b))
@@ -1353,7 +1451,7 @@ function renderAtlasSixScenePicture(role, asset, expanded = false) {
 // thumbnail), each with its two channels; the hero's scene follows the painting the
 // browser shows, told by the start of its file names (`match(role)`). Both textures load once,
 // at 960px, and serve every surface. Without a texture the page gets no motion script.
-function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match) {
+function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match, thumbnails = true) {
   const src = {
     layer: assets.layer && atlasSixLayerSrc(assets.layer, 960),
     accent: assets.accent && atlasSixLayerSrc(assets.accent, 960),
@@ -1374,7 +1472,7 @@ function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match) {
     const role = `scene-${scene.id}`;
     if (!assets[role]) return;
     // Thumbnails share the default effects and phase; a local light can follow its subject in each scene.
-    for (const name of [role, `${role}-expanded`]) {
+    for (const name of thumbnails ? [role, `${role}-expanded`] : [`${role}-expanded`]) {
       surfaces.push({ name, selector: `[data-living-surface="${name}"]`, img: 'img', clip: true, phase: index / pilotScenes.length, scenes: { [role]: { match: match(role), layers: layers(motion.scenes?.[scene.id] ?? motion.thumb, assets[role]) } } });
     }
   });
@@ -1410,7 +1508,11 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     lang,
     sanitizeEmDashes(extendedContent.fullInterpretation)
   );
-  const variations = Array.isArray(extendedContent.variations) ? extendedContent.variations : [];
+  const guided = symbolData.documentIntro?.scenes;
+  const variations = [...(extendedContent.variations || [])];
+  for (const choice of guided || []) {
+    if (choice.meaning) variations.push({ context: choice.variation, meaning: choice.meaning });
+  }
   const hasInterpretation = Boolean(fullInterpretation && String(fullInterpretation).trim());
   const hasVariations = variations.length > 0;
   const illustration = resolveSymbolIllustration(
@@ -1428,7 +1530,12 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const preferredImageHeight = responsiveIllustration?.height || 630;
   const preferredImageAlt = illustration?.alt || sharedMetaTitle;
   const softCta = symbolData.softCta && symbolData.softCta.href
-    ? symbolData.softCta
+    ? {
+        ...symbolData.softCta,
+        // The shared catalog still contains Android-only labels for older campaigns.
+        kicker: symbolData.softCta.kicker?.replace(/ (?:en|su) Android$/, ''),
+        button: symbolData.softCta.button?.replace(/ en Android$/, ''),
+      }
     : null;
   // The same paintings, engines and profiles serve every language with its own words.
   const atlasLocale = atlasLocaleFor(symbol.id, lang);
@@ -1446,7 +1553,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const tigerHeroMatch = livingPainting && responsiveIllustration ? path.posix.basename(responsiveIllustration.src).match(/^(.*-)[0-9]+w\.\w+$/)?.[1] : null;
   if (livingPainting && responsiveIllustration && !tigerHeroMatch) throw new Error(`Tiger atlas: the hero ${responsiveIllustration.src} is not named <name>-<width>w.<format>`);
   const livingConfig = atlasSix
-    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`)
+    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`, !guided)
     : tigerHeroMatch
       ? atlasSixLivingConfig(
         { motion: TIGER_ATLAS.motion, scenes: TIGER_ATLAS.scenes.choices },
@@ -1464,6 +1571,13 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     livingPaintingScriptHtml = `
     <script type="application/json" id="symbol-living-config">${JSON.stringify(livingConfig).replace(/</g, '\\u003c')}</script>
     <script src="${SYMBOL_LIVING_DIR}/symbol-living.js" defer></script>`;
+    // The relief starts after the page has loaded and hides the shared layers only while it runs.
+    const reliefConfig = atlasSix ? SYMBOL_RELIEF_PAGES[symbol.id] : null;
+    if (reliefConfig) {
+      livingPaintingScriptHtml += `
+    <script type="application/json" id="symbol-relief-config">${JSON.stringify(reliefConfig).replace(/</g, '\\u003c')}</script>
+    <script src="${SYMBOL_RELIEF_DIR}/symbol-relief.js" defer></script>`;
+    }
   }
 
   // Generate variations HTML
@@ -1531,10 +1645,15 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const conversionPath = `/${lang}/${CONFIG.symbolsPath[lang]}/${symbolData.slug}`;
   // The symbol's own invitation (same links and tracking as before), for the app after the meaning.
   // Its browser button follows the sitewide pause of the browser journal, like the other ones.
-  const softCtaActions = () => `<div class="atlas-actions">
-                            <a${conversionLinkAttributes(conversionPath, 'inline', 'play')} href="${escapeHtml(softCta.href)}" class="atlas-primary"><i data-lucide="arrow-right" class="w-5 h-5"></i>${escapeHtml(softCta.button || t.cta_button)}</a>${softCta.webButton ? `
+  const softCtaActions = () => {
+    const action = softCta.href.startsWith(siteConfig.storeLinks.androidBase)
+      ? renderStoreLinks(lang, { pagePath: conversionPath, placement: 'inline', playHref: softCta.href, linkClass: 'atlas-primary' })
+      : `<a href="${escapeHtml(softCta.href)}" class="atlas-primary"><i data-lucide="arrow-right" class="w-5 h-5"></i>${escapeHtml(softCta.button || t.cta_button)}</a>`;
+    return `<div class="atlas-actions">
+                            ${action}${softCta.webButton ? `
                             <a${conversionLinkAttributes(conversionPath, 'inline', 'web')} href="${escapeHtml(getWebAppUrl({ medium: 'symbol_page', content: symbol.id }))}" class="symbol-webapp-cta atlas-secondary" rel="noopener"><i data-lucide="arrow-up-right" class="w-4 h-4"></i>${escapeHtml(softCta.webButton)}</a>` : ''}
                         </div>`;
+  };
   const visibleHeadline = `${t.h1_prefix} ${symbolData.name}`.trim();
   const sheetLabels = getSymbolSheetLabels(lang);
   const jumpItems = [
@@ -1634,7 +1753,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     CONFIG.languages.map(l => [l, `/${l}/${CONFIG.symbolsPath[l]}/${symbol[l]?.slug || symbolData.slug}`])
   );
   const shellContext = createGeneratedShellContext(lang, currentPaths);
-  const atlasArticleHtml = renderAtlasArticle({
+  const { html: atlasArticleHtml, sceneStyles } = renderAtlasArticle({
     lang, t, symbolData, sheetLabels,
     reverie: renderReverie(shellContext),
     interpretationHtml: hasInterpretation ? fullInterpretation : '',
@@ -1708,7 +1827,8 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
 
     <!-- Styles -->
     <link rel="stylesheet" href="/css/styles.min.css?v=${CONFIG.cssVersion}">
-    <link rel="stylesheet" href="/css/symbol.css?v=${CONFIG.cssVersion}">${renderSceneStyles(livingPainting ? TIGER_ATLAS.scenes.choices : atlasSix?.scenes)}
+    <link rel="stylesheet" href="/css/symbol.css?v=${CONFIG.cssVersion}">${sceneStyles}
+    ${heroPictureHtml ? atlasArrival.styles : ''}
 
     <!-- Schema.org DefinedTerm -->
 ${renderJsonLd(definedTermJsonLd)}
@@ -1732,7 +1852,7 @@ ${renderNavigation(shellContext)}
             <!-- Header -->
             <header class="symbol-hero${livingPage ? ' symbol-hero--living' : ''}${atlasSix ? ' symbol-hero--pack' : ''}${heroPictureHtml ? '' : ' symbol-hero--bare'}" data-image-seo-hero="true" style="--symbol-portrait-position: ${escapeHtml(heroPortraitPosition)}">
                 <figure class="symbol-hero-figure" data-image-seo-role="symbol-hero" data-image-asset-id="symbol.${escapeHtml(symbol.id)}">
-${heroPictureHtml}
+${heroPictureHtml}${heroPictureHtml ? atlasArrival.script : ''}
                     ${illustration?.caption ? `<figcaption class="symbol-hero-caption">${escapeHtml(illustration.caption)}</figcaption>` : ''}
                 </figure>
                 <div class="symbol-hero-overlay">

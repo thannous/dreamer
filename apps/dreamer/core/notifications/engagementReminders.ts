@@ -14,7 +14,7 @@
  * that unit tests can pin down.
  */
 
-import { calculateStreaks } from '@/apps/dreamer/core/dream/streaks';
+import { calculateStreaks, hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** Local hour at which the "your streak ends tonight" reminder fires. */
@@ -113,12 +113,13 @@ export function resolveStreakRiskPlan(
   now: number,
   hour: number = STREAK_RISK_HOUR
 ): StreakRiskReminderPlan | null {
-  const lastDreamAt = getLatestDreamTimestamp(dreams);
+  const recorded = dreams.filter(hasRecordedNight);
+  const lastDreamAt = getLatestDreamTimestamp(recorded);
   if (lastDreamAt === null) {
     return null;
   }
 
-  const streakLength = calculateStreaks([...dreams], now).current;
+  const streakLength = calculateStreaks(recorded, now).current;
   if (streakLength < MIN_STREAK_FOR_RISK_REMINDER) {
     return null;
   }

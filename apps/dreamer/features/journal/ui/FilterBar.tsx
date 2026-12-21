@@ -1,8 +1,8 @@
 import { PressableScale } from '@/shared/ui/motion';
-import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { journalAppearance } from './journalAppearance';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -197,15 +197,15 @@ const getAccessibilityLabel = (id: FilterItemId, t: (key: string) => string, exp
 };
 
 const PILL_CLASSNAME =
-  'min-h-[44px] min-w-[44px] flex-row shrink-0 grow-0 items-center gap-1.5 self-start rounded-full border-continuous px-3 py-2';
+  'min-h-[44px] min-w-[44px] flex-row shrink-0 grow-0 items-center gap-1 self-start justify-center rounded-full border-continuous px-2 py-2';
 
 /**
  * Filter pill.
  *
  * Toggling a filter happens dozens of times a session, so it gets press feedback and
  * nothing else: the previous version bounced every pill on mount and cross-faded its
- * background on every toggle, which is animation the user pays for on every tap. The
- * fill and the checkmark already say "active".
+ * background on every toggle, which is animation the user pays for on every tap. Selection uses a
+ * check mark on the night ground and an underline on paper.
  */
 const FilterPill = memo(function FilterPill({
   id,
@@ -215,18 +215,19 @@ const FilterPill = memo(function FilterPill({
   testID,
   label,
   color,
-  activeIconColor,
+  activeFill,
   fontScale,
   labelStyle,
 }: FilterBarItem & {
   color: string;
-  activeIconColor: string;
+  activeFill?: string;
   fontScale: number;
   labelStyle: { fontSize: number; lineHeight: number };
 }) {
   return (
     <PressableScale
-      className={`${PILL_CLASSNAME} ${isActive ? 'bg-champagne' : 'bg-ink-soft'}`}
+      className={PILL_CLASSNAME}
+      style={isActive && activeFill ? { backgroundColor: activeFill } : undefined}
       haptic="selection"
       onPress={onPress}
       accessibilityRole="button"
@@ -235,20 +236,22 @@ const FilterPill = memo(function FilterPill({
       accessibilityLabel={accessibilityLabel}
       testID={testID}
     >
-      {!['all', 'favorites', 'to_deepen'].includes(id) && renderIcon(id, color)}
+      {id !== 'all' && renderIcon(id, color)}
       {label ? (
         <Text
           key={fontScale}
           allowFontScaling={false}
-          style={labelStyle}
-          className={`web:whitespace-nowrap shrink-0 grow-0 font-sans-medium text-[14px] leading-5 ${
-            isActive ? 'text-on-champagne' : 'text-ivory'
-          }`}
+          style={{ ...labelStyle, color }}
+          className="web:whitespace-nowrap shrink-0 grow-0 font-sans-medium"
         >
           {label}
         </Text>
       ) : null}
-      <ActiveCheck visible={isActive} color={activeIconColor} />
+      {isActive && !activeFill ? (
+        <View className="absolute bottom-1 h-px w-8 items-center justify-center" style={{ backgroundColor: color }}>
+          <View style={{ width: 5, height: 5, backgroundColor: color, transform: [{ rotate: '45deg' }] }} />
+        </View>
+      ) : <ActiveCheck visible={isActive} color={color} />}
     </PressableScale>
   );
 });
@@ -258,13 +261,13 @@ export const FilterBar = memo(function FilterBar({
   onClear,
   clearTestID,
 }: FilterBarProps) {
-  const { colors, mode } = useTheme();
+  const { mode, ambience } = useTheme();
   const { fontScale } = useWindowDimensions();
   const labelStyle = useMemo(() => {
     const scale = Math.min(1.15, Math.max(1, fontScale));
     return { fontSize: 14 * scale, lineHeight: 20 * scale };
   }, [fontScale]);
-  const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
+  const ink = journalAppearance(mode, ambience);
   const { t } = useTranslation();
   const scrollMetrics = useRef({ viewport: 0, content: 0, offset: 0 });
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -273,15 +276,27 @@ export const FilterBar = memo(function FilterBar({
     setCanScrollRight(metrics.content > metrics.viewport + metrics.offset + 1);
   }, []);
   const hasActiveFilters = items.some((item) => item.id !== 'all' && item.active);
-  const iconColor = noctalia.text.primary;
-  const activeIconColor = noctalia.action.primaryText;
+  const allActive = items.some((item) => item.id === 'all' && item.active);
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const wasAllActive = useRef(allActive);
+  useLayoutEffect(() => {
+    // Filters can also be cleared from the empty state or the advanced sheet.
+    if (allActive && !wasAllActive.current) {
+      scrollRef.current?.scrollTo({ x: 0, animated: false });
+      updateScrollMetrics({ offset: 0 });
+    }
+    wasAllActive.current = allActive;
+  }, [allActive, updateScrollMetrics]);
+  const iconColor = ink.title;
+  const activeIconColor = ink.light ? ink.accent : ink.paper;
   return (
     <View className="relative w-full">
     <ScrollView
+      ref={scrollRef}
       horizontal
       showsHorizontalScrollIndicator={false}
       className="w-full"
-      contentContainerClassName="flex-row items-center gap-2"
+      contentContainerClassName="flex-row items-center gap-1"
       testID="journal-filter-scroll"
       onLayout={({ nativeEvent: { layout } }) => updateScrollMetrics({ viewport: layout.width })}
       onContentSizeChange={(width) => updateScrollMetrics({ content: width })}
@@ -300,7 +315,7 @@ export const FilterBar = memo(function FilterBar({
               key={item.id}
               {...item}
               color={color}
-              activeIconColor={activeIconColor}
+              activeFill={ink.light ? undefined : ink.accent}
               fontScale={fontScale}
               labelStyle={labelStyle}
               accessibilityLabel={getAccessibilityLabel(item.id, t, item.accessibilityLabel)}
@@ -328,7 +343,7 @@ export const FilterBar = memo(function FilterBar({
         testID="journal-filter-overflow"
         pointerEvents="none"
         accessible={false}
-        colors={[`${noctalia.screen.background}00`, noctalia.screen.background]}
+        colors={[`${ink.paper}00`, ink.paper]}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 24 }}

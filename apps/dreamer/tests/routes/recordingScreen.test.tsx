@@ -8,9 +8,11 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { decodeCaptureDraft, encodeCaptureDraft, encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/apps/dreamer/features/capture/initialDreamCategorization';
+import { getFilmCopy } from '@/apps/dreamer/features/guides/films/copy';
 import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
 jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // The seal's legend asks whether its face has loaded; expo-font needs native assets the test runtime lacks.
 jest.mock('expo-font', () => ({ isLoaded: () => true }));
@@ -58,10 +60,15 @@ let mockQuotaState = { tier: 'free' as 'guest' | 'free' | 'plus', loading: false
 let mockCurrentUser: { id: string } | null = { id: 'user-1' };
 let mockDreams: DreamAnalysis[] = [];
 let mockMemoryEntry = false;
+let mockRecordingParams: Record<string, string | string[]> = {};
+let mockFilmsAvailable = false;
 let mockPendingRecordingIntent: {
   entryId: string;
-  savedDreamId: number;
+  savedDreamId?: number;
   phase: string;
+  intent?: 'remembered';
+  source?: 'onboarding';
+  postSave?: 'confirm_analysis';
 } | null = null;
 let mockTransitionOnboarding = jest.fn().mockResolvedValue(undefined);
 let mockPlatformOS: 'android' | 'ios' | 'web' = 'web';
@@ -72,7 +79,7 @@ let mockBottomInset = 0;
 let mockTopInset = 0;
 let mockFontScale = 1;
 let mockFooterLayout: ((event: any) => void) | undefined;
-let mockBottomNavLayout: ((event: any) => void) | undefined;
+let mockBottomNavHeight: ((height: number) => void) | undefined;
 let mockInSideColumn = false;
 let mockSideColumnBar: {
   onSelect: (key: string) => void;
@@ -89,6 +96,7 @@ type MockKeyboardEvent = { duration: number; endCoordinates: { screenX: number; 
 let mockKeyboardSubscribers: Record<string, Set<(event: MockKeyboardEvent) => void>> = {};
 let mockOnPartialTranscript: ((text: string) => void) | undefined;
 let mockOnNativeEnd: (() => void) | undefined;
+let mockSpeechInput = 'waiting';
 let mockOnDictationOff: (() => void) | undefined;
 let mockOnListeningStart: (() => void) | undefined;
 let mockAppStateHandler: ((state: string) => void) | undefined;
@@ -126,7 +134,11 @@ jest.doMock('expo-router', () => ({
     setParams: jest.fn(),
   },
   useFocusEffect: mockUseFocusEffect,
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockRecordingParams,
+}));
+
+jest.doMock('@/apps/dreamer/features/guides/films/availability', () => ({
+  dreamFilmsAvailable: () => mockFilmsAvailable,
 }));
 
 jest.doMock('react-native', () => {
@@ -268,6 +280,7 @@ jest.doMock('react-native', () => {
     // The seal's journal and pen are decorative art; these journeys only need it to render.
     Image: () => null,
     KeyboardAvoidingView: createElement('div'),
+    StatusBar: { currentHeight: 48 },
     Pressable: MockPressable,
     Platform: {
       get OS() {
@@ -299,7 +312,7 @@ jest.doMock('react-native-safe-area-context', () => ({
 }));
 
 jest.doMock('expo-linear-gradient', () => ({
-  LinearGradient: () => <div data-testid="recording-gradient" />,
+  LinearGradient: ({ testID }: any) => <div data-testid={testID} />,
 }));
 
 
@@ -319,8 +332,8 @@ jest.doMock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({
     stats: '/(tabs)/statistics',
     explore: '/(tabs)/explore',
   },
-  NoctaliaBottomNav: ({ onBarLayout, onCapturePress }: { onBarLayout?: (event: any) => void; onCapturePress?: () => void }) => {
-    mockBottomNavLayout = onBarLayout;
+  NoctaliaBottomNav: ({ onBarHeightChange, onCapturePress }: { onBarHeightChange?: (height: number) => void; onCapturePress?: () => void }) => {
+    mockBottomNavHeight = onBarHeightChange;
     return <div data-testid="recording-bottom-nav" onClick={onCapturePress} />;
   },
 }));
@@ -364,6 +377,9 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         onClear,
         showVoiceHint,
         voiceStatus,
+        listeningLabel,
+        placeholder,
+        inputAccessibilityLabel,
         value,
         inputTestID = TID.Input.DreamTranscript,
       }: {
@@ -377,6 +393,9 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         onClear?: () => void;
         showVoiceHint?: boolean;
         voiceStatus?: string;
+        listeningLabel?: string;
+        placeholder?: string;
+        inputAccessibilityLabel?: string;
         value: string;
         inputTestID?: string;
       },
@@ -389,6 +408,8 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         <textarea
           ref={ref}
           data-testid={inputTestID}
+          placeholder={placeholder}
+          aria-label={inputAccessibilityLabel}
           disabled={disabled}
           onChange={(event) => onChange(event.currentTarget.value)}
           onSelect={(event) => onSelectionChange?.({ nativeEvent: { selection: {
@@ -397,7 +418,7 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
           } } })}
           value={value}
         />
-        <button data-testid="recording-voice-control" data-status={voiceStatus} onClick={onSwitchToVoice}>
+        <button data-testid="recording-voice-control" data-status={voiceStatus} data-label={listeningLabel} onClick={onSwitchToVoice}>
           Voice
         </button>
       </div>
@@ -414,7 +435,7 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingConversation', () => ({
     const Editor = jest.requireMock('@/apps/dreamer/features/capture/ui/RecordingTextInput').RecordingTextInput;
     return <>
       <Editor layout="voiceFirst" value={props.transcript} onChange={props.onAnswerChange}
-        onSwitchToVoice={props.onVoice} voiceStatus={props.voiceStatus} disabled={props.disabled} />
+        onSwitchToVoice={props.onVoice} voiceStatus={props.voiceStatus} listeningLabel={props.listeningLabel} disabled={props.disabled} />
       <textarea data-testid="conversation-answer" value={props.answer} onChange={(event) => props.onAnswerChange(event.currentTarget.value)} />
       <span data-testid="conversation-story">{props.storyTranscript}</span>
       <span data-testid="conversation-question">{props.question}</span>
@@ -635,6 +656,7 @@ jest.doMock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
       forceStopRecording: mockForceStopRecording,
       isRecording: mockIsRecording,
       isSpeechListening: mockIsRecording,
+      speechInput: mockSpeechInput,
       isRecordingRef: mockIsRecordingRef,
       recordingPermissionState: mockRecordingPermissionState,
       startRecording: mockStartRecording,
@@ -699,18 +721,11 @@ jest.doMock('@/shared/platform/logger', () => ({
 }));
 
 jest.doMock('@/apps/dreamer/features/onboarding/state', () => ({
-  parseRecordingRouteParams: () => ({
-    entryId: null,
-    intent: null,
-    mode: null,
-    postSave: null,
-    replayGuide: false,
-    source: null,
-  }),
+  parseRecordingRouteParams: jest.requireActual('@/apps/dreamer/features/onboarding/state').parseRecordingRouteParams,
   resolvePendingAnalysisRestart: () => 'none',
-  resolveRecordingEntryIntent: () => mockMemoryEntry ? {
+  resolveRecordingEntryIntent: (...args: unknown[]) => mockMemoryEntry ? {
     entryId: 'memory-entry', source: 'journal', origin: 'route', intent: 'remembered', mode: 'text',
-  } : null,
+  } : jest.requireActual('@/apps/dreamer/features/onboarding/state').resolveRecordingEntryIntent(...args),
 }));
 
 jest.doMock('@/apps/dreamer/features/capture/activation', () => ({
@@ -822,7 +837,7 @@ describe('Recording screen', () => {
         mockViewportHeight = height;
         view.rerender(<RecordingScreen />);
         const navHeight = getBottomNavigationLayout(width, height, scale).barHeight;
-        act(() => mockBottomNavLayout?.({ nativeEvent: { layout: { y: height - navHeight - 24 } } }));
+        act(() => mockBottomNavHeight?.(navHeight + 24));
         const scroll = screen.getByTestId(TID.Screen.Recording);
         const save = getCaptureSaveAction() as HTMLButtonElement;
         expect(screen.getAllByTestId('recording-save')).toHaveLength(1);
@@ -862,7 +877,7 @@ describe('Recording screen', () => {
     await awaitEditorReady();
     act(() => {
       mockFooterLayout?.({ nativeEvent: { layout: { height: 128 } } });
-      mockBottomNavLayout?.({ nativeEvent: { layout: { y: height - navHeight - 24 } } });
+      mockBottomNavHeight?.(navHeight + 24);
     });
     const styles = JSON.parse(screen.getByTestId(TID.Screen.Recording).getAttribute('data-native-style') ?? '[]');
     const style = Object.assign({}, ...styles.filter(Boolean));
@@ -874,13 +889,13 @@ describe('Recording screen', () => {
   // Larger text makes Save's footer and the navigation taller: on an 844 dp window the scroll
   // view stops above both, at the height each one measures at that scale.
   it.each([
-    [1, 96, 760, 180],
-    [1.5, 132, 744, 232],
-    [2, 168, 728, 284],
+    [1, 96, 84, 180],
+    [1.5, 132, 100, 232],
+    [2, 168, 116, 284],
   ])('keeps scrolling above the measured footer and navigation at scale %s', async (
     fontScale: number,
     footerHeight: number,
-    navTop: number,
+    navHeight: number,
     expectedMargin: number,
   ) => {
     mockPlatformOS = 'android';
@@ -890,7 +905,7 @@ describe('Recording screen', () => {
 
     act(() => {
       mockFooterLayout?.({ nativeEvent: { layout: { height: footerHeight } } });
-      mockBottomNavLayout?.({ nativeEvent: { layout: { y: navTop } } });
+      mockBottomNavHeight?.(navHeight);
     });
 
     const styles = JSON.parse(screen.getByTestId(TID.Screen.Recording).getAttribute('data-native-style') ?? '[]');
@@ -989,6 +1004,8 @@ describe('Recording screen', () => {
     mockQuotaState = { tier: 'free', loading: false, error: null, usage: { analysis: { used: 0, limit: 3, remaining: 3 } } };
     mockDreams = [];
     mockMemoryEntry = false;
+    mockRecordingParams = {};
+    mockFilmsAvailable = false;
     mockPendingRecordingIntent = null;
     mockTransitionOnboarding = jest.fn().mockResolvedValue(undefined);
     mockPlatformOS = 'web';
@@ -999,7 +1016,7 @@ describe('Recording screen', () => {
     mockTopInset = 0;
     mockFontScale = 1;
     mockFooterLayout = undefined;
-    mockBottomNavLayout = undefined;
+    mockBottomNavHeight = undefined;
     mockInSideColumn = false;
     mockSideColumnBar = null;
     mockDismissTo.mockClear();
@@ -1010,6 +1027,7 @@ describe('Recording screen', () => {
     mockKeyboardSubscribers = {};
     mockOnPartialTranscript = undefined;
     mockOnNativeEnd = undefined;
+    mockSpeechInput = 'waiting';
     mockOnDictationOff = undefined;
     mockOnListeningStart = undefined;
     mockAppStateHandler = undefined;
@@ -1180,6 +1198,7 @@ describe('Recording screen', () => {
     expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe('');
     // Starting over keeps the dreamer in Tell, with an empty conversation.
     expect(screen.getByTestId('recording-mode').getAttribute('data-value')).toBe('voice');
+    expect(screen.getByTestId('capture.separator.mode')).toBeTruthy();
     expect((screen.getByTestId('conversation-answer') as HTMLTextAreaElement).value).toBe('');
     expect(screen.getByTestId('conversation-question').textContent).toBe('');
     expect(mockSaveInputModePreference).not.toHaveBeenCalledWith('text', expect.anything());
@@ -1190,6 +1209,23 @@ describe('Recording screen', () => {
     await tap('conversation-submit');
     expect(mockRequestCaptureQuestion).toHaveBeenLastCalledWith('Nouveau rêve.', expect.any(String), [], expect.anything());
     expect(mockAddDream).not.toHaveBeenCalled();
+  });
+
+  it('opens the Dictation sheet alone when iOS refuses before the first listening event', async () => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockStartRecording.mockImplementationOnce(async () => {
+      mockOnDictationOff?.();
+      return { success: false, error: 'dictation_off' };
+    });
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    fireEvent.click(screen.getByTestId('recording-voice-control'));
+    await screen.findByTestId('dictation-off');
+    await waitFor(() => expect(screen.getByTestId(TID.Text.RecordingFallbackNotice).textContent)
+      .toContain('recording.status.fallback.stt_unavailable'));
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(mockStartRecording).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the draft and offers text when system speech recognition is unavailable', async () => {
@@ -1204,6 +1240,7 @@ describe('Recording screen', () => {
 
     await waitFor(() => expect(screen.getByTestId(TID.Text.RecordingFallbackNotice).textContent)
       .toContain('recording.status.fallback.stt_unavailable'));
+    expect(screen.getByTestId(TID.Screen.Recording).contains(screen.getByTestId(TID.Text.RecordingFallbackNotice))).toBe(true);
     expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe('Brouillon précédent.');
   });
 
@@ -1331,6 +1368,7 @@ describe('Recording screen', () => {
     await awaitEditorReady();
     await tap('recording-review-transcript');
     expect(screen.queryByTestId('recording-mode-text')).toBeNull();
+    expect(screen.queryByTestId('capture.separator.mode')).toBeNull();
     expect(screen.getByText('Quelle couleur ?')).toBeTruthy();
     expect((screen.getByTestId('capture-adjust-section-1') as HTMLTextAreaElement).value).toBe('Noir.');
     fireEvent.change(screen.getByTestId('capture-adjust-section-1'), { target: { value: 'Gris, je crois.' } });
@@ -1701,6 +1739,66 @@ describe('Recording screen', () => {
       expect(screen.getByTestId('recording-composer').getAttribute('data-layout')).toBe('textFirst');
       expect(mockSaveInputModePreference).toHaveBeenCalledWith('text', 'guest');
     });
+  });
+
+  it.each(['memory', 'patterns'])('shows a localized hint after the %s film without starting a draft', async (film: 'memory' | 'patterns') => {
+    mockFilmsAvailable = true;
+    mockRecordingParams = { film, mode: 'text', intent: 'fresh' };
+    mockGetInputModePreference.mockResolvedValue('voice');
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    const editor = screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement;
+    const hint = getFilmCopy('fr').captureHints[film];
+    expect(editor.placeholder).toBe(hint);
+    expect(editor.getAttribute('aria-label')).toBe(hint);
+    expect(editor.value).toBe('');
+    expect((getCaptureSaveAction() as HTMLButtonElement).disabled).toBe(true);
+    await advancePastAutosaveWindow();
+    expect(mockSaveTranscript).not.toHaveBeenCalled();
+    expect(mockSaveInputModePreference).not.toHaveBeenCalled();
+  });
+
+  it('keeps the film hint after consuming the route even with an older onboarding intent', async () => {
+    mockFilmsAvailable = true;
+    mockPendingRecordingIntent = {
+      entryId: 'earlier', phase: 'capture', intent: 'remembered', source: 'onboarding', postSave: 'confirm_analysis',
+    };
+    mockRecordingParams = { film: 'memory', mode: 'text', intent: 'fresh' };
+    const { rerender } = render(<RecordingScreen />);
+    await awaitEditorReady();
+    mockRecordingParams = {};
+    rerender(<RecordingScreen />);
+    const editor = screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement;
+    expect(editor.placeholder).toBe(getFilmCopy('fr').captureHints.memory);
+    expect(editor.value).toBe('');
+    expect(mockTransitionOnboarding).not.toHaveBeenCalled();
+  });
+
+  it('restores a draft unchanged when arriving from a film', async () => {
+    mockFilmsAvailable = true;
+    mockRecordingParams = { film: 'memory', mode: 'text', intent: 'fresh' };
+    mockGetSavedTranscript.mockResolvedValue('Une forêt bleue');
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    const editor = screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement;
+    expect(editor.value).toBe('Une forêt bleue');
+    expect(editor.placeholder).toBe('recording.placeholder');
+    await advancePastAutosaveWindow();
+    expect(mockSaveTranscript).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [false, { film: 'memory', mode: 'text', intent: 'fresh' }],
+    [true, { film: 'meaning', mode: 'text', intent: 'fresh' }],
+    [true, { film: ['memory', 'patterns'], mode: 'text', intent: 'fresh' }],
+    [true, { film: 'patterns', intent: 'fresh' }],
+    [true, {}],
+  ])('keeps the normal hint with film eligibility %s and params %j', async (available: boolean, params: typeof mockRecordingParams) => {
+    mockFilmsAvailable = available;
+    mockRecordingParams = params;
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.getByTestId(TID.Input.DreamTranscript).getAttribute('placeholder')).toBe('recording.placeholder');
   });
 
   it('keeps the save button visible and disabled for empty or whitespace drafts', async () => {
@@ -2864,6 +2962,93 @@ describe('Recording screen', () => {
     return view;
   }
 
+  it.each([
+    ['text', 'no_speech'],
+    ['voice', 'no_speech'],
+    ['text', 'interrupted'],
+    ['voice', 'interrupted'],
+  ] as const)('keeps iPhone %s ready for another tap after %s', async (mode: 'text' | 'voice', error: 'no_speech' | 'interrupted') => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockGetInputModePreference.mockResolvedValue(mode);
+    mockStopRecording.mockImplementationOnce(async () => {
+      mockIsRecordingRef.current = false;
+      return { transcript: '', error };
+    });
+    const view = render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    mockIsRecording = true;
+    view.rerender(<RecordingScreen />);
+    expect(screen.getByTestId('recording-voice-control').getAttribute('data-status')).toBe('recording');
+    mockIsRecording = false;
+    await act(async () => { mockOnNativeEnd?.(); });
+    expect(mockStopRecording).toHaveBeenCalledTimes(1);
+    expect((await screen.findByTestId(TID.Text.RecordingFallbackNotice)).textContent)
+      .toContain(`recording.status.fallback.${error}`);
+    expect(mockStartRecording).toHaveBeenCalledTimes(1);
+    await tap('recording-voice-control');
+    expect(mockStartRecording).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId(TID.Text.RecordingFallbackNotice)).toBeNull();
+    expect(mockAddDream).not.toHaveBeenCalled();
+  });
+
+  it.each(['text', 'voice'] as const)('shows a silent iPhone input before pause and recovers in %s', async (mode: 'text' | 'voice') => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockGetInputModePreference.mockResolvedValue(mode);
+    const view = render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    mockIsRecording = true;
+    const label = () => screen.getByTestId('recording-voice-control').getAttribute('data-label');
+    view.rerender(<RecordingScreen />);
+    if (mode === 'text') act(() => mockKeyboardListeners.keyboardWillShow?.());
+    expect(label()).toBe('recording.mic.waiting');
+    mockSpeechInput = 'silent';
+    view.rerender(<RecordingScreen />);
+    expect(label()).toBe('recording.mic.no_input');
+    expect((await screen.findByTestId(TID.Text.RecordingFallbackNotice)).textContent)
+      .toContain('recording.mic.input_help');
+    mockSpeechInput = 'detected';
+    view.rerender(<RecordingScreen />);
+    expect(label()).toBe('recording.conversation.listening');
+    expect(screen.queryByTestId(TID.Text.RecordingFallbackNotice)).toBeNull();
+    expect(mockStopRecording).not.toHaveBeenCalled();
+    expect(mockStartRecording).toHaveBeenCalledTimes(1);
+  });
+
+  it('explains an iPhone pause without words after sustained listening', async () => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockStopRecording.mockResolvedValueOnce({ transcript: '', error: 'no_speech' });
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 10_000);
+    try {
+      await tap('recording-voice-control');
+    } finally {
+      now.mockRestore();
+    }
+    expect((await screen.findByTestId(TID.Text.RecordingFallbackNotice)).textContent)
+      .toContain('recording.status.fallback.no_speech');
+    expect(mockAddDream).not.toHaveBeenCalled();
+  });
+
+  it('keeps an intentional iPhone microphone pause quiet', async () => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockStopRecording.mockResolvedValueOnce({ transcript: '', error: 'no_speech' });
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    await tap('recording-voice-control');
+    await act(async () => { mockOnNativeEnd?.(); });
+    expect(mockStopRecording).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId(TID.Text.RecordingFallbackNotice)).toBeNull();
+  });
+
   it('does not restart dictation after a native end on web', async () => {
     mockPlatformOS = 'web';
     mockRecordingPermissionState = 'granted';
@@ -2965,7 +3150,7 @@ describe('Recording screen', () => {
     await awaitEditorReady();
     act(() => {
       mockFooterLayout?.({ nativeEvent: { layout: { height: 96 } } });
-      mockBottomNavLayout?.({ nativeEvent: { layout: { y: 951 - 120 } } });
+      mockBottomNavHeight?.(120);
     });
     expect(screen.getByTestId('recording-bottom-nav')).toBeTruthy();
     mockInSideColumn = true;
@@ -2988,6 +3173,14 @@ describe('Recording screen', () => {
     // Keyboard up, the column shows no navigation, as the bottom bar hides.
     act(() => mockKeyboardListeners.keyboardWillShow?.());
     expect(mockSideColumnBar).toBeNull();
+  });
+
+  it.each([[0, 48], [48, 0], [52, 0]])('accounts for Android status bar space outside the window (inset %i)', async (inset: number, offset: number) => {
+    mockPlatformOS = 'android';
+    mockTopInset = inset;
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.getByTestId(TID.Screen.Recording).parentElement?.getAttribute('keyboardVerticalOffset')).toBe(String(offset));
   });
 
   it.each([['ios', 'padding'], ['android', 'height']])('avoids the %s keyboard with the %s behavior', async (os: string, behavior: string) => {

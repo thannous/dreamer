@@ -69,9 +69,9 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
   const pages = Math.ceil(count / SKY_PAGE_SIZE);
   // Anchor pages to the most recent dream, so only the first page can be short.
   const first = count - (pages - 1) * SKY_PAGE_SIZE;
-  const at = world.stars.findIndex(star => star.dream.id === selected.id);
+  const at = world.stars.findIndex(star => star.dream === selected);
   const current = Math.ceil((at + 1 - first) / SKY_PAGE_SIZE);
-  const changePage = (page: number) => select(world.stars[first + page * SKY_PAGE_SIZE - 1].dream.id);
+  const changePage = (page: number) => select(world.stars[first + page * SKY_PAGE_SIZE - 1].dream);
   const end = first + current * SKY_PAGE_SIZE;
   const start = Math.max(0, end - SKY_PAGE_SIZE);
   const stars = world.stars.slice(start, end);
@@ -127,9 +127,9 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
             {width > 0 && stars.map(({ dream }, i) => (
               <Satellite key={i} index={i} width={width} dream={dream} rotation={rotation} moving={moving}
                 angle={Math.PI / 2 + (i + 1 - stars.length) * 2 * Math.PI / stars.length}
-                chosen={dream.id === selected.id} day={formatDate(dream.id, { day: '2-digit' })}
+                chosen={dream === selected} day={formatDate(dream.id, { day: '2-digit' })}
                 month={formatDate(dream.id, { month: 'short' })}
-                onOpenDream={entry => { select(entry.id); onOpenDream(entry); }}
+                onOpenDream={entry => { select(entry); onOpenDream(entry); }}
                 label={`${dream.title?.trim() || t('trends.nights.untitled')}, ${formatDate(dream.id, { dateStyle: 'medium' })}`} />
             ))}
           </View>

@@ -101,6 +101,49 @@ async function readAtlasBlocks(path: string) {
   };
 }
 
+test('French symbol readings keep natural titles when shared', async ({ app, browser }) => {
+  for (const [slug, opening] of [
+    ['argent', 'Rêver d’argent'],
+    ['abandon', 'Rêver d’abandon'],
+    ['hotel', 'Rêver d’hôtel'],
+    ['hibou', 'Rêver de hibou'],
+    ['noel', 'Rêver de Noël'],
+  ]) {
+    await app.open('/fr/symboles/' + slug + '.html');
+    const titles = await browser.evaluate(() => ({
+      tab: document.title,
+      og: document.querySelector('meta[property="og:title"]')?.getAttribute('content') ?? null,
+      twitter: document.querySelector('meta[name="twitter:title"]')?.getAttribute('content') ?? null,
+    }));
+    expect(titles.tab.replace(/\s+/g, ' ').startsWith(opening + ' '), slug).toBe(true);
+    expect(titles.tab, slug).toBe(titles.og + ' | Noctalia');
+    expect(titles.twitter, slug).toBe(titles.og);
+  }
+});
+
+test('French symbol readings keep the Christmas variations and FAQ in a shorter entry', async ({ app, browser }) => {
+  await app.open('/fr/symboles/noel.html');
+  const reading = await browser.evaluate(() => {
+    const paragraphs = Array.from(document.querySelectorAll('#lecture .prose > p:not(.atlas-method)'));
+    const faq = Array.from(document.querySelectorAll('#faq .symbol-faq-card p'), node => node.textContent!.trim());
+    const schema = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+      .map(node => JSON.parse(node.textContent!)).find(node => node['@type'] === 'FAQPage');
+    return {
+      paragraphs: paragraphs.map(node => node.textContent!.trim().split(/\s+/).length),
+      variations: document.querySelectorAll('#variations .variation-card').length,
+      faq,
+      answers: schema.mainEntity.map((item: { acceptedAnswer: { text: string } }) => item.acceptedAnswer.text),
+      text: document.querySelector('main')!.textContent!.replace(/\s+/g, ' '),
+    };
+  });
+  expect(reading.paragraphs.length).toBeGreaterThan(1);
+  expect(Math.max(...reading.paragraphs)).toBeLessThan(60);
+  expect(reading.variations).toBe(6);
+  expect(reading.faq.length).toBe(4);
+  expect(reading.faq).toEqual(reading.answers);
+  expect(reading.text).not.toMatch(/pas une règle|pas des prédictions|ne prédit|pas un sens universel/i);
+});
+
 // Two balanced groups keep the two longest journeys runnable in parallel.
 // Derive both from the same approved list so a new page cannot fall between groups.
 const middle = Math.ceil(ATLAS_PAGES.length / 2);
@@ -221,7 +264,7 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
     }
     if (index === 1) {
       await browser.emulateMedia({ reducedMotion: 'no-preference' });
-      // The completed 240-pack rollout now includes deer. Keep a concrete late-pack
+      // Deer now has a complete pack. Keep a concrete late-pack
       // counterexample here: treating it as an unillustrated article would hide its
       // side painting, three scenes and common motion engine.
       await app.open('/en/symbols/deer.html');
@@ -267,6 +310,56 @@ test('a scene thumbnail that failed before its effects start keeps its choice, a
   await app.screenshot('atlas-six-' + page.id + '-broken-thumbnail-1920');
 });
 
+// The depth relief (js/symbol-relief) rides on the same paintings on the pages named in
+// docs-src/config/symbol-relief.json. A visitor's graphics card draws it; this journey's browser draws
+// WebGL in software, which the pages refuse by design, so the journey forces it on and lifts its
+// frame-rate guard (window.SymbolReliefOptions, read before the page starts).
+test('the depth relief takes over a pack hero and its opened scene, and hands the paintings back with reduced motion', { timeout: 240_000 }, async ({ app, browser, screen }) => {
+  const scene = '[data-living-surface="scene-a-decorated-christmas-tree-expanded"]';
+  await browser.setViewport({ width: 1440, height: 900 });
+  await browser.addInitScript(() => { Object.assign(window, { SymbolReliefOptions: { software: true, unguarded: true } }); });
+  await app.open('/fr/symboles/noel.html');
+  await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(screen.getByRole('heading', { level: 1 })).toHaveText('Noël');
+  const relief = (selector: string) => browser.evaluate((query: string) => {
+    const node = document.querySelector<HTMLElement>(query)!;
+    const canvas = node.querySelector<HTMLCanvasElement>('canvas.srl-canvas');
+    const stage = node.querySelector<HTMLElement>('.slp-stage');
+    const frame = node.querySelector('img')!.getBoundingClientRect();
+    const drawn = canvas?.getBoundingClientRect();
+    return {
+      state: node.getAttribute('data-relief'),
+      // The canvas covers the painting exactly, so the page's own image never shows beside it.
+      shown: !!drawn && getComputedStyle(canvas!).opacity === '1' && Math.abs(drawn.width - frame.width) < 1 && Math.abs(drawn.height - frame.height) < 1,
+      living: stage ? getComputedStyle(stage).visibility : null,
+    };
+  }, selector);
+  const level = () => browser.evaluate(() => {
+    const page = (window as unknown as { SymbolRelief: { page: Record<'hero' | 'scene', { state: { status: string; post?: boolean } } | null> } }).SymbolRelief.page;
+    return [page.hero, page.scene].map(relief => (relief ? [relief.state.status, relief.state.post === true] : null));
+  });
+
+  // The hero: the relief draws the painting at the level served on the site, the shared layers step aside.
+  await expect.poll(() => relief('.symbol-hero'), { timeout: 90_000 }).toEqual({ state: 'running', shown: true, living: 'hidden' });
+  expect(await level()).toEqual([['ready', true], null]);
+  const wide = await browser.evaluate(readAtlasSix);
+  expect([wide.scene, wide.src.includes('/christmas/hero-'), wide.overflow, wide.paintingAnimations]).toEqual(['landscape', true, false, 0]);
+  await app.screenshot('atlas-relief-christmas-hero-1440');
+
+  // The opened scene takes its own relief once it nears the screen; the hero, now off screen, stops drawing.
+  await browser.evaluate((query: string) => { document.querySelector(query)!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; }, scene);
+  await expect.poll(() => relief(scene), { timeout: 90_000 }).toEqual({ state: 'running', shown: true, living: 'hidden' });
+  expect(await level()).toEqual([['ready', true], ['ready', true]]);
+  expect((await relief('.symbol-hero')).state).toBe('paused');
+  await app.screenshot('atlas-relief-christmas-scene-1440');
+
+  // Reduced motion: both canvases leave, every painting is the page's own again and nothing moves.
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => Promise.all([relief(scene), relief('.symbol-hero')]), { timeout: 15_000 })
+    .toEqual([{ state: 'reduced', shown: false, living: 'visible' }, { state: 'reduced', shown: false, living: 'visible' }]);
+  await expectReducedSurfaces(browser);
+});
+
 test('phone readers reach the French atlas scenes below the fixed navigation', { timeout: 300_000 }, async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   for (const page of ATLAS_PAGES) {
@@ -284,7 +377,12 @@ test('phone readers reach the French atlas scenes below the fixed navigation', {
     expect(phone.src).toMatch(new RegExp('/atlas-six-v2/' + page.id + '/portrait-[0-9]+-[0-9a-f]{12}\\.(?:avif|webp)$'));
     expect(phone.painted).toBeLessThanOrEqual(phone.viewport.width * 1.01);
     expect(phone.scene).toBe('portrait');
-    const portrait = surfaceNamed(await browser.evaluate(readSurfaces, ['hero']), 'hero');
+    // The hero can be ready one frame before its two cloned textures have dimensions.
+    let portrait!: Awaited<ReturnType<typeof readSurfaces>>[number];
+    await expect.poll(async () => {
+      portrait = surfaceNamed(await browser.evaluate(readSurfaces, ['hero']), 'hero');
+      return portrait?.decoded;
+    }, { timeout: 15_000, intervals: motionIntervals, message: `${page.id}: the portrait textures have loaded` }).toBe(true);
     expect(portrait.channels).toEqual(['a', 'b']);
     expect(portrait.stretch.every(gap => gap < 0.01), `${page.id}: the portrait's textures keep their ratio`).toBe(true);
     expect(phone.navGround).toBe('rgba(0, 0, 0, 0)');

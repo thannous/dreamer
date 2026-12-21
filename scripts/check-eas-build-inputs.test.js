@@ -69,6 +69,19 @@ describe('EAS store build input preflight', () => {
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
+  it('detects HealthKit Core when only its React Native wrapper is disabled', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-healthkit-core-'));
+    try {
+      fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
+        dependencies: { '@kingstinct/react-native-healthkit': '16.2.0' },
+      }));
+      fs.writeFileSync(path.join(root, 'react-native.config.js'),
+        "module.exports = { dependencies: { '@kingstinct/react-native-healthkit': { platforms: { ios: null } } } };");
+      expect(iosLinksHealthKit(root, 'noctalia')).toBe(true);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
   it('links HealthKit and its Nitro runtime into the Lucid iOS build only', () => {
     const root = path.join(__dirname, '..');
     expect(iosLinksHealthKit(root, 'lucid')).toBe(true);

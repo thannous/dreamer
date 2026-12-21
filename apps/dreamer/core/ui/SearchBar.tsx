@@ -10,6 +10,9 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 
 interface SearchBarProps {
   autoFocus?: boolean;
+  /** A full-size search target that opens in place without replacing its TextInput. */
+  compactIconColor?: string;
+  onFocusChange?: (focused: boolean) => void;
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
@@ -52,6 +55,8 @@ export function searchBarLayout(fontScale: number) {
 
 export const SearchBar = memo(forwardRef<TextInputInstance, SearchBarProps>(function SearchBar({
   autoFocus = false,
+  compactIconColor,
+  onFocusChange,
   value,
   onChangeText,
   placeholder,
@@ -82,26 +87,26 @@ export const SearchBar = memo(forwardRef<TextInputInstance, SearchBarProps>(func
     }
   }, [forwardedRef]);
 
+  const compact = !!compactIconColor && !value && !isFocused;
   return (
     <View
       // Always see-through: the page's painting stays visible behind the search, focused or not.
-      className={`min-h-11 flex-row items-center gap-2 overflow-visible rounded-md bg-transparent px-4 ${
+      className={compact ? 'h-11 w-11 items-center justify-center' : `min-h-11 flex-row items-center gap-2 overflow-visible rounded-md bg-transparent px-4 ${
         isFocused ? 'border-[1.5px] border-champagne' : 'border border-line'
       }`}
-      style={[CONTINUOUS_CORNERS, { minHeight, paddingVertical: verticalPadding }]}
+      style={compact ? undefined : [CONTINUOUS_CORNERS, { minHeight, paddingVertical: verticalPadding }]}
       testID={testID}
     >
-      <IconSymbol
-        name="magnifyingglass"
-        size={18}
-        color={noctalia.text.tertiary}
-      />
+      <View pointerEvents="none">
+        <IconSymbol name="magnifyingglass" size={compact ? 21 : 18}
+          color={compact ? compactIconColor : noctalia.text.tertiary} />
+      </View>
       <TextInput
         ref={setInputRef}
         value={value}
         onChangeText={handleChangeText}
         placeholder={placeholder}
-        placeholderTextColor={noctalia.text.tertiary}
+        placeholderTextColor={compact ? 'transparent' : noctalia.text.tertiary}
         className="min-w-0 flex-1 py-0 font-sans text-body leading-5 text-ivory"
         style={[
           webInputFocusResetStyle,
@@ -113,6 +118,7 @@ export const SearchBar = memo(forwardRef<TextInputInstance, SearchBarProps>(func
             paddingVertical: 0,
             includeFontPadding: false,
           },
+          compact && { position: 'absolute', width: 44, height: 44, top: 0, left: 0 },
         ]}
         testID={inputTestID}
         accessibilityLabel={placeholder}
@@ -124,8 +130,8 @@ export const SearchBar = memo(forwardRef<TextInputInstance, SearchBarProps>(func
         showSoftInputOnFocus
         autoCapitalize="none"
         autoCorrect={false}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
+        onFocus={() => { setIsFocused(true); onFocusChange?.(true); }}
+        onBlur={() => { setIsFocused(false); onFocusChange?.(false); }}
       />
       {value.length > 0 && (
         <PressableScale

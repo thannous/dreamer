@@ -10,6 +10,7 @@ import { useLocales } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { Stack, router, useGlobalSearchParams, useNavigationContainerRef, usePathname, useRootNavigationState, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { setBackgroundColorAsync } from 'expo-system-ui';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Linking, LogBox, NativeModules, Platform, StatusBar } from 'react-native';
 import { NavigationBar } from '@zoontek/react-native-navigation-bar';
@@ -39,6 +40,7 @@ import { OnboardingProvider, useOnboarding } from '@/apps/dreamer/features/onboa
 import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useAppState } from '@/shared/platform/useAppState';
 import { useAuthReturnIntent } from '@/shared/auth/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
@@ -219,7 +221,7 @@ if (__DEV__) {
 
 // The package index re-exports every keyboard component; require only the
 // provider (deep path checked by lib/__tests__/keyboardControllerPaths.test.ts).
-const KeyboardProviderComponent: React.ComponentType<React.PropsWithChildren> =
+const KeyboardProviderComponent: React.ComponentType<React.PropsWithChildren<{ statusBarTranslucent?: boolean }>> =
   Platform.OS !== 'web' && NativeModules?.KeyboardController
     ? // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('react-native-keyboard-controller/src/animated').KeyboardProvider
@@ -581,9 +583,13 @@ function RootLayoutNav({
         pendingAuthDestination,
         });
       const currentPath = pathnameRef.current ?? pathname;
-      // The welcome screen is still unfinished while a guest checks their email.
-      if (decision.reason === 'onboarding' && !user && currentPath === '/settings'
-        && searchParams.section === 'account' && searchParams.auth === 'signin') return;
+      // A guest may return from email before finishing the welcome screen.
+      // Let the recovery route validate the link even when the OS resumes the app.
+      const isInPasswordReset = isPasswordResetPath(currentPath);
+      if (decision.reason === 'onboarding' && !user) {
+        if (isInPasswordReset) return;
+        if (currentPath === '/settings' && searchParams.section === 'account' && searchParams.auth === 'signin') return;
+      }
       // Permission dialogs, store sheets and email verification background the app.
       // The mounted capture, offer, detail or account settings owns the intent;
       // replacing it would unmount an editor or verification dialog in progress.
@@ -604,7 +610,6 @@ function RootLayoutNav({
         currentPath?.includes('/settings') ||
         currentPath?.startsWith('/settings') ||
         pathname?.startsWith('/settings');
-      const isInPasswordReset = isPasswordResetPath(currentPath);
       const isInPaywall = currentPath === '/paywall';
       const isInJournalList =
         currentPath === '/journal' ||
@@ -854,7 +859,10 @@ function RootLayoutNav({
     user,
   ]);
 
-  return <RootNavigator mode={mode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
+  // Keep the system bars legible over fixed night artwork, including the Android gesture area.
+  const nightScene = pathname === '/onboarding' || pathname === '/sleep-sounds' || pathname.startsWith('/symbol-detail/');
+  const windowMode = Platform.OS !== 'web' && nightScene ? 'dark' : mode;
+  return <RootNavigator mode={windowMode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
 }
 
 /**
@@ -870,9 +878,17 @@ const RootNavigator = memo(function RootNavigator({
   mode: ReturnType<typeof useTheme>['mode'];
   nonCriticalStartupEnabled: boolean;
 }) {
+  // The gesture area can still expose the window below the React surface.
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      void setBackgroundColorAsync(getNoctaliaPalette(mode).background).catch(() => {});
+    }
+  }, [mode]);
+
   return (
     <NavigationThemeProvider value={mode === 'dark' ? DarkTheme : DefaultTheme}>
-      <KeyboardProviderComponent>
+      {/* Let the artwork reach the clock. Screens already inset their controls. */}
+      <KeyboardProviderComponent statusBarTranslucent={Platform.OS === 'android' ? true : undefined}>
         <JournalRuntime>
           {/* Startup redirects happen behind the custom splash. Disabling that
               one native transition avoids scheduling transition work for a
@@ -884,6 +900,9 @@ const RootNavigator = memo(function RootNavigator({
           <Stack
             screenOptions={{
               animation: nonCriticalStartupEnabled ? 'default' : 'none',
+              // iOS asks the visible native screen for its preferred style. The
+              // React Native status bar alone cannot override that controller.
+              statusBarStyle: Platform.OS === 'ios' ? (mode === 'dark' ? 'light' : 'dark') : undefined,
             }}
             unstable_screenErrorBoundary={RouteScreenErrorFallback}
           >
@@ -931,6 +950,7 @@ const RootNavigator = memo(function RootNavigator({
           <VercelAnalytics />
           <VercelSpeedInsights />
         </JournalRuntime>
+        {/* One owner across retained routes. Also supplies the initial style for native modals. */}
         <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} animated />
         {Platform.OS === 'android' ? <NavigationBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} /> : null}
       </KeyboardProviderComponent>
