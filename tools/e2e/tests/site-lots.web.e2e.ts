@@ -62,10 +62,11 @@ for (const [index, [lot, shots, pack]] of lots.entries()) {
       // The symbol's name alone, without a "Meaning" label, in every language.
       await expect(screen.getByRole('heading', { level: 1 })).toHaveText(pack.pages[lang][1]);
       const config = await browser.evaluate(readAtlasSix).then(read => read.config);
-      expect(config?.surfaces.map(surface => surface.name).sort(), path)
+      expect(config?.surfaces.map(surface => surface.name).filter(name => !name.startsWith('symbole-')).sort(), path)
         .toEqual(['hero', 'plate', ...pack.scenes.flatMap(scene => ['scene-' + scene, 'scene-' + scene + '-expanded'])].sort());
       // On every painting, channel a is this pack's own layer and channel b its own accent.
       for (const surface of config!.surfaces) {
+        if (surface.name.startsWith('symbole-')) continue; // Related paintings are checked by checkPackDocuments.
         for (const [scene, { layers }] of Object.entries(surface.scenes)) {
           expect(layers.map(layer => [layer.channel, mediaPathname(layer.src).replace(/-\d+-[0-9a-f]{12}\.\w+$/, '')]), `${path} ${surface.name} ${scene}`)
             .toEqual([['a', `/img/symbols/atlas-six-v2/${pack.id}/layer`], ['b', `/img/symbols/atlas-six-v2/${pack.id}/accent`]]);
@@ -89,18 +90,17 @@ for (const [index, [lot, shots, pack]] of lots.entries()) {
           await browser.evaluate(seekPlate, null);
         }
       }
-      await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
+      await browser.evaluate(() => { document.querySelectorAll('.choix')[1].scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expectMovingPaintings(browser, path, pack.scenes.map(scene => 'scene-' + scene), 15_000);
       expect((await browser.evaluate(readAtlasSix)).thumbsClear).toEqual([true, true, true]);
       // Each scene, chosen from its label, shows its published variation card whole.
       for (const scene of pack.scenes) {
-        const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
-        await screen.getByText(label, { exact: true }).first().tap();
+        await browser.locator('.choix[data-scene="' + scene + '"]').tap();
         expectSixScene(await browser.evaluate(readSixScene), scene);
       }
       await app.screenshot(shots + pack.id + '-' + lang + '-1920-scenes');
       // No pause control on any painting; reduced motion stops them all.
-      expect(await browser.evaluate(() => document.querySelectorAll('.symbol-hero button, [data-living-surface] button, .atlas-scenes button, .slp-toggle').length)).toBe(0);
+      expect(await browser.evaluate(() => document.querySelectorAll('.symbol-hero button, [data-living-surface] button, .atlas-scenes button:not(.choix, .open-scenes), .slp-toggle').length)).toBe(0);
       await browser.emulateMedia({ reducedMotion: 'reduce' });
       await expectReducedSurfaces(browser);
     }

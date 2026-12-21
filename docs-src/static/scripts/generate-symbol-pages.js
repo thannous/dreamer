@@ -26,7 +26,6 @@ const { getCollectionLanguages, getLanguageTag, getStaticPagePath, getWebAppUrl,
 const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup');
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
-const { renderReverie } = require('../../scripts/lib/docs-components/reverie');
 const { prepareReading, renderReading, readingMaps } = require('../../scripts/lib/docs-components/symbol-reading');
 const { renderAtlasArrival } = require('../../scripts/lib/docs-components/atlas-covers');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
@@ -214,45 +213,6 @@ const CONFIG = {
   cssVersion: DOCS_ASSET_VERSION
 };
 
-const SYMBOL_SHEET_LABELS = {
-  en: {
-    jumpNav: 'Symbol sections',
-    meaning: 'Meaning',
-    variations: 'Variations',
-    questions: 'Questions'
-  },
-  fr: {
-    jumpNav: 'Sections du symbole',
-    meaning: 'Sens',
-    variations: 'Variantes',
-    questions: 'Questions'
-  },
-  es: {
-    jumpNav: 'Secciones del símbolo',
-    meaning: 'Sentido',
-    variations: 'Variantes',
-    questions: 'Preguntas'
-  },
-  de: {
-    jumpNav: 'Symbolabschnitte',
-    meaning: 'Bedeutung',
-    variations: 'Varianten',
-    questions: 'Fragen'
-  },
-  it: {
-    jumpNav: 'Sezioni del simbolo',
-    meaning: 'Significato',
-    variations: 'Varianti',
-    questions: 'Domande'
-  },
-  'pt-br': {
-    jumpNav: 'Seções do símbolo',
-    meaning: 'Sentido',
-    variations: 'Variações',
-    questions: 'Perguntas'
-  }
-};
-
 const SYMBOL_IMAGE_ALT_TEMPLATES = {
   de: (name) => `Traumhafte Illustration des Symbols ${name}`,
   en: (name) => `Dreamlike illustration representing the symbol ${name}`,
@@ -289,10 +249,6 @@ function resolveSymbolIllustration(symbolId, explicitIllustration, symbolData, l
     alt: altTemplate(symbolData.name),
     caption: captionTemplate(symbolData.name),
   };
-}
-
-function getSymbolSheetLabels(lang) {
-  return SYMBOL_SHEET_LABELS[lang] || SYMBOL_SHEET_LABELS.en;
 }
 
 function getSymbolModifiedDate(symbol, lang) {
@@ -527,25 +483,6 @@ function generateHreflangUrls(symbol) {
   return urls;
 }
 
-// Get related symbols data
-function getRelatedSymbols(symbol, allSymbols, lang) {
-  if (!symbol.relatedSymbols || symbol.relatedSymbols.length === 0) {
-    return [];
-  }
-
-  return symbol.relatedSymbols
-    .map(relId => {
-      const relSymbol = allSymbols.find(s => s.id === relId);
-      if (!relSymbol || !relSymbol[lang]) return null;
-      return {
-        slug: relSymbol[lang].slug,
-        name: relSymbol[lang].name
-      };
-    })
-    .filter(Boolean)
-    .slice(0, 6); // Max 6 related symbols
-}
-
 // Get extended content for a symbol
 function getExtendedContent(symbolId, extended, lang) {
   const extSymbol = extended?.primary?.symbols?.[symbolId]?.[lang];
@@ -641,16 +578,7 @@ function tigerLivingSourcesHtml() {
   }).join('');
 }
 
-// Atlas composition of the same pilot page, read like a dictionary entry: the
-// symbol is described first (summary, meaning, beside its illustration), then the
-// app, its common scenes with the reading of the chosen one right beside the list,
-// the questions to ask, the detailed reading, the variations, the FAQ and further
-// reading; the app closes the page again. An index
-// beside the opening mirrors the section titles. Every text comes from the
-// symbol's data: a scene shows the opening question of its variation card and the
-// sentence after it, and the build fails if a card, its question, the caveat or
-// an image file disappears. The words of every language (copy, caveat, journal lead,
-// each scene's card, label and anchor) come from docs-src/config/symbol-atlas-locales.json.
+// The original tiger paintings predate the six-image packs.
 const TIGER_ATLAS_IMAGES = '/img/symbols/atlas-tiger-v1';
 const TIGER_ATLAS = {
   scenes: {
@@ -667,7 +595,6 @@ const TIGER_ATLAS = {
     cage: { width: 320, height: 180, avif: { 320: 'tiger-cage-320-c7c194529c9e.avif', 640: 'tiger-cage-640-17ac80fe1837.avif' }, webp: { 320: 'tiger-cage-320-057946eb9ebd.webp', 640: 'tiger-cage-640-f21bb88f0cdd.webp' } },
     decor: { width: 1402, height: 1122, avif: { 700: 'tiger-atlas-vignette-700-4e8dfc5cbde1.avif', 1402: 'tiger-atlas-vignette-1402-9962f65e3b08.avif' }, webp: { 700: 'tiger-atlas-vignette-700-c59a48b34c27.webp', 1402: 'tiger-atlas-vignette-1402-52162fa918f0.webp' } },
   },
-  sceneSizes: '(min-width: 1200px) 8.5rem, 6.5rem',
   // The decor exists from 1440px only, beside the meaning: no source matches below, so
   // phones and narrower screens never fetch it.
   decorMedia: '(min-width: 1440px)',
@@ -734,34 +661,6 @@ const TIGER_ATLAS_MATCH = {
   ...Object.fromEntries(TIGER_ATLAS.scenes.choices.map((choice) => [`scene-${choice.id}`, `tiger-${choice.image}-`])),
 };
 
-function plainText(html) {
-  return String(html)
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
-    .replace(/[ \t\r\n\f\v]+/g, ' ')
-    .trim();
-}
-
-// Compares French copy whatever its non-breaking spaces (one character for one, so indexes match).
-function looseSpaces(text) {
-  return text.replace(/[\u00a0\u202f]/g, ' ');
-}
-
-// French punctuation never starts a line: the space before : ; ? ! » and after « holds.
-function frenchSpaces(text) {
-  return String(text).replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
-}
-
-// The whole sentence of `text` that starts with `prefix`.
-function sentenceStarting(text, prefix, where) {
-  const start = looseSpaces(text).indexOf(prefix);
-  if (start === -1) throw new Error(`Atlas: "${prefix}" no longer appears in ${where}`);
-  const end = text.slice(start).search(/[.?!](\s|$)/);
-  return text.slice(start, end === -1 ? undefined : start + end + 1);
-}
-
 // The existing final CTA links (same URLs, tracking and copy), laid out for a
 // column. The browser-journal promotion is paused sitewide (styles.min.css hides
 // its link and [data-web-app-cta]); its note follows the same switch.
@@ -776,313 +675,7 @@ function renderTigerAtlasActions(lang, content, pagePath, placement) {
                         <p class="symbol-webapp-note atlas-note" data-web-app-cta>${escapeHtml(sharedLocale.webAppNote)}</p>`;
 }
 
-// The closing paragraph of every entry that names its editorial method, in the six languages.
-const METHOD_NOTE = /^(Méthode|Method|Método|Methode|Metodo)\b/u;
-
-// The tiger reading: its paintings, drawn and moved like a pack's, its scene labels, the opening
-// question and next sentence of each scene's card.
-const TIGER_ATLAS_PAGE = {
-  ...TIGER_ATLAS,
-  name: 'Tiger',
-  sceneText: 'excerpt',
-  scenePicture: (role, expanded) => renderAtlasSixScenePicture(role, TIGER_ATLAS_ASSETS[role], expanded),
-  decorHtml: () => renderAtlasSixPlate(TIGER_ATLAS_ASSETS.plate),
-};
-
-// Every symbol page, in every language, is this one article. What a symbol has decides what it shows:
-// an atlas pack (`atlas.scenes`, `atlas.decorHtml`) adds the scenes and the side illustration; the
-// other pages keep their own sections only (no empty section, index entry or control), and their
-// questions take the place of the illustration beside the meaning.
-function renderAtlasArticle(c, atlas) {
-  if (c.reading) return renderReading(c, atlas);
-  const { anchors, quotes: [open, close] } = atlas;
-  // French punctuation keeps its spaces; the other languages print their titles as written.
-  const spaced = (title) => (atlas.lang === 'fr' ? frenchSpaces(title) : title);
-  const interpretation = String(c.interpretationHtml || '').trim();
-  const paragraphs = interpretation.match(/<p>[\s\S]*?<\/p>/g) || [];
-  const plainParagraphs = paragraphs.join('').replace(/\s+/g, '') === interpretation.replace(/\s+/g, '');
-  if (atlas.scenes && !plainParagraphs) {
-    throw new Error(`${atlas.name} atlas: the interpretation is no longer a plain list of paragraphs`);
-  }
-  // The opening keeps the first paragraph; the others, complete, make the detailed reading.
-  const [opening, ...continuation] = !interpretation ? []
-    : !plainParagraphs ? [interpretation]
-    : paragraphs;
-  // The editorial method note closes the reading as a footnote, not as one more paragraph.
-  const readingHtml = continuation.map((p) => (METHOD_NOTE.test(looseSpaces(plainText(p))) ? p.replace(/^<p>/, '<p class="atlas-method">') : p));
-  if (atlas.scenes && (!opening || continuation.length === 0)) throw new Error(`${atlas.name} atlas: the interpretation needs an opening and a continuation`);
-  const caveat = atlas.caveat ? sentenceStarting(plainText(interpretation), atlas.caveat, 'the interpretation') : '';
-
-  const intro = c.symbolData.documentIntro;
-  const guided = intro?.scenes;
-  if (guided && (!atlas.scenes || !intro.scenePrompt || guided.length !== 3)) {
-    throw new Error(`${atlas.name} atlas: expected a prompt and three guided scenes`);
-  }
-  const paintings = new Map();
-  const cardAnchors = new Map();
-  // A local reading can offer different choices from the illustrated atlas. Keep each
-  // painting and its published link with the original card, including unselected ones.
-  const illustrated = (atlas.scenes?.choices || []).map(choice => {
-    const card = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === choice.variation);
-    if (card < 0) throw new Error(`${atlas.name} atlas: variation "${choice.variation}" is missing`);
-    cardAnchors.set(card, choice.anchor);
-    if (guided && choice.image) paintings.set(card, choice.image);
-    return { ...choice, card };
-  });
-  const registerCard = ({ variation, anchor }) => {
-    const card = c.variations.findIndex(v => looseSpaces(plainText(v.context)) === variation);
-    if (card < 0) throw new Error(`${atlas.name} atlas: missing introductory variation "${variation}"`);
-    if (!cardAnchors.has(card)) {
-      if (!/^[a-z0-9-]+$/.test(anchor || '') || [...cardAnchors.values()].includes(anchor)) {
-        throw new Error(`${atlas.name} atlas: invalid introductory anchor for "${variation}"`);
-      }
-      cardAnchors.set(card, anchor);
-    }
-    return cardAnchors.get(card);
-  };
-  const scenes = guided ? guided.map((choice, index) => {
-    const anchor = registerCard(choice);
-    return { ...choice, anchor, id: anchor, checked: index === 0 };
-  }) : illustrated.map((choice, index) => {
-    const variation = c.variations[choice.card];
-    const meaning = plainText(sanitizeEmDashes(variation.meaning));
-    const scene = { ...choice, label: choice.label || choice.variation, checked: index === 0 };
-    if (atlas.sceneText === 'excerpt') {
-      const question = meaning.slice(0, meaning.indexOf('?') + 1);
-      const rest = meaning.slice(question.length).trim();
-      if (!question || !rest) throw new Error(`${atlas.name} atlas: variation "${choice.variation}" no longer opens with a question`);
-      return { ...scene, question, excerpt: sentenceStarting(rest, looseSpaces(rest.slice(0, 12)), `variation "${choice.variation}"`) };
-    }
-    // The whole published card: its opening question apart when it has one, every sentence kept.
-    const first = meaning.search(/[.?!](\s|$)/);
-    const question = first !== -1 && meaning[first] === '?' ? meaning.slice(0, first + 1) : '';
-    return { ...scene, question, excerpt: meaning.slice(question.length).trim() };
-  });
-  if (new Set(scenes.map(scene => scene.id)).size !== scenes.length) {
-    throw new Error(`${atlas.name} atlas: each scene needs a distinct variation`);
-  }
-  const sceneChoicesHtml = scenes.map((scene) => `
-                                <input class="atlas-scene-input" type="radio" name="atlas-scene" id="atlas-scene-${scene.id}" value="${scene.id}" aria-controls="atlas-scene-results"${scene.checked ? ' checked' : ''}>
-                                <label class="atlas-scene${scene.image ? '' : ' atlas-scene--text'}" for="atlas-scene-${scene.id}">${scene.image ? `
-                                    ${atlas.scenePicture(scene.image)}` : ''}
-                                    <span class="atlas-scene-text">
-                                        <span class="atlas-scene-label">${escapeHtml(scene.label)}</span>${!guided && scene.label !== scene.variation ? `
-                                        <span class="atlas-scene-variation">${escapeHtml(scene.variation)}</span>` : ''}
-                                    </span>
-                                    <span class="atlas-scene-mark" aria-hidden="true"><i data-lucide="arrow-right" class="w-4 h-4"></i></span>
-                                </label>`).join('');
-  const sceneResultsHtml = scenes.map((scene) => `
-                        <div class="atlas-scene-result" data-scene="${scene.id}">${scene.image ? `
-                            ${atlas.scenePicture(scene.image, true)}` : ''}
-                            <div class="atlas-scene-reading">
-                            <p class="atlas-kicker atlas-scene-chosen">${escapeHtml(atlas.scenes.chosen)}${escapeHtml(atlas.chosenSeparator)}${escapeHtml(scene.label)}</p>${scene.question ? `
-                            <p class="atlas-scene-question"><i data-lucide="quote" class="w-5 h-5"></i>${escapeHtml(scene.question)}</p>` : ''}
-                            <p class="atlas-scene-excerpt">${escapeHtml(scene.excerpt)}</p>
-                            <a class="atlas-link" href="#${anchors.variation}-${scene.anchor}">${escapeHtml(atlas.scenes.source)} ${escapeHtml(open)}${escapeHtml(scene.variation)}${escapeHtml(close)}</a>
-                            </div>
-                        </div>`).join('');
-
-  // Web introductions can point straight to existing readings, even without a painted scene.
-  // Match by localized context so that editorial reordering never changes a link's destination.
-  const shortcuts = (intro?.links || []).map(link =>
-    `<a class="atlas-link" href="#${anchors.variation}-${registerCard(link)}">${escapeHtml(link.label)}</a>`);
-  const shortcutsHtml = shortcuts.length ? `
-                        <nav class="flex flex-wrap gap-3" aria-label="${escapeHtml(intro.linksLabel)}">
-                            ${shortcuts.join('\n                            ')}
-                        </nav>` : '';
-
-  // Each scene's source link lands on its own variation card.
-  let card = -1;
-  const variationsHtml = c.variationsHtml.replace(/<div class="variation-card">/g, () => {
-    card += 1;
-    const anchor = cardAnchors.get(card);
-    const picture = paintings.get(card);
-    return anchor ? `<div class="variation-card" id="${anchors.variation}-${anchor}">${picture ? atlas.scenePicture(picture, true) : ''}` : '<div class="variation-card">';
-  });
-  if (card !== c.variations.length - 1) throw new Error(`${atlas.name} atlas: the variation cards no longer match the variations`);
-
-  // Every section opens with one h2; the index beside the opening lists the same titles. A section
-  // without its data (no interpretation, variation or FAQ in this language, no related page) is left
-  // out, with its index entry.
-  const hasFaq = Boolean(c.faqCardsHtml.trim());
-  const hasRelated = Boolean(c.relatedSymbolsHtml.trim());
-  const hasFurther = hasRelated || Boolean(c.relatedReadingCard);
-  const sections = {
-    ...(opening ? { meaning: intro?.heading ? escapeHtml(intro.heading) : spaced(c.t.section_interpretation) } : {}),
-    ...(scenes.length ? { scenes: escapeHtml(intro?.scenePrompt || atlas.scenes.title) } : {}),
-    questions: c.t.section_ask_yourself,
-    ...(continuation.length ? { [anchors.reading]: escapeHtml(atlas.continuationTitle) } : {}),
-    ...(c.variations.length ? { variations: c.t.section_variations } : {}),
-    ...(hasFaq ? { faq: c.t.section_faq } : {}),
-    ...(hasFurther ? { [anchors.further]: c.t.section_learn_more } : {}),
-  };
-  const heading = (id) => `<h2 class="symbol-h2" id="atlas-${id}-title">${sections[id]}</h2>`;
-  // The app after the meaning speaks the symbol's own invitation when the catalog has one.
-  const keep = (id, placement) => {
-    const soft = placement === 'inline' ? c.softCta : null;
-    return `<aside class="atlas-keep" id="${id}" aria-labelledby="${id}-title">
-                <div>
-                    <p class="atlas-kicker"><i data-lucide="feather" class="w-5 h-5"></i>${escapeHtml(soft?.kicker || atlas.keepKicker)}</p>
-                    <h2 class="atlas-keep-title" id="${id}-title">${soft ? escapeHtml(soft.title) : c.t.cta_title}</h2>
-                    <p class="atlas-keep-text">${soft ? escapeHtml(soft.text) : c.t.cta_description}</p>
-                </div>
-                <div>
-                    ${soft ? c.softCtaActions() : c.conversionActions(placement)}
-                </div>
-            </aside>`;
-  };
-  const inlineInvitation = keep(anchors.keepInline, 'inline');
-  const decorHtml = atlas.decorHtml();
-  const questionsHtml = `<!-- Ask Yourself -->
-            <section id="questions" class="symbol-questions symbol-section atlas-questions" aria-labelledby="atlas-questions-title">
-                ${heading('questions')}
-                <ul>${c.askYourselfHtml}
-                </ul>
-            </section>`;
-
-  const html = `<article class="atlas">
-            <div class="atlas-top">
-                <nav class="atlas-rail" aria-labelledby="atlas-rail-title">
-                    <p class="atlas-kicker" id="atlas-rail-title">${escapeHtml(atlas.navLabel)}</p>
-                    <ol class="atlas-index">${Object.entries(sections).map(([id, title]) => `
-                        <li><a href="#${id}">${title}</a></li>`).join('')}
-                    </ol>
-                </nav>
-
-                <div class="atlas-plate${decorHtml ? '' : ' atlas-plate--text'}${guided ? ' atlas-plate--scenes-first' : ''}">
-                    <div class="atlas-reading">
-                        <p class="symbol-summary atlas-lead">${escapeHtml(intro?.lead || c.symbolData.shortDescription)}</p>${shortcutsHtml}
-
-                        <nav class="symbol-jump-nav" aria-label="${escapeHtml(c.sheetLabels.jumpNav)}" style="grid-template-columns: repeat(${c.jumpCount}, minmax(0, 1fr));">${c.jumpNavHtml}
-                        </nav>${opening ? `
-                        <!-- Main Interpretation -->
-                        <section id="meaning" class="symbol-meaning atlas-meaning" aria-labelledby="atlas-meaning-title">
-                            ${heading('meaning')}
-                            <div class="prose prose-invert prose-purple max-w-none leading-relaxed space-y-4">
-                                ${intro?.text ? `<p>${escapeHtml(intro.text)}</p>` : opening}
-                            </div>
-                        </section>` : ''}
-                        ${c.reverie}
-                    </div>
-                    ${decorHtml || questionsHtml}
-                    ${guided ? '' : `<!-- The app, right after the meaning -->
-                    ${inlineInvitation}`}${scenes.length ? `
-                    <!-- The scene list, and the chosen scene's reading beside it (under it on a phone) -->
-                    <section class="atlas-scenes" id="${atlas.scenes.id}" aria-labelledby="atlas-scenes-title">
-                        ${heading('scenes')}
-                        <p class="atlas-scenes-hint">${escapeHtml(atlas.scenes.hint)}</p>
-                        <div class="atlas-scenes-body">
-                            <fieldset class="atlas-scene-list">
-                                <legend class="atlas-sr">${escapeHtml(atlas.scenes.legend)}</legend>${sceneChoicesHtml}
-                            </fieldset>
-                            <section class="atlas-reflection" id="${anchors.reflection}" aria-label="${escapeHtml(atlas.scenes.reading)}">
-                                <div class="atlas-scene-results" id="atlas-scene-results" aria-live="polite">${sceneResultsHtml}
-                                </div>${caveat ? `
-                                <p class="atlas-caveat">${escapeHtml(caveat)}</p>` : ''}
-                            </section>
-                        </div>
-                    </section>` : ''}${guided ? inlineInvitation : ''}
-                </div>
-            </div>
-
-            ${decorHtml ? questionsHtml : ''}${continuation.length ? `
-
-            <!-- Rest of the interpretation -->
-            <section id="${anchors.reading}" class="symbol-meaning symbol-section atlas-continuation" aria-labelledby="atlas-${anchors.reading}-title">
-                ${heading(anchors.reading)}
-                <div class="prose prose-invert prose-purple max-w-none leading-relaxed">
-                    ${readingHtml.join('\n                    ')}
-                </div>
-            </section>` : ''}${c.variations.length ? `
-
-            <!-- Variations -->
-            <section id="variations" class="symbol-variations symbol-section" aria-labelledby="atlas-variations-title">
-                ${heading('variations')}
-                <div class="atlas-variation-grid">${variationsHtml}
-                </div>
-            </section>` : ''}
-
-            ${hasFaq ? `<section id="faq" class="symbol-faq symbol-section" aria-labelledby="atlas-faq-title">
-                ${heading('faq')}
-                <div class="atlas-faq-grid">${c.faqCardsHtml}
-                </div>
-            </section>` : ''}${hasFurther ? `
-
-            <!-- Related symbols and reading -->
-            <section id="${anchors.further}" class="symbol-section atlas-further" aria-labelledby="atlas-${anchors.further}-title">
-                ${heading(anchors.further)}${hasRelated ? `
-                <div class="symbol-related atlas-related" id="${anchors.related}">
-                    <h3 class="atlas-kicker"><i data-lucide="orbit" class="w-5 h-5"></i>${c.t.section_related_symbols}</h3>
-                    <div class="atlas-related-links">${c.relatedSymbolsHtml}
-                    </div>
-                </div>` : ''}${c.relatedReadingCard ? c.relatedReadingCard.replace(/<h3>([\s\S]*?)<\/h3>/, (match, title) => `<h3>${spaced(title)}</h3>`) : ''}
-            </section>` : ''}
-
-            <!-- CTA Section: the app again, once the symbol is explained -->
-            ${keep(anchors.keepFinal, 'final')}
-
-            <!-- Back to Dictionary -->
-            <div class="mt-10 atlas-back">
-                <a href="/${c.lang}/guides/${c.t.dictionary_slug}" class="symbol-back-link">${c.t.back_to_dictionary}</a>
-            </div>
-            <script>
-                // On a phone the shared navbar never compacts and stays transparent: past the hero
-                // it would sit on the text, so it gets a ground there; back on the hero it clears.
-                (() => {
-                    const nav = document.getElementById('navbar');
-                    const hero = document.querySelector('.symbol-hero');
-                    if (!nav || !hero || !('IntersectionObserver' in window)) return;
-                    const top = Math.round(nav.getBoundingClientRect().height);
-                    new IntersectionObserver(([entry]) => nav.classList.toggle('atlas-nav-solid', !entry.isIntersecting), { rootMargin: '-' + top + 'px 0px 0px 0px' }).observe(hero);
-                })();
-                // Reveal the selected painting below the choices on small screens. A tall result
-                // starts below the fixed navigation; arrow keys change scenes without scrolling.
-                (() => {
-                    const results = document.getElementById('atlas-scene-results');
-                    if (!results) return;
-                    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-                    document.querySelectorAll('.atlas-scene').forEach((label) => label.addEventListener('click', () => {
-                        requestAnimationFrame(() => {
-                            const top = parseFloat(getComputedStyle(results).scrollMarginTop) || 0;
-                            const bounds = results.getBoundingClientRect();
-                            const fits = bounds.height <= window.innerHeight - top - 24;
-                            results.scrollIntoView({ block: fits ? 'nearest' : 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
-                        });
-                    }));
-                })();
-            </script>
-        </article>`;
-  return { html, sceneStyles: renderSceneStyles(scenes) };
-}
-
-// Only the association between each native radio and its reading is unique
-// to this entry. Keep the first reading visible in browsers without :has().
-function renderSceneStyles(choices) {
-  if (!choices?.length) return '';
-  const shown = choices.map(({ id }) =>
-    `.atlas:has(#atlas-scene-${id}:checked) .atlas-scene-result[data-scene="${id}"]`
-  ).join(',\n        ');
-  return `
-    <style>
-        .atlas-scene-result[data-scene="${choices[0].id}"] { display: var(--atlas-scene-display, block); }
-        .atlas:has(.atlas-scene-input:checked) .atlas-scene-result { display: none; }
-        ${shown} { display: var(--atlas-scene-display, block); }
-    </style>`;
-}
-
-// First batch after the tiger: six French pages read as the same atlas, with the
-// tiger's grounds, type and UI colours; each differs by its paintings, their framing
-// and their motion. An explicit allowlist, not a template for the whole dictionary.
-// As on the tiger, each page has three images besides its hero: a cut-out side
-// illustration beside the meaning (from 1440px) and three scene thumbnails, each
-// painting the published variation card it names; the reading beside the list shows
-// that card whole. Every painting comes from docs-src/config/symbol-atlas-six-assets.json
-// (hero, portrait, plate, scene-<id>, and two transparent textures, layer and accent);
-// the former illustration stays the page's canonical image for SEO and the other
-// languages. Every text comes from the data; the build fails if a variation, a caveat
-// sentence or an asset file disappears.
-// Motion: every painting carries two distinct raster effects, channel a (layer) and
-// channel b (accent); boxes are fractions of the painting shown (see js/symbol-living).
+// All 260 symbols have their own original paintings and localized scene bindings.
 const SYMBOL_LIVING_DIR = '/js/symbol-living/845626ee71dd';
 const ATLAS_SIX_ASSETS_PATH = path.join(DOCS_SRC_DIR, 'config', 'symbol-atlas-six-assets.json');
 const ATLAS_SIX_PORTRAIT_MEDIA = TIGER_LIVING.media;
@@ -1291,12 +884,6 @@ function atlasLocaleFor(symbolId, lang) {
   return { lang, ...copy, scenes: { id: 'scenes', ...scenes }, caveat: locale.caveat, sceneLocales: locale.scenes };
 }
 
-// The same article for a symbol without a pack in that language: the language's copy (index label,
-// detailed reading, app kicker, anchors), no scenes, caveat or side illustration.
-function atlasTextFor(symbolId, lang) {
-  return { lang, ...SYMBOL_ATLAS_LOCALES.copy[lang], name: `Symbol ${symbolId}`, scenes: null, caveat: null, decorHtml: () => '' };
-}
-
 // The asset contract: per allowlisted symbol id, all eight of hero (landscape), portrait,
 // plate (the cut-out side illustration), scene-<id> for each of its three scenes, and the
 // two transparent full-frame textures layer and accent, each
@@ -1437,24 +1024,11 @@ function renderAtlasSixPlate(asset) {
                     </div>`;
 }
 
-// Use the same landscape painting for the choice and its immersive reading, with
-// independent responsive sizes and motion surfaces so each can stop off screen.
-function renderAtlasSixScenePicture(role, asset, expanded = false) {
-  const smallest = Object.keys(asset.webp).map(Number).sort((a, b) => a - b)[0];
-  const sizes = expanded
-    ? '(min-width: 768px) 40rem, calc(100vw - 3rem)'
-    : TIGER_ATLAS.sceneSizes;
-  return `<picture class="${expanded ? 'atlas-scene-art' : 'atlas-scene-thumb'}" data-living-surface="${role}${expanded ? '-expanded' : ''}">${asset.avif ? `
-                                        <source type="image/avif" srcset="${atlasSixSrcset(asset.avif)}" sizes="${sizes}">` : ''}
-                                        <img src="${asset.webp[smallest]}" srcset="${atlasSixSrcset(asset.webp)}" sizes="${sizes}" alt="" width="${asset.width}" height="${asset.height}" loading="lazy" decoding="async">
-                                    </picture>`;
-}
-
 // Motion config read by js/symbol-living: one surface per painting (hero, plate, each
 // thumbnail), each with its two channels; the hero's scene follows the painting the
 // browser shows, told by the start of its file names (`match(role)`). Both textures load once,
 // at 960px, and serve every surface. Without a texture the page gets no motion script.
-function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match, thumbnails = true) {
+function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match) {
   const src = {
     layer: assets.layer && atlasSixLayerSrc(assets.layer, 960),
     accent: assets.accent && atlasSixLayerSrc(assets.accent, 960),
@@ -1475,7 +1049,7 @@ function atlasSixLivingConfig({ motion, scenes: pilotScenes }, assets, match, th
     const role = `scene-${scene.id}`;
     if (!assets[role]) return;
     // Thumbnails share the default effects and phase; a local light can follow its subject in each scene.
-    for (const name of thumbnails ? [role, `${role}-expanded`] : [`${role}-expanded`]) {
+    for (const name of [role, `${role}-expanded`]) {
       surfaces.push({ name, selector: `[data-living-surface="${name}"]`, img: 'img', clip: true, phase: index / pilotScenes.length, scenes: { [role]: { match: match(role), layers: layers(motion.scenes?.[scene.id] ?? motion.thumb, assets[role]) } } });
     }
   });
@@ -1501,7 +1075,6 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     symbolData.documentMetaDescription || sharedMetaDescription
   );
   const categoryName = t.category_names?.[symbol.category] || symbol.category;
-  const relatedSymbols = getRelatedSymbols(symbol, allSymbols, lang);
   const extendedContent = getExtendedContent(symbol.id, extended, lang);
 
   // Keep web detail behavior aligned with Expo app:
@@ -1516,8 +1089,6 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   for (const choice of guided || []) {
     if (choice.meaning) variations.push({ context: choice.variation, meaning: choice.meaning });
   }
-  const hasInterpretation = Boolean(fullInterpretation && String(fullInterpretation).trim());
-  const hasVariations = variations.length > 0;
   const illustration = resolveSymbolIllustration(
     symbol.id,
     extendedContent.illustration,
@@ -1532,14 +1103,6 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const preferredImageWidth = responsiveIllustration?.width || 1200;
   const preferredImageHeight = responsiveIllustration?.height || 630;
   const preferredImageAlt = illustration?.alt || sharedMetaTitle;
-  const softCta = symbolData.softCta && symbolData.softCta.href
-    ? {
-        ...symbolData.softCta,
-        // The shared catalog still contains Android-only labels for older campaigns.
-        kicker: symbolData.softCta.kicker?.replace(/ (?:en|su) Android$/, ''),
-        button: symbolData.softCta.button?.replace(/ en Android$/, ''),
-      }
-    : null;
   // The same paintings, engines and profiles serve every language with its own words.
   const atlasLocale = atlasLocaleFor(symbol.id, lang);
   const livingPainting = symbol.id === 'tiger' && Boolean(atlasLocale);
@@ -1556,7 +1119,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const tigerHeroMatch = livingPainting && responsiveIllustration ? path.posix.basename(responsiveIllustration.src).match(/^(.*-)[0-9]+w\.\w+$/)?.[1] : null;
   if (livingPainting && responsiveIllustration && !tigerHeroMatch) throw new Error(`Tiger atlas: the hero ${responsiveIllustration.src} is not named <name>-<width>w.<format>`);
   const livingConfig = atlasSix
-    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`, !guided)
+    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`)
     : tigerHeroMatch
       ? atlasSixLivingConfig(
         { motion: TIGER_ATLAS.motion, scenes: TIGER_ATLAS.scenes.choices },
@@ -1564,20 +1127,45 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
         (role) => (role === 'hero' ? tigerHeroMatch : TIGER_ATLAS_MATCH[role]),
       )
       : null;
-  // Keep the application catalogue and the other locales' original packs intact.
-  const reliefConfig = atlasSix ? SYMBOL_RELIEF_PAGES[symbol.id] : null;
+  if (!livingConfig || !atlasLocale) throw new Error('Missing localised artwork for ' + symbol.id + '/' + lang);
+  const reliefConfig = SYMBOL_RELIEF_PAGES[symbol.id];
   const pageRelief = reliefConfig && { ...reliefConfig, scenes: [...reliefConfig.scenes] };
+  const illustrationSizes = responsiveIllustration?.variants?.map(({ width, url }) => [width, url]);
+  const illustrationView = illustrationSizes?.length && { webp: Object.fromEntries(illustrationSizes) };
+  const assets = atlasSixAssets || {
+    ...TIGER_ATLAS_ASSETS,
+    hero: illustrationView,
+    portrait: { webp: Object.fromEntries(TIGER_LIVING.portrait.widths.map(width =>
+      [width, TIGER_LIVING.assets + '/' + TIGER_LIVING.portrait.name + '-' + width + 'w.webp'])) },
+  };
+  const choices = (atlasSix?.scenes ?? TIGER_ATLAS.scenes.choices)
+    .map(scene => ({ id: scene.id, ...atlasLocale.sceneLocales[scene.id] }));
+  livingConfig.atmosphere = symbolAtmosphere(symbol, atlasSixAssets, SHARED_TEXTURES);
   const reading = prepareReading({
-    id: symbol.id, lang, symbols: allSymbols, living: livingConfig, relief: pageRelief, maps: extraMaps,
+    symbol, lang, symbols: allSymbols, living: livingConfig, relief: pageRelief, assets, maps: extraMaps,
+    choices, variations, illustrationView, interpretation: fullInterpretation, anchors: atlasLocale.anchors,
+    sanitize: sanitizeEmDashes,
+    contextHtml: context => renderVariationContext(symbol.id, lang, context),
     pack(id) {
-      const assets = ATLAS_SIX_ASSETS[id];
-      const config = atlasSixLivingConfig(SYMBOL_ATLAS_SIX[id], assets, role => role + '-');
-      return { assets, surfaces: config.surfaces };
+      const images = { ...ATLAS_SIX_ASSETS[id] };
+      // The engine replaces shared textures with 960 × 540 particles for the
+      // whole page, even if a related symbol has different native dimensions.
+      for (const channel of livingConfig.atmosphere.replace) {
+        const texture = channel === 'a' ? 'layer' : 'accent';
+        images[texture] = { ...images[texture], width: 960, height: 540 };
+      }
+      const pilot = SYMBOL_ATLAS_SIX[id];
+      // The large landscape effects may sit outside a thumbnail's crop.
+      const thumb = pilot.motion.thumb.map(layer => ({
+        ...layer, place: { fit: 'cover' },
+      }));
+      const motion = { ...pilot.motion, hero: { ...pilot.motion.hero, landscape: thumb } };
+      const config = atlasSixLivingConfig({ ...pilot, motion }, images, role => role + '-');
+      return { assets: images, surfaces: config.surfaces };
     },
   });
   if (livingConfig) {
     checkSymbolLivingScript();
-    livingConfig.atmosphere = symbolAtmosphere(symbol, atlasSixAssets, SHARED_TEXTURES);
     if (atlasSix) {
       focusHero(livingConfig);
       frameSceneLights(livingConfig);
@@ -1592,13 +1180,6 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     <script src="${SYMBOL_RELIEF_DIR}/symbol-relief.js" defer></script>`;
     }
   }
-
-  // Generate variations HTML
-  const variationsHtml = variations.map(v => `
-                    <div class="variation-card">
-                        <h3>${renderVariationContext(symbol.id, lang, v.context)}</h3>
-                        <p>${escapeHtml(sanitizeEmDashes(v.meaning))}</p>
-                    </div>`).join('\n');
 
   // On a phone held upright a page without a pack crops its painting to the 75svh hero: it is drawn
   // 75vh times its ratio wide, wider than the screen, and its sources are picked for that width.
@@ -1617,16 +1198,6 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
                              width="${escapeHtml(String(responsiveIllustration.width))}"
                              height="${escapeHtml(String(responsiveIllustration.height))}">
                     </picture>` : '';
-
-  // Generate ask yourself HTML
-  const askYourselfHtml = symbolData.askYourself.map(q => `
-                    <li class="symbol-question-item">${escapeHtml(q)}</li>`).join('\n');
-
-  // Generate related symbols HTML
-  const relatedSymbolsHtml = relatedSymbols.map(rs => `
-                    <a href="/${lang}/${CONFIG.symbolsPath[lang]}/${rs.slug}" class="symbol-link">
-                        <span>${escapeHtml(rs.name)}</span>
-                    </a>`).join('\n');
 
   // Related reading: a thematic guide when one is mapped, otherwise the
   // related blog article — always naming the actual destination.
@@ -1652,51 +1223,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
                 </a>`;
   }
 
-  // Every published answer (the house has seven).
-  const symbolFaq = Array.isArray(symbolData.faq) ? symbolData.faq : [];
-
-  const conversionPath = `/${lang}/${CONFIG.symbolsPath[lang]}/${symbolData.slug}`;
-  // The symbol's own invitation (same links and tracking as before), for the app after the meaning.
-  // Its browser button follows the sitewide pause of the browser journal, like the other ones.
-  const softCtaActions = () => {
-    const action = softCta.href.startsWith(siteConfig.storeLinks.androidBase)
-      ? renderStoreLinks(lang, { pagePath: conversionPath, placement: 'inline', playHref: softCta.href, linkClass: 'atlas-primary' })
-      : `<a href="${escapeHtml(softCta.href)}" class="atlas-primary"><i data-lucide="arrow-right" class="w-5 h-5"></i>${escapeHtml(softCta.button || t.cta_button)}</a>`;
-    return `<div class="atlas-actions">
-                            ${action}${softCta.webButton ? `
-                            <a${conversionLinkAttributes(conversionPath, 'inline', 'web')} href="${escapeHtml(getWebAppUrl({ medium: 'symbol_page', content: symbol.id }))}" class="symbol-webapp-cta atlas-secondary" rel="noopener"><i data-lucide="arrow-up-right" class="w-4 h-4"></i>${escapeHtml(softCta.webButton)}</a>` : ''}
-                        </div>`;
-  };
   const visibleHeadline = `${t.h1_prefix} ${symbolData.name}`.trim();
-  const sheetLabels = getSymbolSheetLabels(lang);
-  const jumpItems = [
-    {
-      href: 'meaning',
-      icon: 'eye',
-      label: sheetLabels.meaning,
-      enabled: hasInterpretation
-    },
-    {
-      href: 'variations',
-      icon: 'waves',
-      label: sheetLabels.variations,
-      enabled: hasVariations
-    },
-    {
-      href: 'questions',
-      icon: 'help-circle',
-      label: sheetLabels.questions,
-      enabled: true
-    }
-  ].filter(item => item.enabled);
-  // The questions come before the variations: the bar follows the page, which the active-link
-  // scan below expects.
-  jumpItems.sort((a, b) => Number(a.href === 'variations') - Number(b.href === 'variations'));
-  const jumpNavHtml = jumpItems.map((item, index) => `
-                    <a href="#${item.href}" class="symbol-jump-link ${index === 0 ? 'is-active' : ''}">
-                        <i data-lucide="${item.icon}" class="w-5 h-5"></i>
-                        <span>${escapeHtml(item.label)}</span>
-                    </a>`).join('');
   const definedTermJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'DefinedTerm',
@@ -1740,13 +1267,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     ]
   };
 
-  const faqItems = reading?.faq ?? symbolFaq;
-  const faqCardsHtml = faqItems.map(item => `
-                    <div class="symbol-faq-card">
-                        <h3>${escapeHtml(sanitizeEmDashes(item.question))}</h3>
-                        <p>${escapeHtml(sanitizeEmDashes(item.answer))}</p>
-                    </div>`).join('\n');
-
+  const faqItems = reading.faq;
   const faqPageJsonLd = faqItems.length > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -1766,34 +1287,13 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     CONFIG.languages.map(l => [l, `/${l}/${CONFIG.symbolsPath[l]}/${symbol[l]?.slug || symbolData.slug}`])
   );
   const shellContext = createGeneratedShellContext(lang, currentPaths);
-  const { html: atlasArticleHtml, sceneStyles } = renderAtlasArticle({
-    lang, t, symbolData, sheetLabels,
-    reading, version: CONFIG.cssVersion,
-    reverie: renderReverie(shellContext),
-    interpretationHtml: hasInterpretation ? fullInterpretation : '',
-    variations,
-    variationsHtml,
-    askYourselfHtml,
-    faqCardsHtml,
-    relatedSymbolsHtml,
-    relatedReadingCard,
-    jumpNavHtml,
-    jumpCount: jumpItems.length,
-    softCta,
-    softCtaActions,
-    conversionActions: (placement) => renderTigerAtlasActions(lang, symbol.id, currentPaths[lang], placement),
-  }, livingPainting ? {
-    ...TIGER_ATLAS_PAGE,
-    ...atlasLocale,
-    scenes: { ...atlasLocale.scenes, choices: TIGER_ATLAS.scenes.choices.map((choice) => ({ ...choice, ...atlasLocale.sceneLocales[choice.id], image: `scene-${choice.id}` })) },
-  } : atlasSix ? {
-    ...atlasLocale,
-    name: `Atlas ${symbol.id}`,
-    scenes: { ...atlasLocale.scenes, choices: atlasSix.scenes.map((scene) => ({ id: scene.id, ...atlasLocale.sceneLocales[scene.id], image: atlasSixAssets[`scene-${scene.id}`] ? `scene-${scene.id}` : undefined })) },
-    sceneText: 'full',
-    scenePicture: (role, expanded) => renderAtlasSixScenePicture(role, atlasSixAssets[role], expanded),
-    decorHtml: () => (atlasSixAssets.plate ? renderAtlasSixPlate(atlasSixAssets.plate) : ''),
-  } : atlasTextFor(symbol.id, lang));
+  const guide = symbolData.softCta?.href?.startsWith('/')
+    ? `<a class="reading-guide" href="${escapeHtml(symbolData.softCta.href)}">${escapeHtml(symbolData.softCta.button || symbolData.softCta.title)}</a>` : '';
+  const { html: atlasArticleHtml, sceneStyles } = renderReading({
+    lang, t, symbolData, reading, path: CONFIG.symbolsPath[lang], version: CONFIG.cssVersion,
+    guide, relatedReadingCard,
+    conversionActions: placement => renderTigerAtlasActions(lang, symbol.id, currentPaths[lang], placement),
+  }, { ...atlasLocale, decorHtml: () => renderAtlasSixPlate(assets.plate) });
 
   // Generate the full HTML
   return `<!DOCTYPE html>
@@ -1900,85 +1400,6 @@ ${heroPictureHtml}${heroPictureHtml ? atlasArrival.script : ''}
 ${renderSharedFooter(shellContext, { includeReverie: false })}
 
     <script src="/js/site-shell.js?v=${CONFIG.cssVersion}" defer></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const jumpLinks = Array.from(document.querySelectorAll('.symbol-jump-link'));
-            const jumpNav = document.querySelector('.symbol-jump-nav');
-            const jumpTargets = jumpLinks
-                .map((link) => {
-                    const hash = link.getAttribute('href');
-                    return hash ? { hash, section: document.querySelector(hash) } : null;
-                })
-                .filter((item) => item && item.section);
-            let jumpStart = 0;
-            const refreshJumpStart = () => {
-                if (!jumpNav) return;
-                document.body.classList.remove('symbol-jump-fixed');
-                jumpStart = jumpNav.getBoundingClientRect().top + window.scrollY;
-            };
-            const updateJumpPosition = () => {
-                if (!jumpNav || window.innerWidth >= 768) {
-                    document.body.classList.remove('symbol-jump-fixed');
-                    return;
-                }
-                document.body.classList.toggle('symbol-jump-fixed', window.scrollY > jumpStart - 76);
-            };
-            const setActiveJumpLink = (hash) => {
-                if (!jumpLinks.length) return;
-                const normalized = hash || jumpLinks[0].getAttribute('href');
-                jumpLinks.forEach((link) => {
-                    link.classList.toggle('is-active', link.getAttribute('href') === normalized);
-                });
-            };
-            const getJumpOffset = () => window.innerWidth < 768 ? 188 : 96;
-            const updateActiveJumpLink = () => {
-                if (!jumpTargets.length) return;
-                const probeY = getJumpOffset() + 1;
-                let activeHash = jumpTargets[0].hash;
-                for (const target of jumpTargets) {
-                    const rect = target.section.getBoundingClientRect();
-                    if (rect.top <= probeY) {
-                        activeHash = target.hash;
-                    }
-                    if (rect.top <= probeY && rect.bottom > probeY) break;
-                }
-                setActiveJumpLink(activeHash);
-            };
-            jumpLinks.forEach((link) => {
-                link.addEventListener('click', (event) => {
-                    const hash = link.getAttribute('href');
-                    const target = hash ? document.querySelector(hash) : null;
-                    if (!hash || !target) {
-                        setActiveJumpLink(hash);
-                        return;
-                    }
-                    event.preventDefault();
-                    setActiveJumpLink(hash);
-                    const offset = getJumpOffset();
-                    const top = target.getBoundingClientRect().top + window.scrollY - offset;
-                    window.history.pushState(null, '', hash);
-                    window.scrollTo({ top, behavior: 'smooth' });
-                });
-            });
-            window.addEventListener('hashchange', () => setActiveJumpLink(window.location.hash));
-            window.addEventListener('resize', () => {
-                refreshJumpStart();
-                updateJumpPosition();
-                updateActiveJumpLink();
-            });
-            window.addEventListener('scroll', () => {
-                updateJumpPosition();
-                updateActiveJumpLink();
-            }, { passive: true });
-            refreshJumpStart();
-            updateJumpPosition();
-            if (window.location.hash) {
-                setActiveJumpLink(window.location.hash);
-            } else {
-                updateActiveJumpLink();
-            }
-        });
-    </script>
     <script src="/js/language-dropdown.js?v=${CONFIG.cssVersion}" defer></script>
     <script src="/js/mobile-menu.js?v=${CONFIG.cssVersion}" defer></script>${livingPaintingScriptHtml}
 </body>

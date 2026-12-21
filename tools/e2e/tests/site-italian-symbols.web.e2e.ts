@@ -47,7 +47,7 @@ describe('Italian symbol pages', () => {
     ['Nel cibo', 'Vermi nel cibo', 390],
     ['Sulla pelle', 'Vermi che escono dal corpo o dalla pelle', 390],
   ] as const) {
-    test(`Vermi opens ${label} below the mobile navigation`, async ({ app, browser, screen }) => {
+    test(`Vermi opens ${label} in a dialog without losing the paragraph`, async ({ app, browser, screen }) => {
       await browser.setViewport({ width, height: 844 });
       await app.open('/it/simboli/vermi.html');
       await browser.evaluate(async () => {
@@ -58,13 +58,11 @@ describe('Italian symbol pages', () => {
       });
       if (width === 320) await app.screenshot('vermi-scelta');
       await screen.getByRole('link', { name: label, exact: true }).tap();
-      await expect.poll(() => browser.evaluate(() => {
-        const h = document.querySelector('.variation-card:target h3');
-        if (!h) return '';
-        const rect = h.getBoundingClientRect();
-        const bar = document.querySelector('.symbol-jump-nav')!.getBoundingClientRect();
-        return rect.top >= bar.bottom && rect.bottom < innerHeight ? h.textContent : '';
-      })).toBe(heading);
+      await expect(screen.getByRole('dialog', { name: heading })).toBeVisible();
+      await expect(browser.locator('#lecteur .sens-scene')).toContainText(heading);
+      await browser.locator('#lecteur .fermer').tap();
+      await expect.poll(() => browser.evaluate(() => document.activeElement?.textContent?.trim() ?? '')).toBe(label);
+      expect(await browser.evaluate(() => location.hash)).toBe('');
       expect(await browser.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }

@@ -11,17 +11,17 @@ describe('Guided symbol readings', () => {
     const prompt = italian ? 'Dov’eri al momento dell’incidente?' : '¿Qué pasó con el árbol?';
 
     for (const width of [320, 1440]) {
-      test(`${topic} offers its reading before both app invitations at ${width}px`, async ({ app, browser, screen }) => {
+      test(`${topic} offers its reading before the app invitation at ${width}px`, async ({ app, browser, screen }) => {
         await browser.emulateMedia({ reducedMotion: 'reduce' });
         await browser.setViewport({ width, height: 900 });
         await app.open(path);
         await browser.locator('[data-consent="denied"]').tap();
-        await screen.getByText(choices[1].label, { exact: true }).tap();
+        await browser.locator('.choix').nth(1).tap();
         const layout = await browser.evaluate(async () => {
           await document.fonts.ready;
           const scenes = document.querySelector('#scenes')!;
           const invitation = document.querySelector('.atlas-keep')!;
-          const pictures = Array.from(document.querySelectorAll('#variations .atlas-scene-art'), art => art.parentElement!.id);
+          const pictures = Array.from(document.querySelectorAll<HTMLElement>('.choix:has([data-living-surface])'), control => control.dataset.legacy!);
           const box = scenes.getBoundingClientRect();
           window.scrollTo({ top: box.top + scrollY - 112, behavior: 'instant' });
           return {
@@ -36,12 +36,11 @@ describe('Guided symbol readings', () => {
         await app.screenshot((italian ? 'incidente' : 'arbol') + '-' + width);
 
         await expect(screen.getByRole('heading', { name: prompt })).toBeVisible();
-        await expect(screen.getByRole('radio', { name: choices[1].label })).toBeChecked();
+        await expect(browser.locator('.choix[aria-expanded=true]')).toHaveText(choices[1].label);
         await expect(screen.getByText(choices[1].question, { exact: true })).toBeVisible();
         expect(layout).toEqual({
           inOrder: true, before: true, overflow: false,
           invitations: [
-            italian ? ['apps.apple.com', 'play.google.com'] : ['guide'],
             ['apps.apple.com', 'play.google.com'],
           ],
           pictures: italian
@@ -56,22 +55,16 @@ describe('Guided symbol readings', () => {
         await browser.setViewport({ width: 390, height: 844 });
         await app.open(path);
         await browser.locator('[data-consent="denied"]').tap();
-        await screen.getByText(choice.label, { exact: true }).tap();
-        await browser.locator(`#atlas-scene-results a[href="#variante-${choice.id}"]`).tap();
-
-        await expect.poll(() => browser.evaluate(() => {
-          const selected = document.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
-          const shown = Array.from(document.querySelectorAll<HTMLElement>('.atlas-scene-result'))
-            .filter(node => node.getBoundingClientRect().height > 0);
-          const card = document.querySelector('.variation-card:target h3');
-          const rect = card?.getBoundingClientRect();
-          const nav = document.querySelector('.symbol-jump-nav')!.getBoundingClientRect();
-          return {
-            id: selected?.value ?? null,
-            visible: shown.map(node => node.querySelector('.atlas-scene-question')?.textContent?.trim() ?? null),
-            card: rect && rect.top >= nav.bottom && rect.bottom < innerHeight ? card?.textContent?.trim() ?? '' : '',
-          };
-        })).toEqual({ id: choice.id, visible: [choice.question], card: choice.card });
+        await browser.locator('#meaning a[href="#scene-' + choice.id + '"]').tap();
+        await expect(screen.getByRole('dialog', { name: choice.label })).toBeVisible();
+        await expect(browser.locator('#lecteur h3')).toHaveText(choice.question);
+        await expect(browser.locator('#lecteur .scene-context')).toHaveText(choice.card);
+        await browser.keyboard.press('Escape');
+        await expect.poll(() => browser.evaluate(() => document.activeElement?.getAttribute('href') ?? null))
+          .toBe('#scene-' + choice.id);
+        await browser.locator('#scene-' + choice.id).tap();
+        await expect(browser.locator('.detail:not([hidden]) h3')).toHaveText(choice.question);
+        await expect(browser.locator('.detail:not([hidden]) .scene-context')).toHaveText(choice.card);
       });
     }
   }
