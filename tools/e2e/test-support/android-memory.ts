@@ -41,9 +41,14 @@ export async function recordAndroidMemory(device: Device, product: keyof typeof 
       }
     }
   };
+  // A busy emulator can advance more slowly than the host. Measure playback
+  // against Android's elapsed time, including time spent off screen.
+  const uptimeSeconds = () => Number.parseFloat(shell('cat /proc/uptime'));
+  const started = uptimeSeconds();
   await sample('foreground');
   await device.home();
   await sample('home');
   await device.openApp(bundle);
   await sample('return');
+  return uptimeSeconds() - started;
 }
