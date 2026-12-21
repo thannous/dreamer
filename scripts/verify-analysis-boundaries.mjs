@@ -309,7 +309,7 @@ await db.exec(`
 `);
 await db.exec(extractFunction('20260916115955_harden_image_retry_exhaustion_and_role_errors.sql',
   'create or replace function public.admit_ai_job('));
-await db.exec(readFileSync(new URL('../supabase/migrations/20261211133025_parallel_dream_illustration.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261220163459_parallel_dream_illustration.sql', import.meta.url), 'utf8'));
 const row = async (sql, args) => (await db.query(sql, args)).rows[0];
 const reading = { title: 'The dream', interpretation: 'A reading', theme: 'calm', imagePrompt: 'Prompt for a serial illustration' };
 const directReading = { ...reading, imagePrompt: '', illustrationFromTranscript: true, analysisTranscriptHash: 'v1:01234567' };
@@ -395,7 +395,7 @@ await db.exec(`
   $$;
 `);
 const migrations = new URL('../supabase/migrations/', import.meta.url);
-await db.exec(readFileSync(new URL('20261211153626_dream_ai_job_updates.sql', migrations), 'utf8'));
+await db.exec(readFileSync(new URL('20261220163537_dream_ai_job_updates.sql', migrations), 'utf8'));
 await db.query("update ai_jobs set status='running' where id=$1", [jobId]);
 await db.query("update ai_jobs set status='succeeded' where id=$1", [jobId]);
 const event = await row('select topic,event,payload,private from realtime.messages', []);
