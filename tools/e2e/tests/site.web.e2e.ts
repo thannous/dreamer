@@ -440,6 +440,16 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
     jumps: [],
   });
   await app.screenshot('symbol-cerf-390');
+
+  // The published radio anchor used the localized word, the painting retains its French key.
+  for (const width of [390, 1440]) {
+    await browser.setViewport({ width, height: 900 });
+    await app.open('/en/symbols/tiger.html#atlas-scene-calm');
+    expectSixScene(await browser.evaluate(readSixScene), 'calme');
+    await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
+    await app.open('/en/symbols/tiger.html#atlas-scene-poursuite');
+    await expect.poll(() => browser.evaluate(readSixScene).then(read => read.checked)).toBe('poursuite');
+  }
 });
 
 // The tiger's paintings move on the packs' engine, with its own files (owner request 2026-10-20): on its

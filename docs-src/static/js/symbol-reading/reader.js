@@ -8,9 +8,13 @@
   const page = viewer.querySelector('.planche');
   const counter = viewer.querySelector('#compteur');
   // Keep old links to individual variations and radio controls working.
-  const hashIndex = () => buttons.findIndex(button =>
-    [button.id, button.dataset.legacy, 'atlas-scene-' + button.dataset.scene].includes(location.hash.slice(1))
-  );
+  const hashIndex = () => {
+    const hash = location.hash.slice(1);
+    const localized = buttons.findIndex(button =>
+      [button.id, button.dataset.legacy, 'atlas-' + button.id].includes(hash)
+    );
+    return localized >= 0 ? localized : buttons.findIndex(button => 'atlas-scene-' + button.dataset.scene === hash);
+  };
   const redirects = new Map(Array.from(document.querySelectorAll('[data-alias]'), node => ['#' + node.dataset.alias, node]));
   redirects.set('#variations', section);
   if (document.documentElement.lang === 'fr') redirects.set('#repas', document.getElementById('meaning'));
