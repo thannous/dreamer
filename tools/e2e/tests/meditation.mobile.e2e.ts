@@ -1,4 +1,5 @@
 import { openNativeLink } from '../native-links';
+import { tapWhenStill } from '../native-settle';
 import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
@@ -136,7 +137,12 @@ test('Meditation release switches languages immediately and persists the choice 
   await app.screenshot('release-language-persisted');
 });
 
-test('Meditation release plays a bundled session, seeks exactly fifteen seconds and keeps its resume position', async ({ app, screen, platform, device }) => {
+// Nine spaced samples and two return screenshots can take this journey
+// past the normal two minutes. Keep every playback assertion on its own deadline.
+const measureAndroidMemory = process.env.E2E_PLATFORM === 'android' && process.env.E2E_ANDROID_MEMORY === '1';
+
+test('Meditation release plays a bundled session, seeks exactly fifteen seconds and keeps its resume position',
+  measureAndroidMemory ? { timeout: 210_000 } : {}, async ({ app, screen, platform, device }) => {
   await app.open();
   await app.clearState();
   await meditationJourney(app, screen, platform === 'ios');
@@ -163,7 +169,9 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
   const position = screen.getByTestId('text.player.position', { visible: true });
   await expect(position).not.toHaveText('0:00');
-  await screen.getByTestId('btn.player.toggle', { visible: true }).tap();
+  const toggle = screen.getByTestId('btn.player.toggle', { visible: true });
+  if (platform === 'android') await tapWhenStill(toggle);
+  else await toggle.tap();
   await expect(screen.getByRole('button', /^(Play|Lecture)$/, { visible: true })).toBeVisible();
   const elapsed = () => position.textContent().then(text => {
     const parts = (text ?? '').split(':').map(Number);
@@ -183,7 +191,7 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await expect.poll(elapsed).toBeGreaterThanOrEqual(paused + 15);
   await expect.poll(elapsed).toBeLessThan(paused + 30);
   await app.screenshot('release-audio-resumed');
-  if (platform === 'android' && process.env.E2E_ANDROID_MEMORY === '1') {
+  if (measureAndroidMemory) {
     const before = await elapsed();
     const duration = await recordAndroidMemory(device, 'meditation');
     await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
