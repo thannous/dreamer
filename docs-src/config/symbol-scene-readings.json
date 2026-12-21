@@ -1,0 +1,175 @@
+{
+  "christmas": {
+    "fr": {
+      "lead": "Vous reconnaissez la maison de votre enfance. Des voix familières viennent de la cuisine. On sonne à la porte.",
+      "introduction": "Rêver de Noël peut évoquer la place que vous occupez parmi vos proches.",
+      "paragraphs": [
+        [
+          " ",
+          {
+            "scene": "sapin",
+            "label": "Décorer le sapin"
+          },
+          " ou ",
+          {
+            "scene": "pere-noel",
+            "label": "guetter le père Noël"
+          },
+          " peut raviver la nostalgie des fêtes de votre enfance."
+        ],
+        [
+          "Parfois, c’est une complicité qui vous manque. Vous la retrouvez en rêve avec ",
+          {
+            "scene": "proche",
+            "label": "un proche disparu"
+          },
+          ". D’autres fois, le rêve invente ",
+          {
+            "scene": "ete",
+            "label": "un Noël en plein été"
+          },
+          " pour réunir tout le monde."
+        ],
+        [
+          "Quand la fête devient une obligation, ",
+          {
+            "scene": "cadeaux",
+            "label": "oublier les cadeaux"
+          },
+          " peut traduire la peur de décevoir. ",
+          {
+            "scene": "seul",
+            "label": "Passer Noël seul"
+          },
+          " peut alors être un soulagement."
+        ]
+      ],
+      "scenes": [
+        {
+          "id": "sapin",
+          "cover": "christmas",
+          "role": "scene-a-decorated-christmas-tree",
+          "title": "Un sapin de Noël décoré",
+          "alt": "Une main suspend une boule dorée au sapin.",
+          "heading": "Une tradition à votre façon",
+          "paragraphs": [
+            "Au fond du carton, vous retrouvez une boule ébréchée. Vous souvenez-vous de la personne qui vous laissait l’accrocher chaque année ?",
+            "Si vous hésitez à remplacer l’étoile par la vôtre, vous cherchez peut-être à créer une tradition sans froisser vos proches."
+          ]
+        },
+        {
+          "id": "proche",
+          "cover": "christmas",
+          "role": "scene-christmas-with-a-loved-one-who-has-died",
+          "title": "Noël avec un proche disparu",
+          "alt": "Une silhouette lumineuse a repris sa place à la table familiale.",
+          "heading": "Ce que vous aimeriez encore partager",
+          "paragraphs": [
+            "À table, votre proche découpe le gâteau comme autrefois. Ce geste familier est peut-être ce qui vous manque le plus.",
+            "Vous lui présentez votre enfant et guettez son sourire. Le rêve rend possible une rencontre qui n’a jamais eu lieu."
+          ]
+        },
+        {
+          "id": "ete",
+          "cover": "christmas",
+          "role": "scene-christmas-out-of-season",
+          "title": "Noël hors saison",
+          "alt": "Un sapin illuminé se dresse dans une prairie fleurie au coucher du soleil.",
+          "heading": "Un rendez-vous à contretemps",
+          "paragraphs": [
+            "Un sapin illuminé en plein été vous surprend. Un événement que vous attendiez arrive peut-être plus tôt que prévu.",
+            "Si ce réveillon en juillet vous réjouit, vous aimeriez peut-être qu’il soit aussi facile de réunir vos proches le reste de l’année."
+          ]
+        },
+        {
+          "id": "cadeaux",
+          "cover": "gift",
+          "role": "scene-opening-an-empty-box",
+          "title": "Oublier Noël ou les cadeaux",
+          "alt": "Deux mains tiennent un coffret vide au milieu de paquets enrubannés.",
+          "heading": "À qui teniez-vous à faire plaisir ?",
+          "paragraphs": [
+            "Vous arrivez les mains vides et cherchez le regard de quelqu’un. Est-ce cette personne qui vous en veut, ou vous qui vous reprochez cet oubli ?",
+            "Si vous découvrez soudain qu’on est déjà le 24, c’est peut-être tout ce qu’il reste à faire qui vous pèse."
+          ],
+          "focus": 0.53
+        },
+        {
+          "id": "pere-noel",
+          "cover": "night",
+          "role": "scene-a-starry-or-moonlit-night",
+          "title": "Le père Noël",
+          "alt": "La lune éclaire un ciel étoilé au-dessus des sapins.",
+          "heading": "Le plaisir de la surprise",
+          "paragraphs": [
+            "Vous scrutez le ciel en espérant apercevoir le traîneau. Cette attente peut réveiller l’envie que quelqu’un vous surprenne.",
+            "Si vous cachez les paquets pour un enfant, les rôles se sont inversés. C’est à vous de lui faire vivre cette attente."
+          ],
+          "focus": 0.32
+        },
+        {
+          "id": "seul",
+          "cover": "window",
+          "role": "scene-looking-out-of-a-window",
+          "title": "Passer Noël seul",
+          "alt": "Une personne seule à la fenêtre regarde la nuit tomber sur le lac.",
+          "heading": "Un silence qui pèse ou qui apaise",
+          "paragraphs": [
+            "Vous tendez l’oreille au moindre bruit de pas. Ce Noël solitaire peut vous faire sentir combien vous aimeriez recevoir une visite.",
+            "Si vous laissez le téléphone sonner et continuez à contempler la nuit, vous avez peut-être besoin de choisir à qui consacrer votre temps."
+          ],
+          "focus": 0.6
+        }
+      ],
+      "questions": [
+        "Qui ai-je cherché du regard en arrivant ?",
+        "À quel moment me suis-je senti à ma place ?",
+        "Quelle émotion m’est restée au réveil ?"
+      ],
+      "faq": [
+        {
+          "question": "Pourquoi rêver de Noël si je ne le fête pas ?",
+          "answer": "Les vitrines et les conversations de décembre peuvent suffire à planter le décor. Si vous observiez la fête de loin, aviez-vous envie de rejoindre les autres ?",
+          "scene": "seul"
+        },
+        {
+          "question": "Pourquoi rêver de Noël en plein été ?",
+          "answer": "Une odeur de cannelle ou une chanson entendue la veille peut vous ramener à un réveillon précis. Quel souvenir vous est revenu au réveil ?",
+          "scene": "ete"
+        },
+        {
+          "question": "Pourquoi suis-je triste au réveil après avoir revu un proche disparu ?",
+          "answer": "Pendant le repas, sa présence vous semblait naturelle. Au réveil, le contraste avec son absence peut être douloureux, même après un rêve heureux.",
+          "scene": "proche"
+        },
+        {
+          "question": "Pourquoi est-ce toujours le même cadeau que j’oublie ?",
+          "answer": "À qui était-il destiné ? Si aucun cadeau ne vous semble à la hauteur, vous cherchez peut-être comment dire à cette personne ce qu’elle représente pour vous.",
+          "scene": "cadeaux"
+        }
+      ],
+      "related": [
+        {
+          "symbol": "gift",
+          "title": "Cadeau"
+        },
+        {
+          "symbol": "family",
+          "title": "Repas de famille"
+        },
+        {
+          "symbol": "party",
+          "title": "Fête"
+        },
+        {
+          "symbol": "snow",
+          "title": "Neige"
+        },
+        {
+          "symbol": "deceased-person",
+          "title": "Proche disparu"
+        }
+      ]
+    }
+  }
+}

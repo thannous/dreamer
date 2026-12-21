@@ -93,8 +93,8 @@ export function readAtlasSix() {
       getComputedStyle(document.body).backgroundColor,
       getComputedStyle(document.querySelector('.atlas-kicker')!).color,
       getComputedStyle(document.querySelector('article.atlas .symbol-h2')!).color,
-      getComputedStyle(document.querySelector('.atlas-scene-input:checked + .atlas-scene')!).borderTopColor,
-      getComputedStyle(document.querySelector('.atlas-scene-input:checked + .atlas-scene .atlas-scene-mark')!).backgroundColor,
+      getComputedStyle(document.querySelector('.atlas-scene-input:checked + .atlas-scene, [data-scene-reading] .choix')!).borderTopColor,
+      getComputedStyle(document.querySelector('.atlas-scene-input:checked + .atlas-scene .atlas-scene-mark, [data-scene-reading] .choix svg')!).backgroundColor,
       getComputedStyle(document.querySelector('.atlas-primary')!).backgroundColor,
     ],
     navGround: getComputedStyle(document.querySelector('#navbar')!).backgroundColor,
@@ -645,6 +645,18 @@ export const guidedReadings: Record<string, { id: string; label: string; questio
   ],
 };
 
+const extraChristmasScenes = ['opening-an-empty-box', 'a-starry-or-moonlit-night', 'looking-out-of-a-window'];
+const borrowedArt: Record<string, string> = {
+  'scene-opening-an-empty-box': 'gift',
+  'scene-a-starry-or-moonlit-night': 'night',
+  'scene-looking-out-of-a-window': 'window',
+  'symbole-cadeau': 'gift',
+  'symbole-repas-de-famille': 'family',
+  'symbole-fete': 'party',
+  'symbole-neige': 'snow',
+  'symbole-defunt': 'deceased-person',
+};
+
 // Read the page a visitor actually opened, plus all published translations.
 // A detached translation never runs its scripts or requests its artwork.
 async function readPackContent({ paths, guided }: { paths: string[]; guided: typeof guidedReadings }) {
@@ -681,6 +693,14 @@ async function readPackContent({ paths, guided }: { paths: string[]; guided: typ
         flat(matches[0].querySelector('.atlas-scene-question')) + flat(matches[0].querySelector('.atlas-scene-excerpt'));
       return [input.value, input.checked, complete];
     });
+    for (const button of doc.querySelectorAll<HTMLButtonElement>('[data-scene-reading] .choix')) {
+      const panel = doc.getElementById(button.getAttribute('aria-controls')!);
+      const complete = !!words(button) && !!panel && !!words(panel.querySelector('h3')) &&
+        panel.querySelectorAll('.sens-scene p').length === 2 &&
+        !!doc.querySelector('#meaning a[href="#' + button.id + '"]') &&
+        panel.getAttribute('aria-labelledby') === button.id;
+      choices.push([button.dataset.scene!, button.getAttribute('aria-expanded') === 'true', complete]);
+    }
     const config: NonNullable<ReturnType<typeof readAtlasSix>['config']> =
       JSON.parse(doc.getElementById('symbol-living-config')?.textContent ?? 'null');
     const surfaces = config?.surfaces.map(({ name, scenes }) => ({
@@ -737,9 +757,11 @@ export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, b
 
   // As in the atlas and lot journeys, centre the whole list. Every thumbnail
   // must be on screen and animate both of its own layers in the same window.
-  const thumbnails = page.scenes.map(scene => 'scene-' + scene);
+  const isReading = page.id === 'christmas';
+  const choices = isReading ? [...page.scenes, ...extraChristmasScenes] : page.scenes;
+  const thumbnails = choices.map(scene => 'scene-' + scene);
   const visible = await browser.evaluate((names: string[]) => {
-    document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+    document.querySelector('.atlas-scene-list, .choix-scenes')!.scrollIntoView({ block: 'center', behavior: 'instant' });
     return names.map(name => {
       const box = document.querySelector('[data-living-surface="' + name + '"]')!.getBoundingClientRect();
       return box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
@@ -747,13 +769,30 @@ export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, b
   }, thumbnails);
   expect(visible, page.id).toEqual(thumbnails.map(() => true));
   await expectMovingPaintings(browser, page.id, thumbnails);
-  expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
-  for (const scene of [...page.scenes.slice(1), page.scenes[0]]) {
-    const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
-    await screen.getByText(label, { exact: true }).first().tap();
-    expectSixScene(await browser.evaluate(readSixScene), scene);
+  if (isReading) {
+    const active = () => browser.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.choix[aria-expanded=true]'),
+      button => [button.dataset.scene!, !document.getElementById(button.getAttribute('aria-controls')!)!.hidden]));
+    expect(await active()).toEqual([[choices[0], true]]);
+    for (const scene of [...choices.slice(1), choices[0]]) {
+      await browser.locator('.choix[data-scene="' + scene + '"]').tap();
+      expect(await active()).toEqual([[scene, true]]);
+    }
+  } else {
+    expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
+    for (const scene of [...page.scenes.slice(1), page.scenes[0]]) {
+      const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
+      await screen.getByText(label, { exact: true }).first().tap();
+      expectSixScene(await browser.evaluate(readSixScene), scene);
+    }
   }
   await sample('pack-' + page.id + '-2560-scenes');
+  if (isReading) {
+    await browser.evaluate(() => {
+      document.querySelector('#associes')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return scrollY;
+    });
+    await expectMovingPaintings(browser, page.id, Object.keys(borrowedArt).filter(key => key.startsWith('symbole-')));
+  }
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await expectReducedSurfaces(browser);
 
@@ -773,13 +812,13 @@ export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, b
   await app.open(french + '#scenes');
   await expect(screen.getByRole('heading', { name: 'Scènes courantes', exact: true })).toBeVisible();
   await expect.poll(() => browser.evaluate(() => {
-    const covers = ['#navbar', '.symbol-jump-nav'].map(selector => document.querySelector(selector)!.getBoundingClientRect())
+    const covers = Array.from(document.querySelectorAll('#navbar, .symbol-jump-nav'), node => node.getBoundingClientRect())
       .filter(rect => rect.height > 0 && rect.bottom > 0).map(rect => rect.bottom);
     const title = document.querySelector('#atlas-scenes-title')!.getBoundingClientRect();
     const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
     return title.top >= Math.max(0, ...covers) && title.bottom <= innerHeight && Boolean(hit?.closest('#atlas-scenes-title'));
   }), { timeout: 15_000, intervals: paintIntervals }).toBe(true);
-  await expectMovingPaintings(browser, page.id, page.scenes.map(scene => 'scene-' + scene));
+  await expectMovingPaintings(browser, page.id, thumbnails);
   await sample('pack-' + page.id + '-390-scenes');
 
   // The actual mobile visit owns a bounded batch of six-document reads.
@@ -814,28 +853,31 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
     expect([text.lang.toLowerCase(), text.title, text.meaning], path).toEqual([lang, title, true]);
     expect(text.canonical, path).toBe('https://noctalia.app' + path.replace(/\.html$/, ''));
     const guided = guidedReadings[path];
-    const paintings = guided ? page.scenes.map(id => 'scene-' + id + '-expanded') : scenes;
+    const isReading = path === '/fr/symboles/noel.html';
+    const paintings = guided ? page.scenes.map(id => 'scene-' + id + '-expanded') : [...scenes];
+    if (isReading) paintings.push(...Object.keys(borrowedArt), ...extraChristmasScenes.map(id => 'scene-' + id + '-expanded'));
     expect(text.surfaces?.map(surface => surface.name).sort(), path).toEqual(['hero', 'plate', ...paintings].sort());
     for (const { name, variants } of text.surfaces) {
       if (name === 'hero') expect(variants.map(v => v.view).sort(), path).toEqual(['landscape', 'portrait']);
       else expect(variants.length, path).toBeGreaterThan(0);
+      const owner = isReading ? borrowedArt[name.replace(/-expanded$/, '')] ?? page.id : page.id;
       for (const { channels } of variants) {
         expect(channels.map(([channel, src]) => [channel, mediaPathname(src).replace(/-\d+-[0-9a-f]{12}\.\w+$/, '')]), path + ' ' + name)
-          .toEqual([['a', '/img/symbols/atlas-six-v2/' + page.id + '/layer'], ['b', '/img/symbols/atlas-six-v2/' + page.id + '/accent']]);
+          .toEqual([['a', '/img/symbols/atlas-six-v2/' + owner + '/layer'], ['b', '/img/symbols/atlas-six-v2/' + owner + '/accent']]);
       }
     }
-    expect(text.actions.length, path).toBe(2);
+    expect(text.actions.length, path).toBe(isReading ? 1 : 2);
     for (const [placement, links] of text.actions.entries()) {
       const calls = links.filter(link => link.primary && !link.web);
       // The inline action can be a guide. Every download offers both stores,
       // including when the page is read without running the site script.
-      const guide = placement === 0 && calls.some(link => link.href.startsWith('/'));
+      const guide = !isReading && placement === 0 && calls.some(link => link.href.startsWith('/'));
       expect(calls.length, path).toBe(guide ? 1 : 2);
       if (!guide) {
         expect(calls.map(link => new URL(link.href).hostname).sort(), path)
           .toEqual(['apps.apple.com', 'play.google.com']);
       }
-      if (placement === 1) expect(links.filter(link => link.web).length, path).toBe(1);
+      if (isReading || placement === 1) expect(links.filter(link => link.web).length, path).toBe(1);
       for (const { href, labelled, web, primary } of links) {
         expect(labelled, path).toBe(true);
         const url = new URL(href, 'https://noctalia.app');
@@ -855,7 +897,12 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
       }
     }
     const expectedChoices = guided ? guided.map(scene => scene.id) : page.scenes;
-    expect(text.choices, path).toEqual(expectedChoices.map((scene, i) => [scene, i === 0, true]));
+    if (isReading) {
+      expect(text.choices.map(([id,,complete]) => [id, complete]), path)
+        .toEqual([...page.scenes, ...extraChristmasScenes].map(scene => [scene, true]));
+    } else {
+      expect(text.choices, path).toEqual(expectedChoices.map((scene, i) => [scene, i === 0, true]));
+    }
     expect(text.portraitWidth, path).toBeGreaterThanOrEqual(780);
     expect(text.portrait, path).toContain('/' + page.id + '/portrait-');
     expect(text.wide, path).toContain('/' + page.id + '/hero-');

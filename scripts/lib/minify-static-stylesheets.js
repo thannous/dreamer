@@ -15,6 +15,7 @@ const MINIFIED_STYLESHEETS = [
   'css/guides.css',
   'css/dictionary.css',
   'css/symbol.css',
+  'css/symbol-reading.css',
 ];
 
 // Append to the frozen Tailwind base. The shell stays cacheable across layouts

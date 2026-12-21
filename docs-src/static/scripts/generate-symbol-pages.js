@@ -27,6 +27,7 @@ const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup')
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
 const { renderReverie } = require('../../scripts/lib/docs-components/reverie');
+const { prepareReading, renderReading, readingMaps } = require('../../scripts/lib/docs-components/symbol-reading');
 const { renderAtlasArrival } = require('../../scripts/lib/docs-components/atlas-covers');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
 const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
@@ -793,6 +794,7 @@ const TIGER_ATLAS_PAGE = {
 // other pages keep their own sections only (no empty section, index entry or control), and their
 // questions take the place of the illustration beside the meaning.
 function renderAtlasArticle(c, atlas) {
+  if (c.reading) return renderReading(c, atlas);
   const { anchors, quotes: [open, close] } = atlas;
   // French punctuation keeps its spaces; the other languages print their titles as written.
   const spaced = (title) => (atlas.lang === 'fr' ? frenchSpaces(title) : title);
@@ -1394,12 +1396,13 @@ function loadSymbolReliefPages() {
     if (unknown.length > 0) fail(`${id}.scenes: ${unknown.join(', ')} is not a scene of the page`);
     pages[id] = { ...SYMBOL_RELIEF_LEVEL, spark: relief.spark, motes: relief.motes, views, scenes, sceneLook: SYMBOL_RELIEF_SCENE_LOOK };
   }
+  const extraMaps = readingMaps(address);
   // A map no page reads would still ship and weigh on every visitor's cache: it stops the build.
   const stray = fs.readdirSync(mapsDir).filter((name) => !used.has(name));
   if (stray.length > 0) fail(`${path.relative(ROOT_DIR, mapsDir)} holds unused maps: ${stray.join(', ')}`);
-  return pages;
+  return { pages, extraMaps };
 }
-const SYMBOL_RELIEF_PAGES = loadSymbolReliefPages();
+const { pages: SYMBOL_RELIEF_PAGES, extraMaps } = loadSymbolReliefPages();
 const atlasArrival = renderAtlasArrival();
 
 function atlasSixSrcset(files) {
@@ -1561,6 +1564,17 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
         (role) => (role === 'hero' ? tigerHeroMatch : TIGER_ATLAS_MATCH[role]),
       )
       : null;
+  // Keep the application catalogue and the other locales' original packs intact.
+  const reliefConfig = atlasSix ? SYMBOL_RELIEF_PAGES[symbol.id] : null;
+  const pageRelief = reliefConfig && { ...reliefConfig, scenes: [...reliefConfig.scenes] };
+  const reading = prepareReading({
+    id: symbol.id, lang, symbols: allSymbols, living: livingConfig, relief: pageRelief, maps: extraMaps,
+    pack(id) {
+      const assets = ATLAS_SIX_ASSETS[id];
+      const config = atlasSixLivingConfig(SYMBOL_ATLAS_SIX[id], assets, role => role + '-');
+      return { assets, surfaces: config.surfaces };
+    },
+  });
   if (livingConfig) {
     checkSymbolLivingScript();
     livingConfig.atmosphere = symbolAtmosphere(symbol, atlasSixAssets, SHARED_TEXTURES);
@@ -1572,10 +1586,9 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     <script type="application/json" id="symbol-living-config">${JSON.stringify(livingConfig).replace(/</g, '\\u003c')}</script>
     <script src="${SYMBOL_LIVING_DIR}/symbol-living.js" defer></script>`;
     // The relief starts after the page has loaded and hides the shared layers only while it runs.
-    const reliefConfig = atlasSix ? SYMBOL_RELIEF_PAGES[symbol.id] : null;
-    if (reliefConfig) {
+    if (pageRelief) {
       livingPaintingScriptHtml += `
-    <script type="application/json" id="symbol-relief-config">${JSON.stringify(reliefConfig).replace(/</g, '\\u003c')}</script>
+    <script type="application/json" id="symbol-relief-config">${JSON.stringify(pageRelief).replace(/</g, '\\u003c')}</script>
     <script src="${SYMBOL_RELIEF_DIR}/symbol-relief.js" defer></script>`;
     }
   }
@@ -1727,7 +1740,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     ]
   };
 
-  const faqItems = symbolFaq;
+  const faqItems = reading?.faq ?? symbolFaq;
   const faqCardsHtml = faqItems.map(item => `
                     <div class="symbol-faq-card">
                         <h3>${escapeHtml(sanitizeEmDashes(item.question))}</h3>
@@ -1755,6 +1768,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const shellContext = createGeneratedShellContext(lang, currentPaths);
   const { html: atlasArticleHtml, sceneStyles } = renderAtlasArticle({
     lang, t, symbolData, sheetLabels,
+    reading, version: CONFIG.cssVersion,
     reverie: renderReverie(shellContext),
     interpretationHtml: hasInterpretation ? fullInterpretation : '',
     variations,
