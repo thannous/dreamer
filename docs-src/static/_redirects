@@ -64,6 +64,12 @@
 /fr/conditions-utilisation /fr/cgu 301
 /fr/conditions-utilisation.html /fr/cgu 301
 
+# Legacy legal links. Match the app fallback for unsupported locales.
+/ca/terms /en/terms 301
+/ca/terms/ /en/terms 301
+/ca/privacy-policy /en/privacy-policy 301
+/ca/privacy-policy/ /en/privacy-policy 301
+
 # Legacy/unknown entrypoints
 /fr/conditions.html /fr/cgu 301
 /fr/conditions /fr/cgu 301
