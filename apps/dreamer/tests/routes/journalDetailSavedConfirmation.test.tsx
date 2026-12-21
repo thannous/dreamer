@@ -1879,6 +1879,38 @@ describe('journal detail saved confirmation route', () => {
     expect(mockUpdateDream).not.toHaveBeenCalled();
   });
 
+  it.each(['', '     ', '\u00a0\t '])('keeps a blank story edit open until corrected (%j)', async (blank: string) => {
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    const story = screen.getByTestId(TID.Input.DreamTranscript);
+    const save = screen.getByTestId(TID.Button.SaveDreamEdit);
+    fireEvent.change(screen.getByTestId(TID.Input.DreamTitle), { target: { value: 'Harbour' } });
+    fireEvent.change(story, { target: { value: blank } });
+    expect(screen.getByText('journal.detail.story_required').getAttribute('role')).toBe('alert');
+    expect(save.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(save);
+    expect(mockUpdateDream).not.toHaveBeenCalled();
+    expect(screen.getByTestId(TID.Input.DreamTranscript)).toBe(story);
+
+    const correction = '  The lighthouse  ';
+    fireEvent.change(story, { target: { value: correction } });
+    expect(screen.queryByText('journal.detail.story_required')).toBeNull();
+    expect(save.hasAttribute('disabled')).toBe(false);
+    await act(async () => { fireEvent.click(save); });
+    expect(mockUpdateDream).toHaveBeenCalledTimes(1);
+    expect(mockUpdateDream).toHaveBeenCalledWith(expect.objectContaining({ title: 'Harbour', transcript: correction }));
+  });
+
+  it('still allows a title change for an older entry without a story', async () => {
+    mockDreams = [buildDream({ transcript: '' })];
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    fireEvent.change(screen.getByTestId(TID.Input.DreamTitle), { target: { value: 'Harbour' } });
+    expect(screen.queryByText('journal.detail.story_required')).toBeNull();
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.SaveDreamEdit)); });
+    expect(mockUpdateDream).toHaveBeenCalledWith(expect.objectContaining({ title: 'Harbour', transcript: '' }));
+  });
+
   it('saves the name and the story together in one write', async () => {
     render(<JournalDetailScreen />);
     fireEvent.click(screen.getByTestId(TID.Button.EditDream));

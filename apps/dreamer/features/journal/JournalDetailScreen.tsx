@@ -1315,8 +1315,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     finishEditing();
   }, [finishEditing]);
 
+  // A legacy entry without a story can still be renamed.
+  const storyCleared = isEditing && !editableTranscript.trim() && Boolean(dream?.transcript?.trim());
+
   const handleSave = useCallback(async () => {
-    if (!dream) return;
+    if (!dream || storyCleared) return;
 
     const normalizedTitle = editableTitle.trim() || dream.title;
     const normalizedTheme = editableTheme.trim() || dream.theme;
@@ -1371,7 +1374,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       const addedWords = countStoryWords(normalizedTranscript) - countStoryWords(start);
       if (addedWords > 0) recordBadgeEvent({ type: 'narrative_enriched', dream: updatedDream, addedWords });
     }
-  }, [dream, editableTitle, editableTheme, editableDreamType, editableTranscript, finishEditing, formatNumber, t, updateDream]);
+  }, [dream, editableTitle, editableTheme, editableDreamType, editableTranscript, storyCleared, finishEditing, formatNumber, t, updateDream]);
 
   const handlePickImage = useCallback(async () => {
     if (!dream || isAnalysisLocked) return;
@@ -2431,6 +2434,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       ) : (
         <BookProse key={dream.id} text={dream.transcript} testID={TID.Text.DreamDetailTranscript} />
       )}
+      {storyCleared ? (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="mt-2 font-sans-medium text-[15px] leading-5 text-ivory">
+          {t('journal.detail.story_required')}
+        </Text>
+      ) : null}
       {isEditing ? <DreamLengthCounter length={editableTranscript.length} style={{ marginTop: 6 }} /> : null}
       {dream.captureOriginalTranscript ? <CaptureOriginal source={dream.captureOriginalTranscript} /> : null}
     </View>
@@ -2563,7 +2571,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       <View className="mt-3">
         <JournalEditActions onCancel={cancelEditing} onSave={handleSave} saveLabel={t('journal.detail.save_edit')}
           cancelTestID={TID.Button.CancelDreamEdit} saveTestID={TID.Button.SaveDreamEdit}
-          cancelDisabled={isPickingImage} saveDisabled={isAnalysisLocked || isPickingImage} />
+          cancelDisabled={isPickingImage} saveDisabled={isAnalysisLocked || isPickingImage || storyCleared} />
       </View>
     </View>
   );

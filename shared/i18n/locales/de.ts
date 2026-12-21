@@ -28,6 +28,7 @@ const translations: Record<string, string> = {
     "journal.detail.analysis_options": "Analyseoptionen ansehen",
     "navigation.back": "Zurück",
     "journal.detail.save_edit": "Speichern",
+    "journal.detail.story_required": "Schreib deinen Traum auf, um zu speichern. Mit „Abbrechen“ behältst du die bisherige Version.",
     "journal.detail.quota_hint.loading": "Guthaben wird geprüft…",
     "journal.detail.quota_hint.empty": "Für diese Aktion ist kein Guthaben verfügbar. Dein Traum bleibt im Journal.",
     "journal.detail.check_analysis": "Analysezugang prüfen",
