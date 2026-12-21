@@ -622,49 +622,43 @@ test('a broken texture or reduced motion from the first load keeps the tiger pai
 
 // The thirty-seven atlas pages (the tiger and the thirty-six after it) in each published language: the
 // same paintings, engine and layout as in French, every word from the page's own language. The list
-// is literal. A language whose catalog has no FAQ for a symbol shows no FAQ section (twenty-four pt-br symbols, two Italian).
+// is literal. Every translation has a visible FAQ and a matching FAQPage.
 const ATLAS_LANGUAGES = [
   {
     tag: 'en', full: 'Full screen', close: 'Close',
     sections: ['What Does It Mean?', 'Common scenes', 'Questions to Ask Yourself', 'FAQ', 'Related Symbols'],
     ids: ['meaning', 'scenes', 'questions', 'faq', 'related', 'keep-in-noctalia'],
     pages: [['/en/symbols/tiger', 'Tiger'], ['/en/symbols/snake', 'Snake'], ['/en/symbols/ocean', 'Ocean / Sea'], ['/en/symbols/forest', 'Forest'], ['/en/symbols/house', 'House'], ['/en/symbols/falling', 'Falling'], ['/en/symbols/butterfly', 'Butterfly'], ['/en/symbols/moon', 'Moon'], ['/en/symbols/door', 'Door'], ['/en/symbols/fire', 'Fire'], ['/en/symbols/bird', 'Bird'], ['/en/symbols/train', 'Train'], ['/en/symbols/clock', 'Clock'], ['/en/symbols/water', 'Water'], ['/en/symbols/dog', 'Dog'], ['/en/symbols/teeth', 'Teeth (losing teeth)'], ['/en/symbols/flying', 'Flying'], ['/en/symbols/car', 'Car'], ['/en/symbols/bridge', 'Bridge'], ['/en/symbols/cat', 'Cat'], ['/en/symbols/mountain', 'Mountain'], ['/en/symbols/key', 'Key'], ['/en/symbols/rain', 'Rain'], ['/en/symbols/stairs', 'Stairs'], ['/en/symbols/mirror', 'Mirror'], ['/en/symbols/horse', 'Horse'], ['/en/symbols/castle', 'Castle'], ['/en/symbols/stars', 'Stars'], ['/en/symbols/flowers', 'Flowers'], ['/en/symbols/baby', 'Baby'], ['/en/symbols/storm', 'Storm'], ['/en/symbols/wolf', 'Wolf'], ['/en/symbols/elevator', 'Elevator'], ['/en/symbols/candle', 'Candle'], ['/en/symbols/book', 'Book'], ['/en/symbols/snow', 'Snow'], ['/en/symbols/desert', 'Desert']],
-    withoutFaq: [],
   },
   {
     tag: 'fr', full: 'Plein écran', close: 'Fermer',
     sections: ['Que signifie-t-il ?', 'Scènes courantes', 'Questions à se poser', 'FAQ', 'Symboles associés'],
     ids: ['meaning', 'scenes', 'questions', 'faq', 'associes', 'garder-noctalia'],
     pages: [['/fr/symboles/tigre', 'Tigre'], ['/fr/symboles/serpent', 'Serpent'], ['/fr/symboles/mer', 'Mer / Océan'], ['/fr/symboles/foret', 'Forêt'], ['/fr/symboles/maison', 'Maison'], ['/fr/symboles/chute', 'Chute'], ['/fr/symboles/papillon', 'Papillon'], ['/fr/symboles/lune', 'Lune'], ['/fr/symboles/porte', 'Porte'], ['/fr/symboles/feu', 'Feu'], ['/fr/symboles/oiseau', 'Oiseau'], ['/fr/symboles/train', 'Train'], ['/fr/symboles/horloge', 'Horloge'], ['/fr/symboles/eau', 'Eau'], ['/fr/symboles/chien', 'Chien'], ['/fr/symboles/dents', 'Dents (perdre ses dents)'], ['/fr/symboles/voler', 'Voler'], ['/fr/symboles/voiture', 'Voiture'], ['/fr/symboles/pont', 'Pont'], ['/fr/symboles/chat', 'Chat'], ['/fr/symboles/montagne', 'Montagne'], ['/fr/symboles/cle', 'Clé'], ['/fr/symboles/pluie', 'Pluie'], ['/fr/symboles/escalier', 'Escalier'], ['/fr/symboles/miroir', 'Miroir'], ['/fr/symboles/cheval', 'Cheval'], ['/fr/symboles/chateau', 'Château'], ['/fr/symboles/etoiles', 'Étoiles'], ['/fr/symboles/fleurs', 'Fleurs'], ['/fr/symboles/bebe', 'Bébé'], ['/fr/symboles/orage', 'Orage'], ['/fr/symboles/loup', 'Loup'], ['/fr/symboles/ascenseur', 'Ascenseur'], ['/fr/symboles/bougie', 'Bougie'], ['/fr/symboles/livre', 'Livre'], ['/fr/symboles/neige', 'Neige'], ['/fr/symboles/desert', 'Désert']],
-    withoutFaq: [],
   },
   {
     tag: 'es', full: 'Pantalla completa', close: 'Cerrar',
     sections: ['¿Qué significa?', 'Escenas frecuentes', 'Preguntas para reflexionar', 'Preguntas frecuentes', 'Símbolos relacionados'],
     ids: ['meaning', 'scenes', 'questions', 'faq', 'relacionados', 'guardar-en-noctalia'],
     pages: [['/es/simbolos/tigre', 'Tigre'], ['/es/simbolos/serpiente', 'Serpiente'], ['/es/simbolos/oceano', 'Océano / Mar'], ['/es/simbolos/bosque', 'Bosque'], ['/es/simbolos/casa', 'Casa'], ['/es/simbolos/caida', 'Caída'], ['/es/simbolos/mariposa', 'Mariposa'], ['/es/simbolos/luna', 'Luna'], ['/es/simbolos/puerta', 'Puerta'], ['/es/simbolos/fuego', 'Fuego'], ['/es/simbolos/pajaro', 'Pájaro'], ['/es/simbolos/tren', 'Tren'], ['/es/simbolos/reloj-de-pared', 'Reloj de pared'], ['/es/simbolos/agua', 'Agua'], ['/es/simbolos/perro', 'Perro'], ['/es/simbolos/dientes', 'Dientes (perder dientes)'], ['/es/simbolos/volar', 'Volar'], ['/es/simbolos/coche', 'Coche'], ['/es/simbolos/puente', 'Puente'], ['/es/simbolos/gato', 'Gato'], ['/es/simbolos/montana', 'Montaña'], ['/es/simbolos/llave', 'Llave'], ['/es/simbolos/lluvia', 'Lluvia'], ['/es/simbolos/escaleras', 'Escaleras'], ['/es/simbolos/espejo', 'Espejo'], ['/es/simbolos/caballo', 'Caballo'], ['/es/simbolos/castillo', 'Castillo'], ['/es/simbolos/estrellas', 'Estrellas'], ['/es/simbolos/flores', 'Flores'], ['/es/simbolos/bebe', 'Bebé'], ['/es/simbolos/tormenta', 'Tormenta'], ['/es/simbolos/lobo', 'Lobo'], ['/es/simbolos/ascensor', 'Ascensor'], ['/es/simbolos/vela', 'Vela'], ['/es/simbolos/libro', 'Libro'], ['/es/simbolos/nieve', 'Nieve'], ['/es/simbolos/desierto', 'Desierto']],
-    withoutFaq: [],
   },
   {
     tag: 'de', full: 'Vollbild', close: 'Schließen',
     sections: ['Was bedeutet es?', 'Häufige Szenen', 'Fragen zur Selbstreflexion', 'Häufige Fragen', 'Verwandte Symbole'],
     ids: ['meaning', 'scenes', 'questions', 'faq', 'verwandt', 'behalten-in-noctalia'],
     pages: [['/de/traumsymbole/tiger', 'Tiger'], ['/de/traumsymbole/schlange', 'Schlange'], ['/de/traumsymbole/meer', 'Meer / Ozean'], ['/de/traumsymbole/wald', 'Wald'], ['/de/traumsymbole/haus', 'Haus'], ['/de/traumsymbole/fallen', 'Fallen im Traum'], ['/de/traumsymbole/schmetterling', 'Schmetterling'], ['/de/traumsymbole/mond', 'Mond'], ['/de/traumsymbole/tuer', 'Tür'], ['/de/traumsymbole/feuer', 'Feuer'], ['/de/traumsymbole/vogel', 'Vogel'], ['/de/traumsymbole/zug', 'Zug'], ['/de/traumsymbole/wanduhr', 'Wanduhr'], ['/de/traumsymbole/wasser', 'Wasser'], ['/de/traumsymbole/hund', 'Hund'], ['/de/traumsymbole/zaehne', 'Zähne fallen aus'], ['/de/traumsymbole/fliegen', 'Fliegen'], ['/de/traumsymbole/auto', 'Auto'], ['/de/traumsymbole/bruecke', 'Brücke'], ['/de/traumsymbole/katze', 'Katze'], ['/de/traumsymbole/berg', 'Berg'], ['/de/traumsymbole/schluessel', 'Schlüssel'], ['/de/traumsymbole/regen', 'Regen'], ['/de/traumsymbole/treppe', 'Treppe'], ['/de/traumsymbole/spiegel', 'Spiegel'], ['/de/traumsymbole/pferd', 'Pferd'], ['/de/traumsymbole/schloss', 'Schloss / Burg'], ['/de/traumsymbole/sterne', 'Sterne'], ['/de/traumsymbole/blumen', 'Blumen'], ['/de/traumsymbole/baby', 'Baby'], ['/de/traumsymbole/sturm', 'Sturm'], ['/de/traumsymbole/wolf', 'Wolf'], ['/de/traumsymbole/aufzug', 'Aufzug'], ['/de/traumsymbole/kerze', 'Kerze'], ['/de/traumsymbole/buch', 'Buch'], ['/de/traumsymbole/schnee', 'Schnee'], ['/de/traumsymbole/wuste', 'Wüste']],
-    withoutFaq: [],
   },
   {
     tag: 'it', full: 'Schermo intero', close: 'Chiudi',
     sections: ['Cosa significa?', 'Scene frequenti', 'Domande da porsi', 'Domande frequenti', 'Simboli correlati'],
     ids: ['meaning', 'scenes', 'questions', 'faq', 'correlati', 'conserva-in-noctalia'],
     pages: [['/it/simboli/tigre', 'Tigre'], ['/it/simboli/serpente', 'Serpente'], ['/it/simboli/oceano', 'Mare / Oceano'], ['/it/simboli/foresta', 'Foresta'], ['/it/simboli/casa', 'Casa'], ['/it/simboli/cadere', 'Cadere'], ['/it/simboli/farfalla', 'Farfalla'], ['/it/simboli/luna', 'Luna'], ['/it/simboli/porta', 'Porta'], ['/it/simboli/fuoco', 'Incendio / Fuoco'], ['/it/simboli/uccello', 'Uccello'], ['/it/simboli/treno', 'Treno'], ['/it/simboli/orologio-da-parete', 'Orologio da parete'], ['/it/simboli/acqua', 'Acqua'], ['/it/simboli/cane', 'Cane'], ['/it/simboli/denti', 'Denti (perdere i denti)'], ['/it/simboli/volare', 'Volare'], ['/it/simboli/automobile', 'Automobile'], ['/it/simboli/ponte', 'Ponte'], ['/it/simboli/gatto', 'Gatto'], ['/it/simboli/montagna', 'Montagna'], ['/it/simboli/chiave', 'Chiave'], ['/it/simboli/pioggia', 'Pioggia'], ['/it/simboli/scale', 'Scale'], ['/it/simboli/specchio', 'Specchio'], ['/it/simboli/cavallo', 'Cavallo'], ['/it/simboli/castello', 'Castello'], ['/it/simboli/stelle', 'Stelle'], ['/it/simboli/fiori', 'Fiori'], ['/it/simboli/bambino-neonato', 'Bambino (neonato)'], ['/it/simboli/tempesta', 'Tempesta'], ['/it/simboli/lupo', 'Lupo'], ['/it/simboli/ascensore', 'Ascensore'], ['/it/simboli/candela', 'Candela'], ['/it/simboli/libro', 'Libro'], ['/it/simboli/neve', 'Neve'], ['/it/simboli/deserto', 'Deserto']],
-    withoutFaq: ['/it/simboli/scale', '/it/simboli/bambino-neonato'],
   },
   {
     tag: 'pt-BR', full: 'Tela cheia', close: 'Fechar',
     sections: ['O que significa?', 'Cenas comuns', 'Perguntas para refletir', 'Perguntas frequentes', 'Símbolos relacionados'],
     ids: ['meaning', 'scenes', 'questions', 'faq', 'relacionados', 'guardar-no-noctalia'],
     pages: [['/pt-br/simbolos/tigre', 'Tigre'], ['/pt-br/simbolos/cobra', 'Cobra'], ['/pt-br/simbolos/oceano-mar', 'Oceano / Mar'], ['/pt-br/simbolos/floresta', 'Floresta'], ['/pt-br/simbolos/casa', 'Casa'], ['/pt-br/simbolos/queda', 'Queda'], ['/pt-br/simbolos/borboleta', 'Borboleta'], ['/pt-br/simbolos/lua', 'Lua'], ['/pt-br/simbolos/porta', 'Porta'], ['/pt-br/simbolos/fogo', 'Fogo'], ['/pt-br/simbolos/passaro', 'Pássaro'], ['/pt-br/simbolos/trem', 'Trem'], ['/pt-br/simbolos/relogio-de-parede', 'Relógio de parede'], ['/pt-br/simbolos/agua', 'Água'], ['/pt-br/simbolos/cachorro', 'Cachorro'], ['/pt-br/simbolos/dentes-perder-os-dentes', 'Dentes (perder os dentes)'], ['/pt-br/simbolos/voar', 'Voar'], ['/pt-br/simbolos/carro', 'Carro'], ['/pt-br/simbolos/ponte', 'Ponte'], ['/pt-br/simbolos/gato', 'Gato'], ['/pt-br/simbolos/montanha', 'Montanha'], ['/pt-br/simbolos/chave', 'Chave'], ['/pt-br/simbolos/chuva', 'Chuva'], ['/pt-br/simbolos/escada', 'Escada'], ['/pt-br/simbolos/espelho', 'Espelho'], ['/pt-br/simbolos/cavalo', 'Cavalo'], ['/pt-br/simbolos/castelo', 'Castelo'], ['/pt-br/simbolos/estrelas', 'Estrelas'], ['/pt-br/simbolos/flores', 'Flores'], ['/pt-br/simbolos/bebe', 'Bebê'], ['/pt-br/simbolos/tempestade', 'Tempestade'], ['/pt-br/simbolos/lobo', 'Lobo'], ['/pt-br/simbolos/elevador', 'Elevador'], ['/pt-br/simbolos/vela', 'Vela'], ['/pt-br/simbolos/livro', 'Livro'], ['/pt-br/simbolos/neve', 'Neve'], ['/pt-br/simbolos/deserto', 'Deserto']],
-    withoutFaq: ['/pt-br/simbolos/cobra', '/pt-br/simbolos/oceano-mar', '/pt-br/simbolos/queda', '/pt-br/simbolos/borboleta', '/pt-br/simbolos/lua', '/pt-br/simbolos/passaro', '/pt-br/simbolos/trem', '/pt-br/simbolos/dentes-perder-os-dentes', '/pt-br/simbolos/voar', '/pt-br/simbolos/carro', '/pt-br/simbolos/ponte', '/pt-br/simbolos/gato', '/pt-br/simbolos/montanha', '/pt-br/simbolos/chave', '/pt-br/simbolos/chuva', '/pt-br/simbolos/escada', '/pt-br/simbolos/espelho', '/pt-br/simbolos/cavalo', '/pt-br/simbolos/bebe', '/pt-br/simbolos/tempestade', '/pt-br/simbolos/elevador', '/pt-br/simbolos/livro', '/pt-br/simbolos/neve', '/pt-br/simbolos/deserto'],
   },
 ] as const;
 
@@ -713,13 +707,11 @@ async function readLocalizedAtlas(path?: string) {
   };
 }
 
-// Keep the last phone capture in each language and exercise both structural
-// variants when some entries have no FAQ, including pt-BR whose last has none.
+// Keep the last phone capture and exercise newly completed translations on both screen sizes.
 for (const language of ATLAS_LANGUAGES) {
   test(`the thirty-seven atlas pages read in ${language.tag}, with the French layout at 2560 and on a phone`, { timeout: 900_000 }, async ({ app, browser, screen }) => {
-    const withoutFaq = new Set<string>(language.withoutFaq);
     const last = language.pages.at(-1)![0];
-    const otherVariant = language.pages.find(([path]) => withoutFaq.has(path) !== withoutFaq.has(last))?.[0];
+    const completed = ['/pt-br/simbolos/cobra', '/it/simboli/bambino-neonato', '/it/simboli/scale'];
     const renderAll = process.env.E2E_SITE_ALL_LOCALES === '1';
     const french = ATLAS_LANGUAGES.find(item => item.tag === 'fr')!;
     const rendered = new Set<string>();
@@ -728,7 +720,7 @@ for (const language of ATLAS_LANGUAGES) {
       const frenchPath = french.pages[index][0];
       const pack = NEW_SYMBOL_PACKS.find(entry => frenchPath === '/fr/symboles/' + entry.slug);
       const visit = !pack || (language.tag === 'fr' ? visitAtlas(pack.id) : !sharedPack(pack.id));
-      if (visit || path === last || path === otherVariant || !layout || layout !== symbolLayout(frenchPath + '.html')) {
+      if (visit || path === last || completed.includes(path) || !layout || layout !== symbolLayout(frenchPath + '.html')) {
         rendered.add(path);
       }
     }
@@ -737,7 +729,6 @@ for (const language of ATLAS_LANGUAGES) {
     // reads leave the final example visible for the phone screenshot.
     const pages = [...language.pages].sort(([a], [b]) => Number(render(b)) - Number(render(a)));
     for (const [path, title] of pages) {
-      const faq = !withoutFaq.has(path);
       if (render(path)) {
         await browser.setViewport({ width: 2560, height: 1440 });
         await app.open(path + '.html');
@@ -747,15 +738,15 @@ for (const language of ATLAS_LANGUAGES) {
         ? await browser.evaluate(readLocalizedAtlas)
         : await browser.evaluate(readLocalizedAtlas, path + '.html');
       expect([wide.lang, wide.title, wide.paintings], path).toEqual([language.tag, title, 3]);
-      const ids = language.ids.filter(id => faq || id !== 'faq');
-      const sections = language.sections.filter(section => faq || section !== language.sections[3]);
+      const ids = [...language.ids];
+      const sections = [...language.sections];
       if (render(path)) {
         [ids[1], ids[2]] = [ids[2], ids[1]];
         [sections[1], sections[2]] = [sections[2], sections[1]];
       }
       expect(wide.index, path).toEqual(sections);
       expect(wide.ids, path).toEqual(ids);
-      expect([wide.railTargets, wide.faqSchema], path).toEqual([true, faq]);
+      expect([wide.railTargets, wide.faqSchema], path).toEqual([true, true]);
       expect(wide.hreflangs, path).toEqual(['en', 'fr', 'es', 'de', 'it', 'pt-BR', 'x-default']);
       expect([wide.full, wide.close], path).toEqual([language.full, language.close]);
       expect(wide.connected && !!wide.label && !!wide.shown, path).toBe(true);
@@ -776,7 +767,7 @@ for (const language of ATLAS_LANGUAGES) {
       expect([phone.overflow, phone.layout.hero!.top, phone.heroFit, phone.layout.rail, phone.layout.decor], path).toEqual([false, 0, 'cover', null, null]);
       expect(phone.layout.hero!.height).toBeCloseTo(844 * 0.75, 0);
       expect(phone.layout.reflection).toBe(null);
-      expect(phone.index, path).toEqual(language.sections.filter(section => faq || section !== language.sections[3]));
+      expect(phone.index, path).toEqual(language.sections);
       await browser.locator('.choix').first().tap();
       const expanded = await browser.evaluate(readLocalizedAtlas);
       expect(expanded.layout.reflection!.top).toBeGreaterThanOrEqual(expanded.layout.list!.bottom - 1);
@@ -840,7 +831,7 @@ test('the language menu leads from the French moon atlas to the pt-br and the En
   expect([read.path, read.lang, read.full]).toEqual(['/en/symbols/moon', 'en', 'Full screen']);
 });
 
-test('the symbol article, a missing FAQ or a thumbnail that fails stays in the page\'s language', { timeout: 120_000 }, async ({ app, browser, screen }) => {
+test('the symbol article, FAQ and reading stay in Portuguese even if a thumbnail fails', { timeout: 120_000 }, async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   // The complete deer pack keeps the same Portuguese article and localized content links.
   await app.open('/pt-br/simbolos/cervo.html');
@@ -861,11 +852,14 @@ test('the symbol article, a missing FAQ or a thumbnail that fails stays in the p
     expect(await browser.evaluate(() => Array.from(document.querySelectorAll<HTMLAnchorElement>('main .prose a[href^="/"]')).map(link => link.getAttribute('href')!).filter(href => !href.startsWith('/pt-br/'))), path).toEqual(foreign);
   }
 
-  // An atlas whose pt catalog has no FAQ yet: no FAQ section, entry or structured data, nothing borrowed.
+  // The Portuguese entry has its own questions, answers and structured data.
   await app.open('/pt-br/simbolos/cobra.html');
   await expect(screen.getByRole('heading', { level: 1, name: 'Cobra' })).toBeVisible();
   const snake = await browser.evaluate(readLocalizedAtlas);
-  expect([snake.ids.includes('faq'), snake.faqSchema, snake.article.includes('FAQ')]).toEqual([false, false, false]);
+  expect([snake.ids.includes('faq'), snake.faqSchema, snake.index.includes('Perguntas frequentes')]).toEqual([true, true, true]);
+  await expect(browser.locator('#faq .faq-row')).toHaveCount(4);
+  await browser.locator('#faq summary').nth(1).tap();
+  await expect(browser.locator('#faq .faq-row[open] .answer p')).toContainText('Uma cobra escondida');
 
   // A scene thumbnail that fails keeps its choice and the reading in Portuguese.
   await browser.route(/\/img\/symbols\/atlas-six-v2\/moon\/scene-croissant-/, route => route.fulfill({ status: 404, body: '' }));

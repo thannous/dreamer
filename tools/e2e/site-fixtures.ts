@@ -706,7 +706,7 @@ async function readPackContent({ paths, guided }: { paths: string[]; guided: typ
         links.every(link => !!doc.getElementById(link.hash.slice(1))?.matches('.choix')) &&
         !!words(doc.querySelector('#scenes .open-scenes')) && !!doc.querySelector('dialog#lecteur .fermer') &&
         !!doc.querySelector('#questions li') && !doc.querySelector('#variations, .symbol-jump-nav') &&
-        doc.querySelectorAll('.atlas-index a').length === (faq.length ? 5 : 4),
+        doc.querySelectorAll('.atlas-index a').length === 5 && !!doc.querySelector('.atlas-index a[href="#faq"]'),
       related: Array.from(doc.querySelectorAll('.associes-liens a'), link => link.getAttribute('href')),
       surfaces, lang: doc.documentElement.lang, title: words(doc.querySelector('h1')), choices, actions,
       canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
@@ -837,6 +837,7 @@ async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: A
     expect(text.related, path).toEqual(related.map(id => prefix + packTranslations(id)[key].slug));
     expect(text.navigation, path).toBe(true);
     expect(text.faq, path).toEqual(text.answers);
+    expect(text.faq.length, path).toBeGreaterThanOrEqual(3);
     expect(text.faq.length, path).toBe(source.faq?.length ?? 0);
     const paintings = [...scenes, ...related.map(id => 'symbole-' + id)];
     if (page.id === 'christmas') paintings.push(...Object.keys(borrowedArt), ...extraChristmasScenes.map(id => 'scene-' + id + '-expanded'));
