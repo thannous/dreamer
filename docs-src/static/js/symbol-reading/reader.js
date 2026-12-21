@@ -8,20 +8,16 @@
   const page = viewer.querySelector('.planche');
   const counter = viewer.querySelector('#compteur');
   // Keep old links to individual variations and radio controls working.
-  const hashIndex = () =>
-    buttons.findIndex((button) =>
-      ['#' + button.id, '#variante-' + button.dataset.scene, '#atlas-scene-' + button.dataset.scene].includes(
-        location.hash,
-      ),
+  const hashIndex = () => {
+    const hash = location.hash.slice(1);
+    const localized = buttons.findIndex(button =>
+      [button.id, button.dataset.legacy, 'atlas-' + button.id].includes(hash)
     );
-  const redirects = {
-    '#lecture': '#meaning',
-    '#repas': '#meaning',
-    '#variations': '#scenes',
-    '#reflexion': '#scenes',
-    '#plus-loin': '#associes',
-    '#continuer-noctalia': '#garder-noctalia',
+    return localized >= 0 ? localized : buttons.findIndex(button => 'atlas-scene-' + button.dataset.scene === hash);
   };
+  const redirects = new Map(Array.from(document.querySelectorAll('[data-alias]'), node => ['#' + node.dataset.alias, node]));
+  redirects.set('#variations', section);
+  if (document.documentElement.lang === 'fr') redirects.set('#repas', document.getElementById('meaning'));
   const nav = document.getElementById('navbar');
   const hero = document.querySelector('.symbol-hero');
   if (nav && hero && 'IntersectionObserver' in window) {
@@ -46,7 +42,7 @@
     if (align) {
       const target = wide.matches ? section : buttons[i];
       const rect = target.getBoundingClientRect();
-      if (focus || rect.top < 78 || rect.top > innerHeight * 0.3)
+      if (focus || location.hash !== '#' + buttons[i].id || rect.top < 78 || rect.top > innerHeight * 0.3)
         target.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }
@@ -54,13 +50,30 @@
   function goToHash(focus) {
     const index = hashIndex();
     if (index >= 0) choose(index, true, focus);
-    else if (redirects[location.hash]) {
-      document.querySelector(redirects[location.hash]).scrollIntoView({ block: 'start', behavior: 'instant' });
+    else if (redirects.has(location.hash)) {
+      const target = redirects.get(location.hash);
+      const more = target.querySelector('.reading-more');
+      if (more) more.open = true;
+      (more || target).scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }
 
-  section.classList.add('ready');
+  // Native lazy loading may fetch every alternate view while the reader
+  // is still on the cover. Mount decorative copies only near the list.
+  function addThumbnails() {
+    for (const template of section.querySelectorAll('.mini template')) template.replaceWith(template.content);
+  }
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      addThumbnails();
+    }, { rootMargin: '240px' });
+    near.observe(section);
+  } else addThumbnails();
+
   choose(hashIndex() >= 0 ? hashIndex() : wide.matches ? 0 : -1);
+  section.classList.add('ready');
   wide.addEventListener('change', () => choose(wide.matches && current < 0 ? last : current));
   window.addEventListener('hashchange', () => goToHash(true));
   window.addEventListener('load', () => {
@@ -101,7 +114,7 @@
     link.addEventListener('click', (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      reading = { link, scroll: window.scrollY, top: link.getBoundingClientRect().top };
+      reading = { link, href: location.href, scroll: window.scrollY, top: link.getBoundingClientRect().top };
       viewer.classList.add('apercu');
       viewer.setAttribute('aria-label', buttons[index].innerText.trim());
       show(index);
@@ -196,10 +209,11 @@
       document.querySelector('.symbol-heading').textContent.trim() + ' · ' + (slide + 1) + ' / ' + buttons.length;
     const title = document.createElement('p');
     title.className = 'nom-scene';
-    title.textContent = buttons[slide].innerText;
-    text.prepend(title);
+    title.textContent = buttons[slide].querySelector('.scene-label').textContent;
+    if (!text.querySelector('.scene-context') && text.querySelector('h3').textContent !== title.textContent) text.prepend(title);
     page.replaceChildren(art, text);
     viewer.scrollTop = 0;
+    page.scrollTop = 0;
   }
   opener.addEventListener('click', () => {
     show(last);
@@ -216,14 +230,17 @@
     }
   });
   viewer.addEventListener('close', () => {
+    if (viewer.open) return;
     putBack();
     if (reading) {
-      const { link, top, scroll } = reading;
+      const { link, top, scroll, href } = reading;
       reading = null;
       resetGesture();
       viewer.classList.remove('apercu');
       viewer.setAttribute('aria-label', viewerLabel);
       page.replaceChildren();
+      // A hash navigation can finish between Escape and the queued close event.
+      if (location.href !== href) return;
       link.focus({ preventScroll: true });
       const delta = link.getBoundingClientRect().top - top;
       if (Math.abs(delta) > 0.5) {
@@ -245,7 +262,7 @@
   const desktop = matchMedia('(min-width:1024px)');
   const questions = document.getElementById('questions');
   const meaning = document.getElementById('meaning');
-  const faq = document.getElementById('faq');
+  const following = document.getElementById('faq') || document.querySelector('.reading-related');
   const questionsItem = document.querySelector('.atlas-index a[href="#questions"]').closest('li');
   const scenesItem = document.querySelector('.atlas-index a[href="#scenes"]').closest('li');
 
@@ -254,7 +271,7 @@
       meaning.after(questions);
       scenesItem.before(questionsItem);
     } else {
-      faq.before(questions);
+      following.before(questions);
       scenesItem.after(questionsItem);
     }
   }

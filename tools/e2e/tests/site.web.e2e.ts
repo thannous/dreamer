@@ -4,7 +4,7 @@ import { test } from '@e2e-dev/web';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { sharedPack } from '../site-pack-profile';
-import { NEW_SYMBOL_PACKS, visitAtlas, ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, mediaPathname, readAtlasSix, readMotionStates, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
+import { NEW_SYMBOL_PACKS, visitAtlas, ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, readSixScene, mediaPathname, readAtlasSix, readMotionStates, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -210,17 +210,13 @@ test('at a phone viewport a missing motion script keeps the dedicated portrait r
     expect(image.headingBottom).toBeLessThanOrEqual(image.heroBottom);
     expect(image.overflow).toBe(false);
     expect((await browser.evaluate(readMotionLoads)).stages).toBe(0);
-    expect(await browser.evaluate(() => document.querySelectorAll('.atlas-scene-input').length)).toBe(3);
+    expect(await browser.evaluate(() => document.querySelectorAll('.choix .mini[data-living-surface]').length)).toBe(3);
     await app.screenshot('deer-portrait-without-motion-' + path.split('/')[1]);
   }
 });
 
-// Atlas composition of the same page, read like a dictionary entry: the index beside
-// the opening plate only, the meaning beside the tiger art, the app, then the three scene
-// cards with the chosen scene's reading on their right (under them on a phone), and the
-// rest across the whole frame, the app again last. The native scene selector must show, beside
-// the list, the opening question and the next sentence of the matching published
-// variation card.
+// The reading begins with a vignette. On desktop the prompts sit under the meaning.
+// Mobile readers encounter the prompts after the scenes.
 function readAtlas() {
   const rect = (selector: string) => {
     const node = document.querySelector(selector);
@@ -229,76 +225,47 @@ function readAtlas() {
     return { left: r.left, top: r.top + window.scrollY, right: r.right, bottom: r.bottom + window.scrollY, width: r.width };
   };
   const flat = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/g, '');
-  const visible = Array.from(document.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node => getComputedStyle(node).display !== 'none');
-  const checked = document.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
-  const label = checked ? document.querySelector(`label[for="${checked.id}"] .atlas-scene-variation`)?.textContent?.trim() ?? null : null;
-  const card = Array.from(document.querySelectorAll('#variations .variation-card')).find(node => node.querySelector('h3')?.textContent?.trim() === label);
   const words = (node: Element) => node.textContent!.replace(/\s+/g, ' ').trim();
   return {
     viewport: document.documentElement.clientWidth,
     viewportHeight: window.innerHeight,
     overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     article: rect('article.atlas'), rail: rect('.atlas-rail'), reading: rect('.atlas-reading'), scenes: rect('.atlas-scenes'),
-    decor: rect('.atlas-decor'), list: rect('.atlas-scene-list'), reflection: rect('#reflexion'), questionsBox: rect('#questions'), relatedBox: rect('#associes'),
-    questionTops: Array.from(document.querySelectorAll('#questions .symbol-question-item')).map(node => Math.round(node.getBoundingClientRect().top)),
-    checked: checked?.value ?? null,
-    checkedLabel: checked ? document.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)?.textContent?.trim() ?? null : null,
-    shown: visible.map(node => ({
-      scene: node.dataset.scene ?? '',
-      inReading: Boolean(node.closest('#reflexion')),
-      chosen: node.querySelector('.atlas-scene-chosen')?.textContent?.replace(/\s+/g, ' ').trim() ?? null,
-      question: node.querySelector('.atlas-scene-question')!.textContent!.trim(),
-      excerpt: node.querySelector('.atlas-scene-excerpt')!.textContent!.trim(),
-    })),
-    card: card ? card.querySelector('p')!.textContent!.replace(/[ \t\r\n]+/g, ' ').trim() : null, // keeps French non-breaking spaces
-    zones: { meaning: flat(document.querySelector('#meaning')), lecture: flat(document.querySelector('#lecture')) },
+    decor: rect('.atlas-decor'), list: rect('.choix[aria-expanded=true]'), reflection: rect('.detail:not([hidden])'), questionsBox: rect('#questions'), relatedBox: rect('#associes'),
+    questionTops: Array.from(document.querySelectorAll('#questions li')).map(node => Math.round(node.getBoundingClientRect().top)),
+    zones: { meaning: flat(document.querySelector('.atlas-lead')) + flat(document.querySelector('#meaning .prose')), lecture: flat(document.querySelector('.reading-more')) },
     headings: Array.from(document.querySelectorAll('article.atlas :is(h2, h3, h4)')).map(node => Number(node.tagName.slice(1))),
     sections: Array.from(document.querySelectorAll('article.atlas h2')).map(words),
     index: Array.from(document.querySelectorAll('.atlas-rail a')).map(words),
     // The hero title is the name alone, without a "Signification :" label.
     title: words(document.querySelector('h1')!),
-    ids: ['meaning', 'continuer-noctalia', 'scenes', 'reflexion', 'questions', 'lecture', 'variations', 'faq', 'plus-loin', 'associes', 'garder-noctalia'].filter(id => document.getElementById(id)),
+    ids: Array.from(document.querySelectorAll('article.atlas :is(section, aside)[id]'), node => node.id),
     railTargets: Array.from(document.querySelectorAll<HTMLAnchorElement>('.atlas-rail a')).map(link => Boolean(document.getElementById(link.hash.slice(1)))),
     counts: {
-      opening: document.querySelectorAll('#meaning .prose > p').length,
-      continuation: document.querySelectorAll('#lecture .prose > p').length,
-      variations: document.querySelectorAll('#variations .variation-card').length,
-      questions: document.querySelectorAll('#questions .symbol-question-item').length,
-      faq: document.querySelectorAll('#faq .symbol-faq-card').length,
+      opening: document.querySelectorAll('#meaning .prose > p:not(.scene-links)').length,
+      continuation: document.querySelectorAll('.reading-more > p').length,
+      variations: document.querySelectorAll('#scenes .detail').length,
+      questions: document.querySelectorAll('#questions li').length,
+      faq: document.querySelectorAll('#faq .faq-row').length,
     },
-    related: Array.from(document.querySelectorAll<HTMLAnchorElement>('#associes a.symbol-link')).map(link => link.getAttribute('href')),
+    related: Array.from(document.querySelectorAll<HTMLAnchorElement>('#associes .associes-liens a')).map(link => link.getAttribute('href')),
     decorLoads: performance.getEntriesByType('resource').filter(entry => entry.name.includes('/atlas-tiger-v1/tiger-atlas-vignette')).length,
   };
 }
 
-type Atlas = Awaited<ReturnType<typeof readAtlas>>;
-
-// The reading beside the list names the selected card and shows its opening question and the sentence after it.
-const expectPublishedScene = (atlas: Atlas, scene: string) => {
-  expect(atlas.checked).toBe(scene);
-  expect(atlas.shown.map(shown => [shown.scene, shown.inReading])).toEqual([[scene, true]]);
-  const [{ question, excerpt, chosen }] = atlas.shown;
-  expect(chosen).toBe(`Votre scène : ${atlas.checkedLabel}`);
-  expect(question.endsWith('?')).toBe(true);
-  expect(atlas.card!.startsWith(question)).toBe(true);
-  expect(atlas.card!.slice(question.length).trim().startsWith(excerpt)).toBe(true);
-};
-
-// The selected illustration is the thumbnail's own painting, served at a larger
-// responsive size. Read the displayed result rather than hidden sibling images.
 async function readExpandedScene() {
-  const results = Array.from(document.querySelectorAll<HTMLElement>('.atlas-scene-result'))
+  const results = Array.from(document.querySelectorAll<HTMLElement>('#scenes .detail'))
     .filter(node => getComputedStyle(node).display !== 'none');
   const result = results[0];
-  const img = result?.querySelector<HTMLImageElement>('.atlas-scene-art img');
-  const checked = document.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
-  const thumb = checked ? document.querySelector<HTMLImageElement>(`label[for="${checked.id}"] .atlas-scene-thumb img`) : null;
+  const img = result?.querySelector<HTMLImageElement>('.peinture');
+  const checked = document.querySelector<HTMLElement>('.choix[aria-expanded=true]');
+  const thumb = checked?.querySelector<HTMLImageElement>('.mini img');
   if (!img || !thumb) return null;
   // A broken asset is reported by the assertions, without hiding the selected text.
   await Promise.all([img.decode().catch(() => {}), thumb.decode().catch(() => {})]);
-  const box = img.getBoundingClientRect();
+  const box = img.parentElement!.getBoundingClientRect();
   const thumbBox = thumb.getBoundingClientRect();
-  const readingBox = result.querySelector('.atlas-scene-reading')!.getBoundingClientRect();
+  const readingBox = result.querySelector('.sens-scene')!.getBoundingClientRect();
   const cover = Math.max(0, ...['#navbar', '.symbol-jump-nav'].map(selector => {
     const node = document.querySelector(selector);
     return node && getComputedStyle(node).display !== 'none' ? node.getBoundingClientRect().bottom : 0;
@@ -306,13 +273,12 @@ async function readExpandedScene() {
   const family = (source: string) => new URL(source).pathname.replace(/-\d+-[0-9a-f]{12}\.(?:avif|webp)$/, '');
   return {
     visibleResults: results.length,
-    scene: result.dataset.scene ?? null,
-    checked: checked?.value ?? null,
+    scene: document.getElementById(result.getAttribute('aria-labelledby')!)?.dataset.scene ?? null,
+    checked: checked?.dataset.scene ?? null,
     family: img.currentSrc ? family(img.currentSrc) : null,
     thumbFamily: thumb.currentSrc ? family(thumb.currentSrc) : null,
     naturalWidth: img.naturalWidth,
-    sizes: img.sizes,
-    thumbSizes: thumb.sizes,
+    thumbPixels: thumb.naturalWidth,
     width: box.width, height: box.height, thumbWidth: thumbBox.width,
     imageBeforeReading: box.bottom <= readingBox.top + 1 || box.right <= readingBox.left + 1,
     inView: box.top >= cover - 1 && box.top < innerHeight / 2 && box.bottom > cover,
@@ -325,9 +291,10 @@ async function expectExpandedScene(browser: Browser, scene: string) {
   const art = (await browser.evaluate(readExpandedScene))!;
   expect([art.visibleResults, art.scene, art.checked]).toEqual([1, scene, scene]);
   expect(art.family).toBe(art.thumbFamily);
-  expect(art.sizes).not.toBe(art.thumbSizes);
+  expect(art.naturalWidth).toBeGreaterThan(art.thumbPixels);
   expect(art.width).toBeGreaterThan(art.thumbWidth * 2);
-  expect(art.width / art.height).toBeCloseTo(16 / 9, 2);
+  expect(art.width / art.height).toBeGreaterThanOrEqual(1.77);
+  expect(art.width / art.height).toBeLessThanOrEqual(2.6);
   expect([art.imageBeforeReading, art.overflow]).toEqual([true, false]);
 }
 
@@ -355,70 +322,62 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
     expect(wide.scenes!.top).toBeGreaterThanOrEqual(Math.max(wide.reading!.bottom, wide.decor!.bottom));
     expect(wide.reflection!.left).toBeGreaterThanOrEqual(wide.list!.right);
     expect(wide.reflection!.top).toBeLessThan(wide.list!.bottom);
-    // The questions and the rest span the whole frame, under the index; the questions on one line.
-    expect(wide.rail!.bottom).toBeLessThanOrEqual(wide.questionsBox!.top);
-    expect(wide.questionsBox!.left).toBeCloseTo(wide.article!.left, 0);
-    expect(wide.questionsBox!.right).toBeCloseTo(wide.article!.right, 0);
-    expect(wide.relatedBox!.left).toBeCloseTo(wide.article!.left, 0);
-    expect(new Set(wide.questionTops).size).toBe(1);
+    expect(wide.questionsBox!.left).toBeCloseTo(wide.reading!.left, 0);
+    expect(wide.questionsBox!.right).toBeLessThanOrEqual(wide.reading!.right);
+    expect(wide.questionsBox!.bottom).toBeLessThanOrEqual(wide.scenes!.top);
+    expect(wide.relatedBox!.top).toBeGreaterThan(wide.scenes!.bottom);
+    expect(new Set(wide.questionTops).size).toBe(3);
     expect(wide.overflow).toBe(false);
     await app.screenshot('tiger-atlas-' + width);
   }
 
   const wide = await browser.evaluate(readAtlas);
-  // Every published block, anchor and link survives in page order, the app right after the meaning
-  // and again last, under one h2 per section; the index lists the section titles.
-  expect(wide.ids).toEqual(['meaning', 'continuer-noctalia', 'scenes', 'reflexion', 'questions', 'lecture', 'variations', 'faq', 'plus-loin', 'associes', 'garder-noctalia']);
+  expect(wide.ids).toEqual(['meaning', 'questions', 'scenes', 'faq', 'associes', 'garder-noctalia']);
   expect(wide.railTargets.every(Boolean)).toBe(true);
   expect(wide.counts).toEqual({ opening: 1, continuation: 3, variations: 6, questions: 3, faq: 4 });
   source.forEach((paragraph, index) => {
     const zone = index === 0 ? 'meaning' : 'lecture';
     expect(wide.zones[zone].includes(paragraph), `interpretation paragraph ${index + 1} is whole in #${zone}`).toBe(true);
   });
-  const sections = ['Que signifie-t-il ?', 'Scènes courantes', 'Questions à se poser', 'Lecture détaillée', 'Variations courantes', 'FAQ', 'Pour aller plus loin'];
-  const appTitle = 'Analysez votre propre rêve dans Noctalia';
-  expect(wide.sections).toEqual([sections[0], appTitle, ...sections.slice(1), appTitle]);
+  const sections = ['Que signifie-t-il ?', 'Questions à se poser', 'Scènes courantes', 'FAQ', 'Symboles associés'];
+  expect(wide.sections).toEqual(sections);
   expect(wide.index).toEqual(sections);
   expect(wide.title).toBe('Tigre');
   expect(wide.headings[0]).toBe(2);
   wide.headings.forEach((level, index) => { if (index) expect(level).toBeLessThanOrEqual(wide.headings[index - 1] + 1); });
   expect(wide.related).toEqual(['/fr/symboles/lion', '/fr/symboles/chat', '/fr/symboles/poursuite', '/fr/symboles/loup']);
-  expectPublishedScene(wide, 'poursuite');
+  expectSixScene(await browser.evaluate(readSixScene), 'poursuite');
 
-  // Mouse on the visible cards, then the arrow keys of the native radio group, back round to the first.
+  // Mouse on the visible cards, then the keyboard, back round to the first.
   // A clicked card brings the enlarged painting into view. Its reading follows
   // the image and can be taller than the viewport without hiding the illustration.
-  await screen.getByText('Il est calme').tap(); // the native radio is visually hidden behind its card
-  await expect(screen.getByRole('radio', { name: /^Il est calme/ })).toBeChecked();
+  await browser.locator('#scene-calme').tap();
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
-  expectPublishedScene(await browser.evaluate(readAtlas), 'calme');
+  expectSixScene(await browser.evaluate(readSixScene), 'calme');
   await expectExpandedScene(browser, 'calme');
   await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('running');
   const movingArt = surfaceNamed(await browser.evaluate(readSurfaces), 'scene-calme-expanded');
   expect(movingArt.channels).toEqual(['a', 'b']);
   await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-calme-expanded').frames.map((frame, index) => frame !== movingArt.frames[index]))).toEqual([true, true]);
   await app.screenshot('tiger-expanded-calm-1920');
-  await screen.getByRole('radio', { name: /^Il est calme/ }).press('ArrowDown');
-  await expect(screen.getByRole('radio', { name: /^Il est en cage/ })).toBeChecked();
-  expectPublishedScene(await browser.evaluate(readAtlas), 'cage');
+  await browser.locator('#scene-calme').press('ArrowDown');
+  expectSixScene(await browser.evaluate(readSixScene), 'cage');
   await expectExpandedScene(browser, 'cage');
   await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('paused');
-  await screen.getByRole('radio', { name: /^Il est en cage/ }).press('ArrowDown');
-  await expect(screen.getByRole('radio', { name: /^Il me poursuit/ })).toBeChecked();
-  expectPublishedScene(await browser.evaluate(readAtlas), 'poursuite');
+  await browser.locator('#scene-cage').press('Home');
+  expectSixScene(await browser.evaluate(readSixScene), 'poursuite');
   await expectExpandedScene(browser, 'poursuite');
 
   // At an intermediate width the illustration keeps a useful width below the
   // choices; a premature two-column layout would squeeze the same painting.
   await browser.setViewport({ width: 900, height: 1000 });
   await app.open('/fr/symboles/tigre.html');
-  await screen.getByText('Il est calme').tap();
-  await expect(screen.getByRole('radio', { name: /^Il est calme/ })).toBeChecked();
+  await browser.locator('#scene-calme').tap();
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
   const tablet = await browser.evaluate(readAtlas);
   expect(tablet.reflection!.top).toBeGreaterThanOrEqual(tablet.list!.bottom);
   expect(tablet.reflection!.left).toBeCloseTo(tablet.list!.left, 0);
-  expectPublishedScene(tablet, 'calme');
+  expectSixScene(await browser.evaluate(readSixScene), 'calme');
   await expectExpandedScene(browser, 'calme');
   await app.screenshot('tiger-expanded-calm-900');
 
@@ -427,7 +386,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await browser.setViewport({ width: 390, height: 844 });
   await app.open('/fr/symboles/tigre.html');
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-  await screen.getByText('Il est en cage').tap();
+  await browser.locator('#scene-cage').tap();
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
   const phone = await browser.evaluate(readAtlas);
   expect(phone.overflow).toBe(false);
@@ -437,7 +396,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   expect(phone.reflection!.top).toBeGreaterThanOrEqual(phone.list!.bottom);
   expect(phone.reflection!.left).toBeCloseTo(phone.list!.left, 0);
   expect(phone.questionsBox!.top).toBeGreaterThanOrEqual(phone.reflection!.bottom);
-  expectPublishedScene(phone, 'cage');
+  expectSixScene(await browser.evaluate(readSixScene), 'cage');
   await expectExpandedScene(browser, 'cage');
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-cage-expanded').state)).toBe('reduced');
@@ -452,57 +411,19 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
     else await expect.poll(navGround).toMatch(/^rgba\(10, 5, 20, 0\.9\d*\)$/);
   }
 
-  // The phone section bar follows the page order: a tapped link lands its section below the bar
-  // and stays lit past it (the FAQ comes after the variations), and the text never shows above
-  // the bar, even once the navbar slides away.
-  const readJump = () => browser.evaluate(() => {
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.symbol-jump-link'));
-    const bar = document.querySelector('.symbol-jump-nav')!.getBoundingClientRect();
-    return {
-      hashes: links.map(link => link.hash),
-      tops: links.map(link => document.querySelector(link.hash)!.getBoundingClientRect().top + window.scrollY),
-      active: links.filter(link => link.classList.contains('is-active')).map(link => link.hash),
-      covered: bar.top <= Math.max(0, document.querySelector('#navbar')!.getBoundingClientRect().bottom) + 1,
-      barBottom: bar.bottom,
-      variationsTitle: document.querySelector('#variations h3')!.getBoundingClientRect().top,
-      faqTop: document.querySelector('#faq')!.getBoundingClientRect().top + window.scrollY,
-    };
-  });
-  // Anchors scroll smoothly: read positions once the page has stopped.
-  let lastY = -1;
-  const settled = () => expect.poll(async () => {
-    const y = await browser.evaluate(() => window.scrollY);
-    const still = y === lastY;
-    lastY = y;
-    return still;
-  }).toBe(true);
-  const bar = await readJump();
-  expect(bar.hashes).toEqual(['#meaning', '#questions', '#variations']);
-  expect(bar.tops).toEqual([...bar.tops].sort((a, b) => a - b));
-  await screen.getByRole('link', { name: /^Variantes$/ }).tap();
-  await settled();
-  await expect.poll(() => readJump().then(read => read.active)).toEqual(['#variations']);
-  await expect.poll(() => readJump().then(read => read.covered)).toBe(true);
-  const landed = await readJump();
-  expect(landed.variationsTitle).toBeGreaterThanOrEqual(landed.barBottom);
-  expect(landed.variationsTitle).toBeLessThan(phone.viewportHeight / 2);
-  await browser.evaluate(scrollToY, Math.round(landed.faqTop - 150));
-  await expect.poll(() => readJump().then(read => read.active)).toEqual(['#variations']);
-  await expect.poll(() => readJump().then(read => read.covered)).toBe(true);
-
-  // The source link of the selected scene lands on its own variation card, below the bar.
-  await screen.getByRole('link', { name: /^Lire la variante/ }).tap();
-  await expect.poll(() => browser.evaluate(() => window.location.hash)).toBe('#variante-cage');
-  await settled();
-  const target = await browser.evaluate(() => {
-    const card = document.querySelector(':target');
-    const title = card?.querySelector('h3')?.getBoundingClientRect();
-    return { section: card?.closest('section')?.id ?? null, title: card?.querySelector('h3')?.textContent?.trim() ?? null, top: title?.top ?? -1, bar: document.querySelector('.symbol-jump-nav')!.getBoundingClientRect().bottom };
-  });
-  expect([target.section, target.title]).toEqual(['variations', 'Un tigre en cage ou un petit tigre']);
-  expect(target.top).toBeGreaterThanOrEqual(target.bar);
-  expect(target.top).toBeLessThan(phone.viewportHeight / 2);
-  await app.screenshot('tiger-atlas-390-variant');
+  // A contextual preview leaves the paragraph, selected illustration and address intact.
+  await browser.locator('#meaning a[href="#scene-calme"]').tap();
+  await expect(browser.locator('#lecteur.apercu[open] .scene-context')).toHaveText('Un tigre calme ou apprivoisé');
+  await browser.keyboard.press('Escape');
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.getAttribute('href') ?? null)).toBe('#scene-calme');
+  expectSixScene(await browser.evaluate(readSixScene), 'cage');
+  expect(await browser.evaluate(() => location.hash)).toBe('#scene-cage');
+  await app.open('/fr/symboles/tigre.html#variante-cage');
+  await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
+  expectSixScene(await browser.evaluate(readSixScene), 'cage');
+  await app.open('/fr/symboles/tigre.html#lecture');
+  await expect(browser.locator('.reading-more[open] p').first()).toBeVisible();
+  await app.screenshot('tiger-atlas-390-reading');
 
   // Deer now has its complete pack too: its own content stays in the article,
   // with the three scenes, side painting and common engine.
@@ -510,15 +431,25 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await browser.evaluate(() => ({
     articles: document.querySelectorAll('article.atlas').length,
-    packParts: document.querySelectorAll('.atlas-scene-input, .atlas-decor, article.max-w-3xl, script[src*="symbol-living"], #symbol-living-config').length,
+    packParts: document.querySelectorAll('.choix .mini[data-living-surface], .atlas-decor, article.max-w-3xl, script[src*="symbol-living"], #symbol-living-config').length,
     ids: Array.from(document.querySelectorAll('article.atlas :is(section, aside)[id]')).map(node => node.id),
     jumps: Array.from(document.querySelectorAll('.symbol-jump-link')).map(link => link.textContent!.trim()),
   }))).toEqual({
     articles: 1, packParts: 6,
-    ids: ['meaning', 'continuer-noctalia', 'scenes', 'reflexion', 'questions', 'lecture', 'variations', 'faq', 'plus-loin', 'garder-noctalia'],
-    jumps: ['Sens', 'Questions', 'Variantes'],
+    ids: ['meaning', 'scenes', 'questions', 'faq', 'associes', 'garder-noctalia'],
+    jumps: [],
   });
   await app.screenshot('symbol-cerf-390');
+
+  // The published radio anchor used the localized word, the painting retains its French key.
+  for (const width of [390, 1440]) {
+    await browser.setViewport({ width, height: 900 });
+    await app.open('/en/symbols/tiger.html#atlas-scene-calm');
+    expectSixScene(await browser.evaluate(readSixScene), 'calme');
+    await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
+    await app.open('/en/symbols/tiger.html#atlas-scene-poursuite');
+    await expect.poll(() => browser.evaluate(readSixScene).then(read => read.checked)).toBe('poursuite');
+  }
 });
 
 // The tiger's paintings move on the packs' engine, with its own files (owner request 2026-10-20): on its
@@ -584,10 +515,11 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     // One engine, the packs' own; the tiger's former script is no longer loaded.
     expect(await browser.evaluate(() => Array.from(document.querySelectorAll<HTMLScriptElement>('script[src*="-living"]')).map(node => new URL(node.src).pathname)), path).toEqual([engine]);
     const config = await browser.evaluate(readAtlasSix).then(read => read.config);
-    expect(config?.surfaces.map(surface => surface.name).sort(), path)
+    expect(config?.surfaces.map(surface => surface.name).filter(name => !name.startsWith('symbole-')).sort(), path)
       .toEqual(['hero', 'plate', ...TIGER_SCENES.flatMap(scene => ['scene-' + scene, 'scene-' + scene + '-expanded'])].sort());
     // On every painting, channel a is the tiger's lantern glow and channel b its mist, from its own folder.
     for (const surface of config!.surfaces) {
+      if (surface.name.startsWith('symbole-')) continue;
       for (const [scene, { layers }] of Object.entries(surface.scenes)) {
         expect(layers.map(layer => [layer.channel, layer.src.replace(/^\/js\/tiger-living\/[0-9a-f]{12}\/assets\//, '')]), `${path} ${surface.name} ${scene}`)
           .toEqual([['a', 'lantern-glow.webp'], ['b', 'mist-mobile.webp']]);
@@ -611,14 +543,14 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     // hero, scrolled away, rests.
     await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
     await expectMovingPaintings(browser, path, ['plate'], 15_000);
-    await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
+    await browser.evaluate(() => { document.querySelectorAll('.choix')[1].scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
     await expectMovingPaintings(browser, path, TIGER_SCENES.map(scene => 'scene-' + scene), 15_000);
     await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').state, surfaceNamed(all, 'hero').reasons])).toEqual(['paused', ['offscreen']]);
     expect((await browser.evaluate(readAtlasSix)).thumbsClear).toEqual([true, true, true]);
     await app.screenshot('tiger-scenes-1920-' + path.split('/')[1]);
 
     // No pause control (owner decision) on any painting or group of paintings.
-    expect(await browser.evaluate(() => document.querySelectorAll('.symbol-hero button, [data-living-surface] button, .atlas-scenes button, .slp-toggle').length)).toBe(0);
+    expect(await browser.evaluate(() => document.querySelectorAll('.symbol-hero button, [data-living-surface] button, .atlas-scenes button:not(.choix, .open-scenes), .slp-toggle').length)).toBe(0);
     expect(await screen.getByRole('button', { name: ATLAS_SIX_PAUSE }).count()).toBe(0);
     // Back at the top the hero runs again, and the thumbnails, now off screen, stop.
     expect(await browser.evaluate(scrollToY, 0)).toBe(0);
@@ -693,51 +625,51 @@ test('a broken texture or reduced motion from the first load keeps the tiger pai
 // is literal. A language whose catalog has no FAQ for a symbol shows no FAQ section (twenty-four pt-br symbols, two Italian).
 const ATLAS_LANGUAGES = [
   {
-    tag: 'en', chosen: 'Your scene: ', source: 'Read the variation “',
-    sections: ['What Does It Mean?', 'Common scenes', 'Questions to Ask Yourself', 'Detailed reading', 'Common Variations', 'FAQ', 'Learn More'],
-    ids: ['meaning', 'continue-in-noctalia', 'scenes', 'reflection', 'questions', 'reading', 'variations', 'faq', 'further', 'related', 'keep-in-noctalia'],
+    tag: 'en', full: 'Full screen', close: 'Close',
+    sections: ['What Does It Mean?', 'Common scenes', 'Questions to Ask Yourself', 'FAQ', 'Related Symbols'],
+    ids: ['meaning', 'scenes', 'questions', 'faq', 'related', 'keep-in-noctalia'],
     pages: [['/en/symbols/tiger', 'Tiger'], ['/en/symbols/snake', 'Snake'], ['/en/symbols/ocean', 'Ocean / Sea'], ['/en/symbols/forest', 'Forest'], ['/en/symbols/house', 'House'], ['/en/symbols/falling', 'Falling'], ['/en/symbols/butterfly', 'Butterfly'], ['/en/symbols/moon', 'Moon'], ['/en/symbols/door', 'Door'], ['/en/symbols/fire', 'Fire'], ['/en/symbols/bird', 'Bird'], ['/en/symbols/train', 'Train'], ['/en/symbols/clock', 'Clock'], ['/en/symbols/water', 'Water'], ['/en/symbols/dog', 'Dog'], ['/en/symbols/teeth', 'Teeth (losing teeth)'], ['/en/symbols/flying', 'Flying'], ['/en/symbols/car', 'Car'], ['/en/symbols/bridge', 'Bridge'], ['/en/symbols/cat', 'Cat'], ['/en/symbols/mountain', 'Mountain'], ['/en/symbols/key', 'Key'], ['/en/symbols/rain', 'Rain'], ['/en/symbols/stairs', 'Stairs'], ['/en/symbols/mirror', 'Mirror'], ['/en/symbols/horse', 'Horse'], ['/en/symbols/castle', 'Castle'], ['/en/symbols/stars', 'Stars'], ['/en/symbols/flowers', 'Flowers'], ['/en/symbols/baby', 'Baby'], ['/en/symbols/storm', 'Storm'], ['/en/symbols/wolf', 'Wolf'], ['/en/symbols/elevator', 'Elevator'], ['/en/symbols/candle', 'Candle'], ['/en/symbols/book', 'Book'], ['/en/symbols/snow', 'Snow'], ['/en/symbols/desert', 'Desert']],
     withoutFaq: [],
   },
   {
-    tag: 'fr', chosen: 'Votre scène : ', source: 'Lire la variante « ',
-    sections: ['Que signifie-t-il ?', 'Scènes courantes', 'Questions à se poser', 'Lecture détaillée', 'Variations courantes', 'FAQ', 'Pour aller plus loin'],
-    ids: ['meaning', 'continuer-noctalia', 'scenes', 'reflexion', 'questions', 'lecture', 'variations', 'faq', 'plus-loin', 'associes', 'garder-noctalia'],
+    tag: 'fr', full: 'Plein écran', close: 'Fermer',
+    sections: ['Que signifie-t-il ?', 'Scènes courantes', 'Questions à se poser', 'FAQ', 'Symboles associés'],
+    ids: ['meaning', 'scenes', 'questions', 'faq', 'associes', 'garder-noctalia'],
     pages: [['/fr/symboles/tigre', 'Tigre'], ['/fr/symboles/serpent', 'Serpent'], ['/fr/symboles/mer', 'Mer / Océan'], ['/fr/symboles/foret', 'Forêt'], ['/fr/symboles/maison', 'Maison'], ['/fr/symboles/chute', 'Chute'], ['/fr/symboles/papillon', 'Papillon'], ['/fr/symboles/lune', 'Lune'], ['/fr/symboles/porte', 'Porte'], ['/fr/symboles/feu', 'Feu'], ['/fr/symboles/oiseau', 'Oiseau'], ['/fr/symboles/train', 'Train'], ['/fr/symboles/horloge', 'Horloge'], ['/fr/symboles/eau', 'Eau'], ['/fr/symboles/chien', 'Chien'], ['/fr/symboles/dents', 'Dents (perdre ses dents)'], ['/fr/symboles/voler', 'Voler'], ['/fr/symboles/voiture', 'Voiture'], ['/fr/symboles/pont', 'Pont'], ['/fr/symboles/chat', 'Chat'], ['/fr/symboles/montagne', 'Montagne'], ['/fr/symboles/cle', 'Clé'], ['/fr/symboles/pluie', 'Pluie'], ['/fr/symboles/escalier', 'Escalier'], ['/fr/symboles/miroir', 'Miroir'], ['/fr/symboles/cheval', 'Cheval'], ['/fr/symboles/chateau', 'Château'], ['/fr/symboles/etoiles', 'Étoiles'], ['/fr/symboles/fleurs', 'Fleurs'], ['/fr/symboles/bebe', 'Bébé'], ['/fr/symboles/orage', 'Orage'], ['/fr/symboles/loup', 'Loup'], ['/fr/symboles/ascenseur', 'Ascenseur'], ['/fr/symboles/bougie', 'Bougie'], ['/fr/symboles/livre', 'Livre'], ['/fr/symboles/neige', 'Neige'], ['/fr/symboles/desert', 'Désert']],
     withoutFaq: [],
   },
   {
-    tag: 'es', chosen: 'Tu escena: ', source: 'Leer la variante «',
-    sections: ['¿Qué significa?', 'Escenas frecuentes', 'Preguntas para reflexionar', 'Lectura detallada', 'Variaciones comunes', 'Preguntas frecuentes', 'Saber más'],
-    ids: ['meaning', 'continuar-en-noctalia', 'scenes', 'reflexion', 'questions', 'lectura', 'variations', 'faq', 'para-saber-mas', 'relacionados', 'guardar-en-noctalia'],
+    tag: 'es', full: 'Pantalla completa', close: 'Cerrar',
+    sections: ['¿Qué significa?', 'Escenas frecuentes', 'Preguntas para reflexionar', 'Preguntas frecuentes', 'Símbolos relacionados'],
+    ids: ['meaning', 'scenes', 'questions', 'faq', 'relacionados', 'guardar-en-noctalia'],
     pages: [['/es/simbolos/tigre', 'Tigre'], ['/es/simbolos/serpiente', 'Serpiente'], ['/es/simbolos/oceano', 'Océano / Mar'], ['/es/simbolos/bosque', 'Bosque'], ['/es/simbolos/casa', 'Casa'], ['/es/simbolos/caida', 'Caída'], ['/es/simbolos/mariposa', 'Mariposa'], ['/es/simbolos/luna', 'Luna'], ['/es/simbolos/puerta', 'Puerta'], ['/es/simbolos/fuego', 'Fuego'], ['/es/simbolos/pajaro', 'Pájaro'], ['/es/simbolos/tren', 'Tren'], ['/es/simbolos/reloj-de-pared', 'Reloj de pared'], ['/es/simbolos/agua', 'Agua'], ['/es/simbolos/perro', 'Perro'], ['/es/simbolos/dientes', 'Dientes (perder dientes)'], ['/es/simbolos/volar', 'Volar'], ['/es/simbolos/coche', 'Coche'], ['/es/simbolos/puente', 'Puente'], ['/es/simbolos/gato', 'Gato'], ['/es/simbolos/montana', 'Montaña'], ['/es/simbolos/llave', 'Llave'], ['/es/simbolos/lluvia', 'Lluvia'], ['/es/simbolos/escaleras', 'Escaleras'], ['/es/simbolos/espejo', 'Espejo'], ['/es/simbolos/caballo', 'Caballo'], ['/es/simbolos/castillo', 'Castillo'], ['/es/simbolos/estrellas', 'Estrellas'], ['/es/simbolos/flores', 'Flores'], ['/es/simbolos/bebe', 'Bebé'], ['/es/simbolos/tormenta', 'Tormenta'], ['/es/simbolos/lobo', 'Lobo'], ['/es/simbolos/ascensor', 'Ascensor'], ['/es/simbolos/vela', 'Vela'], ['/es/simbolos/libro', 'Libro'], ['/es/simbolos/nieve', 'Nieve'], ['/es/simbolos/desierto', 'Desierto']],
     withoutFaq: [],
   },
   {
-    tag: 'de', chosen: 'Deine Szene: ', source: 'Variante lesen „',
-    sections: ['Was bedeutet es?', 'Häufige Szenen', 'Fragen zur Selbstreflexion', 'Ausführliche Deutung', 'Häufige Variationen', 'Häufige Fragen', 'Mehr erfahren'],
-    ids: ['meaning', 'weiter-in-noctalia', 'scenes', 'reflexion', 'questions', 'deutung', 'variations', 'faq', 'weiterlesen', 'verwandt', 'behalten-in-noctalia'],
+    tag: 'de', full: 'Vollbild', close: 'Schließen',
+    sections: ['Was bedeutet es?', 'Häufige Szenen', 'Fragen zur Selbstreflexion', 'Häufige Fragen', 'Verwandte Symbole'],
+    ids: ['meaning', 'scenes', 'questions', 'faq', 'verwandt', 'behalten-in-noctalia'],
     pages: [['/de/traumsymbole/tiger', 'Tiger'], ['/de/traumsymbole/schlange', 'Schlange'], ['/de/traumsymbole/meer', 'Meer / Ozean'], ['/de/traumsymbole/wald', 'Wald'], ['/de/traumsymbole/haus', 'Haus'], ['/de/traumsymbole/fallen', 'Fallen im Traum'], ['/de/traumsymbole/schmetterling', 'Schmetterling'], ['/de/traumsymbole/mond', 'Mond'], ['/de/traumsymbole/tuer', 'Tür'], ['/de/traumsymbole/feuer', 'Feuer'], ['/de/traumsymbole/vogel', 'Vogel'], ['/de/traumsymbole/zug', 'Zug'], ['/de/traumsymbole/wanduhr', 'Wanduhr'], ['/de/traumsymbole/wasser', 'Wasser'], ['/de/traumsymbole/hund', 'Hund'], ['/de/traumsymbole/zaehne', 'Zähne fallen aus'], ['/de/traumsymbole/fliegen', 'Fliegen'], ['/de/traumsymbole/auto', 'Auto'], ['/de/traumsymbole/bruecke', 'Brücke'], ['/de/traumsymbole/katze', 'Katze'], ['/de/traumsymbole/berg', 'Berg'], ['/de/traumsymbole/schluessel', 'Schlüssel'], ['/de/traumsymbole/regen', 'Regen'], ['/de/traumsymbole/treppe', 'Treppe'], ['/de/traumsymbole/spiegel', 'Spiegel'], ['/de/traumsymbole/pferd', 'Pferd'], ['/de/traumsymbole/schloss', 'Schloss / Burg'], ['/de/traumsymbole/sterne', 'Sterne'], ['/de/traumsymbole/blumen', 'Blumen'], ['/de/traumsymbole/baby', 'Baby'], ['/de/traumsymbole/sturm', 'Sturm'], ['/de/traumsymbole/wolf', 'Wolf'], ['/de/traumsymbole/aufzug', 'Aufzug'], ['/de/traumsymbole/kerze', 'Kerze'], ['/de/traumsymbole/buch', 'Buch'], ['/de/traumsymbole/schnee', 'Schnee'], ['/de/traumsymbole/wuste', 'Wüste']],
     withoutFaq: [],
   },
   {
-    tag: 'it', chosen: 'La tua scena: ', source: 'Leggi la variante «',
-    sections: ['Cosa significa?', 'Scene frequenti', 'Domande da porsi', 'Lettura dettagliata', 'Variazioni comuni', 'Domande frequenti', 'Per approfondire'],
-    ids: ['meaning', 'continua-in-noctalia', 'scenes', 'riflessione', 'questions', 'lettura', 'variations', 'faq', 'approfondire', 'correlati', 'conserva-in-noctalia'],
+    tag: 'it', full: 'Schermo intero', close: 'Chiudi',
+    sections: ['Cosa significa?', 'Scene frequenti', 'Domande da porsi', 'Domande frequenti', 'Simboli correlati'],
+    ids: ['meaning', 'scenes', 'questions', 'faq', 'correlati', 'conserva-in-noctalia'],
     pages: [['/it/simboli/tigre', 'Tigre'], ['/it/simboli/serpente', 'Serpente'], ['/it/simboli/oceano', 'Mare / Oceano'], ['/it/simboli/foresta', 'Foresta'], ['/it/simboli/casa', 'Casa'], ['/it/simboli/cadere', 'Cadere'], ['/it/simboli/farfalla', 'Farfalla'], ['/it/simboli/luna', 'Luna'], ['/it/simboli/porta', 'Porta'], ['/it/simboli/fuoco', 'Incendio / Fuoco'], ['/it/simboli/uccello', 'Uccello'], ['/it/simboli/treno', 'Treno'], ['/it/simboli/orologio-da-parete', 'Orologio da parete'], ['/it/simboli/acqua', 'Acqua'], ['/it/simboli/cane', 'Cane'], ['/it/simboli/denti', 'Denti (perdere i denti)'], ['/it/simboli/volare', 'Volare'], ['/it/simboli/automobile', 'Automobile'], ['/it/simboli/ponte', 'Ponte'], ['/it/simboli/gatto', 'Gatto'], ['/it/simboli/montagna', 'Montagna'], ['/it/simboli/chiave', 'Chiave'], ['/it/simboli/pioggia', 'Pioggia'], ['/it/simboli/scale', 'Scale'], ['/it/simboli/specchio', 'Specchio'], ['/it/simboli/cavallo', 'Cavallo'], ['/it/simboli/castello', 'Castello'], ['/it/simboli/stelle', 'Stelle'], ['/it/simboli/fiori', 'Fiori'], ['/it/simboli/bambino-neonato', 'Bambino (neonato)'], ['/it/simboli/tempesta', 'Tempesta'], ['/it/simboli/lupo', 'Lupo'], ['/it/simboli/ascensore', 'Ascensore'], ['/it/simboli/candela', 'Candela'], ['/it/simboli/libro', 'Libro'], ['/it/simboli/neve', 'Neve'], ['/it/simboli/deserto', 'Deserto']],
     withoutFaq: ['/it/simboli/scale', '/it/simboli/bambino-neonato'],
   },
   {
-    tag: 'pt-BR', chosen: 'Sua cena: ', source: 'Ler a variação “',
-    sections: ['O que significa?', 'Cenas comuns', 'Perguntas para refletir', 'Leitura detalhada', 'Variações comuns', 'Perguntas frequentes', 'Para saber mais'],
-    ids: ['meaning', 'continuar-no-noctalia', 'scenes', 'reflexao', 'questions', 'leitura', 'variations', 'faq', 'para-saber-mais', 'relacionados', 'guardar-no-noctalia'],
+    tag: 'pt-BR', full: 'Tela cheia', close: 'Fechar',
+    sections: ['O que significa?', 'Cenas comuns', 'Perguntas para refletir', 'Perguntas frequentes', 'Símbolos relacionados'],
+    ids: ['meaning', 'scenes', 'questions', 'faq', 'relacionados', 'guardar-no-noctalia'],
     pages: [['/pt-br/simbolos/tigre', 'Tigre'], ['/pt-br/simbolos/cobra', 'Cobra'], ['/pt-br/simbolos/oceano-mar', 'Oceano / Mar'], ['/pt-br/simbolos/floresta', 'Floresta'], ['/pt-br/simbolos/casa', 'Casa'], ['/pt-br/simbolos/queda', 'Queda'], ['/pt-br/simbolos/borboleta', 'Borboleta'], ['/pt-br/simbolos/lua', 'Lua'], ['/pt-br/simbolos/porta', 'Porta'], ['/pt-br/simbolos/fogo', 'Fogo'], ['/pt-br/simbolos/passaro', 'Pássaro'], ['/pt-br/simbolos/trem', 'Trem'], ['/pt-br/simbolos/relogio-de-parede', 'Relógio de parede'], ['/pt-br/simbolos/agua', 'Água'], ['/pt-br/simbolos/cachorro', 'Cachorro'], ['/pt-br/simbolos/dentes-perder-os-dentes', 'Dentes (perder os dentes)'], ['/pt-br/simbolos/voar', 'Voar'], ['/pt-br/simbolos/carro', 'Carro'], ['/pt-br/simbolos/ponte', 'Ponte'], ['/pt-br/simbolos/gato', 'Gato'], ['/pt-br/simbolos/montanha', 'Montanha'], ['/pt-br/simbolos/chave', 'Chave'], ['/pt-br/simbolos/chuva', 'Chuva'], ['/pt-br/simbolos/escada', 'Escada'], ['/pt-br/simbolos/espelho', 'Espelho'], ['/pt-br/simbolos/cavalo', 'Cavalo'], ['/pt-br/simbolos/castelo', 'Castelo'], ['/pt-br/simbolos/estrelas', 'Estrelas'], ['/pt-br/simbolos/flores', 'Flores'], ['/pt-br/simbolos/bebe', 'Bebê'], ['/pt-br/simbolos/tempestade', 'Tempestade'], ['/pt-br/simbolos/lobo', 'Lobo'], ['/pt-br/simbolos/elevador', 'Elevador'], ['/pt-br/simbolos/vela', 'Vela'], ['/pt-br/simbolos/livro', 'Livro'], ['/pt-br/simbolos/neve', 'Neve'], ['/pt-br/simbolos/deserto', 'Deserto']],
     withoutFaq: ['/pt-br/simbolos/cobra', '/pt-br/simbolos/oceano-mar', '/pt-br/simbolos/queda', '/pt-br/simbolos/borboleta', '/pt-br/simbolos/lua', '/pt-br/simbolos/passaro', '/pt-br/simbolos/trem', '/pt-br/simbolos/dentes-perder-os-dentes', '/pt-br/simbolos/voar', '/pt-br/simbolos/carro', '/pt-br/simbolos/ponte', '/pt-br/simbolos/gato', '/pt-br/simbolos/montanha', '/pt-br/simbolos/chave', '/pt-br/simbolos/chuva', '/pt-br/simbolos/escada', '/pt-br/simbolos/espelho', '/pt-br/simbolos/cavalo', '/pt-br/simbolos/bebe', '/pt-br/simbolos/tempestade', '/pt-br/simbolos/elevador', '/pt-br/simbolos/livro', '/pt-br/simbolos/neve', '/pt-br/simbolos/deserto'],
   },
 ] as const;
 
 // Read the same text and links from the live page or the generated translation.
-// In detached HTML the checked radio identifies the initial scene before CSS runs.
+// Detached HTML exposes all readings before the script makes them foldable.
 async function readLocalizedAtlas(path?: string) {
   let doc = document;
   if (path) {
@@ -754,41 +686,35 @@ async function readLocalizedAtlas(path?: string) {
     const r = node.getBoundingClientRect();
     return { left: r.left, top: r.top + window.scrollY, right: r.right, bottom: r.bottom + window.scrollY, width: r.width, height: r.height };
   };
-  const checked = doc.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
-  const shown = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node =>
-    path ? node.dataset.scene === checked?.value : getComputedStyle(node).display !== 'none');
-  const link = shown[0]?.querySelector<HTMLAnchorElement>('.atlas-link') ?? null;
-  const card = link ? doc.getElementById(link.hash.slice(1)) : null;
+  const checked = doc.querySelector<HTMLElement>('.choix[aria-expanded=true]');
+  const panel = checked && doc.getElementById(checked.getAttribute('aria-controls')!);
   return {
     path: path ?? location.pathname,
     lang: doc.documentElement.lang,
     title: words(doc.querySelector('h1')),
-    radios: doc.querySelectorAll('.atlas-scene-input').length,
+    paintings: doc.querySelectorAll('.choix .mini[data-living-surface]').length,
+    full: words(doc.querySelector('.open-scenes')),
+    close: doc.querySelector('.fermer')?.getAttribute('aria-label') ?? null,
     index: Array.from(doc.querySelectorAll('.atlas-rail a')).map(words),
     ids: Array.from(doc.querySelectorAll('article.atlas :is(section, aside, .atlas-related)[id]')).map(node => node.id),
     railTargets: Array.from(doc.querySelectorAll<HTMLAnchorElement>('.atlas-rail a')).every(link => doc.getElementById(link.hash.slice(1))),
-    checked: checked?.value ?? null,
-    label: checked ? words(doc.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)) : null,
-    chosen: words(shown[0]?.querySelector('.atlas-scene-chosen')),
-    shown: flat(shown[0]?.querySelector('.atlas-scene-question')) + flat(shown[0]?.querySelector('.atlas-scene-excerpt')),
-    card: flat(card?.querySelector('p')),
-    cardTitle: words(card?.querySelector('h3')),
-    cardSection: card?.closest('section')?.id ?? null,
-    source: words(link),
+    checked: checked?.dataset.scene ?? null,
+    label: words(checked),
+    shown: flat(panel?.querySelector('.sens-scene')),
+    connected: !!panel && panel.getAttribute('aria-labelledby') === checked?.id,
     hash: path ? '' : location.hash,
     faqSchema: Array.from(doc.querySelectorAll('script[type="application/ld+json"]')).some(node => /"FAQPage"/.test(node.textContent ?? '')),
     hreflangs: Array.from(doc.querySelectorAll('link[rel="alternate"][hreflang]')).map(node => node.getAttribute('hreflang')),
     article: words(doc.querySelector('article.atlas')),
     viewport: path ? null : { width: document.documentElement.clientWidth, height: innerHeight },
     overflow: path ? null : document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    layout: { article: box('article.atlas'), rail: box('.atlas-rail'), list: box('.atlas-scene-list'), reflection: box('.atlas-reflection'), reading: box('.atlas-reading'), decor: box('.atlas-decor'), hero: box('.symbol-hero') },
+    layout: { article: box('article.atlas'), rail: box('.atlas-rail'), list: box('.choix'), reflection: box('.detail:not([hidden])'), reading: box('.atlas-reading'), decor: box('.atlas-decor'), hero: box('.symbol-hero') },
     heroFit: path ? null : getComputedStyle(document.querySelector('.symbol-hero-media img')!).objectFit,
   };
 }
 
 // Keep the last phone capture in each language and exercise both structural
 // variants when some entries have no FAQ, including pt-BR whose last has none.
-const atlasWords = ATLAS_LANGUAGES.map(language => [language.tag, language.chosen.trim(), language.source.trim()] as const);
 for (const language of ATLAS_LANGUAGES) {
   test(`the thirty-seven atlas pages read in ${language.tag}, with the French layout at 2560 and on a phone`, { timeout: 900_000 }, async ({ app, browser, screen }) => {
     const withoutFaq = new Set<string>(language.withoutFaq);
@@ -820,21 +746,19 @@ for (const language of ATLAS_LANGUAGES) {
       const wide = render(path)
         ? await browser.evaluate(readLocalizedAtlas)
         : await browser.evaluate(readLocalizedAtlas, path + '.html');
-      expect([wide.lang, wide.title, wide.radios], path).toEqual([language.tag, title, 3]);
-      expect(wide.index, path).toEqual(language.sections.filter(section => faq || section !== language.sections[5]));
-      expect(wide.ids, path).toEqual(language.ids.filter(id => faq || id !== 'faq'));
+      expect([wide.lang, wide.title, wide.paintings], path).toEqual([language.tag, title, 3]);
+      const ids = language.ids.filter(id => faq || id !== 'faq');
+      const sections = language.sections.filter(section => faq || section !== language.sections[3]);
+      if (render(path)) {
+        [ids[1], ids[2]] = [ids[2], ids[1]];
+        [sections[1], sections[2]] = [sections[2], sections[1]];
+      }
+      expect(wide.index, path).toEqual(sections);
+      expect(wide.ids, path).toEqual(ids);
       expect([wide.railTargets, wide.faqSchema], path).toEqual([true, faq]);
       expect(wide.hreflangs, path).toEqual(['en', 'fr', 'es', 'de', 'it', 'pt-BR', 'x-default']);
-      // The chosen scene's reading is its published card: whole, or for the tiger its question and the next sentence.
-      expect(wide.chosen, path).toBe(language.chosen + wide.label);
-      expect(wide.source.startsWith(language.source), path).toBe(true);
-      expect(wide.cardSection, path).toBe('variations');
-      if (path.endsWith('/tiger') || path.endsWith('/tigre')) expect(wide.card.startsWith(wide.shown) && wide.shown.length > 0, path).toBe(true);
-      else expect(wide.shown, path).toBe(wide.card);
-      // No word of another language's atlas.
-      for (const [tag, chosen, source] of atlasWords) {
-        if (tag !== language.tag) expect([wide.article.includes(chosen), wide.article.includes(source)], `${path} has no ${tag} atlas words`).toEqual([false, false]);
-      }
+      expect([wide.full, wide.close], path).toEqual([language.full, language.close]);
+      expect(wide.connected && !!wide.label && !!wide.shown, path).toBe(true);
       if (!render(path)) continue;
       // The French composition at 2560: the index beside the plate, the art beside the reading, the reading beside the list.
       expect(wide.overflow, path).toBe(false);
@@ -851,7 +775,12 @@ for (const language of ATLAS_LANGUAGES) {
       const phone = await browser.evaluate(readLocalizedAtlas);
       expect([phone.overflow, phone.layout.hero!.top, phone.heroFit, phone.layout.rail, phone.layout.decor], path).toEqual([false, 0, 'cover', null, null]);
       expect(phone.layout.hero!.height).toBeCloseTo(844 * 0.75, 0);
-      expect(phone.layout.reflection!.top).toBeGreaterThanOrEqual(phone.layout.list!.bottom);
+      expect(phone.layout.reflection).toBe(null);
+      expect(phone.index, path).toEqual(language.sections.filter(section => faq || section !== language.sections[3]));
+      await browser.locator('.choix').first().tap();
+      const expanded = await browser.evaluate(readLocalizedAtlas);
+      expect(expanded.layout.reflection!.top).toBeGreaterThanOrEqual(expanded.layout.list!.bottom - 1);
+      expect([expanded.label, expanded.shown]).toEqual([wide.label, wide.shown]);
     }
     await app.screenshot('atlas-' + language.tag + '-390');
   });
@@ -864,17 +793,13 @@ test('the language menu leads from the French moon atlas to the pt-br and the En
   await expect(screen.getByRole('heading', { level: 1, name: 'Lune' })).toBeVisible();
   // The generic pack renderer keeps the full painting and the full published
   // reading in step through all three choices, independently of the tiger.
-  const frenchSecond = await browser.evaluate(() => document.querySelectorAll('.atlas-scene-label')[1].textContent!.trim());
-  await screen.getByText(frenchSecond, { exact: true }).first().tap();
-  await expect(screen.getByRole('radio').nth(1)).toBeChecked();
+  await browser.locator('.choix').nth(1).tap();
   await expectExpandedScene(browser, 'croissant');
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
   await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-croissant-expanded').state)).toBe('running');
-  await screen.getByRole('radio').nth(1).press('ArrowDown');
-  await expect(screen.getByRole('radio').nth(2)).toBeChecked();
+  await browser.locator('.choix').nth(1).press('ArrowDown');
   await expectExpandedScene(browser, 'double');
-  await screen.getByRole('radio').nth(2).press('ArrowDown');
-  await expect(screen.getByRole('radio').nth(0)).toBeChecked();
+  await browser.locator('.choix').nth(2).press('Home');
   await expectExpandedScene(browser, 'pleine');
   await app.screenshot('atlas-fr-moon-expanded-1920');
   expect(await browser.evaluate(scrollToY, 0)).toBe(0);
@@ -882,49 +807,29 @@ test('the language menu leads from the French moon atlas to the pt-br and the En
   await screen.getByRole('menuitem', { name: 'Português (Brasil)' }).tap();
   await expect(screen.getByRole('heading', { level: 1, name: 'Lua' })).toBeVisible();
   let read = await browser.evaluate(readLocalizedAtlas);
-  expect([read.path, read.lang, read.checked, read.chosen]).toEqual(['/pt-br/simbolos/lua', 'pt-BR', 'pleine', 'Sua cena: Lua cheia']);
+  expect([read.path, read.lang, read.checked, read.label]).toEqual(['/pt-br/simbolos/lua', 'pt-BR', 'pleine', 'Lua cheia']);
 
   // The second scene from the mouse, then back to the first from the keyboard.
-  await screen.getByText('Lua nova ou lua escura', { exact: true }).first().tap();
-  await expect(screen.getByRole('radio', { name: /^Lua nova ou lua escura/ })).toBeChecked();
+  await browser.locator('#scene-nova').tap();
   read = await browser.evaluate(readLocalizedAtlas);
-  expect([read.checked, read.chosen, read.source, read.shown]).toEqual(['croissant', 'Sua cena: Lua nova ou lua escura', 'Ler a variação “Lua nova ou lua escura”', read.card]);
+  expect([read.checked, read.label, read.connected, read.full]).toEqual(['croissant', 'Lua nova ou lua escura', true, 'Tela cheia']);
   await expectExpandedScene(browser, 'croissant');
-  await screen.getByRole('radio', { name: /^Lua nova ou lua escura/ }).press('ArrowUp');
-  await expect(screen.getByRole('radio', { name: /^Lua cheia/ })).toBeChecked();
+  await browser.locator('#scene-nova').press('ArrowUp');
   await expectExpandedScene(browser, 'pleine');
   await app.screenshot('atlas-pt-br-moon-1920');
 
-  // A phone: the section bar in Portuguese lands each section below it, and the source link of the
-  // chosen scene lands on its own card.
+  // Mobile readers open a localised preview in place. Old variation URLs
+  // still expand their own scene under the navigation.
   await browser.setViewport({ width: 390, height: 844 });
   await app.open('/pt-br/simbolos/lua.html');
-  await expect(screen.getByRole('heading', { level: 1, name: 'Lua' })).toBeVisible();
-  const bar = () => browser.evaluate(() => ({
-    label: document.querySelector('.symbol-jump-nav')!.getAttribute('aria-label'),
-    links: Array.from(document.querySelectorAll<HTMLAnchorElement>('.symbol-jump-link')).map(link => [link.hash, link.textContent!.trim()]),
-    active: Array.from(document.querySelectorAll('.symbol-jump-link.is-active')).map(link => (link as HTMLAnchorElement).hash),
-    bottom: document.querySelector('.symbol-jump-nav')!.getBoundingClientRect().bottom,
-    variationsTitle: document.querySelector('#variations h2')!.getBoundingClientRect().top,
-  }));
-  expect(await bar().then(read => [read.label, read.links])).toEqual(['Seções do símbolo', [['#meaning', 'Sentido'], ['#questions', 'Perguntas'], ['#variations', 'Variações']]]);
-  await screen.getByRole('link', { name: /^Variações$/ }).tap();
-  await expect.poll(() => bar().then(read => read.active)).toEqual(['#variations']);
-  await expect.poll(() => bar().then(read => read.variationsTitle >= read.bottom && read.variationsTitle < 844 / 2)).toBe(true);
-  expect(await browser.evaluate(scrollToY, 0)).toBe(0);
-  await screen.getByText('Duas luas ou mais', { exact: true }).first().tap();
+  await browser.locator('#meaning a[href="#scene-duas-luas"]').tap();
+  await expect(screen.getByRole('dialog', { name: 'Duas luas ou mais' })).toBeVisible();
+  await screen.getByRole('button', { name: 'Fechar', exact: true }).tap();
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.getAttribute('href') ?? '')).toBe('#scene-duas-luas');
+  await app.open('/pt-br/simbolos/lua.html#variacao-duas-luas');
   await expectExpandedScene(browser, 'double');
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
   await app.screenshot('atlas-pt-br-moon-expanded-390');
-  await screen.getByRole('link', { name: 'Ler a variação “Duas luas ou mais”' }).tap();
-  await expect.poll(() => browser.evaluate(() => window.location.hash)).toBe('#variacao-duas-luas');
-  await expect.poll(() => browser.evaluate(() => {
-    const card = document.querySelector(':target');
-    const title = card?.querySelector('h3')?.getBoundingClientRect();
-    const covered = document.querySelector('.symbol-jump-nav')!.getBoundingClientRect().bottom;
-    return [card?.closest('section')?.id ?? null, card?.querySelector('h3')?.textContent?.trim() ?? null, Boolean(title && title.top >= covered && title.top < innerHeight / 2)];
-  })).toEqual(['variations', 'Duas luas ou mais', true]);
-  await app.screenshot('atlas-pt-br-moon-390-variant');
 
   // The phone menu's language list leads on to the English atlas (the navbar shows again at the top).
   expect(await browser.evaluate(scrollToY, 0)).toBe(0);
@@ -932,7 +837,7 @@ test('the language menu leads from the French moon atlas to the pt-br and the En
   await screen.getByRole('link', { name: 'English', exact: true }).tap();
   await expect(screen.getByRole('heading', { level: 1, name: 'Moon' })).toBeVisible();
   read = await browser.evaluate(readLocalizedAtlas);
-  expect([read.path, read.lang, read.chosen]).toEqual(['/en/symbols/moon', 'en', 'Your scene: Full moon']);
+  expect([read.path, read.lang, read.full]).toEqual(['/en/symbols/moon', 'en', 'Full screen']);
 });
 
 test('the symbol article, a missing FAQ or a thumbnail that fails stays in the page\'s language', { timeout: 120_000 }, async ({ app, browser, screen }) => {
@@ -947,7 +852,7 @@ test('the symbol article, a missing FAQ or a thumbnail that fails stays in the p
     jumps: Array.from(document.querySelectorAll('.symbol-jump-link')).map(link => link.textContent!.trim()),
     // Internal links of the content, outside the language menus.
     foreign: Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href^="/"]')).map(link => link.getAttribute('href')!).filter(href => !href.startsWith('/pt-br/')),
-  }))).toEqual({ lang: 'pt-BR', atlas: 1, bar: 'Seções do símbolo', jumps: ['Sentido', 'Perguntas', 'Variações'], foreign: [] });
+  }))).toEqual({ lang: 'pt-BR', atlas: 1, bar: null, jumps: [], foreign: [] });
 
   // Interpretations link to pt-br pages; the forest keeps its English blog article on purpose (no pt-br blog).
   for (const [path, foreign] of [['/pt-br/simbolos/cemiterio.html', []], ['/pt-br/simbolos/floresta.html', ['/en/blog/dream-meanings']]] as const) {
@@ -966,15 +871,15 @@ test('the symbol article, a missing FAQ or a thumbnail that fails stays in the p
   await browser.route(/\/img\/symbols\/atlas-six-v2\/moon\/scene-croissant-/, route => route.fulfill({ status: 404, body: '' }));
   await app.open('/pt-br/simbolos/lua.html');
   await expect(screen.getByRole('heading', { level: 1, name: 'Lua' })).toBeVisible();
-  await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
+  await browser.evaluate(() => { document.querySelectorAll('.choix')[1].scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
   await expect.poll(() => browser.evaluate(() => {
     const img = document.querySelector<HTMLImageElement>('[data-living-surface="scene-croissant"] img')!;
     return img.complete && img.naturalWidth === 0;
   }), { timeout: 15_000 }).toBe(true);
-  await screen.getByText('Lua nova ou lua escura', { exact: true }).first().tap();
-  await expect(screen.getByRole('radio', { name: /^Lua nova ou lua escura/ })).toBeChecked();
+  await browser.locator('#scene-nova').tap();
   const moon = await browser.evaluate(readLocalizedAtlas);
-  expect([moon.checked, moon.chosen, moon.shown]).toEqual(['croissant', 'Sua cena: Lua nova ou lua escura', moon.card]);
+  expect([moon.checked, moon.label, moon.connected]).toEqual(['croissant', 'Lua nova ou lua escura', true]);
+  expect(moon.shown.length).toBeGreaterThan(0);
   await app.screenshot('atlas-pt-br-moon-broken-thumbnail-390');
 });
 
@@ -1080,7 +985,7 @@ for (const [platform, ua, primary, secondary] of [
     for (const [path, selector, count] of [
       ['/fr/', '.oh-hero-cta', 2],
       ['/fr/journal-de-reves-vocal.html', 'main .store-pair', 1],
-      ['/fr/symboles/tigre.html', '.atlas-keep .store-pair', 2],
+      ['/fr/symboles/tigre.html', '.atlas-keep .store-pair', 1],
     ] as const) {
       await app.open(path);
       if (path === '/fr/') {
@@ -1473,17 +1378,17 @@ test('site media keep their original pixels and two effects through the configur
       expect(surfaceNamed(await browser.evaluate(readSurfaces), 'plate').opaque.every(count => count > 0)).toBe(true);
       await app.screenshot('media-cdn-' + width + '-plate');
     }
-    await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
-    await expect(screen.getByRole('radio')).toHaveCount(3);
-    const second = await browser.evaluate(() => document.querySelectorAll('.atlas-scene-label')[1].textContent!.trim());
-    await screen.getByText(second, { exact: true }).first().tap();
-    await expect(screen.getByRole('radio').nth(1)).toBeChecked();
+    await browser.evaluate(() => { document.querySelectorAll('.choix')[1].scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
+    await expect(browser.locator('.choix .mini[data-living-surface]')).toHaveCount(3);
+    await browser.locator('.choix').nth(1).tap();
+    await expect(browser.locator('.choix[aria-expanded=true]')).toHaveCount(1);
+    await expect(browser.locator('#texte-1 .peinture')).toBeVisible();
     await app.screenshot('media-cdn-' + width + '-scenes');
 
     // Only inspect files the real journey loaded. In particular this must not
     // cause the hidden side painting to be requested on a phone.
     const loaded = await browser.evaluate(async (mediaBase: string) => {
-      const images = Array.from(document.querySelectorAll<HTMLImageElement>('.symbol-hero-media img, .atlas-decor img, .atlas-scene-thumb img, .slp-t'));
+      const images = Array.from(document.querySelectorAll<HTMLImageElement>('.symbol-hero-media img, .atlas-decor img, .choix .mini img, .slp-t'));
       const urls = [...new Set(images.filter(img => img.complete && img.naturalWidth > 0 && img.currentSrc).map(img => img.currentSrc))];
       return Promise.all(urls.map(async original => {
         const imagePath = mediaBase && original.startsWith(mediaBase) ? original.slice(mediaBase.length) : new URL(original).pathname.replace(/^\//, '');

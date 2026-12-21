@@ -124,38 +124,34 @@ test('the landing gallery keeps the selected dream through analysis and reading'
   expect(await selected()).toBe(title);
 });
 
-test('a reverie follows the French water atlas from its cover to a scene and the dream journal', async ({ app, browser, screen }) => {
+test('the French water atlas opens its first painting full screen and returns to the chosen scene', async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 1280, height: 900 });
   await app.open('/fr/symboles/eau.html');
   const scene = await browser.evaluate(() => ({
-    label: document.querySelector('.atlas-scene-label')!.textContent!.trim(),
-    question: document.querySelector('.atlas-scene-question')!.textContent!.trim().replace(/\s+/g, ' '),
-    image: document.querySelector<HTMLImageElement>('.atlas-scene-art > img')!.src,
+    label: document.querySelector('.scene-label')!.textContent!.trim(),
+    question: document.querySelector('.detail h3')!.textContent!.trim().replace(/\s+/g, ' '),
+    image: document.querySelector<HTMLImageElement>('.detail .peinture')!.src,
   }));
   const lightState = () => browser.evaluate(() =>
     document.querySelector('.symbol-hero .slp-flash')?.getAnimations()[0]?.playState ?? null);
   await expect.poll(lightState).toBe('running');
-  const extract = () => browser.evaluate(() => document.querySelector('.rv-extract')!.textContent);
-  await screen.getByRole('button', { name: 'Voir les scènes en plein écran', exact: true }).tap();
-  await expect(screen.getByRole('dialog', { name: 'Eau' })).toBeVisible();
+  await screen.getByRole('button', { name: 'Plein écran', exact: true }).tap();
+  await expect(screen.getByRole('dialog', { name: 'Scènes courantes · Eau' })).toBeVisible();
   await expect.poll(lightState).toBe('paused');
-  expect(await browser.evaluate(() => !!document.querySelector('.symbol-hero .rv-light'))).toBe(false);
-  expect(await browser.evaluate(() => document.querySelectorAll('.rv-picks button').length)).toBe(4);
-  await expect(browser.locator('.rv-picks button:first-child[aria-current="true"]')).toBeVisible();
-  await browser.locator('.rv-next').tap();
-  await expect.poll(extract).toBe(scene.label);
+  await expect(browser.locator('#lecteur .nom-scene')).toHaveText(scene.label);
+  await expect(browser.locator('#lecteur h3')).toHaveText(scene.question);
+  expect(await browser.evaluate(() => document.querySelector<HTMLImageElement>('#lecteur .peinture')!.src)).toBe(scene.image);
+  await browser.locator('#lecteur .suivante').tap();
+  await expect(browser.locator('#compteur')).toContainText('2 / 6');
+  await browser.keyboard.press('ArrowLeft');
+  await expect(browser.locator('#compteur')).toContainText('1 / 6');
+  await browser.keyboard.press('ArrowLeft');
+  await expect(browser.locator('#compteur')).toContainText('6 / 6');
+  const last = await browser.evaluate(() => document.querySelector('#lecteur h3')!.textContent!.trim());
+  await browser.locator('#lecteur .fermer').tap();
   await expect.poll(() => browser.evaluate(() =>
-    document.querySelector<HTMLImageElement>('.rv-land img.rv-current')?.src ?? null)).toBe(scene.image);
-  await screen.getByRole('button', { name: 'Lire la scène' }).tap();
-  expect(await extract()).toContain(scene.question);
-  await screen.getByRole('button', { name: 'Retour', exact: true }).tap();
-  await expect.poll(extract).toBe(scene.label);
-  await screen.getByRole('button', { name: 'Carnet des rêves' }).tap();
-  await expect(screen.getByRole('button', { name: 'Lire le rêve' })).toBeVisible();
-  expect(await browser.evaluate(() => document.querySelectorAll('.rv-picks button').length)).toBe(3);
-  await browser.locator('.rv-close').tap();
-  await expect.poll(() => browser.evaluate(() =>
-    !document.querySelector('.rv-reader') && document.activeElement?.matches('.rv-open') === true)).toBe(true);
+    !document.querySelector('#lecteur[open]') && document.activeElement?.matches('.open-scenes') === true)).toBe(true);
+  await expect(browser.locator('.detail:not([hidden]) h3')).toHaveText(last);
   // The scene button is below the fold. The cover only animates in view.
   await expect.poll(lightState).toBe('paused');
   await browser.evaluate(scrollToY, 0);

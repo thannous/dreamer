@@ -87,16 +87,17 @@ async function readAtlasBlocks(path: string) {
   }
   const flat = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/g, '');
   return {
-    zones: { meaning: flat(doc.querySelector('#meaning')), lecture: flat(doc.querySelector('#lecture')), variations: flat(doc.querySelector('#variations')) },
+    zones: { meaning: flat(doc.querySelector('.atlas-lead')) + flat(doc.querySelector('#meaning .prose')),
+      lecture: flat(doc.querySelector('.reading-more')), variations: flat(doc.querySelector('#scenes')) },
     counts: {
-      opening: doc.querySelectorAll('#meaning .prose > p').length,
-      continuation: doc.querySelectorAll('#lecture .prose > p').length,
-      variations: doc.querySelectorAll('#variations .variation-card').length,
-      questions: doc.querySelectorAll('#questions .symbol-question-item').length,
-      faq: doc.querySelectorAll('#faq .symbol-faq-card').length,
+      opening: doc.querySelectorAll('#meaning .prose > p:not(.scene-links)').length,
+      continuation: doc.querySelectorAll('.reading-more > p').length,
+      variations: doc.querySelectorAll('#scenes .detail').length,
+      questions: doc.querySelectorAll('#questions li').length,
+      faq: doc.querySelectorAll('#faq .faq-row').length,
       faqSchema: Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))
         .map(node => JSON.parse(node.textContent!)).find(node => node['@type'] === 'FAQPage')?.mainEntity.length ?? 0,
-      thumbnails: doc.querySelectorAll('.atlas-scene-thumb').length,
+      thumbnails: doc.querySelectorAll('#scenes .mini[data-living-surface]').length,
     },
   };
 }
@@ -237,17 +238,14 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
       expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
       await app.screenshot('atlas-six-' + page.id + '-2560');
 
-      // Mouse on the second choice, then the arrow keys of the native radio group, round to the first.
-      const radios = screen.getByRole('radio');
-      const second = await browser.evaluate(() => document.querySelectorAll('.atlas-scene-label')[1].textContent!.trim());
-      await screen.getByText(second, { exact: true }).first().tap(); // the label precedes its variation card
-      await expect(radios.nth(1)).toBeChecked();
+      // Click a choice, navigate the expanded set, then wrap to the start.
+      const options = browser.locator('.choix');
+      await options.nth(1).tap();
       expectSixScene(await browser.evaluate(readSixScene), page.scenes[1]);
-      await radios.nth(1).press('ArrowDown');
-      await expect(radios.nth(2)).toBeChecked();
+      await options.nth(1).press('ArrowDown');
       expectSixScene(await browser.evaluate(readSixScene), page.scenes[2]);
-      await radios.nth(2).press('ArrowDown');
-      await expect(radios.nth(0)).toBeChecked();
+      await options.nth(2).press('End');
+      await browser.keyboard.press('ArrowDown');
       expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
     }
   });
@@ -260,10 +258,11 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
       await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
       await browser.emulateMedia({ reducedMotion: 'no-preference' });
       const config = await browser.evaluate(readAtlasSix).then(read => read.config);
-      expect(config?.surfaces.map(surface => surface.name).sort(), `${page.id}: every painting has its two effects`)
+      expect(config?.surfaces.map(surface => surface.name).filter(name => !name.startsWith('symbole-')).sort(), `${page.id}: every painting has its two effects`)
         .toEqual(['hero', 'plate', ...page.scenes.flatMap(scene => ['scene-' + scene, 'scene-' + scene + '-expanded'])].sort());
       // Explicit texture ids: on every painting, channel a is this page's own layer and channel b its own accent.
       for (const surface of config!.surfaces) {
+        if (surface.name.startsWith('symbole-')) continue; // Related paintings are checked by checkPackDocuments.
         for (const [scene, { layers }] of Object.entries(surface.scenes)) {
           expect(layers.map(layer => [layer.channel, mediaPathname(layer.src).replace(/-\d+-[0-9a-f]{12}\.\w+$/, '')]), `${page.id} ${surface.name} ${scene}`)
             .toEqual([['a', `/img/symbols/atlas-six-v2/${page.id}/layer`], ['b', `/img/symbols/atlas-six-v2/${page.id}/accent`]]);
@@ -286,14 +285,14 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
       // hero, scrolled away, rests.
       await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expectMovingPaintings(browser, page.id, ['plate'], 15_000);
-      await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
+      await browser.evaluate(() => { document.querySelectorAll('.choix')[1].scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expectMovingPaintings(browser, page.id, page.scenes.map(scene => 'scene-' + scene), 15_000);
       await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').state, surfaceNamed(all, 'hero').reasons])).toEqual(['paused', ['offscreen']]);
       expect((await browser.evaluate(readAtlasSix)).thumbsClear).toEqual([true, true, true]);
       await app.screenshot('atlas-six-' + page.id + '-scenes-1920');
 
       // No pause control (owner decision) on any painting or group of paintings.
-      expect(await browser.evaluate(() => document.querySelectorAll('.symbol-hero button, [data-living-surface] button, .atlas-scenes button, .slp-toggle').length)).toBe(0);
+      expect(await browser.evaluate(() => document.querySelectorAll('.symbol-hero button, [data-living-surface] button, .atlas-scenes button:not(.choix, .open-scenes), .slp-toggle').length)).toBe(0);
       expect(await screen.getByRole('button', { name: ATLAS_SIX_PAUSE }).count()).toBe(0);
       // Back at the top the hero runs again, and the thumbnails, now off screen, stop.
       expect(await browser.evaluate(scrollToY, 0)).toBe(0);
@@ -317,7 +316,7 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
       await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
       await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'hero')?.state)).toBe('running');
       expect(surfaceNamed(await browser.evaluate(readSurfaces, ['hero']), 'hero').channels).toEqual(['a', 'b']);
-      expect(await browser.evaluate(() => document.querySelectorAll('.atlas-decor, .atlas-scene-input').length)).toBe(4);
+      expect(await browser.evaluate(() => document.querySelectorAll('.atlas-decor, .choix .mini[data-living-surface]').length)).toBe(4);
       await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'plate')?.state)).toBe('running');
       expect(surfaceNamed(await browser.evaluate(readSurfaces, ['plate']), 'plate').opaque.every(count => count > 0)).toBe(true);
@@ -342,16 +341,13 @@ test('a scene thumbnail that failed before its effects start keeps its choice, a
   }, `[data-living-surface="${name}"]`);
   await expect.poll(() => thumb(broken).then(read => [read.failed, read.living]), { timeout: 15_000 }).toEqual([true, null]);
 
-  await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
+  await browser.evaluate(() => { document.querySelectorAll('.choix')[1].scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
   await expect.poll(() => thumb(broken).then(read => [read.living, read.stages]), { timeout: 15_000 }).toEqual(['off', 0]);
   await expect.poll(() => browser.evaluate(readMotionStates).then(all => page.scenes.slice(1).map(scene => surfaceNamed(all, 'scene-' + scene).state)), { timeout: 15_000 }).toEqual(['running', 'running']);
   // The choice still works from the keyboard and the mouse.
-  const radios = screen.getByRole('radio');
-  await radios.nth(0).press('ArrowDown');
-  await expect(radios.nth(1)).toBeChecked();
-  const first = await browser.evaluate(() => document.querySelectorAll('.atlas-scene-label')[0].textContent!.trim());
-  await screen.getByText(first, { exact: true }).first().tap();
-  await expect(radios.nth(0)).toBeChecked();
+  await browser.locator('.choix').nth(0).press('ArrowDown');
+  expectSixScene(await browser.evaluate(readSixScene), page.scenes[1]);
+  await browser.locator('.choix').nth(0).tap();
   expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
   await app.screenshot('atlas-six-' + page.id + '-broken-thumbnail-1920');
 });
@@ -441,7 +437,7 @@ test('phone readers reach the French atlas scenes below the fixed navigation', {
     expect(await browser.evaluate(scrollToY, 900)).toBe(900);
     await expect.poll(() => browser.evaluate(() => getComputedStyle(document.querySelector('#navbar')!).backgroundColor), { intervals: motionIntervals }).toMatch(/^rgba\(10, 5, 20, 0\.9\d*\)$/);
     // The thumbnails run below; the side illustration is neither shown nor fetched on a phone.
-    await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
+    await browser.evaluate(() => { document.querySelectorAll('.choix')[1].scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
     await expect.poll(() => browser.evaluate(readMotionStates).then(all => page.scenes.map(scene => surfaceNamed(all, 'scene-' + scene).state)), { timeout: 15_000, intervals: motionIntervals }).toEqual(['running', 'running', 'running']);
     expect(await browser.evaluate(() => [
       document.querySelector('[data-living-surface="plate"]')!.hasAttribute('data-living'),
@@ -449,16 +445,16 @@ test('phone readers reach the French atlas scenes below the fixed navigation', {
     ])).toEqual([false, 0]);
     expect(await browser.evaluate(scrollToY, 0)).toBe(0);
 
-    // Opened at #scenes, the scenes' title sits below the fixed navbar and section bar, and no pause
+    // Opened at #scenes, the scenes' title sits below the fixed navbar and no pause
     // control is mounted there.
     await app.open('/fr/symboles/' + page.slug + '.html#scenes');
     await expect.poll(() => browser.evaluate(() => {
-      const covers = ['#navbar', '.symbol-jump-nav'].map(selector => document.querySelector(selector)!.getBoundingClientRect())
+      const covers = ['#navbar'].map(selector => document.querySelector(selector)!.getBoundingClientRect())
         .filter(rect => rect.height > 0 && rect.bottom > 0).map(rect => rect.bottom);
       const below = Math.max(0, ...covers);
       const title = document.querySelector('#atlas-scenes-title')!.getBoundingClientRect();
       const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
-      return { title: title.top >= below && title.bottom <= innerHeight, hit: Boolean(hit && hit.closest('#atlas-scenes-title')), controls: document.querySelectorAll('.atlas-scenes button, .slp-toggle').length };
+      return { title: title.top >= below && title.bottom <= innerHeight, hit: Boolean(hit && hit.closest('#atlas-scenes-title')), controls: document.querySelectorAll('.atlas-scenes button:not(.choix, .open-scenes), .slp-toggle').length };
     }), { timeout: 15_000 }).toEqual({ title: true, hit: true, controls: 0 });
   }
 });

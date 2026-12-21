@@ -193,7 +193,7 @@
 #scenes,
 #questions,
 #faq,
-#associes,
+.reading-related,
 #meaning {
   scroll-margin-top: 5.7rem;
 }
@@ -304,7 +304,7 @@
     display: grid;
     grid-template-columns: minmax(19rem, 36%) minmax(0, 1fr);
     column-gap: clamp(1.8rem, 4vw, 5.3rem);
-    grid-template-rows: repeat(6, auto) 1fr;
+    grid-template-rows: repeat(var(--scene-count), auto) 1fr;
     align-items: start;
   }
   .choix {
@@ -313,7 +313,7 @@
   }
   .detail {
     grid-column: 2;
-    grid-row: 1/8;
+    grid-row: 1 / -1;
     padding: 0;
   }
   .paysage {
@@ -386,7 +386,7 @@
 #faq summary {
   scroll-margin-top: 6rem;
 }
-#associes .associes-liens {
+.reading-related .associes-liens {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 2rem;
@@ -406,22 +406,22 @@
 }
 .associes-liens .mini {
   flex: none;
-  width: 3.85rem;
-  height: 3.05rem;
+  width: 5.75rem;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 0.5rem;
 }
-#associes .credits {
+.reading-related .credits {
   margin-top: 2rem;
   font-size: 0.95rem;
 }
 @media (max-width: 1100px) {
-  #associes .associes-liens {
+  .reading-related .associes-liens {
     grid-template-columns: 1fr;
   }
 }
 @media (min-width: 851px) and (max-width: 1023px) {
-  #associes .symbol-h2,
+  .reading-related .symbol-h2,
   #faq .symbol-h2 {
     font-size: 1.9rem;
   }
@@ -584,44 +584,47 @@ html:has(#lecteur[open]) {
     border-bottom: 0;
   }
 }
-#associes .credits {
+.reading-related .credits {
   display: flex;
   align-items: center;
   gap: 0.45rem;
   flex-wrap: wrap;
 }
-#associes .credits a {
+.reading-related .credits a {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
 }
-#associes .associes-liens {
+.reading-related .associes-liens {
   column-gap: 1.75rem;
 }
-#garder-noctalia .atlas-keep-title {
+.atlas-keep .atlas-keep-title {
   margin: 0;
   text-wrap: balance;
 }
-#garder-noctalia .atlas-secondary {
+.atlas-keep .atlas-secondary {
   min-height: 42px;
 }
 @media (max-width: 460px) {
-  #garder-noctalia {
+  .atlas-keep {
     gap: 1.1rem;
   }
-  #garder-noctalia .store-pair {
+  .atlas-keep .store-pair {
     --badge-height: 39px;
     gap: 0.55rem;
   }
 }
 @media (max-width: 340px) {
-  #garder-noctalia .store-pair {
+  .atlas-keep .store-pair {
     --badge-height: 36px;
   }
 }
 [data-scene-reading] #scenes {
   grid-row: 2;
 }
+/* Avoid fetching supplemental landscape/portrait copies before the selected
+   reading is known. Without scripts, the texts and dedicated artwork remain. */
+#scenes:not(.ready) .scenery,
 #scenes:not(.ready) .open-scenes,
 .open-scenes[hidden],
 #lecteur:not([open]) {
@@ -963,7 +966,7 @@ html:has(#lecteur[open]) {
       translate3d(calc(var(--dx, 0) * var(--force) * 0.65), calc(var(--dy, 0) * var(--force) * 0.53), 0);
     transition: transform 0.65s cubic-bezier(0.15, 0.55, 0.18, 1);
   }
-  [data-plan][data-vivant]::after {
+  :is(.mini, .paysage)[data-vivant]::after {
     content: '';
     pointer-events: none;
     position: absolute;
@@ -982,7 +985,7 @@ html:has(#lecteur[open]) {
       opacity 0.55s,
       transform 0.52s cubic-bezier(0.15, 0.55, 0.18, 1);
   }
-  [data-plan][data-vivant][data-actif]::after {
+  :is(.mini, .paysage)[data-vivant][data-actif]::after {
     opacity: var(--eclat);
   }
   /* Tilt the whole painting without projecting its masked lights at different scales. */
@@ -1036,4 +1039,53 @@ html:has(#lecteur[open]) #scenes .detail:has(> .paysage:not(.place-reservee))::b
   html:has(#lecteur[open]) #scenes .detail:has(> .paysage:not(.place-reservee))::before {
     aspect-ratio: 16/9;
   }
+}
+
+/* Keep the longer local readings inside the meaning, close to the phrase they explain. */
+.reading-more summary {
+  display: inline-flex;
+  gap: .6rem;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  color: var(--oh-champagne-on);
+  font-weight: 500;
+  list-style: none;
+}
+.reading-more summary::-webkit-details-marker { display: none; }
+.reading-more[open] .vertical { display: none; }
+.reading-more p { margin: 1rem 0 0; max-width: 62ch; }
+.reading-more .atlas-method, .scene-context { font-size: .94rem; color: var(--oh-ivory-muted); }
+#meaning .first-thought {
+  display: block;
+  margin-bottom: .65rem;
+  color: var(--oh-ivory);
+  font-weight: 500;
+}
+.scene-links { line-height: 1.9; }
+.scene-links a { display: inline-block; max-width: 100%; }
+@media (max-width: 959px) {
+  /* The button already names this scene immediately above the image. */
+  .ready .detail .repeat-title { display: none; }
+  .ready .repeat-title + p { margin-top: 1rem; }
+}
+@media (max-width: 540px) {
+  .scene-links span { display: none; }
+  .scene-links a { display: block; width: fit-content; padding-block: .12rem; }
+}
+.scene-links span { margin-inline: .25em; color: var(--oh-ivory-muted); }
+.reading-guide, .reading-related .symbol-reading-card { margin-top: 1.6rem; }
+.reading-guide { display: inline-block; color: var(--oh-champagne-on); text-decoration: underline; }
+.reading-related .symbol-reading-card h3 { font-size: 1.35rem; line-height: 1.35; }
+.choix .scene-label, .reading-related a span, #lecteur h3, .recit summary,
+.titre-scenes .symbol-h2, .atlas-reading { overflow-wrap: anywhere; min-width: 0; }
+.choix svg { margin-left: auto; }
+.titre-scenes { flex-wrap: wrap; }
+@media (min-width: 960px) {
+  .ready .detail { align-self: start; position: sticky; top: 6rem; }
+}
+@media (max-width: 460px) {
+  .livre footer { gap: .45rem; }
+  .livre footer button { font-size: .9rem; padding-inline: .6rem; gap: .35rem; }
+  .titre-scenes .symbol-h2 { font-size: clamp(1.38rem, 5.7vw, 1.65rem); }
 }
