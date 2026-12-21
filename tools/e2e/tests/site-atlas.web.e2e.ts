@@ -124,24 +124,70 @@ test('French symbol readings keep natural titles when shared', async ({ app, bro
 test('French symbol readings keep the Christmas variations and FAQ in a shorter entry', async ({ app, browser }) => {
   await app.open('/fr/symboles/noel.html');
   const reading = await browser.evaluate(() => {
-    const paragraphs = Array.from(document.querySelectorAll('#lecture .prose > p:not(.atlas-method)'));
-    const faq = Array.from(document.querySelectorAll('#faq .symbol-faq-card p'), node => node.textContent!.trim());
+    const paragraphs = Array.from(document.querySelectorAll('#meaning .prose > p'));
+    const faq = Array.from(document.querySelectorAll('#faq .answer p'), node => node.textContent!.trim());
     const schema = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
       .map(node => JSON.parse(node.textContent!)).find(node => node['@type'] === 'FAQPage');
     return {
       paragraphs: paragraphs.map(node => node.textContent!.trim().split(/\s+/).length),
-      variations: document.querySelectorAll('#variations .variation-card').length,
+      variations: document.querySelectorAll('#scenes .detail .sens-scene').length,
       faq,
       answers: schema.mainEntity.map((item: { acceptedAnswer: { text: string } }) => item.acceptedAnswer.text),
       text: document.querySelector('main')!.textContent!.replace(/\s+/g, ' '),
+      prompts: Array.from(document.querySelectorAll('#questions li'), item => item.textContent!.replace(/\s+/g, ' ')),
+      invitations: Array.from(document.querySelectorAll('article .atlas-keep'), item => item.id),
+      related: Array.from(document.querySelectorAll('#associes .associes-liens a'), link => link.getAttribute('href')),
     };
   });
-  expect(reading.paragraphs.length).toBeGreaterThan(1);
+  expect(reading.paragraphs.length).toBe(3);
   expect(Math.max(...reading.paragraphs)).toBeLessThan(60);
   expect(reading.variations).toBe(6);
   expect(reading.faq.length).toBe(4);
   expect(reading.faq).toEqual(reading.answers);
   expect(reading.text).not.toMatch(/pas une règle|pas des prédictions|ne prédit|pas un sens universel/i);
+  expect(reading.invitations).toEqual(['garder-noctalia']);
+  expect(reading.prompts.length).toBe(3);
+  expect(reading.prompts[2]).toBe('Quelle émotion m’est restée au réveil ?');
+  expect(reading.related).toEqual(['cadeau', 'repas-de-famille', 'fete', 'neige', 'defunt'].map(slug => '/fr/symboles/' + slug));
+});
+
+test('Christmas readers return to their sentence or FAQ without changing the selected scene', async ({ app, browser, screen }) => {
+  for (const width of [1440, 390]) {
+    await browser.setViewport({ width, height: 900 });
+    await app.open('/fr/symboles/noel.html#scene-pere-noel');
+    if (width === 1440) await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
+    await expect(browser.locator('#texte-4')).toBeVisible();
+    const order = await browser.evaluate(() => Array.from(document.querySelectorAll('article section'), node => node.id));
+    expect(order).toEqual(width === 390 ? ['meaning','scenes','questions','faq','associes'] : ['meaning','questions','scenes','faq','associes']);
+    for (const selector of ['#meaning a[href="#scene-sapin"]', '#faq a[href="#scene-seul"]']) {
+      if (selector.startsWith('#faq')) await browser.locator('#faq details:first-child summary').tap();
+      await browser.evaluate(async (s: string) => {
+        const link = document.querySelector(s)!;
+        const row = link.closest('details');
+        if (row) await Promise.all(row.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})));
+        link.scrollIntoView({ block: 'center', behavior: 'instant' });
+        return scrollY;
+      }, selector);
+      const state = () => browser.evaluate(() => [scrollY, location.hash, document.querySelector('.choix[aria-expanded=true]')?.id ?? null]);
+      const before = await state();
+      await browser.locator(selector).tap();
+      const label = selector.startsWith('#faq') ? 'Passer Noël seul' : 'Un sapin de Noël décoré';
+      await expect(screen.getByRole('dialog', { name: label })).toBeVisible();
+      await expect(browser.locator('#lecteur .nom-scene')).toHaveText(label);
+      await expect(browser.locator('#lecteur footer')).toBeHidden();
+      await expect(browser.locator('#lecteur .sens-scene > p:not(.nom-scene)')).toHaveCount(2);
+      await screen.getByRole('button', { name: 'Fermer', exact: true }).tap();
+      await expect.poll(() => browser.evaluate((s: string) => document.querySelector(s) === document.activeElement, selector)).toBe(true);
+      expect(await state()).toEqual(before);
+      if (selector.startsWith('#faq')) await browser.locator('#faq details[open] summary').tap();
+    }
+    await browser.locator('.open-scenes').tap();
+    await expect(browser.locator('#lecteur .nom-scene')).toHaveText('Le père Noël');
+    await browser.locator('#lecteur .suivante').tap();
+    await expect(browser.locator('#lecteur .nom-scene')).toHaveText('Passer Noël seul');
+    await browser.locator('#lecteur .fermer').tap();
+    await expect(browser.locator('#texte-5')).toBeVisible();
+  }
 });
 
 // Two balanced groups keep the two longest journeys runnable in parallel.
@@ -357,6 +403,11 @@ test('the depth relief takes over a pack hero and its opened scene, and hands th
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => Promise.all([relief(scene), relief('.symbol-hero')]), { timeout: 15_000 })
     .toEqual([{ state: 'reduced', shown: false, living: 'visible' }, { state: 'reduced', shown: false, living: 'visible' }]);
+  // Mount the lazy paintings at the end of the page with reduced motion already enabled.
+  await browser.evaluate(() => {
+    document.querySelector('#associes')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return scrollY;
+  });
   await expectReducedSurfaces(browser);
 });
 

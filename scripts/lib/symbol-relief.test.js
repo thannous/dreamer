@@ -35,6 +35,20 @@ it('gives every relief page a pack, its maps and both framings', () => {
     for (const scene of Object.keys(files.scenes)) expect(pilots[id].scenes.map((entry) => entry.id)).toContain(scene);
     used.push(...Object.values(files.scenes));
   }
+  // The French reading also animates three borrowed scenes and five related symbols.
+  const readings = require('../../docs-src/config/symbol-scene-readings.json');
+  for (const [id, locales] of Object.entries(readings)) {
+    expect(settings[id]).toBeDefined();
+    for (const { scenes, related } of Object.values(locales)) {
+      for (const { cover, role } of scenes) {
+        expect(packs[cover][role]).toBeDefined();
+        if (cover !== id) used.push(cover + '-' + role + '.png');
+      }
+      for (const { symbol } of related) {
+        if (!used.includes(symbol + '-hero.png')) used.push(symbol + '-hero.png');
+      }
+    }
+  }
   expect(fs.readdirSync(maps).sort()).toEqual(used.sort());
 });
 
