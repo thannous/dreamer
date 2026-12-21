@@ -611,13 +611,8 @@ html:has(#lecteur[open]) {
     gap: 1.1rem;
   }
   .atlas-keep .store-pair {
-    --badge-height: 39px;
+    --badge-height: 40px;
     gap: 0.55rem;
-  }
-}
-@media (max-width: 340px) {
-  .atlas-keep .store-pair {
-    --badge-height: 36px;
   }
 }
 [data-scene-reading] #scenes {
