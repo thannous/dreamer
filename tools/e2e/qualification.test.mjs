@@ -9,10 +9,23 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { groupPacks, packInputs, packReference, unchangedPacks, verifyPackReceipts } from './site-pack-profile.ts';
+import { editorialLayout, groupPacks, packInputs, packReference, unchangedPacks, verifyPackReceipts } from './site-pack-profile.ts';
 import { SDK_PINS, digest, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
-test('only identical six-language symbol packs share template interactions', () => {
+test('only plain paragraph edits and current stamps on known assets share the rendered layout', () => {
+  const version = '20261220-081500';
+  const markup = '<link href="/css/symbol.css?v=' + version + '"><h1>Moon</h1><p>First</p><p class="atlas-scene-excerpt">A reading</p>';
+  const before = editorialLayout(markup, version);
+  const next = '20261220-102000';
+  assert.equal(editorialLayout(markup.replace(version, next).replace('First', 'Edited').replace('A reading', 'New text'), next), before);
+  for (const [from, to] of [[version, next], ['First', ''], ['First', 'x'.repeat(32)], ['First', '<b>First</b>'],
+    ['Moon', 'Sun'], ['symbol.css', 'other.css'], ['atlas-scene-excerpt', 'new-class']]) {
+    assert.notEqual(editorialLayout(markup.replace(from, to), version), before);
+  }
+  assert.notEqual(editorialLayout('<script>"<p>a</p>"</script>', version), editorialLayout('<script>"<p>b</p>"</script>', version));
+});
+
+test('only matching six-language symbol packs share template interactions', () => {
   const symbols = ['first', 'second'].map(id => ({
     id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
   }));

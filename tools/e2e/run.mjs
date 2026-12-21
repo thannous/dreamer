@@ -10,7 +10,7 @@ import { normalizeAvdName, appInputs, nativeInputs, binaryInputs, releaseMetadat
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { personaContracts } from './persona-contract.mjs';
 import { seedDurations, keepDurations } from './duration-history.mjs';
-import { verifyPackReceipts } from './site-pack-profile.ts';
+import { packLayouts, verifyPackReceipts } from './site-pack-profile.ts';
 import { readNativeBackendState } from './native-backend-state.ts';
 import { acquireNativeBackendRunLock, releaseNativeBackendRunLock } from './native-backend-lock.mjs';
 import { personaModels, personaEnvironment } from './persona-models.mjs';
@@ -458,6 +458,13 @@ function collectCampaign() {
     writeOnce(join(output, 'campaign-incomplete.json'), { schemaVersion: 1, campaignId, revision: sourceBefore.revision, qualified: false, diagnostics });
     throw new Error('CAMPAIGN_INCOMPLETE');
   }
+  const release = env.VERIFY_LOCAL_SITE_RELEASE;
+  if (siteShards && release) {
+    if (digest(JSON.stringify(sourceBefore.servedOutputs)) !== readFileSync(join(release, 'docs.sha256'), 'utf8'))
+      throw new Error('The browser campaign did not exercise the structurally checked site.');
+    const { retainStage } = createRequire(import.meta.url)('../../scripts/lib/site-release.js');
+    retainStage(env.VERIFY_LOCAL_ROOT, join(release, 'public'), readFileSync(join(release, 'staging.sha256'), 'utf8'));
+  }
   writeOnce(join(output, 'campaign.json'), { campaignId, revision: sourceBefore.revision, ...aggregate });
 }
 // The last report of a run with no selection, and e2e's timings history beside it
@@ -631,6 +638,7 @@ try {
   if (product === 'site' && command !== 'list' && !existsSync(join(root, 'docs/en/index.html')))
     throw new Error('Build the generated site with npm run docs:build before running.');
   const diffSha256 = await trackedDiffSha256(root, env);
+  if (product === 'site') sourceBefore.layouts = packLayouts(sourceBefore);
   writeOnce(join(output, 'source-start.json'), sourceBefore);
   writeOnce(join(output, 'evidence.json'), {
     startedAt: new Date(startedAt).toISOString(), product, platform, device: env.E2E_DEVICE ?? null, deviceIdentity, bundle, binary,

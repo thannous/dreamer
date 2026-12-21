@@ -14,21 +14,7 @@ const {
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-function pad(number) {
-  return String(number).padStart(2, '0');
-}
-
-function generateReleaseVersion(date = new Date()) {
-  return [
-    date.getFullYear(),
-    pad(date.getMonth() + 1),
-    pad(date.getDate()),
-    '-',
-    pad(date.getHours()),
-    pad(date.getMinutes()),
-    pad(date.getSeconds()),
-  ].join('');
-}
+const { generateReleaseVersion } = require('./lib/site-release');
 
 function parseArgs(argv) {
   return {
@@ -150,6 +136,9 @@ function runChecksInDirectory(targetDir, releaseVersion, options, label) {
   const env = {
     ...process.env,
     DOCS_BUILD_VERSION: releaseVersion,
+    VERIFY_LOCAL_COMMON_DIR: String(run('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+      { stdio: 'pipe' }).stdout).trim(),
+    VERIFY_LOCAL_SITE_RELEASE: '',
   };
 
   console.log(`\n[docs-release-check] ${label}: build`);
@@ -157,9 +146,6 @@ function runChecksInDirectory(targetDir, releaseVersion, options, label) {
 
   console.log(`\n[docs-release-check] ${label}: structural checks`);
   run('npm', ['run', 'docs:check'], { cwd: targetDir, env });
-
-  console.log(`\n[docs-release-check] ${label}: clean deploy surface`);
-  run('node', ['scripts/check-docs-deploy-surface.js'], { cwd: targetDir, env });
 
   if (!options.skipExternal) {
     console.log(`\n[docs-release-check] ${label}: external links`);

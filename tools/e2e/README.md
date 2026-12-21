@@ -369,8 +369,11 @@ step lists tests and validates evidence without requesting the heavy lock
 or another PR turn. It can overlap another job's CPU and disk use. The
 verifier still waits for collection and rejects a failed or interrupted run.
 
-The local site release check limits each shard to four workers on macOS
-to reduce rendering contention. Standalone runs (including manual
+On an isolated Mac with at least 16 cores, 64 GiB and spare capacity, a
+site release can run two shards under one exclusive fleet lock with three
+workers each. Both finish before the next pair. A failed or missing receipt
+blocks collection. With pressure or `VERIFY_LOCAL_SERIAL=1`, automatic Mac
+budgets use one shard at a time with up to four workers on large machines. Standalone runs (including manual
 `--shard`) still default to half the logical cores, up to eight.
 CI defaults to one. Set `E2E_WORKERS` to compare budgets.
 Every site journey gets an isolated browser context, even within one
@@ -380,8 +383,8 @@ source and generated assets, and the complete unfiltered SDK inventory.
 A missing, repeated, failed or skipped case prevents a passing verdict.
 Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
 
-The dictionary has 239 entries plus the tiger, which has its own journey.
-Every run of the complete site checks all 1,434 generated documents for
+The dictionary has 259 entries plus the tiger, which has its own journey.
+Every run of the complete site checks all 1,554 generated documents for
 those entries. It checks each canonical URL, title, interpretation, three
 readings, artwork configuration and app or guide destinations locally.
 It never signs in or visits the store. A missing entry or duplicate URL
@@ -398,15 +401,18 @@ phone. The historical illustration lots check their six sets of names and
 routes and exercise a rotating language sample alongside French. The boat
 also keeps its English visit and the German masked highlights at 14 seconds.
 
-New or changed entries get their own browser visits. A changed common
-input restores all visits. A plain SDK list without a site snapshot shows
+New paths, changed markup, long unbroken words and changes outside the
+selected prose paragraphs get their own browser visits. Plain text in simple
+paragraphs, leads and scene excerpts can share a visit. Only the current build
+stamp on the five known stylesheets and scripts is normalized. Their actual
+bytes and every other shared input still invalidate all visits on change. A plain SDK list without a site snapshot shows
 the conservative full inventory. The release collector lists against the
 same generated site as the four shards. Each shard retains a hashed
 `symbol-pages-<id>.json` per completed group with the visited entry and the
 paths actually checked. Collection matches them to the browser visits and
 all six generated paths per catalogue entry, refusing omissions, duplicates
 and missing file hashes. Detached checks
-cannot detect an isolated rendering problem on an unchanged page.
+cannot detect a rendering problem specific to an individual text edit.
 A direct `--grep` restores individual visits for selection by name.
 Use `E2E_SITE_ALL_LOCALES=1` for exhaustive rendering.
 

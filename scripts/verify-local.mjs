@@ -55,9 +55,9 @@
 // GIT_* variables of a hook nor the variables that narrow what a check runs
 // (SCOPE_ENV, plus the config's stripEnv). In a PR, a `when` check runs only
 // if its paths changed since origin/<main>, or the --base (a docs-only PR skips
-// typecheck in a fresh clone). A release runs every check, `when` ones included: on the main
+// typecheck in a fresh clone). A release runs every shared check, including ones with `when`: on the main
 // commit nothing changed since origin/<main>, and a release proves the
-// delivered commit, not a diff (releaseAlways is implied). In `when`, `inputs`
+// delivered commit. App-only siteWhen exceptions keep the PR scope. In `when`, `inputs`
 // and `exclude`, a glob starting with `!` takes files back; the last glob that
 // matches a file decides, as in .gitignore.
 //
@@ -222,6 +222,7 @@ export function normaliseConfig(raw) {
       exclude: check.exclude ?? [],
       when: check.when ?? null,
       releaseAlways: Boolean(check.releaseAlways),
+      siteWhen: check.siteWhen === true,
       targets: check.targets ?? null,
       perCommit: Boolean(check.perCommit),
       perBase: Boolean(check.perBase),
@@ -1442,7 +1443,18 @@ function collectSite({ cwd, env, log, platform = process.platform, execute = spa
   return stepResult(result, started, log);
 }
 
-// Each shard yields to queued PRs and takes the machine lock. The campaign
+// Two groups of three have their own free ports and evidence, but share
+// one exclusive reservation. Keep single-shard admission under pressure, in
+// CI, for pinned workers/ports or without the large isolated Mac profile.
+function sitePairReady(check, options, env, index, lane) {
+  if (lane !== 'site' || check.e2eShards !== 4 || check.env?.E2E_WORKERS !== '4'
+      || index % 2 !== 1 || !hasFlock(env)) return false;
+  return spawnSync(process.execPath, ['-e', MAC_PROBE, 'site'], {
+    cwd: options.cwd, env, stdio: 'ignore', timeout: 2500,
+  }).status === 0;
+}
+
+// Each group yields to queued PRs and takes the machine lock. The campaign
 // still needs its own successful collection before it can earn one proof.
 export function runSerial(check, options, giveWay, execute = runShell) {
   if (directRuntime(check, options)) return checkRuntime(options);
@@ -1457,6 +1469,19 @@ export function runSerial(check, options, giveWay, execute = runShell) {
   for (let i = 1; i <= count; i++) {
     const command = check.command + ' -- run --shard ' + i + '/' + count;
     const lane = check.name === 'testerarmy-site' ? macLane(command, options.cwd, env, options.platform ?? process.platform) : null;
+    if ((options.pairReady ?? sitePairReady)(check, options, env, i, lane)) {
+      giveWay(options.cwd);
+      options.log(PREFIX + ' site shards ' + i + ' and ' + (i + 1) + ': 3 workers each, one exclusive lock.');
+      const started = Date.now();
+      const runs = runParallel([i, i + 1].map(n => ({
+        name: 'site-' + n, command: check.command + ' -- run --shard ' + n + '/4', env: { E2E_WORKERS: '3' },
+      })), { ...options, tmp: env.TMPDIR, fixedEnv: {}, env, execute });
+      durationMs += Date.now() - started;
+      const failure = runs.find(run => run.status !== 0 || run.killed);
+      if (failure) return { ...failure, status: failure.status || 1, durationMs };
+      i++;
+      continue;
+    }
     giveWay(options.cwd, lane);
     const result = execute(command, { ...options, env });
     durationMs += result.durationMs;
@@ -1821,13 +1846,17 @@ function selectChecks(config, kind, targets) {
 
 /**
  * What a run does with a check, decided before anything runs: out of scope (a
- * PR that changes none of its `when` paths; a release runs every check),
+ * PR or opted-in app check that changes none of its `when` paths),
  * reused (a PR whose identical inputs passed already, on any tree), external
  * or unavailable (its probe fails here), or run. --plan prints these.
  */
-function decideCheck(check, fingerprint, { kind, scope, base, reuse, open, probe, external }) {
+function decideCheck(check, fingerprint, { kind, scope, base, reuse, open, probe, external, targets }) {
   // Without a known base the changed files are unknown: nothing is out of scope.
-  if (check.when && kind === 'pr' && scope && !scope.files.some((file) => matchesAny(file, check.when))) {
+  // Only explicitly app-specific checks can keep their PR scope on a site-only
+  // release. Unknown bases, mixed targets and outstanding failures run in full.
+  const scopedSite = kind === 'release' && targets.length === 1 && targets[0] === 'site'
+    && check.siteWhen && !open.has(check.name);
+  if (check.when && (kind === 'pr' || scopedSite) && scope && !scope.files.some((file) => matchesAny(file, check.when))) {
     return { action: 'skipped', reason: `no change in its paths since ${base.ref}` };
   }
   const reusedFrom = open.has(check.name) ? null : reuse(fingerprint);
@@ -2223,12 +2252,20 @@ async function runVerify(kind, argv = [], {
   // verifier reads prior proofs. Its answer still enters every fingerprint.
   const packageManager = packageManagerOf(git, sha, config, env, shell);
   const base = resolveBase(git, config, options.base);
-  const scope = changedFiles(git, base, sha);
+  // At the published tip, diffing master against itself would hide a mixed
+  // app + site merge. Use the delivered change, including the first parent's
+  // tree in perBase fingerprints. No parent means no path-based exclusions.
+  const delivered = kind === 'release' && targets.length === 1 && targets[0] === 'site'
+    && base.sha === sha && config.checks.some(check => check.siteWhen);
+  const scopeBase = delivered ? {
+    ref: sha.slice(0, 12) + '^1', sha: git(['rev-parse', '--verify', '--quiet', sha + '^1'], { allowFailure: true }),
+  } : base;
+  const scope = changedFiles(git, scopeBase, sha);
   if (base.stacked && !scope) throw new UsageError(`--base ${base.ref}: no merge base with ${sha}.`);
   // What a perBase check's diff depends on: the tree of the merge base.
   const baseTree = scope ? git(['rev-parse', `${scope.mergeBase}^{tree}`]) : null;
   // The checks that diff use the engine's merge base, not origin/<main>.
-  const scopeEnv = { VERIFY_LOCAL_BASE_TREE: baseTree ?? '' };
+  const scopeEnv = { VERIFY_LOCAL_SITE_RELEASE: '', VERIFY_LOCAL_BASE_TREE: baseTree ?? '' };
   if (scope) scopeEnv.VERIFY_LOCAL_MERGE_BASE = scope.mergeBase;
   const files = listTreeFiles(git, sha);
   // A release reuses nothing: every release check runs on the delivered commit.
@@ -2279,7 +2316,7 @@ async function runVerify(kind, argv = [], {
     const fingerprint = checkFingerprint({ check, files, tree, sha, environment, baseTree });
     const entry = { name: check.name, command: check.command, fingerprint, specialised: check.specialised };
     if (check.targets) entry.targets = check.targets;
-    return [check.name, { entry, decision: decideCheck(check, fingerprint, { kind, scope, base, reuse, open, probe, external: options.external }) }];
+    return [check.name, { entry, decision: decideCheck(check, fingerprint, { kind, scope, base: scopeBase, reuse, open, probe, targets, external: options.external }) }];
   }));
   if (options.plan) return planRun({ kind, sha, tree, base, scope, selected, decisions, durations: pastDurations(commonDir), json: options.json, log: report });
 
@@ -2385,16 +2422,28 @@ async function runVerify(kind, argv = [], {
         pending.push({ check, entry: resultEntry });
         continue;
       }
+      const siteRelease = kind === 'release' && targets.includes('site')
+        && ['site', 'testerarmy-site'].includes(check.name) ? path.join(worktree.tmp, 'site-release') : '';
       const run = runSerial(check, {
         cwd: worktree.dir,
         env: {
           ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree,
+          VERIFY_LOCAL_SITE_RELEASE: siteRelease,
           // A forced run or an open check must also bypass the journey-level lookup.
           VERIFY_LOCAL_FORCE: options.force || open.has(check.name) ? '1' : '0',
         },
         log,
         shell,
       }, giveWay, runStep);
+      if (run.status === 0 && siteRelease && check.name === 'testerarmy-site') {
+        const receipt = path.join(siteRelease, 'staging.sha256');
+        const digest = existsSync(receipt) && readFileSync(receipt, 'utf8');
+        if (/^[0-9a-f]{64}$/.test(digest)) entry.siteArtifact = digest;
+        else {
+          log(PREFIX + ' missing or invalid site artifact receipt.');
+          run.status = 1;
+        }
+      }
       const passed = run.status === 0;
       results.push({ ...entry, result: passed ? 'passed' : 'failed', durationMs: run.durationMs, ...(run.killed ? { reason: `killed (${run.killed})` } : {}) });
       log(`${PREFIX} ${check.name}: ${passed ? 'passed' : `failed (exit ${run.status})`} in ${Math.round(run.durationMs / 1000)} s.`);
