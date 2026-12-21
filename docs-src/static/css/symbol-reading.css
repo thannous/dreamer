@@ -233,7 +233,8 @@
   flex: none;
   width: clamp(4.4rem, 6.1vw, 5.75rem);
   height: auto;
-  aspect-ratio: 1.5;
+  /* The scene lights are registered to the full painting, including the edges. */
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 0.55rem;
 }
