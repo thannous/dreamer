@@ -62,6 +62,16 @@ describe('landing page bootstrap', () => {
     expect(window.__EXP_TIER__).toBe(expected);
   });
 
+  it('only exposes complete, existing intro files to crawlers', () => {
+    const urls = renderTierInlineScript().match(/\/video\/intro\/[^'"\s]+/g);
+    expect(urls).toHaveLength(4);
+    for (const url of urls) {
+      expect(url).toMatch(/^\/video\/intro\/noctalia-intro-(1280|540x960)\.(webm|mp4)$/);
+      expect(require('node:fs').existsSync(require('node:path').join(__dirname, '../../docs-src/static', url))).toBe(true);
+    }
+    expect(new Set(urls).size).toBe(4);
+  });
+
   it('warms a muted inline video and releases unused media if enhancement never loads', () => {
     const s = boot();
     expect(s.window.__expIntroVideo).toBe(s.video);

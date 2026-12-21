@@ -86,13 +86,16 @@ function renderTierInlineScript() {
     // Portrait screens get the portrait cut: same framing as the landscape
     // master under object-fit: cover, more pixels on phones, ~40% fewer bytes.
     // experience.js picks the same variant with the same media query.
-    "          var introVariant = window.matchMedia && window.matchMedia('(orientation: portrait)').matches ? '540x960' : '1280';",
+    // Keep literal URLs complete. Crawlers can discover a quoted path before JS concatenates it.
+    "          var introSources = window.matchMedia && window.matchMedia('(orientation: portrait)').matches",
+    "            ? { webm: '/video/intro/noctalia-intro-540x960.webm', mp4: '/video/intro/noctalia-intro-540x960.mp4' }",
+    "            : { webm: '/video/intro/noctalia-intro-1280.webm', mp4: '/video/intro/noctalia-intro-1280.mp4' };",
     "          var intro = document.createElement('video');",
     '          intro.muted = true; intro.defaultMuted = true; intro.playsInline = true;',
     "          intro.preload = 'auto';",
     "          ['webm', 'mp4'].forEach(function (extension) {",
     "            var source = document.createElement('source');",
-    "            source.src = '/video/intro/noctalia-intro-' + introVariant + '.' + extension;",
+    "            source.src = introSources[extension];",
     "            source.type = extension === 'webm' ? 'video/webm; codecs=\"vp9\"' : 'video/mp4';",
     '            intro.appendChild(source);',
     '          });',
