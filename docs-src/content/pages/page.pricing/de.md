@@ -23,13 +23,13 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-de-1200x630.jpg",
   "twitterImageAlt": "Tarife und Preise des Noctalia Traumtagebuchs",
   "publishedTime": "2026-07-31T00:00:00+02:00",
-  "modifiedTime": "2026-12-17T00:00:00+01:00",
+  "modifiedTime": "2026-12-20T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Noctalia Tarife und Preise\",\"description\":\"Vergleiche Träumer und Noctalia Plus auf iPhone und Android. Erfahre, welche Funktionen kostenlos sind, wo du den Preis findest und wie du dein Abo verwaltest.\",\"url\":\"https://noctalia.app/de/preise\",\"inLanguage\":\"de\",\"datePublished\":\"2026-07-31T00:00:00+02:00\",\"dateModified\":\"2026-12-17T00:00:00+01:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Noctalia Tarife und Preise\",\"description\":\"Vergleiche Träumer und Noctalia Plus auf iPhone und Android. Erfahre, welche Funktionen kostenlos sind, wo du den Preis findest und wie du dein Abo verwaltest.\",\"url\":\"https://noctalia.app/de/preise\",\"inLanguage\":\"de\",\"datePublished\":\"2026-07-31T00:00:00+02:00\",\"dateModified\":\"2026-12-20T00:00:00+01:00\"}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Startseite\",\"item\":\"https://noctalia.app/de/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Preise\",\"item\":\"https://noctalia.app/de/preise\"}]}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"operatingSystem\":[\"Android\",\"iOS\"],\"applicationCategory\":\"LifestyleApplication\",\"downloadUrl\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"description\":\"Der Download im App Store und bei Google Play ist kostenlos. Noctalia Plus ist ein optionales Abo.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}",
     "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Kann ich Noctalia kostenlos nutzen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Mit einem Träumer-Konto kannst du beliebig viele Träume festhalten und jeden Monat drei davon mit jeweils einem Bild analysieren.\"}},{\"@type\":\"Question\",\"name\":\"Wie viel kostet Noctalia Plus?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Du siehst den Preis für dein Land vor der Kaufbestätigung im App Store oder bei Google Play. Durch die Installation schließt du kein Abo ab.\"}},{\"@type\":\"Question\",\"name\":\"Gibt es monatliche und jährliche Abos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Es kann Monats- oder Jahresabos geben. Der Store zeigt dir, welche Laufzeiten und Probeangebote für dein Konto verfügbar sind.\"}},{\"@type\":\"Question\",\"name\":\"Wo kann ich ein Abo verwalten oder kündigen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Öffne die Abos in dem Apple- oder Google Play-Konto, mit dem du Plus gekauft hast. Wähle Noctalia, um die Verlängerung zu prüfen oder zu kündigen.\"}}]}"
@@ -38,8 +38,8 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Noctalia Tarife und Preise</h1>
-<p class="text-sm text-purple-300/70 mb-6">Aktualisiert am 17. Dezember 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Führe dein Traumtagebuch kostenlos auf dem iPhone oder auf Android. Träumer enthält drei Analysen pro Monat. Mit Plus kannst du weitere Träume analysieren und eine Zusammenfassung erhalten.</p>
+<p class="text-sm text-purple-300/70 mb-6">Aktualisiert am 20. Dezember 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Führe dein Traumtagebuch kostenlos auf dem iPhone oder auf Android. Träumer enthält drei Analysen pro Monat. Mit Plus kannst du weitere Träume analysieren und deine Gespräche zusammenfassen lassen.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="plan-grid">
@@ -59,12 +59,16 @@
       <h2>Noctalia Plus</h2>
       <p class="plan-price"><a href="#price">Preis in der App</a></p>
       <ul class="plan-list">
-      <li>Alle Funktionen von Träumer</li>
-      <li>Traumanalysen ohne monatliches Limit</li>
-      <li>Bis zu 10 Analysen und 10 Illustrationen pro 24 Stunden</li>
-      <li>Bis zu 100 Folgenachrichten pro Traum</li>
-      <li>Eine Zusammenfassung eures Gesprächs über den Traum mit den wichtigsten Gefühlen und einer Frage für den Tag</li>
-    </ul>
+        <li>Alle Funktionen von Träumer</li>
+        <li>Traumanalysen ohne monatliches Limit</li>
+        <li>Bis zu 10 Analysen und 10 Illustrationen pro 24 Stunden</li>
+        <li><a href="#plus-chat-limit" aria-details="plus-fair-use">Unbegrenzter Chat<sup>*</sup></a></li>
+        <li>Eine Zusammenfassung eures Gesprächs über den Traum mit den wichtigsten Gefühlen und einer Frage für den Tag</li>
+      </ul>
+      <details class="plan-question group" id="plus-fair-use">
+        <summary class="flex items-center gap-2">* Bei fairer Nutzung <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 group-open:rotate-180" aria-hidden="true"></i></summary>
+        <p id="plus-chat-limit">Bis zu 100 Folgenachrichten pro Traum.</p>
+      </details>
     </div>
   </section>
 
@@ -86,7 +90,7 @@
         <tr><th scope="row">Traumanalyse</th><td data-label="Träumer (kostenlos)">3 pro Monat</td><td data-label="Noctalia Plus">Ohne monatliches Limit</td></tr>
         <tr><th scope="row">Traumbild</th><td data-label="Träumer (kostenlos)">Eines zu jeder Analyse</td><td data-label="Noctalia Plus">Eines zu jeder Analyse</td></tr>
         <tr><th scope="row">Geführte Erkundungen</th><td data-label="Träumer (kostenlos)">Ohne monatliches Limit</td><td data-label="Noctalia Plus">Ohne monatliches Limit</td></tr>
-        <tr><th scope="row">Folgenachrichten</th><td data-label="Träumer (kostenlos)">Bis zu 10 pro analysiertem Traum</td><td data-label="Noctalia Plus">Bis zu 100 pro Traum</td></tr>
+        <tr><th scope="row">Folgenachrichten</th><td data-label="Träumer (kostenlos)">Bis zu 10 pro analysiertem Traum</td><td data-label="Noctalia Plus"><a href="#plus-chat-limit" aria-details="plus-fair-use">Unbegrenzter Chat<sup>*</sup></a></td></tr>
         <tr><th scope="row">Gesprächszusammenfassung und eine Frage für den Tag</th><td data-label="Träumer (kostenlos)">Nicht enthalten</td><td data-label="Noctalia Plus">Enthalten</td></tr>
         <tr><th scope="row">Traumtagebuch</th><td data-label="Träumer (kostenlos)">Gespeichert, jederzeit nachlesbar</td><td data-label="Noctalia Plus">Gespeichert, jederzeit nachlesbar</td></tr>
         <tr><th scope="row">Bezahlung</th><td data-label="Träumer (kostenlos)">Keine</td><td data-label="Noctalia Plus">Je nach Kauf über den App Store oder Google Play</td></tr>
@@ -114,10 +118,10 @@
     <p>Im Store siehst du, wann dein Plus-Zugang endet. Wenn du dein Konto behältst, gilt ab diesem Datum wieder der Tarif Träumer.</p>
     <ul class="list-disc pl-5 space-y-2 mt-3">
       <li>Deine Träume, ihre Analysen und Bilder bleiben im Tagebuch.</li>
-      <li>Frühere Gespräche bleiben lesbar, auch 360°-Synthesen.</li>
+      <li>Du kannst frühere Gespräche und ihre Zusammenfassungen weiterhin lesen.</li>
       <li>Neue Analysen zählen zu den 3 pro Monat.</li>
       <li>Das Limit von 10 Folgenachrichten gilt für jeden analysierten Traum, auch für Träume, die du mit Plus begonnen hast.</li>
-      <li>Für eine neue 360°-Synthese brauchst du wieder Plus.</li>
+      <li>Für eine neue Zusammenfassung brauchst du wieder Plus.</li>
     </ul>
     <p class="mt-4">Du kannst Plus später über den Abo-Bildschirm in der App wieder abschließen.</p>
   </section>

@@ -5,7 +5,7 @@
   "lang": "en",
   "slug": "dream-content-methodology",
   "title": "Dream Symbol Index and Editorial Methodology | Noctalia",
-  "description": "Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.",
+  "description": "Noctalia’s dictionary covers {symbolCount} symbols in {symbolLanguageCount} languages. See how entries are counted and download the December 12, 2026 CSV with 240 symbols.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
@@ -14,38 +14,44 @@
   "mainClass": "pt-32 pb-20 px-6 max-w-5xl mx-auto",
   "ogType": "article",
   "ogTitle": "Dream Symbol Index and Editorial Methodology | Noctalia",
-  "ogDescription": "Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.",
+  "ogDescription": "Noctalia’s dictionary covers {symbolCount} symbols in {symbolLanguageCount} languages. See how entries are counted and download the December 12, 2026 CSV with 240 symbols.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream content methodology",
   "twitterCard": "summary_large_image",
   "twitterTitle": "Dream Symbol Index and Editorial Methodology | Noctalia",
-  "twitterDescription": "Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.",
+  "twitterDescription": "Noctalia’s dictionary covers {symbolCount} symbols in {symbolLanguageCount} languages. See how entries are counted and download the December 12, 2026 CSV with 240 symbols.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream content methodology",
   "publishedTime": "2026-07-09T00:00:00+02:00",
-  "modifiedTime": "2026-12-12T00:00:00+01:00",
+  "modifiedTime": "2026-12-20T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"headline\":\"Dream symbol index and editorial methodology\",\"description\":\"Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.\",\"url\":\"https://noctalia.app/en/dream-content-methodology\",\"inLanguage\":\"en\",\"datePublished\":\"2026-07-09\",\"dateModified\":\"2026-12-12T00:00:00+01:00\",\"author\":{\"@type\":\"Person\",\"name\":\"Thanh Chau\",\"url\":\"https://noctalia.app/en/about#person\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"headline\":\"Dream symbol index and editorial methodology\",\"description\":\"Noctalia’s dictionary covers {symbolCount} symbols in {symbolLanguageCount} languages. See how entries are counted and download the December 12, 2026 CSV with 240 symbols.\",\"url\":\"https://noctalia.app/en/dream-content-methodology\",\"inLanguage\":\"en\",\"datePublished\":\"2026-07-09\",\"dateModified\":\"2026-12-20T00:00:00+01:00\",\"author\":{\"@type\":\"Person\",\"name\":\"Thanh Chau\",\"url\":\"https://noctalia.app/en/about#person\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dream content methodology\",\"item\":\"https://noctalia.app/en/dream-content-methodology\"}]} ",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Does Noctalia publish an auditable dataset of 55,000 user dreams?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. The current public source does not contain 55,000 dream records or the provenance needed to reproduce that figure. Noctalia therefore does not treat it as verified research evidence.\"}},{\"@type\":\"Question\",\"name\":\"How many entries are in the December 2026 symbol index?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"On December 12, 2026, the catalog contained 240 distinct entries in eight categories. Each entry had a name in six languages, for 1,440 localized names.\"}},{\"@type\":\"Question\",\"name\":\"Are private journal entries used in the public dictionary?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No private user journal entries are included in the public content files. The public symbol records and articles are editorial material.\"}},{\"@type\":\"Question\",\"name\":\"Can the Noctalia catalog be cited as a clinical research dataset?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. It has no published participant cohort, sampling protocol, clinical labels or validation study. Cite it as an editorial catalog, not as clinical evidence.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Does Noctalia publish an auditable dataset of 55,000 user dreams?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. The current public source does not contain 55,000 dream records or the provenance needed to reproduce that figure. Noctalia therefore does not treat it as verified research evidence.\"}},{\"@type\":\"Question\",\"name\":\"How many symbols and articles are available today?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The dictionary covers {symbolCount} symbols in {symbolLanguageCount} languages. The blog has {articleCount} articles and {blogHubCount} topic pages in {blogLanguageCount} languages, for a total of {blogPageCount} pages.\"}},{\"@type\":\"Question\",\"name\":\"How many entries are in the December 2026 symbol index?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"On December 12, 2026, the catalog contained 240 distinct entries in eight categories. Each entry had a name in six languages, for 1,440 localized names.\"}},{\"@type\":\"Question\",\"name\":\"Are private journal entries used in the public dictionary?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No private user journal entries are included in the public content files. The public symbol records and articles are editorial material.\"}},{\"@type\":\"Question\",\"name\":\"Can the Noctalia catalog be cited as a clinical research dataset?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. It has no published participant cohort, sampling protocol, clinical labels or validation study. Cite it as an editorial catalog, not as clinical evidence.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream symbol index and editorial methodology</h1>
-<p class="text-sm text-purple-300/70 mb-6">Published July 9, 2026 · Last checked December 12, 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">This report separates Noctalia's auditable public editorial catalog from private dream journals and from research datasets. It states what can be verified in the current source, how that content is structured and which claims should not be made from it.</p>
+<p class="text-sm text-purple-300/70 mb-6">Published July 9, 2026 · Last checked December 20, 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Here’s how we count the symbols and articles published by Noctalia. These counts cover public editorial content. Dream journals stay private.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
+  <section id="current-catalog" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">The current catalog</h2>
+    <p>The <a class="text-dream-salmon hover:underline" href="/en/guides/dream-symbols-dictionary">dream dictionary</a> covers <strong>{symbolCount} symbols</strong> in <strong>{symbolLanguageCount} languages</strong> ({symbolLanguages}). Each symbol counts once across all translations.</p>
+    <p class="mt-4">The <a class="text-dream-salmon hover:underline" href="/en/blog/">blog</a> has <strong>{articleCount} articles</strong> and {blogHubCount} topic pages in {blogLanguageCount} languages. That adds up to {blogPageCount} pages across all languages, excluding the blog index.</p>
+  </section>
+
   <section id="symbol-index" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">Dream symbol index in six languages</h2>
+    <h2 class="text-2xl font-serif text-white mb-4">Dream symbol index of December 12, 2026</h2>
     <p>On December 12, 2026, the <a class="text-dream-salmon hover:underline" href="/en/guides/dream-symbols-dictionary">Noctalia dream dictionary</a> covered 240 symbols. Each row in the index gives a stable ID, one category, the names in English, French, Spanish, German, Italian and Brazilian Portuguese, and the English entry URL.</p>
     <p class="mt-4"><a class="text-dream-salmon hover:underline" href="/data/dream-symbol-index-2026-12-12.csv" download>Download the December 12 index (CSV, UTF-8)</a>.</p>
-    <h3 class="text-white font-medium mt-6 mb-2">What the dictionary covers</h3>
+    <h3 class="text-white font-medium mt-6 mb-2">Categories in the December 12 index</h3>
     <dl class="grid gap-3 md:grid-cols-2">
       <div><dt class="inline">Animals</dt> <dd class="inline">44</dd></div>
       <div><dt class="inline">Actions</dt> <dd class="inline">41</dd></div>
@@ -73,7 +79,7 @@
       <div><dt class="text-sm text-purple-200/70">Languages</dt><dd class="text-2xl text-white font-serif">5</dd><p class="text-sm mt-1">English, French, Spanish, German and Italian fields.</p></div>
       <div><dt class="text-sm text-purple-200/70">Blog content sources</dt><dd class="text-2xl text-white font-serif">265</dd><p class="text-sm mt-1">50 BlogPosting families + 3 thematic hubs = 265 localized files.</p></div>
     </dl>
-    <p class="mt-6">The 240 base symbol records have extended editorial copy across the same 240 identifiers. These counts describe published content objects, not unique dreamers, user submissions or experimental observations.</p>
+    <p class="mt-6">The 240 base symbol records had extended editorial copy across the same 240 identifiers. These counts describe published content objects, not unique dreamers, user submissions or experimental observations.</p>
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
@@ -107,6 +113,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Methodology FAQ</h2>
     <div class="space-y-5">
       <div><h3 class="text-white font-medium">Does Noctalia publish an auditable dataset of 55,000 user dreams?</h3><p class="mt-1">No. The current public source does not contain 55,000 dream records or the provenance needed to reproduce that figure. Noctalia therefore does not treat it as verified research evidence.</p></div>
+      <div><h3 class="text-white font-medium">How many symbols and articles are available today?</h3><p class="mt-1">The dictionary covers {symbolCount} symbols in {symbolLanguageCount} languages. The blog has {articleCount} articles and {blogHubCount} topic pages in {blogLanguageCount} languages, for a total of {blogPageCount} pages.</p></div>
       <div><h3 class="text-white font-medium">How many entries are in the December 2026 symbol index?</h3><p class="mt-1">On December 12, 2026, the catalog contained 240 distinct entries in eight categories. Each entry had a name in six languages, for 1,440 localized names.</p></div>
       <div><h3 class="text-white font-medium">Are private journal entries used in the public dictionary?</h3><p class="mt-1">No private user journal entries are included in the public content files. The public symbol records and articles are editorial material.</p></div>
       <div><h3 class="text-white font-medium">Can the Noctalia catalog be cited as a clinical research dataset?</h3><p class="mt-1">No. It has no published participant cohort, sampling protocol, clinical labels or validation study. Cite it as an editorial catalog, not as clinical evidence.</p></div>

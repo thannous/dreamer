@@ -23,13 +23,13 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-es-1200x630.jpg",
   "twitterImageAlt": "Planes y precios del diario de sueños Noctalia",
   "publishedTime": "2026-07-31T00:00:00+02:00",
-  "modifiedTime": "2026-12-17T00:00:00+01:00",
+  "modifiedTime": "2026-12-20T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Planes y precios de Noctalia\",\"description\":\"Compara Soñador y Noctalia Plus en iPhone y Android. Descubre qué incluye el plan gratuito, dónde consultar el precio local y cómo gestionar tu suscripción.\",\"url\":\"https://noctalia.app/es/precios\",\"inLanguage\":\"es\",\"datePublished\":\"2026-07-31T00:00:00+02:00\",\"dateModified\":\"2026-12-17T00:00:00+01:00\"}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Planes y precios de Noctalia\",\"description\":\"Compara Soñador y Noctalia Plus en iPhone y Android. Descubre qué incluye el plan gratuito, dónde consultar el precio local y cómo gestionar tu suscripción.\",\"url\":\"https://noctalia.app/es/precios\",\"inLanguage\":\"es\",\"datePublished\":\"2026-07-31T00:00:00+02:00\",\"dateModified\":\"2026-12-20T00:00:00+01:00\"}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Inicio\",\"item\":\"https://noctalia.app/es/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Precios\",\"item\":\"https://noctalia.app/es/precios\"}]}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"operatingSystem\":[\"Android\",\"iOS\"],\"applicationCategory\":\"LifestyleApplication\",\"downloadUrl\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":[\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"https://apps.apple.com/app/id6805876363\"],\"description\":\"La descarga es gratuita en el App Store y Google Play. Noctalia Plus es una suscripción opcional.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}",
     "{\"@type\":\"FAQPage\",\"@context\":\"https://schema.org\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"¿Noctalia se puede usar gratis?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sí. Con una cuenta Soñador puedes registrar tantos sueños como quieras y analizar tres al mes, con una imagen por cada uno.\"}},{\"@type\":\"Question\",\"name\":\"¿Cuánto cuesta Noctalia Plus?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Verás el precio local en la app antes de confirmar la compra en el App Store o Google Play. Al instalar Noctalia no se activa ninguna suscripción.\"}},{\"@type\":\"Question\",\"name\":\"¿Hay suscripciones mensuales y anuales?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Puede haber planes mensuales o anuales. La tienda te indica qué opciones y períodos de prueba hay disponibles para tu cuenta.\"}},{\"@type\":\"Question\",\"name\":\"¿Dónde puedo gestionar o cancelar una suscripción?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Abre las suscripciones de la cuenta de Apple o Google Play que usaste para la compra. Selecciona Noctalia para consultar la renovación o cancelar.\"}}]}"
@@ -38,8 +38,8 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Planes y precios de Noctalia</h1>
-<p class="text-sm text-purple-300/70 mb-6">Actualizado el 17 de diciembre de 2026</p>
-<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Lleva tu diario gratis en iPhone o Android. Soñador incluye tres análisis al mes. Con Plus puedes analizar más sueños y obtener una síntesis de tus reflexiones.</p>
+<p class="text-sm text-purple-300/70 mb-6">Actualizado el 20 de diciembre de 2026</p>
+<p class="text-lg text-purple-200/80 leading-relaxed mb-10">Lleva tu diario gratis en iPhone o Android. Soñador incluye tres análisis al mes. Con Plus puedes analizar más sueños y repasar lo esencial de tus conversaciones.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="plan-grid">
@@ -59,12 +59,16 @@
       <h2>Noctalia Plus</h2>
       <p class="plan-price"><a href="#price">Precio en la app</a></p>
       <ul class="plan-list">
-      <li>Todas las funciones de Soñador</li>
-      <li>Análisis de sueños sin límite mensual</li>
-      <li>Hasta 10 análisis y 10 ilustraciones en 24 horas</li>
-      <li>Hasta 100 mensajes de seguimiento por sueño</li>
-      <li>Un resumen de la conversación sobre tu sueño, con las emociones que destacan y una pregunta para el día</li>
-    </ul>
+        <li>Todas las funciones de Soñador</li>
+        <li>Análisis de sueños sin límite mensual</li>
+        <li>Hasta 10 análisis y 10 ilustraciones en 24 horas</li>
+        <li><a href="#plus-chat-limit" aria-details="plus-fair-use">Chat ilimitado<sup>*</sup></a></li>
+        <li>Un resumen de la conversación sobre tu sueño, con las emociones que destacan y una pregunta para el día</li>
+      </ul>
+      <details class="plan-question group" id="plus-fair-use">
+        <summary class="flex items-center gap-2">* Sujeto a un uso razonable <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 group-open:rotate-180" aria-hidden="true"></i></summary>
+        <p id="plus-chat-limit">Hasta 100 mensajes de seguimiento por sueño.</p>
+      </details>
     </div>
   </section>
 
@@ -86,7 +90,7 @@
         <tr><th scope="row">Análisis de un sueño</th><td data-label="Soñador (gratis)">3 al mes</td><td data-label="Noctalia Plus">Sin límite mensual</td></tr>
         <tr><th scope="row">Imagen del sueño</th><td data-label="Soñador (gratis)">Una con cada análisis</td><td data-label="Noctalia Plus">Una con cada análisis</td></tr>
         <tr><th scope="row">Exploraciones guiadas</th><td data-label="Soñador (gratis)">Sin límite mensual</td><td data-label="Noctalia Plus">Sin límite mensual</td></tr>
-        <tr><th scope="row">Mensajes de seguimiento</th><td data-label="Soñador (gratis)">Hasta 10 por sueño analizado</td><td data-label="Noctalia Plus">Hasta 100 por sueño</td></tr>
+        <tr><th scope="row">Mensajes de seguimiento</th><td data-label="Soñador (gratis)">Hasta 10 por sueño analizado</td><td data-label="Noctalia Plus"><a href="#plus-chat-limit" aria-details="plus-fair-use">Chat ilimitado<sup>*</sup></a></td></tr>
         <tr><th scope="row">Resumen de la conversación y pregunta del día</th><td data-label="Soñador (gratis)">No incluidos</td><td data-label="Noctalia Plus">Incluidos</td></tr>
         <tr><th scope="row">Diario de sueños</th><td data-label="Soñador (gratis)">Guardado, para releerlo cuando quieras</td><td data-label="Noctalia Plus">Guardado, para releerlo cuando quieras</td></tr>
         <tr><th scope="row">Pago</th><td data-label="Soñador (gratis)">Ninguno</td><td data-label="Noctalia Plus">App Store o Google Play, según dónde te suscribas</td></tr>
@@ -114,10 +118,10 @@
     <p>La tienda indica cuándo termina tu acceso a Plus. Si conservas tu cuenta, volverás al plan Soñador en esa fecha.</p>
     <ul class="list-disc pl-5 space-y-2 mt-3">
       <li>Tus sueños, sus análisis y sus imágenes siguen en tu diario.</li>
-      <li>Las conversaciones anteriores se pueden seguir leyendo, síntesis 360° incluidas.</li>
+      <li>Puedes seguir leyendo tus conversaciones anteriores y sus resúmenes.</li>
       <li>Los análisis nuevos cuentan dentro de los 3 al mes.</li>
       <li>El límite de 10 mensajes de seguimiento se aplica a cada sueño analizado, también a los que empezaste con Plus.</li>
-      <li>Para una nueva síntesis 360° necesitas volver a Plus.</li>
+      <li>Para obtener un nuevo resumen, tendrás que volver a suscribirte a Plus.</li>
     </ul>
     <p class="mt-4">Puedes volver a suscribirte más adelante desde la pantalla de suscripción de la aplicación.</p>
   </section>

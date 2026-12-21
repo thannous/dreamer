@@ -3,6 +3,7 @@ const path = require('path');
 const { imageSize } = require('../../apps/site/dependencies')('image-size');
 const {
   DOCS_SRC_DIR,
+  getCollectionLanguages,
   getLanguageTag,
   loadLocales,
   readAssetVersion,
@@ -1057,6 +1058,27 @@ function optimizeBlogIndexImages(bodyHtml, lookupCover) {
   });
 }
 
+function renderMethodologyCounts(html, context, registry) {
+  const symbolLanguages = getCollectionLanguages('symbols');
+  const names = new Intl.DisplayNames(context.lang, { type: 'language' });
+  const languageList = new Intl.ListFormat(context.lang).format(
+    symbolLanguages.map(lang => names.of(getLanguageTag(lang)))
+  );
+  // The blog manifest gives articles and topic hubs the same layout.
+  // Count their published translations directly, excluding the blog index.
+  const blog = Object.values(context.manifest.collections.blog.entries)
+    .filter(entry => entry.type === 'blogArticle');
+  const hubs = blog.filter(entry => registry.getHubByPageId(entry.id));
+  const pages = blog.flatMap(entry => Object.values(entry.locales)).filter(locale => locale.path);
+  return html
+    .replaceAll('{symbolLanguageCount}', String(symbolLanguages.length))
+    .replaceAll('{symbolLanguages}', escapeHtml(languageList))
+    .replaceAll('{articleCount}', String(blog.length - hubs.length))
+    .replaceAll('{blogHubCount}', String(hubs.length))
+    .replaceAll('{blogLanguageCount}', String(getCollectionLanguages('blog').length))
+    .replaceAll('{blogPageCount}', String(pages.length));
+}
+
 function renderManagedPage({
   manifest,
   entryId,
@@ -1142,12 +1164,13 @@ function renderManagedPage({
   }
 
   const headHtml = renderCommonHead(renderMeta, entry, assetVersion, renderedBodyHtml);
+  const registry = contentHubRegistry || getContentHubRegistry(manifest);
   const renderedContentBodyHtml = renderContentHubModule({
     bodyHtml: renderedBodyHtml,
     pageId: entryId,
     lang: context.lang,
     locale: context.locale,
-    registry: contentHubRegistry || getContentHubRegistry(manifest),
+    registry,
     currentPath: entry?.locales?.[context.lang]?.path || renderMeta.currentPath,
   });
 
@@ -1173,6 +1196,9 @@ function renderManagedPage({
     const count = Object.values(manifest.collections.symbols.entries)
       .filter(item => item.type === 'symbol' && item.locales[context.lang]?.path).length;
     html = html.replaceAll('{symbolCount}', String(count));
+  }
+  if (entryId === 'page.dream-content-methodology') {
+    html = renderMethodologyCounts(html, context, registry);
   }
   return finalizeSiteHtml(html);
 }
