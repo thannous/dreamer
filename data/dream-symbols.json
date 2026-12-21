@@ -1065,7 +1065,7 @@
           },
           {
             "question": "Rêver de la mort d'un proche, est-ce un mauvais présage ?",
-            "answer": "Non. Un rêve ne prédit pas un décès. Voir mourir un proche peut traduire l'attachement, la peur de le perdre ou un changement dans la relation : un départ, une distance, une dispute récente."
+            "answer": "Non. Voir mourir un proche en rêve peut exprimer la peur de perdre le lien qui vous unit. Un départ, une dispute ou des appels qui se font plus rares peuvent raviver cette inquiétude."
           },
           {
             "question": "Que signifie rêver de sa propre mort ?",
@@ -5135,7 +5135,7 @@
           },
           {
             "question": "Que signifie rêver d'un arbre mort ou tombé ?",
-            "answer": "Un arbre mort ou tombé peut accompagner une fin, une baisse d'énergie ou quelque chose qui a fait son temps. Ce n'est pas un présage de mort ni de maladie. Regardez ce qui restait autour : un vide, plus de lumière, de jeunes pousses."
+            "answer": "Un arbre qui dépérit peut évoquer une fatigue qui s’installe peu à peu. Un arbre qui tombe d’un coup rappelle parfois un changement brutal. Que laissait-il derrière lui, un grand vide ou davantage de lumière ?"
           },
           {
             "question": "Que signifient les racines d'un arbre en rêve ?",
@@ -7640,7 +7640,7 @@
           },
           {
             "question": "Rêver d'une bouche en sang est-il un mauvais signe ?",
-            "answer": "Non, le rêve ne prédit rien sur votre santé. Le sang peut rendre physique une conversation pénible ou une remarque blessante. Si vous vous réveillez souvent la mâchoire douloureuse, parlez-en à votre dentiste : le grincement de dents nocturne se traite."
+            "answer": "Non. Le sang peut rendre presque palpable la douleur d’une conversation difficile. Vous souvenez-vous des mots prononcés juste avant la blessure ? Si vous vous réveillez souvent avec la mâchoire douloureuse, parlez-en à votre dentiste."
           }
         ],
         "documentMetaDescription": "Rêver de sa bouche, de ne pas pouvoir parler, d'avoir quelque chose dans la bouche ou d'une bouche en sang : pistes sur les mots retenus, exemple de journal.",
@@ -7974,7 +7974,7 @@
       "fr": {
         "slug": "hopital",
         "name": "Hôpital",
-        "shortDescription": "Rêver d'un hôpital peut accompagner un besoin de soin, de repos ou de soutien, ou simplement rejouer une visite ou une nouvelle récente. Votre rôle compte : patient, visiteur, soignant, en attente dans un couloir. Ce rêve ne prédit pas une maladie.",
+        "shortDescription": "À l’hôpital, étiez-vous la personne qu’on soigne, celle qui veille ou celle qui attend dans le couloir ? Votre place dans le rêve peut éclairer un besoin de repos, le désir d’aider un proche ou l’inquiétude de rester sans nouvelles.",
         "askYourself": [
           "Étais-je patient, visiteur, soignant ou en attente de nouvelles ?",
           "Le rêve ressemblait-il à une urgence, une longue attente, un soulagement ou une peur ?",
@@ -16838,7 +16838,7 @@
           },
           {
             "question": "Que signifie rêver de perdre ses cheveux ?",
-            "answer": "Perdre ses cheveux en rêve peut accompagner la peur de vieillir, de perdre de l'assurance ou de ne plus maîtriser l'image que vous donnez. Ce n'est pas un signe de maladie ; si vous perdez réellement vos cheveux, parlez-en à un médecin."
+            "answer": "Perdre ses cheveux en rêve peut exprimer la peur de vieillir ou de perdre confiance en soi. Le regard des témoins vous préoccupait-il autant que les cheveux qui tombaient ? Si vous perdez réellement vos cheveux, parlez-en à un médecin."
           },
           {
             "question": "Que signifie rêver de se couper les cheveux ?",
@@ -17725,7 +17725,7 @@
         "faq": [
           {
             "question": "Que signifie rêver d'un test de grossesse positif ?",
-            "answer": "Un test positif est souvent associé à une nouvelle qui change le programme : un projet qui prend forme, une nouvelle responsabilité, un tournant. La joie, le choc ou la panique au moment du résultat indiquent la piste à suivre. Il ne prédit pas de grossesse."
+            "answer": "Un résultat positif en rêve peut exprimer l’espoir d’avoir un enfant ou la crainte d’une grossesse imprévue. Il peut aussi évoquer un projet qui devient soudain concret, avec la joie ou l’inquiétude que cela suscite."
           },
           {
             "question": "Que signifie rêver d'un test de grossesse négatif ?",
@@ -17893,7 +17893,7 @@
       "fr": {
         "slug": "maladie",
         "name": "Maladie",
-        "shortDescription": "Une fièvre qui ne tombe pas, un proche soudain très malade : en rêve, la maladie est souvent associée à l'inquiétude, à la fatigue ou au besoin de soin. Elle ne prédit rien de votre santé ; qui était malade et ce que vous ressentiez guident la lecture.",
+        "shortDescription": "Rêver de maladie peut faire écho à la fatigue ou à la peur de voir un proche souffrir. Qui avait besoin d’aide et qui a répondu à l’appel ?",
         "modifiedAt": "2026-12-20",
         "askYourself": [
           "Qui était malade dans le rêve : moi, un proche, un inconnu ?",
@@ -17915,7 +17915,7 @@
           },
           {
             "question": "Que signifie rêver d'un cancer ou d'une maladie grave ?",
-            "answer": "Un diagnostic grave en rêve fait peur, mais ce n'est pas un signe. Il peut faire écho à une vraie inquiétude, à une nouvelle concernant quelqu'un, ou à la peur que quelque chose grandisse hors de contrôle. Si la peur de la maladie occupe beaucoup vos journées, en parler à un professionnel peut aider."
+            "answer": "L’annonce d’une maladie grave en rêve peut faire écho à des nouvelles reçues d’un proche ou à la peur de perdre le contrôle d’une situation. Si la peur de la maladie occupe une grande partie de vos journées, en parler à un professionnel peut aider."
           }
         ],
         "documentMetaDescription": "Rêver d'être malade ou qu'un proche l'est : ce que la scène peut dire de l'inquiétude, de la fatigue et du soin, avec questions et sans diagnostic."
@@ -21655,7 +21655,7 @@
           },
           {
             "question": "Pourquoi rêver d'un hôtel vide ou inquiétant ?",
-            "answer": "Un hôtel désert, délabré ou menaçant joue sur l'inquiétude d'un lieu où l'on dépend des autres. La scène n'annonce rien : elle peut faire écho à une période instable. Qu'est-ce qui vous semblait provisoire ou peu sûr ?"
+            "answer": "Un hôtel vide peut refléter le sentiment d’être livré à vous-même dans un lieu de passage. Un couloir sans fin ou une porte qui ferme mal peuvent accentuer l’impression de manquer d’un endroit sûr où vous poser."
           }
         ],
         "documentMetaDescription": "Rêver d'un hôtel, d'une chambre introuvable ou d'un hôtel de luxe : ce que ce lieu de passage peut dire des transitions, avec questions et exemple de journal."
@@ -23448,7 +23448,7 @@
           },
           {
             "question": "Rêver de poisson veut-il dire qu'on est enceinte ?",
-            "answer": "Dans plusieurs cultures, une croyance populaire relie les rêves de poisson à la grossesse. C'est une tradition, pas un signe : un poisson en rêve ne dit rien d'une grossesse. Il peut en revanche faire écho à un désir ou à une inquiétude autour d'un enfant."
+            "answer": "Non. Certaines traditions associent le poisson à la grossesse. Si la question d’avoir un enfant vous occupe, ce rêve peut faire écho à vos espoirs ou à vos inquiétudes."
           }
         ],
         "documentMetaDescription": "Rêver de poisson, d'un poisson mort ou de pêcher un poisson : ce que la scène peut dire des émotions, de l'aisance et des occasions, avec questions et exemple."
@@ -30970,7 +30970,7 @@
           },
           {
             "question": "Que signifie rêver de retourner dans son ancienne maison ?",
-            "answer": "Revenir dans un ancien logement, souvent celui de l'enfance, peut ramener des souvenirs, des rôles familiaux ou une période que vous regrettez ou n'avez pas tout à fait refermée. Ce n'est pas un signe qu'il faut y retourner. Demandez-vous ce que cette époque vous apportait."
+            "answer": "Retrouver votre ancienne maison peut raviver un sentiment de sécurité ou vous rappeler le rôle que vous teniez autrefois dans la famille. Quelle pièce aviez-vous le plus envie de revoir ?"
           },
           {
             "question": "Que signifie rêver de faire des cartons sans jamais finir ?",
@@ -36800,7 +36800,7 @@
           },
           {
             "question": "Que signifie se voir dans un cercueil en rêve ?",
-            "answer": "Être allongé dans un cercueil peut accompagner la fin d'un rôle, d'une étape ou d'une façon de vivre, ou le sentiment d'être enfermé et pas entendu. Ce n'est pas un présage sur votre santé. Étiez-vous calme, effrayé, ou regardiez-vous la scène de l'extérieur ?"
+            "answer": "Se voir dans un cercueil peut évoquer la fin d’une période de vie. Si vous cherchiez à sortir, demandez-vous dans quelle situation vous vous sentez à l’étroit ou peu écouté."
           },
           {
             "question": "Que signifie voir un proche dans un cercueil ?",
@@ -48524,7 +48524,7 @@
           },
           {
             "question": "Que signifie rêver de viande avariée ?",
-            "answer": "Une viande qui sent ou qui a tourné rejoint souvent quelque chose que l'on a laissé traîner et qui devient difficile à supporter : une relation, une tâche, une rancune. Le rêve ne prédit pas de maladie. Demandez-vous ce que vous gardez alors que ce n'est plus bon pour vous."
+            "answer": "Une viande qui a tourné peut évoquer une situation que vous avez laissé traîner et qui vous pèse de plus en plus. Que ressentiez-vous à l’idée de la jeter ?"
           }
         ],
         "modifiedAt": "2026-12-20"
