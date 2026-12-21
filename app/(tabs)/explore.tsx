@@ -1,5 +1,6 @@
 import type { ViewInstance } from 'react-native';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { getCaptureOverhang } from '@/apps/dreamer/core/navigation/tabBarMetrics';
 import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { CollectionFan, COLLECTION_ROUTE, useCollectionEntrySummary } from '@/apps/dreamer/features/badges/CollectionEntry';
 import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
@@ -164,16 +165,21 @@ function ExploreScreen() {
   const navigationClearance = tabBarInSideColumn
     ? insets.bottom
     : navigationLayout.barHeight + Math.max(insets.bottom, navigationLayout.minimumBottomInset);
+  const overhang = tabBarInSideColumn || isDesktopLayout ? 0 : getCaptureOverhang(navigationLayout);
   const scrollBottomPadding = isDesktopLayout
     ? ThemeLayout.spacing.xl
-    : (scrollHeader ? 0 : navigationClearance) + ThemeLayout.spacing.lg;
+    : (scrollHeader ? 0 : navigationClearance) + overhang + ThemeLayout.spacing.lg;
   const sleepSoundsAvailable = isSleepSoundsAvailable(Platform.OS);
   // Reserve the header, both ritual actions, the raised capture button and the Journal separators.
   // Limit only the paintings. Longer text grows its row and the screen scrolls normally.
   const entries = sleepSoundsAvailable ? 5 : 4;
   const readingHeight = height - insets.top - navigationClearance;
-  const rowHeight = (readingHeight - 156 - 120 - 16 - (entries - 1) * 17) / entries;
-  const size = stacked ? 100 : width < 360 ? 76 : Math.max(76, Math.min(100, Math.floor(rowHeight) - 8));
+  // The sounds description can wrap by one line. On short portrait screens
+  // let the art shrink to the text block (29 + 4 + 21) before relying on scroll.
+  const textReserve = sleepSoundsAvailable && overhang ? 21 : 0;
+  const rowHeight = (readingHeight - 156 - 120 - overhang - (entries - 1) * 17 - textReserve) / entries;
+  const minSize = overhang ? 54 : 76;
+  const size = stacked ? 100 : Math.max(minSize, Math.min(width < 360 ? 76 : 100, Math.floor(rowHeight) - 8));
   const row = { size, stacked };
 
   useFocusEffect(

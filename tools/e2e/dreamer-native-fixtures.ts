@@ -1,9 +1,33 @@
 import { type Device } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { choiceCenter, controlCenter, readingScrollArea, sameBox, tapWhenStill, waitForNativeDismissal, waitUntilStill } from './native-settle';
+import { chatTopicsSwipe, choiceCenter, controlCenter, readingScrollArea, sameBox, tapWhenStill, waitForNativeDismissal, waitUntilStill } from './native-settle';
 import { openApp } from './test-support/open-app';
 
 export type NativeBackgroundFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
+
+export async function waitForIosTopics(screen: NativeBackgroundFixtures['screen']) {
+  const topics = screen.getByTestId('btn.chat.quickTopics', { visible: true });
+  const chat = screen.getByTestId('component.chat.viewport', { visible: true });
+  const back = screen.getByRole('button', 'Retour', { exact: true, visible: true });
+  const input = screen.getByTestId('chat.input.message', { visible: true });
+  await expect(screen.getByTestId('chat.loading')).toBeHidden();
+  for (let moves = 0; ; moves += 1) {
+    const area = await waitUntilStill(chat);
+    const toggle = await topics.count() ? await waitUntilStill(topics) : null;
+    const swipe = chatTopicsSwipe(toggle, area, await back.boundingBox(), await input.boundingBox());
+    if (!swipe) break;
+    if (moves === 10) throw new Error('Quick topics never cleared the chat header.');
+    await screen.swipe(swipe);
+  }
+  // The composer unlocks and the thinking indicator disappears on the first
+  // chunk. A suggested reply can still be streaming and moving the toggle.
+  await expect(topics).toHaveAccessibleName('Une piste à explorer');
+  await waitUntilStill(topics);
+  if (await topics.inputValue() === 'collapsed') await topics.tap();
+  await expect(topics).toHaveValue('expanded');
+  await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
+  await expect(screen.getByRole('button', 'Symboles', { exact: true, visible: true })).toBeVisible();
+}
 
 // A fleet phone is someone's device and its release only uninstalls apps: a journey that
 // changes a device-wide setting (airplane mode, appearance, orientation) runs on emulators and
