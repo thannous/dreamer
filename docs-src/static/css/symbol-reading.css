@@ -985,8 +985,9 @@ html:has(#lecteur[open]) {
   [data-plan][data-vivant][data-actif]::after {
     opacity: var(--eclat);
   }
+  /* Tilt the whole painting without projecting its masked lights at different scales. */
   .mini[data-vivant] {
-    transform: perspective(380px) rotateY(calc(var(--dx, 0) * 5deg)) rotateX(calc(var(--dy, 0) * -4deg));
+    transform: rotateY(calc(var(--dx, 0) * 4deg)) rotateX(calc(var(--dy, 0) * -3deg));
     transition: transform 0.6s cubic-bezier(0.15, 0.55, 0.18, 1);
   }
   .mini[data-vivant][data-actif] {
@@ -997,7 +998,8 @@ html:has(#lecteur[open]) {
     transition: translate 0.62s cubic-bezier(0.15, 0.55, 0.18, 1);
   }
   .atlas-decor--living[data-vivant] {
-    transform: perspective(1050px) rotateY(calc(var(--dx, 0) * 3.1deg)) rotateX(calc(var(--dy, 0) * -2.4deg));
+    transform: translate3d(calc(var(--dx, 0) * 9px), calc(var(--dy, 0) * -6px), 0)
+      rotateY(calc(var(--dx, 0) * 3.1deg)) rotateX(calc(var(--dy, 0) * -2.4deg));
     transition: transform 0.9s cubic-bezier(0.15, 0.55, 0.18, 1);
     pointer-events: auto;
   }
