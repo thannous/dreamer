@@ -26128,8 +26128,8 @@
         ],
         "faq": [
           {
-            "question": "È vero che sognare cacca porta soldi?",
-            "answer": "È una credenza popolare, non un’indicazione sulle tue finanze. Forse la conosci da una battuta in famiglia."
+            "question": "Perché si parla di numeri della Smorfia quando si sogna la cacca?",
+            "answer": "La Smorfia napoletana associa le immagini dei sogni ai numeri del lotto. Un sogno non predice una vincita."
           },
           {
             "question": "Perché nel sogno non sento disgusto per le feci?",
@@ -30449,6 +30449,10 @@
           {
             "question": "Pourquoi le tigre protège-t-il mon enfant ?",
             "answer": "Vous donnez peut-être à votre enfant le gardien redoutable que vous aimeriez pouvoir être en toute circonstance."
+          },
+          {
+            "question": "Pourquoi mon chat se transforme-t-il en tigre dans mon rêve ?",
+            "answer": "À quel moment votre chat a-t-il grandi ? Un simple coup de patte devenu menaçant peut rappeler une plaisanterie qui est allée trop loin."
           }
         ],
         "modifiedAt": "2026-12-21"
