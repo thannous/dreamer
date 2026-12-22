@@ -123,6 +123,9 @@ export const recoverIncompleteAck = (
     operation: 'update',
     entityKey: buildDreamMutationEntityKey(dream),
     baseRevision: identity.revisionId,
+    // This edit now also carries the notes the server did not take from earlier ones, which its own
+    // `before` does not list: moved to another row, it would lose them.
+    before: undefined,
     payload: { ...mutation.payload, remoteId: identity.remoteId, dream },
   }, mutation.userScope);
 };
