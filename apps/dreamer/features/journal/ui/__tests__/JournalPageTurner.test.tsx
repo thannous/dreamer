@@ -196,6 +196,20 @@ describe('JournalPageTurner', () => {
     expect(onTurn).toHaveBeenLastCalledWith(JOURNAL[2]);
   });
 
+  it('turns no page for a hand that went nowhere, then turns as usual', () => {
+    render(<Journal opensOn={3} />);
+    act(() => {
+      mockPan.onBegin();
+      mockPan.onStart();
+      mockPan.onEnd({ translationX: 1, velocityX: 40 });
+      mockPan.onFinalize();
+    });
+    pass(1000);
+    expect(onTurn).not.toHaveBeenCalled();
+    act(() => swipe(BACK));
+    expect(onTurn).toHaveBeenCalledWith(JOURNAL[3]);
+  });
+
   it('follows its neighbours when a dream is deleted or arrives', () => {
     const view = render(<Journal opensOn={4} />);
     view.rerender(<Journal opensOn={4} dreams={JOURNAL.filter((dream) => dream.id !== 3)} />);

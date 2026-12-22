@@ -705,8 +705,14 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
         return;
       }
       // Let go before the page had followed it, a short flick turns the page the way it went.
+      // A hand that went nowhere, as when the pan took a scroll, does not show a neighbour.
       if (direction.get() === 0) {
-        direction.set((Math.abs(event.translationX) < 2 ? event.velocityX : event.translationX) < 0 ? FORWARD : BACKWARD);
+        const flicked = Math.abs(event.velocityX) > 700;
+        if (!flicked && Math.abs(event.translationX) / (width * 0.8) <= COMMIT) {
+          progress.set(0);
+          return;
+        }
+        direction.set((flicked ? event.velocityX : event.translationX) < 0 ? FORWARD : BACKWARD);
       }
       const turnedTo = direction.get();
       const available = turnedTo === FORWARD ? pageAfter : pageBefore;
