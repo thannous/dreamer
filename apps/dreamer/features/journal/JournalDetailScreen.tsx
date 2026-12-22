@@ -35,7 +35,7 @@ import {
   JournalPageTurner, JournalSpreadLeaf, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
 } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
-import { returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
+import { returnTabAnswers, returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { StaleAnalysisBanner } from '@/apps/dreamer/features/journal/ui/StaleAnalysisBanner';
 import { DreamStarLink, READING_SEAL_SCALE, SavedDreamMoment, useJournalSeal, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
@@ -343,7 +343,7 @@ function JournalReturnTab({ top, introTop, introHeight, onPress }: {
   // Keep the gesture's intent while the heading passes. Its measured position can
   // change without another scroll event, for example when the font size changes.
   const clearance = useDerivedValue(() => returnTabVisibility(top, introTop - scrollY.get(), introHeight));
-  useAnimatedReaction(() => wanted.get() === 1 && clearance.get() === 1,
+  useAnimatedReaction(() => returnTabAnswers(wanted.get(), clearance.get()),
     (available, previous) => {
       if (available !== previous) scheduleOnRN(setReachable, available);
     });
