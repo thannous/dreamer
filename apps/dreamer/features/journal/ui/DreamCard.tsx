@@ -231,7 +231,7 @@ export const DreamCard = memo(function DreamCard({
   const themeLabel = useMemo(() => getDreamThemeLabel(dream.theme, t) ?? dream.theme, [dream.theme, t]);
 
   // Get optimized image config for thumbnails
-  const imageConfig = useMemo(() => getImageConfig('thumbnail'), []);
+  const imageConfig = useMemo(() => getImageConfig('thumbnail', imageUri), [imageUri]);
   const imageRecyclingKey = JSON.stringify([accessScope, getDreamIdentityKey(dream), imageVersion ?? 0]);
   const imageTransition = imageConfig.transition;
   const imagePlaceholder = CARD_IMAGE_PLACEHOLDER;
@@ -294,14 +294,11 @@ export const DreamCard = memo(function DreamCard({
     return list;
   }, [badgeStatus, syncState, t]);
 
-  const getBadgeIconColor = useCallback(
-    (variant: BadgeVariant) => {
-      if (variant === 'danger') return noctalia.status.danger.text;
-      if (variant === 'warning') return noctalia.status.warning.text;
-      return ink.secondary;
-    },
-    [ink.secondary, noctalia]
-  );
+  const getBadgeIconColor = (variant: BadgeVariant) => {
+    if (variant === 'danger') return noctalia.status.danger.text;
+    if (variant === 'warning') return noctalia.status.warning.text;
+    return ink.secondary;
+  };
 
   const badgeList = badges.map((badge, i) => {
     const key = badge.label || badge.icon || String(i);

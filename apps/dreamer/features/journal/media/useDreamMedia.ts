@@ -4,6 +4,7 @@ import { AuthContext } from '@/shared/auth/AuthContext';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
 import { getDirectDreamMediaUrl, type DreamMediaResult } from '@/apps/dreamer/features/journal/media/dreamMediaService';
+import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
 
 /** Resolve only mounted media; never replace durable references in journal state. */
 export function useDreamMedia(dream?: DreamAnalysis | null, options?: { variant: 'thumbnail' }) {
@@ -100,7 +101,11 @@ export function useDreamMedia(dream?: DreamAnalysis | null, options?: { variant:
     accessScope: userId,
     imageCacheKey: value?.imageCacheKey,
     thumbnailCacheKey: value?.thumbnailCacheKey,
-    retry: () => setRefreshEpoch(epoch => epoch + 1),
+    /** After the original failed to load: a stored file is fetched anew, not read again. */
+    retry: () => {
+      if (value?.imageCacheKey && value.imageUrl.startsWith('file:')) thumbnailFailures.record(userId, value.imageCacheKey);
+      setRefreshEpoch(epoch => epoch + 1);
+    },
     loadOriginal,
     imageUrl: value?.imageUrl ?? (!thumbnailOnly ? getDirectDreamMediaUrl(imageUrl) : undefined) ?? '',
     thumbnailUrl: value?.thumbnailUrl ?? getDirectDreamMediaUrl(thumbnailUrl),

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { decisionVerdict } from './decision-verdict.mjs';
@@ -11,7 +11,7 @@ import { qualifyingSdkEnvironment } from './qualification.mjs';
 // The test ID check joins this file, which verify:pr already runs whenever app code
 // changes, instead of a new check or package.json script.
 import './test-ids.test.mjs';
-import { RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, widenWithDecision, zonesForFiles } from './zones.mjs';
+import { DEPENDENCIES, RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, unzonedFiles, updatedProducts, widenWithDecision, zonesForFiles } from './zones.mjs';
 
 const billing = { id: 'billing', tags: ['zone-paiement', 'historical-parity'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
 const billingSmoke = { id: 'billing-smoke', tags: ['smoke', 'zone-paiement'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
@@ -227,6 +227,60 @@ test('kept parcours carry a relevance so the likeliest run first, and a left-out
   for (const score of Object.values(scored.relevance)) assert.ok(score >= 0 && score <= 1);
 });
 
+test('a package update keeps every journey of the apps it serves, and the touched zones still run first', () => {
+  const lucid = { id: 'lucid', tags: ['zone-lucid'], file: 'tools/e2e/tests/lucid.sleep.web.e2e.ts' };
+  const meditation = { id: 'meditation', tags: ['zone-meditation'], file: 'tools/e2e/tests/meditation.web.e2e.ts' };
+  const release = { id: 'release', tags: ['historical-parity'], file: 'tools/e2e/tests/dreamer-release-story.web.e2e.ts' };
+  const german = { id: 'german', tags: ['locale-de-DE'], file: 'tools/e2e/tests/dreamer-locale-de.web.e2e.ts' };
+  const all = [...suite, lucid, meditation, release, german];
+  const root = parcoursExclude(all, ['package-lock.json', 'app/journal/[id].tsx'], 'en-US');
+  // Smoke and bug bash keep their own checks, another language its own pass, Meditation its own packages.
+  assert.deepEqual(Object.keys(root.exclude).sort(), ['billing-smoke', 'bug', 'german', 'meditation']);
+  assert.equal(root.exclude.meditation, UNTOUCHED);
+  assert.equal(root.relevance.journal, RELEVANCE_ZONE);
+  assert.equal(root.relevance.release, RELEVANCE_UNSCORED);
+  assert.match(root.note, /^dependances,journal/);
+  // The engine and its browser serve the three apps.
+  assert.equal(parcoursExclude(all, ['tools/e2e/package-lock.json']).exclude.meditation, undefined);
+  assert.deepEqual(updatedProducts(['package.json', 'patches.md', 'apps/site/package-lock.json']), []);
+  for (const path of Object.keys(DEPENDENCIES)) assert.ok(existsSync(fileURLToPath(new URL(`../../${path}`, import.meta.url))), path);
+});
+
+test('the files no zone names are those a web screen may load, the unknown ones included', () => {
+  const unzoned = [
+    'data/app/dream-symbols.json', 'index.ts', 'shared/i18n/locales/fr.ts', 'metro.config.js', 'scripts/metro-native-stubs.js',
+    'docs-src/static/img/dreams/ocean.webp',
+    // Lucid has a zone for it, the Dreamer screens that use it have none.
+    'shared/ui/BottomSheet.tsx', 'tools/e2e/lucid-web-fixtures.ts', 'a-new-folder/screen.tsx',
+  ];
+  const known = [
+    'app/journal/[id].tsx', 'apps/lucid/core/theme.ts', 'shared/ui/__tests__/BottomSheet.test.tsx', 'shared/README.md',
+    'supabase/migrations/1.sql', 'docs-src/site.css', 'scripts/verify-local.mjs', 'apps/site/page.js', 'apps/meditation/App.tsx',
+    'tools/e2e/tests/dreamer-billing.web.e2e.ts', '.eas/workflows/build.yml', 'data/symbol-lots/lot.json',
+  ];
+  assert.deepEqual(unzonedFiles([...unzoned, ...known]), unzoned);
+});
+
+test('an app file loads nothing from the folders set aside as outside the web apps, unless a zone names it', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  // Imports and required images, by alias or by relative path.
+  const loaded = execFileSync('git', ['grep', '-oE', "['\"](@|\\.\\.?)/[^'\"]+['\"]", '--', 'app', 'shared', 'apps/dreamer', 'apps/lucid', 'index.ts',
+    ':!*.test.*', ':!*__tests__*'], { cwd: root, encoding: 'utf8' }).trim().split('\n').map(line => {
+    const [from, found] = line.split(/:(?=['"])/);
+    const path = found.slice(1, -1);
+    return path.startsWith('@/') ? path.slice(2) : posix.join(posix.dirname(from), path);
+  });
+  const files = [...new Set(loaded)].flatMap(path => ['', '.ts', '.tsx', '.js', '/index.ts'].map(end => path + end))
+    .filter(file => existsSync(join(root, file)) && !statSync(join(root, file)).isDirectory());
+  for (const file of ['supabase/functions/api/lib/selfHarmSupport.ts', 'docs-src/static/img/starmap/door-160w.webp']) assert.ok(files.includes(file), file);
+  assert.deepEqual(files.filter(file => zonesForFiles([file]).length === 0 && !unzonedFiles([file]).includes(file)), []);
+});
+
+test('the painted titles select the contrast journey', () => {
+  for (const file of ['apps/dreamer/core/ui/NoctaliaScreenHeader.tsx', 'apps/dreamer/features/journal/ui/JournalTabHeader.tsx'])
+    assert.ok(zonesForFiles([file]).some(zone => zone.tests.includes('tools/e2e/tests/dreamer-backgrounds.web.e2e.ts')), file);
+});
+
 test('the decision model is off without an OpenAI key and is OpenAI\'s decision model', async t => {
   assert.equal(decisionEnabled({}), false);
   assert.equal(decisionEnabled({ OPENAI_API_KEY: ' ' }), false);
@@ -265,7 +319,7 @@ test('the decision model is off without an OpenAI key and is OpenAI\'s decision 
   assert.deepEqual(requests, [['https://api.openai.com/v1/decisions', 'Bearer sk-test', 'gpt-6-luna']]);
 });
 
-test('internal docs and Markdown stay out of the model\'s diff; app code and lockfiles, which keep every parcours, stay in', () => {
+test('internal docs and Markdown stay out of the model\'s diff; app code and lockfiles stay in', () => {
   assert.equal(sentToDecisionModel('doc_web_interne/docs/security/audit.example.json'), false);
   assert.equal(sentToDecisionModel('specs/a.md'), false);
   assert.equal(sentToDecisionModel('package-lock.json'), true);

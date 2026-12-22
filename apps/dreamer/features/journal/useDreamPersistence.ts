@@ -1394,9 +1394,17 @@ export function useDreamPersistence({
     await loadDreams(mounted);
   }, [activeScopeKey, canUseRemoteSync, getWriteScope, loadDreams, setDreamsForScope, setStateForScope]);
 
+  // Read when the retry runs: as a dependency, each write's saving and ready states would
+  // change this action, and re-render every screen that only uses the actions.
+  const persistenceStateRef = useRef(persistenceState);
+  useLayoutEffect(() => {
+    persistenceStateRef.current = persistenceState;
+  }, [persistenceState]);
+
   const retryPersistence = useCallback(async () => {
     try {
       if (activeScopeKeyRef.current !== activeScopeKey) return;
+      const persistenceState = persistenceStateRef.current;
       if (persistenceState.status !== 'error' || persistenceState.operation === 'read') {
         await reloadDreams();
         return;
@@ -1440,7 +1448,6 @@ export function useDreamPersistence({
     activeScopeKey,
     enqueueWrite,
     getWriteScope,
-    persistenceState,
     reloadDreams,
     setDreamsForScope,
     userScope,

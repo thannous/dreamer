@@ -1,6 +1,6 @@
 /* @jest-environment jsdom */
 import React from 'react';
-import { act, cleanup, fireEvent, render as renderTree, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render as renderTree, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { PendingRecordingIntent } from '@/apps/dreamer/features/onboarding/state';
@@ -37,6 +37,7 @@ let mockQuotaUsage: any = { analysis: { used: 0, limit: 3, remaining: 3 } };
 let mockQuotaStatus: { canAnalyze?: boolean; guestBootstrapStatus?: string } | null = null;
 let mockCanAnalyzeNow = true;
 let mockQuotaLoading = false;
+let mockQuotaError: Error | null = null;
 const mockCanAnalyze = jest.fn(async () => true);
 const mockCheckPlus = jest.fn(async () => ({ tier: 'plus', isActive: true, serverConfirmed: true }));
 let mockTier: 'guest' | 'free' | 'plus' = 'free';
@@ -130,10 +131,12 @@ jest.mock('react-native', () => {
       onChangeText,
       style,
       className,
+      editable,
       ...rest
     } = props;
     return {
       ...rest,
+      ...(editable === false ? { readOnly: true } : {}),
       ...(className ? { className } : {}),
       ...(style ? { style } : {}),
       ...(testID ? { 'data-testid': testID } : {}),
@@ -221,8 +224,17 @@ jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Error: 'error' },
 }));
 
+jest.mock('@/apps/dreamer/core/dream/images', () => require('@/tests/android-pictures-stub'));
+// The pictures on the page, bottom first.
+let mockImages: any[] = [];
 jest.mock('expo-image', () => ({
-  Image: () => null,
+  Image: (props: any) => {
+    require('react').useLayoutEffect(() => {
+      mockImages.push(props);
+      return () => { mockImages = mockImages.filter((shown) => shown !== props); };
+    }, [props]);
+    return null;
+  },
 }));
 
 jest.mock('expo-linear-gradient', () => ({
@@ -352,8 +364,8 @@ function mockSheet(name: string, renderSheet: (props: any) => React.ReactNode) {
 
 // The composer as the screen drives it: what it offers and what the dreamer picks.
 jest.mock('@/apps/dreamer/features/journal/share/DreamShareSheet', () => ({
-  DreamShareSheet: mockSheet('share', ({ visible, onShare, onClose, painting, paintingPending, capturing }) => visible ? (
-    <div data-testid="sheet.dreamShare" data-painting={painting} data-painting-pending={String(paintingPending)}
+  DreamShareSheet: mockSheet('share', ({ visible, onShare, onClose, painting, paintingCacheKey, paintingPending, capturing }) => visible ? (
+    <div data-testid="sheet.dreamShare" data-painting={painting} data-painting-entry={paintingCacheKey} data-painting-pending={String(paintingPending)}
       data-capturing={String(capturing)}>
       <button data-testid="btn.dream.shareCard" onClick={() => onShare({ painting: true, title: true, date: true, text: 'quote' })}>Share the card</button>
       <button onClick={() => onShare({ painting: false, title: true, date: false, text: 'story' })}>Share my story without the illustration</button>
@@ -505,6 +517,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
     tier: mockTier,
     usage: mockQuotaUsage,
     loading: mockQuotaLoading,
+    error: mockQuotaError,
     quotaStatus: mockQuotaStatus ? { tier: mockTier, usage: mockQuotaUsage, canAnalyze: (mockQuotaUsage?.analysis.remaining ?? 1) > 0, ...mockQuotaStatus }
       : mockCanAnalyzeNow && mockQuotaUsage ? { tier: mockTier, usage: mockQuotaUsage, canAnalyze: true } : null,
   }); },
@@ -569,6 +582,7 @@ describe('journal detail saved confirmation route', () => {
     mockTrackProductEvent.mockReset();
     mockCanAnalyzeNow = true;
     mockQuotaLoading = false;
+    mockQuotaError = null;
     require('expo-router').router.push.mockClear();
     require('expo-router').router.back.mockClear();
     require('expo-router').router.canGoBack.mockReset().mockReturnValue(false);
@@ -1185,7 +1199,7 @@ describe('journal detail saved confirmation route', () => {
     mockUser = null;
     mockCanAnalyzeNow = false;
     mockQuotaStatus = { canAnalyze: false, guestBootstrapStatus: 'degraded' };
-    mockCanAnalyze.mockResolvedValue(false);
+    mockCanAnalyze.mockRejectedValue(new Error('guest_session_unavailable'));
     render(<JournalDetailScreen />);
     expect(screen.queryByText('Create account')).toBeNull();
     expect(screen.queryByText('Discover Plus')).toBeNull();
@@ -1613,6 +1627,77 @@ describe('journal detail saved confirmation route', () => {
     await act(async () => { finish(); });
   });
 
+  it.each([
+    ['after a capture', { id: '42', saved: '1' }, {}],
+    ['on a reopened page', { id: '42' }, { analysisStatus: 'failed' as const }],
+  ])('answers the tap at once while the allowance is checked, without showing a reading (%s)', async (_case: string, params: typeof mockSearchParams, dream: Partial<DreamAnalysis>) => {
+    mockSearchParams = params;
+    mockDreams = [buildDream(dream)];
+    mockQuotaUsage = undefined;
+    let allow!: (value: boolean) => void;
+    let consent!: (granted: boolean) => void;
+    mockCanAnalyze.mockReturnValueOnce(new Promise<boolean>(resolve => { allow = resolve; }));
+    mockRequestAiConsent.mockImplementationOnce(() => new Promise<boolean>((resolve) => { consent = resolve; }));
+    render(<JournalDetailScreen />);
+    const cta = () => screen.getByTestId(TID.Button.DreamDetailPrimaryCta) as HTMLButtonElement;
+    const offer = cta().textContent;
+
+    await act(async () => { fireEvent.click(cta()); });
+
+    expect(cta().disabled).toBe(true);
+    expect(cta().textContent).toContain('journal.detail.quota_hint.loading');
+    expect(screen.queryByTestId(TID.Component.DreamReadingWait)).toBeNull();
+
+    await act(async () => { allow(true); });
+    expect(mockRequestAiConsent).toHaveBeenCalledTimes(1);
+    expect(cta().disabled).toBe(false);
+    expect(cta().textContent).toBe(offer);
+    await act(async () => { consent(false); });
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
+  it('gives the button back after a check that could not be made, and never opens the Plus offer', async () => {
+    mockQuotaUsage = undefined;
+    mockCanAnalyze.mockRejectedValueOnce(new Error('TypeError: Network request failed'));
+    render(<JournalDetailScreen />);
+    const cta = () => screen.getByTestId(TID.Button.DreamDetailPrimaryCta) as HTMLButtonElement;
+
+    await act(async () => { fireEvent.click(cta()); });
+
+    expect(screen.getByRole('alert').textContent).toContain('journal.detail.quota_check_error');
+    expect(require('expo-router').router.push).not.toHaveBeenCalled();
+    expect(cta().disabled).toBe(false);
+
+    await act(async () => { fireEvent.click(cta()); });
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+  });
+
+  it('believes a fresh refusal over the read that failed when the page opened', async () => {
+    mockQuotaError = new Error('Quota request timeout');
+    mockQuotaUsage = undefined;
+    mockCanAnalyze.mockResolvedValueOnce(false);
+    render(<JournalDetailScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(require('expo-router').router.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/paywall' }));
+  });
+
+  it('asks nothing more of the server when the allowance is already known', async () => {
+    const view = render(<JournalDetailScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+    view.unmount();
+
+    mockCanAnalyzeNow = false;
+    mockQuotaUsage = { analysis: { used: 3, limit: 3, remaining: 0 } };
+    mockQuotaStatus = { canAnalyze: false };
+    render(<JournalDetailScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
+    expect(require('expo-router').router.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/paywall' }));
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+    expect(mockCanAnalyze).not.toHaveBeenCalled();
+  });
+
   it('opens the offer directly when a recheck finds the quota exhausted', async () => {
     mockCanAnalyzeNow = false;
     mockCanAnalyze.mockResolvedValueOnce(false);
@@ -1991,6 +2076,37 @@ describe('journal detail saved confirmation route', () => {
     expect(screen.queryByTestId(TID.Component.DreamEditor)).toBeNull();
   });
 
+  it('says it is saving, takes one press, and gives the editor back with its text after a failure', async () => {
+    const { Alert } = jest.requireMock('react-native') as { Alert: { alert: jest.Mock } };
+    Alert.alert.mockClear();
+    let fail!: (error: Error) => void;
+    mockUpdateDream.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    const story = () => screen.getByTestId(TID.Input.DreamTranscript) as HTMLInputElement;
+    const save = () => screen.getByTestId(TID.Button.SaveDreamEdit) as HTMLButtonElement;
+    const cancel = () => screen.getByTestId(TID.Button.CancelDreamEdit) as HTMLButtonElement;
+    fireEvent.change(story(), { target: { value: 'A new story' } });
+
+    fireEvent.click(save());
+    fireEvent.click(save());
+    expect(save().textContent).toBe('notes.saving');
+    expect([save().disabled, cancel().disabled]).toEqual([true, true]);
+    expect([story().readOnly, (screen.getByTestId(TID.Input.DreamTitle) as HTMLInputElement).readOnly]).toEqual([true, true]);
+    expect((screen.getByTestId('btn.dreamDetail.type') as HTMLButtonElement).disabled).toBe(true);
+    expect(mockUpdateDream).toHaveBeenCalledTimes(1);
+
+    await act(async () => { fail(new Error('Network request failed')); });
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(save().textContent).toBe('journal.detail.save_edit');
+    expect([save().disabled, cancel().disabled, story().readOnly]).toEqual([false, false, false]);
+    expect(story().value).toBe('A new story');
+
+    await act(async () => { fireEvent.click(save()); });
+    expect(mockUpdateDream).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId(TID.Component.DreamEditor)).toBeNull();
+  });
+
   it('stops the story at the maximum length, and lets an older longer story shrink without growing', () => {
     const view = render(<JournalDetailScreen />);
     fireEvent.click(screen.getByTestId(TID.Button.EditDream));
@@ -2192,7 +2308,7 @@ describe('native share card', () => {
     expect(screen.queryByTestId('share-composite')).toBeNull();
     mockMedia = { imageUrl: 'https://signed/image', loading: false, error: false, retry: mockRetryMedia };
     rerender(<JournalDetailScreen />);
-    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://signed/image');
+    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://signed/image?v=42');
     expect(screen.queryByTestId('share-composite')).toBeNull();
     fireEvent.click(shareCardButton());
     expect(screen.getByTestId('share-composite').getAttribute('data-text')).toBe('quote');
@@ -2230,7 +2346,7 @@ describe('native share card', () => {
     await act(async () => { fireEvent.click(screen.getByText('Close the composer')); });
     expect(screen.queryByTestId(TID.Sheet.DreamShare)).toBeNull();
     expect(screen.queryByTestId('share-composite')).toBeNull();
-    await act(async () => { mockCompositeEvents[0].report('https://cdn/image', true); });
+    await act(async () => { mockCompositeEvents[0].report(mockCompositeEvents[0].source, true); });
     expect(mockShareComposite).not.toHaveBeenCalled();
     expect(require('react-native').Alert.alert).not.toHaveBeenCalled();
     expect((screen.getByTestId(TID.Button.DreamShare) as HTMLButtonElement).disabled).toBe(false);
@@ -2243,7 +2359,7 @@ describe('native share card', () => {
     expect([...mockMountedSheets]).toEqual([]);
     fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
     expect([...mockMountedSheets]).toEqual(['share']);
-    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://cdn/image');
+    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://cdn/image?v=42');
     fireEvent.click(screen.getByText('Close the composer'));
     expect(screen.queryByTestId(TID.Sheet.DreamShare)).toBeNull();
     expect([...mockMountedSheets]).toEqual(['share']);
@@ -2252,7 +2368,7 @@ describe('native share card', () => {
     mockMedia = { ...mockMedia, imageUrl: 'https://cdn/replacement' };
     rerender(<JournalDetailScreen />);
     fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
-    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://cdn/replacement');
+    expect(screen.getByTestId(TID.Sheet.DreamShare).getAttribute('data-painting')).toBe('https://cdn/replacement?v=42');
     expect(mockShareComposite).not.toHaveBeenCalled();
   });
   // An illustration that cannot be shown no longer blocks sharing: the card goes without it
@@ -2274,9 +2390,9 @@ describe('native share card', () => {
     fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
     fireEvent.click(shareCardButton());
     expect(mockCompositeEvents).toHaveLength(2);
-    await act(async () => { mockCompositeEvents[0].report('https://cdn/image', true); });
+    await act(async () => { mockCompositeEvents[0].report(mockCompositeEvents[0].source, true); });
     expect(mockShareComposite).toHaveBeenCalledTimes(1);
-    await act(async () => { mockCompositeEvents[1].report('https://cdn/image', true); });
+    await act(async () => { mockCompositeEvents[1].report(mockCompositeEvents[1].source, true); });
     expect(mockShareComposite).toHaveBeenCalledTimes(2);
     expect(require('react-native').Share.share).not.toHaveBeenCalled();
   });
@@ -2288,18 +2404,18 @@ describe('native share card', () => {
     const { rerender } = render(<JournalDetailScreen />);
     fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
     fireEvent.click(shareCardButton());
-    expect(mockCompositeEvents[0].source).toBe('https://signed/old');
+    expect(mockCompositeEvents[0].source).toBe('https://signed/old?v=42');
     await act(async () => {
       mockMedia = { imageUrl: 'https://signed/new', loading: false, error: false, retry: mockRetryMedia };
       rerender(<JournalDetailScreen />);
     });
-    await act(async () => { mockCompositeEvents[0].report('https://signed/old', true); });
+    await act(async () => { mockCompositeEvents[0].report(mockCompositeEvents[0].source, true); });
     expect(mockShareComposite).not.toHaveBeenCalled();
     expect(require('react-native').Alert.alert).not.toHaveBeenCalled();
     expect(screen.queryByTestId('share-composite')).toBeNull();
     fireEvent.click(shareCardButton());
-    expect(mockCompositeEvents[1].source).toBe('https://signed/new');
-    await act(async () => { mockCompositeEvents[1].report('https://signed/new', true); });
+    expect(mockCompositeEvents[1].source).toBe('https://signed/new?v=42');
+    await act(async () => { mockCompositeEvents[1].report(mockCompositeEvents[1].source, true); });
     expect(mockShareComposite).toHaveBeenCalledTimes(1);
   });
   it('shares the card without an illustration that cannot be had, never silently as text', async () => {
@@ -2396,6 +2512,56 @@ describe('asking for a review on leaving the journal', () => {
     act(() => { change('background'); jest.advanceTimersByTime(9000); change('active'); });
     view.unmount();
     expect(requestStoreReviewIfDue).not.toHaveBeenCalled();
+  });
+});
+
+// A generated painting is one file for its journal card and its page. The page then has nothing
+// to download, but still decodes it at its own size: what it opens on must stay beneath.
+describe('a painting stored once', () => {
+  const entry = 'painting|7';
+  const signed = 'https://signed/painting';
+  const pictures = () => mockImages.map(({ source }) => source);
+  beforeEach(() => {
+    mockImages = [];
+    mockRetryMedia.mockClear();
+    mockSearchParams = { id: '42' };
+    mockDreams = [buildDream({ imageUrl: 'supabase-storage://dream-images/A/painting', thumbnailUrl: 'supabase-storage://dream-images/A/painting',
+      imageUpdatedAt: 7, isAnalyzed: true, analysisStatus: 'done' })];
+    mockMedia = { accessScope: null, imageUrl: signed, thumbnailUrl: signed, imageCacheKey: entry, thumbnailCacheKey: entry,
+      loading: false, error: false, retry: mockRetryMedia };
+  });
+  afterEach(() => { cleanup(); require('react-native').Platform.OS = 'web'; mockMedia = null; });
+
+  it('keeps the card\'s painting beneath the original before and after it is displayed', () => {
+    render(<JournalDetailScreen />);
+    const source = { uri: `${signed}?v=7`, cacheKey: entry };
+    expect(pictures()).toEqual([source, source]);
+    const [beneath, original] = mockImages;
+    // Only the original says that the cover is shown.
+    expect(beneath.onDisplay).toBeUndefined();
+    expect(beneath.transition).toBe(0);
+    act(() => original.onDisplay());
+    expect(pictures()).toEqual([source, source]);
+  });
+
+  it('gives the share card the same entry', () => {
+    require('react-native').Platform.OS = 'android';
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.DreamShare));
+    const sheet = screen.getByTestId(TID.Sheet.DreamShare);
+    expect(sheet.getAttribute('data-painting')).toBe(`${signed}?v=7`);
+    expect(sheet.getAttribute('data-painting-entry')).toBe(entry);
+  });
+
+  it('reads the file on Android without saving it again or fading it in, and asks for it anew if it is damaged', () => {
+    mockMedia = { ...mockMedia, imageUrl: 'file:///cache/painting', thumbnailUrl: 'file:///cache/painting' };
+    render(<JournalDetailScreen />);
+    const [beneath, original] = mockImages;
+    expect([beneath.cachePolicy, original.cachePolicy]).toEqual(['memory', 'memory']);
+    expect(original.transition).toMatchObject({ duration: 0 });
+    act(() => original.onError());
+    fireEvent.click(within(screen.getByTestId('journal.detail.image.unavailable')).getByRole('button'));
+    expect(mockRetryMedia).toHaveBeenCalledTimes(1);
   });
 });
 

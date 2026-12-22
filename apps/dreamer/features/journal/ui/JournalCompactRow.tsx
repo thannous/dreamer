@@ -115,7 +115,7 @@ export const JournalCompactRow = memo(function JournalCompactRow({
   const imageSource = useMemo(() => (imageUri ? { uri: imageUri, cacheKey: imageCacheKey } : null), [imageCacheKey, imageUri]);
   // A failure belongs to the source that failed: a refreshed or retried link loads again.
   const hasImage = Boolean(imageSource) && attempt?.failedUri !== imageUri;
-  const imageConfig = useMemo(() => getImageConfig('thumbnail'), []);
+  const imageConfig = useMemo(() => getImageConfig('thumbnail', imageUri), [imageUri]);
 
   const handleImageError = useCallback(() => {
     if (!preferFullImage && thumbnailUri && thumbnailUri !== fullImageUri) {

@@ -19,6 +19,7 @@ import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { preloadJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
 import { FeedbackModal } from './FeedbackModal';
 import {
   useJournalLayoutSettingsPreference,
@@ -81,7 +82,7 @@ function PreferenceChoices<T extends string>({ preference, id, showTitle = true 
 }
 
 // Outside the component: React Compiler cannot compile an optional call chain followed
-// by `||`, and the drawer content is mounted for the whole session.
+// by `||`, and the drawer content stays mounted once opened.
 function getProfileName(user: ReturnType<typeof useAuth>['user']): string | undefined {
   const metadata = user?.user_metadata;
   const named = [metadata?.full_name, metadata?.name, metadata?.display_name]
@@ -257,6 +258,8 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
     router.push(buildPaywallHref('settings'));
   }, []);
 
+  useEffect(() => { void preloadJournalLayoutPreference(); }, []);
+
   useEffect(() => {
     if (!visible) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => { close(); return true; });
@@ -272,8 +275,9 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
     setOpen(false);
     setFeedback(true);
   }, []);
-  const content = () => <QuickSettingsContent key={opening} onClose={close} onSettings={showSettings}
-    onAccount={showAccount} onPlus={showPlus} onFeedback={Platform.OS === 'android' ? showFeedback : undefined} />;
+  // Nothing before the first opening, which mounts its own content anyway.
+  const content = () => opening ? <QuickSettingsContent key={opening} onClose={close} onSettings={showSettings}
+    onAccount={showAccount} onPlus={showPlus} onFeedback={Platform.OS === 'android' ? showFeedback : undefined} /> : null;
   return (
     <QuickSettingsContext.Provider value={show}>
       <View className="flex-1">

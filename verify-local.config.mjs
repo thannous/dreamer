@@ -129,6 +129,13 @@ const LINT_SCRIPTS = [
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/web-ports.mjs',
 ];
 
+// What `react-compiler` can read: the app sources, the settings and packages of
+// the compiler, and its own files.
+const REACT_COMPILER = [
+  'app/', 'apps/dreamer/', 'apps/lucid/', 'shared/', ...not(DOCS), 'babel.config.js', 'package.json', 'package-lock.json',
+  'scripts/check-react-compiler.cjs', 'scripts/check-react-compiler.test.cjs', 'scripts/react-compiler-baseline.json',
+];
+
 // What jest-changed can select tests from: a module or a snapshot under a
 // root of one of the Jest projects (Jest leaves out a changed file outside
 // its haste map), and the Jest and Babel settings and the packages, whose
@@ -139,6 +146,8 @@ const JEST_EXTENSIONS = ['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', '
 const JEST = [
   ...JEST_ROOTS.flatMap((root) => JEST_EXTENSIONS.map((extension) => `${root}/**/*.${extension}`)),
   'jest.config*.js', 'jest.setup.ts', 'babel.config.js', 'package.json', 'package-lock.json',
+  // Like the lockfile, a patch changes the installed packages: every test runs (scripts/run-jest-changed.js).
+  'patches/**',
 ];
 
 // What `docs:build` and `docs:check` read: every tracked file they opened,
@@ -449,6 +458,10 @@ export const PARCOURS_WHEN = [
   // Every web journey of the three campaigns: a changed journey runs (pr-gate.mjs changedJourneyProduct).
   'tools/e2e/tests/dreamer*.web.e2e.ts', 'tools/e2e/tests/lucid.*web.e2e.ts', 'tools/e2e/tests/meditation.web.e2e.ts',
   'tools/e2e/tests/bugbash/', 'verify-local.config.mjs',
+  // The installed packages: an update runs every web journey (DEPENDENCIES in zones.mjs).
+  'package-lock.json', 'patches/', 'tools/e2e/package-lock.json',
+  // The one server file the web app loads (zone reflexion).
+  'supabase/functions/api/lib/selfHarmSupport.ts',
   ...APP_DOCUMENTS,
 ];
 
@@ -512,7 +525,7 @@ export default {
   // `verify:pr -- --base <parent>` (a stacked PR verified ahead of time) is
   // sound here: every check that uses a diff takes its base from VERIFY_LOCAL_MERGE_BASE
   // (tools/e2e/pr-gate.mjs, scripts/check-lint-warnings.js,
-  // scripts/run-jest-changed.js). A new perBase check must do the same.
+  // scripts/check-react-compiler.cjs, scripts/run-jest-changed.js). A new perBase check must do the same.
   stackedBase: true,
   // The scripts these checks run: changing them changes what a proof proves,
   // so proof-block flags them for the owner's review like this file.
@@ -532,6 +545,10 @@ export default {
     'scripts/check-migration-grants.cjs',
     'scripts/check-migration-grants.test.cjs',
     'scripts/lint-warnings-baseline.json',
+    // Which functions React Compiler may leave out: only the listed ones.
+    'scripts/check-react-compiler.cjs',
+    'scripts/check-react-compiler.test.cjs',
+    'scripts/react-compiler-baseline.json',
     'scripts/install-git-hooks.js',
     // The Node every check runs under.
     'scripts/check-node-runtime.mjs',
@@ -846,6 +863,14 @@ export default {
     // and every release, lint every file. On PR #570: 190 files of 1,580. The
     // files linted come from the diff: reused only against a merge base with the same tree.
     { name: 'lint', command: 'npm run brand:check && npm run lint:warnings -- --changed', perBase: true, parallel: true, shareBuild: true, inputs: LINT, when: LINT },
+    // React Compiler leaves out a component it cannot compile without a word, and the lint misses
+    // some: this runs the build's compiler on the files a PR changed, on all of them for a new
+    // package set or a release (under a minute). The files come from the diff, like lint.
+    {
+      name: 'react-compiler',
+      command: 'node --test scripts/check-react-compiler.test.cjs && node scripts/check-react-compiler.cjs --changed',
+      perBase: true, parallel: true, shareBuild: true, inputs: REACT_COMPILER, when: REACT_COMPILER,
+    },
     // All of scripts/ with no warning allowed, for a PR that changes scripts/
     // or what they import (LINT_SCRIPTS): 21 to 29 s.
     { name: 'lint-scripts', command: 'npm run lint:scripts', parallel: true, shareBuild: true, inputs: LINT_SCRIPTS, when: LINT_SCRIPTS },
@@ -942,7 +967,9 @@ export default {
     // #570's 1,314 related tests, 95 s in band against 42 s on 4 workers. A PR
     // run keeps Jest's cache in the shared git directory (the copy's path stays
     // the same from one run to the next): 24 s cold, 8 s warm on components/.
-    // A PR changing no file Jest can relate a test to (JEST) skips it.
+    // A PR changing no file Jest can relate a test to (JEST) skips it. One that
+    // updates the packages runs every test: Jest relates none to a lockfile (#675
+    // broke the password reset links, and only the release run saw it).
     // Only fresh full coverage in this PR's copy can remove duplicate
     // configuration or publication suites. All other tests remain selected.
     {

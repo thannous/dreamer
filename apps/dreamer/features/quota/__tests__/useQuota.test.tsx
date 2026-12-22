@@ -38,6 +38,7 @@ const {
 }));
 
 let mockUser: any = null;
+let mockSessionReady: boolean | undefined;
 let mockSubscriptionStatus: any = null;
 let mockSubscriptionLoading = false;
 let mockGuestBootstrapState: any = { status: 'ready', updatedAt: 0 };
@@ -46,6 +47,7 @@ let mockGuestBootstrapListener: (() => void) | undefined;
 jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockUser,
+    sessionReady: mockSessionReady,
   }),
 }));
 
@@ -119,6 +121,7 @@ describe('useQuota', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUser = null;
+    mockSessionReady = undefined;
     mockSubscriptionStatus = { tier: 'free' };
     mockSubscriptionLoading = false;
     mockGuestBootstrapState = { status: 'ready', updatedAt: 0 };
@@ -406,6 +409,88 @@ describe('useQuota', () => {
 
       expect(result.current.quotaStatus).not.toBeNull();
       expect(mockGetQuotaStatus).toHaveBeenLastCalledWith(mockUser, 'free', undefined);
+    });
+
+    it('keeps the answer on screen while a refreshed user or dream object asks again', async () => {
+      mockUser = { id: 'free-user' };
+      mockGetQuotaStatus.mockResolvedValue(buildQuotaStatus({ tier: 'free', canAnalyze: false }));
+      const { result, rerender } = renderHook(
+        ({ dream }: { dream: any }) => useQuota({ dream }),
+        { initialProps: { dream: { id: 7 } as any } }
+      );
+      await settleQuotaStatus(result);
+      const known = result.current.quotaStatus;
+
+      let answer: (status: QuotaStatus) => void = () => {};
+      mockGetQuotaStatus.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+      mockUser = { id: 'free-user' };
+      rerender({ dream: { id: 7, remoteId: 70 } });
+
+      expect(result.current.quotaStatus).toBe(known);
+      expect(result.current.loading).toBe(false);
+      expect(result.current.canAnalyzeNow).toBe(false);
+      expect(mockGetQuotaStatus).toHaveBeenLastCalledWith(
+        mockUser, 'free', { dreamId: 7, dream: { id: 7, remoteId: 70 } }
+      );
+
+      await act(async () => { answer(buildQuotaStatus({ tier: 'free', canAnalyze: true })); });
+      expect(result.current.canAnalyzeNow).toBe(true);
+    });
+
+    it('does not show the answer of another account or another dream', async () => {
+      mockUser = { id: 'free-user' };
+      const { result, rerender } = renderHook(
+        ({ dreamId }: { dreamId: number }) => useQuota({ dreamId }),
+        { initialProps: { dreamId: 7 } }
+      );
+      await settleQuotaStatus(result);
+
+      mockGetQuotaStatus.mockImplementation(() => new Promise(() => {}));
+      rerender({ dreamId: 8 });
+      expect(result.current.quotaStatus).toBeNull();
+      expect(result.current.loading).toBe(true);
+
+      rerender({ dreamId: 7 });
+      mockUser = { id: 'other-user' };
+      rerender({ dreamId: 7 });
+      expect(result.current.quotaStatus).toBeNull();
+      expect(result.current.loading).toBe(true);
+    });
+
+    it('empties the cache before asking for a new account, not after', async () => {
+      const { result, rerender } = renderHook(() => useQuota());
+      await settleQuotaStatus(result);
+      mockInvalidateAll.mockClear();
+      mockGetQuotaStatus.mockClear();
+
+      mockUser = { id: 'asks-after-clearing' };
+      rerender();
+      await settleQuotaStatus(result);
+
+      expect(mockInvalidateAll).toHaveBeenCalledTimes(1);
+      expect(mockInvalidateAll.mock.invocationCallOrder[0])
+        .toBeLessThan(mockGetQuotaStatus.mock.invocationCallOrder[0]);
+    });
+
+    it('asks again when the session of a known user arrives', async () => {
+      mockUser = { id: 'restoring-user' };
+      mockSessionReady = false;
+      mockGetQuotaStatus.mockRejectedValue(new Error('Not authenticated'));
+      const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const { result, rerender } = renderHook(() => useQuota());
+      await settleQuotaStatus(result);
+      expect(result.current.error).not.toBeNull();
+      errorLog.mockRestore();
+
+      mockInvalidateAll.mockClear();
+      mockGetQuotaStatus.mockResolvedValue(buildQuotaStatus({ tier: 'free' }));
+      mockSessionReady = true;
+      rerender();
+      await settleQuotaStatus(result);
+
+      expect(mockInvalidateAll).toHaveBeenCalledTimes(1);
+      expect(result.current.error).toBeNull();
+      expect(result.current.quotaStatus?.tier).toBe('free');
     });
 
     it('invalidates cache and refetches', async () => {

@@ -111,6 +111,11 @@ export const coerceQuotaError = (
     return new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, effectiveTier);
   }
 
+  // A refused chat turn names its limit in `code` or, for signed-in accounts, only in `error`.
+  if ([apiError?.code, apiError?.message, message].some((text) => text?.includes('QUOTA_MESSAGE_LIMIT_REACHED'))) {
+    return new QuotaError(QuotaErrorCode.MESSAGE_LIMIT_REACHED, effectiveTier);
+  }
+
   if (message.includes('QUOTA_ANALYSIS_LIMIT_REACHED')) {
     return new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, effectiveTier);
   }

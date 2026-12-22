@@ -6,7 +6,7 @@ import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/jour
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState, LocalJournalFirstPage } from '@/apps/dreamer/features/journal/useDreamPersistence';
 import type { AnalysisSource } from '@/shared/analytics/analytics';
 import type { DreamAnalysis, DreamCategorization } from '@/apps/dreamer/core/types';
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useDeferredValue, useMemo, useState } from 'react';
 
 // Data context - changes when dreams array changes
 export type DreamsDataContextValue = {
@@ -153,6 +153,24 @@ export const DreamsProvider: React.FC<React.PropsWithChildren> = ({ children }) 
     </DreamsDataContext.Provider>
   );
 };
+
+/**
+ * While `hidden`, everything below takes the journal and its status in a later render that
+ * the visible screen can interrupt; actions stay live. A journal that is not loaded passes at
+ * once: a hidden screen lets go of an account's dreams with the rest of the app.
+ */
+export function BackgroundDreams({ hidden, children }: React.PropsWithChildren<{ hidden: boolean }>) {
+  const data = useDreamsData();
+  const status = useDreamsStatus();
+  const laterData = useDeferredValue(data);
+  const laterStatus = useDeferredValue(status);
+  const later = hidden && data.loaded;
+  return (
+    <DreamsDataContext.Provider value={later ? laterData : data}>
+      <DreamsStatusContext.Provider value={later ? laterStatus : status}>{children}</DreamsStatusContext.Provider>
+    </DreamsDataContext.Provider>
+  );
+}
 
 /**
  * Hook to access dreams data (dreams array, loaded state)

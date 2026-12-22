@@ -29,6 +29,7 @@ jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
     error: false,
   }),
 }));
+jest.mock('@/apps/dreamer/core/dream/images', () => require('@/tests/android-pictures-stub'));
 jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => true }));
 // The painting is a native view: a host view keeps its source and error callback inspectable.
 jest.mock('expo-image', () => {
@@ -136,6 +137,12 @@ describe('JournalCompactRow', () => {
 
     fireEvent.press(open);
     expect(onPress).toHaveBeenCalledWith(dream);
+  });
+
+  it('draws a painting stored on an Android phone without saving it again or fading it in', () => {
+    mockThumbnailUrl = 'file:///cache/painting';
+    render(row());
+    expect(screen.getByTestId('compact-image').props).toMatchObject({ cachePolicy: 'memory', transition: { duration: 0 } });
   });
 
   // A thumbnail that failed in another row (or before the list remounted) must not leave this

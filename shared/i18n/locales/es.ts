@@ -1392,8 +1392,6 @@ const translations: Record<string, string> = {
     'dream_chat.limit_free.title': 'Usaste tus {free} intercambios incluidos',
     'dream_chat.limit_free.body': 'Con Plus, esta conversación sigue sin límite. Todo lo dicho queda en tu diario.',
     'dream_chat.limit_guest.body': "Con una cuenta y Noctalia Plus, esta conversación continúa. Lo dicho queda en tu diario.",
-    'dream_chat.checking_access': 'Verificando acceso...',
-    'dream_chat.quota_check_error': 'No pudimos comprobar tu acceso ahora mismo. Inténtalo de nuevo en un momento.',
     'dream_chat.sync_failed_title': 'Aún sin sincronizar',
     'dream_chat.sync_failed_message': 'No se pudo sincronizar tu sueño. Revisa tu conexión e inténtalo de nuevo.',
     'error.exploration_limit': "Has alcanzado el límite de reflexión de tu plan actual. Tu sueño y la conversación existente siguen disponibles.",

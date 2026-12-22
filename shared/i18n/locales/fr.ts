@@ -1621,8 +1621,6 @@ const translations: Record<string, string> = {
     'dream_chat.limit_free.title': 'Tes {free} échanges offerts sont utilisés',
     'dream_chat.limit_free.body': 'Avec Plus, cette conversation continue sans limite. Ce qui a été dit reste dans ton journal.',
     'dream_chat.limit_guest.body': "Avec un compte et Noctalia Plus, cette conversation continue. Ce qui a été dit reste dans ton journal.",
-    'dream_chat.checking_access': 'Vérification en cours...',
-    'dream_chat.quota_check_error': 'Impossible de vérifier ton accès pour l’instant. Réessaie dans un moment.',
     'dream_chat.sync_failed_title': 'Pas encore synchronisé',
     'dream_chat.sync_failed_message': 'Ton rêve n’a pas pu être synchronisé. Vérifie ta connexion, puis réessaie.',
     'error.exploration_limit': 'Tu as atteint la limite de réflexion de ton offre actuelle. Ton rêve et la conversation restent accessibles.',

@@ -9,17 +9,21 @@ import { getBadgeLedgerSnapshot, mergeRemoteBadgeLedger, useBadgeLedger } from '
 import { setBadgeSyncStatus } from '@/apps/dreamer/features/badges/syncStatus';
 import { synchronizeBadgeLedger } from '@/apps/dreamer/features/badges/ledgerSync';
 
-/** One account-bound worker; local changes, foreground and connectivity all retry safely. */
+/** Waits after a failed sync, longer each time: an app left open and online retries no other way. */
+const RETRY_MS = [30_000, 60_000, 120_000, 300_000];
+
+/** One account-bound worker; local changes, foreground and connectivity all sync again. */
 export function BadgeSyncHost() {
-  const { user, loading } = useAuth();
+  const { user, loading, sessionReady } = useAuth();
   const { scope, ready, ledger } = useBadgeLedger();
 
   useEffect(() => {
-    if (isMockModeEnabled() || loading || !user?.id || !ready || scope !== `user:${user.id}`) return;
+    if (isMockModeEnabled() || loading || !sessionReady || !user?.id || !ready || scope !== `user:${user.id}`) return;
     setBadgeSyncStatus(user.id, 'pending');
     let cancelled = false;
     const running = { current: false };
     let retry: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
     const expectedScope = scope;
     const current = () => !cancelled && getBadgeLedgerSnapshot().scope === expectedScope;
     const run = async () => {
@@ -29,14 +33,15 @@ export function BadgeSyncHost() {
         if (merged && current()) {
           mergeRemoteBadgeLedger(expectedScope, merged);
           setBadgeSyncStatus(user.id, 'synced');
+          failures = 0;
         }
       }, {
         catch: () => {
           // Local progress stays available, including when the migration is not deployed yet.
-          if (current()) setBadgeSyncStatus(user.id, 'unavailable');
-        },
-        finally: () => {
-          if (current()) retry = setTimeout(() => { void run(); }, 30_000);
+          if (!current()) return;
+          setBadgeSyncStatus(user.id, 'unavailable');
+          retry = setTimeout(() => { void run(); }, RETRY_MS[Math.min(failures, RETRY_MS.length - 1)]);
+          failures += 1;
         },
       });
     };
@@ -54,6 +59,6 @@ export function BadgeSyncHost() {
       foreground.remove();
       network.remove();
     };
-  }, [user?.id, loading, scope, ready, ledger]);
+  }, [user?.id, loading, sessionReady, scope, ready, ledger]);
   return null;
 }

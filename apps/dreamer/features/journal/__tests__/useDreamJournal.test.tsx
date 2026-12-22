@@ -3747,6 +3747,23 @@ describe('useDreamJournal', () => {
       expect(mockGetQuotaStatus).toHaveBeenCalledWith(null, 'guest');
     });
 
+    it.each([
+      ['a check that failed', () => mockGetQuotaStatus.mockRejectedValue(new Error('Quota request timeout'))],
+      ['a guest quota that could not be read', () => mockGetQuotaStatus.mockResolvedValue(
+        buildQuotaStatus({ canAnalyze: false, guestBootstrapStatus: 'degraded' })
+      )],
+    ])('leaves the decision to the server after %s', async (_case: string, answer: () => unknown) => {
+      answer();
+      const existingDream = buildDream({ id: 1, isAnalyzed: false, analysisStatus: 'none' });
+      setSavedDreams([existingDream]);
+      const { result } = await renderLoadedDreamJournal();
+
+      await act(async () => { await result.current.analyzeDream(1, 'My dream transcript'); });
+
+      expect(mockAnalyzeDreamText).toHaveBeenCalledTimes(1);
+      expect(result.current.dreams[0]).toMatchObject({ isAnalyzed: true, analysisStatus: 'done' });
+    });
+
     it('treats Supabase plus users as plus before RevenueCat resolves', async () => {
       setMockUser({ id: 'user-1', app_metadata: { tier: 'plus' } });
       mockSubscriptionStatus = null;

@@ -6,6 +6,7 @@ import Animated, { useReducedMotion, type CSSStyle, type SharedValue } from 'rea
 
 import { PressableScale } from '@/shared/ui/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { useOnScreen } from '@/shared/ui/headerStretch';
 import { EASE } from '@/shared/ui/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -244,9 +245,10 @@ export function SavedDreamMoment({
     () => (still ? null : entrance({ from: [{ translateY: 8 }], to: [{ translateY: 0 }] }, 400, 320, reduced)),
     [reduced, still]
   );
+  const paused = !useOnScreen();
   const readingStars = useMemo(
-    () => READING_STARS.map((_, index) => twinkle(index, READING_STARS.length, reduced)),
-    [reduced]
+    () => READING_STARS.map((_, index) => twinkle(index, READING_STARS.length, reduced, paused)),
+    [paused, reduced]
   );
   const strike = useMemo(() => strikeMotion(reduced), [reduced]);
   const seal = sealing?.mark ?? null;

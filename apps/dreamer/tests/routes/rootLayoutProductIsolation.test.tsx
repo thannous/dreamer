@@ -30,6 +30,7 @@ const mockMigration = jest.fn().mockResolvedValue(undefined);
 const mockDreamMigration = jest.fn().mockResolvedValue(undefined);
 const mockMark = jest.fn();
 const mockMarkStartupInteractive = jest.fn();
+const mockLoadScreens = jest.fn((): (() => void) => () => undefined);
 let mockSplashDone = false;
 let mockFinishSplash: (() => void) | undefined;
 let mockNotificationListener: ((response: any) => void) | undefined;
@@ -105,6 +106,7 @@ jest.mock('@/shared/platform/observe', () => ({
   markStartupInteractive: () => mockMarkStartupInteractive(),
   wrapObservedRoot: <P,>(Component: P) => Component,
 }));
+jest.mock('@/apps/dreamer/core/navigation/loadScreensWhenIdle', () => ({ loadScreensWhenIdle: () => mockLoadScreens() }));
 jest.mock('@/apps/dreamer/core/navigation/DesktopShell', () => ({ DesktopShell: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
 jest.mock('@/apps/dreamer/core/notifications/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
@@ -250,6 +252,20 @@ describe('root product composition (real root and DreamsProvider)', () => {
     view.rerender(<RootLayout />);
     act(() => { jest.advanceTimersByTime(100); });
     expect(mockMarkStartupInteractive).toHaveBeenCalledTimes(1);
+  });
+
+  it('prepares the other screens once, after the startup cover is removed', async () => {
+    mockUser = null;
+    const cancel = jest.fn();
+    mockLoadScreens.mockReturnValueOnce(cancel);
+    const view = await mountStartup();
+    expect(mockLoadScreens).not.toHaveBeenCalled();
+    act(() => { mockFinishSplash?.(); });
+    view.rerender(<RootLayout />);
+    expect(mockLoadScreens).toHaveBeenCalledTimes(1);
+    expect(cancel).not.toHaveBeenCalled();
+    view.unmount();
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 
   // Browser E2E cannot deliver native Back/swipe events. Bypass handleClose and

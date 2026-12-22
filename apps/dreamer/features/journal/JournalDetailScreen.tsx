@@ -107,7 +107,7 @@ import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env'
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType } from '@/shared/network/errors';
 import { QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
-import { getDreamImageVersion, getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
+import { getDreamImageVersion, getDreamOriginalImageSource, getImageConfig, getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,
   resolveJournalIllustrationCta,
@@ -621,8 +621,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [isResolvingConflict, setIsResolvingConflict] = useState(false);
   const resolvingConflictRef = useRef(false);
   const savingEditRef = useRef(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [syncRetryFailed, setSyncRetryFailed] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  // The tap was heard and the allowance is being asked: not a reading in progress yet.
+  const [isCheckingAnalysis, setIsCheckingAnalysis] = useState(false);
   const [isRecoveringMetadata, setIsRecoveringMetadata] = useState(false);
   const [metadataRecoveryFailed, setMetadataRecoveryFailed] = useState(false);
   const metadataRecoveryInFlightRef = useRef(false);
@@ -1270,10 +1273,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [isShareSheetVisible, setShareSheetVisible] = useState(false);
   const shareMedia = useMemo(() => ({
     imageUrl: media.imageUrl,
+    imageCacheKey: media.imageCacheKey,
     thumbnailUrl: media.thumbnailUrl,
     loading: media.loading,
     placeholder: coverPlaceholder,
-  }), [coverPlaceholder, media.imageUrl, media.loading, media.thumbnailUrl]);
+  }), [coverPlaceholder, media.imageCacheKey, media.imageUrl, media.loading, media.thumbnailUrl]);
   const closeShareSheet = useCallback(() => setShareSheetVisible(false), []);
   const shareInFlightRef = useRef(false);
   const shareScreenMountedRef = useRef(true);
@@ -1353,6 +1357,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
     // One save at a time: a second tap would write twice and count the story twice.
     if (savingEditRef.current) return;
+    setIsSavingEdit(true);
     const saved = await whileHeld(savingEditRef, async () => {
       await updateDream(updatedDream);
       return true;
@@ -1365,6 +1370,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         );
         return false;
       },
+      finally: () => { setIsSavingEdit(false); },
     });
     if (!saved) return;
     finishEditing();
@@ -1466,13 +1472,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       },
     });
   }, [dream, shareMessage]);
-  // Use full-resolution image config for detail view
-  const imageConfig = useMemo(() => getImageConfig('full'), []);
   const { imageUrl: resolvedImageUrl, imageCacheKey: resolvedImageKey } = media;
   const originalImage = useMemo(() => getDreamOriginalImageSource(dream, {
     imageUrl: resolvedImageUrl, imageCacheKey: resolvedImageKey,
   }), [dream, resolvedImageKey, resolvedImageUrl]);
   const displayImageUrl = originalImage?.uri;
+  // Use full-resolution image config for detail view
+  const imageConfig = useMemo(() => getImageConfig('full', displayImageUrl), [displayImageUrl]);
 
   const imageTraceKey = `image:${dream?.clientRequestId ?? dream?.id}`;
   useEffect(() => {
@@ -1752,14 +1758,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
   const ensureAnalyzeAllowed = useCallback((): Promise<boolean> => {
     const knownAllowed = isPlus || (!quotaLoading && Boolean(usage?.analysis) && canAnalyzeNow);
-    // The screen only reacts once the quota check has answered.
-    return new Promise<boolean>((resolve) => resolve(knownAllowed || canAnalyze())).then((allowed) => {
+    return Promise.resolve().then(() => {
+      if (knownAllowed) return true;
+      setIsCheckingAnalysis(true);
+      return canAnalyze();
+    }).then((allowed) => {
       if (allowed) return true;
-      if (quotaError || quotaStatus?.guestBootstrapStatus === 'degraded'
-        || quotaStatus?.guestBootstrapStatus === 'disabled') {
-        showAnalysisNotice(t('common.error_title'), t('journal.detail.quota_check_error'), 'error');
-        return false;
-      }
+      // A refusal is always the server's word here: a check that could not be made is thrown.
       // Don't show for paid users
       if (isPlus) return false;
       if (tier === 'free' && user && dream) {
@@ -1780,8 +1785,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         'error'
       );
       return false;
-    });
-  }, [canAnalyze, canAnalyzeNow, dream, isPlus, quotaError, quotaLoading, quotaStatus, showAnalysisNotice, t, tier, usage, user]);
+    }).finally(() => setIsCheckingAnalysis(false));
+  }, [canAnalyze, canAnalyzeNow, dream, isPlus, quotaLoading, showAnalysisNotice, t, tier, usage, user]);
 
   const handleQuotaLimitDismiss = useCallback(() => {
     setAnalysisPrompt({ kind: 'closed' });
@@ -1827,7 +1832,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         : skipAllowanceCheck || isResumableAnalysisRequest(dream)
           ? requestAiConsent(t)
           : ensureAnalyzeAllowed().then((allowed) => allowed && requestAiConsent(t));
-      // Nothing on screen changes before the quota check and the consent prompt settle.
+      // Only the button changes before the quota check and the consent prompt settle.
       return consented.then(async (granted) => {
         if (!granted) return;
         // Only now is anything being analysed: never show progress behind the consent prompt.
@@ -2429,6 +2434,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           placeholderTextColor={noctalia.text.secondary}
           selectionColor={noctalia.accent.base}
           textAlignVertical="top"
+          editable={!isSavingEdit}
         />
       ) : (
         <BookProse key={dream.id} text={dream.transcript} testID={TID.Text.DreamDetailTranscript} />
@@ -2467,6 +2473,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           value={editableTitle}
           onChangeText={(text) => setEditableTitle(text.replace(/[\r\n]+/g, ' '))}
           maxLength={Math.max(DREAM_TITLE_MAX_CHARS, dream.title.length)}
+          editable={!isSavingEdit}
           placeholder={t('journal.detail.title_placeholder')}
           accessibilityLabel={t('journal.detail.title_placeholder')}
           placeholderTextColor={noctalia.text.secondary}
@@ -2528,10 +2535,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
       {isEditing ? <>
         <MetadataChoice field="type" label={t('journal.detail.dream_type_label')}
-          options={sortedDreamTypes} value={editableDreamType} onChange={setEditableDreamType}
+          options={sortedDreamTypes} value={editableDreamType} onChange={setEditableDreamType} disabled={isSavingEdit}
           display={type => getDreamTypeLabel(type as DreamType, t) ?? type} />
         <MetadataChoice field="theme" label={t('journal.detail.theme_label')}
-          options={sortedDreamThemes} value={editableTheme} onChange={setEditableTheme}
+          options={sortedDreamThemes} value={editableTheme} onChange={setEditableTheme} disabled={isSavingEdit}
           display={theme => getDreamThemeLabel(theme as DreamTheme, t) ?? theme} />
       </> : null}
     </View>
@@ -2544,9 +2551,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           {dream.imageSource !== 'ai' ? (
             <PressableScale
               onPress={handlePickImage}
-              disabled={isPickingImage || isAnalysisLocked}
+              disabled={isPickingImage || isAnalysisLocked || isSavingEdit}
               className={`flex-row items-center gap-2 rounded-[10px] border border-line bg-ink-raised px-3.5 py-2.5 ${
-                (isPickingImage || isAnalysisLocked) ? 'opacity-70' : ''
+                (isPickingImage || isAnalysisLocked || isSavingEdit) ? 'opacity-70' : ''
               }`}
             >
               {isPickingImage ? (
@@ -2568,9 +2575,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         </View>
       ) : null}
       <View className="mt-3">
-        <JournalEditActions onCancel={cancelEditing} onSave={handleSave} saveLabel={t('journal.detail.save_edit')}
+        <JournalEditActions onCancel={cancelEditing} onSave={handleSave}
+          saveLabel={t(isSavingEdit ? 'notes.saving' : 'journal.detail.save_edit')}
           cancelTestID={TID.Button.CancelDreamEdit} saveTestID={TID.Button.SaveDreamEdit}
-          cancelDisabled={isPickingImage} saveDisabled={isAnalysisLocked || isPickingImage || storyCleared} />
+          cancelDisabled={isPickingImage || isSavingEdit}
+          saveDisabled={isAnalysisLocked || isPickingImage || storyCleared || isSavingEdit} />
       </View>
     </View>
   );
@@ -2704,7 +2713,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   };
 
   // The page's next step, as the dock and, after a capture, the seal both offer it.
-  const primaryDisabled = !detailActionCard || detailActionCard.disabled || isPrimaryActionBusy || isAnalysisLocked;
+  const primaryDisabled = !detailActionCard || detailActionCard.disabled || isPrimaryActionBusy || isAnalysisLocked || isCheckingAnalysis;
+  // The button alone answers the tap while the allowance is checked, so nothing around it moves.
+  const primaryLabel = isCheckingAnalysis ? t('journal.detail.quota_hint.loading') : analysisAccessLabel ?? detailActionCard?.cta;
   const primaryPress = visiblePrimaryAction === 'analyze' || isStalePrimaryAction
     ? () => {
       followAnalysis.current = true;
@@ -2766,7 +2777,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           emphasis: 'secondary',
         })
           : !sealReads || !detailActionCard || previewHoldsStep ? null : {
-            label: analysisAccessLabel ?? detailActionCard.cta,
+            label: primaryLabel ?? detailActionCard.cta,
             icon: analysisIcon,
             onPress: primaryPress,
             disabled: primaryDisabled,
@@ -2883,17 +2894,21 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           onPress={onPress}
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityState={{ disabled }}
+          accessibilityState={{ disabled, busy: isCheckingAnalysis }}
           accessibilityHint={quotaHintLabel ?? undefined}
           className={`flex-row items-center justify-center gap-2 px-4 ${
             analysisFirst ? 'min-h-[52px] rounded-md bg-champagne py-3' : 'min-h-[40px]'
           } ${disabled ? 'opacity-75' : ''}`}
         >
-          <IconSymbol name={analysisIcon} size={18}
-            color={analysisFirst ? noctalia.action.primaryText : noctalia.accent.text} />
+          {isCheckingAnalysis ? (
+            <ActivityIndicator size="small" color={analysisFirst ? noctalia.action.primaryText : noctalia.accent.text} />
+          ) : (
+            <IconSymbol name={analysisIcon} size={18}
+              color={analysisFirst ? noctalia.action.primaryText : noctalia.accent.text} />
+          )}
           <Text testID={TID.Text.DreamDetailActionTitle}
             className={`shrink text-center ${analysisFirst ? 'font-sans-bold text-[16px] text-on-champagne' : 'font-sans-medium text-[15px] text-champagne-on'}`}>
-            {analysisAccessLabel ?? detailActionCard.cta}
+            {primaryLabel}
           </Text>
         </PressableScale>
       );
@@ -2952,16 +2967,16 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             disabled ? 'opacity-75' : ''
           }`}
           accessibilityRole="button"
-          accessibilityState={{ disabled }}
+          accessibilityState={{ disabled, busy: isPrimaryActionBusy || isCheckingAnalysis }}
           accessibilityHint={quotaHintLabel ?? undefined}
         >
-          {isPrimaryActionBusy ? (
+          {isPrimaryActionBusy || isCheckingAnalysis ? (
             <ActivityIndicator size="small" color={noctalia.action.primaryText} />
           ) : (
             <IconSymbol name={analysisIcon} size={18} color={noctalia.action.primaryText} />
           )}
           <Text className="shrink text-center font-sans-bold text-[15px] text-on-champagne">
-            {analysisAccessLabel ?? detailActionCard.cta}
+            {primaryLabel}
           </Text>
         </PressableScale>
         {renderDiscoverPlus()}
@@ -3034,10 +3049,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       <PaintingTilt active={!isEditing && !isIllustrationFullscreen && !(coverFlight && !coverFlight.landed)}
         dominantUntil={spreadOpen ? Number.POSITIVE_INFINITY : coverHeight * 0.35}>
       {/* Beneath, the painting the journal's card already holds: the page opens on it, and the
-          original sharpens it once loaded. */}
-      {coverPlaceholder && (coverPlaceholder.cacheKey ?? coverPlaceholder.uri) !== (originalImage?.cacheKey ?? displayImageUrl) ? (
-        <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk"
-          transition={0} accessible={false} />
+          original sharpens it once loaded. Even the same file has to be decoded again for the
+          page's size, and whenever its address changes. */}
+      {coverPlaceholder ? (
+        <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover"
+          cachePolicy={getPictureCachePolicy(coverPlaceholder.uri)} transition={0} accessible={false} />
       ) : null}
       <Image
         key={displayImageUrl ?? dream.imageUrl}
@@ -3644,7 +3660,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             onClose={handleDismissReplaceSheet}
             onReplace={handleReplaceImage}
             onKeep={handleKeepImage}
-            isLocked={isAnalysisLocked}
+            isLocked={isAnalysisLocked || isCheckingAnalysis}
           />
         </OnDemandSheet>
         <OnDemandSheet>
@@ -3652,7 +3668,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             visible={showReanalyzeSheet}
             onClose={handleDismissReanalyzeSheet}
             onConfirm={handleConfirmReanalyze}
-            isLocked={isAnalysisLocked}
+            isLocked={isAnalysisLocked || isCheckingAnalysis}
             imagePolicy={reanalyzeImagePolicy}
             onImagePolicyChange={handleReanalyzeImagePolicyChange}
           />
@@ -3680,6 +3696,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
                   source={originalImage}
                   style={{ width: '100%', height: '80%' }}
                   contentFit="contain"
+                  cachePolicy={imageConfig.cachePolicy}
                 />
               ) : null}
             </View>

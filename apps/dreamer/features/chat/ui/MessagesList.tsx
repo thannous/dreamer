@@ -14,7 +14,6 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import {
   MessageContextProvider,
   useKeyboardStateContext,
-  useMessageListContext,
   useNewMessageAnimationContext,
 } from '@/apps/dreamer/features/chat/ChatContext';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -117,7 +116,6 @@ const AssistantMessage = memo(function AssistantMessage({
   message: ChatMessage;
   index: number;
   isStreaming: boolean;
-  shouldHandwrite: boolean;
   isRetryableError: boolean;
   onRetry?: () => void;
   retryA11yLabel?: string;
@@ -240,33 +238,18 @@ export function MessagesList({
     () => buildDisplayMessages(history, streaming?.text ?? null, streaming?.requestId ?? null),
     [history, streaming]
   );
-  const handwritingAnimatedMessages = useRef<Set<string>>(new Set());
   const lastMessage = messages.at(-1);
   const [transition, setTransition] = useState(() => ({
-    length: messages.length, lastId: lastMessage?.id, lastRole: lastMessage?.role,
-    previousLength: 0, previousLastRole: undefined as ChatMessage['role'] | undefined,
+    length: messages.length, lastId: lastMessage?.id, previousLength: 0,
   }));
   // Track message arrivals as render state, without mutable render-time refs or
   // another state update for each text fragment of the same streaming message.
-  if (transition.length !== messages.length || transition.lastId !== lastMessage?.id
-    || transition.lastRole !== lastMessage?.role) {
-    setTransition({
-      length: messages.length, lastId: lastMessage?.id, lastRole: lastMessage?.role,
-      previousLength: transition.length,
-      previousLastRole: transition.lastRole,
-    });
+  if (transition.length !== messages.length || transition.lastId !== lastMessage?.id) {
+    setTransition({ length: messages.length, lastId: lastMessage?.id, previousLength: transition.length });
   }
   const insets = useSafeAreaInsets();
 
-  const prevLength = transition.previousLength;
-  const delta = messages.length - prevLength;
-  const didInitialHydrate = prevLength === 0 && messages.length > 0;
-  const canHandwriteNewAiMessage =
-    !didInitialHydrate &&
-    messages.length > 0 &&
-    messages[messages.length - 1].role === 'model' &&
-    ((delta === 1 && transition.previousLastRole === 'user') ||
-      (delta === 2 && messages.length >= 2 && messages[messages.length - 2].role === 'user'));
+  const didInitialHydrate = transition.previousLength === 0 && messages.length > 0;
 
   // Apply composable hooks for chat behavior
   const hasUserScrolledRef = useRef(false);
@@ -282,12 +265,9 @@ export function MessagesList({
     ? { width: '100%', maxWidth: readingWidth, alignSelf: 'center' }
     : undefined), [readingWidth]);
   const { isStreaming, hasAnimatedMessages } = useNewMessageAnimationContext();
-  const { isNearBottom } = useMessageListContext();
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const [isStreamingSnapshot, setIsStreamingSnapshot] = useState(false);
-  const [isNearBottomSnapshot, setIsNearBottomSnapshot] = useState(true);
-  const [isUserScrolling, setIsUserScrolling] = useState(false);
   const scrollStateRef = useRef(false);
   const lastErrorMessageId = useMemo(() => {
     for (let index = messages.length - 1; index >= 0; index -= 1) {
@@ -321,18 +301,8 @@ export function MessagesList({
     if (next) hasUserScrolledRef.current = true;
     if (scrollStateRef.current === next) return;
     scrollStateRef.current = next;
-    setIsUserScrolling(next);
     onScrollStateChange?.(next);
   }, [onScrollStateChange]);
-
-  useAnimatedReaction(
-    () => isNearBottom.get(),
-    (current, prev) => {
-      if (current === prev) return;
-      runOnJS(setIsNearBottomSnapshot)(current);
-    },
-    [isNearBottom]
-  );
 
   // Render individual message with context
   const renderItem = useCallback(
@@ -343,9 +313,6 @@ export function MessagesList({
         && !streamingReply?.continuesStream(messageId);
       const isStreamingMessage =
         isStreamingSnapshot && index === messages.length - 1 && item.role === 'model';
-      const allowHandwrite = isNearBottomSnapshot && !isUserScrolling;
-      const hasAnimatedHandwriting = handwritingAnimatedMessages.current.has(messageId);
-      let shouldHandwrite = false;
       const isRetryableError = Boolean(
         onRetryMessage &&
         item.role === 'model' &&
@@ -354,20 +321,6 @@ export function MessagesList({
         lastErrorMessageId &&
         item.id === lastErrorMessageId
       );
-
-      if (hasAnimatedHandwriting && allowHandwrite) {
-        shouldHandwrite = true;
-      } else if (
-        !hasAnimatedHandwriting &&
-        canHandwriteNewAiMessage &&
-        isNew &&
-        allowHandwrite &&
-        item.role === 'model' &&
-        index === messages.length - 1
-      ) {
-        shouldHandwrite = true;
-        handwritingAnimatedMessages.current.add(messageId);
-      }
 
       // Mark as animated
       if (isNew) {
@@ -388,7 +341,6 @@ export function MessagesList({
               message={item}
               index={index}
               isStreaming={isStreamingMessage}
-              shouldHandwrite={shouldHandwrite}
               isRetryableError={isRetryableError}
               onRetry={isRetryableError ? () => onRetryMessage?.(item) : undefined}
               retryA11yLabel={retryA11yLabel}
@@ -400,12 +352,9 @@ export function MessagesList({
       );
     },
     [
-      canHandwriteNewAiMessage,
       didInitialHydrate,
       hasAnimatedMessages,
-      isNearBottomSnapshot,
       isStreamingSnapshot,
-      isUserScrolling,
       lastErrorMessageId,
       messages.length,
       onRetryMessage,

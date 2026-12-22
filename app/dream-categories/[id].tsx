@@ -22,7 +22,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
-import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
+import { getDreamImageVersion, getPictureCachePolicy, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { TID } from '@/shared/platform/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
@@ -91,7 +91,7 @@ function DreamCategoriesScreen() {
           <Text accessibilityRole="header" style={[styles.title, { color: tokens.text.primary }]}>{t('dream_categories.exploration360.eyebrow')}</Text>
           <View style={[styles.dreamContext, fontScale >= 1.5 && styles.largeTypeContext]}>
             {showImage ? <Image testID="image.reflection.dream" source={source} contentFit="cover" contentPosition="center"
-              cachePolicy="memory-disk" recyclingKey={imageIdentity} transition={0}
+              cachePolicy={getPictureCachePolicy(uri)} recyclingKey={imageIdentity} transition={0}
               accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
               onError={() => setFailedImage(imageIdentity)} style={styles.thumbnail} /> : null}
             <View style={styles.dreamCopy}>

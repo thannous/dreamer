@@ -213,12 +213,15 @@ export function createDreamMediaResolver({ sign, now = Date.now, storageOrigin, 
     return promise;
   }
 
-  function mediaCacheKey(source: string | null | undefined, userId: string | null, variant: string, version: Version) {
+  // The path alone tells a thumbnail from its original: a painting that is its own thumbnail has
+  // one entry, shared by the journal card, the dream's page and every other reader. It is named
+  // 'thumbnail' for all, as cards already named it on people's phones.
+  function mediaCacheKey(source: string | null | undefined, userId: string | null, version: Version) {
     if (!source || version === undefined) return undefined;
     const parsed = parse(source);
     if (!parsed || !('path' in parsed)) return undefined;
     // This key names bytes already authorized for this account; it grants no access.
-    return JSON.stringify(['dream-media-v1', origin, userId ?? 'guest', BUCKET, parsed.path, variant, version]);
+    return JSON.stringify(['dream-media-v1', origin, userId ?? 'guest', BUCKET, parsed.path, 'thumbnail', version]);
   }
 
   return {
@@ -255,13 +258,13 @@ export function createDreamMediaResolver({ sign, now = Date.now, storageOrigin, 
         return { imageUrl: '', imageStatus: 'error', thumbnailStatus: 'error' };
       }
       // Emitted only after resolve authorized the source.
-      const cacheKey = (source: string | null | undefined, resource: Resource, variant: string) =>
-        resource.url && resource.status === 'ready' ? mediaCacheKey(source, userId, variant, version) : undefined;
+      const cacheKey = (source: string | null | undefined, resource: Resource) =>
+        resource.url && resource.status === 'ready' ? mediaCacheKey(source, userId, version) : undefined;
       const expirations = [image.expiresAt, thumbnail.expiresAt].filter((value): value is number => value !== undefined);
       return {
         imageUrl: image.url, thumbnailUrl: thumbnail.url || undefined,
-        imageCacheKey: cacheKey(dream.imageUrl, image, 'original'),
-        thumbnailCacheKey: cacheKey(dream.thumbnailUrl, thumbnail, 'thumbnail'),
+        imageCacheKey: cacheKey(dream.imageUrl, image),
+        thumbnailCacheKey: cacheKey(dream.thumbnailUrl, thumbnail),
         imageStatus: image.status, thumbnailStatus: thumbnail.status,
         ...(expirations.length ? { expiresAt: Math.min(...expirations) } : {}),
       };
@@ -273,15 +276,12 @@ export function createDreamMediaResolver({ sign, now = Date.now, storageOrigin, 
     getDreamMediaCacheKeys(dream: DreamMediaInput, userId: string | null): { imageCacheKey?: string; thumbnailCacheKey?: string } {
       if (!userId || userId !== owner) return {};
       const version = dream.imageUpdatedAt ?? dream.analysisRequestId ?? dream.analyzedAt;
-      const ownKey = (source: string | null | undefined, variant: string) => {
+      const ownKey = (source: string | null | undefined) => {
         const parsed = source ? parse(source) : null;
-        return parsed && 'path' in parsed && parsed.path.split('/')[0] === owner
-          ? mediaCacheKey(source, userId, variant, version) : undefined;
+        return parsed && 'path' in parsed && toOwnedPath(parsed.path, userId)
+          ? mediaCacheKey(source, userId, version) : undefined;
       };
-      return {
-        imageCacheKey: ownKey(dream.imageUrl, 'original'),
-        thumbnailCacheKey: ownKey(dream.thumbnailUrl, 'thumbnail'),
-      };
+      return { imageCacheKey: ownKey(dream.imageUrl), thumbnailCacheKey: ownKey(dream.thumbnailUrl) };
     },
     getDreamMediaMetrics: () => ({ ...counters, cacheEntries: cache.size, pendingPaths: pending.size, activeBatches: active }),
   };
