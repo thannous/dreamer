@@ -277,6 +277,8 @@ jest.mock('@/shared/analytics/productAnalytics', () => ({
 
 // Import after mocks
 const { useDreamJournal } = require('../useDreamJournal');
+const { mapDreamToSyncPayload, mapRowToDream } = require('../remote/dreamMapper') as typeof import('../remote/dreamMapper');
+const { createJournalMutationTransport } = require('../remote/mutationTransport') as typeof import('../remote/mutationTransport');
 
 const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
   id: Date.now(),
@@ -1680,18 +1682,64 @@ describe('useDreamJournal', () => {
   });
 
   describe('a chat reply', () => {
-    const sendFrom = (dream: DreamAnalysis, userId: string | undefined, journal: { current: ReturnType<typeof useDreamJournal> }) => {
+    const sendFrom = (dream: DreamAnalysis, userId: string | undefined, journal: { current: ReturnType<typeof useDreamJournal> },
+      syncDream: (value: DreamAnalysis) => Promise<DreamAnalysis> = async (value) => value) => {
       let answer!: () => void;
       const reply = new Promise<{ text: string }>((resolve) => { answer = () => resolve({ text: 'Because it returns.' }); });
       const sent = createDreamChatSend().send({
         dream, userId, mock: false, text: 'Why the tide?', displayText: 'Why the tide?', language: 'en', requestId: 'question',
         baseMessages: [], onAccepted: () => {}, onReply: () => {}, onDelta: () => {},
       }, {
-        createId: () => 'answer', now: () => 10, getFingerprint: async () => 'device', syncDream: async (value) => value,
+        createId: () => 'answer', now: () => 10, getFingerprint: async () => 'device', syncDream,
         updateDream: journal.current.updateDream, applyServerDream: journal.current.applyServerDreamState, requestReply: () => reply,
       });
       return { sent, answer };
     };
+    const question = { id: 'question', role: 'user' as const, text: 'Why the tide?' };
+    const reply = { id: 'answer', role: 'model' as const, text: 'Because it returns.' };
+    const elsewhere = [{ id: 'tablet', role: 'user' as const, text: 'And the boat?' }, { id: 'tablet-reply', role: 'model' as const, text: 'It waits.' }];
+
+    /** The server's rows, revisions and receipts behind the app's own transport. */
+    const journalServer = (...initial: DreamAnalysis[]) => {
+      type Row = Record<string, any>;
+      let revision = 0;
+      const rows = new Map<number, Row>(initial.map((dream) => [dream.remoteId!, { ...mapDreamToSyncPayload(dream), id: dream.remoteId,
+        created_at: new Date(dream.id).toISOString(), revision_id: dream.revisionId, personal_notes: dream.personalNotes ?? [] }]));
+      const receipts = new Map<string, Row>();
+      const write = (id: number, values: Row) => {
+        rows.set(id, { personal_notes: [], created_at: new Date(7).toISOString(), ...rows.get(id), ...values, id, revision_id: `s${++revision}` });
+        return rows.get(id)!;
+      };
+      const rpc = async (_name: string, { mutations }: { mutations: Row[] }) => ({ error: null, data: mutations.map((mutation) => {
+        const { client_request_id: key, operation, payload } = mutation;
+        if (!receipts.has(key)) {
+          const id = operation === 'create' ? 5000 : Number(payload.remote_id);
+          const refused = operation === 'update' && mutation.base_revision !== rows.get(id)!.revision_id;
+          receipts.set(key, { mutation_id: mutation.mutation_id, client_request_id: key, operation, remote_id: id,
+            status: refused ? 'conflict' : 'ack', dream: refused ? rows.get(id) : write(id, payload) });
+        }
+        return receipts.get(key);
+      }) });
+      const { syncDreamMutationsInSupabase: sync } = createJournalMutationTransport({
+        getClient: () => ({ rpc }) as never, ensureRemoteImage: async (dream) => dream });
+      let requests = 0;
+      const send = async (operation: 'create' | 'update', dream: DreamAnalysis) => {
+        const id = `direct-${++requests}`;
+        const [result] = await sync([{ version: 1, id, userScope: 'user:user-1', entityType: 'dream', entityKey: 'direct', operation,
+          clientRequestId: operation === 'create' ? dream.clientRequestId! : id, baseRevision: operation === 'create' ? undefined : dream.revisionId,
+          clientUpdatedAt: 1, createdAt: 1, status: 'pending', retryCount: 0, payload: { dream } }], 'user-1');
+        if (result.status === 'conflict') throw Object.assign(new Error('conflict'), { code: 'CONFLICT', remoteDream: result.dream });
+        return result.dream!;
+      };
+      mockUpdateDreamInSupabase.mockImplementation((dream: DreamAnalysis) => send('update', dream));
+      return {
+        sync: (sent: DreamMutation[]) => sync(sent, 'user-1'),
+        create: (dream: DreamAnalysis) => send('create', dream),
+        chat: (id: number, chatHistory: DreamAnalysis['chatHistory']) => { write(id, { chat_history: chatHistory }); },
+        dreams: () => [...rows.values()].map((row) => mapRowToDream(row as never)),
+      };
+    };
+
     const conversation = [expect.objectContaining({ id: 'question' }), expect.objectContaining({ id: 'answer' })];
 
     it('leaves alone an edit the server acknowledged during the turn', async () => {
@@ -1725,6 +1773,42 @@ describe('useDreamJournal', () => {
       await act(async () => { await result.current.deleteDream(98); });
       await act(async () => { turn.answer(); await turn.sent; });
       expect(result.current.dreams).toEqual([]);
+    });
+
+    it.each([['an account', 'user-1'], ['a guest', undefined]])('keeps an exchange the screen of %s did not show', async (_who: string, userId?: string) => {
+      const known = buildDream({ id: 98, clientRequestId: 'dream-a', chatHistory: elsewhere, syncState: 'clean',
+        ...(userId ? { remoteId: 1098, revisionId: 'r1' } : {}) });
+      setMockUser(userId ? { id: userId } : null);
+      if (userId) mockFetchDreamsFromSupabase.mockResolvedValue([known]);
+      else setSavedDreams([known]);
+      const { result } = await renderLoadedDreamJournal();
+      await waitFor(() => expect(result.current.dreams).toHaveLength(1));
+      const turn = sendFrom(result.current.dreams[0], userId, result);
+      await act(async () => { turn.answer(); await turn.sent; });
+      expect(result.current.dreams[0].chatHistory).toMatchObject([...elsewhere, question, reply]);
+    });
+
+    it('does not erase on the server an exchange read during the turn', async () => {
+      const known = buildDream({ id: 98, remoteId: 1098, revisionId: 'r1', isFavorite: false, syncState: 'clean' });
+      setMockUser({ id: 'user-1' });
+      setCachedRemoteDreams([known]);
+      const server = journalServer({ ...known, revisionId: 'r3', chatHistory: elsewhere });
+      let read!: () => void;
+      mockFetchDreamsFromSupabase.mockImplementation(() => new Promise((resolve) => { read = () => resolve(server.dreams()); }));
+      const { result } = renderHook(() => useDreamJournal());
+      await waitFor(() => expect(result.current.dreams).toHaveLength(1));
+      await waitFor(() => expect(read).toBeDefined());
+      const turn = sendFrom(result.current.dreams[0], 'user-1', result);
+
+      // The server ends the turn, the running read brings that row, then the reply is handled.
+      server.chat(1098, [...elsewhere, question, reply]);
+      await act(async () => { read(); });
+      await waitFor(() => expect(result.current.dreams[0].revisionId).toBe('s1'));
+      await act(async () => { turn.answer(); expect(await turn.sent).toMatchObject({ status: 'sent' }); });
+      await act(async () => { await result.current.toggleFavorite(98); });
+
+      expect(server.dreams()[0]).toMatchObject({ isFavorite: true, chatHistory: [...elsewhere, question, reply] });
+      expect(result.current.dreams[0]).toMatchObject({ isFavorite: true, chatHistory: [...elsewhere, question, reply] });
     });
 
     it('keeps the painting a guest received during the turn', async () => {

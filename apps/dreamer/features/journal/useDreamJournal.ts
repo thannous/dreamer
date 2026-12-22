@@ -56,6 +56,7 @@ import {
   removeDream,
   setDreamSyncState,
   upsertDream,
+  type DreamChange,
 } from '@/apps/dreamer/core/dream/utils';
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
@@ -335,14 +336,14 @@ export const useDreamJournal = () => {
   );
 
   /**
-   * With `base`, the copy the server's answer started from, only what differs from it is written,
-   * on the dream as it is now. A dream deleted meanwhile stays deleted.
+   * With `change`, only that is written, on the dream as it is now. A dream deleted meanwhile stays
+   * deleted.
    */
   const applyServerDreamState = useCallback(
-    async (dream: DreamAnalysis, base?: DreamAnalysis): Promise<void> => {
-      if (base) {
+    async (dream: DreamAnalysis, change?: DreamChange): Promise<void> => {
+      if (change) {
         const current = resolveDreamTarget(dreamsRef.current, dream);
-        if (current) await persistDreamClientState(applyDreamUpdateIntent(current, createDreamUpdateIntent(base, dream)));
+        if (current) await persistDreamClientState(change(current));
         return;
       }
       await persistDreamClientState({
@@ -902,9 +903,9 @@ export const useDreamJournal = () => {
     ]
   );
 
-  /** `base` is the copy the change was made from, when it can be older than the dream as it is now. */
+  /** With `change`, only that is written, on the dream as it is now. */
   const updateDream = useCallback(
-    async (updatedDream: DreamAnalysis, priorTarget?: DreamTarget, base?: DreamAnalysis) => {
+    async (updatedDream: DreamAnalysis, priorTarget?: DreamTarget, change?: DreamChange) => {
       if (priorTarget !== undefined) {
         const prior = resolveDreamTarget(dreamsRef.current, priorTarget);
         if (!prior || (prior.remoteId != null && prior.remoteId !== updatedDream.remoteId) ||
@@ -916,7 +917,7 @@ export const useDreamJournal = () => {
       }
       const current = resolveDreamTarget(dreamsRef.current, updatedDream);
       if (!current) throw new Error('Dream identity is ambiguous or missing');
-      await updateDreamFromBase(base ?? current, updatedDream);
+      await updateDreamFromBase(current, change ? change(current) : updatedDream);
     },
     [dreamsRef, updateDreamFromBase]
   );

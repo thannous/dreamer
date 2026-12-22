@@ -1,4 +1,5 @@
 import { createExternalStore } from '@/apps/dreamer/core/lib/externalStore';
+import type { DreamChange } from '@/apps/dreamer/core/dream/utils';
 import type { ChatMessage, DreamAnalysis } from '@/apps/dreamer/core/types';
 
 type ReplyRequest = typeof import('@/apps/dreamer/features/analysis/ai').startOrContinueChat;
@@ -13,8 +14,8 @@ type Ports = {
   now: () => number;
   getFingerprint: () => Promise<string>;
   syncDream: (dream: DreamAnalysis, userId: string) => Promise<DreamAnalysis>;
-  updateDream: (dream: DreamAnalysis, previous?: DreamAnalysis, base?: DreamAnalysis) => Promise<unknown>;
-  applyServerDream: (dream: DreamAnalysis, base?: DreamAnalysis) => Promise<unknown>;
+  updateDream: (dream: DreamAnalysis, previous?: DreamAnalysis, change?: DreamChange) => Promise<unknown>;
+  applyServerDream: (dream: DreamAnalysis, change?: DreamChange) => Promise<unknown>;
   requestReply: ReplyRequest;
 };
 
@@ -61,6 +62,22 @@ export function chatTurnAllowance(
   const remaining = limit === null ? Number.POSITIVE_INFINITY
     : Math.max(0, Math.min(limit - used, serverRemaining ?? Number.POSITIVE_INFINITY));
   return { baseMessages, used, remaining };
+}
+
+/** Adds the turn that ends `messages` to the conversation stored now. It can have gained an exchange
+ * from another device since the screen was opened: that one is kept, with only this turn added. */
+export function withChatTurn(current: ChatMessage[], messages: ChatMessage[]): ChatMessage[] {
+  const shown = new Set(messages.map(message => message.id));
+  if (current.every(message => shown.has(message.id) || message.meta?.isError)) return messages;
+  const [question, reply] = messages.slice(-2);
+  const asked = current.findIndex(message => message.id === question.id);
+  if (asked < 0) return [...current, question, reply];
+  const following = current.slice(asked + 1);
+  if (following[0]?.role === 'model') {
+    if (!following[0].meta?.isError) return current;
+    following.shift();
+  }
+  return [...current.slice(0, asked + 1), reply, ...following];
 }
 
 /** One admitted chat turn: identity, optional sync, reply and durable history. */
@@ -128,13 +145,14 @@ export function createDreamChatSend() {
         const messages = [...pendingMessages, modelMessage];
         request.onReply(messages, modelMessage.id);
         phase('persisting');
-        // Only the conversation is written: `dream` is the copy this message left with, and an edit
-        // sent or a painting received during the turn must not be undone by it.
+        // Only the turn is written, on the dream as it is now: `dream` is the copy this message left
+        // with, and nothing the dream received since may be undone by it.
         const saved = { ...dream, chatHistory: messages };
+        const addTurn: DreamChange = current => ({ ...current, chatHistory: withChatTurn(current.chatHistory ?? [], messages) });
         // The server already committed authenticated turns atomically. Cache them
         // without issuing a redundant full-dream mutation that could race revisions.
-        if (request.userId && !request.mock) await ports.applyServerDream(saved, dream);
-        else await ports.updateDream(saved, undefined, dream);
+        if (request.userId && !request.mock) await ports.applyServerDream(saved, addTurn);
+        else await ports.updateDream(saved, undefined, addTurn);
         if (!current()) return { status: 'cancelled' };
         publish({ status: 'sent', requestId: request.requestId });
         return { status: 'sent', dream, messages, synced: syncing };

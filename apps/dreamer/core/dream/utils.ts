@@ -823,6 +823,9 @@ export const migrateLegacyDreamMutation = (
  */
 export type DreamListUpdater = DreamAnalysis[] | ((list: DreamAnalysis[]) => DreamAnalysis[]);
 
+/** A change written on a dream as it is when the write happens, not on the copy its author last read. */
+export type DreamChange = (current: DreamAnalysis) => DreamAnalysis;
+
 /**
  * Resolve an updater to a concrete list
  */
