@@ -508,6 +508,11 @@ test.describe('French journal in the dynamic theme', () => {
           await expect(detail.getByTestId('btn.dream.shareSeal')).toHaveCount(1);
           await expect(detail.getByTestId('component.dreamDetail.readingZone')).toHaveCount(0);
         }
+        // The page sets the heading, measures it, then moves it: in Marée onto the foot of the plate.
+        if (name === 'maree') {
+          await expect.poll(() => plate.evaluate(node =>
+            Math.round(node.lastElementChild!.getBoundingClientRect().bottom - node.getBoundingClientRect().bottom))).toBe(0);
+        }
         const nav = (await plate.getByTestId('btn.navigateJournal').boundingBox())!;
         const label = (await head.boundingBox())!;
         const text = (await story.boundingBox())!;
