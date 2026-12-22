@@ -3,6 +3,7 @@ import React from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { AuthContext } from '@/shared/auth/AuthContext';
 import { resolveDreamMedia } from '@/apps/dreamer/features/journal/media/dreamMediaService';
+import { thumbnailFailures } from '../thumbnailFailureCache';
 import { useDreamMedia } from '../useDreamMedia';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
@@ -336,3 +337,17 @@ it('remounts a locally owned guest capability offline without signing', async ()
     second.unmount();
   } finally { if (originalURL) Object.defineProperty(globalThis, 'URL', originalURL); }
 });
+
+// The journal card and the dream's page read one stored file: damaged, it is damaged for both.
+it.each([['a stored file', 'file:///cache/painting', true], ['a link', 'https://signed/painting', false]])(
+  'marks %s as unreadable on retry: %s', async (_kind: string, imageUrl: string, marked: boolean) => {
+    thumbnailFailures.setScope('A');
+    resolve.mockResolvedValue({ ...result(imageUrl), imageCacheKey: 'painting' } as any);
+    const { result: state } = renderHook(() => useDreamMedia(dream('private')), { wrapper });
+    await act(async () => {});
+    expect(thumbnailFailures.has('A', 'painting')).toBe(false);
+    await act(async () => { state.current.retry(); });
+    expect(resolve).toHaveBeenCalledTimes(2);
+    expect(thumbnailFailures.has('A', 'painting')).toBe(marked);
+    thumbnailFailures.setScope(null);
+  });

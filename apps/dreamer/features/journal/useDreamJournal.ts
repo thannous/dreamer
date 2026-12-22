@@ -1764,9 +1764,10 @@ export const useDreamJournal = () => {
       if (!isResumingAnalysis && !shouldUseServerAnalysis) {
         // This gate is only for a brand-new attempt. A persisted retry has
         // already claimed (or attempted to claim) quota; the server verifies
-        // the idempotency key without charging it again.
-        const status = await quotaService.getQuotaStatus(user, tier);
-        if (!status.canAnalyze) {
+        // the idempotency key without charging it again. An unanswered check is
+        // not a refusal either: the server counts the claim itself.
+        const status = await quotaService.getQuotaStatus(user, tier).catch(() => null);
+        if (status && !status.canAnalyze && status.guestBootstrapStatus !== 'degraded') {
           analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
           throw new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, tier);
         }

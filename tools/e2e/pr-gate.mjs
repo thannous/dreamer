@@ -1,7 +1,8 @@
 /**
  * PR-gate launcher for Dreamer/Lucid/Meditation web journeys.
- * A diff with no web app zone exits 0 without a browser, unless an OpenAI
- * key lets the decision model judge an unzoned Dreamer app diff.
+ * A diff with no web app zone exits 0 without a browser, unless it updates the
+ * installed packages (every journey runs) or an OpenAI key lets the decision
+ * model judge an unzoned Dreamer app diff.
  * A native-only diff does too: this gate has no emulator. When a zone is touched, a missing
  * pinned Node, e2e install, or Chromium exits 1. verify:pr probes the same
  * condition first and records the check unavailable, so the proof is
@@ -15,7 +16,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { availableParallelism, cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DECISION_PRODUCTS, decisionEnabled, isDreamerAppPath, isNativeJourney, isSmokeStackPath, isUnzonedJourney, journeysOfChange, zonesForFiles } from './zones.mjs';
+import { DECISION_PRODUCTS, decisionEnabled, isDreamerAppPath, isNativeJourney, isSmokeStackPath, isUnzonedJourney, journeysOfChange, updatedProducts, zonesForFiles } from './zones.mjs';
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { SDK_PINS } from './qualification.mjs';
 import { REUSE_ENV } from './journey-passes.mjs';
@@ -46,7 +47,9 @@ export function decideParcours(files, { model = decisionEnabled(process.env) } =
   // A shared step stands for the journeys that import it.
   const journeyProducts = files.flatMap(journeysOfChange).map(changedJourneyProduct).filter(Boolean);
   const modelProducts = model && files.some(isDreamerAppPath) ? DECISION_PRODUCTS : [];
-  if (zones.length === 0 && journeyProducts.length === 0 && modelProducts.length === 0) {
+  // A package update names no zone and can break any screen: every journey runs.
+  const packageProducts = updatedProducts(files);
+  if (zones.length === 0 && journeyProducts.length === 0 && modelProducts.length === 0 && packageProducts.length === 0) {
     if (files.some(isNativeJourney) && !files.some(isDreamerAppPath)) {
       return {
         launch: false,
@@ -58,7 +61,7 @@ export function decideParcours(files, { model = decisionEnabled(process.env) } =
       reason: 'PARCOURS SAUTE: aucune zone declaree ni parcours web modifie dans le diff. Une PR documentation, ou un fichier applicatif sans zone quand OPENAI_API_KEY est absente, ne lance pas de navigateur.',
     };
   }
-  return { launch: true, products: [...new Set([...zones.map(zone => zone.product), ...journeyProducts, ...modelProducts])] };
+  return { launch: true, products: [...new Set([...packageProducts, ...zones.map(zone => zone.product), ...journeyProducts, ...modelProducts])] };
 }
 
 export function decideSmoke(files) {
@@ -271,13 +274,15 @@ export async function idleCores(sampleMs = 1000, read = cpus, wait = ms => new P
 }
 
 /**
- * How many web workers the gate may run at once, over all its runs. A journey
- * costs about three quarters of a core (browser, Metro, trace), and one starved
- * of CPU fails on the app's own timed sequences, so the budget follows what the
- * machine has free and leaves it room: one worker per idle core, never fewer
- * than a single run had before (half the cores, at most eight), never more
- * than twelve or the cores less two. Measured on the 18-core Mac mini: sixteen
- * workers were no faster than twelve. E2E_WORKERS, when the caller sets it, is
+ * How many web workers the gate may run at once, over all its runs: one per
+ * idle core, at most twelve and at most the cores less two, so that a journey
+ * is not starved of CPU and does not miss the app's own timed sequences.
+ * Measured on the 18-core Mac mini: sixteen workers were no faster than twelve.
+ * Whatever the load, never fewer than half the cores (at most eight), nor than
+ * four from four cores up. That floor wins over the idle cores: with two workers a
+ * 4-core machine stays 43 % idle, because a journey often waits for the screen
+ * (the same 36 journeys, none failing: 456 s with one worker, 249 s with two,
+ * 187 s with three, 160 s with four). E2E_WORKERS, when the caller sets it, is
  * the budget; with one worker the runs follow one another.
  */
 export function gateBudget(idle, cores = availableParallelism(), env = process.env) {
@@ -285,8 +290,7 @@ export function gateBudget(idle, cores = availableParallelism(), env = process.e
     if (!/^[1-9]\d?$/.test(env.E2E_WORKERS)) throw new Error('E2E_WORKERS takes 1-99 web workers.');
     return Number(env.E2E_WORKERS);
   }
-  // What a single run had before: half the cores, at most eight.
-  const floor = Math.min(8, Math.max(1, Math.floor(cores / 2)));
+  const floor = cores < 4 ? 1 : Math.min(8, Math.max(4, Math.floor(cores / 2)));
   return Math.max(floor, Math.min(12, cores - 2, Math.round(idle)));
 }
 

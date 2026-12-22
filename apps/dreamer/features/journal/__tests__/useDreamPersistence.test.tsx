@@ -583,6 +583,36 @@ describe('useDreamPersistence', () => {
       expect(result.current.persistenceState).toEqual({ status: 'ready', target: 'device' });
     });
 
+    it('keeps the same retry action through a write, so action-only screens do not render', async () => {
+      const { result } = renderHook(() =>
+        useDreamPersistence({ canUseRemoteSync: false })
+      );
+      await flushEffects();
+      const retry = result.current.retryPersistence;
+      const statuses: string[] = [];
+
+      const pendingWrite = deferred<void>();
+      mockSaveDreams.mockImplementationOnce(() => pendingWrite.promise);
+      let saved!: Promise<void>;
+      act(() => { saved = result.current.persistLocalDreams([buildDream({ id: 8 })]); });
+      statuses.push(result.current.persistenceState.status);
+      expect(result.current.retryPersistence).toBe(retry);
+      pendingWrite.resolve(undefined);
+      await act(async () => saved);
+      statuses.push(result.current.persistenceState.status);
+      expect(result.current.retryPersistence).toBe(retry);
+      expect(statuses).toEqual(['saving', 'ready']);
+
+      // Held since before the failure, the action still retries the write that failed.
+      mockSaveDreams.mockRejectedValueOnce(new Error('disk full'));
+      await act(async () => {
+        await expect(result.current.persistLocalDreams([buildDream({ id: 9 })])).rejects.toThrow();
+      });
+      await act(async () => retry());
+      expect(mockSaveDreams).toHaveBeenLastCalledWith([expect.objectContaining({ id: 9 })]);
+      expect(result.current.persistenceState).toEqual({ status: 'ready', target: 'device' });
+    });
+
     it('keeps a repeated retry failure observable without rejecting the retry action', async () => {
       const dream = buildDream({ id: 10, transcript: 'keep trying' });
       mockSaveDreams.mockRejectedValue(new Error('still full'));

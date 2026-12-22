@@ -215,6 +215,26 @@ describe('geminiServiceReal', () => {
       expect(jest.getTimerCount()).toBe(0);
     });
 
+    it('renews a guest session the server refuses and sends the same turn once more', async () => {
+      mockGetGuestHeaders
+        .mockResolvedValueOnce({ 'x-guest-token': 'refused' })
+        .mockResolvedValueOnce({ 'x-guest-token': 'renewed' });
+      const stream = openStream();
+      mockStreamingFetch.mockResolvedValueOnce({
+        ok: false, status: 401, text: async () => JSON.stringify({ error: 'Invalid guest session' }),
+      });
+      const result = startOrContinueChat(123, 'question', 'en', undefined, undefined, { onDelta: jest.fn(), clientRequestId: 'turn-1' });
+      await stream.ready;
+      stream.finish([{ done: true, text: 'reply' }]);
+
+      await expect(result).resolves.toMatchObject({ text: 'reply' });
+      const calls = mockStreamingFetch.mock.calls as [string, { headers: Record<string, string>; body: string }][];
+      expect(calls.map(([, init]) => init.headers['x-guest-token'])).toEqual(['refused', 'renewed']);
+      expect(calls.map(([, init]) => JSON.parse(init.body).clientRequestId)).toEqual(['turn-1', 'turn-1']);
+      expect(mockInvalidateGuestSession).toHaveBeenCalledTimes(1);
+      jest.runAllTimers();
+    });
+
     it('gives up with a timeout when the stream falls silent, instead of waiting forever', async () => {
       const stream = openStream();
       const onDelta = jest.fn();

@@ -14,6 +14,8 @@ const mockIsMockModeEnabled = jest.fn(() => false);
 
 jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({ useDreamMedia: (dream: any) => ({ imageUrl: mockMediaPending ? undefined : dream.imageUrl, thumbnailUrl: mockMediaPending ? undefined : dream.thumbnailUrl, loadOriginal: () => {}, loading: mockMediaPending, error: false }) }));
 
+jest.mock('@/apps/dreamer/core/dream/images', () => require('@/tests/android-pictures-stub'));
+
 jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockIsMockModeEnabled(),
 }));
@@ -83,9 +85,11 @@ jest.mock('react-native-reanimated', () => {
 });
 
 jest.mock('expo-image', () => ({
-  Image: ({ source, onError }: { source?: { uri?: string } | string; onError?: () => void }) => {
+  Image: ({ source, onError, cachePolicy, transition }: {
+    source?: { uri?: string } | string; onError?: () => void; cachePolicy?: string; transition?: { duration: number };
+  }) => {
     const uri = typeof source === 'string' ? source : source?.uri;
-    return <img data-testid="dream-image" data-src={uri} onError={onError} />;
+    return <img data-testid="dream-image" data-src={uri} data-kept={cachePolicy} data-fade={transition?.duration} onError={onError} />;
   },
 }));
 
@@ -227,6 +231,14 @@ describe('DreamCard image fallback', () => {
 
     expect(screen.getByTestId('dream-image').getAttribute('data-src'))
       .toBe(withCacheBuster(dream.thumbnailUrl!, getDreamImageVersion(dream)));
+  });
+
+  it('draws a painting stored on an Android phone without saving it again or fading it in', () => {
+    const { DreamCard } = require('../DreamCard');
+    const dream = { id: 1460, transcript: 'dream transcript', title: 'Dream title', chatHistory: [],
+      imageUrl: 'file:///cache/painting', thumbnailUrl: 'file:///cache/painting' } as unknown as DreamAnalysis;
+    render(<DreamCard dream={dream} onPress={jest.fn()} />);
+    expect(screen.getByTestId('dream-image').dataset).toMatchObject({ kept: 'memory', fade: '0' });
   });
 
   it('hides sync badges in mock mode because mock dreams are local only', () => {

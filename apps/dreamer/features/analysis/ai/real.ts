@@ -13,7 +13,7 @@ import { fetch as streamingFetch } from 'expo/fetch';
 import Constants from 'expo-constants';
 
 import { getApiBaseUrl } from '@/shared/network/config';
-import { fetchJSONWithSession, getSessionAuthHeaders } from '@/apps/dreamer/core/lib/apiSession';
+import { fetchJSONWithSession, withSessionHeaders } from '@/apps/dreamer/core/lib/apiSession';
 import { HttpError, type HttpOptions } from '@/shared/network/http';
 import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
@@ -296,9 +296,10 @@ const CHAT_STREAM_IDLE_TIMEOUT_MS = NETWORK_REQUEST_POLICIES.chat.timeoutMs;
 
 /**
  * Streaming /chat transport: POSTs with stream=true and consumes the SSE
- * response incrementally. No automatic transport retry: the UI may retry
- * explicitly with the same request UUID so the server can replay or resume
- * the durable turn without duplicating provider work.
+ * response incrementally. No automatic transport retry, except to renew a
+ * refused guest session: the UI may retry explicitly with the same request UUID
+ * so the server can replay or resume the durable turn without duplicating
+ * provider work.
  */
 async function streamChatRequest(
   body: Record<string, unknown>,
@@ -345,39 +346,41 @@ async function consumeChatStream(
   onActivity: () => void
 ): Promise<{ text: string; message?: Partial<ChatMessage> }> {
   const url = `${getApiBaseUrl()}/chat`;
-  const headers = {
-    'Content-Type': 'application/json',
-    Accept: 'text/event-stream',
-    ...(await getSessionAuthHeaders()),
-  };
+  // A guest session is refused before the turn is claimed, so sending it again cannot count twice.
+  const stream = await withSessionHeaders(async (sessionHeaders) => {
+    await assertAiConsent();
+    const res = await streamingFetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+        ...sessionHeaders,
+      },
+      body: JSON.stringify({ ...body, stream: true }),
+      signal,
+    });
 
-  await assertAiConsent();
-  const res = await streamingFetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ ...body, stream: true }),
-    signal,
+    if (!res.ok || !res.body) {
+      const bodyText = await res.text().catch(() => '');
+      let parsed: unknown;
+      try {
+        parsed = bodyText ? JSON.parse(bodyText) : undefined;
+      } catch {
+        parsed = undefined;
+      }
+      throw new HttpError({
+        status: res.status,
+        statusText: res.statusText ?? '',
+        url,
+        bodyText,
+        body: parsed,
+      });
+    }
+    return res.body;
   });
 
-  if (!res.ok || !res.body) {
-    const bodyText = await res.text().catch(() => '');
-    let parsed: unknown;
-    try {
-      parsed = bodyText ? JSON.parse(bodyText) : undefined;
-    } catch {
-      parsed = undefined;
-    }
-    throw new HttpError({
-      status: res.status,
-      statusText: res.statusText ?? '',
-      url,
-      bodyText,
-      body: parsed,
-    });
-  }
-
   const decoder = new TextDecoder();
-  const reader = res.body.getReader();
+  const reader = stream.getReader();
   const publisher = createStreamingTextPublisher(onDelta);
   const stopPublishing = () => publisher.dispose();
   signal?.addEventListener('abort', stopPublishing, { once: true });

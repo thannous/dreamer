@@ -11,7 +11,7 @@ import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatti
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { whileHeld } from '@/shared/platform/attempt';
-import { getDreamImageCacheKey } from '@/apps/dreamer/core/dream/images';
+import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
 import type { ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
@@ -19,6 +19,7 @@ import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 /** The dream's painting as the screen behind the composer already resolved it. */
 export type DreamShareMedia = {
   imageUrl: string;
+  imageCacheKey?: string;
   thumbnailUrl?: string;
   loading: boolean;
   /** The picture the dream's journal card holds. */
@@ -74,8 +75,9 @@ export function DreamShareComposer({
   const placeholder = media ? media.placeholder : ownPlaceholder;
 
   // The share card's picture, as resolved for the screen. Without one, the card goes without it.
-  const shareSource = painting.imageUrl || painting.thumbnailUrl || '';
-  const shareCacheKey = painting.imageUrl ? getDreamImageCacheKey(dream) : undefined;
+  const original = getDreamOriginalImageSource(dream, painting);
+  const shareSource = original?.uri || painting.thumbnailUrl || '';
+  const shareCacheKey = original?.cacheKey;
   const shareMediaPending = Boolean(dream.imageUrl || dream.thumbnailUrl) && painting.loading;
   const shareDate = formatDreamDate(dream.id);
   const shareDreamIdentity = getDreamIdentityKey(dream);

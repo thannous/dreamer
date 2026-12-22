@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
+import { useOnScreen } from '@/shared/ui/headerStretch';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 import { brushStroke, paintSweep } from './dreamStoryMotion';
@@ -26,8 +27,10 @@ export function PaintingCanvas({ travel, ink, brush = 28, label, centre, testID 
   testID?: string;
 }) {
   const reduced = useReducedMotion();
-  const sweep = useMemo(() => paintSweep(travel, reduced), [reduced, travel]);
-  const stroke = useMemo(() => brushStroke(reduced), [reduced]);
+  // The band and the brush rest behind another screen, where nobody sees them.
+  const paused = !useOnScreen();
+  const sweep = useMemo(() => paintSweep(travel, reduced, paused), [paused, reduced, travel]);
+  const stroke = useMemo(() => brushStroke(reduced, paused), [paused, reduced]);
   const disc = Math.round(brush * 1.9);
 
   return (

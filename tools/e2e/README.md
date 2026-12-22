@@ -333,6 +333,10 @@ the PR gate share four Metro transform workers by default. A single
 lane, including the smoke suite, gets all four. Two parallel lanes
 get two each. The SDK's browser worker budget is separate.
 
+On any machine with four cores or more, the PR gate has at least four
+browser workers. Its two lanes share them, three for the English pass
+on four cores. `E2E_WORKERS` replaces that budget.
+
 Alongside browsers, the build slot can also take one PR batch if every
 check opts in with `shareBuild`. Up to four run at a time, longest
 median duration first when local timings are available. History only
@@ -455,7 +459,10 @@ real journeys and never establish application or physical qualification.
 The optional [PR decision filter](decision-verdict.mjs) uses `OPENAI_API_KEY`
 when configured. Keep a provider barrier when replay must make no model calls.
 A cache miss alone cannot enforce this. Retain relevant backend and local
-checks until a reviewed replacement passes.
+checks until a reviewed replacement passes. When a diff is over 60 kB, the
+filter reads only the files that no [zone](zones.mjs) names. An updated
+lockfile or patch runs every journey of its apps, whatever the filter
+answers (`DEPENDENCIES`).
 
 ## agent-device inspection and live exploration
 

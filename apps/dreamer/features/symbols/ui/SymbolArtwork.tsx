@@ -1,6 +1,6 @@
 import { Image, type ImageProps } from 'expo-image';
 import React, { useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
@@ -33,19 +33,26 @@ export function SymbolArtwork({ symbolId, size }: { symbolId: string; size: 'thu
   const portrait = useMemo(() => {
     if (!living || failedId === symbolId) return undefined;
     const { atlas, entry } = living;
+    const sources = atlasPictureSources(atlas, symbolId, entry.portrait);
     return {
-      sources: atlasPictureSources(atlas, symbolId, entry.portrait),
+      // A row takes the smallest, without its size: Android decodes a source that declares one
+      // whole, and any other near the size it is drawn at.
+      source: size === 'thumb' ? { uri: sources[0].uri } : sources,
       position: atlasContentPosition(entry.portrait.position),
     };
-  }, [failedId, living, symbolId]);
+  }, [failedId, living, size, symbolId]);
   const illustration = portrait ? undefined : getSymbolIllustration(symbolId, size);
+  // A row scrolled back to shows its painting at once. iOS decodes these files whole and
+  // never bounds that memory, so there they stay on disk only.
+  const cachePolicy = size === 'thumb' && Platform.OS === 'android' ? 'memory-disk' : 'disk';
 
   // Never the target of a press: a portrait that fails gives way under the finger, and on
   // the web a press whose target leaves the page never clicks the link around it.
   if (portrait) {
     return (
       <Image
-        source={portrait.sources}
+        source={portrait.source}
+        cachePolicy={cachePolicy}
         contentFit="cover"
         contentPosition={portrait.position}
         style={StyleSheet.absoluteFill}
@@ -55,6 +62,6 @@ export function SymbolArtwork({ symbolId, size }: { symbolId: string; size: 'thu
     );
   }
   return illustration
-    ? <Image source={illustration} contentFit="cover" style={StyleSheet.absoluteFill} pointerEvents="none" />
+    ? <Image source={illustration} cachePolicy={cachePolicy} contentFit="cover" style={StyleSheet.absoluteFill} pointerEvents="none" />
     : null;
 }

@@ -4,6 +4,8 @@ export const UNTOUCHED: string;
 export const DECISION_KEY_ENV: string;
 export const DECISION_MODEL: string;
 export const DECISION_PRODUCTS: readonly ('dreamer' | 'lucid')[];
+export const DEPENDENCIES: Readonly<Record<string, readonly ('dreamer' | 'lucid' | 'meditation')[]>>;
+export function updatedProducts(files: readonly string[]): ('dreamer' | 'lucid' | 'meditation')[];
 export const DREAMER_APP_ROOTS: readonly string[];
 
 export interface Zone {
@@ -22,6 +24,7 @@ export function sourceMatches(source: string, file: string): boolean;
 export function zonesForFiles(files: readonly string[]): Zone[];
 export function isDocumentPath(file: string): boolean;
 export function isDreamerAppPath(file: string): boolean;
+export function unzonedFiles(files: readonly string[]): string[];
 export function isNativeJourney(file: string): boolean;
 export function isUnitTestPath(file: string): boolean;
 export function isUnzonedJourney(file: string): boolean;

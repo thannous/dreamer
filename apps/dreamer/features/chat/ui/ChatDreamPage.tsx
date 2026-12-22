@@ -1,8 +1,9 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { userTextDirectionStyle } from '@/apps/dreamer/core/dream/textDirection';
 import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
@@ -18,7 +19,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 
 type ChatDreamPageProps = {
   dream: DreamAnalysis;
-  imageUri?: string | null;
+  image?: ImageSource | null;
   /** Prepares a question about a symbol in the composer; the person sends it, or edits it first. */
   onAskAboutSymbol: (symbol: string) => void;
   disabled?: boolean;
@@ -28,7 +29,7 @@ type ChatDreamPageProps = {
  * The left-hand page of the conversation on two facing pages (a tablet, the open Duo): the
  * dream stays in view, its painting, name and quote, and its symbols one tap from a question.
  */
-export function ChatDreamPage({ dream, imageUri, onAskAboutSymbol, disabled = false }: ChatDreamPageProps) {
+export function ChatDreamPage({ dream, image, onAskAboutSymbol, disabled = false }: ChatDreamPageProps) {
   const insets = useSafeAreaInsets();
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
@@ -42,7 +43,7 @@ export function ChatDreamPage({ dream, imageUri, onAskAboutSymbol, disabled = fa
   const title = dream.title.trim() || t('journal.detail.untitled_dream');
   // A painting that fails to load gives way to the bundled one, never to an empty frame.
   const [failedUri, setFailedUri] = useState<string | null>(null);
-  const paintingUri = imageUri && imageUri !== failedUri ? imageUri : null;
+  const painting = image?.uri && image.uri !== failedUri ? image : null;
 
   return (
     <ScrollView
@@ -52,9 +53,9 @@ export function ChatDreamPage({ dream, imageUri, onAskAboutSymbol, disabled = fa
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.painting}>
-        {paintingUri
-          ? <Image source={{ uri: paintingUri }} style={StyleSheet.absoluteFill} contentFit="cover"
-              onError={() => setFailedUri(paintingUri)} />
+        {painting
+          ? <Image source={painting} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy={getPictureCachePolicy(painting.uri)}
+              onError={() => setFailedUri(painting.uri ?? null)} />
           : <DreamerArtworkWindow scene="dialogue" />}
       </View>
       {/* A long name keeps to four lines, so the symbols stay on the page. */}

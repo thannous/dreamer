@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { GATE_MAX_FAILURES, changedFiles, decideParcours, decideSmoke, diffBase, gateBudget, gateContexts, gateLanes, idleCores, probeRange, runGate, probeWebBrowser } from './pr-gate.mjs';
 import { REUSE_ENV } from './journey-passes.mjs';
 import { SDK_PINS } from './qualification.mjs';
-import { SMOKE_STACK, UNZONED, parcoursExclude, selectionOwesNothing } from './zones.mjs';
+import { DEPENDENCIES, SMOKE_STACK, UNZONED, parcoursExclude, selectionOwesNothing } from './zones.mjs';
 
 // A fixed budget: the tests do not sample the machine's idle cores.
 const gate = (mode, root, files, ready, options = {}, execute) => runGate(mode, root, files, ready, { budget: 8, ...options }, execute);
@@ -59,6 +59,25 @@ test('with the decision model, any Dreamer app diff lets it judge the Dreamer an
     if (saved === undefined) delete process.env.OPENAI_API_KEY;
     else process.env.OPENAI_API_KEY = saved;
   }
+});
+
+test('a package update runs the journeys of every app it serves, with or without the decision model', () => {
+  for (const model of [false, true]) {
+    assert.deepEqual(decideParcours(['package.json', 'package-lock.json'], { model }).products, ['dreamer', 'lucid']);
+    assert.deepEqual(decideParcours(['patches/expo+59.0.5.patch'], { model }).products, ['dreamer', 'lucid']);
+    // #700: the browser and the engine changed, no app path did.
+    assert.deepEqual(decideParcours(['tools/e2e/package.json', 'tools/e2e/package-lock.json'], { model }).products, ['dreamer', 'lucid', 'meditation']);
+    // A script line of package.json updates no package; Meditation's own lockfile is in its zone.
+    assert.equal(decideParcours(['package.json'], { model }).launch, false);
+    assert.deepEqual(decideParcours(['apps/meditation/package-lock.json'], { model }).products, ['meditation']);
+    assert.equal(decideParcours(['doc_web_interne/docs/package-lock.json', 'apps/site/package-lock.json'], { model }).launch, false);
+  }
+});
+
+test('verify:pr reaches the parcours gate for every package update the gate replays', async () => {
+  const { default: config } = await import('../../verify-local.config.mjs');
+  const { when } = config.checks.find(check => check.name === 'parcours-touches');
+  for (const path of Object.keys(DEPENDENCIES)) assert.ok(when.includes(path), path);
 });
 
 test('a parcours proof made without the key is not reused once the key turns the model on', async () => {
@@ -288,10 +307,14 @@ test('a red run stops none of the others, and the first red one in the listed or
 test('the gate\'s runs share a worker budget that follows the machine\'s idle cores', async () => {
   // The Mac mini: 12 when it has room, then one worker per idle core, the former 8 once it is loaded.
   assert.deepEqual([18, 12, 11, 10, 9, 8, 5, 0].map(idle => gateBudget(idle, 18, {})), [12, 12, 11, 10, 9, 8, 8, 8]);
-  // A smaller machine never goes under what a single run had (half its cores), nor over its cores less two.
+  // A smaller machine keeps two cores free, down to half its cores.
   assert.deepEqual([10, 6, 0].map(idle => gateBudget(idle, 10, {})), [8, 6, 5]);
   assert.deepEqual([8, 5, 0].map(idle => gateBudget(idle, 8, {})), [6, 5, 4]);
-  assert.deepEqual([4, 0].map(idle => gateBudget(idle, 4, {})), [2, 2]);
+  // From four cores up the floor is four workers, whatever the load: English on three, the other passes on one.
+  assert.deepEqual([6, 0].map(idle => gateBudget(idle, 6, {})), [4, 4]);
+  assert.deepEqual([4, 0].map(idle => gateBudget(idle, 4, {})), [4, 4]);
+  assert.deepEqual([3, 2, 1].map(cores => gateBudget(cores, cores, {})), [1, 1, 1]);
+  assert.deepEqual(gateLanes(['en', 'fr'], 4).map(lane => lane[0].workers), [3, 1]);
   assert.equal(gateBudget(64, 64, {}), 12);
   // The caller's own count is the budget, held to what the runner accepts.
   assert.equal(gateBudget(18, 18, { E2E_WORKERS: '2' }), 2);

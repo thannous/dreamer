@@ -260,6 +260,10 @@ jest.mock('@/shared/design/ThemeContext', () => {
     useTheme: () => ({ colors: LightTheme, mode: 'light' }),
   };
 });
+jest.mock('@/apps/dreamer/features/journal/withBackgroundJournal', () => ({
+  withBackgroundJournal: (Screen: unknown) => Screen,
+}));
+
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => mockUseDreamsData(),
 }));

@@ -12,11 +12,12 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DECISION_MODEL, sentToDecisionModel } from './zones.mjs';
+import { DECISION_MODEL, sentToDecisionModel, unzonedFiles } from './zones.mjs';
 
 /** @param {{ model: string, base: string, head: string, files: readonly string[], tests: readonly string[] }} input */
 export function verdictKey({ model, base, head, files, tests }) {
-  return createHash('sha256').update(JSON.stringify({ model, base, head, files: [...files].sort(), tests: [...tests].sort() })).digest('hex');
+  // `longDiff` names the rule of judge(): an answer kept under an older rule is another question.
+  return createHash('sha256').update(JSON.stringify({ model, longDiff: 'unzoned', base, head, files: [...files].sort(), tests: [...tests].sort() })).digest('hex');
 }
 
 function gitRead(git, root, args) {
@@ -51,6 +52,36 @@ function keep(file, value) {
   renameSync(`${file}.${process.pid}`, file);
 }
 
+/**
+ * What the filter notes for a diff too long to send: it judged no journey and
+ * keeps them all. Its wording is pinned on the installed package by
+ * decision-verdict.test.mjs.
+ */
+const DIFF_TOO_LONG = /the diff is over \d+ kB, so the decision filter left nothing out/;
+
+/**
+ * The model's answer. When the whole change is too long to send, the zones
+ * already chose the journeys of the files they name, so the model reads only
+ * the files no zone names. With none, the zones decide alone. If even those
+ * are too long, every journey stays. Until December 2026 any long diff replayed
+ * the whole app, 212 journeys for the 95 of its zones.
+ */
+async function judge(decision, asked, context, files) {
+  const about = part => decision.filter(asked, { ...context, changes: { ...context.changes, files: part } });
+  const verdict = await about(files);
+  if (!DIFF_TOO_LONG.test(verdict.note ?? '')) return verdict;
+  const unzoned = unzonedFiles(files);
+  if (unzoned.length === 0) {
+    return { exclude: Object.fromEntries(asked.map(test => [test.id, 'diff trop long, aucun fichier hors zone'])),
+      note: 'diff trop long pour le modele, zones seules' };
+  }
+  const rest = await about(unzoned);
+  const why = DIFF_TOO_LONG.test(rest.note ?? '')
+    ? `diff trop long, comme ses ${unzoned.length} fichiers hors zone : tout est rejoue`
+    : ['diff trop long', `fichiers hors zone lus par le modele : ${unzoned.length}`, rest.note].filter(Boolean).join(', ');
+  return { ...rest, note: why };
+}
+
 async function loadDecisionFilter() {
   const [{ decisionFilter }, { openai }] = await Promise.all([import('@e2e-dev/decision'), import('@ai-sdk/openai')]);
   // Reads OPENAI_API_KEY. The diff (no internal docs, no Markdown) and the journey files go to OpenAI's API.
@@ -61,7 +92,8 @@ async function loadDecisionFilter() {
  * Asks the decision filter about `asked`, or reuses its answer for the same
  * commit, base, changed files and tests. The model sees the change without
  * internal docs and Markdown; a change of only those asks nothing and leaves
- * out every asked parcours, as the zones did. Throws when the model cannot answer
+ * out every asked parcours, as the zones did. A diff too long to send is asked
+ * about the files no zone names (judge). Throws when the model cannot answer
  * at all (no route, every call failed, past the caller's deadline); the caller
  * then keeps the zones alone. An interrupted run keeps no failure.
  * @param {readonly import('e2e').TestFilterCandidate[]} asked
@@ -72,7 +104,6 @@ export async function decisionVerdict(asked, context, { load = loadDecisionFilte
   // e2e promises a non-empty list; an empty one makes the filter keep every parcours.
   if (files.length === 0)
     return { exclude: Object.fromEntries(asked.map(test => [test.id, 'documentation seule'])), note: 'documentation seule, modele non consulte' };
-  const judged = { ...context, changes: { ...context.changes, files } };
   const root = context.changes.root;
   const key = verdictKey({
     model: DECISION_MODEL, base: context.changes.base, head: gitRead(git, root, ['rev-parse', 'HEAD']),
@@ -85,7 +116,7 @@ export async function decisionVerdict(asked, context, { load = loadDecisionFilte
     note: ['verdict repris', cached.note].filter(Boolean).join(', ') };
   let verdict;
   try {
-    verdict = await (await load()).filter(asked, judged);
+    verdict = await judge(await load(), asked, context, files);
   } catch (error) {
     const interrupted = context.signal.aborted && context.signal.reason?.name !== 'TimeoutError';
     if (!interrupted) keep(file, { failed: (error instanceof Error ? error.message : String(error)).split('\n')[0], at: now() });

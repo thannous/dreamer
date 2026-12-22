@@ -14,6 +14,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { TypeScale } from '@/shared/design/typeScale';
@@ -50,7 +51,7 @@ function ReadingIllustration({ dream, imageUri, imageCacheKey, imageLoadFailed, 
   return (
     <View style={[styles.illustration, hasImage ? styles.imageFrame : pending ? styles.pendingFrame : styles.emptyFrame, { backgroundColor: tokens.surface.soft }]} testID="analysis.reading.illustration">
       {hasImage && imageUri && !loadFailed ? (
-        <Image source={{ uri: imageUri, cacheKey: imageCacheKey }} cachePolicy="memory-disk" contentFit="cover" style={StyleSheet.absoluteFill}
+        <Image source={{ uri: imageUri, cacheKey: imageCacheKey }} cachePolicy={getPictureCachePolicy(imageUri)} contentFit="cover" style={StyleSheet.absoluteFill}
           accessibilityLabel={t('analysis.reading.image_alt', { title: dream.title })}
           onLoad={() => setLoaded(true)} onError={() => setLoadFailed(true)} testID="analysis.reading.image" />
       ) : null}
