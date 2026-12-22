@@ -913,7 +913,7 @@ const translations: Record<string, string> = {
     'recording.analysis_limit.cta_login': 'Se connecter',
     'recording.analysis_limit.journal': 'Ouvrir le journal',
     'recording.analysis_limit.dismiss': 'Plus tard',
-    'guest.account.journal': 'Tes rêves sont enregistrés seulement sur ce téléphone. Avec un compte, ils sont sauvegardés et tu les retrouves sur tous tes appareils.',
+    'guest.account.journal': 'Tes rêves sont enregistrés seulement sur cet appareil. Avec un compte, ils sont sauvegardés et tu les retrouves sur tous tes appareils.',
     'guest.account.trends': 'Un compte gratuit inclut {count} analyses par mois.',
     'guest.account.cta': 'Créer mon compte gratuit',
     'analysis.retry': 'Réessayer',

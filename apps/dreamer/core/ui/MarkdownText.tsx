@@ -5,7 +5,7 @@ import remend from 'remend';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { createMarkdownStyles } from '@/apps/dreamer/core/ui/markdownStyles';
-import { sanitizeMarkdown, isAllowedMarkdownUrl, shouldRenderMarkdown } from '@/apps/dreamer/core/ui/markdownSecurity';
+import { sanitizeMarkdown, sanitizeTypedMarkdown, isAllowedMarkdownUrl, shouldRenderMarkdown } from '@/apps/dreamer/core/ui/markdownSecurity';
 import { TypeScale } from '@/shared/design/typeScale';
 
 interface MarkdownTextProps extends Pick<ViewProps, 'testID' | 'accessibilityLiveRegion'> {
@@ -16,6 +16,8 @@ interface MarkdownTextProps extends Pick<ViewProps, 'testID' | 'accessibilityLiv
   tone?: 'default' | 'onAccent';
   isStreaming?: boolean;
   selectable?: boolean;
+  /** For a message a person typed: a word between < and > stays readable instead of being dropped as HTML. */
+  typed?: boolean;
 }
 
 interface MarkdownErrorBoundaryProps {
@@ -94,6 +96,7 @@ function markdownPropsEqual(prev: MarkdownTextProps, next: MarkdownTextProps): b
     && prev.variant === next.variant
     && prev.tone === next.tone
     && prev.isStreaming === next.isStreaming
+    && prev.typed === next.typed
     && (prev.selectable ?? true) === (next.selectable ?? true)
     && prev.testID === next.testID
     && prev.accessibilityLiveRegion === next.accessibilityLiveRegion
@@ -107,7 +110,7 @@ const WEB_WRAP_ANYWHERE = Platform.OS === 'web' ? ({ overflowWrap: 'anywhere' } 
 
 /** Shared native/Web renderer. Never write repaired streaming text back to the dream. */
 export const MarkdownText = React.memo(function MarkdownText({
-  children, style, containerStyle, variant = 'body', tone = 'default', isStreaming = false, selectable = true, ...rest
+  children, style, containerStyle, variant = 'body', tone = 'default', isStreaming = false, selectable = true, typed = false, ...rest
 }: MarkdownTextProps) {
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -124,11 +127,12 @@ export const MarkdownText = React.memo(function MarkdownText({
   const markdown = useMemo(() => {
     if (!canRender) return null;
     try {
+      if (typed) return sanitizeTypedMarkdown(children);
       return sanitizeMarkdown(isStreaming ? remend(children, { linkMode: 'text-only', htmlTags: false, images: false, katex: false }) : children);
     } catch {
       return null;
     }
-  }, [canRender, children, isStreaming]);
+  }, [canRender, children, isStreaming, typed]);
   const onLinkPress = useCallback(({ url }: { url: string }) => {
     if (!isAllowedMarkdownUrl(url)) return;
     void Linking.canOpenURL(url).then((allowed) => allowed ? Linking.openURL(url) : undefined)

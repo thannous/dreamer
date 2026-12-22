@@ -92,7 +92,7 @@ const UserMessage = memo(function UserMessage({ message, rowStyle, textStyle }: 
           end={{ x: 1, y: 0 }}
           style={[styles.messageBubble, styles.messageBubbleUser]}
         >
-          <MarkdownText tone="onAccent" style={[styles.messageText, textStyle, { color: noctalia.action.primaryText }]}>
+          <MarkdownText typed tone="onAccent" style={[styles.messageText, textStyle, { color: noctalia.action.primaryText }]}>
             {message.text}
           </MarkdownText>
         </LinearGradient>

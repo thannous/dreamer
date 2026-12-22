@@ -31,10 +31,10 @@ import { TrendsSkyActions } from './TrendsSkyActions';
 import { SKY_CONNECTION_DELAY, TrendsSkyArrival } from './TrendsSkyArrival';
 import { TrendsSkyChips } from './TrendsSkyChips';
 import { TrendsSkyFacetChips, TrendsSkyLenses } from './TrendsSkyLens';
-import { ConstellationLayer, INSET_X, placeStars, StarField } from './TrendsSkyField';
+import { ConstellationLayer, INSET_X, placeStars, settleNext, StarField } from './TrendsSkyField';
 import { TrendsSkyAxis, TrendsSkyLegend } from './TrendsSkyLegend';
 import { IGNITION_MS, TrendsSkyIgnition } from './TrendsSkyIgnition';
-import { TrendsSkyNext } from './TrendsSkyNext';
+import { TrendsSkyNext, type CaptionSize } from './TrendsSkyNext';
 import { TrendsSkyPoster } from './TrendsSkyPoster';
 import { moonMarksFit, railFits, TrendsSkyMoonMarks, TrendsSkyRail } from './TrendsSkyRail';
 import { tellConstellation, TrendsSkyStory } from './TrendsSkyStory';
@@ -128,7 +128,13 @@ export function TrendsSky({
 
   const right = Math.max(INSET_X, width - INSET_X);
   const railShown = !firstNights && width > 0 && railFits(sky.nights, INSET_X, right);
-  const { placed, next } = useMemo(() => placeStars(sky, width, true, firstNights), [firstNights, sky, width]);
+  const [captionSize, setCaptionSize] = useState<CaptionSize | null>(null);
+  const measureCaption = useCallback((size: CaptionSize) => setCaptionSize((known) => (
+    known?.width === size.width && known.height === size.height ? known : size)), []);
+  const { placed, next: waiting } = useMemo(() => placeStars(sky, width, true, firstNights), [firstNights, sky, width]);
+  const settled = useMemo(() => (waiting && captionSize ? settleNext(waiting, placed, captionSize, width) : null),
+    [captionSize, placed, waiting, width]);
+  const next = settled?.next ?? waiting;
   const arrival = placed[focusIndex];
 
   // The period replayed: the stars light oldest to newest, the rail sweeping along under them.
@@ -360,7 +366,8 @@ export function TrendsSky({
                 <StarField placed={placed} shown={playing ? replay.shown : undefined}
                   width={width} lit={lit && !playing} reduced={reduced} focus={selected}
                   emotion={highlightedEmotion} bright={explore.bright} brightKey={explore.brightKey} />
-                {next && !playing ? <TrendsSkyNext x={next.x} y={next.y} reduced={reduced} onScreen={onScreen} caption={t('trends.sky.next.caption')} /> : null}
+                {next && !playing ? <TrendsSkyNext x={next.x} y={next.y} width={width} place={settled?.caption ?? null}
+                  onMeasure={measureCaption} reduced={reduced} onScreen={onScreen} caption={t('trends.sky.next.caption')} /> : null}
               </Animated.View>
               {ignition ? <TrendsSkyIgnition key={born} x={ignition.x} y={ignition.y} /> : null}
               {spark ? <TrendsSkyIgnition key={`spark-${replay.step}`} x={spark.x} y={spark.y} spark /> : null}

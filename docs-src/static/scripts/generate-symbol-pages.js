@@ -438,7 +438,7 @@ function generateMetaTitle(symbol, i18n, lang) {
   if (lang === 'fr') {
     // Catalog labels are capitalized in the index. Keep authored phrases such as Noël intact.
     const subject = seoTitle || name.toLocaleLowerCase('fr');
-    const elide = /^(?:[aeiouàâäéèêëîïôöùûüœ]|hôpital|hôtel|horloge)/iu.test(subject);
+    const elide = /^(?:[aeiouàâäéèêëîïôöùûüœ]|yeux|hôpital|hôtel|horloge)/iu.test(subject);
     return template.replace('de {symbol}', (elide ? 'd’' : 'de ') + subject);
   }
   return template.replace(/{symbol}/g, seoTitle || name);
