@@ -17,6 +17,13 @@ function publish(preference: JournalLayoutPreference) {
   listeners.forEach((listener) => listener(preference));
 }
 
+/** Reads the saved layout ahead of the drawer: its first opening shows the right choice, enabled. */
+export async function preloadJournalLayoutPreference() {
+  const saved = await getJournalLayoutPreference().catch(() => null);
+  // A choice or a load that finished meanwhile is newer.
+  knownPreference ??= saved;
+}
+
 export function useJournalLayoutPreference() {
   const [preference, setPreferenceState] = useState<JournalLayoutPreference>(() => knownPreference ?? 'cards');
   const [loaded, setLoaded] = useState(() => knownPreference !== null);

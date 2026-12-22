@@ -4,9 +4,12 @@
 // item or `extraData` changes, like LegendList's containers, and with `recycleItems` reuses
 // the row at the same position for another message.
 import React, { useMemo } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 import type { ChatMessage } from '@/apps/dreamer/core/types';
+
+const mockListProps: { current: any } = { current: null };
+const mockDrawText = jest.fn();
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'android', select: (options: any) => options.android ?? options.default },
@@ -42,8 +45,9 @@ jest.mock('@legendapp/list/reanimated', () => {
     (previous: any, next: any) => previous.item === next.item && previous.extraData === next.extraData,
   );
   return {
-    AnimatedLegendList: ({ data, renderItem, keyExtractor, extraData, recycleItems }: any) => (
-      <div>{data.map((item: ChatMessage, index: number) => (
+    AnimatedLegendList: ({ data, renderItem, keyExtractor, extraData, recycleItems, ...props }: any) => {
+      mockListProps.current = props;
+      return <div>{data.map((item: ChatMessage, index: number) => (
         <Row
           key={recycleItems ? index : keyExtractor(item)}
           item={item}
@@ -51,8 +55,8 @@ jest.mock('@legendapp/list/reanimated', () => {
           renderItem={renderItem}
           extraData={extraData}
         />
-      ))}</div>
-    ),
+      ))}</div>;
+    },
   };
 });
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -60,7 +64,9 @@ jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: () => null }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('../FadeInStaggered', () => ({ FadeInStaggered: ({ children }: any) => <>{children}</> }));
 jest.mock('../ScrollToBottomButton', () => ({ ScrollToBottomButton: () => null }));
-jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({ MarkdownText: ({ children }: any) => <span>{children}</span> }));
+jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({
+  MarkdownText: ({ children }: any) => { mockDrawText(); return <span>{children}</span>; },
+}));
 
 const { MessagesList } = require('../MessagesList');
 
@@ -88,6 +94,18 @@ describe('MessagesList retry row', () => {
 
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(onRetry).toHaveBeenCalledWith(failure, false);
+  });
+
+  it('draws no message again when a scroll starts or stops', () => {
+    const onScrollStateChange = jest.fn();
+    render(<MessagesList messages={[question, failure]} onRetryMessage={jest.fn()} retryA11yLabel="Retry"
+      onScrollStateChange={onScrollStateChange} />);
+    mockDrawText.mockClear();
+    const { onScrollBeginDrag, onScrollEndDrag, onMomentumScrollBegin, onMomentumScrollEnd } = mockListProps.current;
+    for (const step of [onScrollBeginDrag, onScrollEndDrag, onMomentumScrollBegin, onMomentumScrollEnd]) act(() => step());
+
+    expect(onScrollStateChange.mock.calls).toEqual([[true], [false], [true], [false]]);
+    expect(mockDrawText).not.toHaveBeenCalled();
   });
 
   it('shows the retry label next to its icon', () => {

@@ -294,14 +294,11 @@ export const DreamCard = memo(function DreamCard({
     return list;
   }, [badgeStatus, syncState, t]);
 
-  const getBadgeIconColor = useCallback(
-    (variant: BadgeVariant) => {
-      if (variant === 'danger') return noctalia.status.danger.text;
-      if (variant === 'warning') return noctalia.status.warning.text;
-      return ink.secondary;
-    },
-    [ink.secondary, noctalia]
-  );
+  const getBadgeIconColor = (variant: BadgeVariant) => {
+    if (variant === 'danger') return noctalia.status.danger.text;
+    if (variant === 'warning') return noctalia.status.warning.text;
+    return ink.secondary;
+  };
 
   const badgeList = badges.map((badge, i) => {
     const key = badge.label || badge.icon || String(i);

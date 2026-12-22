@@ -291,6 +291,9 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => mockUseDreams(),
   useDreamsData: () => mockUseDreams(),
 }));
+jest.mock('@/apps/dreamer/features/journal/withBackgroundJournal', () => ({
+  withBackgroundJournal: (Screen: unknown) => Screen,
+}));
 jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser, sessionGeneration: mockSessionGeneration }),
 }));

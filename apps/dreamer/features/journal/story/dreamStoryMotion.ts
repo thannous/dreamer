@@ -103,6 +103,9 @@ export const reducedDelay = (delay: number): number => Math.min(delay, 120);
 
 type Transform = NonNullable<ViewStyle['transform']>;
 
+/** A paused loop asks for no frame and keeps its phase, so it takes up again where it was. */
+const playState = (paused: boolean) => (paused ? 'paused' : 'running');
+
 /** A one-time entrance. Reduced motion keeps the fade and drops the travel. */
 export const entrance = (
   travel: { from: Transform; to: Transform } | null,
@@ -127,7 +130,7 @@ export const entrance = (
  * Star `index` of `count` taking its turn in the waiting loop. A state indication that
  * runs only while the analysis does. Reduced motion holds every star at rest instead.
  */
-export const twinkle = (index: number, count: number, reduced: boolean): CSSStyle => (reduced
+export const twinkle = (index: number, count: number, reduced: boolean, paused = false): CSSStyle => (reduced
   ? { opacity: 0.55 }
   : {
       animationName: {
@@ -141,13 +144,14 @@ export const twinkle = (index: number, count: number, reduced: boolean): CSSStyl
       animationIterationCount: 'infinite',
       animationTimingFunction: EASE.inOut,
       animationFillMode: 'both',
+      animationPlayState: playState(paused),
     });
 
 /**
  * The band of light crossing a canvas while the illustration is made: a state indication
  * that runs only while the image job does. Reduced motion holds the band still.
  */
-export const paintSweep = (travel: number, reduced: boolean): CSSStyle => (reduced
+export const paintSweep = (travel: number, reduced: boolean, paused = false): CSSStyle => (reduced
   ? { opacity: 0.5 }
   : {
       animationName: {
@@ -157,13 +161,14 @@ export const paintSweep = (travel: number, reduced: boolean): CSSStyle => (reduc
       animationDuration: DREAM_STORY.paintSweep,
       animationIterationCount: 'infinite',
       animationTimingFunction: EASE.inOut,
+      animationPlayState: playState(paused),
     });
 
 /**
  * The brush over a canvas being painted, laying strokes back and forth with the band's
  * pass. A state indication like the band; reduced motion holds the brush still.
  */
-export const brushStroke = (reduced: boolean): CSSStyle | null => (reduced
+export const brushStroke = (reduced: boolean, paused = false): CSSStyle | null => (reduced
   ? null
   : {
       animationName: {
@@ -174,6 +179,7 @@ export const brushStroke = (reduced: boolean): CSSStyle | null => (reduced
       animationIterationCount: 'infinite',
       animationDirection: 'alternate',
       animationTimingFunction: EASE.inOut,
+      animationPlayState: playState(paused),
     });
 
 /** Fade in the decoded painting without moving its frame. */

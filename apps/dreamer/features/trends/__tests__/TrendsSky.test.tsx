@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, Platform, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { act, fireEvent, render } from '@testing-library/react-native-legacy';
 import { describe, expect, it, jest } from '@jest/globals';
@@ -27,9 +27,10 @@ jest.mock('react-native-gesture-handler', () => {
   const pan = { enabled: chain, activeOffsetX: chain, failOffsetY: chain, onStart: chain, onUpdate: chain, onEnd: chain };
   return { Gesture: { Pan: chain }, GestureDetector: passthrough, GestureHandlerRootView: passthrough };
 });
+let mockInView = false;
 jest.mock('@/apps/dreamer/features/trends/useSkyVisible', () => ({
   SkyPreviewOpen: require('react').createContext(false),
-  useSkyVisible: () => ({ visible: false, onLayout: jest.fn() }),
+  useSkyVisible: (enabled: boolean) => ({ visible: enabled && mockInView, onLayout: jest.fn() }),
 }));
 jest.mock('@/apps/dreamer/features/trends/SkyMonthlyPrint', () => ({ SkyMonthlyPrint: () => null }));
 jest.mock('expo-router', () => ({ router: { push: () => {} } }));
@@ -478,6 +479,27 @@ describe('TrendsSky next star', () => {
     expect(view.getByText('trends.sky.next.caption', hidden)).toBeTruthy();
     // Not one of the dreams a screen reader steps through.
     expect(view.getByTestId('trends.sky.canvas').props.accessibilityLabel).toBe('trends.sky.label count=2');
+  });
+
+  it('breathes only while the star is in sight, on the screen in front', () => {
+    const breath = (view: ReturnType<typeof renderView>) =>
+      StyleSheet.flatten(view.getByTestId('trends.sky.next.star', hidden).props.style);
+    mockInView = true;
+    const view = renderView({ sky: waiting });
+    layout(view);
+    const breathing = breath(view);
+    expect(breathing.animationIterationCount).toBe('infinite');
+    // Said in full: in a browser, a style that names no play state leaves a paused star paused.
+    expect(breathing.animationPlayState).toBe('running');
+
+    // Behind another tab or under a page, it is held where it was rather than started again.
+    view.rerender(screenFor({ sky: waiting, onScreen: false }));
+    expect(breath(view)).toEqual({ ...breathing, animationPlayState: 'paused' });
+
+    // Scrolled away, likewise.
+    mockInView = false;
+    view.rerender(screenFor({ sky: waiting, onScreen: true }));
+    expect(breath(view)).toEqual({ ...breathing, animationPlayState: 'paused' });
   });
 
   it('starts tonight\'s dream from its place, while a nearer real star still opens its dream', () => {

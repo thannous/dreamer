@@ -1,4 +1,5 @@
 import type { ExtendedSymbolContent, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { refreshSymbolFile, symbolCacheFile } from './symbolFileCache';
 
 export type ExtendedSymbolContentMap = Record<string, ExtendedSymbolContent>;
@@ -7,6 +8,10 @@ export type ExtendedSymbolContentMap = Record<string, ExtendedSymbolContent>;
 // sources as data/app/. Bundling all six languages cost about 1 MB of every
 // download; the reader's language is ~160 KB over the wire, fetched once.
 export const SYMBOL_CONTENT_BASE_URL = 'https://noctalia.app/content/symbols';
+
+// The refresh hashes, parses and compares a whole language, so it stays clear of the symbol
+// page's opening.
+const REFRESH_AFTER_MS = 3_000;
 
 const loaded = new Map<SymbolLanguage, ExtendedSymbolContentMap>();
 const pending = new Map<SymbolLanguage, Promise<ExtendedSymbolContentMap>>();
@@ -48,7 +53,9 @@ async function readOrDownload(language: SymbolLanguage): Promise<ExtendedSymbolC
   // Serve the copy on disk right away, and pick up site edits once per launch.
   if (!refreshedThisSession.has(language)) {
     refreshedThisSession.add(language);
-    void download(language).catch(() => undefined);
+    setTimeout(() => {
+      scheduleIdleTask(() => { void download(language).catch(() => undefined); });
+    }, REFRESH_AFTER_MS);
   }
   return cached;
 }
