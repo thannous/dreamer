@@ -7,7 +7,8 @@ module.exports = {
   roots: ['<rootDir>/scripts'],
   testEnvironment: 'node',
   testMatch: ['<rootDir>/scripts/**/*.test.js'],
-  transformIgnorePatterns: [`node_modules/(?!${esmPackages}/)`],
+  // The root install nests some of them: node_modules/@noctalia/site-tooling/node_modules/parse5.
+  transformIgnorePatterns: [`node_modules/(?!(?:.+/node_modules/)?${esmPackages}/)`],
   transform: {
     [`[/\\\\]node_modules[/\\\\]${esmPackages}[/\\\\].+\\.js$`]: ['babel-jest', {
       babelrc: false,
