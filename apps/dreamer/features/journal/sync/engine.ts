@@ -333,7 +333,8 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
         sent: DreamMutation,
         state: 'failed' | 'conflict',
         message: string,
-        remoteDream?: DreamAnalysis
+        remoteDream?: DreamAnalysis,
+        acceptedIds?: ReadonlySet<string>
       ): DreamAnalysis[] => {
         const queue = pendingMutationsRef.current;
         const sentIndex = queue.findIndex(entry => entry.id === sent.id);
@@ -341,10 +342,12 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
         // Rehydration or an edit can place newer durable content behind an
         // in-flight create/update. Its failure only changes sync metadata;
         // it must not restore the earlier payload over that newer intent.
-        const latest = queue.slice(sentIndex).filter(entry =>
-          matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(sent))).at(-1) ?? sent;
+        const isOfDream = (entry: DreamMutation) =>
+          matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(sent));
+        const latest = queue.slice(sentIndex).filter(isOfDream).at(-1) ?? sent;
         if (latest.operation === 'delete' && latest.id !== sent.id) return list;
-        return applyFailedMutation(list, latest, state, message, remoteDream);
+        return applyFailedMutation(list, latest, state, message, remoteDream,
+          queue.filter(entry => isOfDream(entry) && !acceptedIds?.has(entry.id)));
       };
 
       let resolvedDependencies = false;
@@ -536,6 +539,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
             })
             .filter((mutation) => mutation.status !== 'acked');
 
+          const acceptedIds = new Set(results.filter((result) => result.status === 'ack').map((result) => result.mutationId));
           await persistRemoteDreams((prev) => {
             let nextDreams = prev;
             results.forEach((result) => {
@@ -564,7 +568,8 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                   mutation,
                   'conflict',
                   result.error ?? 'Conflict detected during sync',
-                  result.dream
+                  result.dream,
+                  acceptedIds
                 );
                 return;
               }

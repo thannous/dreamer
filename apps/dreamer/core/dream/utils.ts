@@ -428,16 +428,18 @@ export const createDreamUpdateIntent = (
   return intent;
 };
 
+/** `force` writes a note over the version it finds, whatever changed it: the person chose theirs. */
 export const applyDreamUpdateIntent = (
   latest: DreamAnalysis,
-  intent: DreamUpdateIntent
+  intent: DreamUpdateIntent,
+  { force = false }: { force?: boolean } = {}
 ): DreamAnalysis => {
   const { personalNoteChanges, ...fields } = intent;
   if (!personalNoteChanges) return { ...latest, ...fields };
   const notes = new Map((latest.personalNotes ?? []).map(note => [note.id, note]));
   for (const change of personalNoteChanges) {
     const current = notes.get(change.id);
-    if (!areDreamUpdateFieldValuesEqual(current, change.before) && !areDreamUpdateFieldValuesEqual(current, change.after)) {
+    if (!force && !areDreamUpdateFieldValuesEqual(current, change.before) && !areDreamUpdateFieldValuesEqual(current, change.after)) {
       throw new Error('Personal note changed while editing');
     }
     if (change.after) notes.set(change.id, change.after);
@@ -539,12 +541,47 @@ export const hasDreamUpdateIntentConflict = (
     return !areDreamUpdateFieldValuesEqual(current, change.before) && !areDreamUpdateFieldValuesEqual(current, change.after);
   })) return true;
   const [before, current, wanted] = [base, latest, { ...base, ...intent }].map(toRemoteComparable);
+  // A new request for an analysis replaces a failed one, whoever made it.
+  const replacesFailure = wanted.analysisStatus === 'pending' && !['pending', 'done'].includes(current.analysisStatus);
   return DREAM_REMOTE_UPDATE_FIELDS.some(
     (field) =>
       Object.prototype.hasOwnProperty.call(intent, field) &&
+      !(replacesFailure && (field === 'analysisStatus' || field === 'analysisRequestId')) &&
       !areDreamUpdateFieldValuesEqual(before[field], current[field]) &&
       !areDreamUpdateFieldValuesEqual(wanted[field], current[field])
   );
+};
+
+/**
+ * The part of a change that still holds on a newer row. The server decides which analysis runs and
+ * how it ended, and nothing the person wrote depends on it: what the phone believed of an analysis
+ * gives way to the reading or the request that came meanwhile. A change that brings its own reading
+ * is not concerned.
+ */
+export const settleAnalysisState = (
+  base: DreamAnalysis,
+  latest: DreamAnalysis,
+  intent: DreamUpdateIntent
+): DreamUpdateIntent => {
+  if ('interpretation' in intent) return intent;
+  const { analysisStatus: _status, analysisRequestId: _request, ...writing } = intent;
+  const state = Object.fromEntries(Object.entries(intent).filter(([field]) => !(field in writing)));
+  return hasDreamUpdateIntentConflict(base, latest, state) ? writing : intent;
+};
+
+/** What a queued edit changed, when the queue kept it: the dream before it, and the change alone. */
+export const getQueuedEdit = (mutation: DreamMutation): { base: DreamAnalysis; intent: DreamUpdateIntent } | null => {
+  const dream = getMutationDream(mutation);
+  if (getMutationOperation(mutation) !== 'update' || !mutation.before || !dream) return null;
+  const before = Object.fromEntries(Object.entries(mutation.before).map(([field, value]) => [field, value ?? undefined]));
+  const base: DreamAnalysis = { ...dream, ...before };
+  return { base, intent: createDreamUpdateIntent(base, dream) };
+};
+
+/** The longer of two conversations when it continues the other one: a conversation only grows. */
+export const continuedConversation = (a: ChatMessage[], b: ChatMessage[]): ChatMessage[] | undefined => {
+  const [shorter, longer] = b.length > a.length ? [a, b] : [b, a];
+  return shorter.every((message, index) => message.id === longer[index].id) ? longer : undefined;
 };
 
 /**
@@ -711,6 +748,26 @@ export const hasPendingMutationsForDream = (
   mutations.some((mutation) => isMutationActive(mutation) && matchesDreamTarget(getMutationDreamTarget(mutation), target));
 
 /**
+ * A refused edit can wait for days: only what it changed goes over the newer row, so the
+ * conversation or the reading the dream received since stays on screen, as keeping this
+ * phone's version would leave it. It keeps its own revision, for the next edit to be refused with it.
+ */
+export const showRefusedEdit = (mutation: DreamMutation, latest: DreamAnalysis): DreamAnalysis => {
+  const dream = getMutationDream(mutation) ?? latest;
+  const edit = getQueuedEdit(mutation);
+  if (!edit) return dream;
+  try {
+    return {
+      ...applyDreamUpdateIntent(latest, edit.intent, { force: true }),
+      id: dream.id, clientRequestId: dream.clientRequestId, remoteId: dream.remoteId ?? latest.remoteId,
+      revisionId: dream.revisionId, updatedAt: dream.updatedAt,
+    };
+  } catch {
+    return dream; // Together, the notes of both sides exceed what a dream can hold.
+  }
+};
+
+/**
  * Apply pending mutations to a source list of dreams
  * Returns the result sorted by id descending
  */
@@ -739,12 +796,13 @@ export const applyPendingMutations = (
         stableEdits = 0;
       }
     } else if (dream && (operation === 'create' || operation === 'update' || keepDeleted)) {
-      const edit = setDreamSyncState(dream, dreamSyncStateFromMutationStatus(mutation.status), {
+      if (!lookup && stableEdits >= 4) lookup = indexDreamTargets(next);
+      const position = lookup ? lookup(dream) : next.findIndex(row => matchesDreamTarget(row, dream));
+      const previous = next[position];
+      const shown = mutation.status === 'blocked' && previous ? showRefusedEdit(mutation, previous) : dream;
+      const edit = setDreamSyncState(shown, dreamSyncStateFromMutationStatus(mutation.status), {
         lastSyncError: mutation.lastError,
       });
-      if (!lookup && stableEdits >= 4) lookup = indexDreamTargets(next);
-      const position = lookup ? lookup(edit) : next.findIndex(row => matchesDreamTarget(row, edit));
-      const previous = next[position];
       if (position === -1) next.unshift(edit);
       else next[position] = edit;
       if (previous && previous.remoteId === edit.remoteId && previous.clientRequestId === edit.clientRequestId

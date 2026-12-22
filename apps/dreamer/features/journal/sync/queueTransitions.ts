@@ -6,16 +6,20 @@ import type { SyncMutationResult } from './contracts';
 import {
   applyDreamUpdateIntent,
   buildDreamMutationEntityKey,
+  continuedConversation,
   createDreamUpdateIntent,
   generateUUID,
   getMutationDreamTarget,
   getMutationRemoteId,
+  getQueuedEdit,
   hasDreamUpdateIntentConflict,
   hasSameWriting,
   mergeAuthoritativeDreamIdentity,
   normalizeDreamImages,
   removeDream,
   setDreamSyncState,
+  settleAnalysisState,
+  showRefusedEdit,
   startedFromCopy,
   upsertDream,
 } from '@/apps/dreamer/core/dream/utils';
@@ -45,6 +49,15 @@ export const mergeServerDreamWithLocalState = (
       conflictRemoteDream: undefined,
     }
   );
+
+/** What an analysis gives a dream, apart from the name and the theme the person can change. */
+const pickReading = ({
+  interpretation, shareableQuote, symbols, emotions, reflectionQuestions, promptVersion,
+  analysisTranscriptHash, isAnalyzed, analyzedAt, analysisStatus, analysisRequestId,
+}: DreamAnalysis): Partial<DreamAnalysis> => ({
+  interpretation, shareableQuote, symbols, emotions, reflectionQuestions, promptVersion,
+  analysisTranscriptHash, isAnalyzed, analyzedAt, analysisStatus, analysisRequestId,
+});
 
 export const normalizeMutation = (mutation: DreamMutation, userScope?: string | null): DreamMutation => {
   const legacyMutation = mutation as DreamMutation & {
@@ -164,11 +177,10 @@ const moveQueuedChange = (mutation: DreamMutation, latest: DreamAnalysis): Dream
     if (!tombstone || !hasSameWriting(tombstone, latest)) return null;
     return { ...again, baseRevision: latest.revisionId, payload: { ...mutation.payload, tombstone: { ...tombstone, revisionId: latest.revisionId } } };
   }
-  if (mutation.operation !== 'update' || !mutation.before || !dream) return null;
-  const before = Object.fromEntries(Object.entries(mutation.before).map(([field, value]) => [field, value ?? undefined]));
-  const base: DreamAnalysis = { ...dream, ...before };
-  const intent = createDreamUpdateIntent(base, dream);
-  if (hasDreamUpdateIntentConflict(base, latest, intent)) return null;
+  const edit = getQueuedEdit(mutation);
+  if (!edit || !dream) return null;
+  const intent = settleAnalysisState(edit.base, latest, edit.intent);
+  if (hasDreamUpdateIntentConflict(edit.base, latest, intent)) return null;
   const onto = mergeServerDreamWithLocalState(latest, dream);
   let moved: DreamAnalysis;
   try {
@@ -185,6 +197,39 @@ const moveQueuedChange = (mutation: DreamMutation, latest: DreamAnalysis): Dream
     baseRevision: moved.revisionId,
     before: valuesBeforeEdit(onto, moved),
     payload: { ...mutation.payload, dream: moved },
+  };
+};
+
+/**
+ * A conflict settled in favour of this phone: the server's newest row with the person's refused
+ * edits over it. What the dream received from elsewhere since stays: a conversation, a reading.
+ */
+export const keepOwnEdits = (
+  queue: readonly DreamMutation[],
+  local: DreamAnalysis,
+  server: DreamAnalysis
+): DreamAnalysis => {
+  const edits = queue
+    .filter((entry) => matchesDreamTarget(getMutationDreamTarget(entry), local))
+    .map(getQueuedEdit);
+  let kept: DreamAnalysis | undefined;
+  if (edits.length) {
+    try {
+      kept = edits.reduce<DreamAnalysis | undefined>((dream, edit) => dream && edit
+        ? applyDreamUpdateIntent(dream, settleAnalysisState(edit.base, dream, edit.intent), { force: true })
+        : undefined, mergeServerDreamWithLocalState(server, local));
+    } catch {
+      kept = undefined; // Together, the notes of both sides exceed what a dream can hold.
+    }
+  }
+  // A refused deletion holds edits never sent, and an edit queued by an older version does not
+  // say what it changed: the whole copy is kept.
+  kept ??= { ...local, ...(server.isAnalyzed && !local.isAnalyzed ? pickReading(server) : {}) };
+  return {
+    ...kept,
+    chatHistory: continuedConversation(kept.chatHistory, server.chatHistory) ?? kept.chatHistory,
+    revisionId: server.revisionId,
+    updatedAt: server.updatedAt,
   };
 };
 
@@ -318,10 +363,9 @@ export const applyAckedMutation = (
   const saved = mergeServerDreamWithLocalState(result.dream, mutation.payload.dream);
   // A request sent twice gets the answer stored the first time, which can be older than an exchange
   // the phone received since. A conversation only grows: the longer one holds the other.
-  const chatHistory = resolveDreamTarget(list, getMutationDreamTarget(mutation))?.chatHistory ?? [];
-  const continued = chatHistory.length > saved.chatHistory.length &&
-    saved.chatHistory.every((message, index) => message.id === chatHistory[index].id);
-  return upsertDream(list, continued ? { ...saved, chatHistory } : saved);
+  const chatHistory = continuedConversation(saved.chatHistory,
+    resolveDreamTarget(list, getMutationDreamTarget(mutation))?.chatHistory ?? []) ?? saved.chatHistory;
+  return upsertDream(list, chatHistory === saved.chatHistory ? saved : { ...saved, chatHistory });
 };
 
 export const applyFailedMutation = (
@@ -329,14 +373,18 @@ export const applyFailedMutation = (
   mutation: DreamMutation,
   syncState: 'failed' | 'conflict',
   error?: string,
-  remoteDream?: DreamAnalysis
+  remoteDream?: DreamAnalysis,
+  refusedEdits: readonly DreamMutation[] = [mutation]
 ): DreamAnalysis[] => {
-  const localDream = mutation.payload.dream ?? mutation.payload.tombstone ?? remoteDream;
-  if (!localDream) {
+  const copy = mutation.payload.dream ?? mutation.payload.tombstone ?? remoteDream;
+  if (!copy) {
     return list;
   }
 
-  const existingDream = resolveDreamTarget(list, localDream);
+  const existingDream = resolveDreamTarget(list, copy);
+  const localDream = syncState === 'conflict' && remoteDream && mutation.payload.dream
+    ? refusedEdits.reduce((row, edit) => showRefusedEdit(edit, row), mergeServerDreamWithLocalState(remoteDream, existingDream ?? copy))
+    : copy;
 
   const nextDream = setDreamSyncState(
     {
