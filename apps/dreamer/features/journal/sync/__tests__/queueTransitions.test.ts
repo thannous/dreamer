@@ -96,6 +96,20 @@ describe('journal queue transitions', () => {
     expect(updated.find((entry) => entry.remoteId === 18)).toBe(second);
   });
 
+  it.each(['create', 'update'] as const)('keeps the exchange received since a %s whose answer comes from its first request', (operation) => {
+    const sent = dream({ clientRequestId: 'client-17', isFavorite: true, ...(operation === 'update' ? { remoteId: 17, revisionId: 'r1' } : {}) });
+    const messages = ['question', 'answer', 'elsewhere'].map((id) => ({ id, role: 'user' as const, text: id }));
+    const acknowledge = (received: typeof messages, answered: typeof messages) => applyAckedMutation(
+      [{ ...sent, chatHistory: received }],
+      mutation({ operation, payload: { dream: sent } }),
+      { mutationId: 'mutation-1', clientRequestId: 'receipt-1', operation, status: 'ack', remoteId: 17,
+        dream: { ...sent, remoteId: 17, revisionId: 'r2', chatHistory: answered } },
+    );
+    expect(acknowledge(messages.slice(0, 2), [])).toMatchObject([{ remoteId: 17, revisionId: 'r2', isFavorite: true, syncState: 'clean', chatHistory: messages.slice(0, 2) }]);
+    expect(acknowledge(messages.slice(0, 1), messages)[0].chatHistory).toEqual(messages);
+    expect(acknowledge(messages.slice(0, 2), messages.slice(2))[0].chatHistory).toEqual(messages.slice(2));
+  });
+
   it('deletes only the selected stable identity when dates collide', () => {
     const first = dream({ remoteId: 17, clientRequestId: 'client-17' });
     const second = dream({ remoteId: 18, clientRequestId: 'client-18' });

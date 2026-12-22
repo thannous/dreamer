@@ -311,7 +311,13 @@ export const applyAckedMutation = (
     return list;
   }
 
-  return upsertDream(list, mergeServerDreamWithLocalState(result.dream, mutation.payload.dream));
+  const saved = mergeServerDreamWithLocalState(result.dream, mutation.payload.dream);
+  // A request sent twice gets the answer stored the first time, which can be older than an exchange
+  // the phone received since. A conversation only grows: the longer one holds the other.
+  const chatHistory = resolveDreamTarget(list, getMutationDreamTarget(mutation))?.chatHistory ?? [];
+  const continued = chatHistory.length > saved.chatHistory.length &&
+    saved.chatHistory.every((message, index) => message.id === chatHistory[index].id);
+  return upsertDream(list, continued ? { ...saved, chatHistory } : saved);
 };
 
 export const applyFailedMutation = (
