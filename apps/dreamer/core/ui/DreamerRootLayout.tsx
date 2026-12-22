@@ -19,6 +19,7 @@ import StartupSplashScreen from '@/shared/ui/StartupSplashScreen';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { RouteScreenErrorFallback } from '@/apps/dreamer/core/ui/ScreenErrorBoundary';
 import { DesktopShell } from '@/apps/dreamer/core/navigation/DesktopShell';
+import { loadScreensWhenIdle } from '@/apps/dreamer/core/navigation/loadScreensWhenIdle';
 import { AnalysisFlightIndicator } from '@/apps/dreamer/features/analysis/AnalysisFlightIndicator';
 import { EngagementRemindersHost } from '@/apps/dreamer/core/notifications/EngagementRemindersHost';
 import { BadgeLedgerHost } from '@/apps/dreamer/features/badges/BadgeLedgerHost';
@@ -1115,6 +1116,11 @@ function RootLayout() {
       markPerformance('startup.interactive');
       markStartupInteractive();
     });
+  }, [showCustomSplash]);
+
+  useEffect(() => {
+    if (showCustomSplash) return;
+    return loadScreensWhenIdle();
   }, [showCustomSplash]);
 
   useEffect(() => {

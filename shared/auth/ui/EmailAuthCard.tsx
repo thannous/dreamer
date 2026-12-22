@@ -475,9 +475,10 @@ export const EmailAuthCard: React.FC<Props> = ({
     if (!targetEmail || resendDisabled) {
       return;
     }
+    const purpose = pendingVerification?.purpose ?? (getPendingAccountEmail(sessionUser) ? 'add_email' : 'signup');
     setResendStatus('sending');
     try {
-      await resendVerificationEmail(targetEmail, pendingVerification?.purpose ?? (getPendingAccountEmail(sessionUser) ? 'add_email' : 'signup'));
+      await resendVerificationEmail(targetEmail, purpose);
       const now = Date.now();
       setLastVerificationEmailSentAt(now);
       setCooldownTick(now);

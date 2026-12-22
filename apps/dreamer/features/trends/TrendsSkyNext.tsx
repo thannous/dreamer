@@ -4,6 +4,7 @@ import Animated, { type CSSStyle } from 'react-native-reanimated';
 
 import { EmptyStarGlyph } from './ConstellationStars';
 import { SKY_PALETTE } from './DreamSkyBackdrop';
+import { useSkyVisible } from './useSkyVisible';
 
 /** As large as a constellation's star: the dream to come may join one. */
 export const NEXT_STAR_RADIUS = 9;
@@ -23,7 +24,11 @@ const BREATH = {
   animationDuration: 2400,
   animationIterationCount: 'infinite',
   animationTimingFunction: 'ease-in-out',
+  // Named for the web, where a style without it leaves an animation paused earlier at rest.
+  animationPlayState: 'running',
 } as CSSStyle<ViewStyle>;
+/** The same breath held where it is: behind another screen or scrolled away, it asks for no frame. */
+const HELD_BREATH = { ...BREATH, animationPlayState: 'paused' } as CSSStyle<ViewStyle>;
 const STILL = { opacity: 0.8 };
 
 /**
@@ -31,18 +36,22 @@ const STILL = { opacity: 0.8 };
  * tonight's, and its caption to its left, inside the sky. For the eye only: a screen reader
  * reaches the same promise through the legend's button.
  */
-export const TrendsSkyNext = memo(function TrendsSkyNext({ x, y, reduced, caption }: {
+export const TrendsSkyNext = memo(function TrendsSkyNext({ x, y, reduced, onScreen, caption }: {
   /** The star's centre, inside the sky. */
   x: number;
   y: number;
   reduced: boolean;
+  /** Its screen is in front, with nothing over it. */
+  onScreen: boolean;
   caption: string;
 }) {
+  const { ref, visible, onLayout } = useSkyVisible(onScreen && !reduced);
   const captionRight = x - NEXT_STAR_RADIUS * 1.14 - CAPTION_GAP;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="trends.sky.next"
       accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[styles.star, { left: x - BOX / 2, top: y - BOX / 2 }, reduced ? STILL : BREATH] as StyleProp<ViewStyle>}>
+      <Animated.View ref={ref} onLayout={onLayout} testID="trends.sky.next.star"
+        style={[styles.star, { left: x - BOX / 2, top: y - BOX / 2 }, reduced ? STILL : visible ? BREATH : HELD_BREATH] as StyleProp<ViewStyle>}>
         <EmptyStarGlyph size={BOX} strokeWidth={1.2} />
       </Animated.View>
       {captionRight - EDGE >= 40 ? (

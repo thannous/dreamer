@@ -24,7 +24,7 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
   saveJournalLayoutPreference: (preference: unknown) => mockSaveJournalLayoutPreference(preference),
 }));
 
-const { resetJournalLayoutPreferenceForTests, useJournalLayoutPreference } = require('../useJournalLayoutPreference');
+const { preloadJournalLayoutPreference, resetJournalLayoutPreferenceForTests, useJournalLayoutPreference } = require('../useJournalLayoutPreference');
 
 describe('useJournalLayoutPreference', () => {
   beforeEach(() => {
@@ -69,6 +69,21 @@ describe('useJournalLayoutPreference', () => {
     expect(result.current.preference).toBe('compact');
     expect(mockSaveJournalLayoutPreference).toHaveBeenCalledWith('compact');
     expect(mockTrackProductEvent).not.toHaveBeenCalled();
+  });
+
+  it('gives a preloaded layout to the first render, and keeps a newer choice over a late read', async () => {
+    mockGetJournalLayoutPreference.mockResolvedValue('compact');
+    await preloadJournalLayoutPreference();
+    const frames: unknown[] = [];
+    const { result } = renderHook(() => {
+      const layout = useJournalLayoutPreference();
+      frames.push([layout.preference, layout.loaded]);
+      return layout;
+    });
+    expect(frames[0]).toEqual(['compact', true]);
+    await act(async () => { await result.current.setPreference('cards'); });
+    await preloadJournalLayoutPreference();
+    expect(renderHook(() => useJournalLayoutPreference()).result.current.preference).toBe('cards');
   });
 
   // The quick-settings drawer opens over the journal without blurring it: the journal's own

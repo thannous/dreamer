@@ -360,7 +360,7 @@ export function TrendsSky({
                 <StarField placed={placed} shown={playing ? replay.shown : undefined}
                   width={width} lit={lit && !playing} reduced={reduced} focus={selected}
                   emotion={highlightedEmotion} bright={explore.bright} brightKey={explore.brightKey} />
-                {next && !playing ? <TrendsSkyNext x={next.x} y={next.y} reduced={reduced} caption={t('trends.sky.next.caption')} /> : null}
+                {next && !playing ? <TrendsSkyNext x={next.x} y={next.y} reduced={reduced} onScreen={onScreen} caption={t('trends.sky.next.caption')} /> : null}
               </Animated.View>
               {ignition ? <TrendsSkyIgnition key={born} x={ignition.x} y={ignition.y} /> : null}
               {spark ? <TrendsSkyIgnition key={`spark-${replay.step}`} x={spark.x} y={spark.y} spark /> : null}

@@ -19,6 +19,7 @@ const mockPush = jest.fn();
 const mockThemeSelect = jest.fn();
 const mockLanguageSelect = jest.fn();
 const mockLayoutSelect = jest.fn();
+const mockPreloadLayout = jest.fn();
 jest.mock('@/apps/dreamer/core/lib/contact', () => ({ CONTACT_EMAIL: 'team@example.test', openContactMail: jest.fn() }));
 jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({ openStoreReviewPage: jest.fn(async () => true) }));
 jest.mock('expo-router', () => ({ router: { push: (...args: any[]) => mockPush(...args) }, usePathname: () => mockPath }));
@@ -47,6 +48,7 @@ jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () 
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
 jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: {}, screen: {}, action: {} }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => ({ preloadJournalLayoutPreference: () => mockPreloadLayout() }));
 jest.mock('../useSettingsPreferences', () => {
   const preference = (values: string[], select: (...args: any[]) => any) => ({
     title: values[0], currentLabel: values[0], select,
@@ -175,6 +177,18 @@ it('reopens at its top with the language list folded, though the drawer keeps it
   fireEvent.click(screen.getByText('Open quick settings'));
   expect(screen.getByTestId('quick-settings.drawer')).not.toBe(first);
   expect(screen.queryByTestId('quick-settings.language.fr')).toBeNull();
+});
+it('builds its content at the first opening only, with the saved layout already read', () => {
+  mockDrawerKeepsContent = true;
+  render(<QuickSettingsProvider><Page /></QuickSettingsProvider>);
+  expect(screen.queryByTestId('quick-settings.drawer')).toBeNull();
+  expect(mockPreloadLayout).toHaveBeenCalledTimes(1);
+  // Complete in the commit of the tap, and kept for the closing slide.
+  fireEvent.click(screen.getByText('Open quick settings'));
+  const drawer = screen.getByTestId('quick-settings.drawer');
+  expect(screen.getByTestId('quick-settings.journal.compact')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('quick-settings.close'));
+  expect(screen.getByTestId('quick-settings.drawer')).toBe(drawer);
 });
 it('dismisses with Escape and when navigation changes', () => {
   const view = render(<QuickSettingsProvider><Page /></QuickSettingsProvider>);

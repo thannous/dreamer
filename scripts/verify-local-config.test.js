@@ -500,6 +500,13 @@ describe('verify-local.config.mjs', () => {
     }
   });
 
+  it('scopes react-compiler to every file it compiles and to what can change them all', () => {
+    const { BASELINE, WHOLE_SCOPE, isSource } = require('./check-react-compiler.cjs');
+    const check = checkNamed('react-compiler');
+    expect(check).toMatchObject({ perBase: true, inputs: check.when });
+    expect(outside(check.when, [...tracked().filter(isSource), ...WHOLE_SCOPE, BASELINE, 'scripts/check-react-compiler.test.cjs'])).toEqual([]);
+  });
+
   it('scopes jest-changed to every file Jest can select a test from', () => {
     // jest --changedSince leaves out a changed file its haste map does not hold:
     // one outside the roots of every project, or with another extension.

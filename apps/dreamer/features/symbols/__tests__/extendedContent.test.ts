@@ -62,12 +62,21 @@ function openAtlas() {
   return service;
 }
 
+/** The copy on disk is checked against the site once the symbol page has settled. */
+async function settlePage() {
+  jest.advanceTimersByTime(3_000);
+  jest.runOnlyPendingTimers();
+  await new Promise(resolve => setImmediate(resolve));
+}
+
 describe('symbolExtendedContent', () => {
   beforeEach(() => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
     mockFiles.clear();
     mockFetchJSON.mockReset();
     mockWrites.mockClear();
   });
+  afterEach(() => { jest.useRealTimers(); });
 
   it('revalidates an unchanged atlas across launches without rewriting or republishing it', async () => {
     const data = { version: 1, base: '/img/atlas', symbols: {} };
@@ -131,7 +140,7 @@ describe('symbolExtendedContent', () => {
     mockFetchJSON.mockResolvedValueOnce(edited);
     const next = loadFreshModule();
     await expect(next.loadExtendedSymbolContent('en')).resolves.toEqual(edited);
-    await new Promise(resolve => setImmediate(resolve));
+    await settlePage();
     expect(mockFetchJSON).toHaveBeenCalledTimes(2);
     expect(mockFetchJSON.mock.calls[1][1].headers?.['If-None-Match']).toBeUndefined();
     expect(mockWrites).not.toHaveBeenCalled();
@@ -154,7 +163,28 @@ describe('symbolExtendedContent', () => {
 
     const service = loadFreshModule();
     await expect(service.loadExtendedSymbolContent('en')).resolves.toEqual(WATER);
+    await settlePage();
+    expect(mockFetchJSON).toHaveBeenCalledTimes(1);
     expect(service.peekExtendedSymbolContent('en')).toEqual(WATER);
+  });
+
+  it('checks the site for edits only once the opened page has settled, one time per launch', async () => {
+    mockFiles.set(CACHE_URI, JSON.stringify(WATER));
+    const edited = { water: { ...WATER.water, fullInterpretation: 'Edited on the site' } };
+    mockFetchJSON.mockResolvedValue(edited);
+
+    const service = loadFreshModule();
+    await expect(service.loadExtendedSymbolContent('en')).resolves.toEqual(WATER);
+    jest.advanceTimersByTime(2_900);
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockFetchJSON).not.toHaveBeenCalled();
+
+    await settlePage();
+    expect(service.peekExtendedSymbolContent('en')).toEqual(edited);
+    await service.loadExtendedSymbolContent('en');
+    await settlePage();
+    expect(mockFetchJSON).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(mockFiles.get(CACHE_URI)!)).toEqual(edited);
   });
 
   it('downloads again when the copy on disk is damaged', async () => {

@@ -89,9 +89,12 @@ function SkyEdge({ paper, bottom = false }: { paper: ReturnType<typeof journalAp
   );
 }
 
-export function SkyJourney({ journal, language, today, printOwner, skyTitleInHeader, findPair, ...timeline }: JourneyProps) {
+export function SkyJourney(journey: JourneyProps) {
+  const { journal, language, today, printOwner, skyTitleInHeader, findPair, ...timeline } = journey;
+  // Not read from `timeline`: React Compiler takes a rest object for one that may change
+  // later, cannot keep the memos below, and leaves the whole component uncompiled.
   const { sky, lit, reduced, onScreen = true, onOpenDream, onCaptureDream,
-    period, t, formatDate, formatNumber, bringIntoView } = timeline;
+    period, t, formatDate, formatNumber, bringIntoView } = journey;
   const { mode, ambience } = useTheme();
   const paper = journalAppearance(mode, ambience);
   const inset = useWideConstrainedLayout();
