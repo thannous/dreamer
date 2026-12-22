@@ -1792,15 +1792,19 @@ export const useDreamJournal = () => {
       let analysisBase = dream;
       /** Takes back a request that started nothing, and only it: an edit made meanwhile stays. */
       const withdrawRequest = () => updateDream(currentDreamState, undefined, (latest) =>
-        latest.analysisRequestId === requestId ? {
+        latest.analysisRequestId === requestId
+        && (analysisBase.analysisRequestId !== requestId || latest.analysisStatus !== analysisBase.analysisStatus) ? {
           ...latest,
           analysisStatus: analysisBase.analysisStatus,
           analysisRequestId: analysisBase.analysisRequestId,
         } : latest);
       /** Another device's analysis holds the dream, ended or under way: this request gave way to it. */
       const gaveWay = () => {
-        const { analysisStatus, analysisRequestId } = resolveCurrentDream(currentDreamState);
-        return canUseRemoteSync && analysisRequestId !== requestId && (analysisStatus === 'done' || analysisStatus === 'pending');
+        const { analysisStatus, analysisRequestId, analyzedAt } = resolveCurrentDream(currentDreamState);
+        if (!canUseRemoteSync || analysisRequestId === requestId) return false;
+        // A photo added elsewhere also changes the request: the reading asked again is still the same one.
+        return analysisStatus === 'pending' || (analysisStatus === 'done'
+          && (analysisBase.analysisStatus !== 'done' || analyzedAt !== analysisBase.analyzedAt));
       };
       const forgetRequest = () => {
         analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
