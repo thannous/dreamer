@@ -3,6 +3,7 @@ import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { activateLucid, captureWrittenDream } from '../lucid-native-fixtures';
+import { tapWhenStill } from '../native-settle';
 
 for (const lab of ['stabilization', 'ssild']) {
   test(`Lucid release resumes a paused ${lab} practice after process restart`, { tags: ['recovery', 'practice'] }, async ({ app, screen, device, platform }) => {
@@ -105,6 +106,44 @@ test('Lucid release completes its local plan, persists activation and opens the 
     await recordAndroidMemory(device, 'lucid');
     await expect(screen.getByTestId('lucid-night', { visible: true })).toBeVisible();
   }
+});
+
+test('Lucid release keeps night signals locked until audio safety and the phone speaker are confirmed', { tags: ['safeguards'] }, async ({ app, screen, device, platform }) => {
+  await activateLucid({ app, screen, device, platform });
+  const start = screen.getByTestId('lucid-night-start', { visible: true });
+  const openSignals = async () => {
+    await screen.getByTestId('lucid-tab-night', { visible: true }).tap();
+    await expect(screen.getByTestId('lucid-night', { visible: true })).toBeVisible();
+    await screen.scrollUntilVisible(start);
+  };
+  // The locked button names what is still missing.
+  const both = /^(Encore nécessaire\s*: accepter la sécurité audio, haut-parleur du téléphone|Still required: accept audio safety, phone speaker)$/;
+  const speakerOnly = /^(Encore nécessaire\s*: haut-parleur du téléphone|Still required: phone speaker)$/;
+  const expectLocked = async (missing: RegExp) => {
+    await expect(start).toBeDisabled();
+    await expect(screen.getByText(missing, { visible: true }).first()).toBeVisible();
+    await expect(screen.getByTestId('lucid-night-stop')).toHaveCount(0);
+  };
+  await openSignals();
+  await expectLocked(both);
+  await app.screenshot('lucid-native-night-locked');
+  await screen.getByTestId('lucid-tab-today', { visible: true }).tap();
+  await expect(screen.getByTestId('lucid-today', { visible: true })).toBeVisible();
+  await openSignals();
+  await expectLocked(both);
+
+  // One of the two confirmations is not enough.
+  for (const id of ['lucid-night-audio-safety', 'lucid-night-speaker']) {
+    const confirmation = screen.getByTestId(id, { visible: true });
+    await screen.scrollUntilVisible(confirmation);
+    await expect(confirmation).not.toBeChecked();
+    await tapWhenStill(confirmation);
+    await expect(confirmation).toBeChecked();
+    await screen.scrollUntilVisible(start, { direction: 'up' });
+    if (id === 'lucid-night-audio-safety') await expectLocked(speakerOnly);
+  }
+  await expect(start).toBeEnabled();
+  await app.screenshot('lucid-native-night-unlocked');
 });
 
 test('Lucid release keeps a written morning capture after restart and lists it in Journal', { tags: ['persistence'] }, async ({ app, screen, device, platform }) => {

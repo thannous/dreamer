@@ -728,6 +728,11 @@ test('Dreamer release every destination opens in system dark mode', {
   if (platform === 'android') await device.back();
   else await screen.getByTestId('screen.dreamGuideDetail', { visible: true }).getByRole('button', 'Back', { visible: true }).tap();
   await expect(screen.getByTestId('screen.dreamGuides', { visible: true })).toBeVisible();
+  // Links also reach the tabs, from a page opened above them.
+  for (const [route, id] of [['journal', 'screen.journal'], ['statistics', 'screen.trends']]) {
+    await openBackgroundRoute(fixtures, route);
+    await shown(id, `link-${route}`);
+  }
   for (const [route, id] of [['weekly-recap', 'screen.weeklyRecap'], ['moon-letter', 'screen.moonLetter']]) {
     await openBackgroundRoute(fixtures, route);
     if (route === 'moon-letter' && platform === 'ios') {
@@ -798,6 +803,74 @@ test('Dreamer release sleep sound keeps its timer running in the background', {
   await expect(rain).toBeEnabled();
   await billingTap(screen, 'sleep-sounds-back', 'up');
   await expect(screen.getByTestId('screen.explore', { visible: true })).toBeVisible();
+});
+
+// Android only: the driver can neither refuse notifications nor cut the network of an iPhone Simulator.
+test('Dreamer release Settings warns while notifications are refused and stops once they are allowed', {
+  platforms: ['android'], tags: ['native-notification-permission'],
+  skip: process.env.E2E_NATIVE_MOCK_MODE !== 'false' ? 'Requires a Release built without mock services: they always allow notifications.' : false,
+}, async ({ app, screen, device }) => {
+  await onboardToCapture({ app, screen });
+  // Android ends the app when a permission is taken back: open it again on the refusal.
+  await device.setPermission('notifications', 'deny');
+  await app.restart();
+  await billingSettings(screen);
+  const warning = screen.getByTestId('text.settings.notificationsPermissionWarning', { visible: true });
+  const reminder = screen.getByTestId('settings-notifications-reminder-toggle', { visible: true });
+  await screen.scrollUntilVisible(warning);
+  await expect(warning).toBeVisible();
+  await screen.scrollUntilVisible(reminder);
+  await expect(reminder).not.toBeChecked();
+  await app.screenshot('release-notifications-refused');
+
+  // Allowed from the system settings, then back: the open page reads the permission again.
+  await device.home();
+  await device.setPermission('notifications', 'grant');
+  await device.openApp('com.tanuki75.noctalia');
+  await expect(screen.getByTestId('screen.settings', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('text.settings.notificationsPermissionWarning')).toHaveCount(0);
+  await tapWhenStill(reminder);
+  await expect(reminder).toBeChecked();
+  await app.screenshot('release-notifications-allowed');
+});
+
+test('Dreamer release guest dream saved in airplane mode is kept after a restart and the return of the network', {
+  platforms: ['android'], tags: ['native-offline-guest'], timeout: 240_000,
+  // The mock services never need the network: only the save, the restart and the reads are proven here.
+  skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned mock-persistent Release: its AI is simulated.'
+    : FLEET_PHONE ? PHONE_SETTINGS_SKIP : false,
+}, async ({ app, screen, device, platform }) => {
+  const fixtures = { app, screen, device, platform };
+  await onboardToCapture(fixtures);
+  restore.airplane = true;
+  await device.setAirplaneMode(true);
+  await screen.getByTestId('btn.recording.inputMode.text', { visible: true }).tap();
+  const story = 'Offline fixture: a lantern drifting under a stone bridge.';
+  await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
+  await dismissCaptureKeyboard(fixtures);
+  await billingTap(screen, 'btn.saveDream');
+  await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
+
+  const expectStoryKept = async () => {
+    await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
+    await billingHome(screen);
+    await openFloatingTab(screen, platform, 'tab.journal');
+    const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
+    await expect(entry).toHaveCount(1);
+    await entry.tap();
+    const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
+    await screen.scrollUntilVisible(transcript);
+    // The raised initial can be a separate object in the accessible text.
+    await expect(transcript).toContainText(story.slice(1));
+  };
+  await app.restart();
+  await expectStoryKept();
+  await app.screenshot('release-offline-dream-after-restart');
+  await device.setAirplaneMode(false);
+  restore.airplane = false;
+  await app.restart();
+  await expectStoryKept();
+  await app.screenshot('release-offline-dream-back-online');
 });
 
 // Guideline 4.8: Google sign-in is offered, so Sign in with Apple must be too. Mock builds swap
