@@ -11,7 +11,7 @@ import { qualifyingSdkEnvironment } from './qualification.mjs';
 // The test ID check joins this file, which verify:pr already runs whenever app code
 // changes, instead of a new check or package.json script.
 import './test-ids.test.mjs';
-import { RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, widenWithDecision, zonesForFiles } from './zones.mjs';
+import { DEPENDENCIES, RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, updatedProducts, widenWithDecision, zonesForFiles } from './zones.mjs';
 
 const billing = { id: 'billing', tags: ['zone-paiement', 'historical-parity'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
 const billingSmoke = { id: 'billing-smoke', tags: ['smoke', 'zone-paiement'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
@@ -227,6 +227,30 @@ test('kept parcours carry a relevance so the likeliest run first, and a left-out
   for (const score of Object.values(scored.relevance)) assert.ok(score >= 0 && score <= 1);
 });
 
+test('a package update keeps every journey of the apps it serves, and the touched zones still run first', () => {
+  const lucid = { id: 'lucid', tags: ['zone-lucid'], file: 'tools/e2e/tests/lucid.sleep.web.e2e.ts' };
+  const meditation = { id: 'meditation', tags: ['zone-meditation'], file: 'tools/e2e/tests/meditation.web.e2e.ts' };
+  const release = { id: 'release', tags: ['historical-parity'], file: 'tools/e2e/tests/dreamer-release-story.web.e2e.ts' };
+  const german = { id: 'german', tags: ['locale-de-DE'], file: 'tools/e2e/tests/dreamer-locale-de.web.e2e.ts' };
+  const all = [...suite, lucid, meditation, release, german];
+  const root = parcoursExclude(all, ['package-lock.json', 'app/journal/[id].tsx'], 'en-US');
+  // Smoke and bug bash keep their own checks, another language its own pass, Meditation its own packages.
+  assert.deepEqual(Object.keys(root.exclude).sort(), ['billing-smoke', 'bug', 'german', 'meditation']);
+  assert.equal(root.exclude.meditation, UNTOUCHED);
+  assert.equal(root.relevance.journal, RELEVANCE_ZONE);
+  assert.equal(root.relevance.release, RELEVANCE_UNSCORED);
+  assert.match(root.note, /^dependances,journal/);
+  // The engine and its browser serve the three apps.
+  assert.equal(parcoursExclude(all, ['tools/e2e/package-lock.json']).exclude.meditation, undefined);
+  assert.deepEqual(updatedProducts(['package.json', 'patches.md', 'apps/site/package-lock.json']), []);
+  for (const path of Object.keys(DEPENDENCIES)) assert.ok(existsSync(fileURLToPath(new URL(`../../${path}`, import.meta.url))), path);
+});
+
+test('the painted titles select the contrast journey', () => {
+  for (const file of ['apps/dreamer/core/ui/NoctaliaScreenHeader.tsx', 'apps/dreamer/features/journal/ui/JournalTabHeader.tsx'])
+    assert.ok(zonesForFiles([file]).some(zone => zone.tests.includes('tools/e2e/tests/dreamer-backgrounds.web.e2e.ts')), file);
+});
+
 test('the decision model is off without an OpenAI key and is OpenAI\'s decision model', async t => {
   assert.equal(decisionEnabled({}), false);
   assert.equal(decisionEnabled({ OPENAI_API_KEY: ' ' }), false);
@@ -265,7 +289,7 @@ test('the decision model is off without an OpenAI key and is OpenAI\'s decision 
   assert.deepEqual(requests, [['https://api.openai.com/v1/decisions', 'Bearer sk-test', 'gpt-6-luna']]);
 });
 
-test('internal docs and Markdown stay out of the model\'s diff; app code and lockfiles, which keep every parcours, stay in', () => {
+test('internal docs and Markdown stay out of the model\'s diff; app code and lockfiles stay in', () => {
   assert.equal(sentToDecisionModel('doc_web_interne/docs/security/audit.example.json'), false);
   assert.equal(sentToDecisionModel('specs/a.md'), false);
   assert.equal(sentToDecisionModel('package-lock.json'), true);

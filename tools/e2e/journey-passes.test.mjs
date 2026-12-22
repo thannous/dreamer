@@ -261,7 +261,7 @@ export default config;
     // The listing itself refuses the wrapper (its project root holds no app log): only the load counts.
     spawnSync(process.execPath, ['--import', './preload-web-matchers.mjs', 'node_modules/e2e/dist/cli/bin.js', 'list', '--config', join(probe, 'e2e.config.ts'), '--reporter', 'json'], {
       cwd: here, encoding: 'utf8',
-      env: { ...process.env, E2E_FULLY_PARALLEL: undefined, E2E_PERSONAS: '0', E2E_PLATFORM: 'web', E2E_BUGBASH: '0', E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1', CI: '1', FULLY_PARALLEL_PROBE: out, ...env },
+      env: { ...process.env, E2E_FULLY_PARALLEL: undefined, E2E_WORKERS: undefined, E2E_PERSONAS: '0', E2E_PLATFORM: 'web', E2E_BUGBASH: '0', E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1', CI: '1', FULLY_PARALLEL_PROBE: out, ...env },
     });
     return JSON.parse(readFileSync(out, 'utf8'));
   };

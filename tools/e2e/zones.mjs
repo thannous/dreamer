@@ -39,6 +39,31 @@ export function sentToDecisionModel(file) {
   return !file.startsWith('doc_web_interne/') && !file.toLowerCase().endsWith('.md');
 }
 
+/**
+ * The installed packages. An update reaches any screen and names no zone, so it
+ * runs every web journey of the apps it serves, with or without the decision
+ * model (#700 and #1025 broke screens their own PR never opened). Meditation
+ * installs its own packages, in its own zone.
+ * @type {Readonly<Record<string, readonly Product[]>>}
+ */
+export const DEPENDENCIES = Object.freeze({
+  'package-lock.json': ['dreamer', 'lucid'],
+  'patches/': ['dreamer', 'lucid'],
+  // The browser and the engine every journey runs on.
+  'tools/e2e/package-lock.json': ['dreamer', 'lucid', 'meditation'],
+});
+
+/**
+ * The apps whose installed packages the change updates, none for most changes.
+ * @param {readonly string[]} files
+ * @returns {Product[]}
+ */
+export function updatedProducts(files) {
+  return [...new Set(Object.entries(DEPENDENCIES)
+    .filter(([path]) => files.some(file => (path.endsWith('/') ? file.startsWith(path) : file === path)))
+    .flatMap(([, products]) => products))];
+}
+
 /** Dreamer surfaces that should run the smoke tag, even with no named zone. */
 export const DREAMER_APP_ROOTS = ['app/', 'shared/', 'apps/dreamer/'];
 
@@ -313,7 +338,9 @@ export const ZONES = [
     // The palette is the colour source of the CSS and of every contextual background.
     sources: ['shared/ui/DreamerBackground.tsx', 'apps/dreamer/core/ui/NightSkyBand.tsx',
       'shared/ui/AtmosphericBackground.tsx', 'shared/design/dreamerArtwork.ts',
-      'shared/design/noctaliaPalette.ts', 'shared/design/ThemeContext.tsx'],
+      'shared/design/noctaliaPalette.ts', 'shared/design/ThemeContext.tsx',
+      // The titles laid over the paintings: their contrast broke twice unseen (#467, #1033).
+      'apps/dreamer/core/ui/NoctaliaScreenHeader.tsx', 'apps/dreamer/features/journal/ui/JournalTabHeader.tsx'],
     tests: ['tools/e2e/tests/dreamer-backgrounds.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts'],
   },
   {
@@ -423,6 +450,16 @@ export function isDreamerAppPath(file) {
   return DREAMER_APP_ROOTS.some(root => file === root.slice(0, -1) || file.startsWith(root));
 }
 
+/**
+ * The changed files that can alter a Dreamer screen without any Dreamer zone
+ * naming them: the zones say nothing of what they touch.
+ * @param {readonly string[]} files
+ */
+export function unzonedFiles(files) {
+  return files.filter(file => (isDreamerAppPath(file) || isSmokeStackPath(file))
+    && !zonesForFiles([file]).some(zone => zone.product === 'dreamer'));
+}
+
 /** @param {string} file */
 export function isNativeJourney(file) {
   return file.startsWith('tools/e2e/tests/') && (
@@ -452,6 +489,7 @@ export function parcoursExclude(tests, files, locale) {
   const changedTests = new Set(files.flatMap(journeysOfChange));
   const tags = new Set(zones.flatMap(zone => zone.tags));
   const testFiles = new Set(zones.flatMap(zone => zone.tests));
+  const updated = updatedProducts(files);
   const exclude = {};
   const relevance = {};
   for (const test of tests) {
@@ -470,12 +508,14 @@ export function parcoursExclude(tests, files, locale) {
     }
     const tagged = test.tags.some(tag => tags.has(tag));
     const listed = testFiles.has(test.file) || changedTests.has(test.file);
-    if (!tagged && !listed) exclude[test.id] = UNTOUCHED;
+    const reached = updated.some(product => test.file.startsWith(`tools/e2e/tests/${product}`));
+    if (!tagged && !listed && !reached) exclude[test.id] = UNTOUCHED;
     // e2e 0.23.1 starts the likeliest files first: a journey whose own file changed,
-    // then the journeys of a touched zone. It never leaves a test out.
-    else relevance[test.id] = changedTests.has(test.file) ? RELEVANCE_CHANGED_TEST : RELEVANCE_ZONE;
+    // then the journeys of a touched zone, then those only a package update brings.
+    // It never leaves a test out.
+    else relevance[test.id] = changedTests.has(test.file) ? RELEVANCE_CHANGED_TEST : tagged || listed ? RELEVANCE_ZONE : RELEVANCE_UNSCORED;
   }
-  const names = zones.map(zone => zone.id);
+  const names = [...(updated.length ? ['dependances'] : []), ...zones.map(zone => zone.id)];
   const note = names.length ? names.join(',') : changedTests.size ? 'tests-modifies' : 'aucun-parcours';
   return { exclude, relevance, note };
 }

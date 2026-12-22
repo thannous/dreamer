@@ -39,9 +39,16 @@ function resolveChangedSince(env = process.env, gitImpl = git) {
   return gitImpl(['merge-base', 'HEAD', diffBase(env, gitImpl)]);
 }
 
+// Jest relates no test to the lockfile or to a patch, although an update can
+// break any of them: such a change runs the whole suite.
+function updatesPackages(base, gitImpl = git) {
+  return gitImpl(['diff', '--name-only', base, '--', 'package-lock.json', 'patches/']) !== '';
+}
+
 function buildJestArgs(argv = [], env = process.env, gitImpl = git) {
+  const base = resolveChangedSince(env, gitImpl);
   return [
-    `--changedSince=${resolveChangedSince(env, gitImpl)}`,
+    ...(updatesPackages(base, gitImpl) ? [] : [`--changedSince=${base}`]),
     '--passWithNoTests',
     '--silent',
     ...argv,
@@ -95,4 +102,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildJestArgs, cacheDirectory, resolveChangedSince, runJestChanged };
+module.exports = { buildJestArgs, cacheDirectory, resolveChangedSince, runJestChanged, updatesPackages };
