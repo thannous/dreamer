@@ -33,6 +33,10 @@ function edits(...changes: Partial<DreamAnalysis>[]): DreamMutation[] {
   });
 }
 
+/** jsonb gives the keys of an object back shortest first, then in byte order. */
+const asJsonb = <T,>(value: T): T => JSON.parse(JSON.stringify(value, (_key, entry) => entry && typeof entry === 'object' && !Array.isArray(entry)
+  ? Object.fromEntries(Object.entries(entry).sort(([a], [b]) => a.length - b.length || (a < b ? -1 : 1))) : entry));
+
 const note = (index: number) => ({ id: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`, text: `Note ${index}`, createdAt: index, updatedAt: index });
 
 // The chat turn and the queued edit leave on the same token: a browser journey cannot order them.
@@ -41,7 +45,7 @@ function setup(initial: DreamMutation[], ensureRemoteImage = async (dream: Dream
   let row: Row = { id: 42, revision_id: 'r1', created_at: new Date(1).toISOString(), client_request_id: 'dream-a',
     transcript: known.transcript, title: known.title, interpretation: '', shareable_quote: '', image_url: null,
     chat_history: [], dream_type: known.dreamType, is_favorite: false };
-  const change = (values: Record<string, unknown>) => { row = { ...row, ...values, revision_id: `r${++revision}` }; };
+  const change = (values: Record<string, unknown>) => { row = { ...row, ...asJsonb(values), revision_id: `r${++revision}` }; };
   const receipts = new Map<string, Record<string, unknown>>();
   let afterReply = () => {};
   const rpc = jest.fn(async (_name: string, { mutations }: { mutations: WireMutation[] }) => {
@@ -305,6 +309,28 @@ describe('queued edits refused because the server row moved elsewhere', () => {
     expect(state.rpc).toHaveBeenCalledTimes(1);
     expect(other.pendingMutationsRef.current).toEqual([]);
     expect(state.row().is_favorite).toBe(false);
+  });
+
+  it('moves a favourite put on a dream just recorded, which never had one', async () => {
+    const recorded = { ...known, isFavorite: undefined };
+    const state = setup([editOf(recorded, { isFavorite: true }, 1)]);
+    state.change({ chat_history: [question, answer] });
+    await state.start().commands.syncPendingMutations();
+    expect(state.row()).toMatchObject({ is_favorite: true, chat_history: [question, answer] });
+    expect(state.dream()).toMatchObject({ isFavorite: true, syncState: 'clean' });
+  });
+
+  it('moves the symbols opened one after the other, whatever the order of the keys the server returns', async () => {
+    const symbols = ['Grandma', 'Harbour'].map((name) => ({ name, meaning: 'Care', key: name.toLowerCase(), sourceExcerpt: `my ${name}`, language: 'en' }));
+    const [first, second] = symbols.map((symbol, index) => ({ ...symbol, confirmedAt: index + 1 }));
+    const analysed = { ...known, symbols };
+    const opened = editOf(analysed, { symbols: [first, symbols[1]] }, 1);
+    const state = setup([opened, editOf(opened.payload.dream!, { symbols: [first, second] }, 2)]);
+    state.afterEachReply(() => { if (state.rpc.mock.calls.length === 1) state.change({ chat_history: [question, answer] }); });
+    await state.start().commands.syncPendingMutations();
+    expect(state.queue()).toEqual([]);
+    expect(state.row()).toMatchObject({ analysis_details: { symbols: [first, second] }, chat_history: [question, answer] });
+    expect(state.dream()).toMatchObject({ symbols: [first, second], syncState: 'clean' });
   });
 
   it('stores only the replaced values, and nothing for a picture held in its field', () => {

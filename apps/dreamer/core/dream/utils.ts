@@ -389,11 +389,18 @@ export type DreamUpdateIntent = Partial<Pick<DreamAnalysis, DreamUpdateIntentFie
   personalNoteChanges?: { id: string; before?: NonNullable<DreamAnalysis['personalNotes']>[number]; after?: NonNullable<DreamAnalysis['personalNotes']>[number] }[];
 };
 
+/** The server stores objects as jsonb, which gives their keys back in its own order. */
+const withSortedKeys = (_key: string, value: unknown): unknown =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+    : value;
+
 const areDreamUpdateFieldValuesEqual = (left: unknown, right: unknown): boolean => {
   if (Object.is(left, right)) return true;
   if (left == null || right == null) return false;
   if (typeof left !== 'object' || typeof right !== 'object') return false;
-  return JSON.stringify(left) === JSON.stringify(right);
+  return JSON.stringify(left) === JSON.stringify(right) ||
+    JSON.stringify(left, withSortedKeys) === JSON.stringify(right, withSortedKeys);
 };
 
 /**
@@ -457,25 +464,6 @@ export const mergeAuthoritativeDreamIdentity = (
   clientRequestId: latest.clientRequestId ?? requested.clientRequestId,
 });
 
-/**
- * A rebase is a conflict only when the latest value differs from both the
- * base value and the intended value. If latest already equals the intended
- * value, the intent is satisfied.
- */
-export const hasDreamUpdateIntentConflict = (
-  base: DreamAnalysis,
-  latest: DreamAnalysis,
-  intent: DreamUpdateIntent
-): boolean =>
-  (intent.personalNoteChanges?.some(change => {
-    const current = latest.personalNotes?.find(note => note.id === change.id);
-    return !areDreamUpdateFieldValuesEqual(current, change.before) && !areDreamUpdateFieldValuesEqual(current, change.after);
-  }) ?? false) || DREAM_REMOTE_UPDATE_FIELDS.some(
-    (field) =>
-      Object.prototype.hasOwnProperty.call(intent, field) &&
-      !areDreamUpdateFieldValuesEqual(base[field], latest[field]) &&
-      !areDreamUpdateFieldValuesEqual(intent[field], latest[field])
-  );
 
 type DreamRemoteComparable = {
   transcript: string;
@@ -534,6 +522,30 @@ const toRemoteComparable = (dream: DreamAnalysis): DreamRemoteComparable => {
     reflectionQuestions: dream.reflectionQuestions,
     promptVersion: dream.promptVersion ?? null,
   };
+};
+
+/**
+ * A rebase is a conflict only when the latest value differs from both the
+ * base value and the intended value. If latest already equals the intended
+ * value, the intent is satisfied. Values are compared as the server stores
+ * them: a favourite never set on the phone is `false` there.
+ */
+export const hasDreamUpdateIntentConflict = (
+  base: DreamAnalysis,
+  latest: DreamAnalysis,
+  intent: DreamUpdateIntent
+): boolean => {
+  if (intent.personalNoteChanges?.some(change => {
+    const current = latest.personalNotes?.find(note => note.id === change.id);
+    return !areDreamUpdateFieldValuesEqual(current, change.before) && !areDreamUpdateFieldValuesEqual(current, change.after);
+  })) return true;
+  const [before, current, wanted] = [base, latest, { ...base, ...intent }].map(toRemoteComparable);
+  return DREAM_REMOTE_UPDATE_FIELDS.some(
+    (field) =>
+      Object.prototype.hasOwnProperty.call(intent, field) &&
+      !areDreamUpdateFieldValuesEqual(before[field], current[field]) &&
+      !areDreamUpdateFieldValuesEqual(wanted[field], current[field])
+  );
 };
 
 /**
