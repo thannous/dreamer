@@ -333,6 +333,28 @@ describe('queued edits refused because the server row moved elsewhere', () => {
     expect(state.dream()).toMatchObject({ symbols: [first, second], syncState: 'clean' });
   });
 
+  it.each([
+    ['is placed on the row a full read brings', { isFavorite: true }, { is_favorite: true, title: 'Ebb' }, 'clean'],
+    ['shows the conflict when that row changed the same field', { title: 'High tide' }, { is_favorite: false, title: 'Ebb' }, 'conflict'],
+  ])('an edit made while the phone did not know its dream was on the server %s', async (_case, change, expected, syncState) => {
+    const state = setup([editOf({ ...known, remoteId: undefined, revisionId: undefined }, change, 1)]);
+    const server = { title: 'Ebb', chat_history: [question, answer], interpretation: 'The sea returns' };
+    state.change(server);
+    const { commands } = state.start();
+    commands.subscribeSnapshot({ userScope: 'user:a', dreams: [{ ...known, revisionId: 'r2', title: 'Ebb' }] }, true);
+    for (let turn = 0; turn < 200 && state.dream().syncState !== syncState; turn += 1) await Promise.resolve();
+    expect(state.row()).toMatchObject({ ...server, ...expected });
+    expect(state.dream()).toMatchObject({ ...change, remoteId: 42, syncState });
+    if (syncState === 'clean') return;
+
+    // Another edit starts from this copy, which has no exchange: it must be refused as well.
+    const next = editOf(state.dream(), { isFavorite: true }, 2);
+    await commands.queueOfflineOperation(next, () => [next.payload.dream!]);
+    await commands.syncPendingMutations();
+    expect(state.row()).toMatchObject({ ...server, ...expected });
+    expect(state.dream()).toMatchObject({ title: 'High tide', isFavorite: true, syncState: 'conflict' });
+  });
+
   it('stores only the replaced values, and nothing for a picture held in its field', () => {
     expect(edits({ title: 'High tide', theme: 'surreal' })[0].before).toEqual({ title: 'Tide', theme: null });
     expect(valuesBeforeEdit({ ...known, imageUrl: 'data:image/png;base64,AAAA' }, known)).toBeUndefined();

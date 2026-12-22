@@ -44,6 +44,9 @@ export function matchesInitialJournalScope({ initialMutations = [], initialMutat
 /** Per run: a chat turn changes the server row when it starts and again when it ends. */
 const MAX_EDIT_MOVES = 2;
 
+/** The base of an edit made from no row of the server: never the current one, so it cannot replace it unseen. */
+const NO_REVISION = 'none';
+
 const cell = <T>(current: T): { current: T } => ({ current });
 
 export function createJournalSyncEngine(dependencies: JournalSyncDependencies, initialOptions: JournalSyncOptions) {
@@ -684,15 +687,17 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
           // already hold an exchange the edit does not know, and would lose it.
           if (mutation.operation === 'update' && hasWaitingCreation(pendingMutationsRef.current, getMutationDreamTarget(mutation))) return mutation;
           changed = true;
+          // Nor was it made from the row read here, when no creation waits: refused, it moves onto it.
+          const revisionId = mutation.operation === 'update' ? NO_REVISION : remote.revisionId;
           return {
             ...mutation,
             status: 'pending' as const,
             lastError: undefined,
-            baseRevision: remote.revisionId,
+            baseRevision: revisionId,
             payload: {
               ...mutation.payload,
               remoteId: remote.remoteId,
-              ...(mutation.payload.dream ? { dream: { ...mutation.payload.dream, remoteId: remote.remoteId, revisionId: remote.revisionId } } : {}),
+              ...(mutation.payload.dream ? { dream: { ...mutation.payload.dream, remoteId: remote.remoteId, revisionId } } : {}),
             },
           };
         });
