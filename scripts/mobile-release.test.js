@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { affects, bump, changeLevel, impliedLevel, markPublished, normalized, plan, prepare, verify, assertEasStoreBuildEnvironment, parseArgs, buildEnv, internalSubmitArgs, assertInternalBuild, assertBuildSource, assertClean, profileEnv, updateEnv, updateArgs, remoteEnv, assertNoEnvOverlap, assertUpdateTarget, assertUpdateSource, main } = require('./mobile-release');
+const { affects, bump, changeLevel, impliedLevel, markPublished, normalized, plan, prepare, verify, assertEasStoreBuildEnvironment, parseArgs, buildEnv, internalSubmitArgs, internalTarget, assertInternalBuild, assertBuildSource, assertClean, profileEnv, updateEnv, updateArgs, remoteEnv, assertNoEnvOverlap, assertUpdateTarget, assertUpdateSource, main } = require('./mobile-release');
 
 const fixtures = [];
 let baselineRoot = null;
@@ -363,6 +363,36 @@ describe('release planning against real Git histories', () => {
     expect(() => assertInternalBuild({ ...build, app: undefined, project: { id: 'project-1' } }, 'android', expected)).toThrow('project');
     expect(() => assertInternalBuild({ ...build, appVersion: '3.4.3' }, 'android', expected)).toThrow('version');
     expect(() => assertInternalBuild({ ...build, artifacts: {} }, 'android', expected)).toThrow('artifact');
+  });
+  it('submits each app from its own Expo project, and Meditation on Android only', () => {
+    const repository = path.resolve(__dirname, '..');
+    const meditation = internalTarget(repository, 'meditation', 'android');
+    const config = require('../apps/meditation/app.json').expo;
+    expect(meditation).toEqual({ cwd: path.join(repository, 'apps/meditation'), projectId: config.extra.eas.projectId, version: config.version });
+    expect(internalTarget(repository, 'noctalia', 'ios').projectId).toBe(require('../app.json').expo.extra.eas.projectId);
+    expect(internalTarget(repository, 'noctalia', 'android').projectId).not.toBe(meditation.projectId);
+    // Google Play refuses a completed release while the app itself was never published.
+    expect(require('../apps/meditation/eas.json').submit.internal.android).toEqual({ track: 'internal', releaseStatus: 'draft' });
+    expect(() => internalTarget(repository, 'meditation', 'ios')).toThrow('ios submission profile is missing for meditation');
+    expect(() => internalTarget(repository, 'lucid', 'android')).toThrow('only for Noctalia and Meditation');
+  });
+  it('refuses a submission profile that targets another Play track', () => {
+    const root = fixture();
+    write(root, 'apps/meditation/eas.json', { submit: { internal: { android: { track: 'production' } } } });
+    expect(() => internalTarget(root, 'meditation', 'android')).toThrow('wrong app/track');
+  });
+  it('compares a Meditation build with Meditation sources only', () => {
+    const root = fixture();
+    const gitCommitHash = git(root, 'rev-parse', 'HEAD');
+    write(root, 'app/home.tsx', 'Dreamer only'); commit(root, 'fix: update Dreamer');
+    expect(() => assertBuildSource(root, { gitCommitHash }, 'meditation')).not.toThrow();
+    const file = 'apps/meditation/app.json';
+    const config = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+    config.expo.android = { versionCode: 5 };
+    write(root, file, config); commit(root, 'chore: sync the Meditation counter');
+    expect(() => assertBuildSource(root, { gitCommitHash }, 'meditation')).not.toThrow();
+    write(root, 'apps/meditation/lib/audio.ts', 'changed after build'); commit(root, 'fix: update audio');
+    expect(() => assertBuildSource(root, { gitCommitHash }, 'meditation')).toThrow('apps/meditation/lib/audio.ts');
   });
   it('rejects an iOS binary made before relevant source changes', () => {
     const root = fixture();

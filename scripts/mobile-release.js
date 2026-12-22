@@ -367,6 +367,20 @@ function internalSubmitArgs(platform, id) {
     ...(platform === 'ios' ? ['--no-auto-testflight-setup'] : [])];
 }
 
+// Where a submission reads its profile and app identity. Meditation is its own Expo project,
+// with no App Store record yet: its iOS submission stays refused until eas.json names one.
+function internalTarget(root, app, platform) {
+  if (!['noctalia', 'meditation'].includes(app)) throw new Error('Internal submission is configured only for Noctalia and Meditation');
+  const directory = app === 'meditation' ? 'apps/meditation' : '.';
+  const submit = readJson(root, path.join(directory, 'eas.json')).submit;
+  if (submit?.internal?.android?.track !== 'internal' || (platform === 'ios' && !submit?.production?.ios?.ascAppId)) {
+    throw new Error(`Internal ${platform} submission profile is missing for ${app} or could target the wrong app/track`);
+  }
+  const { version, extra } = readJson(root, path.join(directory, 'app.json')).expo;
+  if (!extra?.eas?.projectId) throw new Error(`Missing EAS project ID for ${app}`);
+  return { cwd: path.join(root, directory), projectId: extra.eas.projectId, version };
+}
+
 function assertInternalBuild(build, platform, expected) {
   if (build?.status !== 'FINISHED') throw new Error('Internal submission requires a FINISHED EAS build');
   if (build.platform !== platform.toUpperCase()) throw new Error(`EAS build platform does not match ${platform}`);
@@ -377,14 +391,15 @@ function assertInternalBuild(build, platform, expected) {
   if (!build.artifacts?.buildUrl) throw new Error('EAS build has no downloadable Store artifact');
 }
 
-function assertBuildSource(root, build) {
+function assertBuildSource(root, build, app = 'noctalia') {
+  const config = app === 'meditation' ? 'apps/meditation/app.json' : 'app.json';
   const ref = build?.gitCommitHash;
   if (!/^[a-f0-9]{40}$/.test(ref ?? '')) throw new Error('EAS build has no verifiable source commit');
   try { git(root, 'cat-file', '-e', `${ref}^{commit}`); }
   catch { throw new Error(`EAS build source commit ${ref} is unavailable locally; fetch it before submission`); }
   const changed = git(root, 'diff', '--name-only', '--no-renames', '-z', ref, 'HEAD').split('\0').filter(Boolean)
-    .filter(file => affects('noctalia', file))
-    .filter(file => file !== 'app.json'
+    .filter(file => affects(app, file))
+    .filter(file => file !== config
       || withoutBuildNumbers(JSON.parse(contents(root, ref, file))) !== withoutBuildNumbers(JSON.parse(contents(root, 'HEAD', file))));
   if (changed.length) throw new Error(`EAS build predates mobile source changes: ${changed.slice(0, 5).join(', ')}. Build a new binary before submission.`);
 }
@@ -537,34 +552,29 @@ function main(args = process.argv.slice(2), root = ROOT) {
     return;
   }
   if (options.action === 'submit-internal') {
-    if (options.app !== 'noctalia') throw new Error('Internal submission is configured only for Noctalia');
     const args = internalSubmitArgs(options.platform, options.id);
-    const eas = readJson(root, 'eas.json');
-    if (eas.submit?.internal?.android?.track !== 'internal' || !eas.submit?.production?.ios?.ascAppId) {
-      throw new Error('Internal Store submission profiles are missing or could target the wrong app/track');
-    }
+    const target = internalTarget(root, options.app, options.platform);
     const command = process.platform === 'win32' ? 'npx.cmd' : 'npx';
     const env = { ...process.env, EXPO_NO_DOTENV: '1', NOCTALIA_APP_VARIANT: 'noctalia', EXPO_PUBLIC_APP_VARIANT: 'noctalia' };
     const inspected = spawnSync(command, ['--yes', 'eas-cli@28.5.0', 'build:view', options.id, '--json'], {
-      cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024,
+      cwd: target.cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024,
     });
     if (inspected.error || inspected.status !== 0) throw new Error(`Could not inspect EAS build before submission: ${inspected.error?.message || inspected.status}`);
     let build;
     try { build = JSON.parse(inspected.stdout); }
     catch { throw new Error('EAS build inspection returned invalid JSON; no submission started'); }
-    const appConfig = readJson(root, 'app.json').expo;
-    assertInternalBuild(build, options.platform, { projectId: appConfig.extra?.eas?.projectId, version: appConfig.version });
+    assertInternalBuild(build, options.platform, target);
     // A version keeps its number until it is published, so the number alone cannot tell a
     // build that predates later runtime commits: compare the build's commit on both platforms.
-    assertBuildSource(root, build);
-    if (options.platform === 'android') checkSubmission(build, options.id);
+    assertBuildSource(root, build, options.app);
+    if (options.platform === 'android') checkSubmission(build, options.id, options.app);
     const submissionLookup = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', [
       'exec', '--yes', '--package=eas-cli@28.5.0', '--', 'node',
       path.join(root, 'scripts/check-eas-internal-submission.js'),
-      '--project-id', appConfig.extra.eas.projectId,
+      '--project-id', target.projectId,
       '--platform', options.platform,
       '--build-id', options.id,
-    ], { cwd: root, env, stdio: 'inherit' });
+    ], { cwd: target.cwd, env, stdio: 'inherit' });
     if (submissionLookup.error || submissionLookup.status !== 0) {
       throw new Error('EAS submission history check failed; no submission started');
     }
@@ -572,7 +582,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
       console.log(`Internal ${options.platform} submission ready: build ${options.id}, EAS submit profile ${options.platform === 'android' ? 'internal' : 'production'}. No submission started.`);
       return;
     }
-    const submitted = spawnSync(command, args, { cwd: root, env, stdio: 'inherit' });
+    const submitted = spawnSync(command, args, { cwd: target.cwd, env, stdio: 'inherit' });
     if (submitted.error || submitted.status !== 0) throw new Error(`EAS internal submission failed: ${submitted.error?.message || submitted.status}`);
     return;
   }
@@ -605,4 +615,4 @@ function main(args = process.argv.slice(2), root = ROOT) {
 if (require.main === module) {
   try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { affects, bump, changeLevel, impliedLevel, markPublished, normalized, plan, prepare, verify, assertEasStoreBuildEnvironment, parseArgs, buildEnv, internalSubmitArgs, assertInternalBuild, assertBuildSource, assertClean, profileEnv, updateEnv, updateArgs, remoteEnv, assertNoEnvOverlap, assertUpdateTarget, assertUpdateSource, main };
+module.exports = { affects, bump, changeLevel, impliedLevel, markPublished, normalized, plan, prepare, verify, assertEasStoreBuildEnvironment, parseArgs, buildEnv, internalSubmitArgs, internalTarget, assertInternalBuild, assertBuildSource, assertClean, profileEnv, updateEnv, updateArgs, remoteEnv, assertNoEnvOverlap, assertUpdateTarget, assertUpdateSource, main };

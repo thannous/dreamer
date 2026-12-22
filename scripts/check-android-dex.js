@@ -61,7 +61,7 @@ function checkBundle(file, app, expected) {
 
 // Recheck even older builds by exact EAS ID, including a submission dry run.
 // The artifact URL may be signed. Keep it out of process arguments and diagnostics.
-function checkSubmission(build, id, run = spawnSync, check = checkBundle) {
+function checkSubmission(build, id, app = 'noctalia', run = spawnSync, check = checkBundle) {
   if (build.id !== id || !/^[1-9]\d*$/.test(build.appBuildVersion)) throw new Error('Missing or mismatched Android build identity.');
   const url = new URL(build.artifacts.buildUrl);
   if (url.protocol !== 'https:' || url.username || url.password || url.port
@@ -73,7 +73,7 @@ function checkSubmission(build, id, run = spawnSync, check = checkBundle) {
       '--max-time', '300', '--max-filesize', '524288000', '--output', file, '--config', '-'],
     { input: 'url = ' + JSON.stringify(url.href) + '\n', stdio: ['pipe', 'ignore', 'ignore'] });
     if (download.status !== 0) throw new Error('Could not download the selected EAS bundle for DEX verification.');
-    check(file, 'noctalia', { version: build.appVersion, code: build.appBuildVersion });
+    check(file, app, { version: build.appVersion, code: build.appBuildVersion });
   } finally {
     fs.rmSync(dir, { force: true, recursive: true });
   }
