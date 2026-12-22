@@ -8,50 +8,28 @@ import { getGuestHeaders, invalidateGuestSession } from '@/shared/auth/guestSess
 import { fetchJSON, type HttpOptions } from '@/shared/network/http';
 
 /**
- * Call an application API route as the current Supabase user, or with a
- * short-lived verified guest session when no user is signed in.
+ * Send a request with the auth headers of the current session: a user bearer token when
+ * signed in, otherwise a short-lived verified guest session, renewed once when the server
+ * refuses it. For callers that need a raw (e.g. streaming) fetch instead of fetchJSON.
  */
-/**
- * Resolve the auth headers fetchJSONWithSession would send: a user bearer
- * token when signed in, otherwise verified guest-session headers. For callers
- * that need a raw (e.g. streaming) fetch instead of fetchJSON.
- */
-export async function getSessionAuthHeaders(): Promise<Record<string, string>> {
-  const accessToken = await getAccessToken();
-  if (accessToken) {
-    return { Authorization: `Bearer ${accessToken}` };
-  }
-  return getGuestHeaders({ requireSession: true });
-}
-
-export async function fetchJSONWithSession<T>(
-  url: string,
-  options: HttpOptions & { signal?: AbortSignal },
+export async function withSessionHeaders<T>(
+  request: (headers: Record<string, string>) => Promise<T>,
   retryGuestSession = true
 ): Promise<T> {
   const accessToken = await getAccessToken();
   if (accessToken) {
-    return fetchJSON<T>(url, {
-      ...options,
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        ...options.headers,
-      },
-    });
+    return request({ Authorization: `Bearer ${accessToken}` });
   }
-
-  const requestWithHeaders = (headers: Record<string, string>) =>
-    fetchJSON<T>(url, { ...options, headers: { ...headers, ...options.headers } });
 
   const headers = await getGuestHeaders({ requireSession: true });
   try {
-    return await requestWithHeaders(headers);
+    return await request(headers);
   } catch (error) {
     if (retryGuestSession && error instanceof Error && isGuestSessionError(error)) {
       await invalidateGuestSession();
       const freshHeaders = await getGuestHeaders({ requireSession: true });
       try {
-        return await requestWithHeaders(freshHeaders);
+        return await request(freshHeaders);
       } catch (retryError) {
         if (retryError instanceof Error && isGuestSessionError(retryError)) {
           throw new GuestSessionError(
@@ -64,4 +42,19 @@ export async function fetchJSONWithSession<T>(
     }
     throw error;
   }
+}
+
+/**
+ * Call an application API route as the current Supabase user, or with a
+ * short-lived verified guest session when no user is signed in.
+ */
+export async function fetchJSONWithSession<T>(
+  url: string,
+  options: HttpOptions & { signal?: AbortSignal },
+  retryGuestSession = true
+): Promise<T> {
+  return withSessionHeaders(
+    (headers) => fetchJSON<T>(url, { ...options, headers: { ...headers, ...options.headers } }),
+    retryGuestSession
+  );
 }

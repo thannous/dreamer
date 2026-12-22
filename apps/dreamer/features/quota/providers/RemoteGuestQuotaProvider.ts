@@ -9,6 +9,7 @@ import { fetchJSON } from '@/shared/network/http';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import type { QuotaStatus } from '@/apps/dreamer/core/types';
 import type { CacheEntry, QuotaDreamTarget, QuotaProvider } from '../types';
+import { SharedRequests } from '../sharedRequests';
 import { GuestQuotaProvider } from './GuestQuotaProvider';
 import { syncWithServerCount } from './GuestAnalysisCounter';
 import { buildQuotaMetric, isQuotaMetricAvailable } from '../metrics';
@@ -45,6 +46,7 @@ type RemoteQuotaResponse = {
 export class RemoteGuestQuotaProvider implements QuotaProvider {
   private cache: Map<string, CacheEntry<QuotaStatus>> = new Map();
   private readonly CACHE_TTL = 20000; // 20 seconds
+  private readonly requests = new SharedRequests();
   private remoteUnavailable = false;
 
   constructor(private readonly fallback: GuestQuotaProvider) {}
@@ -241,11 +243,26 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
       return cached.value;
     }
 
+    // A request that renews the session must not be answered by one sent with the old session.
+    return this.requests.run(sessionExpired ? `${cacheKey}-renew` : cacheKey,
+      (isCurrent) => this.loadQuota(cacheKey, dreamId, target, tier, isCurrent));
+  }
+
+  private async loadQuota(
+    cacheKey: string,
+    dreamId: number | undefined,
+    target: QuotaDreamTarget | undefined,
+    tier: UserTier,
+    isCurrent: () => boolean
+  ): Promise<QuotaStatus> {
+    const remember = (value: QuotaStatus, expiresAt: number) => {
+      if (isCurrent()) this.cache.set(cacheKey, { value, expiresAt });
+    };
     const fallbackStatus = await this.fallback.getQuotaStatus(null, tier, target);
 
     if (this.remoteUnavailable) {
       const degraded = this.buildDegradedStatus(fallbackStatus, GuestSessionErrorCode.QUOTA_UNAVAILABLE);
-      this.cache.set(cacheKey, { value: degraded, expiresAt: Date.now() + this.CACHE_TTL });
+      remember(degraded, Date.now() + this.CACHE_TTL);
       return degraded;
     }
 
@@ -274,7 +291,7 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
       const status = this.mapResponseToStatus(response, fallbackStatus, guestQuotaResetsAt);
       const cacheDeadline = Date.now() + this.CACHE_TTL;
       const expiresAt = guestQuotaResetsAt ? Math.min(cacheDeadline, resetTime) : cacheDeadline;
-      this.cache.set(cacheKey, { value: status, expiresAt });
+      remember(status, expiresAt);
       return status;
     } catch (error) {
       const reasonCode =
@@ -287,7 +304,7 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
       const guestSessionError = error instanceof GuestSessionError;
 
       if (endpointUnavailable) {
-        this.remoteUnavailable = true;
+        if (isCurrent()) this.remoteUnavailable = true;
         if (__DEV__) {
           console.log('[Quota] Remote guest quota unavailable, entering degraded guest mode');
         }
@@ -298,8 +315,9 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
       }
 
       const degraded = this.buildDegradedStatus(fallbackStatus, reasonCode);
-      if (!guestSessionError) {
-        this.cache.set(cacheKey, { value: degraded, expiresAt: Date.now() + this.CACHE_TTL });
+      // A lost connection says nothing about the next attempt: only a closed endpoint is remembered.
+      if (endpointUnavailable && !guestSessionError) {
+        remember(degraded, Date.now() + this.CACHE_TTL);
       }
       return degraded;
     }
@@ -326,6 +344,12 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
   async canAnalyzeDream(user: User | null, tier: UserTier = 'guest'): Promise<boolean> {
     if (user) return true;
     const status = await this.fetchQuota(undefined, tier);
+    // A degraded status was not read from the server, so it cannot say that credits are spent.
+    if (status.guestBootstrapStatus === 'degraded') {
+      throw new GuestSessionError(
+        (status.guestBootstrapReasonCode ?? GuestSessionErrorCode.UNAVAILABLE) as GuestSessionErrorCode
+      );
+    }
     return status.canAnalyze;
   }
 
@@ -372,6 +396,7 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
 
   invalidate(): void {
     this.cache.clear();
+    this.requests.clear();
     this.remoteUnavailable = false;
     this.fallback.invalidate();
   }

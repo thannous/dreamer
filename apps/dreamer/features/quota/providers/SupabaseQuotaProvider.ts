@@ -1,12 +1,14 @@
 import { QUOTAS, type UserTier } from '@/apps/dreamer/features/quota/limits';
 import { getDreamAnalysisState, getUserChatMessageCount } from '@/apps/dreamer/features/journal/usage';
 import { getMonthlyQuotaPeriod } from '@/apps/dreamer/features/quota/reset';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { supabase } from '@/shared/network/supabase';
 import type { QuotaStatus } from '@/apps/dreamer/core/types';
 import { getCachedRemoteDreams } from '@/apps/dreamer/features/journal/storage';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import type { User } from '@supabase/supabase-js';
 import type { CacheEntry, QuotaDreamTarget, QuotaProvider } from '../types';
+import { SharedRequests } from '../sharedRequests';
 import {
   authenticatedGenericImageUsage,
   resolveCanGenerateImage,
@@ -26,6 +28,37 @@ type QuotaSnapshotPayload = {
   canGenerateImage?: unknown;
 };
 
+/** The server was not reached, did not recognise the session, was too busy or failed: it said nothing about credits. */
+const isUnansweredStatus = (status: number | undefined): boolean =>
+  status !== undefined && (status >= 500 || [0, 401, 403, 408, 429].includes(status));
+
+const READ_POLICY = NETWORK_REQUEST_POLICIES.quotaStatus;
+
+/** Supabase replays a lost GET by itself, but not this read, which is a POST. */
+async function readSnapshot(remoteDreamId: number | null, retries = READ_POLICY.retries) {
+  const response = await supabase.rpc('get_authenticated_quota_snapshot', { p_target_dream_id: remoteDreamId });
+  const isLost = Boolean(response.error) && (response.status === 0 || response.status >= 500);
+  if (!isLost || retries <= 0) return response;
+  await new Promise((resolve) => setTimeout(resolve, READ_POLICY.retryDelay));
+  return readSnapshot(remoteDreamId, retries - 1);
+}
+
+/**
+ * Bounds the whole read, retry included, and the wait for a session token, which happens
+ * before the request exists and which an abort signal could not cut short.
+ */
+async function withReadTimeout<T>(request: PromiseLike<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Quota request timeout')), READ_POLICY.timeoutMs);
+  });
+  try {
+    return await Promise.race([request, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Supabase quota provider - counts quotas from Supabase database
  * Used for authenticated users with optimized COUNT queries
@@ -33,6 +66,7 @@ type QuotaSnapshotPayload = {
 export class SupabaseQuotaProvider implements QuotaProvider {
   private cache: Map<string, CacheEntry<any>> = new Map();
   private readonly CACHE_TTL = 30_000;
+  private readonly requests = new SharedRequests();
 
   private async resolveDream(target: QuotaDreamTarget | undefined, user: User) {
     if (!target) return undefined;
@@ -94,6 +128,11 @@ export class SupabaseQuotaProvider implements QuotaProvider {
     };
   }
 
+  /**
+   * Resolves to null only when this server has no usable snapshot and the older reads must
+   * count instead. Throws when the server gave no answer: those reads would fail too, and
+   * their fallbacks would report spent credits that nobody spent.
+   */
   private async getAuthenticatedQuotaSnapshot(
     user: User,
     target?: QuotaDreamTarget
@@ -108,11 +147,10 @@ export class SupabaseQuotaProvider implements QuotaProvider {
     );
 
     return this.getOrCache(cacheKey, async () => {
-      const { data, error } = await supabase.rpc('get_authenticated_quota_snapshot', {
-        p_target_dream_id: remoteDreamId,
-      });
+      const { data, error, status } = await withReadTimeout(readSnapshot(remoteDreamId));
 
       if (error) {
+        if (isUnansweredStatus(status)) throw new Error(error.message || `HTTP ${status}`);
         if (__DEV__) {
           console.warn('[SupabaseQuotaProvider] Snapshot RPC unavailable, using compatibility reads', error);
         }
@@ -198,13 +236,17 @@ export class SupabaseQuotaProvider implements QuotaProvider {
       return cached.value as T;
     }
 
-    const value = await compute();
-    this.cache.set(key, {
-      value,
-      expiresAt: Date.now() + this.CACHE_TTL,
-    });
+    return this.requests.run(key, async (isCurrent) => {
+      const value = await compute();
+      if (isCurrent()) {
+        this.cache.set(key, {
+          value,
+          expiresAt: Date.now() + this.CACHE_TTL,
+        });
+      }
 
-    return value;
+      return value;
+    });
   }
 
   private getMonthlyCacheKey(prefix: string, user: User): string {
@@ -380,6 +422,11 @@ export class SupabaseQuotaProvider implements QuotaProvider {
   async canAnalyzeDream(user: User | null, tier: UserTier = 'free'): Promise<boolean> {
     if (!user) return false;
 
+    if (tier === 'free') {
+      const snapshot = await this.getAuthenticatedQuotaSnapshot(user);
+      if (snapshot) return snapshot.canAnalyze;
+    }
+
     const limits = await this.getMonthlyLimitsFromDb(tier);
 
     if (limits.analysis === null) return true;
@@ -530,5 +577,6 @@ export class SupabaseQuotaProvider implements QuotaProvider {
 
   invalidate(): void {
     this.cache.clear();
+    this.requests.clear();
   }
 }

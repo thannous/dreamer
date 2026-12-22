@@ -40,7 +40,7 @@ import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
 import { generateUUID } from '@/apps/dreamer/core/dream/utils';
 import { isChatDebugEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { AiConsentWithdrawnError, classifyError } from '@/shared/network/errors';
-import { coerceQuotaError, QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
+import { coerceQuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { HttpError } from '@/shared/network/http';
 import { getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
@@ -94,7 +94,6 @@ const QUICK_CATEGORIES = [
   { id: 'growth', labelKey: 'dream_chat.quick.growth', icon: 'leaf.fill' as const },
 ] as const;
 
-const QUOTA_CHECK_TIMEOUT_MS = 12000; // Fail gracefully if quota check hangs
 /** The conversation's reading column on a wide window: about seventy characters a line. */
 const READING_COLUMN_WIDTH = 720;
 /** On two facing pages, the share of the width the dream's page takes, on the left. */
@@ -191,10 +190,31 @@ function initialChatMessages(dream: DreamAnalysis | undefined, dreamIdentity: st
   return restored.length ? restored : [createChatMessage('model', t('dream_chat.initial_greeting', { title: dream.title }))];
 }
 
+type ConversationRoute = { account?: string; id: string; remoteId?: string; clientRequestId?: string };
+
+const isSameRoute = (a: ConversationRoute, b: ConversationRoute) => a.account === b.account && a.id === b.id
+  && a.remoteId === b.remoteId && a.clientRequestId === b.clientRequestId;
+
+/** The first sync of a dream adds the ids it was given to the route: still the same conversation. */
+const continuesConversation = (opened: ConversationRoute, next: ConversationRoute) => isSameRoute({
+  ...opened,
+  remoteId: opened.remoteId ?? next.remoteId,
+  clientRequestId: opened.clientRequestId ?? next.clientRequestId,
+}, next);
+
 export function DreamChatScreen() {
-  const route = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string }>();
+  const { id, remoteId, clientRequestId } = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string }>();
   const { user } = useAuth();
-  return <DreamChatContent key={JSON.stringify([user?.id, route.id, route.remoteId, route.clientRequestId])} />;
+  // A malformed link can repeat a parameter: an array would look new on every render.
+  const route: ConversationRoute = {
+    account: user?.id, id: String(id),
+    remoteId: remoteId && String(remoteId), clientRequestId: clientRequestId && String(clientRequestId),
+  };
+  const [opened, setOpened] = useState({ route, visit: 0 });
+  if (!isSameRoute(opened.route, route)) {
+    setOpened({ route, visit: continuesConversation(opened.route, route) ? opened.visit : opened.visit + 1 });
+  }
+  return <DreamChatContent key={opened.visit} />;
 }
 
 function DreamChatContent() {
@@ -223,7 +243,7 @@ function DreamChatContent() {
   // The request id outlives the first sync, when the dream gets its server id.
   const draftKey = dream ? `${user?.id ?? 'guest'}:${dream.clientRequestId ? `client:${dream.clientRequestId}` : getDreamIdentityKey(dream)}` : '';
   const exploration360Status = useMemo(() => getExploration360SynthesisStatus(dream), [dream]);
-  const { quotaStatus, canExplore, canChat, tier } = useQuota({ dreamId, dream });
+  const { quotaStatus, tier } = useQuota({ dreamId, dream });
   const networkState = useNetworkState();
   const hasNetwork = useMemo(() => {
     if (networkState.isInternetReachable != null) {
@@ -249,9 +269,10 @@ function DreamChatContent() {
   const history = dream?.chatHistory;
   const confirmed = isInteractionLocked ? undefined : confirmedChatDraft(draftKey, history);
   const [messages, setMessages] = useState<ChatMessage[]>(() => initialChatMessages(dream, dreamIdentity, t));
-  const [messageScope, setMessageScope] = useState({ dreamIdentity, t, history });
-  if (messageScope.dreamIdentity !== dreamIdentity || messageScope.t !== t || (confirmed && messageScope.history !== history)) {
-    setMessageScope({ dreamIdentity, t, history });
+  // Scoped like the draft: the first sync must not put the stored history back over an open turn.
+  const [messageScope, setMessageScope] = useState({ draftKey, t, history });
+  if (messageScope.draftKey !== draftKey || messageScope.t !== t || (confirmed && messageScope.history !== history)) {
+    setMessageScope({ draftKey, t, history });
     setMessages(() => initialChatMessages(dream, dreamIdentity, t));
   }
   useEffect(() => {
@@ -270,26 +291,16 @@ function DreamChatContent() {
   const showThinkingIndicator = isInteractionLocked && !hasStreamingText;
   // Read only by the composer: a drag in the conversation does not render this screen again.
   const [scrollActivity] = useState(createScrollActivity);
-  const [explorationBlocked, setExplorationBlocked] = useState(false);
-  const [quotaCheckComplete, setQuotaCheckComplete] = useState(!dream);
-  const [quotaCheckError, setQuotaCheckError] = useState<string | null>(null);
-  const [quotaInputs, setQuotaInputs] = useState({ dream, canExplore, t });
-  if (quotaInputs.dream !== dream || quotaInputs.canExplore !== canExplore || quotaInputs.t !== t) {
-    setQuotaInputs({ dream, canExplore, t });
-    setQuotaCheckComplete(!dream);
-    setQuotaCheckError(null);
-  }
-  const quotaRequestRef = useRef(0);
-  const quotaCheckTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The plan the server refused to open this conversation with: another plan may ask again.
+  const [explorationRefusedTier, setExplorationRefusedTier] = useState<typeof tier | null>(null);
+  // The message the server refused at the limit stays readable above the card.
+  const [keepsRefusedText, setKeepsRefusedText] = useState(false);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      if (quotaCheckTimeoutRef.current) {
-        clearTimeout(quotaCheckTimeoutRef.current);
-      }
     };
   }, []);
 
@@ -347,9 +358,7 @@ function DreamChatContent() {
     if (!dream) return false;
     return getDreamAnalysisState(dream).isExplored;
   }, [dream]);
-  const shouldGateOnQuotaCheck = !isExistingExploration;
-  const hasQuotaCheckClearance = shouldGateOnQuotaCheck ? quotaCheckComplete : true;
-  const isQuotaGateBlocked = shouldGateOnQuotaCheck && explorationBlocked;
+  const isExplorationBlocked = !isExistingExploration && explorationRefusedTier === tier;
 
   // Guests need an account first; free accounts go straight to the Plus offer.
   const openMessageLimitUpgrade = useCallback(() => {
@@ -377,47 +386,6 @@ function DreamChatContent() {
       actions
     );
   }, [freeLimitCopy, openMessageLimitUpgrade, t, tier]);
-
-  const checkQuota = useCallback(() => {
-    if (!isMountedRef.current || !dream) return;
-    const request = ++quotaRequestRef.current;
-    const isCurrent = () => isMountedRef.current && quotaRequestRef.current === request;
-    if (quotaCheckTimeoutRef.current) clearTimeout(quotaCheckTimeoutRef.current);
-    let didTimeout = false;
-    let timeout: ReturnType<typeof setTimeout>;
-    const timeoutPromise = new Promise<boolean>((_, reject) => {
-      timeout = setTimeout(() => {
-        didTimeout = true;
-        reject(new Error('QUOTA_CHECK_TIMEOUT'));
-      }, QUOTA_CHECK_TIMEOUT_MS);
-      quotaCheckTimeoutRef.current = timeout;
-    });
-    return Promise.race([canExplore(), timeoutPromise]).then(canExploreDream => {
-      if (isCurrent()) setExplorationBlocked(!canExploreDream);
-    }).catch(error => {
-      if (!isCurrent()) return;
-      if (__DEV__ && !didTimeout) console.error('[DreamChat] Quota check failed:', error);
-      setQuotaCheckError(t('dream_chat.quota_check_error'));
-    }).finally(() => {
-      clearTimeout(timeout);
-      if (quotaCheckTimeoutRef.current === timeout) quotaCheckTimeoutRef.current = null;
-      if (isCurrent()) setQuotaCheckComplete(true);
-    });
-  }, [dream, canExplore, t]);
-
-  const runQuotaCheck = useCallback(() => {
-    setQuotaCheckComplete(!dream);
-    setQuotaCheckError(null);
-    return checkQuota();
-  }, [checkQuota, dream]);
-
-  useEffect(() => {
-    void checkQuota();
-    return () => {
-      quotaRequestRef.current += 1;
-      if (quotaCheckTimeoutRef.current) clearTimeout(quotaCheckTimeoutRef.current);
-    };
-  }, [checkQuota]);
 
   // Persist a legacy history migration once per entry/language. Local messages
   // reset only with their identity, so storage updates cannot overwrite a stream.
@@ -502,55 +470,8 @@ function DreamChatContent() {
         return;
       }
 
-      // Safety: block sending while the initial exploration quota check is still running
-      if (shouldGateOnQuotaCheck && !hasQuotaCheckClearance) {
-        return;
-      }
-
-      // Check exploration quota for first message (new exploration)
+      // No quota request here: the server admits or refuses the turn itself, below.
       const isFirstUserMessage = used === 0;
-
-      if (isFirstUserMessage && !isExistingExploration) {
-        // Block if exploration is already blocked
-        if (explorationBlocked) {
-          return;
-        }
-        // Clear cached quota counts before checking to avoid stale cache windows
-        quotaService.invalidate(user);
-        // Double-check exploration quota before starting new exploration
-        try {
-          const canExploreDream = await canExplore();
-          if (!canExploreDream) {
-            setExplorationBlocked(true);
-            return;
-          }
-          // Note: Actual quota enforcement happens server-side via DB trigger
-          // when the AI response is added to chat_history. This client-side check
-          // provides fast feedback to the user.
-        } catch (error) {
-          if (error instanceof QuotaError && error.code === QuotaErrorCode.EXPLORATION_LIMIT_REACHED) {
-            setExplorationBlocked(true);
-            return;
-          }
-          if (__DEV__) {
-            console.error('[DreamChat] Exploration quota check failed:', error);
-          }
-          Alert.alert(
-            t('common.error_title'),
-            t('dream_chat.quota_check_error'),
-            [{ text: t('common.ok') }]
-          );
-          return;
-        }
-      }
-
-      // Check message quota before sending
-      const canSendMessage = await canChat();
-      if (!isMountedRef.current) return;
-      if (!canSendMessage) {
-        showMessageLimitAlert();
-        return;
-      }
 
       const onStreamDelta = (text: string) => {
         if (streamingRequestIdRef.current !== chatRequestId) return;
@@ -574,6 +495,7 @@ function DreamChatContent() {
           meta: messageMeta, baseMessages,
           onAccepted: pendingMessages => {
             if (!options?.retryErrorId) composerRef.current?.markSubmitting(textToSend, chatRequestId);
+            setKeepsRefusedText(false);
             if (pendingMessages) {
               updatedMessages = pendingMessages;
               setMessages(pendingMessages);
@@ -624,7 +546,23 @@ function DreamChatContent() {
             router.push(buildPaywallHref('exploration_limit'));
             return;
           }
-          if (syncing) {
+          const refusal = coerceQuotaError(error, tier)?.code;
+          // Refusing a conversation already begun must not hide it: the error below explains it there.
+          if (refusal === QuotaErrorCode.MESSAGE_LIMIT_REACHED
+            || (refusal === QuotaErrorCode.EXPLORATION_LIMIT_REACHED && !isExistingExploration)) {
+            // Nothing was admitted: the conversation goes back to what it was before this send,
+            // and the text to the composer or the retry card that held it.
+            setMessages(messages);
+            quotaService.invalidate(user);
+            if (refusal === QuotaErrorCode.EXPLORATION_LIMIT_REACHED) {
+              setExplorationRefusedTier(tier);
+              return;
+            }
+            setKeepsRefusedText(!options?.retryErrorId);
+            showMessageLimitAlert();
+            return;
+          }
+          if (syncing && refusal !== QuotaErrorCode.EXPLORATION_LIMIT_REACHED) {
             if (__DEV__) console.error('[DreamChat] Sync error:', error);
             Alert.alert(t('dream_chat.sync_failed_title'), t('dream_chat.sync_failed_message'), [{ text: t('common.ok') }]);
             return;
@@ -632,10 +570,6 @@ function DreamChatContent() {
           if (__DEV__) console.error('Chat error:', error);
           const classified = error instanceof Error ? classifyError(error, t) : null;
           const errorText = classified?.userMessage ?? t('dream_chat.error_message');
-          if (coerceQuotaError(error, tier)?.code === QuotaErrorCode.EXPLORATION_LIMIT_REACHED) {
-            setExplorationBlocked(true);
-            quotaService.invalidate(user);
-          }
           const errorMessage = createChatMessage('model', errorText, {
             isError: true,
             retry: classified?.canRetry === false ? undefined : {
@@ -651,13 +585,9 @@ function DreamChatContent() {
     },
     [
       debugChat,
-      canChat,
-      canExplore,
       dream,
       dreamId,
-      explorationBlocked,
       hasNetwork,
-      hasQuotaCheckClearance,
       isLoading,
       isExistingExploration,
       isMockMode,
@@ -667,7 +597,6 @@ function DreamChatContent() {
       quotaRemaining,
       releaseSendLock,
       showMessageLimitAlert,
-      shouldGateOnQuotaCheck,
       streamingReply,
       t,
       tier,
@@ -682,8 +611,7 @@ function DreamChatContent() {
     if (active) setQuickTopicsOpen(false);
   }, []);
   const routeSuggestion = chatSuggestion(category, routeMode, dream?.reflectionQuestions, t);
-  const canInteract = hasQuotaCheckClearance && !isQuotaGateBlocked
-    && !isInteractionLocked && !(shouldGateOnQuotaCheck && quotaCheckError);
+  const canInteract = !isExplorationBlocked && !isInteractionLocked;
   const allowSuggestions = canInteract && !messageLimitReached;
   const synthesisRequiresPlus = !canUseExploration360Synthesis(tier);
   // The Plus offer is still available after the last exchange. Drafting a recap requires room to send it.
@@ -821,7 +749,7 @@ function DreamChatContent() {
   }
 
   // If exploration is blocked, show upgrade screen
-  if (isQuotaGateBlocked) {
+  if (isExplorationBlocked) {
     return (
       <LinearGradient colors={gradientColors} style={styles.container}>
         <DreamerArtworkWindow scene="dialogue" />
@@ -857,50 +785,6 @@ function DreamChatContent() {
               {tier === 'guest' ? t('dream_chat.exploration_limit.cta_guest') : t('dream_chat.exploration_limit.cta_free')}
             </Text>
           </PressableScale>
-        </View>
-      </LinearGradient>
-    );
-  }
-
-  // Show loading or error while checking quota
-  if (shouldGateOnQuotaCheck && (!quotaCheckComplete || quotaCheckError)) {
-    return (
-      <LinearGradient colors={gradientColors} style={styles.container}>
-        <DreamerArtworkWindow scene="dialogue" />
-        <PressableScale
-          onPress={handleBackPress}
-          style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
-          accessibilityRole="button"
-          accessibilityLabel={t('journal.back_button')}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-        </PressableScale>
-
-        <View style={styles.quotaCheckContainer}>
-          {quotaCheckError ? (
-            <>
-              <IconSymbol name="exclamationmark.triangle.fill" size={48} color={noctalia.status.danger.icon} />
-              <Text style={[styles.errorText, { color: noctalia.text.primary, marginTop: 16 }]}>
-                {quotaCheckError}
-              </Text>
-              <PressableScale
-                style={[styles.retryButton, { backgroundColor: noctalia.action.primary }]}
-                onPress={runQuotaCheck}
-              >
-                <Text style={[styles.retryButtonText, { color: noctalia.action.primaryText }]}>
-                  {t('analysis.retry')}
-                </Text>
-              </PressableScale>
-            </>
-          ) : (
-            <>
-              <ActivityIndicator size="large" color={noctalia.accent.text} />
-              <Text style={[styles.errorText, { color: noctalia.text.secondary, marginTop: 16 }]}>
-                {t('dream_chat.checking_access')}
-              </Text>
-            </>
-          )}
         </View>
       </LinearGradient>
     );
@@ -1132,7 +1016,7 @@ function DreamChatContent() {
         isLoading={isInteractionLocked}
         submitting={isLoading}
         isDisabled={messageLimitReached}
-        hideInput={messageLimitReached}
+        hideInput={messageLimitReached && !keepsRefusedText}
         contentMaxWidth={readingWidth}
         transcriptionLocale={transcriptionLocale}
         footer={composerFooter}
@@ -1343,22 +1227,6 @@ const styles = StyleSheet.create({
     fontSize: TypeScale.body.fontSize,
     fontFamily: Fonts.outfit.medium,
     textAlign: 'center',
-  },
-  quotaCheckContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-  },
-  retryButton: {
-    marginTop: 20,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 999,
-  },
-  retryButtonText: {
-    fontSize: TypeScale.body.fontSize,
-    fontFamily: Fonts.outfit.bold,
   },
   imageContainer: {
     width: '100%',

@@ -76,6 +76,7 @@ describe('SupabaseQuotaProvider', () => {
     mockBuilder.gte.mockReturnValue(mockBuilder);
     mockBuilder.lt.mockReturnValue(mockBuilder);
     mockBuilder.single.mockReturnValue(mockBuilder);
+    delete (supabase as any).rpc;
     provider = new SupabaseQuotaProvider();
   });
 
@@ -618,6 +619,132 @@ describe('SupabaseQuotaProvider', () => {
       expect(status.canGenerateImage).toBe(false);
       expect(status.usage.image).toEqual({ used: 0, limit: 0, remaining: 0 });
       expect(await provider.canGenerateImage(freeUser, 'free')).toBe(false);
+    });
+
+    const snapshot = (analysisUsed: number) => ({
+      data: {
+        tier: 'free',
+        usage: {
+          analysis: { used: analysisUsed, limit: 3 },
+          exploration: { used: 0, limit: null },
+          messages: { used: 0, limit: 10 },
+        },
+        canAnalyze: analysisUsed < 3,
+        canExplore: true,
+      },
+      error: null,
+      status: 200,
+    });
+
+    it('answers the analysis check and the displayed quota with one request', async () => {
+      const from = jest.fn();
+      const rpc = jest.fn().mockResolvedValue(snapshot(3));
+      (supabase as any).from = from;
+      (supabase as any).rpc = rpc;
+
+      const [allowed, status] = await Promise.all([
+        provider.canAnalyzeDream(freeUser, 'free'),
+        provider.getQuotaStatus(freeUser, 'free'),
+      ]);
+
+      expect(allowed).toBe(false);
+      expect(status.usage.analysis.used).toBe(3);
+      expect(await provider.canAnalyzeDream(freeUser, 'free')).toBe(false);
+      expect(rpc).toHaveBeenCalledTimes(1);
+      expect(from).not.toHaveBeenCalled();
+    });
+
+    it('leaves an analysis to a plan the server has not recorded yet', async () => {
+      (supabase as any).rpc = jest.fn().mockResolvedValue(snapshot(3));
+
+      expect(await provider.canAnalyzeDream(plusUser, 'plus')).toBe(true);
+    });
+
+    describe('when the server gives no answer', () => {
+      const noConnection = { data: null, error: { message: 'TypeError: Network request failed', code: '' }, status: 0 };
+      const failingServer = { data: null, error: { message: 'Service unavailable' }, status: 503 };
+      const noSession = { data: null, error: { message: 'Not authenticated', code: '42501' }, status: 401 };
+      let from: jest.Mock;
+      let rpc: jest.MockedFunction<AnyFunction>;
+
+      beforeEach(() => {
+        jest.useFakeTimers();
+        from = jest.fn();
+        rpc = typedJestFn<AnyFunction>();
+        (supabase as any).from = from;
+        (supabase as any).rpc = rpc;
+      });
+      afterEach(() => { jest.useRealTimers(); });
+
+      it.each([
+        ['no connection', noConnection, 2],
+        ['a failing server', failingServer, 2],
+        ['no valid session', noSession, 1],
+      ])('does not count credits after %s, and asks again next time', async (_case: string, failure: { error: { message: string } }, attempts: number) => {
+        rpc.mockResolvedValue(failure);
+
+        for (const read of [() => provider.canAnalyzeDream(freeUser, 'free'), () => provider.getQuotaStatus(freeUser, 'free')]) {
+          rpc.mockClear();
+          const rejected = expect(read()).rejects.toThrow(failure.error.message);
+          await jest.runAllTimersAsync();
+          await rejected;
+          expect(rpc).toHaveBeenCalledTimes(attempts);
+        }
+        expect(from).not.toHaveBeenCalled();
+
+        rpc.mockResolvedValue(snapshot(1));
+        expect(await provider.canAnalyzeDream(freeUser, 'free')).toBe(true);
+      });
+
+      it('recovers from one lost request, for everyone who was waiting for it', async () => {
+        rpc.mockResolvedValueOnce(noConnection).mockResolvedValue(snapshot(1));
+
+        const reads = Promise.all([provider.canAnalyzeDream(freeUser, 'free'), provider.getQuotaStatus(freeUser, 'free')]);
+        await jest.runAllTimersAsync();
+
+        const [allowed, status] = await reads;
+        expect(allowed).toBe(true);
+        expect(status.usage.analysis.used).toBe(1);
+        expect(rpc).toHaveBeenCalledTimes(2);
+      });
+
+      it('stops waiting after ten seconds, a second attempt included', async () => {
+        rpc
+          .mockImplementationOnce(() => new Promise((resolve) => { setTimeout(() => resolve(noConnection), 5_000); }))
+          .mockImplementation(() => new Promise(() => {}));
+        const check = expect(provider.canAnalyzeDream(freeUser, 'free')).rejects.toThrow('timeout');
+        await jest.advanceTimersByTimeAsync(10_000);
+        await check;
+        expect(rpc).toHaveBeenCalledTimes(2);
+      });
+    });
+
+    it('still counts for itself on a server without the snapshot', async () => {
+      (supabase as any).rpc = jest.fn().mockResolvedValue({
+        data: null, error: { message: 'Could not find the function', code: 'PGRST202' }, status: 404,
+      });
+      mockBuilder.count = 1;
+
+      expect(await provider.canAnalyzeDream(freeUser, 'free')).toBe(true);
+    });
+
+    it('neither joins nor keeps an answer requested before the credits changed', async () => {
+      let answerOld: (value: unknown) => void = () => {};
+      const rpc = jest.fn()
+        .mockImplementationOnce(() => new Promise((resolve) => { answerOld = resolve; }))
+        .mockResolvedValue(snapshot(3));
+      (supabase as any).rpc = rpc;
+
+      const before = provider.getQuotaStatus(freeUser, 'free');
+      await Promise.resolve();
+      provider.invalidate();
+      const after = await provider.getQuotaStatus(freeUser, 'free');
+      answerOld(snapshot(2));
+
+      expect(after.usage.analysis.used).toBe(3);
+      expect((await before).usage.analysis.used).toBe(2);
+      expect((await provider.getQuotaStatus(freeUser, 'free')).usage.analysis.used).toBe(3);
+      expect(rpc).toHaveBeenCalledTimes(2);
     });
   });
 });
