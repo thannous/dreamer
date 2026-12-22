@@ -113,6 +113,46 @@ test('internal docs and Markdown never reach the model, and a change of only tho
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('a diff too long for the model: the zones decide, and the model reads only the files no zone names', async () => {
+  const { root, base } = repository();
+  try {
+    mkdirSync(join(root, 'shared/ui'), { recursive: true });
+    // Past what the installed filter sends in one question, in a file of a Dreamer zone.
+    const zoned = 'shared/ui/DreamerBackground.tsx', unzoned = 'shared/ui/BottomSheet.tsx';
+    writeFileSync(join(root, zoned), `export const sky = '${'x'.repeat(61_000)}';\n`);
+    writeFileSync(join(root, unzoned), 'export const height = 2;\n');
+    git(root, 'add', '.');
+    git(root, 'commit', '-qm', 'long change');
+    const calls = [], states = [];
+    const load = async () => decisionFilter({ model: fakeModel(calls, false, states) });
+    const changed = files => ({ ...context(root, base), changes: { base, root, files } });
+
+    const zonesOnly = await decisionVerdict(tests, changed([zoned]), { load });
+    assert.equal(calls.length, 0);
+    assert.deepEqual(Object.keys(zonesOnly.exclude).sort(), tests.map(row => row.id).sort());
+    assert.equal(zonesOnly.note, 'diff trop long pour le modele, zones seules');
+
+    const mixed = await decisionVerdict(tests, changed([zoned, unzoned]), { load });
+    assert.equal(states.length, 1);
+    assert.match(states[0], /BottomSheet/);
+    assert.doesNotMatch(states[0], /DreamerBackground/);
+    assert.deepEqual(Object.keys(mixed.exclude), ['tests/billing.web.e2e.ts::billing opens the paywall']);
+    assert.match(mixed.note, /^diff trop long, fichiers hors zone lus par le modele : 1/);
+    // `e2e run` after `e2e list` selects the same journeys, without another call.
+    const again = await decisionVerdict(tests, changed([zoned, unzoned]), { load });
+    assert.deepEqual(again.exclude, mixed.exclude);
+    assert.equal(calls.length, 1);
+
+    // Nothing names what this file touches, and the model cannot read it: every journey stays.
+    writeFileSync(join(root, unzoned), `export const height = '${'x'.repeat(61_000)}';\n`);
+    git(root, 'commit', '-qam', 'longer change');
+    const unknown = await decisionVerdict(tests, changed([zoned, unzoned]), { load });
+    assert.deepEqual(unknown.exclude, {});
+    assert.equal(unknown.note, 'diff trop long, comme ses 1 fichiers hors zone : tout est rejoue');
+    assert.equal(calls.length, 1);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('a model that cannot answer throws, and the run falls back as its list did until the failure expires', async () => {
   const { root, base } = repository();
   try {

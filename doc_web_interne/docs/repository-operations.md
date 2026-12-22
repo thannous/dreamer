@@ -37,7 +37,12 @@ to GitHub is intended. An installed hook is local to the clone.
 
 Setting `OPENAI_API_KEY` enables the optional [journey filter](../../tools/e2e/zones.mjs)
 which sends the committed code diff and test sources for model review. Leave it
-unset to use local selection alone.
+unset to use local selection alone. For a diff over 60 kB, only the files that
+local selection does not know are sent.
+
+A PR runs the web journeys of the screens it touches, plus those the filter adds.
+An update of `package-lock.json`, `patches/` or the end-to-end lockfile runs every
+web journey of the apps it serves, and the first two also run every Jest test.
 
 Before an app release, run `npm run test:bugbash:prerelease` on Dreamer web in
 mock mode (the script refuses a production Supabase ref). Each confirmed bug
