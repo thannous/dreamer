@@ -30,5 +30,16 @@ describe('JournalCoverPlate', () => {
     expect(first).toContain('La mer calme');
     rerender(page(163));
     expect(container.innerHTML).toBe(first);
+
+    // A heading of many lines grows the plate by itself: its measure moves neither of the two.
+    const places = () => {
+      const plate = container.firstElementChild as HTMLElement;
+      const painting = plate.firstElementChild as HTMLElement;
+      const heading = plate.lastElementChild as HTMLElement;
+      return [plate, painting, heading].map(box => box.getAttribute('style'));
+    };
+    const before = places();
+    rerender(page(420));
+    expect(places()).toEqual(before);
   });
 });

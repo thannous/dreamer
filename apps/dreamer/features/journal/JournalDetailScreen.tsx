@@ -161,7 +161,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
 import { useOnScreen } from '@/shared/ui/headerStretch';
-import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/shared/ui/scrollDepth';
+import { isRestingScroll, pageDrift, useHeaderScrollY, usePageParallax } from '@/shared/ui/scrollDepth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -2052,8 +2052,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // Reopening a dream always keeps the plate, including when a picture is missing
   // or fails to load. Capture keeps its live seal until the painting lands.
   const hasCoverPlate = hasIllustratedCover || (!isEditing && !opensOnSavedMoment && !recallRequested);
-  // Only a real painting drifts and waits for image decoding.
-  const { frame: coverFrame, onLayout: onCoverLayout, style: coverDrift } = useFrameParallax(hasIllustratedCover ? coverTravel : 0);
+  // Only a real painting drifts and waits for image decoding. The web keeps it still: it would
+  // move there on the thread that lays out the page.
+  const coverDepth = reducedMotion || Platform.OS === 'web' ? 0 : coverTravel;
+  const coverReach = (windowSize.height + plate.pictureHeight) / 2;
+  const coverDrift = usePageParallax(readingScrollOffset, hasIllustratedCover ? coverDepth : 0, coverReach);
   useEffect(() => {
     if (readingStory === 'waiting') {
       readingRevealScrolledRef.current = false;
@@ -2318,13 +2321,12 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       // The plate takes the place of the running head and the name, above the reading,
       // which stays where the reader has it: on the screen it ends just above the reading.
       const top = readingContentTop - readingScrollOffset.get() - plate.plate + plate.pictureTop;
-      // As the page lays its picture out there, drifted for its place on the screen.
-      const place = (top + plate.pictureHeight / 2 - windowSize.height / 2) / (windowSize.height / 2 + plate.pictureHeight / 2);
-      const drift = reducedMotion ? 0 : -coverTravel * Math.max(-1, Math.min(1, place));
+      // The page scrolls to keep the reading in place, and its picture drifts by as much.
+      const drift = pageDrift(plate.pictureTop - top, coverDepth, coverReach);
       setCoverFlight({ from: { ...centre, size }, to: { top, drift }, landed: false });
     });
-  }, [coverFlight, plate.plate, plate.pictureHeight, plate.pictureTop, coverTravel, insets.top, isEditing, isIllustrationFullscreen, onScreen, readingContentTop,
-    readingScrollOffset, reducedMotion, revealPlate, sideGutters.left, spread, viewportHeight, windowSize.height]);
+  }, [coverFlight, plate.plate, plate.pictureTop, coverDepth, coverReach, insets.top, isEditing, isIllustrationFullscreen, onScreen, readingContentTop,
+    readingScrollOffset, reducedMotion, revealPlate, sideGutters.left, spread, viewportHeight]);
   useEffect(() => {
     if (!sealHoldsArtwork) return;
     const frame = requestAnimationFrame(releaseArtwork);
@@ -3043,8 +3045,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       accessibilityLabel={t('journal.detail.image.expand_accessibility')}
       className="absolute inset-0"
     >
-      <Animated.View ref={coverFrame} onLayout={onCoverLayout} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }, coverDrift]}>
+      <Animated.View pointerEvents="none"
+        style={[{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }, coverDrift]}>
       {/* While the plate fills the screen, it follows the phone's tilt. */}
       <PaintingTilt active={!isEditing && !isIllustrationFullscreen && !(coverFlight && !coverFlight.landed)}
         dominantUntil={spreadOpen ? Number.POSITIVE_INFINITY : coverHeight * 0.35}>
@@ -3068,7 +3070,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         priority={imageConfig.priority}
       />
       </PaintingTilt>
-      </Animated.View>
       </Animated.View>
       {/* On a covered page, show the brush until scrolling brings the seal into view. */}
       {repaintingCover && (!paintingSealSticks || (!spreadOpen && !readingActionVisible)) ? (

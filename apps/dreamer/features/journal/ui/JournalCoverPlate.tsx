@@ -54,17 +54,17 @@ export function JournalCoverPlate({ height, titleHeight, picture, sealTheme, hea
 
   const sealInset = ink.light ? 0 : headTop + RUNNING_HEAD_HEIGHT + RUNNING_HEAD_GAP;
 
-  // The painting takes the room the heading leaves, above it or beneath: both stand in their place
-  // from the first frame, before the heading has been measured.
+  // The painting takes the room the heading leaves, above it or beneath, and a long heading makes the
+  // plate taller: both stand in their place from the first frame, before the heading has been measured.
   return (
     <View testID={testID} className="relative overflow-hidden"
-      style={{ height: layout.plate, backgroundColor: ink.paper, flexDirection: ink.light ? 'column-reverse' : 'column' }}>
-      <View className="flex-1 overflow-hidden" style={{ marginBottom: ink.light ? PLATE_FOOT : 0 }}>
+      style={{ minHeight: height, backgroundColor: ink.paper, flexDirection: ink.light ? 'column-reverse' : 'column' }}>
+      <View className="flex-1 overflow-hidden" style={{ minHeight: layout.pictureLeast, marginBottom: ink.light ? PLATE_FOOT : 0 }}>
         {picture ? <>
           {picture}
           <JournalPaintingEdge paper={ink.paper} wash={ink.light} bottom={Math.min(146, layout.pictureHeight * 0.38)} />
         </> : (
-          <View pointerEvents="none" style={{ flex: 1, marginTop: sealInset }}>
+          <View pointerEvents="none" className="absolute inset-0" style={{ top: sealInset }}>
             <JournalCardSeal theme={sealTheme} coverHeight={layout.pictureHeight - sealInset} />
           </View>
         )}

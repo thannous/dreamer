@@ -43,5 +43,7 @@ export function journalPlateLayout(height: number, titleHeight: number | null, i
   const titleTop = light ? firstLine : plate - title;
   const pictureTop = light ? firstLine + title : 0;
   const pictureHeight = light ? plate - pictureTop - PLATE_FOOT : titleTop;
-  return { plate, titleTop, pictureTop, pictureHeight };
+  // The least room the painting keeps: a longer heading makes the plate taller, never shows over it.
+  const pictureLeast = light ? minimum : firstLine + minimum + PLATE_FOOT;
+  return { plate, titleTop, pictureTop, pictureHeight, pictureLeast };
 }
