@@ -58,6 +58,8 @@ export function useLucidNightAudio(params: {
   volume: number;
   timerMinutes: number;
   firstCueMinutes?: number;
+  /** Usual night the cues are timed on; a change stops the cues already scheduled. */
+  scheduleKey?: string;
   safety: LucidAudioSafety;
   policy: LucidSafetyPolicy;
   notificationTitle: string;
@@ -126,8 +128,7 @@ export function useLucidNightAudio(params: {
       return false;
     }
     try {
-      await playPreview(result.plan.soundFile, result.plan.stopAt - result.plan.startsAt);
-      return true;
+      return await playPreview(result.plan.soundFile, result.plan.stopAt - result.plan.startsAt);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'playback_failed');
       return false;
@@ -312,6 +313,14 @@ export function useLucidNightAudio(params: {
     if (!blockReason && !isStaleRestoredPlan(plan, calibration)) return;
     void stopNight(blockReason ?? 'no_safe_signals');
   }, [calibration, error, plan, params.policy, stopNight]);
+
+  const scheduleKeyRef = useRef(params.scheduleKey);
+  useEffect(() => {
+    if (scheduleKeyRef.current === params.scheduleKey) return;
+    scheduleKeyRef.current = params.scheduleKey;
+    // Also without a plan: a start still in progress used the previous hours.
+    void stopNight(plan ? 'schedule_changed' : null);
+  }, [params.scheduleKey, plan, stopNight]);
 
   useEffect(() => {
     if (!plan) return;

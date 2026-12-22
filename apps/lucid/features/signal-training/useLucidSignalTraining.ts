@@ -50,6 +50,7 @@ export function useLucidSignalTraining(params: {
   const elapsedRef = useRef(0);
   const resumedAtRef = useRef(0);
   const playedRef = useRef(-1);
+  const runRef = useRef(0);
 
   const pause = useCallback(() => {
     void stopSound();
@@ -57,6 +58,7 @@ export function useLucidSignalTraining(params: {
   }, [stopSound]);
 
   const start = useCallback((plan: LucidSignalTrainingPlan) => {
+    runRef.current += 1;
     planRef.current = plan;
     elapsedRef.current = 0;
     playedRef.current = -1;
@@ -72,11 +74,13 @@ export function useLucidSignalTraining(params: {
 
   const stop = useCallback(() => {
     void stopSound();
+    runRef.current += 1;
     planRef.current = null;
     setStatus('idle');
   }, [stopSound]);
 
-  const playCue = useCallback(async () => {
+  const playCue = useCallback(async (cue: number) => {
+    const run = runRef.current;
     // Checked again at every sound: a concern saved meanwhile stops the training.
     const result = createLucidPreviewPlan({
       nowAt: Date.now(),
@@ -86,15 +90,18 @@ export function useLucidSignalTraining(params: {
       policy,
       experiments,
     });
-    const heard =
-      result.status === 'ready' &&
-      (await play(result.plan.soundFile, result.plan.stopAt - result.plan.startsAt).then(
-        () => true,
-        () => false
-      ));
-    if (heard) return;
+    const outcome =
+      result.status === 'ready'
+        ? await play(result.plan.soundFile, result.plan.stopAt - result.plan.startsAt).then(
+            (sounded) => (sounded ? 'heard' : 'cancelled'),
+            () => 'failed'
+          )
+        : 'failed';
+    // A late answer from a training already stopped must not touch the next one.
+    if (outcome === 'heard' || run !== runRef.current) return;
     // Resuming plays this sound again.
-    playedRef.current -= 1;
+    if (playedRef.current === cue) playedRef.current = cue - 1;
+    if (outcome === 'cancelled') return;
     setFailed(true);
     pause();
   }, [experiments, pause, play, policy, safety, volume]);
@@ -122,7 +129,7 @@ export function useLucidSignalTraining(params: {
       const latest = latestLucidSignalTrainingCue(plan, elapsed);
       if (latest > playedRef.current) {
         playedRef.current = latest;
-        void handlersRef.current.playCue();
+        void handlersRef.current.playCue(latest);
       }
     };
     tick();

@@ -440,6 +440,17 @@ describe('Lucid Trainer night audio safety', () => {
     expect((screen.getByTestId('lucid-night-start') as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it('refuses a duration whose cues would fall in the first sleep, and says why', () => {
+    mockAudioSafetyAccepted = true;
+    mockNow = Date.parse('2026-01-14T20:45:00+01:00');
+    render(<LucidNightScreen />);
+    fireEvent.click(screen.getByTestId('lucid-night-speaker'));
+    fireEvent.click(screen.getByTestId('lucid-night-signals-toggle'));
+    fireEvent.click(screen.getByTestId('lucid-night-timer-240'));
+    expect((screen.getByTestId('lucid-night-start') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/in your first sleep/)).not.toBeNull();
+  });
+
   it('opens the bedtime training, and hides it when night cues are paused', () => {
     const { router } = jest.requireMock('expo-router') as { router: { push: jest.Mock } };
     mockAudioSafetyAccepted = true;

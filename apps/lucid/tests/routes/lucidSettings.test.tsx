@@ -393,6 +393,29 @@ describe('Lucid Trainer settings', () => {
     expect(next.preferences.timeZone).toBe('Europe/Paris');
   });
 
+  it('stops the cues timed on the previous wake time before saving a new one', async () => {
+    mockCancelCues.mockResolvedValueOnce(['cue-1']);
+    render(<LucidSettingsScreen />);
+    fireEvent.click(screen.getByTestId('lucid-save-schedule'));
+    await waitFor(() => expect(mockUpdateLucidTrainerState).toHaveBeenCalledTimes(1));
+    expect(mockCancelCues).not.toHaveBeenCalled();
+    await waitFor(() => expect((screen.getByTestId('lucid-save-schedule') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.change(screen.getByTestId('lucid-wake-input'), { target: { value: '05:30' } });
+    fireEvent.click(screen.getByTestId('lucid-save-schedule'));
+    expect(await screen.findByText(/the scheduled cues were stopped/)).toBeTruthy();
+    expect(mockCancelCues).toHaveBeenCalledTimes(1);
+    expect(mockUpdateLucidTrainerState).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the previous hours when the scheduled cues cannot be stopped', async () => {
+    mockCancelCues.mockRejectedValueOnce(new Error('unavailable'));
+    render(<LucidSettingsScreen />);
+    fireEvent.change(screen.getByTestId('lucid-wake-input'), { target: { value: '05:30' } });
+    fireEvent.click(screen.getByTestId('lucid-save-schedule'));
+    expect(await screen.findByText(/The cues may still be active/)).toBeTruthy();
+    expect(mockUpdateLucidTrainerState).not.toHaveBeenCalled();
+  });
+
   it('persists the reduce-motion choice in onboarding accessibility state', async () => {
     render(<LucidSettingsScreen />);
 

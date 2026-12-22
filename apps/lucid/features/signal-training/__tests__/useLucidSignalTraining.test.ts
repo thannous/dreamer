@@ -67,7 +67,7 @@ describe('useLucidSignalTraining', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
-    mockPlay.mockResolvedValue(undefined);
+    mockPlay.mockResolvedValue(true);
     mockStop.mockResolvedValue(undefined);
     mockActivate.mockResolvedValue(undefined);
     mockDeactivate.mockResolvedValue(undefined);
@@ -133,6 +133,34 @@ describe('useLucidSignalTraining', () => {
     await advance(500);
     expect(result.current).toMatchObject({ failed: false, status: 'running' });
     expect(mockPlay).toHaveBeenCalledTimes(2);
+  });
+
+  it('plays a sound again on resume when the pause came before it was heard', async () => {
+    const { result } = mount();
+    let settle: (sounded: boolean) => void = () => undefined;
+    mockPlay.mockReturnValueOnce(new Promise<boolean>((resolve) => { settle = resolve; }));
+    act(() => result.current.start(plan));
+    await advance(5_000);
+    act(() => result.current.pause());
+    await act(async () => settle(false));
+    expect(result.current).toMatchObject({ failed: false, status: 'paused' });
+    act(() => result.current.resume());
+    await advance(500);
+    expect(mockPlay).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a late failure from a training that was stopped', async () => {
+    const { result } = mount();
+    let fail: (cause: Error) => void = () => undefined;
+    mockPlay.mockReturnValueOnce(new Promise<boolean>((_resolve, reject) => { fail = reject; }));
+    act(() => result.current.start(plan));
+    await advance(5_000);
+    act(() => result.current.stop());
+    act(() => result.current.start(plan));
+    await act(async () => fail(new Error('playback_failed')));
+    expect(result.current).toMatchObject({ failed: false, status: 'running' });
+    await advance(4_000);
+    expect(mockPlay).toHaveBeenCalledTimes(1);
   });
 
   it('plays nothing more once a sleep concern is saved', async () => {

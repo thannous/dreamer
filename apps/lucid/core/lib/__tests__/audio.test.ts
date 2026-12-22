@@ -495,6 +495,14 @@ describe('lucid night cue timing', () => {
     expect(night(240, '2026-01-14T14:00:00+01:00')).toMatchObject({ timerMinutes: 240, cues: [135, 195] });
   });
 
+  it.each([
+    [240, '2026-01-14T20:15:00+01:00'],
+    [240, '2026-01-14T20:45:00+01:00'],
+    [360, '2026-01-14T18:30:00+01:00'],
+  ])('refuses %i minutes from %s, which end in the first sleep', (minutes, iso) => {
+    expect(night(minutes, iso)).toBeNull();
+  });
+
   it('follows the wake clock across both DST changes', () => {
     expect(night('wake', '2026-03-28T23:15:00+01:00')?.timerMinutes).toBe(420);
     expect(night('wake', '2026-10-24T23:15:00+02:00')?.timerMinutes).toBe(540);

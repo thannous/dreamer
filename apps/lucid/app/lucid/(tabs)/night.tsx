@@ -15,6 +15,7 @@ import {
   LucidToggleRow,
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { lucidScheduleKey } from '@/apps/lucid/core/lib/personalization';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -74,6 +75,7 @@ const COPY = {
     train: 'Learn the chime before sleep',
     trainHint: 'The chime works as a cue only if your mind already knows it.',
     planned: 'Planned around',
+    durationTooShort: 'This duration would place the cues in your first sleep. Choose your wake time or a longer duration.',
     wakeTooClose: 'Your usual wake time is too close for a cue. Rest, or choose a duration in the optional settings.',
     reduced: 'After one signal wake, tonight stays at two very-low cues.',
     suspended: 'After two signal wakes in the last seven check-ins, TLR stays paused.',
@@ -124,6 +126,7 @@ const COPY = {
     train: 'Apprendre le carillon avant de dormir',
     trainHint: 'Le carillon ne peut servir de signal que si votre esprit le connaît déjà.',
     planned: 'Prévus vers',
+    durationTooShort: 'Cette durée placerait les signaux dans votre premier sommeil. Choisissez votre heure de réveil ou une durée plus longue.',
     wakeTooClose: 'Votre heure habituelle de réveil est trop proche pour un signal. Reposez-vous, ou choisissez une durée dans les réglages facultatifs.',
     reduced: 'Après un réveil lié au signal, la nuit reste à deux signaux très faibles.',
     suspended: 'Après deux réveils liés au signal dans les sept derniers bilans, le TLR reste en pause.',
@@ -174,6 +177,7 @@ const COPY = {
     train: 'Aprender el carillón antes de dormir',
     trainHint: 'El carillón solo puede servir de señal si tu mente ya lo conoce.',
     planned: 'Previstas hacia las',
+    durationTooShort: 'Esta duración pondría las señales en tu primer sueño. Elige tu hora de despertar o una duración más larga.',
     wakeTooClose: 'Tu hora habitual de despertar está demasiado cerca para una señal. Descansa o elige una duración en los ajustes opcionales.',
     reduced: 'Tras un despertar por la señal, esta noche se queda en dos señales muy bajas.',
     suspended: 'Tras dos despertares por la señal en las últimas siete revisiones, el TLR permanece en pausa.',
@@ -224,6 +228,7 @@ const COPY = {
     train: 'Das Glockenspiel vor dem Schlaf lernen',
     trainHint: 'Das Glockenspiel kann nur als Signal dienen, wenn dein Geist es schon kennt.',
     planned: 'Geplant gegen',
+    durationTooShort: 'Mit dieser Dauer lägen die Signale in deinem ersten Schlaf. Wähle deine Aufwachzeit oder eine längere Dauer.',
     wakeTooClose: 'Deine übliche Aufwachzeit ist für ein Signal zu nah. Ruh dich aus oder wähle in den optionalen Einstellungen eine Dauer.',
     reduced: 'Nach einem Signalweck bleibt die Nacht bei zwei sehr leisen Signalen.',
     suspended: 'Nach zwei Signalwecks in den letzten sieben Check-ins bleibt TLR pausiert.',
@@ -274,6 +279,7 @@ const COPY = {
     train: 'Impara il carillon prima di dormire',
     trainHint: 'Il carillon può fare da segnale solo se la tua mente lo conosce già.',
     planned: 'Previsti verso le',
+    durationTooShort: 'Con questa durata i segnali cadrebbero nel primo sonno. Scegli l’ora del risveglio o una durata più lunga.',
     wakeTooClose: 'Il tuo orario abituale di risveglio è troppo vicino per un segnale. Riposa, oppure scegli una durata nelle impostazioni facoltative.',
     reduced: 'Dopo un risveglio da segnale, la notte resta a due segnali molto deboli.',
     suspended: 'Dopo due risvegli da segnale negli ultimi sette bilanci, il TLR resta in pausa.',
@@ -459,6 +465,7 @@ export default function LucidNightScreen() {
     // 0 is refused by the plan; the start button already explains why.
     timerMinutes: nightWindow?.timerMinutes ?? 0,
     firstCueMinutes: nightWindow?.firstCueMinutes,
+    scheduleKey: lucidScheduleKey(sleepSchedule),
     safety,
     policy,
     notificationTitle: copy.cueTitle,
@@ -637,7 +644,7 @@ export default function LucidNightScreen() {
                 (missing.length
                   ? `${copy.needs} ${missing.join(', ')}`
                   : nightWindow === null
-                    ? copy.wakeTooClose
+                    ? timerChoice === 'wake' ? copy.wakeTooClose : copy.durationTooShort
                     : undefined)
               }
               onPress={() => void start()}
@@ -646,7 +653,11 @@ export default function LucidNightScreen() {
           )}
           {audio.error && (!pauseReason || audio.error === 'notification_cancel_failed') ? (
             <Text accessibilityRole="alert" style={[styles.error, { color: palette.danger }]}>
-              {audio.error === 'notification_cancel_failed' ? protectionCopy.stopError : copy.failed}
+              {audio.error === 'notification_cancel_failed'
+                ? protectionCopy.stopError
+                : audio.error === 'schedule_changed'
+                  ? protectionCopy.rescheduled
+                  : copy.failed}
             </Text>
           ) : null}
           {!pauseReason ? (

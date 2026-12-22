@@ -324,8 +324,9 @@ export type LucidNightWindow = {
 /**
  * The night window, counted from `now`. It stops at the usual wake time, even when a
  * longer duration was picked, so no cue follows the alarm. An explicit duration that
- * leaves no room in the usual night (a late night, a nap) is taken as it is, while
- * `wake` has no window then.
+ * leaves no room in the usual night is taken as it is for a late night or for a nap that
+ * ends before bedtime. Otherwise there is no window: its cues would fall in the first
+ * ninety minutes of sleep.
  */
 export function resolveLucidNightWindow(
   choice: LucidNightTimerChoice,
@@ -340,9 +341,10 @@ export function resolveLucidNightWindow(
       (untilBedtime < untilWake ? untilBedtime : 0) + MIN_LUCID_FIRST_CUE_DELAY_MINUTES,
   };
   if (getLucidNightCueOffsets(window.timerMinutes, 1, window.firstCueMinutes).length > 0) return window;
-  return choice === 'wake'
-    ? null
-    : { timerMinutes: choice, firstCueMinutes: MIN_LUCID_FIRST_CUE_DELAY_MINUTES };
+  const isLateNight = untilWake <= untilBedtime;
+  return choice !== 'wake' && (isLateNight || choice <= untilBedtime)
+    ? { timerMinutes: choice, firstCueMinutes: MIN_LUCID_FIRST_CUE_DELAY_MINUTES }
+    : null;
 }
 
 export function resolveLucidNightCueCalibration(input: {

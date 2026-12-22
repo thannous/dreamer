@@ -100,6 +100,21 @@ describe('useLucidNightAudio policy cleanup', () => {
     mockScheduleNightCues.mockResolvedValue({ permission: 'granted', scheduledIds: ['cue-1'] });
   });
 
+  it('stops a plan timed on hours that have changed', async () => {
+    mockRestoreNightPlan.mockResolvedValue(restoredPlan());
+    const policy = policyFrom();
+    const { result, rerender } = renderHook(
+      ({ scheduleKey }) => useLucidNightAudio({ ...baseParams, policy, scheduleKey }),
+      { initialProps: { scheduleKey: '22:45|07:15|Europe/Paris' } }
+    );
+    await waitFor(() => expect(result.current.plan).not.toBeNull());
+    expect(mockCancelNightCues).not.toHaveBeenCalled();
+    await act(async () => { rerender({ scheduleKey: '22:45|05:30|Europe/Paris' }); });
+    expect(mockCancelNightCues).toHaveBeenCalled();
+    expect(result.current.plan).toBeNull();
+    expect(result.current.error).toBe('schedule_changed');
+  });
+
   it('clears a restored plan when the policy becomes blocking and does not revive it later', async () => {
     const plan = restoredPlan();
     mockRestoreNightPlan.mockResolvedValue(plan);

@@ -157,6 +157,28 @@ describe('LucidTrainerContext account boundary', () => {
     await waitFor(() => expect(mockCancelCues).toHaveBeenCalled());
   });
 
+  it('stops the scheduled night cues when the usual hours change, and only then', async () => {
+    const current = createInitialLucidTrainerState({ now: Date.now(), timeZone: 'UTC' }) as LucidTrainerState;
+    current.onboarding.status = 'completed';
+    current.onboarding.audioSafetyAccepted = true;
+    current.onboarding.wakeSensitivity = 'not_sensitive';
+    mockLoadState.mockResolvedValue({ state: current, source: 'stored' });
+    mockUpdateState.mockImplementation(async (_scope, updater) => updater(current));
+    const { result } = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => { await result.current.reload(); });
+    expect(mockCancelCues).not.toHaveBeenCalled();
+    mockLoadState.mockResolvedValue({
+      state: {
+        ...current,
+        onboarding: { ...current.onboarding, sleepSchedule: { ...current.onboarding.sleepSchedule, wakeTime: '05:30' } },
+      },
+      source: 'stored',
+    });
+    await act(async () => { await result.current.reload(); });
+    expect(mockCancelCues).toHaveBeenCalledTimes(1);
+  });
+
   it('records the optional two-minute daytime lesson as daytime practice with consent', async () => {
     const now = Date.now();
     const current = createInitialLucidTrainerState({ now, timeZone: 'UTC' }) as LucidTrainerState;

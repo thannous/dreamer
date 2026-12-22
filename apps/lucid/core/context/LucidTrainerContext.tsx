@@ -83,7 +83,7 @@ import {
   type LucidWeeklyReview,
 } from '@/apps/lucid/core/lib/model';
 import { buildLucidReminderPlan } from '@/apps/lucid/core/lib/reminders';
-import { getLucidNightWakeDate } from '@/apps/lucid/core/lib/personalization';
+import { getLucidNightWakeDate, lucidScheduleKey } from '@/apps/lucid/core/lib/personalization';
 import {
   evaluateLucidSafetyPolicyFromState,
   evaluateLucidSessionAccess,
@@ -513,6 +513,22 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
     },
     []
   );
+
+  // Cues are timed on the usual night. New hours, synced from another device included,
+  // must not leave one ringing after the new wake time, even if the Night tab never mounts.
+  const sleepSchedule = state?.onboarding.sleepSchedule;
+  const locale = state?.preferences.locale;
+  const scheduleKey = sleepSchedule ? lucidScheduleKey(sleepSchedule) : null;
+  const cueScheduleRef = useRef<{ scope: string; key: string } | null>(null);
+  useEffect(() => {
+    if (!scheduleKey || !locale) return;
+    const previous = cueScheduleRef.current;
+    cueScheduleRef.current = { scope: userScope, key: scheduleKey };
+    if (!previous || previous.scope !== userScope || previous.key === scheduleKey) return;
+    void cancelLucidNightCues().catch(() => {
+      if (activeScopeRef.current === userScope) setError(nightProtectionCopy[locale].stopError);
+    });
+  }, [locale, scheduleKey, userScope]);
 
   const runSync = useCallback(
     async (current: LucidTrainerState, requestedScope: string) => {
