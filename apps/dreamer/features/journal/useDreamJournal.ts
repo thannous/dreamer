@@ -889,7 +889,6 @@ export const useDreamJournal = () => {
       dreamsRef,
       hasNetwork,
       livePendingMutationsRef,
-      markDreamConflict,
       persistLocalDreams,
       persistRemoteDreams,
       persistMigrationResolution,

@@ -464,7 +464,6 @@ export const mergeAuthoritativeDreamIdentity = (
   clientRequestId: latest.clientRequestId ?? requested.clientRequestId,
 });
 
-
 type DreamRemoteComparable = {
   transcript: string;
   title: string;
