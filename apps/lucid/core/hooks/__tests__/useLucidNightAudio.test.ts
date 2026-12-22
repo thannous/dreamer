@@ -429,7 +429,7 @@ describe('useLucidNightAudio TLR calibration', () => {
     jest.useRealTimers();
   });
 
-  it('previews the rendered calibrated rain file and refuses playback before it is loaded', async () => {
+  it('previews the rendered calibrated chime file and refuses playback before it is loaded', async () => {
     const { useAudioPlayer } = jest.requireMock('expo-audio') as { useAudioPlayer: jest.Mock };
     mockStatus.isLoaded = false;
     const { result, rerender } = renderHook(() =>
@@ -462,12 +462,12 @@ describe('useLucidNightAudio TLR calibration', () => {
       await expect(result.current.startNight()).resolves.toBe(true);
     });
     const scheduled = mockScheduleNightCues.mock.calls[0]?.[0] as LucidNightSignalPlan;
-    expect(scheduled.soundId).toBe('rain');
-    expect(scheduled.soundFile).toBe('lucid_cue_rain_low.wav');
+    expect(scheduled.soundId).toBe('chime');
+    expect(scheduled.soundFile).toBe('lucid_cue_chime_low.wav');
     expect(scheduled.cues).toHaveLength(4);
     expect(scheduled.cues.every((cue) => cue.stopAt - cue.startsAt === 1_200)).toBe(true);
     expect(scheduled.cues.map((cue) => (cue.startsAt - scheduled.sessionStartAt) / 60000)).toEqual([
-      120, 180, 240, 300,
+      135, 195, 255, 315,
     ]);
   });
 
@@ -492,7 +492,7 @@ describe('useLucidNightAudio TLR calibration', () => {
     });
     const scheduled = mockScheduleNightCues.mock.calls[0]?.[0] as LucidNightSignalPlan;
     expect(scheduled.volume).toBe(0.15);
-    expect(scheduled.soundFile).toBe('lucid_cue_rain_very_low.wav');
+    expect(scheduled.soundFile).toBe('lucid_cue_chime_very_low.wav');
     expect(scheduled.cues).toHaveLength(2);
   });
 

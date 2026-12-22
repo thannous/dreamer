@@ -1,4 +1,8 @@
-import { countLucidHeardWokeCues } from '@/apps/lucid/core/lib/personalization';
+import type { LucidSleepSchedule } from '@/apps/lucid/core/lib/model';
+import {
+  countLucidHeardWokeCues,
+  minutesUntilLucidClock,
+} from '@/apps/lucid/core/lib/personalization';
 import {
   canUseLucidNightSignals,
   isLucidNightSignalIntensityReduced,
@@ -13,17 +17,29 @@ export const MAX_LUCID_REDUCED_NIGHT_VOLUME = 0.15;
 export const LUCID_TLR_CUE_DURATION_MS = 1_200;
 export const MAX_LUCID_PREVIEW_DURATION_MS = LUCID_TLR_CUE_DURATION_MS;
 export const MAX_LUCID_CUE_DURATION_MS = LUCID_TLR_CUE_DURATION_MS;
-export const MIN_LUCID_FIRST_CUE_DELAY_MS = 90 * 60 * 1000;
+const MIN_LUCID_FIRST_CUE_DELAY_MINUTES = 90;
+export const MIN_LUCID_FIRST_CUE_DELAY_MS = MIN_LUCID_FIRST_CUE_DELAY_MINUTES * 60 * 1000;
 export const MIN_LUCID_CUE_GAP_MS = 45 * 60 * 1000;
 export const LUCID_QUIET_BEFORE_TIMER_END_MS = 30 * 60 * 1000;
 export const MAX_LUCID_NIGHT_CUES = 4;
 export const MIN_LUCID_TIMER_MINUTES = 120;
-export const MAX_LUCID_TIMER_MINUTES = 600;
-export const LUCID_DEFAULT_NIGHT_CUE_OFFSETS_MINUTES = [120, 180, 240, 300] as const;
-export const LUCID_REDUCED_NIGHT_CUE_OFFSETS_MINUTES = [120, 240] as const;
+/** Cues count back from the wake time, so a night may be prepared the day before (25 h with DST). */
+export const MAX_LUCID_TIMER_MINUTES = 1_500;
+/** The last cue leaves room to fall back asleep before the night window ends. */
+export const LUCID_LAST_CUE_BEFORE_TIMER_END_MINUTES = 45;
+export const LUCID_NIGHT_CUE_SPACING_MINUTES = 60;
+export const LUCID_REDUCED_NIGHT_CUE_SPACING_MINUTES = 90;
+const LUCID_REDUCED_NIGHT_CUES = 2;
 
-export const LUCID_NIGHT_SOUND_IDS = ['rain', 'ocean', 'brown-noise'] as const;
+export const LUCID_NIGHT_SOUND_IDS = ['chime', 'rain', 'ocean', 'brown-noise'] as const;
 export type LucidNightSoundId = (typeof LUCID_NIGHT_SOUND_IDS)[number];
+/**
+ * The one sound used for preview, bedtime training and night cues. It matches no
+ * ambience and no ritual transition, so it can be learned as a signal. The other
+ * ids stay readable: a cue scheduled by an earlier version must still be restored
+ * or cancelled.
+ */
+export const LUCID_TLR_SOUND_ID = 'chime' satisfies LucidNightSoundId;
 
 export const LUCID_NIGHT_VOLUME_BANDS = ['very_low', 'low', 'gentle'] as const;
 export type LucidNightVolumeBand = (typeof LUCID_NIGHT_VOLUME_BANDS)[number];
@@ -31,6 +47,11 @@ export type LucidNightVolumeBand = (typeof LUCID_NIGHT_VOLUME_BANDS)[number];
 export const LUCID_NIGHT_SOUND_FILES: Readonly<
   Record<LucidNightSoundId, Readonly<Record<LucidNightVolumeBand, string>>>
 > = {
+  chime: {
+    very_low: 'lucid_cue_chime_very_low.wav',
+    low: 'lucid_cue_chime_low.wav',
+    gentle: 'lucid_cue_chime.wav',
+  },
   rain: {
     very_low: 'lucid_cue_rain_very_low.wav',
     low: 'lucid_cue_rain_low.wav',
@@ -153,6 +174,8 @@ export type LucidNightSignalRequest = {
   enabled: boolean;
   sessionStartAt: number;
   timerMinutes: number;
+  /** Earliest generated cue; ignored when `cueOffsetsMinutes` is given. */
+  firstCueMinutes?: number;
   cueOffsetsMinutes?: readonly number[];
   requestedVolume: number;
   requestedCueDurationMs?: number;
@@ -168,7 +191,6 @@ export type LucidNightCueCalibration = {
   heardWokeCount: number;
   volume: number;
   maxCues: number;
-  cueOffsetsMinutes: readonly number[];
   cueDurationMs: number;
 };
 
@@ -267,6 +289,62 @@ export function countLucidHeardWokeExperiments(
   );
 }
 
+/**
+ * Counts back from the end of the night window, because REM periods get longer
+ * toward the morning. This is a clock estimate, never a detected sleep phase.
+ */
+export function getLucidNightCueOffsets(
+  timerMinutes: number,
+  maxCues: number,
+  firstCueMinutes: number = MIN_LUCID_FIRST_CUE_DELAY_MINUTES
+): number[] {
+  const spacing =
+    maxCues > LUCID_REDUCED_NIGHT_CUES
+      ? LUCID_NIGHT_CUE_SPACING_MINUTES
+      : LUCID_REDUCED_NIGHT_CUE_SPACING_MINUTES;
+  const earliest = Math.max(firstCueMinutes, MIN_LUCID_FIRST_CUE_DELAY_MINUTES);
+  const offsets: number[] = [];
+  for (
+    let offset = timerMinutes - LUCID_LAST_CUE_BEFORE_TIMER_END_MINUTES;
+    offset >= earliest && offsets.length < maxCues;
+    offset -= spacing
+  ) {
+    offsets.unshift(offset);
+  }
+  return offsets;
+}
+
+export type LucidNightTimerChoice = 'wake' | number;
+export type LucidNightWindow = {
+  timerMinutes: number;
+  /** Earliest cue after the start; a night prepared early also waits for bedtime. */
+  firstCueMinutes: number;
+};
+
+/**
+ * The night window, counted from `now`. It stops at the usual wake time, even when a
+ * longer duration was picked, so no cue follows the alarm. An explicit duration that
+ * leaves no room in the usual night (a late night, a nap) is taken as it is, while
+ * `wake` has no window then.
+ */
+export function resolveLucidNightWindow(
+  choice: LucidNightTimerChoice,
+  now: number,
+  schedule: LucidSleepSchedule
+): LucidNightWindow | null {
+  const untilWake = minutesUntilLucidClock(now, schedule.wakeTime, schedule.timeZone);
+  const untilBedtime = minutesUntilLucidClock(now, schedule.bedtime, schedule.timeZone);
+  const window = {
+    timerMinutes: choice === 'wake' ? untilWake : Math.min(choice, untilWake),
+    firstCueMinutes:
+      (untilBedtime < untilWake ? untilBedtime : 0) + MIN_LUCID_FIRST_CUE_DELAY_MINUTES,
+  };
+  if (getLucidNightCueOffsets(window.timerMinutes, 1, window.firstCueMinutes).length > 0) return window;
+  return choice === 'wake'
+    ? null
+    : { timerMinutes: choice, firstCueMinutes: MIN_LUCID_FIRST_CUE_DELAY_MINUTES };
+}
+
 export function resolveLucidNightCueCalibration(input: {
   requestedVolume: number;
   policy: LucidSafetyPolicy;
@@ -282,7 +360,6 @@ export function resolveLucidNightCueCalibration(input: {
       heardWokeCount,
       volume: 0,
       maxCues: 0,
-      cueOffsetsMinutes: [],
       cueDurationMs: LUCID_TLR_CUE_DURATION_MS,
     };
   }
@@ -298,10 +375,7 @@ export function resolveLucidNightCueCalibration(input: {
     status: reduced ? 'reduced' : 'normal',
     heardWokeCount,
     volume,
-    maxCues: reduced ? 2 : MAX_LUCID_NIGHT_CUES,
-    cueOffsetsMinutes: reduced
-      ? LUCID_REDUCED_NIGHT_CUE_OFFSETS_MINUTES
-      : LUCID_DEFAULT_NIGHT_CUE_OFFSETS_MINUTES,
+    maxCues: reduced ? LUCID_REDUCED_NIGHT_CUES : MAX_LUCID_NIGHT_CUES,
     cueDurationMs: LUCID_TLR_CUE_DURATION_MS,
   };
 }
@@ -434,7 +508,8 @@ export function createLucidNightSignalPlan(
   }
 
   const requestedOffsets =
-    request.cueOffsetsMinutes ?? calibration.cueOffsetsMinutes;
+    request.cueOffsetsMinutes ??
+    getLucidNightCueOffsets(request.timerMinutes, calibration.maxCues, request.firstCueMinutes);
   const requestedCues = requestedOffsets
     .map((offsetMinutes, requestedIndex) => ({ offsetMinutes, requestedIndex }))
     .sort((left, right) => {

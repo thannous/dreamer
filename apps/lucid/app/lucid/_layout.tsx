@@ -113,6 +113,7 @@ function LucidRouter() {
         <Stack.Screen name="dream-rehearsal" />
         <Stack.Screen name="stabilization-lab" />
         <Stack.Screen name="ssild-lab" />
+        <Stack.Screen name="signal-training" />
         <Stack.Screen name="morning" options={{ presentation: 'modal' }} />
         <Stack.Screen name="morning-voice" />
         <Stack.Screen name="observation" />

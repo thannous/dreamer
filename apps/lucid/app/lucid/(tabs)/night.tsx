@@ -19,10 +19,14 @@ import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNightAudio, type LucidNightRemaining } from '@/apps/lucid/core/hooks/useLucidNightAudio';
+import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import {
+  getLucidNightCueOffsets,
   MAX_LUCID_NIGHT_VOLUME,
   resolveLucidNightCueCalibration,
+  resolveLucidNightWindow,
+  type LucidNightTimerChoice,
 } from '@/apps/lucid/core/lib/audio';
 import {
   canUseLucidNightSignals,
@@ -40,7 +44,7 @@ const SOUND_ICONS = {
 } as const;
 
 const VOLUME_OPTIONS = [0.1, 0.15, 0.2, 0.25, 0.3] as const;
-const TIMER_OPTIONS = [240, 360, 480] as const;
+const TIMER_OPTIONS = ['wake', 240, 360, 480] as const;
 
 const COPY = {
   en: {
@@ -66,11 +70,15 @@ const COPY = {
     start: 'Start night signals',
     stop: 'Stop signals',
     active: 'Signals active',
-    next: 'TLR is experimental. A short local rain cue may play later; it cannot detect REM in real time or guarantee a REM phase.',
+    next: 'TLR is experimental. A short chime may play in the last hours of the night. It cannot detect REM in real time or guarantee a REM phase.',
+    train: 'Learn the chime before sleep',
+    trainHint: 'The chime works as a cue only if your mind already knows it.',
+    planned: 'Planned around',
+    wakeTooClose: 'Your usual wake time is too close for a cue. Rest, or choose a duration in the optional settings.',
     reduced: 'After one signal wake, tonight stays at two very-low cues.',
     suspended: 'After two signal wakes in the last seven check-ins, TLR stays paused.',
     speaker: 'Use the phone speaker at a low volume. Do not sleep with headphones.',
-    systemVolume: 'The cue is a fixed 1.2-second rain signal, capped at 30%. Night notifications also follow the device notification volume.',
+    systemVolume: 'The cue is a fixed 1.2-second chime, capped at 30%. Night notifications also follow the device notification volume.',
     cueTitle: 'Noctalia Lucid',
     cueBody: 'A gentle reality cue. Notice your surroundings.',
     fragile: 'My sleep feels fragile tonight',
@@ -112,11 +120,15 @@ const COPY = {
     start: 'Démarrer les signaux',
     stop: 'Arrêter les signaux',
     active: 'Signaux actifs',
-    next: 'Le TLR est expérimental. Un court signal de pluie local peut retentir plus tard ; il ne détecte pas le REM en temps réel et ne garantit aucune phase REM.',
+    next: 'Le TLR est expérimental. Un court carillon peut retentir dans les dernières heures de la nuit. Il ne détecte pas le REM en temps réel et ne garantit aucune phase REM.',
+    train: 'Apprendre le carillon avant de dormir',
+    trainHint: 'Le carillon ne peut servir de signal que si votre esprit le connaît déjà.',
+    planned: 'Prévus vers',
+    wakeTooClose: 'Votre heure habituelle de réveil est trop proche pour un signal. Reposez-vous, ou choisissez une durée dans les réglages facultatifs.',
     reduced: 'Après un réveil lié au signal, la nuit reste à deux signaux très faibles.',
     suspended: 'Après deux réveils liés au signal dans les sept derniers bilans, le TLR reste en pause.',
     speaker: 'Utilisez le haut-parleur du téléphone à faible volume. Ne dormez pas avec un casque.',
-    systemVolume: 'Le signal est une pluie fixe de 1,2 s, plafonnée à 30 %. Les notifications nocturnes suivent aussi le volume système.',
+    systemVolume: 'Le signal est un carillon fixe de 1,2 s, plafonné à 30 %. Les notifications nocturnes suivent aussi le volume système.',
     cueTitle: 'Noctalia Lucid',
     cueBody: 'Signal de réalité doux. Observez votre environnement.',
     fragile: 'Mon sommeil semble fragile ce soir',
@@ -158,11 +170,15 @@ const COPY = {
     start: 'Iniciar señales',
     stop: 'Detener señales',
     active: 'Señales activas',
-    next: 'El TLR es experimental. Puede sonar más tarde una lluvia local breve; no detecta el REM en tiempo real ni garantiza una fase REM.',
+    next: 'El TLR es experimental. Un carillón breve puede sonar en las últimas horas de la noche. No detecta el REM en tiempo real ni garantiza una fase REM.',
+    train: 'Aprender el carillón antes de dormir',
+    trainHint: 'El carillón solo puede servir de señal si tu mente ya lo conoce.',
+    planned: 'Previstas hacia las',
+    wakeTooClose: 'Tu hora habitual de despertar está demasiado cerca para una señal. Descansa o elige una duración en los ajustes opcionales.',
     reduced: 'Tras un despertar por la señal, esta noche se queda en dos señales muy bajas.',
     suspended: 'Tras dos despertares por la señal en las últimas siete revisiones, el TLR permanece en pausa.',
     speaker: 'Usa el altavoz del teléfono a bajo volumen. No duermas con auriculares.',
-    systemVolume: 'La señal es una lluvia fija de 1,2 s, limitada al 30 %. Las notificaciones también siguen el volumen del sistema.',
+    systemVolume: 'La señal es un carillón fijo de 1,2 s, limitado al 30 %. Las notificaciones también siguen el volumen del sistema.',
     cueTitle: 'Noctalia Lucid',
     cueBody: 'Señal de realidad suave. Observa tu entorno.',
     fragile: 'Mi sueño está frágil esta noche',
@@ -204,11 +220,15 @@ const COPY = {
     start: 'Nachtsignale starten',
     stop: 'Signale stoppen',
     active: 'Signale aktiv',
-    next: 'TLR ist experimentell. Ein kurzes lokales Regensignal kann später ertönen; es erkennt REM nicht in Echtzeit und garantiert keine REM-Phase.',
+    next: 'TLR ist experimentell. Ein kurzes Glockenspiel kann in den letzten Stunden der Nacht ertönen. Es erkennt REM nicht in Echtzeit und garantiert keine REM-Phase.',
+    train: 'Das Glockenspiel vor dem Schlaf lernen',
+    trainHint: 'Das Glockenspiel kann nur als Signal dienen, wenn dein Geist es schon kennt.',
+    planned: 'Geplant gegen',
+    wakeTooClose: 'Deine übliche Aufwachzeit ist für ein Signal zu nah. Ruh dich aus oder wähle in den optionalen Einstellungen eine Dauer.',
     reduced: 'Nach einem Signalweck bleibt die Nacht bei zwei sehr leisen Signalen.',
     suspended: 'Nach zwei Signalwecks in den letzten sieben Check-ins bleibt TLR pausiert.',
     speaker: 'Nutze den Telefonlautsprecher leise. Schlafe nicht mit Kopfhörern.',
-    systemVolume: 'Das Signal ist ein festes 1,2-Sekunden-Regenstück, begrenzt auf 30 %. Nachtsignale folgen auch der Systemlautstärke.',
+    systemVolume: 'Das Signal ist ein festes Glockenspiel von 1,2 Sekunden, begrenzt auf 30 %. Nachtsignale folgen auch der Systemlautstärke.',
     cueTitle: 'Noctalia Lucid',
     cueBody: 'Sanftes Realitätssignal. Nimm deine Umgebung wahr.',
     fragile: 'Mein Schlaf ist heute fragil',
@@ -250,11 +270,15 @@ const COPY = {
     start: 'Avvia segnali',
     stop: 'Ferma segnali',
     active: 'Segnali attivi',
-    next: 'Il TLR è sperimentale. Più tardi può suonare una breve pioggia locale; non rileva il REM in tempo reale e non garantisce una fase REM.',
+    next: 'Il TLR è sperimentale. Un breve carillon può suonare nelle ultime ore della notte. Non rileva il REM in tempo reale e non garantisce una fase REM.',
+    train: 'Impara il carillon prima di dormire',
+    trainHint: 'Il carillon può fare da segnale solo se la tua mente lo conosce già.',
+    planned: 'Previsti verso le',
+    wakeTooClose: 'Il tuo orario abituale di risveglio è troppo vicino per un segnale. Riposa, oppure scegli una durata nelle impostazioni facoltative.',
     reduced: 'Dopo un risveglio da segnale, la notte resta a due segnali molto deboli.',
     suspended: 'Dopo due risvegli da segnale negli ultimi sette bilanci, il TLR resta in pausa.',
     speaker: 'Usa l’altoparlante del telefono a volume basso. Non dormire con cuffie.',
-    systemVolume: 'Il segnale è una pioggia fissa di 1,2 s, limitata al 30 %. Le notifiche seguono anche il volume di sistema.',
+    systemVolume: 'Il segnale è un carillon fisso di 1,2 s, limitato al 30 %. Le notifiche seguono anche il volume di sistema.',
     cueTitle: 'Noctalia Lucid',
     cueBody: 'Segnale di realtà delicato. Osserva l’ambiente.',
     fragile: 'Il mio sonno è fragile stasera',
@@ -376,7 +400,10 @@ export default function LucidNightScreen() {
   const ambienceCopy = getSleepSoundCopy(content.locale);
   const [heroHeight, setHeroHeight] = useState<number>();
   const [soundId, setSoundId] = useState<SleepSoundId>(DEFAULT_SLEEP_SOUND_ID);
-  const [timerMinutes, setTimerMinutes] = useState(360);
+  const now = useLucidNow();
+  const [timerChoice, setTimerChoice] = useState<LucidNightTimerChoice>('wake');
+  const sleepSchedule = state!.onboarding.sleepSchedule;
+  const nightWindow = resolveLucidNightWindow(timerChoice, now, sleepSchedule);
   const [speaker, setSpeaker] = useState(false);
   const [savingConcern, setSavingConcern] = useState<'sleepIsFragile' | 'hearingConcern' | null>(null);
   const [protectionError, setProtectionError] = useState(false);
@@ -429,7 +456,9 @@ export default function LucidNightScreen() {
   );
   const audio = useLucidNightAudio({
     volume,
-    timerMinutes,
+    // 0 is refused by the plan; the start button already explains why.
+    timerMinutes: nightWindow?.timerMinutes ?? 0,
+    firstCueMinutes: nightWindow?.firstCueMinutes,
     safety,
     policy,
     notificationTitle: copy.cueTitle,
@@ -446,6 +475,16 @@ export default function LucidNightScreen() {
     [experiments, policy, volume],
   );
   const signalsSuspended = calibration.status === 'suspended';
+  const cueTimes = (
+    audio.plan
+      ? audio.plan.cues.map((cue) => cue.startsAt)
+      : getLucidNightCueOffsets(nightWindow?.timerMinutes ?? 0, calibration.maxCues, nightWindow?.firstCueMinutes)
+        .map((offset) => now + offset * 60_000)
+  ).map((time) => new Intl.DateTimeFormat(content.locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: sleepSchedule.timeZone,
+  }).format(time));
   const signalsAllowed = speaker && canUseLucidNightSignals(policy) && !signalsSuspended && !protectionError;
   const missing = [
     safety.acknowledged ? null : copy.needAck,
@@ -474,7 +513,7 @@ export default function LucidNightScreen() {
   const start = async () => {
     // A denied or unsupported notification request must not enable audio
     // elsewhere in the trainer or prompt a cue review the next morning.
-    if (!signalsAllowed || !(await audio.startNight()) || state!.preferences.audioCuesEnabled) return;
+    if (!signalsAllowed || nightWindow === null || !(await audio.startNight()) || state!.preferences.audioCuesEnabled) return;
     try {
       await updatePreferences({ audioCuesEnabled: true });
     } catch {
@@ -527,7 +566,7 @@ export default function LucidNightScreen() {
           accentSoft={palette.accentSoft}
           amber={palette.amber}
           amberSoft={palette.amberSoft}
-          bedtime={state!.onboarding.sleepSchedule.bedtime}
+          bedtime={sleepSchedule.bedtime}
           bedtimeLabel={copy.bedtime}
           border={palette.borderInteractive}
           reflow={reflow}
@@ -535,7 +574,7 @@ export default function LucidNightScreen() {
           textSecondary={palette.textSecondary}
           title={copy.sleepWindow}
           wakeLabel={copy.wakeTime}
-          wakeTime={state!.onboarding.sleepSchedule.wakeTime}
+          wakeTime={sleepSchedule.wakeTime}
         />
 
         <View
@@ -575,6 +614,11 @@ export default function LucidNightScreen() {
           {calibration.status === 'reduced' && !pauseReason ? (
             <Text style={[styles.body, { color: palette.textSecondary }]}>{copy.reduced}</Text>
           ) : null}
+          {cueTimes.length > 0 && !pauseReason ? (
+            <Text style={[styles.body, { color: palette.text }]} testID="lucid-night-cue-times">
+              {`${copy.planned} ${cueTimes.join(' · ')}`}
+            </Text>
+          ) : null}
           {audio.plan ? (
             <LucidButton
               label={copy.stop}
@@ -587,9 +631,14 @@ export default function LucidNightScreen() {
             <LucidButton
               label={copy.start}
               icon="moon"
-              disabled={!signalsAllowed || audio.isScheduling}
+              disabled={!signalsAllowed || nightWindow === null || audio.isScheduling}
               disabledReason={
-                pauseReason ?? (missing.length ? `${copy.needs} ${missing.join(', ')}` : undefined)
+                pauseReason ??
+                (missing.length
+                  ? `${copy.needs} ${missing.join(', ')}`
+                  : nightWindow === null
+                    ? copy.wakeTooClose
+                    : undefined)
               }
               onPress={() => void start()}
               testID="lucid-night-start"
@@ -599,6 +648,18 @@ export default function LucidNightScreen() {
             <Text accessibilityRole="alert" style={[styles.error, { color: palette.danger }]}>
               {audio.error === 'notification_cancel_failed' ? protectionCopy.stopError : copy.failed}
             </Text>
+          ) : null}
+          {!pauseReason ? (
+            <>
+              <LucidButton
+                label={copy.train}
+                variant="secondary"
+                icon="musical-notes"
+                onPress={() => router.push('/lucid/signal-training')}
+                testID="lucid-night-training"
+              />
+              <Text style={[styles.body, { color: palette.textSecondary }]}>{copy.trainHint}</Text>
+            </>
           ) : null}
         </View>
 
@@ -839,15 +900,17 @@ export default function LucidNightScreen() {
               style={[styles.timerRow, reflow && styles.timerRowReflow]}
             >
               {TIMER_OPTIONS.map((value) => {
-                const selected = timerMinutes === value;
-                const hours = value / 60;
+                const selected = timerChoice === value;
+                const amount = value === 'wake' ? sleepSchedule.wakeTime : value / 60;
+                const unit = value === 'wake' ? copy.wakeTime : copy.hours;
                 return (
                   <Pressable
                     key={value}
                     accessibilityRole="radio"
-                    accessibilityLabel={`${copy.timer}, ${hours} ${copy.hours}`}
+                    accessibilityLabel={`${copy.timer}, ${value === 'wake' ? `${unit} ${amount}` : `${amount} ${unit}`}`}
                     accessibilityState={{ checked: selected, selected }}
-                    onPress={() => setTimerMinutes(value)}
+                    onPress={() => setTimerChoice(value)}
+                    testID={`lucid-night-timer-${value}`}
                     style={({ pressed }) => [
                       styles.timer,
                       reflow && styles.timerReflow,
@@ -859,9 +922,9 @@ export default function LucidNightScreen() {
                     ]}
                   >
                     <Text style={[styles.timerValue, { color: selected ? palette.amber : palette.text }]}>
-                      {hours}
+                      {amount}
                     </Text>
-                    <Text style={[styles.timerLabel, { color: palette.textSecondary }]}>{copy.hours}</Text>
+                    <Text style={[styles.timerLabel, { color: palette.textSecondary }]}>{unit}</Text>
                   </Pressable>
                 );
               })}

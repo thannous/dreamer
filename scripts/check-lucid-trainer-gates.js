@@ -168,8 +168,8 @@ check(
   microphoneContract.ok,
   microphoneContract.detail
 );
-check('Nine bundled prudent cue sounds',
-  cueSounds.length === 9 && cueSounds.every((sound) => fs.existsSync(resolveProjectFile(sound))),
+check('Twelve bundled prudent cue sounds',
+  cueSounds.length === 12 && cueSounds.every((sound) => fs.existsSync(resolveProjectFile(sound))),
   `${cueSounds.length} configured sound files`
 );
 check('Android reboot restoration kept',
