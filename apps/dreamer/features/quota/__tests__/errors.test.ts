@@ -20,6 +20,21 @@ describe('QuotaError', () => {
     }));
   });
 
+  it.each([
+    ['named only in the error', { error: 'QUOTA_MESSAGE_LIMIT_REACHED', usage: { messages: { used: 10, limit: 10 } } }],
+    ['also named in the code', { error: 'QUOTA_MESSAGE_LIMIT_REACHED', code: 'QUOTA_MESSAGE_LIMIT_REACHED' }],
+  ])('recognises a refused chat turn %s', (_case: string, body: Record<string, unknown>) => {
+    const error = Object.assign(new Error('HTTP 429 Too Many Requests'), { status: 429, body });
+
+    expect(coerceQuotaError(error, 'free')?.code).toBe(QuotaErrorCode.MESSAGE_LIMIT_REACHED);
+  });
+
+  it('does not take a daily pause for a used-up conversation', () => {
+    const error = Object.assign(new Error('HTTP 429 Too Many Requests'), { status: 429, body: { code: 'AI_DAILY_LIMIT' } });
+
+    expect(coerceQuotaError(error, 'free')).toBeNull();
+  });
+
   it('should create error with correct code and tier', () => {
     const error = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'guest');
 

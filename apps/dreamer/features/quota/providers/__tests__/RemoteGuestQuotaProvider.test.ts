@@ -514,4 +514,63 @@ describe('RemoteGuestQuotaProvider', () => {
     expect(mockSyncWithServerCount).toHaveBeenCalledWith(2, 'analysis');
     expect(mockSyncWithServerCount).toHaveBeenCalledWith(1, 'image');
   });
+
+  describe('requests under way', () => {
+    const serverQuota = (analysisUsed: number) => ({
+      tier: 'guest',
+      usage: {
+        analysis: { used: analysisUsed, limit: 2 },
+        exploration: { used: 0, limit: 2 },
+        messages: { used: 0, limit: 20 },
+      },
+      canAnalyze: analysisUsed < 2,
+      canExplore: true,
+    });
+    const createProvider = () => {
+      const { RemoteGuestQuotaProvider } = require('../RemoteGuestQuotaProvider');
+      return new RemoteGuestQuotaProvider(createFallback(0) as any);
+    };
+
+    it('answers identical simultaneous checks with one request', async () => {
+      mockFetchJSON.mockResolvedValue(serverQuota(2));
+      const provider = createProvider();
+
+      const [status, allowed] = await Promise.all([
+        provider.getQuotaStatus(null, 'guest'),
+        provider.canAnalyzeDream(null, 'guest'),
+      ]);
+
+      expect(status.usage.analysis.used).toBe(2);
+      expect(allowed).toBe(false);
+      expect(mockFetchJSON).toHaveBeenCalledTimes(1);
+    });
+
+    it('says it could not check, not that credits are spent, and asks again once back online', async () => {
+      mockFetchJSON.mockRejectedValueOnce(new TypeError('Network request failed'));
+      const provider = createProvider();
+
+      await expect(provider.canAnalyzeDream(null, 'guest')).rejects.toThrow('guest_session_unavailable');
+
+      mockFetchJSON.mockResolvedValue(serverQuota(0));
+      expect(await provider.canAnalyzeDream(null, 'guest')).toBe(true);
+    });
+
+    it('does not keep an answer requested before the credits changed', async () => {
+      let answerOld: (value: unknown) => void = () => {};
+      mockFetchJSON
+        .mockImplementationOnce(() => new Promise((resolve) => { answerOld = resolve; }))
+        .mockResolvedValue(serverQuota(2));
+      const provider = createProvider();
+
+      const before = provider.getQuotaStatus(null, 'guest');
+      while (mockFetchJSON.mock.calls.length === 0) await Promise.resolve();
+      provider.invalidate();
+      expect(await provider.canAnalyzeDream(null, 'guest')).toBe(false);
+      answerOld(serverQuota(1));
+      await before;
+
+      expect(await provider.canAnalyzeDream(null, 'guest')).toBe(false);
+      expect(mockFetchJSON).toHaveBeenCalledTimes(2);
+    });
+  });
 });

@@ -80,12 +80,12 @@ function normalizeTarget(input?: QuotaTargetInput): NormalizedQuotaTarget | unde
   return { dreamId: resolvedId };
 }
 
-/** The account the shared quota cache was last emptied for; `undefined` before the first consumer mounts. */
-let lastInvalidatedUserId: string | null | undefined;
+/** The account and session the shared quota cache was last emptied for; `undefined` before the first consumer mounts. */
+let lastInvalidatedAccount: string | undefined;
 
 export function useQuota(targetInput?: QuotaTargetInput) {
   const isMockMode = isMockModeEnabled();
-  const { user } = useAuth();
+  const { user, sessionReady } = useAuth();
   const {
     status: subscriptionStatus, loading: subscriptionLoading,
     refreshing: subscriptionRefreshing, refreshSubscription,
@@ -135,8 +135,12 @@ export function useQuota(targetInput?: QuotaTargetInput) {
   const isGuestBootstrapReady = isMockMode || Boolean(user?.id) || guestBootstrapStatus === 'ready';
   const guestQuotaRefreshKey = user?.id || isMockMode ? undefined : guestBootstrapStatus;
 
-  const request = useMemo(() => ({ user, tier, baseTarget, subscriptionLoading, guestQuotaRefreshKey }),
-    [user, tier, baseTarget, subscriptionLoading, guestQuotaRefreshKey]);
+  // What the displayed answer is about. A refreshed user or dream object that names the same
+  // account and dream asks again quietly, without taking the known answer off the screen.
+  const userId = user?.id;
+  const targetId = baseTarget?.dreamId;
+  const request = useMemo(() => ({ userId, tier, targetId, subscriptionLoading, guestQuotaRefreshKey }),
+    [userId, tier, targetId, subscriptionLoading, guestQuotaRefreshKey]);
   const currentResult = quotaResult?.request === request ? quotaResult : undefined;
   // Paid status is derived, so an old free request cannot overwrite unlimited access.
   const quotaStatus = isPaidTier ? PAID_QUOTA_STATUS : currentResult?.status ?? null;
@@ -264,27 +268,28 @@ export function useQuota(targetInput?: QuotaTargetInput) {
     });
   }, [guestQuotaResetAt, fetchQuotaStatus]);
 
+  // Invalidate cache when user changes (sign in/out), before the request below is made for them.
+  // A known user may still be waiting for a session: nothing asked without one may answer after it.
+  useEffect(() => {
+    const account = `${userId ?? 'guest'}:${Boolean(sessionReady)}`;
+    // Once per account, not once per mounted consumer: every screen that reads
+    // the quota would otherwise empty the cache the others just filled.
+    if (lastInvalidatedAccount === account) return;
+    lastInvalidatedAccount = account;
+    quotaService.invalidateAll();
+  }, [userId, sessionReady]);
+
   // Fetch on mount, when user/dreamId changes, and when guest bootstrap changes.
   // Keeping this in one effect avoids two identical guest requests on mount/sign-out.
   useEffect(() => {
     void requestQuotaStatus();
     return () => { requestVersion.current += 1; };
-  }, [requestQuotaStatus]);
+  }, [requestQuotaStatus, sessionReady]);
 
   useEffect(() => {
     const unsubscribe = quotaService.subscribe(fetchQuotaStatus);
     return unsubscribe;
   }, [fetchQuotaStatus]);
-
-  // Invalidate cache when user changes (sign in/out)
-  useEffect(() => {
-    const userId = user?.id ?? null;
-    // Once per account, not once per mounted consumer: every screen that reads
-    // the quota would otherwise empty the cache the others just filled.
-    if (lastInvalidatedUserId === userId) return;
-    lastInvalidatedUserId = userId;
-    quotaService.invalidateAll();
-  }, [user?.id]); // Only on user ID change, not user object reference
 
   return {
     subscriptionStatus,

@@ -37,6 +37,7 @@ let mockQuotaUsage: any = { analysis: { used: 0, limit: 3, remaining: 3 } };
 let mockQuotaStatus: { canAnalyze?: boolean; guestBootstrapStatus?: string } | null = null;
 let mockCanAnalyzeNow = true;
 let mockQuotaLoading = false;
+let mockQuotaError: Error | null = null;
 const mockCanAnalyze = jest.fn(async () => true);
 const mockCheckPlus = jest.fn(async () => ({ tier: 'plus', isActive: true, serverConfirmed: true }));
 let mockTier: 'guest' | 'free' | 'plus' = 'free';
@@ -127,10 +128,12 @@ jest.mock('react-native', () => {
       onChangeText,
       style,
       className,
+      editable,
       ...rest
     } = props;
     return {
       ...rest,
+      ...(editable === false ? { readOnly: true } : {}),
       ...(className ? { className } : {}),
       ...(style ? { style } : {}),
       ...(testID ? { 'data-testid': testID } : {}),
@@ -497,6 +500,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
     tier: mockTier,
     usage: mockQuotaUsage,
     loading: mockQuotaLoading,
+    error: mockQuotaError,
     quotaStatus: mockQuotaStatus ? { tier: mockTier, usage: mockQuotaUsage, canAnalyze: (mockQuotaUsage?.analysis.remaining ?? 1) > 0, ...mockQuotaStatus }
       : mockCanAnalyzeNow && mockQuotaUsage ? { tier: mockTier, usage: mockQuotaUsage, canAnalyze: true } : null,
   }); },
@@ -559,6 +563,7 @@ describe('journal detail saved confirmation route', () => {
     mockTrackProductEvent.mockReset();
     mockCanAnalyzeNow = true;
     mockQuotaLoading = false;
+    mockQuotaError = null;
     require('expo-router').router.push.mockClear();
     require('expo-router').router.back.mockClear();
     require('expo-router').router.canGoBack.mockReset().mockReturnValue(false);
@@ -1116,7 +1121,7 @@ describe('journal detail saved confirmation route', () => {
     mockUser = null;
     mockCanAnalyzeNow = false;
     mockQuotaStatus = { canAnalyze: false, guestBootstrapStatus: 'degraded' };
-    mockCanAnalyze.mockResolvedValue(false);
+    mockCanAnalyze.mockRejectedValue(new Error('guest_session_unavailable'));
     render(<JournalDetailScreen />);
     expect(screen.queryByText('Create account')).toBeNull();
     expect(screen.queryByText('Discover Plus')).toBeNull();
@@ -1544,6 +1549,77 @@ describe('journal detail saved confirmation route', () => {
     await act(async () => { finish(); });
   });
 
+  it.each([
+    ['after a capture', { id: '42', saved: '1' }, {}],
+    ['on a reopened page', { id: '42' }, { analysisStatus: 'failed' as const }],
+  ])('answers the tap at once while the allowance is checked, without showing a reading (%s)', async (_case: string, params: typeof mockSearchParams, dream: Partial<DreamAnalysis>) => {
+    mockSearchParams = params;
+    mockDreams = [buildDream(dream)];
+    mockQuotaUsage = undefined;
+    let allow!: (value: boolean) => void;
+    let consent!: (granted: boolean) => void;
+    mockCanAnalyze.mockReturnValueOnce(new Promise<boolean>(resolve => { allow = resolve; }));
+    mockRequestAiConsent.mockImplementationOnce(() => new Promise<boolean>((resolve) => { consent = resolve; }));
+    render(<JournalDetailScreen />);
+    const cta = () => screen.getByTestId(TID.Button.DreamDetailPrimaryCta) as HTMLButtonElement;
+    const offer = cta().textContent;
+
+    await act(async () => { fireEvent.click(cta()); });
+
+    expect(cta().disabled).toBe(true);
+    expect(cta().textContent).toContain('journal.detail.quota_hint.loading');
+    expect(screen.queryByTestId(TID.Component.DreamReadingWait)).toBeNull();
+
+    await act(async () => { allow(true); });
+    expect(mockRequestAiConsent).toHaveBeenCalledTimes(1);
+    expect(cta().disabled).toBe(false);
+    expect(cta().textContent).toBe(offer);
+    await act(async () => { consent(false); });
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
+  it('gives the button back after a check that could not be made, and never opens the Plus offer', async () => {
+    mockQuotaUsage = undefined;
+    mockCanAnalyze.mockRejectedValueOnce(new Error('TypeError: Network request failed'));
+    render(<JournalDetailScreen />);
+    const cta = () => screen.getByTestId(TID.Button.DreamDetailPrimaryCta) as HTMLButtonElement;
+
+    await act(async () => { fireEvent.click(cta()); });
+
+    expect(screen.getByRole('alert').textContent).toContain('journal.detail.quota_check_error');
+    expect(require('expo-router').router.push).not.toHaveBeenCalled();
+    expect(cta().disabled).toBe(false);
+
+    await act(async () => { fireEvent.click(cta()); });
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+  });
+
+  it('believes a fresh refusal over the read that failed when the page opened', async () => {
+    mockQuotaError = new Error('Quota request timeout');
+    mockQuotaUsage = undefined;
+    mockCanAnalyze.mockResolvedValueOnce(false);
+    render(<JournalDetailScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(require('expo-router').router.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/paywall' }));
+  });
+
+  it('asks nothing more of the server when the allowance is already known', async () => {
+    const view = render(<JournalDetailScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+    view.unmount();
+
+    mockCanAnalyzeNow = false;
+    mockQuotaUsage = { analysis: { used: 3, limit: 3, remaining: 0 } };
+    mockQuotaStatus = { canAnalyze: false };
+    render(<JournalDetailScreen />);
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
+    expect(require('expo-router').router.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/paywall' }));
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
+    expect(mockCanAnalyze).not.toHaveBeenCalled();
+  });
+
   it('opens the offer directly when a recheck finds the quota exhausted', async () => {
     mockCanAnalyzeNow = false;
     mockCanAnalyze.mockResolvedValueOnce(false);
@@ -1919,6 +1995,37 @@ describe('journal detail saved confirmation route', () => {
     await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.SaveDreamEdit)); });
     expect(mockUpdateDream).toHaveBeenCalledTimes(1);
     expect(mockUpdateDream).toHaveBeenCalledWith(expect.objectContaining({ title: 'A new name', transcript: 'A new story' }));
+    expect(screen.queryByTestId(TID.Component.DreamEditor)).toBeNull();
+  });
+
+  it('says it is saving, takes one press, and gives the editor back with its text after a failure', async () => {
+    const { Alert } = jest.requireMock('react-native') as { Alert: { alert: jest.Mock } };
+    Alert.alert.mockClear();
+    let fail!: (error: Error) => void;
+    mockUpdateDream.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
+    render(<JournalDetailScreen />);
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    const story = () => screen.getByTestId(TID.Input.DreamTranscript) as HTMLInputElement;
+    const save = () => screen.getByTestId(TID.Button.SaveDreamEdit) as HTMLButtonElement;
+    const cancel = () => screen.getByTestId(TID.Button.CancelDreamEdit) as HTMLButtonElement;
+    fireEvent.change(story(), { target: { value: 'A new story' } });
+
+    fireEvent.click(save());
+    fireEvent.click(save());
+    expect(save().textContent).toBe('notes.saving');
+    expect([save().disabled, cancel().disabled]).toEqual([true, true]);
+    expect([story().readOnly, (screen.getByTestId(TID.Input.DreamTitle) as HTMLInputElement).readOnly]).toEqual([true, true]);
+    expect((screen.getByTestId('btn.dreamDetail.type') as HTMLButtonElement).disabled).toBe(true);
+    expect(mockUpdateDream).toHaveBeenCalledTimes(1);
+
+    await act(async () => { fail(new Error('Network request failed')); });
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(save().textContent).toBe('journal.detail.save_edit');
+    expect([save().disabled, cancel().disabled, story().readOnly]).toEqual([false, false, false]);
+    expect(story().value).toBe('A new story');
+
+    await act(async () => { fireEvent.click(save()); });
+    expect(mockUpdateDream).toHaveBeenCalledTimes(2);
     expect(screen.queryByTestId(TID.Component.DreamEditor)).toBeNull();
   });
 
