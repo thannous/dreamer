@@ -1,6 +1,6 @@
 import { journalAppearance } from './journalAppearance';
 import * as Haptics from 'expo-haptics';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, startTransition, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -21,6 +21,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
+import { matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** Turning to a later page lifts this one over the binding; an earlier page comes back over it. */
@@ -117,6 +118,10 @@ function coveringTurn(width: number) {
   return (2 * Math.atan(width / PERSPECTIVE) * 180) / Math.PI / TURN_DEGREES;
 }
 
+/** Whether a likeness is of the page now lying on its side, whatever changed in that dream since. */
+const isPageOf = (drawn: DreamAnalysis | null, page: DreamAnalysis | null) => (
+  drawn === page || (drawn !== null && page !== null && matchesDreamTarget(drawn, page)));
+
 const PageTurnLockContext = createContext<(locked: boolean) => void>(() => {});
 /** The turn in progress, which each of two facing pages follows. */
 const SpreadTurnContext = createContext<{
@@ -186,9 +191,10 @@ export function JournalSpreadLeaf({ side, spread, edges = true, children }: {
     </Animated.View>
   );
 }
-const PageArrivalContext = createContext<{ laidOut: () => void; arriving: () => boolean; visible: boolean }>({
+const PageArrivalContext = createContext<{ laidOut: () => void; arriving: () => boolean; opening: boolean; visible: boolean }>({
   laidOut: () => {},
   arriving: () => false,
+  opening: false,
   visible: true,
 });
 
@@ -205,6 +211,11 @@ export function useJournalPageTurnedTo(): boolean {
   const { arriving } = useContext(PageArrivalContext);
   const [turnedTo] = useState(arriving);
   return turnedTo;
+}
+
+/** The page is laid out beneath the likeness it opens on, which shows it meanwhile. */
+export function useJournalPageOpening(): boolean {
+  return useContext(PageArrivalContext).opening;
 }
 
 /** The live page is in front, after its opening or turning likeness has faded. */
@@ -271,14 +282,21 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   useEffect(() => { lockedNow.current = locked; }, [locked]);
   // The likenesses stay those of the turn in progress until the turned-to page has settled.
   const [frozen, setFrozen] = useState<{ newer: DreamAnalysis | null; older: DreamAnalysis | null; folio?: number } | null>(null);
-  const shown = frozen ?? { newer, older, folio };
+  const neighbours = useMemo(() => ({ newer, older, folio }), [folio, newer, older]);
+  const shown = frozen ?? neighbours;
+  // They are drawn in work a touch can interrupt. Until they are those of the pages either
+  // side, a turn waits for them as it does for the first ones: it never shows another page.
+  const drawn = useDeferredValue(shown);
+  const hasLaterDream = shown.newer != null;
   // Arriving from the capture seal, the page keeps its likenesses from the start: its own
   // arrival is choreographed and is not held up by them. Under reduce motion a page turns
   // at once and its likenesses never show.
   const [likenesses, setLikenesses] = useState(!hint && !reduced);
-  const drawLikenesses = useCallback(() => setLikenesses(true), []);
+  const drawLikenesses = useCallback(() => startTransition(() => setLikenesses(true)), []);
   const likenessesDrawn = useSharedValue(false);
-  const likenessLaidOut = useCallback(() => likenessesDrawn.set(true), [likenessesDrawn]);
+  const likenessesCurrent = likenesses && isPageOf(drawn.newer, shown.newer) && isPageOf(drawn.older, shown.older);
+  // A turn that ends leaves them out of date until this runs again (see `settleIn`).
+  useEffect(() => { likenessesDrawn.set(likenessesCurrent); }, [frozen, likenessesCurrent, likenessesDrawn]);
   useEffect(() => {
     if (likenesses || reduced) return;
     let task: { cancel: () => void } | undefined;
@@ -321,6 +339,10 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     void Haptics.selectionAsync().catch(() => {});
     setAtTonight(false);
   }, []);
+  const laterLikeness = likenesses && shown.newer ? drawn.newer : null;
+  const earlierLikeness = likenesses && shown.older ? drawn.older : null;
+  // Tonight's page is drawn as they are, or at once when it is turned to without them.
+  const drawsTonight = tonight && !shown.newer && (atTonight || (likenesses ? !drawn.newer : reduced));
 
   const settled = useCallback(() => setFrozen(null), []);
 
@@ -391,13 +413,14 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     // dream page, set back flat but unseen, fades in, as a single page turned forward does.
     settle.set(withTiming(spreadOpen || turnedTo === FORWARD ? 1 : 0, { duration: SETTLE_MS, easing: EASING.out }, (done) => {
       if (!done) return;
+      likenessesDrawn.set(false);
       phase.set(IDLE);
       direction.set(0);
       progress.set(0);
       settle.set(1);
       scheduleOnRN(settled);
     }));
-  }, [awaitTimer, awaiting, direction, phase, progress, settle, settled, spreadOpen]);
+  }, [awaitTimer, awaiting, direction, likenessesDrawn, phase, progress, settle, settled, spreadOpen]);
 
   // Two frames on, the page laid out is painted too before it is let in.
   const pageLaidOut = useCallback(() => {
@@ -409,7 +432,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   }, [awaiting, openPage, openingNow, settleIn]);
   const arriving = useCallback(() => openingNow.get() || awaiting.get() !== 0, [awaiting, openingNow]);
   const visible = !opening && !frozen && !atTonight;
-  const arrival = useMemo(() => ({ laidOut: pageLaidOut, arriving, visible }), [arriving, pageLaidOut, visible]);
+  const arrival = useMemo(() => ({ laidOut: pageLaidOut, arriving, opening, visible }), [arriving, opening, pageLaidOut, visible]);
 
   const finishTurn = useCallback((turnedTo: number) => {
     endOpening();
@@ -419,7 +442,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     }
     const target = turnedTo === FORWARD ? shown.newer : shown.older;
     if (!target) return;
-    setFrozen({ newer: shown.newer, older: shown.older, folio: shown.folio });
+    setFrozen(shown);
     void Haptics.selectionAsync().catch(() => {});
     // The likeness holds the place while the page turned to lays itself out: forward, the
     // turned page is set back flat but unseen over it; back, the likeness stays on top. Two
@@ -440,8 +463,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       if (awaiting.get() !== 0) settleIn(awaiting.get());
     }, SETTLE_AT_LATEST));
     onTurn(target);
-  }, [awaitTimer, awaiting, endOpening, onTurn, phase, progress, reachTonight, settle, settleIn, shown.folio, shown.newer, shown.older,
-    spreadOpen]);
+  }, [awaitTimer, awaiting, endOpening, onTurn, phase, progress, reachTonight, settle, settleIn, shown, spreadOpen]);
 
   const turnAtOnce = useCallback((turnedTo: number) => {
     endOpening();
@@ -463,9 +485,11 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     if (turnedTo === 0) return;
     held.set(0);
     progress.set(withTiming(1, { duration: 260 * (1 - progress.get()) + 90, easing: EASING.inOut }, (done) => {
-      if (done) scheduleOnRN(finishTurn, turnedTo);
+      if (!done) return;
+      if (turnedTo === FORWARD && !hasLaterDream) turnedOver.set(true);
+      scheduleOnRN(finishTurn, turnedTo);
     }));
-  }, [finishTurn]);
+  }, [finishTurn, hasLaterDream]);
   // Should that page not come, the waiting page falls back.
   const holdAtMost = useCallback(() => {
     const timer = heldTimer.get();
@@ -519,7 +543,6 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     ));
   }, [direction, hint, hintWaits, newer, openingNow, progress, reduced, spreadOpen, tonight, turnedOver]);
 
-  const hasLaterDream = shown.newer != null;
   const hasNewer = hasLaterDream || tonight;
   const hasOlder = shown.older != null;
   const covering = coveringTurn(pageWidth);
@@ -570,8 +593,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       // Until the page that way is drawn, this one lifts only as far as it still covers it,
       // and an earlier one does not come over yet. A leaf of two facing pages covers nothing
       // beneath once lifted: it waits for that page.
-      const drawnThatWay = turnedTo === FORWARD ? !hasLaterDream || likenessesDrawn.get() : likenessesDrawn.get();
-      const reach = drawnThatWay ? 1 : turnedTo === FORWARD && !spreadOpen ? covering : 0;
+      const reach = likenessesDrawn.get() ? 1 : turnedTo === FORWARD && !spreadOpen ? covering : 0;
       // Without a page on that side, the page only lifts a little and resists.
       progress.set(available ? Math.min(reach, amount) : Math.min(0.06, amount * 0.15));
     })
@@ -611,7 +633,6 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       const turnedTo = direction.get();
       const available = turnedTo === FORWARD ? hasNewer : hasOlder;
       const flick = turnedTo === FORWARD ? event.velocityX < -700 : event.velocityX > 700;
-      const drawn = likenessesDrawn.get() || (turnedTo === FORWARD && !hasLaterDream);
       if (reduced) {
         if (available && (flick || Math.abs(event.translationX) > width * COMMIT)) scheduleOnRN(turnAtOnce, turnedTo);
         return;
@@ -620,7 +641,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       const amount = Math.max(0, caughtAt.get() + (turnedTo === FORWARD ? -event.translationX : event.translationX) / (width * 0.8));
       const turns = available && (amount > COMMIT || flick);
       // A page whose neighbour is not drawn yet waits for it rather than turn onto nothing.
-      if (turns && !drawn) {
+      if (turns && !likenessesDrawn.get()) {
         held.set(turnedTo);
         scheduleOnRN(holdAtMost);
         return;
@@ -755,30 +776,30 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
           {spread ? (
             <>
               {/* Beneath the turning leaves: the later dream's right-hand page (or tonight's), the earlier one's left-hand page. */}
-              {shown.newer ? (likenesses ? (
-                <Animated.View pointerEvents="none" style={[spreadHalf('right', spread), beneathRight]} onLayout={likenessLaidOut}>
-                  <JournalPagePreview height={pageHeight} dream={shown.newer} folio={shown.folio ? shown.folio + 1 : undefined} side="right" />
+              {laterLikeness ? (
+                <Animated.View pointerEvents="none" style={[spreadHalf('right', spread), beneathRight]}>
+                  <JournalPagePreview height={pageHeight} dream={laterLikeness} folio={drawn.folio ? drawn.folio + 1 : undefined} side="right" />
                   <Animated.View className="absolute inset-0" style={[{ backgroundColor: shadow }, beneathRightShade]} />
                 </Animated.View>
-              ) : null) : tonight ? (
+              ) : drawsTonight ? (
                 <Animated.View pointerEvents={atTonight ? 'box-none' : 'none'} style={[spreadHalf('right', spread), beneathRight]}>
                   <JournalTonightPage folio={shown.folio ? shown.folio + 1 : undefined} interactive={atTonight} onExit={onExit} />
                   <Animated.View pointerEvents="none" className="absolute inset-0" style={[{ backgroundColor: shadow }, beneathRightShade]} />
                 </Animated.View>
               ) : null}
-              {shown.older && likenesses ? (
-                <Animated.View pointerEvents="none" style={[spreadHalf('left', spread), beneathLeft]} onLayout={likenessLaidOut}>
-                  <JournalPagePreview height={pageHeight} dream={shown.older} folio={shown.folio ? shown.folio - 1 : undefined} side="left" />
+              {earlierLikeness ? (
+                <Animated.View pointerEvents="none" style={[spreadHalf('left', spread), beneathLeft]}>
+                  <JournalPagePreview height={pageHeight} dream={earlierLikeness} folio={drawn.folio ? drawn.folio - 1 : undefined} side="left" />
                   <Animated.View className="absolute inset-0" style={[{ backgroundColor: shadow }, beneathLeftShade]} />
                 </Animated.View>
               ) : null}
             </>
-          ) : shown.newer ? (likenesses ? (
-            <Animated.View pointerEvents="none" style={[pageFrame, laterPage]} onLayout={likenessLaidOut}>
-              <JournalPagePreview height={pageHeight} dream={shown.newer} folio={shown.folio ? shown.folio + 1 : undefined} />
+          ) : laterLikeness ? (
+            <Animated.View pointerEvents="none" style={[pageFrame, laterPage]}>
+              <JournalPagePreview height={pageHeight} dream={laterLikeness} folio={drawn.folio ? drawn.folio + 1 : undefined} />
               <Animated.View className="absolute inset-0" style={[{ backgroundColor: shadow }, laterShade]} />
             </Animated.View>
-          ) : null) : tonight ? (
+          ) : drawsTonight ? (
             <Animated.View pointerEvents={atTonight ? 'box-none' : 'none'} style={[pageFrame, laterPage]}>
               <JournalTonightPage folio={shown.folio ? shown.folio + 1 : undefined} interactive={atTonight} onExit={onExit} />
               <Animated.View pointerEvents="none" className="absolute inset-0" style={[{ backgroundColor: shadow }, laterShade]} />
@@ -803,12 +824,12 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
           {spread ? (
             <>
               {/* The turning leaf's other side: the later dream's left-hand page (a blank verso before tonight's), the earlier one's right-hand page. */}
-              {shown.newer ? (likenesses ? (
+              {laterLikeness ? (
                 <Animated.View pointerEvents="none" {...fadesWhole} style={[spreadHalf('left', spread), overleafLeft]}>
-                  <JournalPagePreview height={pageHeight} dream={shown.newer} folio={shown.folio ? shown.folio + 1 : undefined} side="left" />
+                  <JournalPagePreview height={pageHeight} dream={laterLikeness} folio={drawn.folio ? drawn.folio + 1 : undefined} side="left" />
                   <Animated.View className="absolute inset-0" style={[{ backgroundColor: shadow }, overleafLeftShade]} />
                 </Animated.View>
-              ) : null) : tonight ? (
+              ) : drawsTonight ? (
                 <Animated.View pointerEvents="none" {...fadesWhole} style={[spreadHalf('left', spread), overleafLeft]}>
                   <View className="flex-1" style={{ backgroundColor: paper }}>
                     <JournalPaper />
@@ -817,16 +838,16 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
                   <Animated.View className="absolute inset-0" style={[{ backgroundColor: shadow }, overleafLeftShade]} />
                 </Animated.View>
               ) : null}
-              {shown.older && likenesses ? (
+              {earlierLikeness ? (
                 <Animated.View pointerEvents="none" {...fadesWhole} style={[spreadHalf('right', spread), overleafRight]}>
-                  <JournalPagePreview height={pageHeight} dream={shown.older} folio={shown.folio ? shown.folio - 1 : undefined} side="right" />
+                  <JournalPagePreview height={pageHeight} dream={earlierLikeness} folio={drawn.folio ? drawn.folio - 1 : undefined} side="right" />
                   <Animated.View className="absolute inset-0" style={[{ backgroundColor: shadow }, overleafRightShade]} />
                 </Animated.View>
               ) : null}
             </>
-          ) : shown.older && likenesses ? (
-            <Animated.View pointerEvents="none" {...fadesWhole} style={[pageFrame, earlierPage]} onLayout={likenessLaidOut}>
-              <JournalPagePreview height={pageHeight} dream={shown.older} folio={shown.folio ? shown.folio - 1 : undefined} />
+          ) : earlierLikeness ? (
+            <Animated.View pointerEvents="none" {...fadesWhole} style={[pageFrame, earlierPage]}>
+              <JournalPagePreview height={pageHeight} dream={earlierLikeness} folio={drawn.folio ? drawn.folio - 1 : undefined} />
               <Animated.View className="absolute inset-0" style={[{ backgroundColor: shadow }, earlierShade]} />
             </Animated.View>
           ) : null}

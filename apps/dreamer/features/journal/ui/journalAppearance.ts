@@ -29,6 +29,9 @@ export function journalCoverHeight(height: number, spread: boolean) {
   return spread ? height : Math.min(height, Math.max(400, Math.round(height * 0.72)));
 }
 
+/** The paper kept beneath a painting that stands under its heading. */
+export const PLATE_FOOT = 16;
+
 /** Shared by the real page, its turning preview and the flight of the first painting. */
 export function journalPlateLayout(height: number, titleHeight: number | null, inset: number, light: boolean) {
   const title = titleHeight ?? 136;
@@ -36,9 +39,9 @@ export function journalPlateLayout(height: number, titleHeight: number | null, i
   // A short landscape window can show a shallower picture. Oversize headings
   // grow the page instead of covering the picture or the way back.
   const minimum = height < 460 ? 84 : 180;
-  const plate = Math.max(height, firstLine + title + minimum + 16);
+  const plate = Math.max(height, firstLine + title + minimum + PLATE_FOOT);
   const titleTop = light ? firstLine : plate - title;
   const pictureTop = light ? firstLine + title : 0;
-  const pictureHeight = light ? plate - pictureTop - 16 : titleTop;
+  const pictureHeight = light ? plate - pictureTop - PLATE_FOOT : titleTop;
   return { plate, titleTop, pictureTop, pictureHeight };
 }

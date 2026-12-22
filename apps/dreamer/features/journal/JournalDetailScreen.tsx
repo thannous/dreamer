@@ -17,6 +17,7 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
+import { JournalAfterStory } from '@/apps/dreamer/features/journal/ui/JournalAfterStory';
 import { JournalEditActions } from '@/apps/dreamer/features/journal/ui/JournalEditActions';
 import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
 import { BOOK_MEASURE, BookOrnament, BookProse, BookSectionMark } from '@/apps/dreamer/features/journal/ui/JournalBook';
@@ -31,7 +32,7 @@ import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalS
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
 import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import {
-  JournalPageTurner, JournalSpreadLeaf, useJournalPageLaidOut, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
+  JournalPageTurner, JournalSpreadLeaf, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
 } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
@@ -584,7 +585,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [readingActionVisible, setReadingActionVisible] = useState(false);
   const [failedCoverUri, setFailedCoverUri] = useState<string | null>(null);
   const [actionDockHeight, setActionDockHeight] = useState(100);
-  const [previewHoldsOffer, setPreviewHoldsOffer] = useState(false);
+  // Until its card is drawn it holds the offer, as it does while it loads.
+  const [previewHoldsOffer, setPreviewHoldsOffer] = useState(true);
   const [previewShowsReading, setPreviewShowsReading] = useState(false);
   const [coverIntroHeight, setCoverIntroHeight] = useState<number | null>(null);
   const viewportHeight = coverViewport.height;
@@ -825,9 +827,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [isPickingImage, setIsPickingImage] = useState(false);
   // A page being written in, or its illustration held open, is not leafed through.
   useJournalPageTurnLock(isEditing || isInteractingWithNote || isIllustrationFullscreen);
-  // A page just turned to takes over from its likeness once it has laid itself out: its
-  // heading measured and its illustration, sized to it, on screen.
-  const pageLaidOut = useJournalPageLaidOut();
   const turnedTo = useJournalPageTurnedTo();
   const pageVisible = useJournalPageVisible();
   const [coverShown, setCoverShown] = useState(false);
@@ -871,6 +870,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     },
   });
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
+  const afterStoryRef = useRef<{ draw: () => void } | null>(null);
   const resumeFromStar = useRef(Number(storyY));
   const leftPageScrollRef = useRef<ScrollViewInstance | null>(null);
   const editingStoryInputRef = useRef<TextInputInstance | null>(null);
@@ -2075,10 +2075,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     });
     return () => cancelAnimationFrame(frame);
   }, [actionDockHeight, interpretationTop, isEditing, readingContentTop, readingScrollOffset, readingStory, reducedMotion, viewportHeight]);
+  // A page just turned to takes over from its likeness once it has laid itself out: its
+  // heading measured and its illustration, sized to it, on screen.
   const pageReady = coverIntroHeight !== null && (!hasIllustratedCover || coverShown);
-  useEffect(() => {
-    if (pageReady) pageLaidOut();
-  }, [pageLaidOut, pageReady]);
   // What names the dream elsewhere: the same object for as long as it is the same dream.
   const dreamId = dream?.id;
   const dreamRemoteId = dream?.remoteId;
@@ -3393,6 +3392,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             headerScrollY.set(nativeEvent.contentOffset.y);
             readingScrollOffset.set(nativeEvent.contentOffset.y);
             updateReadingChrome(nativeEvent.contentOffset.y);
+            afterStoryRef.current?.draw();
             // The web has no end of drag or momentum: a pause in the scrolling stands for it.
             if (sealHoldsArtwork) {
               if (scrollRestRef.current) clearTimeout(scrollRestRef.current);
@@ -3400,7 +3400,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             }
           } : handleReadingScroll}
           // The reader's own scroll ends the place kept through a fold.
-          onScrollBeginDrag={() => { keptPlaceRef.current = null; resumeFromStar.current = 0; }}
+          onScrollBeginDrag={() => { keptPlaceRef.current = null; resumeFromStar.current = 0; afterStoryRef.current?.draw(); }}
           // Scrolled back to a seal still holding its illustration, the reader sees it leave.
           onScrollEndDrag={sealHoldsArtwork ? releaseArtwork : undefined}
           onMomentumScrollEnd={sealHoldsArtwork ? releaseArtwork : undefined}
@@ -3438,6 +3438,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             }}>
             {captureSealFirst ? sealSection : null}
             {storyBlock}
+            <JournalAfterStory ref={afterStoryRef} height={viewportHeight} pageReady={pageReady}
+              atOnce={isEditing || isSavedArrival || readingInFlight
+                || Boolean(storyY || savedParam || recallParam || autoAnalyzeParam || shareParam)}>
             <View><StaleAnalysisBanner visible={isAnalysisStale && !isEditing} /></View>
             {showReading ? (
               <View onLayout={({ nativeEvent }) => { readingZoneTopRef.current = nativeEvent.layout.y; }}>
@@ -3577,6 +3580,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               ) : null}
               <JournalFolio folio={folio} className="mt-8" turns="dream" />
             </View>}
+            </JournalAfterStory>
             </View>
         </ReadingScrollView>
         </View>

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
-import React, { useMemo, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Platform, StyleSheet, Text, View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
@@ -34,11 +34,19 @@ import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
 import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
+/** How far down its page a likeness is drawn: its story, what comes next to it, then everything. */
+const STORY = 0;
+const NEXT = 1;
+const WHOLE = 2;
+/** The space left under what is drawn, into which the next block may come up. */
+const TRAILING_SPACE = 40;
+
 /**
  * Another dream's page as it lies in the journal, drawn so it can be turned to: the top of
  * its dream page as that page sets it, at the same sizes and places (its running head, its
  * name and date, painting or seal, then the story and any reading). It runs none of
  * the page's work and offers none of its controls. A spread can show just one leaf.
+ * What the page's foot cuts off is not drawn: the story alone fills most pages.
  */
 export function JournalPagePreview({ dream, folio, height, side }: {
   dream: DreamAnalysis;
@@ -57,6 +65,17 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   const media = useDreamMedia(dream);
   const coverPlaceholder = useDreamCoverPlaceholder(dream);
   const [introHeight, setIntroHeight] = useState<number | null>(null);
+  const bodyRef = useRef<ViewInstance | null>(null);
+  const [filled, setFilled] = useState({ id: dream.id, depth: STORY });
+  const depth = filled.id === dream.id ? filled.depth : STORY;
+  // A story that leaves room is followed, before the page is seen, by what comes after it.
+  // Read again when the text is set anew: another width or text size, a font that came late.
+  const fill = () => {
+    const body = bodyRef.current;
+    if (!body || depth === WHOLE || body.offsetTop + body.offsetHeight - TRAILING_SPACE >= height) return;
+    setFilled({ id: dream.id, depth: depth + 1 });
+  };
+  useLayoutEffect(fill);
 
   // The dream page's own measures.
   const { compact: compactTextScale, title: titleTextScale } = sealTextScales(window.fontScale);
@@ -71,6 +90,8 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   // rests undrifted, enlarged as the page's own painting is for its tilt.
   const hasPainting = Boolean(dream.imageUrl?.trim()) && !(media.error && !media.imageUrl);
   const cover = hasPainting ? getDreamOriginalImageSource(dream, media) : null;
+  // The page drawn here changes with each turn: another dream's painting never waits on it.
+  const recyclingKey = String(dream.id);
   // Two facing pages hold their plate still: it does not drift with the reading beside it.
   const coverHeight = journalCoverHeight(height, Boolean(spread));
   const coverTravel = spread ? 0 : Math.round(coverHeight * 0.06);
@@ -96,18 +117,8 @@ export function JournalPagePreview({ dream, folio, height, side }: {
     </View>
   );
 
-  // Match the reading order and sizes on the live page during a page turn.
-  const body = (
+  const foot = (
     <>
-      <View className="mt-2 mb-5">
-        <View className="px-2">
-          <BookSectionMark label={t('journal.original_transcript')} scale={compactTextScale} className="mb-5" />
-          <BookProse text={dream.transcript} />
-        </View>
-      </View>
-
-      {showReading ? <DreamAnalysisContent dream={dream} seal={seal} /> : <JournalReadingLayout seal={seal} />}
-
       <BookOrnament className="mt-3 mb-4" />
       <View className="mb-1 flex-row flex-wrap items-center justify-center">
         <View className="min-h-[44px] flex-row items-center justify-center gap-2 px-4">
@@ -133,15 +144,31 @@ export function JournalPagePreview({ dream, folio, height, side }: {
       <JournalFolio folio={folio} className="mt-8" />
     </>
   );
+
+  // Match the reading order and sizes on the live page during a page turn.
+  const body = (
+    <>
+      <View className="mt-2 mb-5">
+        <View className="px-2">
+          <BookSectionMark label={t('journal.original_transcript')} scale={compactTextScale} className="mb-5" />
+          <BookProse text={dream.transcript} />
+        </View>
+      </View>
+
+      {depth === STORY ? null : showReading ? <DreamAnalysisContent dream={dream} seal={seal} textOnly={depth === NEXT} />
+        : <JournalReadingLayout seal={seal} />}
+      {depth === WHOLE ? foot : null}
+    </>
+  );
   const plate = (
     <JournalCoverPlate height={coverHeight} titleHeight={introHeight} head={head} sealTheme={dream.theme}
       picture={hasPainting ? (
         <View style={{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }}>
           <PaintingAtRest>
             {coverPlaceholder && (coverPlaceholder.cacheKey ?? coverPlaceholder.uri) !== (cover?.cacheKey ?? cover?.uri) ? (
-              <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
+              <Image source={coverPlaceholder} recyclingKey={recyclingKey} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
             ) : null}
-            {cover ? <Image source={cover} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" /> : null}
+            {cover ? <Image source={cover} recyclingKey={recyclingKey} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" /> : null}
           </PaintingAtRest>
         </View>
       ) : null}>
@@ -164,7 +191,7 @@ export function JournalPagePreview({ dream, folio, height, side }: {
         <View style={{ marginBottom: RUNNING_HEAD_GAP }}>
           <JournalRunningHead arrow={false} label={t('nav.sidebar_tagline')} />
         </View>
-        <View className="w-full self-center px-4 pb-6" style={{ maxWidth: BOOK_MEASURE, paddingLeft: SPREAD_GUTTER }}>
+        <View ref={bodyRef} onLayout={fill} className="w-full self-center px-4 pb-6" style={{ maxWidth: BOOK_MEASURE, paddingLeft: SPREAD_GUTTER }}>
           {body}
         </View>
       </View>
@@ -194,7 +221,7 @@ export function JournalPagePreview({ dream, folio, height, side }: {
         accessibilityElementsHidden {...(Platform.OS === 'web' ? { 'aria-hidden': true, inert: true } : {})}>
         <JournalPaper />
         {plate}
-        <View className="w-full self-center px-4" style={{ maxWidth: BOOK_MEASURE }}>{body}</View>
+        <View ref={bodyRef} onLayout={fill} className="w-full self-center px-4" style={{ maxWidth: BOOK_MEASURE }}>{body}</View>
         <JournalPageEdges />
       </View>
     </DecorativeCopy>

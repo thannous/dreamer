@@ -9,7 +9,7 @@ import { JournalCardSeal } from './JournalCardSeal';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { journalAppearance, journalPlateLayout, journalStatusBarOpacity } from './journalAppearance';
+import { journalAppearance, journalPlateLayout, journalStatusBarOpacity, PLATE_FOOT } from './journalAppearance';
 import { JournalPaintingEdge } from './JournalPaintingEdge';
 
 /** One fade, fixed over the reading or drawn at rest on the turning page. */
@@ -54,10 +54,12 @@ export function JournalCoverPlate({ height, titleHeight, picture, sealTheme, hea
 
   const sealInset = ink.light ? 0 : headTop + RUNNING_HEAD_HEIGHT + RUNNING_HEAD_GAP;
 
+  // The painting takes the room the heading leaves, above it or beneath: both stand in their place
+  // from the first frame, before the heading has been measured.
   return (
-    <View testID={testID} className="relative overflow-hidden" style={{ height: layout.plate, backgroundColor: ink.paper }}>
-      <View className="absolute left-0 right-0 overflow-hidden"
-        style={{ top: layout.pictureTop, height: layout.pictureHeight }}>
+    <View testID={testID} className="relative overflow-hidden"
+      style={{ height: layout.plate, backgroundColor: ink.paper, flexDirection: ink.light ? 'column-reverse' : 'column' }}>
+      <View className="flex-1 overflow-hidden" style={{ marginBottom: ink.light ? PLATE_FOOT : 0 }}>
         {picture ? <>
           {picture}
           <JournalPaintingEdge paper={ink.paper} wash={ink.light} bottom={Math.min(146, layout.pictureHeight * 0.38)} />
@@ -72,7 +74,7 @@ export function JournalCoverPlate({ height, titleHeight, picture, sealTheme, hea
         <JournalStatusBar inset={insets.top} paper={ink.paper} picture={layout} />
       ) : null}
       <View pointerEvents="box-none" className="absolute left-0 right-0" style={{ top: headTop }}>{head}</View>
-      <View pointerEvents="box-none" className="absolute left-0 right-0 px-4" style={{ top: layout.titleTop }}>
+      <View pointerEvents="box-none" className="px-4" style={{ marginTop: ink.light ? layout.titleTop : 0 }}>
         {children}
       </View>
     </View>
