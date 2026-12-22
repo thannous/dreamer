@@ -534,7 +534,7 @@ export const useDreamJournal = () => {
     (
       operation: DreamMutation['operation'],
       dream: DreamAnalysis,
-      extras?: { tombstone?: DreamAnalysis; remoteId?: number; dreamId?: number; before?: DreamMutation['before'] }
+      extras?: { tombstone?: DreamAnalysis; remoteId?: number; dreamId?: number; before?: DreamMutation['before']; clientRequestId?: string }
     ): DreamMutation =>
       createDreamMutation({
         id: generateMutationId(),
@@ -542,10 +542,8 @@ export const useDreamJournal = () => {
         entityType: 'dream',
         entityKey: buildDreamMutationEntityKey(dream),
         operation,
-        clientRequestId:
-          operation === 'create'
-            ? dream.clientRequestId ?? generateUUID()
-            : generateUUID(),
+        clientRequestId: extras?.clientRequestId ??
+          (operation === 'create' ? dream.clientRequestId : undefined) ?? generateUUID(),
         baseRevision: dream.revisionId,
         clientUpdatedAt: dream.clientUpdatedAt ?? Date.now(),
         payload: {
@@ -778,9 +776,9 @@ export const useDreamJournal = () => {
           return;
         }
 
-        const queueAndPersist = async (pendingVersion: DreamAnalysis) => {
+        const queueAndPersist = async (pendingVersion: DreamAnalysis, clientRequestId?: string) => {
           await queueOfflineOperation(
-            buildQueuedMutation('update', pendingVersion, { before: valuesBeforeEdit(baseDream, normalizedRequestedDream) }),
+            buildQueuedMutation('update', pendingVersion, { before: valuesBeforeEdit(baseDream, normalizedRequestedDream), clientRequestId }),
             (prev) => applyCandidate(prev, normalizeDreamImages(pendingVersion))
           );
         };
@@ -827,10 +825,11 @@ export const useDreamJournal = () => {
         }
 
         for (let attempt = 0; attempt < 2; attempt += 1) {
+          const clientRequestId = generateUUID();
           try {
             // If Storage cannot take a newly attached picture, this throws and the
             // edit is queued below with its local file instead of being saved without it.
-            const saved = await updateDreamInSupabase({ ...candidate, remoteId }, { keepLocalImageOnUploadFailure: true });
+            const saved = await updateDreamInSupabase({ ...candidate, remoteId }, { keepLocalImageOnUploadFailure: true, clientRequestId });
             const merged = mergeServerDreamWithLocalState(saved, candidate);
             await persistRemoteDreams((prev) => applyCandidate(prev, merged));
             return;
@@ -864,9 +863,11 @@ export const useDreamJournal = () => {
               throw quotaError;
             }
             logger.warn('Falling back to offline dream update', error);
-            // The direct online write can already have advanced the server revision
-            // while its old schema omitted notes. Queue the same local writing against
-            // that acknowledged revision, with buildQueuedMutation's fresh receipt.
+            // The server may have made this change and only its answer be lost: the queue asks with
+            // the same request, so that a change undone elsewhere since is not made again.
+            // The direct online write can also have advanced the server revision while its old
+            // schema omitted notes. Queue the same local writing against that acknowledged
+            // revision, with buildQueuedMutation's fresh receipt.
             const incompleteAck = error instanceof IncompleteJournalAckError && error.identity.remoteId === remoteId
               ? error.identity : undefined;
             const pendingVersion = setDreamSyncState({ ...candidate, remoteId,
@@ -875,7 +876,7 @@ export const useDreamJournal = () => {
               lastSyncError: undefined,
               conflictRemoteDream: undefined,
             });
-            await queueAndPersist(pendingVersion);
+            await queueAndPersist(pendingVersion, incompleteAck ? undefined : clientRequestId);
             return;
           }
         }

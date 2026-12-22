@@ -1290,7 +1290,7 @@ describe('useDreamJournal', () => {
 
       expect(mockUpdateDreamInSupabase).toHaveBeenCalledWith(
         expect.objectContaining({ title: 'Updated', remoteId: 101 }),
-        { keepLocalImageOnUploadFailure: true }
+        expect.objectContaining({ keepLocalImageOnUploadFailure: true })
       );
     });
 
@@ -1357,7 +1357,7 @@ describe('useDreamJournal', () => {
           remoteId: 101,
           revisionId: 'revision-1',
         }),
-        { keepLocalImageOnUploadFailure: true }
+        expect.objectContaining({ keepLocalImageOnUploadFailure: true })
       );
       expect(mockSavePendingDreamMutations).not.toHaveBeenCalled();
     });
@@ -1392,6 +1392,11 @@ describe('useDreamJournal', () => {
           payload: { dream: expect.objectContaining({ personalNotes, remoteId: 101 }) } }),
       ]), 'user:user-1');
       expect(result.current.dreams[0].personalNotes).toEqual(personalNotes);
+      // The server may have made the change whose answer was lost: only the same request tells.
+      const [queued] = mockSavePendingDreamMutations.mock.calls[0][0] as DreamMutation[];
+      const { clientRequestId } = mockUpdateDreamInSupabase.mock.calls[0][1];
+      expect(clientRequestId).toEqual(expect.any(String));
+      expect(queued.clientRequestId === clientRequestId).toBe(!incomplete);
     });
 
     it('queues update when Supabase update fails', async () => {
@@ -2289,7 +2294,7 @@ describe('useDreamJournal', () => {
     await act(async () => { await expect(result.current.deleteDream(900)).rejects.toThrow('ambiguous'); });
     expect(mockDeleteDreamFromSupabase).not.toHaveBeenCalled();
     await act(async () => { await result.current.toggleFavorite(second); });
-    expect(mockUpdateDreamInSupabase).toHaveBeenCalledWith(expect.objectContaining({ remoteId: 1901 }), { keepLocalImageOnUploadFailure: true });
+    expect(mockUpdateDreamInSupabase).toHaveBeenCalledWith(expect.objectContaining({ remoteId: 1901 }), expect.objectContaining({ keepLocalImageOnUploadFailure: true }));
     expect(result.current.dreams.find((dream: DreamAnalysis) => dream.remoteId === 1900)?.isFavorite).toBe(false);
     expect(result.current.dreams).toHaveLength(2);
     await act(async () => { await result.current.deleteDream(second); });
@@ -2313,7 +2318,7 @@ describe('useDreamJournal', () => {
 
       expect(mockUpdateDreamInSupabase).toHaveBeenCalledWith(
         expect.objectContaining({ isFavorite: true, remoteId: 101 }),
-        { keepLocalImageOnUploadFailure: true }
+        expect.objectContaining({ keepLocalImageOnUploadFailure: true })
       );
       expect(result.current.dreams[0].isFavorite).toBe(true);
     });
