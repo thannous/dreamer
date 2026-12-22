@@ -453,6 +453,8 @@ export const PARCOURS_WHEN = [
   'tools/e2e/tests/bugbash/', 'verify-local.config.mjs',
   // The installed packages: an update runs every web journey (DEPENDENCIES in zones.mjs).
   'package-lock.json', 'patches/', 'tools/e2e/package-lock.json',
+  // The one server file the web app loads (zone reflexion).
+  'supabase/functions/api/lib/selfHarmSupport.ts',
   ...APP_DOCUMENTS,
 ];
 

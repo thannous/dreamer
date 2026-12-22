@@ -42,7 +42,7 @@ export function sentToDecisionModel(file) {
 /**
  * The installed packages. An update reaches any screen and names no zone, so it
  * runs every web journey of the apps it serves, with or without the decision
- * model (#700 and #1025 broke screens their own PR never opened). Meditation
+ * model (#700 broke a journey its own PR never ran, see #702). Meditation
  * installs its own packages, in its own zone.
  * @type {Readonly<Record<string, readonly Product[]>>}
  */
@@ -244,6 +244,8 @@ export const ZONES = [
       // The model client and the analysis it writes.
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
+      // The help reply the mock chat shares with the server.
+      'supabase/functions/api/lib/selfHarmSupport.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-chat-category.web.e2e.ts',
@@ -451,13 +453,21 @@ export function isDreamerAppPath(file) {
 }
 
 /**
- * The changed files that can alter a Dreamer screen without any Dreamer zone
- * naming them: the zones say nothing of what they touch.
+ * Folders no web journey of Dreamer or Lucid loads: the site, Meditation, the
+ * servers, the native projects, the tooling and the store files. The journeys
+ * themselves are chosen by their own rule (journeysOfChange).
+ */
+const OUTSIDE_WEB_APPS = /^(?:apps\/(?:meditation|site)|docs-src|marketing|data\/symbol-lots|scripts(?!\/metro-)|supabase|tests|plugins|app-intents|fastlane|release|tools\/(?:dev-local|expo-agent|prototypes)|tools\/e2e\/tests|\.[^/]+)\//;
+
+/**
+ * The changed files the zones say nothing of, although a Dreamer or Lucid
+ * screen may load them. A path this list does not know stays in it.
  * @param {readonly string[]} files
  */
 export function unzonedFiles(files) {
-  return files.filter(file => (isDreamerAppPath(file) || isSmokeStackPath(file))
-    && !zonesForFiles([file]).some(zone => zone.product === 'dreamer'));
+  return files.filter(file => !OUTSIDE_WEB_APPS.test(file) && !isUnitTestPath(file) && !isDocumentPath(file)
+    // Lucid runs on shared Dreamer code: only a Dreamer zone speaks for the Dreamer screens that use it.
+    && !zonesForFiles([file]).some(zone => zone.product === 'dreamer' || !isDreamerAppPath(file)));
 }
 
 /** @param {string} file */

@@ -137,7 +137,7 @@ test('a diff too long for the model: the zones decide, and the model reads only 
     assert.match(states[0], /BottomSheet/);
     assert.doesNotMatch(states[0], /DreamerBackground/);
     assert.deepEqual(Object.keys(mixed.exclude), ['tests/billing.web.e2e.ts::billing opens the paywall']);
-    assert.match(mixed.note, /^diff trop long, modele consulte sur ses 1 fichiers sans zone/);
+    assert.match(mixed.note, /^diff trop long, fichiers hors zone lus par le modele : 1/);
     // `e2e run` after `e2e list` selects the same journeys, without another call.
     const again = await decisionVerdict(tests, changed([zoned, unzoned]), { load });
     assert.deepEqual(again.exclude, mixed.exclude);
@@ -148,6 +148,7 @@ test('a diff too long for the model: the zones decide, and the model reads only 
     git(root, 'commit', '-qam', 'longer change');
     const unknown = await decisionVerdict(tests, changed([zoned, unzoned]), { load });
     assert.deepEqual(unknown.exclude, {});
+    assert.equal(unknown.note, 'diff trop long, comme ses 1 fichiers hors zone : tout est rejoue');
     assert.equal(calls.length, 1);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

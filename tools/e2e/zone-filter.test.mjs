@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -11,7 +11,7 @@ import { qualifyingSdkEnvironment } from './qualification.mjs';
 // The test ID check joins this file, which verify:pr already runs whenever app code
 // changes, instead of a new check or package.json script.
 import './test-ids.test.mjs';
-import { DEPENDENCIES, RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, updatedProducts, widenWithDecision, zonesForFiles } from './zones.mjs';
+import { DEPENDENCIES, RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, unzonedFiles, updatedProducts, widenWithDecision, zonesForFiles } from './zones.mjs';
 
 const billing = { id: 'billing', tags: ['zone-paiement', 'historical-parity'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
 const billingSmoke = { id: 'billing-smoke', tags: ['smoke', 'zone-paiement'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
@@ -244,6 +244,30 @@ test('a package update keeps every journey of the apps it serves, and the touche
   assert.equal(parcoursExclude(all, ['tools/e2e/package-lock.json']).exclude.meditation, undefined);
   assert.deepEqual(updatedProducts(['package.json', 'patches.md', 'apps/site/package-lock.json']), []);
   for (const path of Object.keys(DEPENDENCIES)) assert.ok(existsSync(fileURLToPath(new URL(`../../${path}`, import.meta.url))), path);
+});
+
+test('the files no zone names are those a web screen may load, the unknown ones included', () => {
+  const unzoned = [
+    'data/app/dream-symbols.json', 'index.ts', 'shared/i18n/locales/fr.ts', 'metro.config.js', 'scripts/metro-native-stubs.js',
+    // Lucid has a zone for it, the Dreamer screens that use it have none.
+    'shared/ui/BottomSheet.tsx', 'tools/e2e/lucid-web-fixtures.ts', 'a-new-folder/screen.tsx',
+  ];
+  const known = [
+    'app/journal/[id].tsx', 'apps/lucid/core/theme.ts', 'shared/ui/__tests__/BottomSheet.test.tsx', 'shared/README.md',
+    'supabase/migrations/1.sql', 'docs-src/site.css', 'scripts/verify-local.mjs', 'apps/site/page.js', 'apps/meditation/App.tsx',
+    'tools/e2e/tests/dreamer-billing.web.e2e.ts', '.eas/workflows/build.yml', 'data/symbol-lots/lot.json',
+  ];
+  assert.deepEqual(unzonedFiles([...unzoned, ...known]), unzoned);
+});
+
+test('an app file loads nothing from the folders set aside as outside the web apps, unless a zone names it', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  const loaded = execFileSync('git', ['grep', '-hoE', "['\"]@/[^'\"]+['\"]", '--', 'app', 'shared', 'apps/dreamer', 'apps/lucid', 'index.ts',
+    ':!*.test.*', ':!*__tests__*'], { cwd: root, encoding: 'utf8' }).trim().split('\n').map(found => found.slice(3, -1));
+  const files = [...new Set(loaded)].flatMap(path => ['', '.ts', '.tsx', '.js', '/index.ts'].map(end => path + end))
+    .filter(file => existsSync(join(root, file)) && !statSync(join(root, file)).isDirectory());
+  assert.ok(files.includes('supabase/functions/api/lib/selfHarmSupport.ts'));
+  assert.deepEqual(files.filter(file => zonesForFiles([file]).length === 0 && !unzonedFiles([file]).includes(file)), []);
 });
 
 test('the painted titles select the contrast journey', () => {

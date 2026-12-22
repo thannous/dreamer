@@ -72,11 +72,14 @@ async function judge(decision, asked, context, files) {
   if (!DIFF_TOO_LONG.test(verdict.note ?? '')) return verdict;
   const unzoned = unzonedFiles(files);
   if (unzoned.length === 0) {
-    return { exclude: Object.fromEntries(asked.map(test => [test.id, 'diff trop long, tous ses fichiers ont une zone'])),
+    return { exclude: Object.fromEntries(asked.map(test => [test.id, 'diff trop long, aucun fichier hors zone'])),
       note: 'diff trop long pour le modele, zones seules' };
   }
   const rest = await about(unzoned);
-  return { ...rest, note: [`diff trop long, modele consulte sur ses ${unzoned.length} fichiers sans zone`, rest.note].filter(Boolean).join(', ') };
+  const why = DIFF_TOO_LONG.test(rest.note ?? '')
+    ? `diff trop long, comme ses ${unzoned.length} fichiers hors zone : tout est rejoue`
+    : ['diff trop long', `fichiers hors zone lus par le modele : ${unzoned.length}`, rest.note].filter(Boolean).join(', ');
+  return { ...rest, note: why };
 }
 
 async function loadDecisionFilter() {
