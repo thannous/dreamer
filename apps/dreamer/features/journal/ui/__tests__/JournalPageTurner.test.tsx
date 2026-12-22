@@ -175,6 +175,27 @@ describe('JournalPageTurner', () => {
     expect(likenesses()).toEqual(['third', 'first']);
   });
 
+  // iOS reports no travel before the hand lifts, Android one of nothing.
+  it.each([
+    { way: 'back', velocityX: 900, to: 'second', reported: false },
+    { way: 'back', velocityX: 900, to: 'second', reported: true },
+    { way: 'on', velocityX: -900, to: 'fourth', reported: false },
+    { way: 'on', velocityX: -900, to: 'fourth', reported: true },
+  ])('turns $way on a flick too short for the page to follow, and can be turned again (reported: $reported)', ({ velocityX, to, reported }: { velocityX: number; to: string; reported: boolean }) => {
+    render(<Journal opensOn={3} />);
+    act(() => {
+      mockPan.onBegin();
+      mockPan.onStart();
+      if (reported) mockPan.onUpdate({ translationX: 0, velocityX });
+      mockPan.onEnd({ translationX: 0, velocityX });
+      mockPan.onFinalize();
+    });
+    expect(onTurn.mock.calls.map(([dream]) => dream.title)).toEqual([to]);
+    pass(200);
+    act(() => swipe(velocityX > 0 ? ON : BACK));
+    expect(onTurn).toHaveBeenLastCalledWith(JOURNAL[2]);
+  });
+
   it('follows its neighbours when a dream is deleted or arrives', () => {
     const view = render(<Journal opensOn={4} />);
     view.rerender(<Journal opensOn={4} dreams={JOURNAL.filter((dream) => dream.id !== 3)} />);

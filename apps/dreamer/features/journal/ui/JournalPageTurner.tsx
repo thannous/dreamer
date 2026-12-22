@@ -100,9 +100,11 @@ function letFall(hintWaits: SharedValue<boolean>, direction: SharedValue<number>
 }
 
 /** The page turned to is in front: the turn is over. */
-function endTurn(turn: Record<'phase' | 'direction' | 'progress' | 'settle', SharedValue<number>>, likenessesDrawn: SharedValue<boolean>) {
+function endTurn(turn: Record<'phase' | 'direction' | 'progress' | 'settle', SharedValue<number>>,
+  fading: SharedValue<boolean>, likenessesDrawn: SharedValue<boolean>) {
   'worklet';
   likenessesDrawn.set(false);
+  fading.set(false);
   turn.phase.set(IDLE);
   turn.direction.set(0);
   turn.progress.set(0);
@@ -388,6 +390,8 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   const pageScroll = useHeaderScrollY();
   // A finger is on the page: what comes in meanwhile does so at once (see the pan's `onBegin`).
   const touched = useSharedValue(false);
+  // The page turned to is fading in: said from the start, when `settle` has not moved yet.
+  const fading = useSharedValue(false);
   const openPage = useCallback(() => {
     if (!openingNow.get()) return;
     openingNow.set(false);
@@ -447,13 +451,14 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       const duration = touched.get() || Math.abs(pageScroll.get()) >= SCROLLED ? 0 : SETTLE_MS;
       // Two facing pages turned either way show the pages turned to as likenesses over which the
       // dream page, set back flat but unseen, fades in, as a single page turned forward does.
+      fading.set(true);
       settle.set(withTiming(spreadOpen || turnedTo === FORWARD ? 1 : 0, { duration, easing: EASING.out }, (done) => {
         if (!done) return;
-        endTurn({ phase, direction, progress, settle }, likenessesDrawn);
+        endTurn({ phase, direction, progress, settle }, fading, likenessesDrawn);
         scheduleOnRN(settled);
       }));
     });
-  }, [awaitTimer, awaiting, direction, likenessesDrawn, pageScroll, phase, progress, settle, settled, spreadOpen, touched]);
+  }, [awaitTimer, awaiting, direction, fading, likenessesDrawn, pageScroll, phase, progress, settle, settled, spreadOpen, touched]);
 
   // The page is in front at once, its likeness gone. A page turned to is waited for until it has
   // laid itself out: until then the page touched may still be the one turned over.
@@ -466,10 +471,10 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       scheduleOnRN(opened);
     }
     if (phase.get() !== IDLE && awaiting.get() === 0) {
-      endTurn({ phase, direction, progress, settle }, likenessesDrawn);
+      endTurn({ phase, direction, progress, settle }, fading, likenessesDrawn);
       scheduleOnRN(settled);
     }
-  }, [awaiting, direction, hintWaits, likenessShown, likenessesDrawn, opened, openingNow, phase, progress, settle, settled]);
+  }, [awaiting, direction, fading, hintWaits, likenessShown, likenessesDrawn, opened, openingNow, phase, progress, settle, settled]);
   // Scrolled, it is so from that very frame: this runs where the scroll does, however busy the
   // page still is laying itself out.
   useAnimatedReaction(() => Math.abs(pageScroll.get()) >= SCROLLED, (scrolled, before) => {
@@ -625,8 +630,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       // Touched while its likeness fades, the page is in front before it can be scrolled. A layout
       // React puts on screen brings back, for a frame, the opacities it read as it began: read in the
       // middle of a fade, a page scrolled since would show at two heights.
-      const at = phase.get();
-      if (at === IDLE ? !openingNow.get() : at === SETTLING_FORWARD ? settle.get() > 0 : settle.get() < 1) comeInFront();
+      if (phase.get() === IDLE ? !openingNow.get() : fading.get()) comeInFront();
     })
     .onStart(() => {
       caughtAt.set(0);
@@ -700,6 +704,10 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
         }));
         return;
       }
+      // Let go before the page had followed it, a short flick turns the page the way it went.
+      if (direction.get() === 0) {
+        direction.set((Math.abs(event.translationX) < 2 ? event.velocityX : event.translationX) < 0 ? FORWARD : BACKWARD);
+      }
       const turnedTo = direction.get();
       const available = turnedTo === FORWARD ? pageAfter : pageBefore;
       const flick = turnedTo === FORWARD ? event.velocityX < -700 : event.velocityX > 700;
@@ -741,9 +749,9 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       }
     })
     .onFinalize(() => { touched.set(false); }),
-  [caughtAt, comeInFront, covering, direction, dreamAfter, drawLikenesses, fallingBack, finishTurn, held, hintWaits, holdAtMost,
-    leaveTonight, likenessesDrawn, locked, openingNow, pageAfter, pageBefore, phase, progress, reduced, settle, spreadOpen, touched,
-    turnAtOnce, turnedOver, width]);
+  [caughtAt, comeInFront, covering, direction, dreamAfter, drawLikenesses, fading, fallingBack, finishTurn, held, hintWaits, holdAtMost,
+    leaveTonight, likenessesDrawn, locked, openingNow, pageAfter, pageBefore, phase, progress, reduced, spreadOpen, touched, turnAtOnce,
+    turnedOver, width]);
 
   // The page turning over: it lifts from the binding, darkening as it stands on edge. Once
   // turned forward it is set back flat, unseen, and the page turned to fades in there.
