@@ -142,6 +142,9 @@ export async function readSurfaces(names?: string[]) {
   // the surface as ready before those clones have pixels. Decode every active
   // copy before sampling all surfaces together. A broken image must still fail.
   await Promise.all(selected.flatMap(({ copies }) => copies.flat().map(image => image.decode())));
+  const failed = (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+    .filter(entry => entry.name.startsWith(location.origin) && (entry.responseStatus === 0 || entry.responseStatus >= 400))
+    .map(entry => `${entry.responseStatus} ${entry.name.slice(location.origin.length)}`);
   return selected.map(({ node, layers, copies }) => {
     // The texture's visible pixels: as rendered now (its motion included), cut to every box that clips
     // it up to the surface (its layer, the stage on the painted frame, the frame of a thumbnail), and on
@@ -186,6 +189,7 @@ export async function readSurfaces(names?: string[]) {
       living: node.dataset.living ?? null,
       state: node.dataset.livingMotionState ?? null,
       reasons: (node.dataset.livingMotionReasons ?? '').split(' ').filter(Boolean),
+      failed,
       channels: layers.map(layer => layer.dataset.livingChannel ?? ''),
       animationStates: node.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSAnimation).map(animation => animation.playState),
       textures: layers.map(layer => layer.querySelector<HTMLImageElement>('img.slp-t')?.currentSrc.replace(/^.*\//, '') ?? ''),
@@ -267,7 +271,12 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
     start = await browser.evaluate(readSurfaces, names);
     return names.map(name => {
       const surface = surfaceNamed(start, name);
-      return surface && [surface.living, surface.state, surface.decoded];
+      if (!surface) return undefined;
+      const seen = [surface.living, surface.state, surface.decoded];
+      // A painting still waiting says why it is paused, which textures it holds and what the
+      // page could not load, so a timeout seen only on a busy machine explains itself (#1000).
+      return surface.living === 'ready' && surface.state === 'running' && surface.decoded ? seen
+        : [...seen, { reasons: surface.reasons, textures: surface.textures, failed: surface.failed }];
     });
   }, { intervals: paintIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running', true]));
   for (const name of names) {
@@ -721,7 +730,10 @@ async function readPackContent({ paths, guided }: { paths: string[]; guided: typ
 
 export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
   const sample = async (label: string) => { if (SAMPLE_PACKS.has(page.id)) await app.screenshot(label); };
-  const moving = (name: string) => expectMovingPaintings(browser, page.id, [name]);
+  // Decoding these large paintings takes 2 s on a free machine and over 20 s on a saturated one,
+  // against a default limit of 30 s: this checks that they move, not how fast they start (#1000).
+  const allMoving = (names: string[]) => expectMovingPaintings(browser, page.id, names, 60_000);
+  const moving = (name: string) => allMoving([name]);
   const french = '/fr/symboles/' + page.slug + '.html';
   await browser.setViewport({ width: 2560, height: 1440 });
   await app.open(french);
@@ -758,7 +770,7 @@ export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, b
     });
   }, thumbnails);
   expect(visible, page.id).toEqual(thumbnails.map(() => true));
-  await expectMovingPaintings(browser, page.id, thumbnails);
+  await allMoving(thumbnails);
   expectSixScene(await browser.evaluate(readSixScene), choices[0]);
   const ids = await browser.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.choix'), node => node.dataset.scene!));
   for (const scene of [...ids.slice(1), ids[0]]) {
@@ -770,7 +782,7 @@ export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, b
     document.querySelector('.associes-liens')!.scrollIntoView({ block: 'center', behavior: 'instant' });
     return Array.from(document.querySelectorAll<HTMLElement>('.associes-liens .mini'), element => element.dataset.livingSurface!);
   });
-  await expectMovingPaintings(browser, page.id, related);
+  await allMoving(related);
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await expectReducedSurfaces(browser);
 
@@ -796,7 +808,7 @@ export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, b
     const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
     return title.top >= Math.max(0, ...covers) && title.bottom <= innerHeight && Boolean(hit?.closest('#atlas-scenes-title'));
   }), { timeout: 15_000, intervals: paintIntervals }).toBe(true);
-  await expectMovingPaintings(browser, page.id, thumbnails);
+  await allMoving(thumbnails);
   await sample('pack-' + page.id + '-390-scenes');
 
   // The actual mobile visit owns a bounded batch of six-document reads.
