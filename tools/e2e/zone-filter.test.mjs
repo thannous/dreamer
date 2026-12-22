@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { decisionVerdict } from './decision-verdict.mjs';
@@ -249,6 +249,7 @@ test('a package update keeps every journey of the apps it serves, and the touche
 test('the files no zone names are those a web screen may load, the unknown ones included', () => {
   const unzoned = [
     'data/app/dream-symbols.json', 'index.ts', 'shared/i18n/locales/fr.ts', 'metro.config.js', 'scripts/metro-native-stubs.js',
+    'docs-src/static/img/dreams/ocean.webp',
     // Lucid has a zone for it, the Dreamer screens that use it have none.
     'shared/ui/BottomSheet.tsx', 'tools/e2e/lucid-web-fixtures.ts', 'a-new-folder/screen.tsx',
   ];
@@ -262,11 +263,16 @@ test('the files no zone names are those a web screen may load, the unknown ones 
 
 test('an app file loads nothing from the folders set aside as outside the web apps, unless a zone names it', () => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
-  const loaded = execFileSync('git', ['grep', '-hoE', "['\"]@/[^'\"]+['\"]", '--', 'app', 'shared', 'apps/dreamer', 'apps/lucid', 'index.ts',
-    ':!*.test.*', ':!*__tests__*'], { cwd: root, encoding: 'utf8' }).trim().split('\n').map(found => found.slice(3, -1));
+  // Imports and required images, by alias or by relative path.
+  const loaded = execFileSync('git', ['grep', '-oE', "['\"](@|\\.\\.?)/[^'\"]+['\"]", '--', 'app', 'shared', 'apps/dreamer', 'apps/lucid', 'index.ts',
+    ':!*.test.*', ':!*__tests__*'], { cwd: root, encoding: 'utf8' }).trim().split('\n').map(line => {
+    const [from, found] = line.split(/:(?=['"])/);
+    const path = found.slice(1, -1);
+    return path.startsWith('@/') ? path.slice(2) : posix.join(posix.dirname(from), path);
+  });
   const files = [...new Set(loaded)].flatMap(path => ['', '.ts', '.tsx', '.js', '/index.ts'].map(end => path + end))
     .filter(file => existsSync(join(root, file)) && !statSync(join(root, file)).isDirectory());
-  assert.ok(files.includes('supabase/functions/api/lib/selfHarmSupport.ts'));
+  for (const file of ['supabase/functions/api/lib/selfHarmSupport.ts', 'docs-src/static/img/starmap/door-160w.webp']) assert.ok(files.includes(file), file);
   assert.deepEqual(files.filter(file => zonesForFiles([file]).length === 0 && !unzonedFiles([file]).includes(file)), []);
 });
 

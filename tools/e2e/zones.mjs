@@ -454,10 +454,11 @@ export function isDreamerAppPath(file) {
 
 /**
  * Folders no web journey of Dreamer or Lucid loads: the site, Meditation, the
- * servers, the native projects, the tooling and the store files. The journeys
- * themselves are chosen by their own rule (journeysOfChange).
+ * servers, the native projects, the tooling and the store files. Dreamer does
+ * bundle some of the site's images. The journeys themselves are chosen by their
+ * own rule (journeysOfChange).
  */
-const OUTSIDE_WEB_APPS = /^(?:apps\/(?:meditation|site)|docs-src|marketing|data\/symbol-lots|scripts(?!\/metro-)|supabase|tests|plugins|app-intents|fastlane|release|tools\/(?:dev-local|expo-agent|prototypes)|tools\/e2e\/tests|\.[^/]+)\//;
+const OUTSIDE_WEB_APPS = /^(?:apps\/(?:meditation|site)|docs-src(?!\/static\/img\/)|marketing|data\/symbol-lots|scripts(?!\/metro-)|supabase|tests|plugins|app-intents|fastlane|release|tools\/(?:dev-local|expo-agent|prototypes)|tools\/e2e\/tests|\.[^/]+)\//;
 
 /**
  * The changed files the zones say nothing of, although a Dreamer or Lucid
