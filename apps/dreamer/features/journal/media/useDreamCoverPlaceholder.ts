@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import type { ImageSource } from 'expo-image';
 
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, withCacheBuster } from '@/apps/dreamer/core/dream/images';
+import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, recallCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { isSquareDreamThumbnail } from '@/apps/dreamer/features/journal/media/imageReference';
 import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
@@ -15,15 +15,14 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
  * it is resolved as the card would. Without one, the plate shows the page's own ground.
  */
 export function useDreamCoverPlaceholder(dream?: DreamAnalysis | null): ImageSource | null {
-  // An uploaded image's square thumbnail is squeezed: its card holds the original instead.
+  // An uploaded image's square thumbnail is squeezed: the page waits for its original instead.
   const square = isSquareDreamThumbnail(dream?.thumbnailUrl);
-  const media = useDreamMedia(dream, square ? undefined : { variant: 'thumbnail' });
-  const { loadOriginal } = media;
+  const media = useDreamMedia(square ? null : dream, { variant: 'thumbnail' });
   const id = dream?.id;
   const imageUpdatedAt = dream?.imageUpdatedAt;
   const analysisRequestId = dream?.analysisRequestId;
   const analyzedAt = dream?.analyzedAt;
-  const thumbnailCacheKey = getDreamThumbnailCacheKey(media);
+  const cacheKey = getDreamThumbnailCacheKey(media);
   const thumbnailUri = useMemo(() => (id === undefined ? undefined : getDreamThumbnailUri({
     thumbnailUrl: media.thumbnailUrl,
     imageUrl: media.imageUrl,
@@ -32,23 +31,12 @@ export function useDreamCoverPlaceholder(dream?: DreamAnalysis | null): ImageSou
     analyzedAt,
     id,
   })), [analysisRequestId, analyzedAt, id, imageUpdatedAt, media.imageUrl, media.thumbnailUrl]);
-  // So does a card whose thumbnail just failed to load.
-  const failedThumbnail = !square && Boolean(thumbnailUri)
-    && thumbnailFailures.has(media.accessScope ?? null, thumbnailCacheKey ?? thumbnailUri?.trim() ?? '');
-  useEffect(() => {
-    if (failedThumbnail) loadOriginal();
-  }, [failedThumbnail, loadOriginal]);
-  const holdsOriginal = square || failedThumbnail;
-  const cacheKey = holdsOriginal ? media.imageCacheKey : thumbnailCacheKey;
+  // So it does after the card's picture failed to load.
+  const failedThumbnail = Boolean(thumbnailUri)
+    && thumbnailFailures.has(media.accessScope ?? null, cacheKey ?? thumbnailUri?.trim() ?? '');
   const shown = dream ? recallCardPicture(getCardPictureKey(media.accessScope ?? null, dream)) : undefined;
   return useMemo(() => {
-    if (id === undefined) return null;
     if (shown) return shown;
-    if (holdsOriginal) {
-      const original = media.imageUrl?.trim();
-      const version = getDreamImageVersion({ imageUpdatedAt, analysisRequestId, analyzedAt, id });
-      return original ? { uri: withCacheBuster(original, version), cacheKey } : null;
-    }
-    return thumbnailUri ? { uri: thumbnailUri, cacheKey } : null;
-  }, [analysisRequestId, analyzedAt, cacheKey, holdsOriginal, id, imageUpdatedAt, media.imageUrl, shown, thumbnailUri]);
+    return thumbnailUri && !failedThumbnail ? { uri: thumbnailUri, cacheKey } : null;
+  }, [cacheKey, failedThumbnail, shown, thumbnailUri]);
 }

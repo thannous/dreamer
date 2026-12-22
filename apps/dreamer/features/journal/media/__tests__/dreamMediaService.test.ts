@@ -34,6 +34,22 @@ describe('dream media resolver', () => {
     expect(denied.imageCacheKey).toBeUndefined();
   });
 
+  it('stores a painting that is its own thumbnail once, under the entry journal cards already filled', async () => {
+    const { resolver } = setup();
+    const painting = { imageUrl: ref('A/image.png'), thumbnailUrl: ref('A/image.png'), imageUpdatedAt: 1 };
+    const media = await resolver.resolveDreamMedia(painting, 'A');
+    expect(media.imageCacheKey).toBe(media.thumbnailCacheKey);
+    // Spelled out: another spelling downloads every painting again after an update.
+    expect(media.thumbnailCacheKey).toBe(JSON.stringify(
+      ['dream-media-v1', 'https://project.test', 'A', 'dream-images', 'A/image.png', 'thumbnail', 1]));
+    // The same painting reached without its thumbnail (a share, a letter) is the same entry.
+    expect((await resolver.resolveDreamMedia({ ...painting, thumbnailUrl: undefined }, 'A')).imageCacheKey).toBe(media.imageCacheKey);
+    // Painted again, even over the same file, it is another picture.
+    const repainted = await resolver.resolveDreamMedia({ ...painting, imageUpdatedAt: 2 }, 'A');
+    expect(repainted.imageCacheKey).not.toBe(media.imageCacheKey);
+    expect(repainted.imageCacheKey).toBe(repainted.thumbnailCacheKey);
+  });
+
   it.each([10, 100, 1000])('batches %i reference pairs with bounded cache', async count => {
     const { resolver, sign } = setup();
     const results = await Promise.all(Array.from({ length: count }, (_, i) => resolver.resolveDreamMedia({

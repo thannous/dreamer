@@ -8,7 +8,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { getDreamImageVersion, getDreamThumbnailUri, withCacheBuster } from '@/apps/dreamer/core/dream/images';
+import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, getPictureCachePolicy, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 
 /**
@@ -21,6 +21,7 @@ export function SymbolMedallion({ symbol, size }: { symbol: LinkedSymbol; size: 
   const ink = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const birthplace = symbol.kind === 'personal' ? symbol.appearances[0]?.dream : undefined;
   const media = useDreamMedia(birthplace);
+  const thumbnailCacheKey = getDreamThumbnailCacheKey(media);
   const [failed, setFailed] = useState<string | null>(null);
 
   const source = useMemo(() => {
@@ -34,10 +35,10 @@ export function SymbolMedallion({ symbol, size }: { symbol: LinkedSymbol; size: 
       analyzedAt: birthplace.analyzedAt,
       id: birthplace.id,
     })?.trim();
-    if (thumbnail) return { uri: thumbnail, cacheKey: media.thumbnailUrl ? media.thumbnailCacheKey : undefined };
+    if (thumbnail) return { uri: thumbnail, cacheKey: thumbnailCacheKey };
     const full = media.imageUrl?.trim();
     return full ? { uri: withCacheBuster(full, getDreamImageVersion(birthplace)), cacheKey: media.imageCacheKey } : undefined;
-  }, [birthplace, media.imageCacheKey, media.imageUrl, media.thumbnailCacheKey, media.thumbnailUrl, size, symbol.symbolId]);
+  }, [birthplace, media.imageCacheKey, media.imageUrl, media.thumbnailUrl, size, symbol.symbolId, thumbnailCacheKey]);
   const uri = source && 'uri' in source ? source.uri ?? null : null;
   const shown = source && uri !== failed ? source : undefined;
 
@@ -46,7 +47,7 @@ export function SymbolMedallion({ symbol, size }: { symbol: LinkedSymbol; size: 
       className="items-center justify-center overflow-hidden border border-champagne-soft bg-ink-raised"
       style={{ width: size, height: size, borderRadius: size / 2 }}>
       {shown ? (
-        <Image source={shown} contentFit="cover" transition={240} style={StyleSheet.absoluteFill}
+        <Image source={shown} contentFit="cover" transition={240} cachePolicy={getPictureCachePolicy(uri)} style={StyleSheet.absoluteFill}
           onError={() => setFailed(uri)} />
       ) : (
         <Svg width={size} height={size}>

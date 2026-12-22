@@ -1,5 +1,6 @@
 import type { ViewInstance } from 'react-native';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
+import { getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -97,14 +98,14 @@ export const DreamShareImage = forwardRef<ViewInstance, DreamShareImageProps>(fu
           source={{ uri: imageSource, cacheKey: imageCacheKey }}
           placeholder={placeholder ?? undefined}
           placeholderContentFit="cover"
-          cachePolicy="memory-disk"
+          cachePolicy={getPictureCachePolicy(imageSource)}
           style={styles.backgroundImage}
           contentFit="cover"
           onDisplay={() => settle(true)}
           onError={() => settle(false)}
         />
       ) : heldPicture ? (
-        <Image source={heldPicture} cachePolicy="memory-disk" style={styles.backgroundImage} contentFit="cover" />
+        <Image source={heldPicture} cachePolicy={getPictureCachePolicy(heldPicture.uri)} style={styles.backgroundImage} contentFit="cover" />
       ) : (
         <View style={[styles.ground, { backgroundColor: noctalia.screen.background }]}>
           <LinearGradient

@@ -19,8 +19,8 @@ export const getDreamImageVersion = (dream: DreamImageVersionSource): string | n
   return dream.imageUpdatedAt ?? dream.analysisRequestId ?? dream.analyzedAt ?? dream.id ?? undefined;
 };
 
-/** The cache a dream's page keeps its painting in: one entry per version of the painting. */
-export const getDreamImageCacheKey = (dream: DreamImageVersionSource & { imageUrl?: string | null }): string | undefined => {
+/** One entry per version of a painting whose address cannot carry the version. */
+const getDreamImageCacheKey = (dream: DreamImageVersionSource & { imageUrl?: string | null }): string | undefined => {
   if (!dream.imageUrl) return undefined;
   const version = getDreamImageVersion(dream);
   return version ? `${dream.imageUrl}|${version}` : undefined;
@@ -45,13 +45,12 @@ export function getDreamOriginalImageSource(
   media: { imageUrl: string; imageCacheKey?: string },
 ): { uri: string; cacheKey?: string } | null {
   if (!dream?.imageUrl || !media.imageUrl) return null;
-  // A legacy private reference can resolve without a scoped key. In that case
-  // Expo Image uses the authorized URI, where the stored reference alone is ambiguous.
-  const directKey = media.imageUrl === dream.imageUrl.trim() ? getDreamImageCacheKey(dream) : undefined;
-  return {
-    uri: withCacheBuster(media.imageUrl, getDreamImageVersion(dream)),
-    cacheKey: media.imageCacheKey ?? directKey,
-  };
+  const uri = withCacheBuster(media.imageUrl, getDreamImageVersion(dream));
+  // A versioned address is its own entry, the one the journal card fills. A legacy private
+  // reference can also resolve without a scoped key: there too Expo Image uses the authorized
+  // URI, where the stored reference alone is ambiguous.
+  const directKey = uri === dream.imageUrl.trim() ? getDreamImageCacheKey(dream) : undefined;
+  return { uri, cacheKey: media.imageCacheKey ?? directKey };
 }
 
 /**
@@ -151,25 +150,42 @@ export function getDreamThumbnailUri(dream: {
   return withCacheBuster(getThumbnailUrl(imageUrl), version);
 }
 
+/** On Android, a picture read from the phone is saved again at full quality, once per size it is shown at. */
+const isAndroidLocalPicture = (uri: string | null | undefined, platform: string | undefined): boolean =>
+  platform === 'android' && Boolean(uri && /^(?:file|content|data):/.test(uri));
+
+/** Bytes already on the phone are kept in memory only; the others are kept on disk too. */
+export const getPictureCachePolicy = (uri?: string | null, platform: string | undefined = process.env.EXPO_OS) =>
+  isAndroidLocalPicture(uri, platform) ? 'memory' as const : 'memory-disk' as const;
+
 /**
  * Get optimized image configuration for expo-image based on view type
+ *
+ * @param uri - The address shown: one already on the phone needs neither a copy nor a fade
  */
-export function getImageConfig(viewType: 'thumbnail' | 'full') {
+export function getImageConfig(
+  viewType: 'thumbnail' | 'full',
+  uri?: string | null,
+  platform: string | undefined = process.env.EXPO_OS,
+) {
+  const cachePolicy = getPictureCachePolicy(uri, platform);
+  // Cached images (a revisit, a scroll back) appear at once; only network loads fade in.
+  // Android does not count a local file as cached.
+  const fade = (duration: number) => ({ duration: isAndroidLocalPicture(uri, platform) ? 0 : duration, skipOnCacheHit: 'all' as const });
   if (viewType === 'thumbnail') {
     return {
-      cachePolicy: 'memory-disk' as const,
+      cachePolicy,
       priority: 'normal' as const,
-      // Cached images (a revisit, a scroll back) appear at once; only network loads fade in.
-      transition: { duration: 200, skipOnCacheHit: 'all' as const },
+      transition: fade(200),
       // Thumbnail-specific: reduce quality slightly for smaller file size
       contentFit: 'cover' as const,
     };
   }
 
   return {
-    cachePolicy: 'memory-disk' as const,
+    cachePolicy,
     priority: 'high' as const,
-    transition: { duration: 300, skipOnCacheHit: 'all' as const },
+    transition: fade(300),
     contentFit: 'cover' as const,
   };
 }
@@ -179,8 +195,8 @@ export function getImageConfig(viewType: 'thumbnail' | 'full') {
  * Useful for preloading thumbnails before they enter viewport
  */
 export function getDreamThumbnailCacheKey(media: { thumbnailUrl?: string; thumbnailCacheKey?: string; imageCacheKey?: string }): string | undefined {
-  return media.thumbnailUrl ? media.thumbnailCacheKey
-    : media.imageCacheKey ? `${media.imageCacheKey}:derived-thumbnail` : undefined;
+  // Only a private painting has a scoped key, and its derived thumbnail is the painting itself.
+  return media.thumbnailUrl ? media.thumbnailCacheKey : media.imageCacheKey;
 }
 
 export async function preloadImage(uri: string, cacheKey?: string): Promise<void> {

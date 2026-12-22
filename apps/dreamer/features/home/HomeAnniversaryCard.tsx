@@ -11,7 +11,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import type { DreamAnniversary } from '@/apps/dreamer/features/home/anniversary';
 import { getTodayDreamHref } from '@/apps/dreamer/core/dream/route';
-import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
+import { getDreamThumbnailCacheKey, getDreamThumbnailUri, getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { TID } from '@/shared/platform/testIDs';
 
 const FACE = 64;
@@ -62,7 +62,7 @@ export function HomeAnniversaryCard({ anniversary }: { anniversary: DreamAnniver
         width: FACE, height: FACE, borderRadius: FACE / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
         borderWidth: 1, borderColor: ink.surface.border, backgroundColor: ink.surface.raised,
       }}>
-        {source && thumbnail !== failedUri ? <Image source={source} contentFit="cover" cachePolicy="memory-disk"
+        {source && thumbnail !== failedUri ? <Image source={source} contentFit="cover" cachePolicy={getPictureCachePolicy(thumbnail)}
           priority="low" recyclingKey={`${dream.id}:${thumbnail}`} transition={0} onError={() => setFailedUri(thumbnail ?? null)}
           style={{ width: '100%', height: '100%' }} />
           : <IconSymbol name="moon.stars.fill" size={24} color={ink.accent.text} />}
