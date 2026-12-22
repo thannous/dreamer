@@ -1,14 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync, existsSync, symlinkSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { validateReleaseReceipt, runWithInstallDiagnostics, normalizeAvdName, validateBuildCommand, nativeInputs, archiveReleaseBinary, releaseMetadata, agentSession, simulatorIdentity } from './native-release.mjs';
 import { virtualLinks } from './test-support/virtual-links.mjs';
 // The Simlock reservation and native tap guards join this file instead of a new
 // package.json script: root scripts feed the Expo runtime fingerprint.
 import './simlock-native.test.mjs';
 import './native-settle.test.mjs';
+const { removeReactNativeDependenciesLeftovers } = createRequire(import.meta.url)('../../scripts/ios-native-preflight.js');
 const sha = 'a'.repeat(64);
 test('iteration APK commands never qualify as Release on either path syntax', () => {
   for (const wrapper of ['/repo/android/gradlew', 'C:\\repo\\android\\gradlew.bat']) {
@@ -89,6 +92,56 @@ test('Pods links are fingerprinted with their local targets; foreign links and c
     assert.throws(() => nativeInputs(root, 'dreamer', 'ios'), /NATIVE_LINK/); links.unlink(join(root, 'ios', 'foreign'));
     links.link(join(root, 'ios'), join(root, 'ios', 'cycle')); assert.throws(() => nativeInputs(root, 'dreamer', 'ios'), /NATIVE_LINK/);
   } finally { rmSync(root, { recursive: true, force: true }); rmSync(foreign, { recursive: true, force: true }); }
+});
+
+// Pods are installed on macOS only; Windows needs a privilege to create a link.
+test('a fresh React Native pod is fingerprinted once the links its preparation left behind are gone', { skip: process.platform === 'win32' }, () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'noctalia-pod-leftovers-')));
+  const pod = join(root, 'ios/Pods/ReactNativeDependencies');
+  const framework = 'ReactNativeDependencies.xcframework';
+  const slices = ['macos-arm64_x86_64', 'ios-arm64_x86_64-maccatalyst'];
+  const write = file => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, 'public'); };
+  const podspec = readFileSync(new URL('../../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec', import.meta.url), 'utf8');
+  const prepare = podspec.match(/prepare_command\s*= <<-CMD\n([\s\S]*?)\n\s*CMD\n/)[1];
+  // The archive as React Native ships it, then the pod's own preparation.
+  const install = () => {
+    rmSync(join(root, 'ios'), { recursive: true, force: true });
+    const source = join(pod, 'react-native/third-party', framework);
+    write(join(source, 'Info.plist')); write(join(source, 'ios-arm64/ReactNativeDependencies.framework/Headers/folly.h'));
+    for (const slice of slices) {
+      const bundle = join(source, slice, 'ReactNativeDependencies.framework');
+      write(join(bundle, 'Versions/A/ReactNativeDependencies')); write(join(bundle, 'Versions/A/Resources/Info.plist'));
+      symlinkSync('A', join(bundle, 'Versions/Current'));
+      symlinkSync('Versions/Current/Resources', join(bundle, 'Resources'));
+      symlinkSync('Versions/Current/ReactNativeDependencies', join(bundle, 'ReactNativeDependencies'));
+    }
+    execFileSync('bash', ['-c', prepare], { cwd: pod });
+    writeFileSync(join(root, 'ios/Podfile.lock'), 'public pod lock');
+  };
+  const delivered = join(pod, 'framework/packages/react-native', framework);
+  const leftover = join(pod, 'react-native/third-party', framework);
+  try {
+    install();
+    assert.throws(() => nativeInputs(root, 'dreamer', 'ios'), /ENOENT/);
+    assert.equal(removeReactNativeDependenciesLeftovers(root).length, 6);
+    assert.equal(existsSync(join(pod, 'react-native')) && existsSync(leftover), false);
+    assert.equal(Object.keys(nativeInputs(root, 'dreamer', 'ios').files).filter(file => file.includes('/framework/') && file.endsWith('/Current')).length, 2);
+    assert.deepEqual(removeReactNativeDependenciesLeftovers(root), []);
+
+    // A framework delivered with a broken link stays refused.
+    install(); rmSync(join(delivered, slices[0], 'ReactNativeDependencies.framework/Versions/A'), { recursive: true });
+    assert.equal(removeReactNativeDependenciesLeftovers(root).length, 3);
+    assert.throws(() => nativeInputs(root, 'dreamer', 'ios'), /ENOENT/);
+
+    // So does a link that leaves the checkout, even among the leftovers.
+    install(); symlinkSync(tmpdir(), join(leftover, 'foreign'));
+    assert.equal(removeReactNativeDependenciesLeftovers(root).length, 6);
+    assert.throws(() => nativeInputs(root, 'dreamer', 'ios'), /NATIVE_LINK/);
+
+    // A framework that still holds files is not a leftover.
+    install(); write(join(leftover, 'Info.plist'));
+    assert.deepEqual(removeReactNativeDependenciesLeftovers(root), []);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('read receipts obey the same bounded/profile rules as their canonical build', () => {
