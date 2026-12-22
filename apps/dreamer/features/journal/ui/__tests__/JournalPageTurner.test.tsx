@@ -9,7 +9,7 @@ import { useJournalPageTurns } from '@/apps/dreamer/features/journal/ui/pageTurn
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { HeaderScrollContext } from '@/shared/ui/scrollDepth';
 
-type Pan = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onEnd', (event?: { translationX: number; velocityX: number }) => void>;
+type Pan = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onEnd' | 'onFinalize', (event?: { translationX: number; velocityX: number }) => void>;
 let mockPan: Pan;
 const mockReactions = new Set<() => void>();
 const mockValue = <T,>(initial: T) => {
@@ -25,7 +25,7 @@ jest.mock('react-native-gesture-handler', () => ({
       const handlers: Record<string, unknown> = {};
       const pan: Record<string, unknown> = {};
       for (const name of ['enabled', 'activeOffsetX', 'failOffsetY', 'hitSlop']) pan[name] = () => pan;
-      for (const name of ['onBegin', 'onStart', 'onUpdate', 'onEnd']) pan[name] = (handler: unknown) => { handlers[name] = handler; return pan; };
+      for (const name of ['onBegin', 'onStart', 'onUpdate', 'onEnd', 'onFinalize']) pan[name] = (handler: unknown) => { handlers[name] = handler; return pan; };
       mockPan = handlers as Pan;
       return pan;
     },
@@ -121,6 +121,11 @@ function swipe(translationX: number) {
   mockPan.onStart();
   mockPan.onUpdate({ translationX, velocityX: 0 });
   mockPan.onEnd({ translationX, velocityX: 0 });
+  mockPan.onFinalize();
+}
+function tap() {
+  mockPan.onBegin();
+  mockPan.onFinalize();
 }
 /** Time goes by, React drawing as it does. */
 const pass = (ms: number) => {
@@ -315,7 +320,7 @@ describe('JournalPageTurner', () => {
           <Page />
         </JournalPageTurner>));
       // Before the page is laid out, there is nothing else to show.
-      act(() => mockPan.onBegin());
+      act(tap);
       expect(screen.queryByTestId('journal.page.opening')).not.toBeNull();
       pass(200);
       expect(mockFades).toHaveLength(1);
@@ -333,17 +338,52 @@ describe('JournalPageTurner', () => {
       act(() => swipe(way));
       // The page has laid itself out, and is let in two frames on: until then its likeness stays.
       act(() => { jest.advanceTimersByTime(16); });
-      act(() => mockPan.onBegin());
+      act(tap);
       expect(inFront).toBe(0);
       pass(200);
       expect(mockFades).toHaveLength(1);
       expect(inFront).toBe(0);
-      act(() => mockPan.onBegin());
+      act(tap);
       expect(inFront).toBe(1);
       act(() => mockFades?.[0](false));
       pass(200);
       act(() => swipe(way));
       expect(onTurn).toHaveBeenCalledTimes(2);
+    });
+
+    it('never fades a page in under a finger already on it', () => {
+      const { unmount } = render(scrolled(
+        <JournalPageTurner dream={JOURNAL[1]} newer={JOURNAL[0]} older={JOURNAL[2]} opensOnLikeness onExit={() => {}} onTurn={onTurn}>
+          <Page />
+        </JournalPageTurner>));
+      act(() => mockPan.onBegin());
+      expect(screen.queryByTestId('journal.page.opening')).not.toBeNull();
+      pass(200);
+      expect(mockFades).toEqual([]);
+      expect(screen.queryByTestId('journal.page.opening')).toBeNull();
+      expect(inFront).toBe(1);
+      unmount();
+
+      render(scrolled(<Journal opensOn={4} />));
+      inFront = 0;
+      act(() => swipe(BACK));
+      act(() => mockPan.onBegin());
+      expect(inFront).toBe(0);
+      pass(200);
+      expect(mockFades).toEqual([]);
+      expect(inFront).toBe(1);
+    });
+
+    it('turns from the page just come in, whose turn React has not ended yet', () => {
+      render(scrolled(<Journal opensOn={1} />));
+      act(() => swipe(ON));
+      pass(200);
+      expect(mockFades).toHaveLength(1);
+      // No page lay before the one turned over: one lies before this one.
+      act(() => swipe(BACK));
+      act(() => mockFades?.[0](false));
+      pass(200);
+      expect(onTurn.mock.calls.map(([dream]) => dream.title)).toEqual(['second', 'first']);
     });
 
     it('ends the turn once when the page is scrolled just before the fade starts', () => {
