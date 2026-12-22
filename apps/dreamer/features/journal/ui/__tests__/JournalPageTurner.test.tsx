@@ -308,6 +308,44 @@ describe('JournalPageTurner', () => {
       expect(onTurn).toHaveBeenCalledTimes(2);
     });
 
+    // Scrolled in the middle of a fade, the page could show at two heights while React lays it out.
+    it('shows the page it opens on as soon as it is touched, before any scroll', () => {
+      render(scrolled(
+        <JournalPageTurner dream={JOURNAL[1]} newer={JOURNAL[0]} older={JOURNAL[2]} opensOnLikeness onExit={() => {}} onTurn={onTurn}>
+          <Page />
+        </JournalPageTurner>));
+      // Before the page is laid out, there is nothing else to show.
+      act(() => mockPan.onBegin());
+      expect(screen.queryByTestId('journal.page.opening')).not.toBeNull();
+      pass(200);
+      expect(mockFades).toHaveLength(1);
+      act(() => mockPan.onBegin());
+      expect(screen.queryByTestId('journal.page.opening')).toBeNull();
+      expect(inFront).toBe(1);
+    });
+
+    it.each([
+      { towards: 'an earlier', way: BACK, opensOn: 4 },
+      { towards: 'a later', way: ON, opensOn: 3 },
+    ])('shows the page of $towards dream turned to as soon as it is touched', ({ way, opensOn }: { way: number; opensOn: number }) => {
+      render(scrolled(<Journal opensOn={opensOn} />));
+      inFront = 0;
+      act(() => swipe(way));
+      // The page has laid itself out, and is let in two frames on: until then its likeness stays.
+      act(() => { jest.advanceTimersByTime(16); });
+      act(() => mockPan.onBegin());
+      expect(inFront).toBe(0);
+      pass(200);
+      expect(mockFades).toHaveLength(1);
+      expect(inFront).toBe(0);
+      act(() => mockPan.onBegin());
+      expect(inFront).toBe(1);
+      act(() => mockFades?.[0](false));
+      pass(200);
+      act(() => swipe(way));
+      expect(onTurn).toHaveBeenCalledTimes(2);
+    });
+
     it('ends the turn once when the page is scrolled just before the fade starts', () => {
       render(scrolled(<Journal opensOn={4} />));
       inFront = 0;

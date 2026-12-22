@@ -450,11 +450,10 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     });
   }, [awaitTimer, awaiting, direction, likenessesDrawn, pageScroll, phase, progress, settle, settled, spreadOpen]);
 
-  // Scrolled, the page is in front from that very frame: this runs where the scroll does, however
-  // busy the page still is laying itself out. A page turned to is waited for until it has done so,
-  // as until then the page scrolled may still be the one turned over.
-  useAnimatedReaction(() => Math.abs(pageScroll.get()) >= SCROLLED, (scrolled, before) => {
-    if (!scrolled || before !== false) return;
+  // The page is in front at once, its likeness gone. A page turned to is waited for until it has
+  // laid itself out: until then the page touched may still be the one turned over.
+  const comeInFront = useCallback(() => {
+    'worklet';
     if (likenessShown.get() > 0) {
       openingNow.set(false);
       likenessShown.set(0);
@@ -465,6 +464,11 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       endTurn({ phase, direction, progress, settle }, likenessesDrawn);
       scheduleOnRN(settled);
     }
+  }, [awaiting, direction, hintWaits, likenessShown, likenessesDrawn, opened, openingNow, phase, progress, settle, settled]);
+  // Scrolled, it is so from that very frame: this runs where the scroll does, however busy the
+  // page still is laying itself out.
+  useAnimatedReaction(() => Math.abs(pageScroll.get()) >= SCROLLED, (scrolled, before) => {
+    if (scrolled && before === false) comeInFront();
   });
 
   // Two frames on, the page laid out is painted too before it is let in.
@@ -607,6 +611,11 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     .hitSlop({ left: -BINDING })
     .onBegin(() => {
       if (!reduced) scheduleOnRN(drawLikenesses);
+      // Touched while its likeness fades, the page is in front before it can be scrolled. A layout
+      // React puts on screen brings back, for a frame, the opacities it read as it began: read in the
+      // middle of a fade, a page scrolled since would show at two heights.
+      const at = phase.get();
+      if (at === IDLE ? !openingNow.get() : at === SETTLING_FORWARD ? settle.get() > 0 : settle.get() < 1) comeInFront();
     })
     .onStart(() => {
       caughtAt.set(0);
@@ -719,8 +728,9 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
           if (done) direction.set(0);
         }));
       }
-    }), [caughtAt, covering, direction, drawLikenesses, fallingBack, finishTurn, hasLaterDream, hasNewer, hasOlder, held, hintWaits,
-    holdAtMost, leaveTonight, likenessesDrawn, locked, phase, progress, reduced, spreadOpen, turnAtOnce, turnedOver, width]);
+    }), [caughtAt, comeInFront, covering, direction, drawLikenesses, fallingBack, finishTurn, hasLaterDream, hasNewer, hasOlder, held,
+    hintWaits, holdAtMost, leaveTonight, likenessesDrawn, locked, openingNow, phase, progress, reduced, settle, spreadOpen, turnAtOnce,
+    turnedOver, width]);
 
   // The page turning over: it lifts from the binding, darkening as it stands on edge. Once
   // turned forward it is set back flat, unseen, and the page turned to fades in there.
@@ -859,8 +869,9 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
             importantForAccessibility={atTonight ? 'no-hide-descendants' : 'auto'}
             {...(Platform.OS === 'web' ? { 'aria-hidden': atTonight, inert: atTonight } : {})} {...fadesWhole}
             style={[pageFrame, currentPage]}
-            // Touched once laid out beneath its likeness, the page shows itself at once.
-            onTouchStart={opening && pageDrawn ? openPage : undefined}>
+            // Touched once laid out beneath its likeness, the page shows itself at once, without a
+            // fade: the scroll that may follow has React lay out the rest of it.
+            onTouchStart={opening && pageDrawn ? endOpening : undefined}>
             {pageDrawn ? children : null}
             {opening ? (
               <Animated.View pointerEvents="none" testID="journal.page.opening" {...fadesWhole} renderToHardwareTextureAndroid
