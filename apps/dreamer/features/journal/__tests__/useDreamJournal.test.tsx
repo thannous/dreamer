@@ -1674,6 +1674,33 @@ describe('useDreamJournal', () => {
       } finally { mockSyncBatch.current = undefined; }
     });
 
+    it('keeps a conflict and the text written during it through an analysis request and a full read', async () => {
+      setMockUser({ id: 'user-1' });
+      const known = buildDream({ id: 1, remoteId: 101, revisionId: 'revision-1', clientUpdatedAt: 1_000, transcript: 'First story', isFavorite: false });
+      const remoteDream = { ...known, revisionId: 'revision-2', clientUpdatedAt: 2_000, transcript: 'Story from another device' };
+      mockFetchDreamsFromSupabase.mockResolvedValueOnce([known]).mockResolvedValue([remoteDream]);
+      mockFetchDreamFromSupabase.mockResolvedValue(remoteDream);
+      mockGetPendingDreamMutations.mockImplementation(async () => mockSavePendingDreamMutations.mock.calls.at(-1)?.[0] ?? []);
+      mockUpdateDreamInSupabase.mockRejectedValue(Object.assign(new Error('Dream revision conflict'), { code: 'CONFLICT', remoteDream }));
+      mockSyncBatch.current = async (sent) => sent.map(({ id, clientRequestId, operation, baseRevision, payload }) => ({
+        mutationId: id, clientRequestId, operation, remoteId: 101, ...(baseRevision === 'revision-2'
+          ? { status: 'ack' as const, dream: { ...payload.dream!, revisionId: 'revision-3' } }
+          : { status: 'conflict' as const, error: 'Dream revision conflict', dream: remoteDream }) }));
+      try {
+        const { result } = await renderLoadedDreamJournal();
+        await act(async () => { await result.current.updateDream({ ...known, transcript: 'Story A', clientUpdatedAt: 3_000 }); });
+        await act(async () => { await expect(result.current.analyzeDream(1, 'Story A')).rejects.toThrow('must be synchronized'); });
+        expect(result.current.dreams).toMatchObject([{ transcript: 'Story A', syncState: 'conflict' }]);
+
+        // A story is saved without a new time of its own.
+        await act(async () => { await result.current.updateDream({ ...result.current.dreams[0], transcript: 'Story B, longer' }); });
+        await act(async () => { await result.current.reloadDreams(); });
+        expect(result.current.dreams).toMatchObject([{ transcript: 'Story B, longer', syncState: 'conflict' }]);
+        await act(async () => { await result.current.resolveDreamConflict(1, 'keep_local'); });
+        expect(result.current.dreams).toMatchObject([{ transcript: 'Story B, longer', revisionId: 'revision-3', syncState: 'clean' }]);
+      } finally { mockSyncBatch.current = undefined; }
+    });
+
     it('keeps the conversation and the reading a dream received while its conflict waited', async () => {
       setMockUser({ id: 'user-1' });
       const known = buildDream({ id: 1, remoteId: 101, revisionId: 'revision-1', title: 'Original title', isAnalyzed: false, analysisStatus: 'none' });
@@ -3973,21 +4000,40 @@ describe('useDreamJournal', () => {
       expect(mockSavePendingDreamMutations.mock.calls.at(-1)?.[0] ?? []).toEqual([]);
     });
 
-    it('takes the reading another device received instead of asking over it', async () => {
+    it.each([
+      ['received', { isAnalyzed: true, analysisStatus: 'done', interpretation: 'Reading from the tablet' }],
+      ['asked for', { isAnalyzed: false, analysisStatus: 'pending' }],
+    ] as const)('leaves the analysis another device %s in place instead of asking over it', async (_name: string, state: Partial<DreamAnalysis>) => {
       mockEnvState.analysisJobsEnabled = true;
       setMockUser({ id: 'user-1' });
       const known = buildDream({ id: 1, remoteId: 101, revisionId: 'revision-1', isAnalyzed: false, analysisStatus: 'none' });
-      const read: DreamAnalysis = { ...known, revisionId: 'revision-2', isAnalyzed: true, analysisStatus: 'done', interpretation: 'Reading from the tablet',
-        analysisRequestId: '3f73ab45-9a14-4db9-94a3-d24724457d9e', analysisTranscriptHash: hashDreamTranscript(known.transcript) };
+      const theirs: DreamAnalysis = { ...known, ...state, revisionId: 'revision-2', analysisRequestId: '3f73ab45-9a14-4db9-94a3-d24724457d9e' };
       mockFetchDreamsFromSupabase.mockResolvedValue([known]);
-      mockFetchDreamFromSupabase.mockResolvedValue(read);
-      mockUpdateDreamInSupabase.mockRejectedValue(Object.assign(new Error('Dream revision conflict'), { code: 'CONFLICT', remoteDream: read }));
-      mockSubmitDreamAnalysisJob.mockRejectedValue(Object.assign(new Error('already complete'), { status: 409, body: { code: 'ANALYSIS_ALREADY_COMPLETE' } }));
+      mockFetchDreamFromSupabase.mockResolvedValue(theirs);
+      mockUpdateDreamInSupabase.mockRejectedValue(Object.assign(new Error('Dream revision conflict'), { code: 'CONFLICT', remoteDream: theirs }));
       const { result } = await renderLoadedDreamJournal();
       await act(async () => { await result.current.analyzeDream(1, known.transcript); });
       expect(mockUpdateDreamInSupabase).toHaveBeenCalledTimes(1);
-      expect(result.current.dreams[0]).toMatchObject({ syncState: 'clean', analysisStatus: 'done', interpretation: 'Reading from the tablet' });
-      expect(result.current.lastAnalysisOutcome?.status).toBe('done');
+      expect(mockSubmitDreamAnalysisJob).not.toHaveBeenCalled();
+      expect(result.current.dreams[0]).toMatchObject({ ...state, syncState: 'clean', analysisRequestId: theirs.analysisRequestId });
+      expect(result.current.lastAnalysisOutcome?.status).toBe(state.isAnalyzed ? 'done' : undefined);
+    });
+
+    it('does not mark as failed the analysis that took over while its own request was refused', async () => {
+      mockEnvState.analysisJobsEnabled = true;
+      setMockUser({ id: 'user-1' });
+      const known = buildDream({ id: 1, remoteId: 101, revisionId: 'revision-1', isAnalyzed: false, analysisStatus: 'none' });
+      mockFetchDreamsFromSupabase.mockResolvedValueOnce([known]);
+      mockUpdateDreamInSupabase.mockImplementation(async (dream: DreamAnalysis) => ({ ...dream, revisionId: 'revision-2' }));
+      const { result } = await renderLoadedDreamJournal();
+      mockSubmitDreamAnalysisJob.mockImplementation(async () => {
+        mockFetchDreamsFromSupabase.mockResolvedValue([{ ...known, revisionId: 'revision-3', analysisStatus: 'pending', analysisRequestId: '3f73ab45-9a14-4db9-94a3-d24724457d9e' }]);
+        await result.current.reloadDreams();
+        throw Object.assign(new Error('busy'), { status: 409, body: { code: 'ANALYSIS_REQUEST_CONFLICT' } });
+      });
+      await act(async () => { await expect(result.current.analyzeDream(1, known.transcript)).rejects.toThrow('busy'); });
+      expect(mockUpdateDreamInSupabase.mock.calls.map(([dream]: [DreamAnalysis]) => dream.analysisStatus)).toEqual(['pending']);
+      expect(result.current.dreams[0]).toMatchObject({ analysisStatus: 'pending', analysisRequestId: '3f73ab45-9a14-4db9-94a3-d24724457d9e' });
     });
 
     it('leaves no reading in progress when the request never reached the server', async () => {

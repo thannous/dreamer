@@ -758,9 +758,11 @@ export const showRefusedEdit = (mutation: DreamMutation, latest: DreamAnalysis):
   if (!edit) return dream;
   try {
     return {
-      ...applyDreamUpdateIntent(latest, edit.intent, { force: true }),
+      ...applyDreamUpdateIntent(latest, settleAnalysisState(edit.base, latest, edit.intent), { force: true }),
       id: dream.id, clientRequestId: dream.clientRequestId, remoteId: dream.remoteId ?? latest.remoteId,
       revisionId: dream.revisionId, updatedAt: dream.updatedAt,
+      // The queue replays the edits by this time: the next one must not go before the refused one.
+      clientUpdatedAt: Math.max(latest.clientUpdatedAt ?? 0, dream.clientUpdatedAt ?? 0),
     };
   } catch {
     return dream; // Together, the notes of both sides exceed what a dream can hold.

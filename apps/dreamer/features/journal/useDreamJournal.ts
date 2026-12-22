@@ -944,7 +944,10 @@ export const useDreamJournal = () => {
       }
       const current = resolveDreamTarget(dreamsRef.current, updatedDream);
       if (!current) throw new Error('Dream identity is ambiguous or missing');
-      await updateDreamFromBase(current, change ? change(current) : updatedDream);
+      const next = change ? change(current) : updatedDream;
+      // A change that no longer applies writes nothing: a waiting conflict stays for the person to settle.
+      if (change && next === current) return;
+      await updateDreamFromBase(current, next);
     },
     [dreamsRef, livePendingMutationsRef, syncPendingMutations, updateDreamFromBase]
   );
@@ -1794,6 +1797,15 @@ export const useDreamJournal = () => {
           analysisStatus: analysisBase.analysisStatus,
           analysisRequestId: analysisBase.analysisRequestId,
         } : latest);
+      /** Another device's analysis holds the dream, ended or under way: this request gave way to it. */
+      const gaveWay = () => {
+        const { analysisStatus, analysisRequestId } = resolveCurrentDream(currentDreamState);
+        return canUseRemoteSync && analysisRequestId !== requestId && (analysisStatus === 'done' || analysisStatus === 'pending');
+      };
+      const forgetRequest = () => {
+        analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
+        analysisStatusOverridesRef.current.delete(getDreamIdentityKey(dream));
+      };
       try {
         assertAnalysisScope();
         markPerformance('analysis.requested', { trace: analysisTrace });
@@ -1827,8 +1839,7 @@ export const useDreamJournal = () => {
         markPerformance('analysis.target_synced', { trace: analysisTrace });
       } catch (error) {
         if (analysisScopeRef.current === userScope) {
-          analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
-          analysisStatusOverridesRef.current.delete(getDreamIdentityKey(dream));
+          forgetRequest();
           // Nothing was asked of the server: left waiting, the dream would show a reading in progress.
           await withdrawRequest().catch((withdrawError) => {
             logger.warn('Could not withdraw an analysis request', withdrawError);
@@ -1837,6 +1848,12 @@ export const useDreamJournal = () => {
         throw error;
       }
       const syncedDream = resolveCurrentDream(currentDreamState);
+      if (gaveWay()) {
+        // Asking again would be counted twice and replace the reading, or stop the one under way.
+        forgetRequest();
+        setLastAnalysisOutcome(syncedDream.analysisStatus === 'done' ? { dreamId, status: 'done', completedAt: Date.now() } : null);
+        return syncedDream;
+      }
       const useServerAnalysisJob =
         shouldUseServerAnalysis && syncedDream.remoteId != null;
 
@@ -2089,9 +2106,14 @@ export const useDreamJournal = () => {
           resuming: isResumingAnalysis,
         });
         const quotaError = coerceQuotaError(error, tier);
+        if (gaveWay()) {
+          // This failure says nothing of the analysis that holds the dream now.
+          forgetRequest();
+          setLastAnalysisOutcome(null);
+          throw quotaError ?? error;
+        }
         if (disposition.kind === 'restore') {
-          analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
-          analysisStatusOverridesRef.current.delete(getDreamIdentityKey(dream));
+          forgetRequest();
           setLastAnalysisOutcome(null);
           if (disposition.invalidateQuota) quotaService.invalidate(user);
           await withdrawRequest();
