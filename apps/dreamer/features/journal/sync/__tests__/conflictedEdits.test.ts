@@ -46,6 +46,7 @@ function setup(initial: DreamMutation[], ensureRemoteImage = async (dream: Dream
     transcript: known.transcript, title: known.title, interpretation: '', shareable_quote: '', image_url: null,
     chat_history: [], dream_type: known.dreamType, is_favorite: false };
   const change = (values: Record<string, unknown>) => { row = { ...row, ...asJsonb(values), revision_id: `r${++revision}` }; };
+  let deleted = false;
   const receipts = new Map<string, Record<string, unknown>>();
   let afterReply = () => {};
   const rpc = jest.fn(async (_name: string, { mutations }: { mutations: WireMutation[] }) => {
@@ -53,7 +54,8 @@ function setup(initial: DreamMutation[], ensureRemoteImage = async (dream: Dream
       const stored = receipts.get(mutation.client_request_id);
       if (stored) return stored;
       const conflict = mutation.base_revision !== row.revision_id;
-      if (!conflict) change(mutation.payload);
+      if (!conflict && mutation.operation === 'delete') deleted = true;
+      else if (!conflict) change(mutation.payload);
       const reply = { mutation_id: mutation.mutation_id, client_request_id: mutation.client_request_id, operation: mutation.operation,
         status: conflict ? 'conflict' : 'ack', remote_id: 42, dream: { ...row }, ...(conflict ? { error: 'Dream revision conflict' } : {}) };
       receipts.set(mutation.client_request_id, reply);
@@ -63,7 +65,7 @@ function setup(initial: DreamMutation[], ensureRemoteImage = async (dream: Dream
     return { data, error: null };
   });
   let stored = JSON.stringify(initial);
-  let dreams: DreamAnalysis[] = [{ ...initial.at(-1)!.payload.dream! }];
+  let dreams: DreamAnalysis[] = initial.at(-1)!.operation === 'delete' ? [] : [{ ...initial.at(-1)!.payload.dream! }];
   const save = jest.fn(async (pending: DreamMutation[]) => { stored = JSON.stringify(pending); });
   const start = () => {
     const options: JournalSyncOptions = { canUseRemoteSync: true, hasNetwork: true, userScope: 'user:a', resolveRemoteId: () => undefined,
@@ -77,7 +79,7 @@ function setup(initial: DreamMutation[], ensureRemoteImage = async (dream: Dream
     }, options);
     return { engine, options, commands: engine.bind(options, { id: 'a' }) };
   };
-  return { start, change, rpc, save, row: () => row, dream: () => dreams[0], queue: () => JSON.parse(stored) as DreamMutation[],
+  return { start, change, rpc, save, row: () => row, deleted: () => deleted, dream: () => dreams[0], queue: () => JSON.parse(stored) as DreamMutation[],
     requests: () => rpc.mock.calls.flatMap(([, { mutations }]) => mutations),
     afterEachReply: (run: () => void) => { afterReply = run; } };
 }
@@ -331,6 +333,27 @@ describe('queued edits refused because the server row moved elsewhere', () => {
     expect(state.queue()).toEqual([]);
     expect(state.row()).toMatchObject({ analysis_details: { symbols: [first, second] }, chat_history: [question, answer] });
     expect(state.dream()).toMatchObject({ symbols: [first, second], syncState: 'clean' });
+  });
+
+  it('deletes a dream whose conversation alone went on, and gives it back when its writing changed', async () => {
+    const [edit] = edits({ isFavorite: true });
+    const deletion: DreamMutation = { ...edit, operation: 'delete', before: undefined, payload: { dreamId: 1, remoteId: 42, tombstone: known } };
+    const talked = setup([deletion]);
+    talked.change({ chat_history: [question] });
+    talked.afterEachReply(() => { if (talked.rpc.mock.calls.length === 1) talked.change({ chat_history: [question, answer], interpretation: 'The sea returns' }); });
+    await talked.start().commands.syncPendingMutations();
+    expect(talked.deleted()).toBe(true);
+    expect(talked.queue()).toEqual([]);
+    expect(talked.dream()).toBeUndefined();
+
+    for (const written of [{ title: 'Ebb' }, { transcript: 'The tide came in' }, { personal_notes: [note(1)] }]) {
+      const rewritten = setup([deletion]);
+      rewritten.change(written);
+      await rewritten.start().commands.syncPendingMutations();
+      expect(rewritten.deleted()).toBe(false);
+      expect(rewritten.queue()).toEqual([expect.objectContaining({ operation: 'delete', status: 'blocked' })]);
+      expect(rewritten.dream()).toMatchObject({ remoteId: 42, syncState: 'conflict' });
+    }
   });
 
   it.each([

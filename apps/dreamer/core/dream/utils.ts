@@ -549,6 +549,16 @@ export const hasDreamUpdateIntentConflict = (
 };
 
 /**
+ * Whether two copies of a dream hold the same writing: its story, title, notes and memory details.
+ * A deletion made on one holds for the other, whatever its conversation, analysis or painting became.
+ */
+export const hasSameWriting = (a: DreamAnalysis, b: DreamAnalysis): boolean => {
+  const [left, right] = [a, b].map(toRemoteComparable);
+  return areDreamUpdateFieldValuesEqual(left.personalNotes ?? [], right.personalNotes ?? []) &&
+    (['transcript', 'title', 'memory'] as const).every((field) => areDreamUpdateFieldValuesEqual(left[field], right[field]));
+};
+
+/**
  * Compares whether two dreams would produce the same Supabase row payload.
  * Useful to avoid sending unnecessary PATCH updates.
  */

@@ -11,6 +11,7 @@ import {
   getMutationDreamTarget,
   getMutationRemoteId,
   hasDreamUpdateIntentConflict,
+  hasSameWriting,
   mergeAuthoritativeDreamIdentity,
   normalizeDreamImages,
   removeDream,
@@ -153,10 +154,17 @@ const withUploadedImage = (mutation: DreamMutation, uploaded: ReadonlyMap<unknow
   };
 };
 
-/** Applies one queued edit to a newer row of its dream; null when both changed the same thing. */
-const moveQueuedEdit = (mutation: DreamMutation, latest: DreamAnalysis): DreamMutation | null => {
-  const dream = mutation.payload.dream;
-  if (mutation.operation !== 'update' || mutation.status === 'blocked' || !mutation.before || !dream) return null;
+/** Applies one queued change to a newer row of its dream; null when both changed the same thing. */
+const moveQueuedChange = (mutation: DreamMutation, latest: DreamAnalysis): DreamMutation | null => {
+  const { dream, tombstone } = mutation.payload;
+  if (mutation.status === 'blocked') return null;
+  // The server keeps its answer to each request: the same id would only return the conflict again.
+  const again = { ...mutation, clientRequestId: generateUUID(), status: 'pending' as const, lastError: undefined };
+  if (mutation.operation === 'delete') {
+    if (!tombstone || !hasSameWriting(tombstone, latest)) return null;
+    return { ...again, baseRevision: latest.revisionId, payload: { ...mutation.payload, tombstone: { ...tombstone, revisionId: latest.revisionId } } };
+  }
+  if (mutation.operation !== 'update' || !mutation.before || !dream) return null;
   const before = Object.fromEntries(Object.entries(mutation.before).map(([field, value]) => [field, value ?? undefined]));
   const base: DreamAnalysis = { ...dream, ...before };
   const intent = createDreamUpdateIntent(base, dream);
@@ -173,12 +181,8 @@ const moveQueuedEdit = (mutation: DreamMutation, latest: DreamAnalysis): DreamMu
     clientUpdatedAt: Math.max(latest.clientUpdatedAt ?? 0, dream.clientUpdatedAt ?? 0),
   }), dream), 'pending');
   return {
-    ...mutation,
-    // The server keeps its answer to each request: the same id would only return the conflict again.
-    clientRequestId: generateUUID(),
+    ...again,
     baseRevision: moved.revisionId,
-    status: 'pending',
-    lastError: undefined,
     before: valuesBeforeEdit(onto, moved),
     payload: { ...mutation.payload, dream: moved },
   };
@@ -227,7 +231,7 @@ export const followAcceptedChanges = (
  * The queued edits to send again after a conflict that is not one: the server row moved on only in
  * fields they left alone, as after a chat turn. Every waiting edit of the dream moves, in order,
  * each onto the result of the previous one. If one of them really conflicts, none moves and the
- * conflict is shown.
+ * conflict is shown. A deletion moves in the same way while the writing it deletes is unchanged.
  */
 export const moveConflictedEdits = (
   queue: readonly DreamMutation[],
@@ -250,10 +254,10 @@ export const moveConflictedEdits = (
     let latest = row;
     const moved: DreamMutation[] = [];
     for (const entry of waiting) {
-      const next = moveQueuedEdit(entry, latest);
-      if (!next?.payload.dream) return [];
+      const next = moveQueuedChange(entry, latest);
+      if (!next) return [];
       moved.push(next);
-      latest = next.payload.dream;
+      latest = next.payload.dream ?? latest;
     }
     return moved.map((entry) => withUploadedImage(entry, uploaded));
   });

@@ -50,6 +50,7 @@ import {
   getDreamSyncState,
   getMutationDreamTarget,
   hasDreamUpdateIntentConflict,
+  hasSameWriting,
   isConflictError,
   mergeAuthoritativeDreamIdentity,
   normalizeDreamImages,
@@ -1071,7 +1072,12 @@ export const useDreamJournal = () => {
 
       try {
         await clearQueuedMutationsForDream(target);
-        await deleteDreamFromSupabase(remoteId, existing?.revisionId);
+        await deleteDreamFromSupabase(remoteId, existing.revisionId).catch((error) => {
+          // The reply to a chat message does not bring the revision it gave the row: deleting the
+          // dream just after would be refused, though what the person wrote has not changed.
+          if (!isConflictError(error) || !error.remoteDream || !hasSameWriting(existing, error.remoteDream)) throw error;
+          return deleteDreamFromSupabase(remoteId, error.remoteDream.revisionId);
+        });
         await persistRemoteDreams((prev) => removeDream(prev, target, remoteId));
         await clearPendingImageJobsForDream(target);
         await forgetRecallDraft(existing);

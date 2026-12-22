@@ -2247,6 +2247,22 @@ describe('useDreamJournal', () => {
       expect(result.current.dreams).toHaveLength(1);
     });
 
+    it.each([
+      ['deletes a dream just talked about', { chatHistory: [{ id: 'question', role: 'user' as const, text: 'Why the tide?' }] }, true],
+      ['shows the conflict when its writing changed elsewhere', { title: 'Title from another device' }, false],
+    ])('%s, refused for a newer revision', async (_case: string, change: Partial<DreamAnalysis>, removed: boolean) => {
+      setMockUser({ id: 'user-1' });
+      const known = buildDream({ id: 1, remoteId: 101, revisionId: 'revision-1' });
+      mockFetchDreamsFromSupabase.mockResolvedValue([known]);
+      mockDeleteDreamFromSupabase.mockImplementation(async (_id: number, revision?: string) => {
+        if (revision !== 'revision-2') throw Object.assign(new Error('conflict'), { code: 'CONFLICT', remoteDream: { ...known, ...change, revisionId: 'revision-2' } });
+      });
+      const { result } = await renderLoadedDreamJournal();
+      await act(async () => { await result.current.deleteDream(1); });
+      expect(mockDeleteDreamFromSupabase).toHaveBeenCalledTimes(removed ? 2 : 1);
+      expect(result.current.dreams).toMatchObject(removed ? [] : [{ remoteId: 101, syncState: 'conflict' }]);
+    });
+
     it('deletes dream from Supabase when authenticated', async () => {
       setMockUser({ id: 'user-1' });
       const existingDream = buildDream({ id: 1, remoteId: 101 });
