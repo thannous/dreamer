@@ -149,7 +149,7 @@ function getSubscriptionVersion(user: User | null): number | null {
 }
 
 export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
-  const { user, sessionGeneration, isCurrentSession, refreshUser, setUserTierLocally } = useAuth();
+  const { user, sessionReady, sessionGeneration, isCurrentSession, refreshUser, setUserTierLocally } = useAuth();
   const userId = user?.id ?? null;
   const sessionKey = `${sessionGeneration}:${userId ?? ''}`;
   const [stateSession, setStateSession] = useState(sessionKey);
@@ -253,7 +253,8 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
 
   const syncInBackground = useCallback((source: string, storeStatus?: SubscriptionStatus) => {
     const isCurrentRead = captureStoreRead();
-    if (!userId || isMockMode || !isCurrentRead()) return;
+    // Without the account's token the request fails and holds back the next one for a minute.
+    if (!userId || !sessionReady || isMockMode || !isCurrentRead()) return;
     const now = Date.now();
     if (lastSyncAttempt.current && now - lastSyncAttempt.current.at < 60000) return;
     const request = { at: now };
@@ -277,7 +278,7 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
         console.warn('[useSubscription] Background sync failed', { source, status: typeof status === 'number' ? status : undefined });
       }
     });
-  }, [applyCache, captureStoreRead, isMockMode, isSessionCurrent, userId]);
+  }, [applyCache, captureStoreRead, isMockMode, isSessionCurrent, sessionReady, userId]);
 
   const converge = useCallback(async (source: 'purchase' | 'restore' | 'manual_refresh', observed: SubscriptionStatus) => {
     assertSession();

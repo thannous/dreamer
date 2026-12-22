@@ -236,6 +236,16 @@ describe('http', () => {
       expect(request.headers.apikey).toBeUndefined();
     });
 
+    it('given an account whose token cannot be renewed when fetching then sends nothing in its place', async () => {
+      global.fetch = jest.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+      mockGetAccessToken.mockRejectedValue(new Error('Network request failed'));
+
+      await expect(fetchJSON('https://test.functions.supabase.co/api/subscription/refresh', { method: 'POST' }))
+        .rejects.toThrow('Network request failed');
+
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
     it('given the local backend on a private address when fetching then attaches auth in development only', async () => {
       const localBackend = 'http://192.168.1.9:31300';
       process.env.EXPO_PUBLIC_SUPABASE_URL = localBackend;

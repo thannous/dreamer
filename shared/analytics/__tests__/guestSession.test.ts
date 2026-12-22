@@ -142,6 +142,16 @@ describe('product analytics guest session', () => {
     expect(AppIntegrity.requestIntegrityCheckAsync).not.toHaveBeenCalled();
   });
 
+  it('keeps the events of an account whose token cannot be renewed yet', async () => {
+    Platform.OS = 'android';
+    mockAccessToken.mockRejectedValue(new Error('Network request failed'));
+
+    await expect(canDeliverProductAnalytics()).resolves.toBe(false);
+    await expect(fetchProductAnalyticsJSON('https://example.test/api/analytics/events', { method: 'POST' }))
+      .rejects.toThrow('Network request failed');
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
   it('exchanges an App Attest-backed iOS guest session for a dedicated analytics token', async () => {
     Platform.OS = 'ios';
     mockFetch.mockResolvedValueOnce({

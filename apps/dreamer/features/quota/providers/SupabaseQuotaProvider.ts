@@ -1,6 +1,7 @@
 import { QUOTAS, type UserTier } from '@/apps/dreamer/features/quota/limits';
 import { getDreamAnalysisState, getUserChatMessageCount } from '@/apps/dreamer/features/journal/usage';
 import { getMonthlyQuotaPeriod } from '@/apps/dreamer/features/quota/reset';
+import { getAccessToken } from '@/shared/auth/auth';
 import { supabase } from '@/shared/network/supabase';
 import type { QuotaStatus } from '@/apps/dreamer/core/types';
 import { getCachedRemoteDreams } from '@/apps/dreamer/features/journal/storage';
@@ -178,6 +179,14 @@ export class SupabaseQuotaProvider implements QuotaProvider {
 
       return limits;
     });
+  }
+
+  /**
+   * Rejects while the token of the account cannot be renewed. The counts would all fail then,
+   * and their fallback would tell the person that a limit is reached.
+   */
+  private async requireAccountToken(): Promise<void> {
+    await getAccessToken();
   }
 
   // If a count fails, a metered tier must not gain additional actions.
@@ -379,6 +388,7 @@ export class SupabaseQuotaProvider implements QuotaProvider {
 
   async canAnalyzeDream(user: User | null, tier: UserTier = 'free'): Promise<boolean> {
     if (!user) return false;
+    await this.requireAccountToken();
 
     const limits = await this.getMonthlyLimitsFromDb(tier);
 
@@ -395,6 +405,7 @@ export class SupabaseQuotaProvider implements QuotaProvider {
 
   async canExploreDream(target: QuotaDreamTarget | undefined, user: User | null, tier: UserTier = 'free'): Promise<boolean> {
     if (!user) return false;
+    await this.requireAccountToken();
 
     const limits = await this.getMonthlyLimitsFromDb(tier);
 
@@ -466,6 +477,7 @@ export class SupabaseQuotaProvider implements QuotaProvider {
       };
     }
 
+    await this.requireAccountToken();
     const snapshot = await this.getAuthenticatedQuotaSnapshot(user, target);
     if (snapshot) return snapshot;
 

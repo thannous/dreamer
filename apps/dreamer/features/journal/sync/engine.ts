@@ -25,6 +25,8 @@ export type JournalSyncDependencies = {
   updateDreamInSupabase: (dream: DreamAnalysis) => Promise<DreamAnalysis>;
   deleteDreamFromSupabase: (remoteId: number) => Promise<void>;
   syncDreamMutationsInSupabase?: (mutations: DreamMutation[], userId: string, options?: { keepLocalImageOnUploadFailure?: boolean }) => Promise<SyncMutationResult[]>;
+  /** False while the token of the signed-in account cannot be renewed. */
+  canSendForAccount?: () => Promise<boolean>;
   reportSyncQueueMetrics: typeof reportMetrics;
   recordSyncReplayMetrics: typeof recordMetrics;
   logger: {
@@ -43,7 +45,7 @@ const cell = <T>(current: T): { current: T } => ({ current });
 
 export function createJournalSyncEngine(dependencies: JournalSyncDependencies, initialOptions: JournalSyncOptions) {
   const { savePendingDreamMutations, createDreamInSupabase, updateDreamInSupabase,
-    deleteDreamFromSupabase, syncDreamMutationsInSupabase, reportSyncQueueMetrics,
+    deleteDreamFromSupabase, syncDreamMutationsInSupabase, canSendForAccount, reportSyncQueueMetrics,
     recordSyncReplayMetrics, logger } = dependencies;
   const { userScope, initialMutations = [] } = initialOptions;
   const initialSnapshotMatchesScope = matchesInitialJournalScope(initialOptions);
@@ -278,6 +280,12 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
           : activeUserScopeRef.current !== userScope ? 'account_changed' : null;
       if (deferredReason || !user) {
         logger.warn('Journal sync deferred', { reason: deferredReason, pendingCount: pendingMutationsRef.current.length });
+        return;
+      }
+      // Ask before anything is marked as sent: waiting for the token is not a failed attempt,
+      // and must not use up the tries after which a dream leaves without its picture.
+      if (canSendForAccount && !await canSendForAccount()) {
+        logger.warn('Journal sync deferred', { reason: 'session_unavailable', pendingCount: pendingMutationsRef.current.length });
         return;
       }
 

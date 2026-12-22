@@ -1187,6 +1187,49 @@ describe('useDreamJournal', () => {
       await waitFor(() => expect(result.current.dreams[0]).toMatchObject({ title: 'Follow-up edit', syncState: 'clean' }));
     });
 
+    it('keeps edits and deletions in the queue until the account has its token, then sends them', async () => {
+      const edited = buildDream({ id: 98, remoteId: 1098, syncState: 'clean' });
+      const deleted = buildDream({ id: 99, remoteId: 1099, syncState: 'clean' });
+      setCachedRemoteDreams([edited, deleted]);
+      mockUpdateDreamInSupabase.mockImplementation(async (value: DreamAnalysis) => value);
+      mockGetAccessToken.mockRejectedValue(new Error('Network request failed'));
+      mockUseAuth.mockReturnValue({ user: { id: 'user-1' }, sessionReady: false });
+      const { result, rerender } = await renderLoadedDreamJournal();
+
+      await act(async () => {
+        await result.current.updateDream({ ...edited, title: 'Written at launch' });
+        await result.current.deleteDream(99);
+      });
+
+      expect(mockUpdateDreamInSupabase).not.toHaveBeenCalled();
+      expect(mockDeleteDreamFromSupabase).not.toHaveBeenCalled();
+      expect(mockSavePendingDreamMutations.mock.calls.at(-1)?.[0]).toEqual([
+        expect.objectContaining({ operation: 'update', status: 'pending', retryCount: 0 }),
+        expect.objectContaining({ operation: 'delete', status: 'pending', retryCount: 0 }),
+      ]);
+
+      mockGetAccessToken.mockResolvedValue('token');
+      mockFetchDreamsFromSupabase.mockResolvedValue([edited, deleted]);
+      setMockUser({ id: 'user-1' });
+      rerender();
+      await waitFor(() => {
+        expect(mockUpdateDreamInSupabase).toHaveBeenCalledWith(expect.objectContaining({ title: 'Written at launch' }));
+        expect(mockDeleteDreamFromSupabase).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('sends a deletion made just before the token arrives', async () => {
+      mockFetchDreamsFromSupabase.mockResolvedValue([buildDream({ id: 99, remoteId: 1099, syncState: 'clean' })]);
+      mockUseAuth.mockReturnValue({ user: { id: 'user-1' }, sessionReady: false });
+      const { result } = await renderLoadedDreamJournal();
+
+      await act(async () => { await result.current.deleteDream(99); });
+
+      await waitFor(() => expect(mockDeleteDreamFromSupabase).toHaveBeenCalledTimes(1));
+      expect(mockSavePendingDreamMutations.mock.invocationCallOrder[0])
+        .toBeLessThan(mockDeleteDreamFromSupabase.mock.invocationCallOrder[0]);
+    });
+
     it('updates dream in Supabase when authenticated', async () => {
       setMockUser({ id: 'user-1' });
       const existingDream = buildDream({ id: 1, remoteId: 101 });

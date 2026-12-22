@@ -475,7 +475,7 @@ export function useDreamPersistence({
 
       for (let attempt = 0; attempt <= retries; attempt += 1) {
         if (options?.isCurrent && !options.isCurrent()) return false;
-        const token = await getAccessToken();
+        const token = await getAccessToken().catch(() => null);
         if (options?.isCurrent && !options.isCurrent()) return false;
         if (token) return true;
         if (attempt < retries) {

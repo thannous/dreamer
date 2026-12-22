@@ -129,6 +129,24 @@ describe('supabase secure storage adapter', () => {
     expect(secureStoreData.size).toBe(0);
   });
 
+  it('reads back the session kept on the device without the network', async () => {
+    const { readStoredSession, supabase } = require('../supabase');
+    const { storage, storageKey } = supabase.__options.auth;
+    await expect(readStoredSession()).resolves.toBeNull();
+
+    // Longer than one secure entry, and long expired: the account is still known.
+    const session = { access_token: 'a'.repeat(2500), refresh_token: 'refresh', expires_at: 1, user: { id: 'user-1' } };
+    await storage.setItem(storageKey, JSON.stringify(session));
+    await expect(readStoredSession()).resolves.toEqual(session);
+
+    for (const unusable of ['not json', JSON.stringify({ ...session, refresh_token: undefined })]) {
+      await storage.setItem(storageKey, unusable);
+      await expect(readStoredSession()).resolves.toBeNull();
+    }
+    mockSecureStore.getItemAsync.mockRejectedValueOnce(new Error('device locked'));
+    await expect(readStoredSession()).resolves.toBeNull();
+  });
+
   it('uses explicit PKCE exchange on web and declines automatic URL sessions', () => {
     jest.resetModules();
     jest.doMock('react-native', () => ({

@@ -139,7 +139,7 @@ const isAbandonedImageJob = (job: PendingImageJob): boolean =>
 const FOREGROUND_RELOAD_MIN_INTERVAL_MS = 30_000;
 
 export const useDreamJournal = () => {
-  const { user } = useAuth();
+  const { user, sessionReady } = useAuth();
   const { status: subscriptionStatus } = useSubscription();
   const isAuthenticated = Boolean(user);
   const isMockMode = isMockModeEnabled();
@@ -798,11 +798,13 @@ export const useDreamJournal = () => {
         // this one directly would move the server past the revision the queued
         // one was built on: its replay would come back as a conflict and put
         // the older text over this edit. Keep the order and send both in turn.
+        // Same while the account has no token yet: the direct write would wait for it, with
+        // this edit in memory only.
         const queuedTarget = candidate;
-        const hasUnsentChange = livePendingMutationsRef.current.some((mutation) =>
+        const mustQueue = !sessionReady || livePendingMutationsRef.current.some((mutation) =>
           mutation.status !== 'acked' && mutation.status !== 'blocked' &&
           matchesDreamTarget(getMutationDreamTarget(mutation), queuedTarget));
-        if (hasUnsentChange) {
+        if (mustQueue) {
           const pendingVersion = setDreamSyncState({ ...candidate, remoteId }, 'pending', {
             lastSyncError: undefined,
             conflictRemoteDream: undefined,
@@ -884,6 +886,7 @@ export const useDreamJournal = () => {
       resolveRemoteId,
       resolveCurrentDream,
       runSerializedDreamWrite,
+      sessionReady,
       syncPendingMutations,
       tier,
     ]
@@ -1025,8 +1028,14 @@ export const useDreamJournal = () => {
         await forgetRecallDraft(existing!);
       };
 
-      if (!hasNetwork) {
+      if (!hasNetwork || !sessionReady) {
         await queueAndPersist();
+        // If the token arrived meanwhile, nothing else would send this deletion.
+        if (hasNetwork) {
+          void syncPendingMutations().catch((error) => {
+            logger.warn('Background dream deletion sync failed', error);
+          });
+        }
         return;
       }
 
@@ -1045,7 +1054,7 @@ export const useDreamJournal = () => {
         await queueAndPersist();
       }
     },
-    [buildQueuedMutation, canUseRemoteSync, clearPendingImageJobsForDream, clearQueuedMutationsForDream, dreamsRef, forgetRecallDraft, hasNetwork, markDreamConflict, persistLocalDreams, persistRemoteDreams, persistMigrationResolution, reloadDreams, queueOfflineOperation, resolveRemoteId]
+    [buildQueuedMutation, canUseRemoteSync, clearPendingImageJobsForDream, clearQueuedMutationsForDream, dreamsRef, forgetRecallDraft, hasNetwork, markDreamConflict, persistLocalDreams, persistRemoteDreams, persistMigrationResolution, reloadDreams, queueOfflineOperation, resolveRemoteId, sessionReady, syncPendingMutations]
   );
 
   /**

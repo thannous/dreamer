@@ -76,6 +76,7 @@ jest.mock('@/shared/subscription/revenuecat', () => ({
 
 let mockCurrentUser: any = { id: 'user-1', app_metadata: { subscription_version: 1 }, user_metadata: {} };
 let mockGeneration = 1;
+let mockSessionReady = true;
 const mockIsCurrentSession = (id: string | null, generation: number) =>
   (mockCurrentUser?.id ?? null) === id && mockGeneration === generation;
 const mockRefreshUser = jest.fn(async () => mockCurrentUser);
@@ -101,6 +102,7 @@ jest.mock('../internal/useSubscriptionCustomerInfoListener', () => ({
 jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockCurrentUser,
+    sessionReady: mockSessionReady,
     sessionGeneration: mockGeneration,
     isCurrentSession: mockIsCurrentSession,
     loading: false,
@@ -160,6 +162,7 @@ describe('useSubscription', () => {
     jest.clearAllMocks();
     mockSelectedSubscriptionMock = false;
     mockGeneration = 1;
+    mockSessionReady = true;
     Object.assign(mockGuestPurchase, { available: false, pending: null, handover: null, attempt: null });
     mockCreateSilentAccount.mockReset().mockImplementation(async () => ({ id: 'silent-1', is_anonymous: true }));
     const { Platform } = require('react-native');
@@ -214,6 +217,21 @@ describe('useSubscription', () => {
       now.mockRestore();
       warn.mockRestore();
     }
+  });
+
+  it('waits for the token of the account, then asks the server at once', async () => {
+    const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
+    mockSessionReady = false;
+    const { result, rerender } = renderSubscriptionHook();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const resume = mockForegroundListener.mock.calls.at(-1)?.[0] as () => Promise<void>;
+    await act(async () => { await resume(); });
+    expect(syncSubscriptionFromServer).not.toHaveBeenCalled();
+
+    mockSessionReady = true;
+    await act(async () => { rerender(); });
+    expect(syncSubscriptionFromServer).toHaveBeenCalledTimes(1);
+    expect(syncSubscriptionFromServer).toHaveBeenCalledWith('status_change');
   });
 
   it.each([['status_change', 'plus'], ['resume', 'plus'], ['resume', 'free']] as const)(

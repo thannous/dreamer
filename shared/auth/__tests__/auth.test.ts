@@ -24,6 +24,7 @@ const mockSupabaseAuth = {
 };
 
 const mockSupabase = { auth: mockSupabaseAuth };
+const mockReadStoredSession = jest.fn(async (): Promise<unknown> => null);
 const mockRecoveryVerifyOtp = jest.fn();
 const mockRecoveryUpdateUser = jest.fn();
 const mockRecoveryCreateClient = jest.fn(() => ({
@@ -136,6 +137,7 @@ const loadAuth = async (options?: {
 
   jest.doMock('@/shared/network/supabase', () => ({
     supabase: mockSupabase,
+    readStoredSession: mockReadStoredSession,
     getSupabasePublicConfiguration: () => ({
       projectUrl: 'https://example.supabase.co', publicKey: 'public-key',
     }),
@@ -315,6 +317,22 @@ describe('auth helpers', () => {
     mockSupabaseAuth.getSession.mockRejectedValueOnce(new Error('boom'));
     const auth = await loadAuth();
 
+    await expect(auth.getAccessToken()).resolves.toBeNull();
+  });
+
+  it('never takes an account whose token cannot be renewed for a guest', async () => {
+    const auth = await loadAuth();
+    mockSupabaseAuth.getSession.mockResolvedValueOnce({
+      data: { session: null }, error: { name: 'AuthRetryableFetchError', message: 'HTTP 503' },
+    });
+    await expect(auth.getAccessToken()).rejects.toThrow('Network request failed');
+
+    // Nobody signed in, or a session the server refused.
+    mockSupabaseAuth.getSession.mockResolvedValueOnce({ data: { session: null }, error: null });
+    await expect(auth.getAccessToken()).resolves.toBeNull();
+    mockSupabaseAuth.getSession.mockResolvedValueOnce({
+      data: { session: null }, error: { name: 'AuthApiError', message: 'Invalid Refresh Token' },
+    });
     await expect(auth.getAccessToken()).resolves.toBeNull();
   });
 
@@ -919,6 +937,26 @@ describe('auth helpers', () => {
       );
       expect(mockSupabaseAuth.resend).not.toHaveBeenCalled();
     });
+
+    it('is still the account to keep while its token cannot be renewed', async () => {
+      const unreachable = { name: 'AuthRetryableFetchError', message: 'Network request failed' };
+      mockSupabaseAuth.getSession.mockResolvedValue({ data: { session: null }, error: unreachable });
+      mockReadStoredSession.mockResolvedValue(silentSession.data.session);
+      mockSupabaseAuth.updateUser.mockResolvedValueOnce({ data: { user: null }, error: unreachable });
+      mockSupabaseAuth.linkIdentity.mockResolvedValueOnce({ data: { user: null, session: null }, error: unreachable });
+      defaultAppleModule.signInAsync.mockResolvedValueOnce({ identityToken: 'apple-id-token', user: 'apple-user' });
+      const auth = await loadAuth();
+
+      try {
+        await expect(auth.signUpWithEmailPassword('user@example.com', 'pass')).rejects.toBe(unreachable);
+        await expect(auth.signInWithApple()).rejects.toBe(unreachable);
+      } finally {
+        mockReadStoredSession.mockResolvedValue(null);
+      }
+
+      expect(mockSupabaseAuth.signUp).not.toHaveBeenCalled();
+      expect(mockSupabaseAuth.signInWithIdToken).not.toHaveBeenCalled();
+    });
   });
 
   it('throws when Apple sign-in is cancelled', async () => {
@@ -995,6 +1033,17 @@ describe('auth helpers', () => {
     expect(mockSupabaseAuth.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
+  it('signs out without the network, unless the account is still on the device', async () => {
+    const unreachable = { name: 'AuthRetryableFetchError', message: 'Network request failed' };
+    mockSupabaseAuth.signOut.mockResolvedValue({ error: unreachable });
+    const auth = await loadAuth();
+
+    await expect(auth.signOut()).resolves.toBeUndefined();
+
+    mockReadStoredSession.mockResolvedValueOnce({ user: { id: 'user-1' } });
+    await expect(auth.signOut()).rejects.toBe(unreachable);
+  });
+
   it('returns mock access when mock mode is enabled', async () => {
     mockMockAuth.getAccessToken.mockResolvedValueOnce('mock-token');
     const auth = await loadAuth({ mockMode: true });
@@ -1041,6 +1090,36 @@ describe('auth helpers', () => {
     expect(unsubscribeSupabase).not.toHaveBeenCalled();
     unsubscribe();
     expect(unsubscribeSupabase).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a first event without a session only when no account is left on the device', async () => {
+    const auth = await loadAuth();
+    const callback = jest.fn();
+    const unsubscribe = auth.onAuthChange(callback);
+    const listener = mockSupabaseAuth.onAuthStateChange.mock.calls[0][0] as (event: string, session: unknown) => void;
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    mockReadStoredSession.mockResolvedValueOnce({ user: { id: 'user-1' } });
+    listener('INITIAL_SESSION', null);
+    await settle();
+    expect(callback).not.toHaveBeenCalled();
+
+    // A sign-in that arrives during the check wins over it.
+    const session = { access_token: 'access-token', user: { id: 'user-1' } };
+    listener('INITIAL_SESSION', null);
+    listener('SIGNED_IN', session);
+    await settle();
+    expect(callback.mock.calls).toEqual([[session.user, session]]);
+
+    listener('INITIAL_SESSION', null);
+    await settle();
+    expect(callback).toHaveBeenLastCalledWith(null, null);
+
+    callback.mockClear();
+    listener('INITIAL_SESSION', null);
+    unsubscribe();
+    await settle();
+    expect(callback).not.toHaveBeenCalled();
   });
 
   it('blocks tier updates outside mock mode', async () => {
