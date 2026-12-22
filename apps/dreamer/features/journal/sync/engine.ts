@@ -1,5 +1,5 @@
 /** Durable Journal replay engine. No React, native storage or network imports. */
-import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, moveConflictedEdits, recoverIncompleteAck } from './queueTransitions';
+import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, followAcceptedChanges, moveConflictedEdits, recoverIncompleteAck } from './queueTransitions';
 import { type DreamTarget, matchesDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from '../storage/storageRead';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
@@ -486,11 +486,17 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
 
           // Queue and journal move in the same step: an edit made from here on starts from the
           // server's row, never from the copy it replaces.
-          const movedEdits = new Map((movesLeft > 0 ? moveConflictedEdits(pendingMutationsRef.current, received) : [])
+          let foundIds = false;
+          const followAccepted = () => {
+            const queue = pendingMutationsRef.current;
+            const followed = followAcceptedChanges(queue, eligibleMutations, received);
+            foundIds ||= followed.some((mutation, index) => getMutationRemoteId(mutation) !== getMutationRemoteId(queue[index]));
+            return followed;
+          };
+          const followed = followAccepted();
+          const movedEdits = new Map((movesLeft > 0 ? moveConflictedEdits(followed, received) : [])
             .map((mutation) => [mutation.id, mutation]));
-          if (movedEdits.size) {
-            pendingMutationsRef.current = pendingMutationsRef.current.map((mutation) => movedEdits.get(mutation.id) ?? mutation);
-          }
+          pendingMutationsRef.current = followed.map((mutation) => movedEdits.get(mutation.id) ?? mutation);
           const results = received.filter((result) => !movedEdits.has(result.mutationId));
           const resultsById = new Map(results.map((result) => [result.mutationId, result]));
           const recoveryReceiptIds = new Map(results.filter(result => result.incompleteAck)
@@ -504,28 +510,11 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                 (later.operation === 'delete' || later.payload.dream?.personalNotes !== undefined) &&
                 matchesDreamTarget(getMutationDreamTarget(mutation), getMutationDreamTarget(later));
             })).map(mutation => mutation.id));
-          const buildNextQueue = () => pendingMutationsRef.current
+          // A change queued while the journal was being written has not learned from the answers yet.
+          const buildNextQueue = () => followAccepted()
             .map((mutation) => {
               const result = resultsById.get(mutation.id);
-              if (!result) {
-                const receipt = results.find((entry) => (entry.status === 'ack' || entry.incompleteAck) &&
-                  (entry.remoteId ?? entry.incompleteAck?.remoteId) != null &&
-                  eligibleMutations.some((sent) => sent.id === entry.mutationId &&
-                    sent.operation === 'create' && matchesDreamTarget(getMutationDreamTarget(sent), getMutationDreamTarget(mutation))));
-                if (!receipt || getMutationRemoteId(mutation) != null) return mutation;
-                resolvedDependencies = true;
-                const remoteId = receipt.remoteId ?? receipt.incompleteAck?.remoteId;
-                const revisionId = receipt.dream?.revisionId ?? receipt.incompleteAck?.revisionId;
-                return {
-                  ...mutation,
-                  baseRevision: revisionId,
-                  payload: {
-                    ...mutation.payload,
-                    remoteId,
-                    ...(mutation.payload.dream ? { dream: { ...mutation.payload.dream, remoteId, revisionId } } : {}),
-                  },
-                };
-              }
+              if (!result) return mutation;
 
               if (result.status === 'ack' || supersededIncompleteIds.has(mutation.id)) {
                 return markMutationState(mutation, 'acked', { lastError: undefined });
@@ -559,11 +548,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                   matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(mutation))).at(-1);
                 if (laterMutation?.operation === 'delete') return;
                 if (laterMutation?.payload.dream && result.remoteId != null) {
-                  nextDreams = upsertDream(nextDreams, {
-                    ...laterMutation.payload.dream,
-                    remoteId: result.remoteId,
-                    revisionId: result.dream?.revisionId,
-                  });
+                  nextDreams = upsertDream(nextDreams, { ...laterMutation.payload.dream, remoteId: result.remoteId });
                 } else {
                   nextDreams = applyAckedMutation(nextDreams, mutation, result);
                 }
@@ -587,10 +572,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                 const laterMutation = pendingMutationsRef.current.slice(currentIndex + 1).filter((entry) =>
                   matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(mutation))).at(-1);
                 if (laterMutation?.operation === 'delete') return;
-                if (laterMutation?.payload.dream) {
-                  failedMutation = { ...laterMutation, payload: { ...laterMutation.payload,
-                    dream: { ...laterMutation.payload.dream, ...result.incompleteAck } } };
-                }
+                if (laterMutation?.payload.dream) failedMutation = laterMutation;
               }
               // An incomplete receipt carries recovered server identity not yet
               // present in the queue. Preserve it; ordinary failures use the
@@ -610,6 +592,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
           });
 
           const nextQueue = buildNextQueue();
+          resolvedDependencies = foundIds;
           await persistPendingMutations(nextQueue);
           movedDreams = [...new Map([...movedEdits.values()].map(getMutationDreamTarget)
             .map((dream) => [getDreamIdentityKey(dream), dream])).values()];

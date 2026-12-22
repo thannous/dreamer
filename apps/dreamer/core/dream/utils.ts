@@ -283,6 +283,10 @@ export const getMutationDreamTarget = (mutation: DreamMutation): Exclude<DreamTa
   return { id: dream?.id ?? payload.dreamId ?? -1, remoteId: getMutationRemoteId(mutation), clientRequestId: dream?.clientRequestId };
 };
 
+/** Whether an update was made from the copy (its revision) that an accepted change of the same dream started from. */
+export const startedFromCopy = (update: DreamMutation, revision: string | undefined): boolean =>
+  update.baseRevision == null || update.baseRevision === revision;
+
 const getMutationSortTime = (mutation: DreamMutation): number =>
   mutation.clientUpdatedAt || mutation.createdAt;
 

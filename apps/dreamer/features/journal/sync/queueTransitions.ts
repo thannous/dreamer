@@ -15,6 +15,7 @@ import {
   normalizeDreamImages,
   removeDream,
   setDreamSyncState,
+  startedFromCopy,
   upsertDream,
 } from '@/apps/dreamer/core/dream/utils';
 
@@ -181,6 +182,46 @@ const moveQueuedEdit = (mutation: DreamMutation, latest: DreamAnalysis): DreamMu
 };
 
 /**
+ * What the accepted changes teach the ones waiting behind them: the id of a dream just created, and
+ * the new revision for the edits that started from the same copy. An edit made from another copy
+ * keeps its base: with the new revision, its older row would pass for current. So does a refused
+ * edit, which moves onto the row it was refused for.
+ */
+export const followAcceptedChanges = (
+  queue: readonly DreamMutation[],
+  sent: readonly DreamMutation[],
+  results: readonly SyncMutationResult[]
+): DreamMutation[] => {
+  const resultsById = new Map(results.map((result) => [result.mutationId, result]));
+  const accepted = sent.flatMap((mutation) => {
+    const result = resultsById.get(mutation.id);
+    const identity = result?.status === 'ack'
+      ? { remoteId: result.remoteId, revisionId: result.dream?.revisionId } : result?.incompleteAck;
+    return identity?.remoteId != null ? [{ mutation, identity }] : [];
+  });
+  if (!accepted.length) return [...queue];
+  return queue.map((entry, index) => {
+    const needsId = entry.operation !== 'create' && getMutationRemoteId(entry) == null;
+    if (!needsId && (entry.operation !== 'update' || resultsById.get(entry.id)?.status === 'conflict')) return entry;
+    const followed = accepted.filter(({ mutation }) =>
+      matchesDreamTarget(getMutationDreamTarget(mutation), getMutationDreamTarget(entry)) && (needsId
+        ? mutation.operation === 'create'
+        : startedFromCopy(entry, mutation.baseRevision) && queue.findIndex(({ id }) => id === mutation.id) < index)).at(-1);
+    if (!followed) return entry;
+    const { remoteId, revisionId = entry.baseRevision } = followed.identity;
+    return {
+      ...entry,
+      baseRevision: revisionId,
+      payload: {
+        ...entry.payload,
+        remoteId,
+        ...(entry.payload.dream ? { dream: { ...entry.payload.dream, remoteId, revisionId } } : {}),
+      },
+    };
+  });
+};
+
+/**
  * The queued edits to send again after a conflict that is not one: the server row moved on only in
  * fields they left alone, as after a chat turn. Every waiting edit of the dream moves, in order,
  * each onto the result of the previous one. If one of them really conflicts, none moves and the
@@ -191,20 +232,22 @@ export const moveConflictedEdits = (
   results: readonly SyncMutationResult[]
 ): DreamMutation[] => {
   const resultsById = new Map(results.map((result) => [result.mutationId, result]));
-  // The last answer about a dream holds its newest row.
+  const statusOf = (entry: DreamMutation) => resultsById.get(entry.id)?.status;
+  // The last refusal of a dream holds its newest row.
   const newestRows = new Map(results.flatMap((result) =>
     result.status === 'conflict' && result.dream?.remoteId != null ? [[result.dream.remoteId, result.dream] as const] : []));
   return [...newestRows.values()].flatMap((row) => {
-    const edits = queue.filter((entry) => matchesDreamTarget(getMutationDreamTarget(entry), row)
-      && resultsById.get(entry.id)?.status !== 'ack');
-    if (edits.some((entry) => resultsById.get(entry.id)?.status === 'failed')) return [];
-    const uploaded = new Map(edits.flatMap((entry) => {
+    const edits = queue.filter((entry) => matchesDreamTarget(getMutationDreamTarget(entry), row));
+    const waiting = edits.slice(edits.filter((entry) => statusOf(entry) === 'ack').length);
+    // An accepted edit left in there was made after a refused one: moved past it, the older would undo it.
+    if (waiting.some((entry) => statusOf(entry) === 'ack' || statusOf(entry) === 'failed')) return [];
+    const uploaded = new Map(waiting.flatMap((entry) => {
       const stored = resultsById.get(entry.id)?.uploadedImageUrl;
       return stored ? [[entry.payload.dream?.imageUrl, stored] as const] : [];
     }));
     let latest = row;
     const moved: DreamMutation[] = [];
-    for (const entry of edits) {
+    for (const entry of waiting) {
       const next = moveQueuedEdit(entry, latest);
       if (!next?.payload.dream) return [];
       moved.push(next);

@@ -15,17 +15,25 @@ const known: DreamAnalysis = { id: 1, remoteId: 42, revisionId: 'r1', clientRequ
 type Row = Record<string, unknown> & { revision_id: string };
 type WireMutation = { mutation_id: string; client_request_id: string; operation: string; base_revision: string | null; payload: Record<string, unknown> };
 
-/** The edits as the journal queues them, each on the phone's copy as the previous one left it. */
+/** One edit of `base` as the journal queues it. */
+function editOf(base: DreamAnalysis, change: Partial<DreamAnalysis>, index: number): DreamMutation {
+  const dream: DreamAnalysis = { ...base, ...change, syncState: 'pending' };
+  return { version: 1, id: `edit-${index}`, userScope: 'user:a', entityType: 'dream', entityKey: 'remote:42',
+    operation: 'update', clientRequestId: `receipt-${index}`, baseRevision: base.revisionId, clientUpdatedAt: index,
+    createdAt: index, status: 'pending', retryCount: 0, payload: { dream }, before: valuesBeforeEdit(base, dream) };
+}
+
+/** Several of them, each on the phone's copy as the previous one left it. */
 function edits(...changes: Partial<DreamAnalysis>[]): DreamMutation[] {
   let current = known;
   return changes.map((change, index) => {
-    const base = current;
-    current = { ...base, ...change, syncState: 'pending' };
-    return { version: 1, id: `edit-${index + 1}`, userScope: 'user:a', entityType: 'dream', entityKey: 'remote:42',
-      operation: 'update', clientRequestId: `receipt-${index + 1}`, baseRevision: base.revisionId, clientUpdatedAt: index + 1,
-      createdAt: index + 1, status: 'pending', retryCount: 0, payload: { dream: current }, before: valuesBeforeEdit(base, current) };
+    const edit = editOf(current, change, index + 1);
+    current = edit.payload.dream!;
+    return edit;
   });
 }
+
+const note = (index: number) => ({ id: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`, text: `Note ${index}`, createdAt: index, updatedAt: index });
 
 // The chat turn and the queued edit leave on the same token: a browser journey cannot order them.
 function setup(initial: DreamMutation[], ensureRemoteImage = async (dream: DreamAnalysis) => dream) {
@@ -150,6 +158,72 @@ describe('queued edits refused because the server row moved elsewhere', () => {
     expect(state.row()).toMatchObject({ is_favorite: true, title: 'High tide', chat_history: [question, answer] });
   });
 
+  // The last edit undoes the one before: only their order says what the person wants.
+  it.each<[string, Partial<DreamAnalysis>, Partial<DreamAnalysis>, Record<string, unknown>]>([
+    ['a favourite', { isFavorite: true }, { isFavorite: false }, { is_favorite: false }],
+    ['a note', { personalNotes: [note(1)] }, { personalNotes: [] }, { personal_notes: [] }],
+    ['a title', { title: 'High tide' }, { title: 'Tide' }, { title: 'Tide' }],
+  ])('keeps the last word on %s changed twice around an accepted edit', async (_case, change, undo, expected) => {
+    const [writing, first] = edits({ transcript: 'The tide came in' }, change);
+    const state = setup([writing]);
+    const { commands } = state.start();
+    let queued: Promise<void> | undefined;
+    state.afterEachReply(() => { queued ??= commands.queueOfflineOperation(first, () => [first.payload.dream!]); });
+    await commands.syncPendingMutations();
+    await queued;
+
+    // The first change waits, and the phone's copy already has the revision of the accepted edit.
+    const last = editOf(state.dream(), undo, 3);
+    await commands.queueOfflineOperation(last, () => [last.payload.dream!]);
+    expect(state.queue().map((entry) => entry.baseRevision)).toEqual(['r2', 'r2']);
+    state.rpc.mockImplementationOnce(async () => ({ data: null, error: { message: 'Network request failed' } }) as never);
+    await commands.syncPendingMutations();
+    await commands.syncPendingMutations();
+
+    expect(state.queue()).toEqual([]);
+    expect(state.row()).toMatchObject({ transcript: 'The tide came in', ...expected });
+    expect(state.dream()).toMatchObject({ transcript: 'The tide came in', ...undo, syncState: 'clean' });
+  });
+
+  it('shows the conflict of an older edit once a later one was accepted, and keeps the later one', async () => {
+    const [favourite] = edits({ isFavorite: true });
+    const state = setup([favourite]);
+    state.change({ chat_history: [question, answer] });
+    // As an earlier version could store them: the second was made on the row the first had not reached.
+    const undone = editOf({ ...known, revisionId: 'r2', isFavorite: true, chatHistory: [question, answer] }, { isFavorite: false }, 2);
+    const { commands } = state.start();
+    await commands.persistPendingMutations([favourite, undone]);
+    await commands.syncPendingMutations();
+    expect(state.requests()).toHaveLength(2);
+    expect(state.row()).toMatchObject({ is_favorite: false, revision_id: 'r3' });
+    expect(state.queue()).toEqual([expect.objectContaining({ id: 'edit-1', status: 'blocked' })]);
+  });
+
+  it.each([
+    ['sent with', false], ['queued during the request of', true],
+  ])('never sends an old copy of the dream as current when it is %s an accepted edit', async (_case, duringRequest) => {
+    const server = { chat_history: [question, answer], interpretation: 'The sea returns' };
+    const favourite = editOf({ ...known, revisionId: 'r2', chatHistory: server.chat_history, interpretation: server.interpretation }, { isFavorite: true }, 2);
+    // Written after a full read had laid an older stored edit back over the phone's copy.
+    const [title] = edits({ title: 'High tide' });
+    let queued: Promise<void> | undefined;
+    const state = setup(duringRequest ? [favourite] : [favourite, title], async (dream) => {
+      if (duringRequest) await (queued ??= commands.queueOfflineOperation(title, () => [title.payload.dream!]));
+      return dream;
+    });
+    state.change(server);
+    const { commands } = state.start();
+    await commands.syncPendingMutations();
+    // An edit made now starts from this copy: it must not carry the server's new revision.
+    if (duringRequest) expect(state.dream()).toMatchObject({ title: 'High tide', chatHistory: [], revisionId: 'r1' });
+    await commands.syncPendingMutations();
+
+    expect(state.queue()).toEqual([]);
+    expect(state.row()).toMatchObject({ ...server, is_favorite: true, title: 'High tide' });
+    expect(state.dream()).toMatchObject({ isFavorite: true, title: 'High tide', chatHistory: [question, answer],
+      interpretation: 'The sea returns', syncState: 'clean' });
+  });
+
   it.each([
     ['the same field changed on both sides', edits({ title: 'High tide' })],
     ['a later edit of the dream touches it', edits({ isFavorite: true }, { title: 'High tide' })],
@@ -171,7 +245,6 @@ describe('queued edits refused because the server row moved elsewhere', () => {
   });
 
   it('adds a note beside those written elsewhere, and shows the conflict when a dream cannot hold them all', async () => {
-    const note = (index: number) => ({ id: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`, text: `Note ${index}`, createdAt: index, updatedAt: index });
     const elsewhere = Array.from({ length: 50 }, (_, index) => note(index + 2));
 
     const beside = setup(edits({ personalNotes: [note(1)] }));

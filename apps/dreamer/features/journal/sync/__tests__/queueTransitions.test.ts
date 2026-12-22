@@ -3,6 +3,7 @@ import {
   JOURNAL_RETRY_BASE_MS,
   applyAckedMutation,
   applyFailedMutation,
+  followAcceptedChanges,
   nextJournalRetryDelayMs,
   normalizeMutation,
 } from '../queueTransitions';
@@ -215,6 +216,30 @@ describe('journal queue transitions', () => {
     );
 
     expect(result).toBe(list);
+  });
+});
+
+describe('the revision an accepted change gives to the ones waiting', () => {
+  const edit = (id: string, baseRevision: string | undefined, remoteId = 17) => mutation({
+    id, baseRevision, operation: 'update', payload: { dream: dream({ remoteId, revisionId: baseRevision }) },
+  });
+  const answer = (id: string, status: 'ack' | 'conflict' | 'failed', revisionId?: string) => ({
+    mutationId: id, clientRequestId: id, operation: 'update' as const, status, remoteId: 17,
+    ...(revisionId ? { dream: dream({ remoteId: 17, revisionId }) } : {}),
+  });
+
+  it.each([
+    ['reaches a later edit made from the same copy', [edit('sent', 'r1'), edit('waiting', 'r1')], [answer('sent', 'ack', 'r2')], 'r2'],
+    ['is the newest when several edits of that copy were accepted', [edit('sent', 'r1'), edit('next', 'r1'), edit('waiting', 'r1')], [answer('sent', 'ack', 'r2'), answer('next', 'ack', 'r3')], 'r3'],
+    ['reaches an edit stored without a revision', [edit('sent', 'r1'), edit('waiting', undefined)], [answer('sent', 'ack', 'r2')], 'r2'],
+    ['leaves an edit made from another copy', [edit('sent', 'r3'), edit('waiting', 'r1')], [answer('sent', 'ack', 'r4')], 'r1'],
+    ['leaves an earlier edit the server could not save', [edit('waiting', 'r1'), edit('sent', 'r1')], [answer('waiting', 'failed'), answer('sent', 'ack', 'r2')], 'r1'],
+    // Its stored refusal can hold a row older than the accepted edit: that row lacks the accepted change.
+    ['leaves a refused edit', [edit('sent', 'r3'), edit('waiting', 'r3')], [answer('sent', 'ack', 'r4'), answer('waiting', 'conflict', 'r3')], 'r3'],
+    ['leaves an edit of another dream', [edit('sent', 'r1'), edit('waiting', 'r1', 18)], [answer('sent', 'ack', 'r2')], 'r1'],
+  ])('%s', (_case, queue, results, revision) => {
+    const waiting = followAcceptedChanges(queue, queue, results).find((entry) => entry.id === 'waiting');
+    expect([waiting?.baseRevision, waiting?.payload.dream?.revisionId]).toEqual([revision, revision]);
   });
 });
 
