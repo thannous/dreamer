@@ -5,19 +5,21 @@ import Svg from 'react-native-svg';
 
 import { EASE, EASING } from '@/shared/ui/motion/motion';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
-import { spreadStars, type DreamSky, type SkyConstellation } from '@/apps/dreamer/features/trends/sky';
+import { spreadStars, starsApart, type DreamSky, type SkyConstellation } from '@/apps/dreamer/features/trends/sky';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 import { CrystalField } from './CrystalField';
 import { ConstellationThread } from './ConstellationThread';
 import { SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
-import { NEXT_STAR_RADIUS } from './TrendsSkyNext';
+import { NEXT_STAR_RADIUS, placeNextCaption, type CaptionSize } from './TrendsSkyNext';
 
 /** Stars keep clear of the sky's rounded edges. */
 export const INSET_X = 22;
 export const INSET_Y = 26;
 /** Today's empty star waits at a calm height, a little above the middle of the sky. */
 const NEXT_HEIGHT = 0.4;
+/** The step between the heights tried for it when stars crowd its caption out. */
+const NEXT_STEP = 4;
 
 type Spot = { x: number; y: number; radius: number };
 export type Placed = { dream: DreamAnalysis; x: number; y: number; analyzed: boolean; radius: number; fullMoon: boolean };
@@ -56,6 +58,28 @@ export function placeStars(sky: DreamSky, width: number, withNext: boolean, clos
   return today
     ? { placed: spread.slice(0, -1) as Placed[], next: spread[spread.length - 1] }
     : { placed: spread as Placed[], next: null };
+}
+
+/**
+ * Settles the empty star where its measured caption reads whole. Today's night sets the
+ * star across the sky, but its height says nothing: where the dreams' stars crowd the
+ * caption out, it waits at the nearest height with room for both. No dream's star moves.
+ * In a sky too full for the caption, it stays put without one: the legend says the same.
+ */
+export function settleNext(waiting: Spot, placed: readonly Placed[], caption: CaptionSize, width: number): {
+  next: Spot;
+  caption: { left: number; top: number } | null;
+} {
+  for (let away = 0; away < SKY_HEIGHT; away += NEXT_STEP) {
+    for (const y of away ? [waiting.y - away, waiting.y + away] : [waiting.y]) {
+      const next = away ? { ...waiting, y } : waiting;
+      if (away && (y < INSET_Y || y > SKY_HEIGHT - INSET_Y
+        || placed.some((star) => Math.hypot(star.x - next.x, star.y - y) < starsApart(star, next)))) continue;
+      const place = placeNextCaption(next, caption, placed, width);
+      if (place) return { next, caption: place };
+    }
+  }
+  return { next: waiting, caption: null };
 }
 
 /** The light left to the stars a chosen emotion or dream type does not reach. */

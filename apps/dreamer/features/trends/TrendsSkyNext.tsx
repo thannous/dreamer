@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 
 import { EmptyStarGlyph } from './ConstellationStars';
-import { SKY_PALETTE } from './DreamSkyBackdrop';
+import { SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
 import { useSkyVisible } from './useSkyVisible';
 
 /** As large as a constellation's star: the dream to come may join one. */
@@ -13,6 +13,38 @@ const BOX = Math.ceil(2 * (NEXT_STAR_RADIUS * 1.14 + 1.2));
 /** Clear sky between the star's tips and its caption, and between the caption and the sky's edge. */
 const CAPTION_GAP = 6;
 const EDGE = 8;
+/** The nights' rail runs along the foot of the sky. */
+const FOOT = 18;
+/** From the empty star's centre to its caption. */
+const CLEAR = NEXT_STAR_RADIUS * 1.14 + CAPTION_GAP;
+/** A dream's star glows past its tips: a word this close to its centre, in radii, is hard to read. */
+const GLOW = 1.5;
+
+export type CaptionSize = { width: number; height: number };
+
+/**
+ * Where the caption reads whole, whatever its language and text size: left of the empty
+ * star, else above it, else below, at the first place no dream's star shines through. Null
+ * where the sky around it is too full: the empty star stays, and the legend says the same.
+ */
+export function placeNextCaption(
+  star: { x: number; y: number },
+  caption: CaptionSize,
+  stars: readonly { x: number; y: number; radius: number }[],
+  width: number,
+): { left: number; top: number } | null {
+  const over = Math.min(width - EDGE - caption.width, Math.max(EDGE, star.x - caption.width / 2));
+  return [
+    { left: star.x - CLEAR - caption.width, top: star.y - caption.height / 2 },
+    { left: over, top: star.y - CLEAR - caption.height },
+    { left: over, top: star.y + CLEAR },
+  ].find(({ left, top }) => left >= EDGE && left + caption.width <= width - EDGE
+    && top >= EDGE && top + caption.height <= SKY_HEIGHT - FOOT
+    && stars.every(({ x, y, radius }) => Math.hypot(
+      x - Math.min(left + caption.width, Math.max(left, x)),
+      y - Math.min(top + caption.height, Math.max(top, y)),
+    ) >= radius * GLOW)) ?? null;
+}
 
 /** A slow breath, so the place reads as waiting rather than as a star. */
 const BREATH = {
@@ -33,20 +65,25 @@ const STILL = { opacity: 0.8 };
 
 /**
  * Today's place in the sky while no dream has been noted today: an empty star waiting for
- * tonight's, and its caption to its left, inside the sky. For the eye only: a screen reader
- * reaches the same promise through the legend's button.
+ * tonight's, and its caption beside it, clear of the dreams' stars. For the eye only: a
+ * screen reader reaches the same promise through the legend's button.
  */
-export const TrendsSkyNext = memo(function TrendsSkyNext({ x, y, reduced, onScreen, caption }: {
+export const TrendsSkyNext = memo(function TrendsSkyNext({ x, y, width, place, onMeasure, reduced, onScreen, caption }: {
   /** The star's centre, inside the sky. */
   x: number;
   y: number;
+  /** The sky's width. */
+  width: number;
+  /** The caption's corner. Null until it is measured, or where no clear place is left. */
+  place: { left: number; top: number } | null;
+  /** The caption's size: it changes with the language and the reader's text size. */
+  onMeasure: (size: CaptionSize) => void;
   reduced: boolean;
   /** Its screen is in front, with nothing over it. */
   onScreen: boolean;
   caption: string;
 }) {
   const { ref, visible, onLayout } = useSkyVisible(onScreen && !reduced);
-  const captionRight = x - NEXT_STAR_RADIUS * 1.14 - CAPTION_GAP;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="trends.sky.next"
       accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -54,14 +91,13 @@ export const TrendsSkyNext = memo(function TrendsSkyNext({ x, y, reduced, onScre
         style={[styles.star, { left: x - BOX / 2, top: y - BOX / 2 }, reduced ? STILL : visible ? BREATH : HELD_BREATH] as StyleProp<ViewStyle>}>
         <EmptyStarGlyph size={BOX} strokeWidth={1.2} />
       </Animated.View>
-      {captionRight - EDGE >= 40 ? (
-        <View style={[styles.caption, { left: EDGE, width: captionRight - EDGE, top: y - 9 }]}>
-          <Text numberOfLines={1} className="text-right text-caption leading-[18px] font-sans"
-            style={{ color: SKY_PALETTE.muted }}>
-            {caption}
-          </Text>
-        </View>
-      ) : null}
+      <View testID="trends.sky.next.caption" style={[styles.caption, { maxWidth: width - 2 * EDGE }, place ?? styles.unplaced]}
+        onLayout={({ nativeEvent: { layout } }) => onMeasure({ width: Math.ceil(layout.width), height: Math.ceil(layout.height) })}>
+        <Text numberOfLines={1} className="text-caption leading-[18px] font-sans"
+          style={{ color: SKY_PALETTE.muted }}>
+          {caption}
+        </Text>
+      </View>
     </View>
   );
 });
@@ -69,4 +105,5 @@ export const TrendsSkyNext = memo(function TrendsSkyNext({ x, y, reduced, onScre
 const styles = StyleSheet.create({
   star: { position: 'absolute', width: BOX, height: BOX },
   caption: { position: 'absolute' },
+  unplaced: { left: EDGE, top: EDGE, opacity: 0 },
 });
