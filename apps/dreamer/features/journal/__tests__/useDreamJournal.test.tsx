@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type {
   GuestDreamMigrationOwner,
@@ -1809,6 +1809,100 @@ describe('useDreamJournal', () => {
 
       expect(server.dreams()[0]).toMatchObject({ isFavorite: true, chatHistory: [...elsewhere, question, reply] });
       expect(result.current.dreams[0]).toMatchObject({ isFavorite: true, chatHistory: [...elsewhere, question, reply] });
+    });
+
+    describe('to the first message of a dream not on the server yet', () => {
+      const personalNotes = [{ id: '11111111-1111-4111-8111-111111111111', text: 'The boat is my father\'s', createdAt: 1, updatedAt: 1 }];
+      const recorded = () => buildDream({ id: 7, clientRequestId: 'dream-a', title: 'Tide', imageUrl: '', thumbnailUrl: undefined,
+        isAnalyzed: false, analysisStatus: 'none', analyzedAt: undefined });
+      const written = { title: 'High tide', personalNotes };
+
+      /** Recorded and edited before the token; the queue and the message then leave together. */
+      const start = async (waits: { queue?: Promise<void>; message?: Promise<void>; read?: Promise<void> }) => {
+        const server = journalServer();
+        mockFetchDreamsFromSupabase.mockImplementation(async () => { await waits.read; return server.dreams(); });
+        // The session's arrival reads the phone again: it finds what was saved.
+        mockGetCachedRemoteDreams.mockImplementation(async () => loadedDreams(mockSaveCachedRemoteDreams.mock.calls.at(-1)?.[0] ?? []));
+        mockGetPendingDreamMutations.mockImplementation(async () => mockSavePendingDreamMutations.mock.calls.at(-1)?.[0] ?? []);
+        mockUseAuth.mockReturnValue({ user: { id: 'user-1' }, sessionReady: false });
+        mockGetAccessToken.mockRejectedValue(new Error('Network request failed'));
+        mockSyncBatch.current = async (sent) => { await waits.queue; return server.sync(sent); };
+        const { result, rerender } = await renderLoadedDreamJournal();
+        await act(async () => { await result.current.addDream(recorded()); });
+        await act(async () => { await result.current.updateDream({ ...result.current.dreams[0], ...written }); });
+        const turn = sendFrom(result.current.dreams[0], 'user-1', result, async (dream) => { await waits.message; return server.create(dream); });
+        mockGetAccessToken.mockResolvedValue('token');
+        setMockUser({ id: 'user-1' });
+        rerender();
+        await waitFor(() => expect(server.dreams()).toHaveLength(1), FAST_WAIT_OPTIONS);
+        return { server, result, turn };
+      };
+      const settled = () => waitFor(() => expect(mockSavePendingDreamMutations.mock.calls.at(-1)?.[0]).toEqual([]), FAST_WAIT_OPTIONS);
+      const gate = () => {
+        let open!: () => void;
+        const wait = new Promise<void>((resolve) => { open = resolve; });
+        return { wait, open };
+      };
+      afterEach(() => { mockSyncBatch.current = undefined; });
+
+      it.each([['the queue', true], ['the message', false]])('keeps what was written since the recording when %s creates it', async (_first: string, queueFirst: boolean) => {
+        const { wait, open } = gate();
+        const { server, result, turn } = await start(queueFirst ? { message: wait } : { queue: wait });
+        if (queueFirst) await settled();
+        await act(async () => { open(); turn.answer(); expect(await turn.sent).toMatchObject({ status: 'sent' }); });
+        await settled();
+
+        expect(server.dreams()).toMatchObject([written]);
+        expect(result.current.dreams).toMatchObject([{ ...written, remoteId: 5000, revisionId: 's2', syncState: 'clean' }]);
+      });
+
+      it('keeps the exchange when the queue, slowed by a picture, answers after a full read', async () => {
+        const queue = gate();
+        const read = gate();
+        const { server, result, turn } = await start({ queue: queue.wait, read: read.wait });
+        server.chat(5000, [question, reply]);
+        await act(async () => { read.open(); });
+        await waitFor(() => expect(result.current.refreshState).toEqual({ status: 'idle' }));
+        await act(async () => { turn.answer(); await turn.sent; queue.open(); });
+        await settled();
+        expect(server.dreams()).toMatchObject([{ ...written, chatHistory: [question, reply] }]);
+        expect(result.current.dreams).toMatchObject([{ ...written, chatHistory: [question, reply], syncState: 'clean' }]);
+      });
+
+      it('sends the queued edits at once when the answer to an earlier creation was lost', async () => {
+        const server = journalServer();
+        setMockUser({ id: 'user-1' });
+        let lost = true;
+        mockSyncBatch.current = async (sent) => {
+          const answer = await server.sync(sent);
+          if (!lost) return answer;
+          lost = false;
+          throw new Error('Network request failed');
+        };
+        const { result } = await renderLoadedDreamJournal();
+        await act(async () => { await result.current.addDream(recorded()); });
+        await waitFor(() => expect(result.current.dreams[0].syncState).toBe('failed'), FAST_WAIT_OPTIONS);
+        await act(async () => { await result.current.updateDream({ ...result.current.dreams[0], ...written }); });
+        const turn = sendFrom(result.current.dreams[0], 'user-1', result, server.create);
+        await act(async () => { turn.answer(); expect(await turn.sent).toMatchObject({ status: 'sent' }); });
+        await settled();
+        expect(server.dreams()).toMatchObject([written]);
+        expect(result.current.dreams).toMatchObject([{ ...written, remoteId: 5000, revisionId: 's2', syncState: 'clean' }]);
+      });
+
+      it('sends what the phone holds when no queued change does and the server answers with an older row', async () => {
+        const server = journalServer();
+        await server.create(recorded());
+        setMockUser({ id: 'user-1' });
+        setCachedRemoteDreams([{ ...recorded(), ...written, syncState: 'failed' }]);
+        mockFetchDreamsFromSupabase.mockImplementation(() => new Promise(() => {}));
+        const { result } = renderHook(() => useDreamJournal());
+        await waitFor(() => expect(result.current.dreams).toHaveLength(1));
+        const turn = sendFrom(result.current.dreams[0], 'user-1', result, server.create);
+        await act(async () => { turn.answer(); expect(await turn.sent).toMatchObject({ status: 'sent' }); });
+        expect(server.dreams()).toMatchObject([written]);
+        expect(result.current.dreams).toMatchObject([{ ...written, id: 7, remoteId: 5000, revisionId: 's2', syncState: 'clean' }]);
+      });
     });
 
     it('keeps the painting a guest received during the turn', async () => {

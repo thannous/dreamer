@@ -1,6 +1,6 @@
 import { retainedImageJobError } from '../storage/snapshotMerge';
 /** Journal queue transitions. No React, persistence or network side effects. */
-import { matchesDreamTarget, resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
+import { type DreamTarget, matchesDreamTarget, resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import type { SyncMutationResult } from './contracts';
 import {
@@ -199,7 +199,6 @@ export const followAcceptedChanges = (
       ? { remoteId: result.remoteId, revisionId: result.dream?.revisionId } : result?.incompleteAck;
     return identity?.remoteId != null ? [{ mutation, identity }] : [];
   });
-  if (!accepted.length) return [...queue];
   return queue.map((entry, index) => {
     const needsId = entry.operation !== 'create' && getMutationRemoteId(entry) == null;
     if (!needsId && (entry.operation !== 'update' || resultsById.get(entry.id)?.status === 'conflict')) return entry;
@@ -259,6 +258,11 @@ export const moveConflictedEdits = (
 
 export const isRetryableMutation = (mutation: DreamMutation): boolean =>
   mutation.status === 'pending' || mutation.status === 'sending' || mutation.status === 'failed';
+
+/** Whether the queue still has to create this dream: that answer brings its id and its first revision. */
+export const hasWaitingCreation = (queue: readonly DreamMutation[], target: DreamTarget): boolean =>
+  queue.some((entry) => entry.operation === 'create' && isRetryableMutation(entry) &&
+    matchesDreamTarget(getMutationDreamTarget(entry), target));
 
 /** First wait before a failed change is replayed on its own; it doubles after each further failure. */
 export const JOURNAL_RETRY_BASE_MS = 15_000;

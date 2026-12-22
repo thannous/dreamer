@@ -1,6 +1,6 @@
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '@/apps/dreamer/features/journal/analysis';
 import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
-import { mergeServerDreamWithLocalState, valuesBeforeEdit } from '@/apps/dreamer/features/journal/sync/queueTransitions';
+import { hasWaitingCreation, isRetryableMutation, mergeServerDreamWithLocalState, valuesBeforeEdit } from '@/apps/dreamer/features/journal/sync/queueTransitions';
 import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 /**
  * useDreamJournal - Main hook for dream journal operations
@@ -813,8 +813,7 @@ export const useDreamJournal = () => {
         // this edit in memory only.
         const queuedTarget = candidate;
         const mustQueue = !sessionReady || livePendingMutationsRef.current.some((mutation) =>
-          mutation.status !== 'acked' && mutation.status !== 'blocked' &&
-          matchesDreamTarget(getMutationDreamTarget(mutation), queuedTarget));
+          isRetryableMutation(mutation) && matchesDreamTarget(getMutationDreamTarget(mutation), queuedTarget));
         if (mustQueue) {
           const pendingVersion = setDreamSyncState({ ...candidate, remoteId }, 'pending', {
             lastSyncError: undefined,
@@ -903,7 +902,10 @@ export const useDreamJournal = () => {
     ]
   );
 
-  /** With `change`, only that is written, on the dream as it is now. */
+  /**
+   * `priorTarget` names the dream when `updatedDream` gives it an identity. With `change`, only that
+   * is written, on the dream as it is now.
+   */
   const updateDream = useCallback(
     async (updatedDream: DreamAnalysis, priorTarget?: DreamTarget, change?: DreamChange) => {
       if (priorTarget !== undefined) {
@@ -912,14 +914,29 @@ export const useDreamJournal = () => {
           (prior.clientRequestId && prior.clientRequestId !== updatedDream.clientRequestId)) {
           throw new Error('Dream identity is ambiguous or missing');
         }
-        await updateDreamFromBase(prior, updatedDream, prior);
+        if (updatedDream.remoteId == null) {
+          await updateDreamFromBase(prior, updatedDream, prior);
+          return;
+        }
+        // The server answers a creation it already knows with the row it stored then, which can be
+        // older than the phone's: take the identity from it, never its content.
+        if (prior.remoteId != null) return;
+        if (hasWaitingCreation(livePendingMutationsRef.current, prior)) {
+          // The queue holds this creation and the edits made since: its own answer brings the identity.
+          void syncPendingMutations({ target: prior }).catch((error) => {
+            logger.warn('Background dream creation sync failed', error);
+          });
+          return;
+        }
+        const { remoteId, revisionId, updatedAt } = updatedDream;
+        await updateDreamFromBase({ ...updatedDream, remoteId: undefined }, { ...prior, remoteId, revisionId, updatedAt }, prior);
         return;
       }
       const current = resolveDreamTarget(dreamsRef.current, updatedDream);
       if (!current) throw new Error('Dream identity is ambiguous or missing');
       await updateDreamFromBase(current, change ? change(current) : updatedDream);
     },
-    [dreamsRef, updateDreamFromBase]
+    [dreamsRef, livePendingMutationsRef, syncPendingMutations, updateDreamFromBase]
   );
 
   /**

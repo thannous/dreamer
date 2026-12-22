@@ -1,5 +1,5 @@
 /** Durable Journal replay engine. No React, native storage or network imports. */
-import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, followAcceptedChanges, moveConflictedEdits, recoverIncompleteAck } from './queueTransitions';
+import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, followAcceptedChanges, hasWaitingCreation, moveConflictedEdits, recoverIncompleteAck } from './queueTransitions';
 import { type DreamTarget, matchesDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from '../storage/storageRead';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
@@ -680,6 +680,9 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
           const clientId = tombstone.clientRequestId ?? `dream-${tombstone.id}`;
           const remote = remoteSnapshot.dreams.find((dream) => dream.clientRequestId === clientId);
           if (remote?.remoteId == null) return mutation;
+          // The creation's own answer gives the revision this edit was made from. The row read here can
+          // already hold an exchange the edit does not know, and would lose it.
+          if (mutation.operation === 'update' && hasWaitingCreation(pendingMutationsRef.current, getMutationDreamTarget(mutation))) return mutation;
           changed = true;
           return {
             ...mutation,
