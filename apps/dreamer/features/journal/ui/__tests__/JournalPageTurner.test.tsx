@@ -7,10 +7,17 @@ import { JournalAfterStory } from '@/apps/dreamer/features/journal/ui/JournalAft
 import { JournalPageTurner, useJournalPageLaidOut, useJournalPageVisible } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { useJournalPageTurns } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import { HeaderScrollContext } from '@/shared/ui/scrollDepth';
 
 type Pan = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onEnd', (event?: { translationX: number; velocityX: number }) => void>;
 let mockPan: Pan;
 const mockReactions = new Set<() => void>();
+const mockValue = <T,>(initial: T) => {
+  let current = initial;
+  return { get: () => current, set: (next: T) => { current = next; for (const react of [...mockReactions]) react(); } };
+};
+/** The fades from a likeness to its page, held half way: each has still to say whether it ran to its end. */
+let mockFades: ((finished: boolean) => void)[] | null = null;
 
 jest.mock('react-native-gesture-handler', () => ({
   Gesture: {
@@ -26,7 +33,7 @@ jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: React.PropsWithChildren) => children,
 }));
 // Shared values that last, and reactions that follow them: a turn runs as on the UI runtime,
-// with every animation over at once.
+// with every animation over at once, unless the fades from a likeness to its page are held.
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
   const stub = jest.requireActual('../../../../../../tests/react-native-reanimated-stub') as Record<string, unknown>;
@@ -37,10 +44,15 @@ jest.mock('react-native-reanimated', () => {
       View: ({ children, testID, onTouchStart }: { children?: React.ReactNode; testID?: string; onTouchStart?: () => void }) => (
         <div data-testid={testID} onTouchStart={onTouchStart}>{children}</div>),
     },
-    useSharedValue: (initial: unknown) => React.useState(() => {
-      let current = initial;
-      return { get: () => current, set: (next: unknown) => { current = next; for (const react of [...mockReactions]) react(); } };
-    })[0],
+    useSharedValue: (initial: unknown) => React.useState(() => mockValue(initial))[0],
+    withTiming: (value: unknown, config: { duration: number }, callback?: (finished: boolean) => void) => {
+      if (mockFades && callback && config.duration === 240) {
+        mockFades.push(callback);
+        return 0.5;
+      }
+      callback?.(true);
+      return value;
+    },
     useAnimatedStyle: () => null,
     useAnimatedReaction: (prepare: () => unknown, react: (next: unknown, previous: unknown) => void) => {
       React.useEffect(() => {
@@ -119,6 +131,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   onTurn = jest.fn();
   whenVisible = undefined;
+  mockFades = null;
 });
 afterEach(() => {
   cleanup();
@@ -241,6 +254,99 @@ describe('JournalPageTurner', () => {
       pass(100);
       fireEvent.touchStart(screen.getByText('reading'));
       expect(likeness()).toBeNull();
+    });
+  });
+
+  describe('scrolled while its likeness still shows', () => {
+    const scroll = mockValue(0);
+    type Scroll = React.ContextType<typeof HeaderScrollContext>;
+    const scrolled = (children: React.ReactNode) => (
+      <HeaderScrollContext.Provider value={scroll as unknown as Scroll}>{children}</HeaderScrollContext.Provider>);
+    let inFront: number;
+    beforeEach(() => {
+      scroll.set(0);
+      mockFades = [];
+      inFront = 0;
+      whenVisible = () => { inFront += 1; };
+    });
+
+    it('shows the page it opens on at once, never its words at two heights', () => {
+      render(scrolled(
+        <JournalPageTurner dream={JOURNAL[1]} newer={JOURNAL[0]} older={JOURNAL[2]} opensOnLikeness onExit={() => {}} onTurn={onTurn}>
+          <Page />
+        </JournalPageTurner>));
+      pass(200);
+      expect(mockFades).toHaveLength(1);
+      expect(screen.queryByTestId('journal.page.opening')).not.toBeNull();
+      act(() => scroll.set(0.4));
+      expect(screen.queryByTestId('journal.page.opening')).not.toBeNull();
+      // Pulled down at its top, the page moves too.
+      act(() => scroll.set(-6));
+      expect(screen.queryByTestId('journal.page.opening')).toBeNull();
+      expect(inFront).toBe(1);
+    });
+
+    it.each([
+      { towards: 'an earlier', way: BACK, opensOn: 4, sides: ['fourth', 'second'] },
+      { towards: 'a later', way: ON, opensOn: 3, sides: ['fifth', 'third'] },
+    ])('shows the page of $towards dream turned to at once', ({ way, opensOn, sides }: { way: number; opensOn: number; sides: string[] }) => {
+      render(scrolled(<Journal opensOn={opensOn} />));
+      inFront = 0;
+      act(() => swipe(way));
+      pass(200);
+      expect(mockFades).toHaveLength(1);
+      expect(inFront).toBe(0);
+      act(() => scroll.set(6));
+      expect(inFront).toBe(1);
+      // The fade it cut short says so, and changes nothing more.
+      act(() => mockFades?.[0](false));
+      pass(200);
+      expect(likenesses()).toEqual(sides);
+      // The page can be turned again.
+      scroll.set(0);
+      act(() => swipe(way));
+      expect(onTurn).toHaveBeenCalledTimes(2);
+    });
+
+    it('ends the turn once when the page is scrolled just before the fade starts', () => {
+      render(scrolled(<Journal opensOn={4} />));
+      inFront = 0;
+      act(() => swipe(BACK));
+      // The page has laid itself out, and is let in two frames on.
+      act(() => { jest.advanceTimersByTime(16); });
+      expect(mockFades).toEqual([]);
+      act(() => scroll.set(6));
+      expect(inFront).toBe(1);
+      pass(200);
+      expect(mockFades).toEqual([]);
+      scroll.set(0);
+      act(() => swipe(BACK));
+      expect(onTurn).toHaveBeenCalledTimes(2);
+    });
+
+    it('waits for the page turned to when the page scrolled was the one turned over', () => {
+      let layOut = () => {};
+      function Slow() {
+        const laidOut = useJournalPageLaidOut();
+        const visible = useJournalPageVisible();
+        useLayoutEffect(() => { if (visible) whenVisible?.(); }, [visible]);
+        useEffect(() => { layOut = laidOut; }, [laidOut]);
+        return null;
+      }
+      render(scrolled(
+        <JournalPageTurner dream={JOURNAL[1]} newer={JOURNAL[0]} older={JOURNAL[2]} hint={false} onExit={() => {}} onTurn={onTurn}>
+          <Slow />
+        </JournalPageTurner>));
+      inFront = 0;
+      act(() => swipe(BACK));
+      act(() => scroll.set(30));
+      pass(200);
+      expect(inFront).toBe(0);
+      // Scrolled itself before it was laid out, the page turned to comes in without a fade.
+      act(() => { layOut(); });
+      pass(100);
+      expect(mockFades).toEqual([]);
+      expect(inFront).toBe(1);
     });
   });
 

@@ -21,6 +21,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
+import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 import { matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
@@ -37,6 +38,11 @@ const BINDING = 28;
  */
 const SETTLE_MS = 240;
 const SETTLE_AT_LATEST = 900;
+/**
+ * How far the page has scrolled when the reader has moved it. Its likeness lies still, so the
+ * crossfade would then show the same words at two heights: the page is shown at once instead.
+ */
+const SCROLLED = 1;
 /** While the turned-to page settles in over (forward) or under (back) its likeness. */
 const IDLE = 0;
 const SETTLING_FORWARD = 1;
@@ -83,6 +89,24 @@ function fallingShut(direction: SharedValue<number>) {
       if (done) direction.set(0);
     }),
   ] as const;
+}
+
+/** The page held lifted while it was laid out falls shut. */
+function letFall(hintWaits: SharedValue<boolean>, direction: SharedValue<number>, progress: SharedValue<number>) {
+  'worklet';
+  if (!hintWaits.get()) return;
+  hintWaits.set(false);
+  progress.set(withSequence(...fallingShut(direction)));
+}
+
+/** The page turned to is in front: the turn is over. */
+function endTurn(turn: Record<'phase' | 'direction' | 'progress' | 'settle', SharedValue<number>>, likenessesDrawn: SharedValue<boolean>) {
+  'worklet';
+  likenessesDrawn.set(false);
+  turn.phase.set(IDLE);
+  turn.direction.set(0);
+  turn.progress.set(0);
+  turn.settle.set(1);
 }
 
 /** How far a leaf of two facing pages has turned `way` (0 unless it is turning that way). */
@@ -351,18 +375,17 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   const [opening, setOpening] = useState(startsWithLikeness);
   const [pageDrawn, setPageDrawn] = useState(!startsWithLikeness);
   const openingNow = useSharedValue(startsWithLikeness);
-  const likenessShown = useSharedValue(1);
+  const likenessShown = useSharedValue(startsWithLikeness ? 1 : 0);
   // Opening so, the page arriving is held lifted (see the hint below) until it has taken its
   // place, then falls shut: its fall is not drawn while the page is laid out beneath.
   const hintWaits = useSharedValue(false);
   // Read where it was written: from here, a hint held a moment ago may not read as held yet.
   const releaseHint = useCallback(() => scheduleOnUI(() => {
     'worklet';
-    if (!hintWaits.get()) return;
-    hintWaits.set(false);
-    progress.set(withSequence(...fallingShut(direction)));
+    letFall(hintWaits, direction, progress);
   }), [direction, hintWaits, progress]);
   const opened = useCallback(() => setOpening(false), []);
+  const pageScroll = useHeaderScrollY();
   const openPage = useCallback(() => {
     if (!openingNow.get()) return;
     openingNow.set(false);
@@ -409,18 +432,40 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     const timer = awaitTimer.get();
     if (timer) clearTimeout(timer);
     awaitTimer.set(null);
-    // Two facing pages turned either way show the pages turned to as likenesses over which the
-    // dream page, set back flat but unseen, fades in, as a single page turned forward does.
-    settle.set(withTiming(spreadOpen || turnedTo === FORWARD ? 1 : 0, { duration: SETTLE_MS, easing: EASING.out }, (done) => {
-      if (!done) return;
-      likenessesDrawn.set(false);
-      phase.set(IDLE);
-      direction.set(0);
-      progress.set(0);
-      settle.set(1);
+    // Where the scroll is followed, so that none comes between reading it and starting the fade:
+    // ended by that scroll, the turn would end a second time once the fade was over.
+    scheduleOnUI(() => {
+      'worklet';
+      // Scrolled since it laid itself out, it is in front already (see below).
+      if (phase.get() === IDLE) return;
+      // Scrolled before that, it comes in at once.
+      const duration = Math.abs(pageScroll.get()) >= SCROLLED ? 0 : SETTLE_MS;
+      // Two facing pages turned either way show the pages turned to as likenesses over which the
+      // dream page, set back flat but unseen, fades in, as a single page turned forward does.
+      settle.set(withTiming(spreadOpen || turnedTo === FORWARD ? 1 : 0, { duration, easing: EASING.out }, (done) => {
+        if (!done) return;
+        endTurn({ phase, direction, progress, settle }, likenessesDrawn);
+        scheduleOnRN(settled);
+      }));
+    });
+  }, [awaitTimer, awaiting, direction, likenessesDrawn, pageScroll, phase, progress, settle, settled, spreadOpen]);
+
+  // Scrolled, the page is in front from that very frame: this runs where the scroll does, however
+  // busy the page still is laying itself out. A page turned to is waited for until it has done so,
+  // as until then the page scrolled may still be the one turned over.
+  useAnimatedReaction(() => Math.abs(pageScroll.get()) >= SCROLLED, (scrolled, before) => {
+    if (!scrolled || before !== false) return;
+    if (likenessShown.get() > 0) {
+      openingNow.set(false);
+      likenessShown.set(0);
+      letFall(hintWaits, direction, progress);
+      scheduleOnRN(opened);
+    }
+    if (phase.get() !== IDLE && awaiting.get() === 0) {
+      endTurn({ phase, direction, progress, settle }, likenessesDrawn);
       scheduleOnRN(settled);
-    }));
-  }, [awaitTimer, awaiting, direction, likenessesDrawn, phase, progress, settle, settled, spreadOpen]);
+    }
+  });
 
   // Two frames on, the page laid out is painted too before it is let in.
   const pageLaidOut = useCallback(() => {
@@ -441,7 +486,12 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       return;
     }
     const target = turnedTo === FORWARD ? shown.newer : shown.older;
-    if (!target) return;
+    if (!target) {
+      // Let go before it was known that no page lies that way: the page is set back as it lay.
+      direction.set(0);
+      progress.set(0);
+      return;
+    }
     setFrozen(shown);
     void Haptics.selectionAsync().catch(() => {});
     // The likeness holds the place while the page turned to lays itself out: forward, the
@@ -463,7 +513,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       if (awaiting.get() !== 0) settleIn(awaiting.get());
     }, SETTLE_AT_LATEST));
     onTurn(target);
-  }, [awaitTimer, awaiting, endOpening, onTurn, phase, progress, reachTonight, settle, settleIn, shown, spreadOpen]);
+  }, [awaitTimer, awaiting, direction, endOpening, onTurn, phase, progress, reachTonight, settle, settleIn, shown, spreadOpen]);
 
   const turnAtOnce = useCallback((turnedTo: number) => {
     endOpening();
