@@ -280,6 +280,12 @@ export interface DreamMutation {
   baseRevision?: string;
   clientUpdatedAt: number;
   payload: DreamMutationPayload;
+  /**
+   * Updates only: the fields this edit changed, with the value each had before it (null when it
+   * had none). They let the edit move onto a newer server row. Queues written by earlier versions
+   * do not have it, and those versions ignore it.
+   */
+  before?: Partial<Record<keyof DreamAnalysis, unknown>>;
   status: SyncMutationStatus;
   retryCount: number;
   lastError?: string;

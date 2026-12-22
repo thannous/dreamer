@@ -4,6 +4,7 @@ import { formatError, type CodedError } from '@/apps/dreamer/features/journal/re
 import type { SyncMutationResult } from '@/apps/dreamer/features/journal/sync/contracts';
 import { buildDreamMutationEntityKey, getMutationDreamId, getMutationRemoteId, normalizeDreamMemoryMetadata } from '@/apps/dreamer/core/dream/utils';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
+import { toStoredImageReference } from '../media/imageReference';
 import { DREAM_IMAGE_UPLOAD_ATTEMPTS, type EnsureRemoteImageOptions } from '../media/mediaUpload';
 
 export interface JournalMutationTransportDependencies {
@@ -674,7 +675,13 @@ export function createJournalMutationTransport({ getClient, ensureRemoteImage }:
         throw formatError(error, 'Failed to sync dream mutations');
       }
 
-      return parseSyncResult(data);
+      return parseSyncResult(data).map((result) => {
+        const index = batch.findIndex((mutation) => mutation.clientRequestId === result.clientRequestId);
+        if (result.status !== 'conflict' || index < 0) return result;
+        const sent = (preparedMutations[index].payload as { image_url?: string | null }).image_url;
+        return sent && sent !== toStoredImageReference(batch[index].payload.dream?.imageUrl)
+          ? { ...result, uploadedImageUrl: sent } : result;
+      });
     });
   }
 

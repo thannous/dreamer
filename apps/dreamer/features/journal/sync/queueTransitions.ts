@@ -1,13 +1,18 @@
 import { retainedImageJobError } from '../storage/snapshotMerge';
 /** Journal queue transitions. No React, persistence or network side effects. */
-import { resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
+import { matchesDreamTarget, resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import type { SyncMutationResult } from './contracts';
 import {
+  applyDreamUpdateIntent,
   buildDreamMutationEntityKey,
+  createDreamUpdateIntent,
   generateUUID,
   getMutationDreamTarget,
   getMutationRemoteId,
+  hasDreamUpdateIntentConflict,
+  mergeAuthoritativeDreamIdentity,
+  normalizeDreamImages,
   removeDream,
   setDreamSyncState,
   upsertDream,
@@ -119,6 +124,94 @@ export const recoverIncompleteAck = (
     baseRevision: identity.revisionId,
     payload: { ...mutation.payload, remoteId: identity.remoteId, dream },
   }, mutation.userScope);
+};
+
+/** What an edit must keep to be moved later: the fields it changed, as they were in `base`. */
+export const valuesBeforeEdit = (base: DreamAnalysis, edited: DreamAnalysis): DreamMutation['before'] => {
+  const { personalNoteChanges, ...changed } = createDreamUpdateIntent(base, edited);
+  const fields = Object.keys(changed) as (keyof DreamAnalysis)[];
+  if (personalNoteChanges) fields.push('personalNotes');
+  const values = fields.map((field) => [field, base[field] ?? null] as const);
+  // A picture held inside its field would weigh megabytes in the stored queue.
+  if (values.some(([, value]) => typeof value === 'string' && value.startsWith('data:'))) return undefined;
+  return Object.fromEntries(values);
+};
+
+/** The refused request already stored its picture: point to it instead of uploading the file again. */
+const withUploadedImage = (mutation: DreamMutation, uploaded: ReadonlyMap<unknown, string>): DreamMutation => {
+  const { before, payload } = mutation;
+  const imageUrl = uploaded.get(payload.dream?.imageUrl);
+  const replaced = uploaded.get(before?.imageUrl);
+  return {
+    ...mutation,
+    ...(replaced ? { before: { ...before, imageUrl: replaced } } : {}),
+    ...(imageUrl && payload.dream ? { payload: { ...payload, dream: { ...payload.dream, imageUrl, thumbnailUrl: imageUrl } } } : {}),
+  };
+};
+
+/** Applies one queued edit to a newer row of its dream; null when both changed the same thing. */
+const moveQueuedEdit = (mutation: DreamMutation, latest: DreamAnalysis): DreamMutation | null => {
+  const dream = mutation.payload.dream;
+  if (mutation.operation !== 'update' || mutation.status === 'blocked' || !mutation.before || !dream) return null;
+  const before = Object.fromEntries(Object.entries(mutation.before).map(([field, value]) => [field, value ?? undefined]));
+  const base: DreamAnalysis = { ...dream, ...before };
+  const intent = createDreamUpdateIntent(base, dream);
+  if (hasDreamUpdateIntentConflict(base, latest, intent)) return null;
+  const onto = mergeServerDreamWithLocalState(latest, dream);
+  let moved: DreamAnalysis;
+  try {
+    moved = applyDreamUpdateIntent(onto, intent);
+  } catch {
+    return null; // Together, the notes of both sides exceed what a dream can hold.
+  }
+  moved = setDreamSyncState(mergeAuthoritativeDreamIdentity(normalizeDreamImages({
+    ...moved,
+    clientUpdatedAt: Math.max(latest.clientUpdatedAt ?? 0, dream.clientUpdatedAt ?? 0),
+  }), dream), 'pending');
+  return {
+    ...mutation,
+    // The server keeps its answer to each request: the same id would only return the conflict again.
+    clientRequestId: generateUUID(),
+    baseRevision: moved.revisionId,
+    status: 'pending',
+    lastError: undefined,
+    before: valuesBeforeEdit(onto, moved),
+    payload: { ...mutation.payload, dream: moved },
+  };
+};
+
+/**
+ * The queued edits to send again after a conflict that is not one: the server row moved on only in
+ * fields they left alone, as after a chat turn. Every waiting edit of the dream moves, in order,
+ * each onto the result of the previous one. If one of them really conflicts, none moves and the
+ * conflict is shown.
+ */
+export const moveConflictedEdits = (
+  queue: readonly DreamMutation[],
+  results: readonly SyncMutationResult[]
+): DreamMutation[] => {
+  const resultsById = new Map(results.map((result) => [result.mutationId, result]));
+  // The last answer about a dream holds its newest row.
+  const newestRows = new Map(results.flatMap((result) =>
+    result.status === 'conflict' && result.dream?.remoteId != null ? [[result.dream.remoteId, result.dream] as const] : []));
+  return [...newestRows.values()].flatMap((row) => {
+    const edits = queue.filter((entry) => matchesDreamTarget(getMutationDreamTarget(entry), row)
+      && resultsById.get(entry.id)?.status !== 'ack');
+    if (edits.some((entry) => resultsById.get(entry.id)?.status === 'failed')) return [];
+    const uploaded = new Map(edits.flatMap((entry) => {
+      const stored = resultsById.get(entry.id)?.uploadedImageUrl;
+      return stored ? [[entry.payload.dream?.imageUrl, stored] as const] : [];
+    }));
+    let latest = row;
+    const moved: DreamMutation[] = [];
+    for (const entry of edits) {
+      const next = moveQueuedEdit(entry, latest);
+      if (!next?.payload.dream) return [];
+      moved.push(next);
+      latest = next.payload.dream;
+    }
+    return moved.map((entry) => withUploadedImage(entry, uploaded));
+  });
 };
 
 export const isRetryableMutation = (mutation: DreamMutation): boolean =>

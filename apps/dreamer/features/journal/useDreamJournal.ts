@@ -1,6 +1,6 @@
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '@/apps/dreamer/features/journal/analysis';
 import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
-import { mergeServerDreamWithLocalState } from '@/apps/dreamer/features/journal/sync/queueTransitions';
+import { mergeServerDreamWithLocalState, valuesBeforeEdit } from '@/apps/dreamer/features/journal/sync/queueTransitions';
 import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 /**
  * useDreamJournal - Main hook for dream journal operations
@@ -524,7 +524,7 @@ export const useDreamJournal = () => {
     (
       operation: DreamMutation['operation'],
       dream: DreamAnalysis,
-      extras?: { tombstone?: DreamAnalysis; remoteId?: number; dreamId?: number }
+      extras?: { tombstone?: DreamAnalysis; remoteId?: number; dreamId?: number; before?: DreamMutation['before'] }
     ): DreamMutation =>
       createDreamMutation({
         id: generateMutationId(),
@@ -549,6 +549,7 @@ export const useDreamJournal = () => {
                 dream,
               }),
         },
+        ...(extras?.before ? { before: extras.before } : {}),
         status: 'pending',
         retryCount: 0,
         createdAt: Date.now(),
@@ -769,7 +770,7 @@ export const useDreamJournal = () => {
 
         const queueAndPersist = async (pendingVersion: DreamAnalysis) => {
           await queueOfflineOperation(
-            buildQueuedMutation('update', pendingVersion),
+            buildQueuedMutation('update', pendingVersion, { before: valuesBeforeEdit(baseDream, normalizedRequestedDream) }),
             (prev) => applyCandidate(prev, normalizeDreamImages(pendingVersion))
           );
         };

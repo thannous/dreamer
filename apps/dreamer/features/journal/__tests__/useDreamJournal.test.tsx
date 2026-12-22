@@ -18,6 +18,7 @@ import { QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors
 import { getDreamAnalysisFreshness, hashDreamTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { IncompleteJournalAckError } from '../remote/errors';
+import type { SyncMutationResult } from '../sync/contracts';
 
 type AnyFunction = (...args: any[]) => any;
 const typedJestFn = <T extends AnyFunction>() => jest.fn() as jest.MockedFunction<T>;
@@ -181,11 +182,16 @@ jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   setGuestDreamMigrationOwner: mockSetGuestDreamMigrationOwner,
 }));
 
+// Without it, the queue sends each change through the single-dream functions.
+type SyncBatch = (mutations: DreamMutation[]) => Promise<SyncMutationResult[]>;
+const mockSyncBatch: { current?: SyncBatch } = {};
+
 // Mock supabaseDreamService
 jest.mock('../remote/supabaseDreamService', () => ({
   createDreamInSupabase: mockCreateDreamInSupabase,
   updateDreamInSupabase: mockUpdateDreamInSupabase,
   deleteDreamFromSupabase: mockDeleteDreamFromSupabase,
+  get syncDreamMutationsInSupabase() { return mockSyncBatch.current; },
   fetchDreamFromSupabase: mockFetchDreamFromSupabase,
   fetchDreamFullPage: async () => ({ items: await mockFetchDreamsFromSupabase(), complete: true, nextCursor: null }),
   fetchDreamByClientRequestId: async (id: string) => (await mockFetchDreamsFromSupabase()).find((dream: DreamAnalysis) => dream.clientRequestId === id) ?? null,
@@ -1216,6 +1222,41 @@ describe('useDreamJournal', () => {
         expect(mockUpdateDreamInSupabase).toHaveBeenCalledWith(expect.objectContaining({ title: 'Written at launch' }));
         expect(mockDeleteDreamFromSupabase).toHaveBeenCalledTimes(1);
       });
+    });
+
+    it('keeps a favourite tapped before the token arrives when the last activity was a chat', async () => {
+      const known = buildDream({ id: 98, remoteId: 1098, revisionId: 'r1', isFavorite: false, syncState: 'clean' });
+      const server = { ...known, revisionId: 'r3', chatHistory: [
+        { id: 'question', role: 'user' as const, text: 'Why the tide?' }, { id: 'answer', role: 'model' as const, text: 'Because it returns.' },
+      ] };
+      setCachedRemoteDreams([known]);
+      mockFetchDreamsFromSupabase.mockResolvedValue([server]);
+      mockGetAccessToken.mockRejectedValue(new Error('Network request failed'));
+      mockUseAuth.mockReturnValue({ user: { id: 'user-1' }, sessionReady: false });
+      const batch = typedJestFn<SyncBatch>().mockImplementation(async (sent) => sent.map((mutation) => ({
+        mutationId: mutation.id, clientRequestId: mutation.clientRequestId, operation: mutation.operation, remoteId: 1098,
+        ...(mutation.baseRevision === 'r3'
+          ? { status: 'ack' as const, dream: { ...mutation.payload.dream!, revisionId: 'r4' } }
+          : { status: 'conflict' as const, error: 'Dream revision conflict', dream: server }),
+      })));
+      mockSyncBatch.current = batch;
+      try {
+        const { result, rerender } = await renderLoadedDreamJournal();
+        await act(async () => { await result.current.toggleFavorite(98); });
+        expect(batch).not.toHaveBeenCalled();
+        expect(mockSavePendingDreamMutations.mock.calls.at(-1)?.[0]).toEqual([
+          expect.objectContaining({ baseRevision: 'r1', before: { isFavorite: false } }),
+        ]);
+
+        mockGetAccessToken.mockResolvedValue('token');
+        setMockUser({ id: 'user-1' });
+        rerender();
+        await waitFor(() => expect(result.current.dreams[0]).toMatchObject({ revisionId: 'r4', syncState: 'clean' }));
+        expect(result.current.dreams[0]).toMatchObject({ isFavorite: true, chatHistory: server.chatHistory });
+        expect(result.current.dreams[0].conflictRemoteDream).toBeUndefined();
+        expect(batch).toHaveBeenCalledTimes(2);
+        expect(mockSavePendingDreamMutations.mock.calls.at(-1)?.[0]).toEqual([]);
+      } finally { mockSyncBatch.current = undefined; }
     });
 
     it('sends a deletion made just before the token arrives', async () => {

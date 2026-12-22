@@ -1,0 +1,241 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { ChatMessage, DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
+import { createJournalMutationTransport } from '@/apps/dreamer/features/journal/remote/mutationTransport';
+import { createJournalSyncEngine, type JournalSyncOptions } from '../engine';
+import { parsePendingDreamMutationsPayload } from '../mutationPayload';
+import { valuesBeforeEdit } from '../queueTransitions';
+
+const question: ChatMessage = { id: 'question', role: 'user', text: 'Why the tide?' };
+const answer: ChatMessage = { id: 'answer', role: 'model', text: 'Because it returns.' };
+// The phone's copy, saved before the conversation moved the server row on.
+const known: DreamAnalysis = { id: 1, remoteId: 42, revisionId: 'r1', clientRequestId: 'dream-a', transcript: 'The tide',
+  title: 'Tide', interpretation: '', shareableQuote: '', imageUrl: '', chatHistory: [], dreamType: 'Symbolic Dream',
+  isFavorite: false, syncState: 'clean' };
+
+type Row = Record<string, unknown> & { revision_id: string };
+type WireMutation = { mutation_id: string; client_request_id: string; operation: string; base_revision: string | null; payload: Record<string, unknown> };
+
+/** The edits as the journal queues them, each on the phone's copy as the previous one left it. */
+function edits(...changes: Partial<DreamAnalysis>[]): DreamMutation[] {
+  let current = known;
+  return changes.map((change, index) => {
+    const base = current;
+    current = { ...base, ...change, syncState: 'pending' };
+    return { version: 1, id: `edit-${index + 1}`, userScope: 'user:a', entityType: 'dream', entityKey: 'remote:42',
+      operation: 'update', clientRequestId: `receipt-${index + 1}`, baseRevision: base.revisionId, clientUpdatedAt: index + 1,
+      createdAt: index + 1, status: 'pending', retryCount: 0, payload: { dream: current }, before: valuesBeforeEdit(base, current) };
+  });
+}
+
+// The chat turn and the queued edit leave on the same token: a browser journey cannot order them.
+function setup(initial: DreamMutation[], ensureRemoteImage = async (dream: DreamAnalysis) => dream) {
+  let revision = 1;
+  let row: Row = { id: 42, revision_id: 'r1', created_at: new Date(1).toISOString(), client_request_id: 'dream-a',
+    transcript: known.transcript, title: known.title, interpretation: '', shareable_quote: '', image_url: null,
+    chat_history: [], dream_type: known.dreamType, is_favorite: false };
+  const change = (values: Record<string, unknown>) => { row = { ...row, ...values, revision_id: `r${++revision}` }; };
+  const receipts = new Map<string, Record<string, unknown>>();
+  let afterReply = () => {};
+  const rpc = jest.fn(async (_name: string, { mutations }: { mutations: WireMutation[] }) => {
+    const data = mutations.map((mutation) => {
+      const stored = receipts.get(mutation.client_request_id);
+      if (stored) return stored;
+      const conflict = mutation.base_revision !== row.revision_id;
+      if (!conflict) change(mutation.payload);
+      const reply = { mutation_id: mutation.mutation_id, client_request_id: mutation.client_request_id, operation: mutation.operation,
+        status: conflict ? 'conflict' : 'ack', remote_id: 42, dream: { ...row }, ...(conflict ? { error: 'Dream revision conflict' } : {}) };
+      receipts.set(mutation.client_request_id, reply);
+      return reply;
+    });
+    afterReply();
+    return { data, error: null };
+  });
+  let stored = JSON.stringify(initial);
+  let dreams: DreamAnalysis[] = [{ ...initial.at(-1)!.payload.dream! }];
+  const save = jest.fn(async (pending: DreamMutation[]) => { stored = JSON.stringify(pending); });
+  const start = () => {
+    const options: JournalSyncOptions = { canUseRemoteSync: true, hasNetwork: true, userScope: 'user:a', resolveRemoteId: () => undefined,
+      initialMutations: parsePendingDreamMutationsPayload(stored, 'user:a'),
+      persistRemoteDreams: async (updater) => { dreams = typeof updater === 'function' ? updater(dreams) : updater; } };
+    const engine = createJournalSyncEngine({
+      savePendingDreamMutations: save,
+      ...createJournalMutationTransport({ getClient: () => ({ rpc }) as unknown as SupabaseClient, ensureRemoteImage }),
+      createDreamInSupabase: jest.fn(), updateDreamInSupabase: jest.fn(), deleteDreamFromSupabase: jest.fn(),
+      reportSyncQueueMetrics: jest.fn(), recordSyncReplayMetrics: jest.fn(), logger: { warn: jest.fn() },
+    }, options);
+    return { engine, options, commands: engine.bind(options, { id: 'a' }) };
+  };
+  return { start, change, rpc, save, row: () => row, dream: () => dreams[0], queue: () => JSON.parse(stored) as DreamMutation[],
+    requests: () => rpc.mock.calls.flatMap(([, { mutations }]) => mutations),
+    afterEachReply: (run: () => void) => { afterReply = run; } };
+}
+
+describe('queued edits refused because the server row moved elsewhere', () => {
+  it('sends a favourite again on the row a chat turn left, and keeps both', async () => {
+    const state = setup(edits({ isFavorite: true }));
+    state.change({ chat_history: [question] });
+    state.change({ chat_history: [question, answer] });
+    let waiting: DreamAnalysis | undefined;
+    state.afterEachReply(() => { waiting = state.dream(); });
+
+    await state.start().commands.syncPendingMutations();
+
+    // Before the second answer, an edit made on screen already starts from the server's version.
+    expect(waiting).toMatchObject({ revisionId: 'r3', isFavorite: true, chatHistory: [question, answer], syncState: 'pending' });
+    expect(state.queue()).toEqual([]);
+    expect(state.row()).toMatchObject({ is_favorite: true, chat_history: [question, answer] });
+    expect(state.dream()).toMatchObject({ id: 1, revisionId: 'r4', isFavorite: true, chatHistory: [question, answer], syncState: 'clean' });
+    expect(state.dream().conflictRemoteDream).toBeUndefined();
+    const [first, second] = state.requests();
+    expect(state.requests()).toHaveLength(2);
+    expect(second).toMatchObject({ mutation_id: first.mutation_id, base_revision: 'r3', payload: { chat_history: [question, answer] } });
+    expect(second.client_request_id).not.toBe(first.client_request_id);
+  });
+
+  it('follows a turn that also ends in between, then stops and shows the conflict', async () => {
+    const turn = setup(edits({ isFavorite: true }));
+    turn.change({ chat_history: [question] });
+    turn.afterEachReply(() => { if (turn.rpc.mock.calls.length === 1) turn.change({ chat_history: [question, answer] }); });
+    await turn.start().commands.syncPendingMutations();
+    expect(turn.rpc).toHaveBeenCalledTimes(3);
+    expect(turn.dream()).toMatchObject({ isFavorite: true, chatHistory: [question, answer], syncState: 'clean' });
+
+    const restless = setup(edits({ isFavorite: true }));
+    restless.change({ chat_history: [question] });
+    restless.afterEachReply(() => restless.change({ chat_history: [question] }));
+    await restless.start().commands.syncPendingMutations();
+    expect(restless.rpc).toHaveBeenCalledTimes(3);
+    expect(restless.queue()[0].status).toBe('blocked');
+    expect(restless.dream()).toMatchObject({ isFavorite: true, syncState: 'conflict' });
+    expect(restless.row().is_favorite).toBe(false);
+  });
+
+  it('moves every waiting edit of the dream, each from its own base, with one made during the request', async () => {
+    const [favourite, title, titleAgain] = edits({ isFavorite: true }, { title: 'High tide' }, { title: 'Spring tide' });
+    const state = setup([favourite, title]);
+    state.change({ chat_history: [question, answer] });
+    const { commands } = state.start();
+    let queued: Promise<void> | undefined;
+    state.afterEachReply(() => { queued ??= commands.queueOfflineOperation(titleAgain, () => [titleAgain.payload.dream!]); });
+
+    await commands.syncPendingMutations();
+    await queued;
+
+    expect(state.queue()).toEqual([]);
+    expect(state.row()).toMatchObject({ is_favorite: true, title: 'Spring tide', chat_history: [question, answer] });
+    expect(state.dream()).toMatchObject({ isFavorite: true, title: 'Spring tide', chatHistory: [question, answer], syncState: 'clean' });
+    expect(state.requests().slice(2).map((request) => request.payload.title)).toEqual(['Tide', 'High tide', 'Spring tide']);
+  });
+
+  it('shows the server version to an edit still being stored when the earlier one moved', async () => {
+    const [favourite, title] = edits({ isFavorite: true }, { title: 'High tide' });
+    const state = setup([favourite]);
+    state.change({ chat_history: [question, answer] });
+    const { commands } = state.start();
+    let stored!: () => void;
+    let queued: Promise<void> | undefined;
+    let seen: DreamAnalysis | undefined;
+    state.afterEachReply(() => {
+      if (queued) return;
+      state.save.mockImplementationOnce(() => new Promise<void>((resolve) => { stored = resolve; }));
+      queued = commands.queueOfflineOperation(title, () => [title.payload.dream!]).then(() => { seen = state.dream(); });
+    });
+    const replay = commands.syncPendingMutations();
+    for (let turn = 0; turn < 100 && state.dream().revisionId !== 'r2'; turn += 1) await Promise.resolve();
+    stored();
+    await queued;
+    // The next edit is built on this copy: the older conversation would travel with it.
+    expect(seen).toMatchObject({ title: 'High tide', isFavorite: true, revisionId: 'r2', chatHistory: [question, answer] });
+    await replay;
+    expect(state.row()).toMatchObject({ is_favorite: true, title: 'High tide', chat_history: [question, answer] });
+  });
+
+  it.each([
+    ['the same field changed on both sides', edits({ title: 'High tide' })],
+    ['a later edit of the dream touches it', edits({ isFavorite: true }, { title: 'High tide' })],
+    ['an earlier edit is already in conflict', edits({ title: 'High tide' }, { isFavorite: true }).map((entry, index) =>
+      index === 0 ? { ...entry, status: 'blocked' as const } : entry)],
+    ['the edit was queued by an earlier version', edits({ isFavorite: true }).map(({ before: _before, ...entry }) => entry)],
+  ])('keeps the conflict when %s', async (_case, queue) => {
+    const state = setup(queue);
+    state.change({ title: 'Ebb' });
+    const sent = queue.filter((entry) => entry.status === 'pending').length;
+
+    await state.start().commands.syncPendingMutations();
+
+    expect(state.requests()).toHaveLength(sent);
+    expect(state.row()).toMatchObject({ title: 'Ebb', is_favorite: false });
+    expect(state.queue().map((entry) => entry.status)).toEqual(queue.map(() => 'blocked'));
+    expect(state.queue().map((entry) => entry.payload.dream)).toEqual(queue.map((entry) => entry.payload.dream));
+    expect(state.dream()).toMatchObject({ ...queue.at(-1)!.payload.dream, syncState: 'conflict', conflictRemoteDream: { title: 'Ebb', revisionId: 'r2' } });
+  });
+
+  it('adds a note beside those written elsewhere, and shows the conflict when a dream cannot hold them all', async () => {
+    const note = (index: number) => ({ id: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`, text: `Note ${index}`, createdAt: index, updatedAt: index });
+    const elsewhere = Array.from({ length: 50 }, (_, index) => note(index + 2));
+
+    const beside = setup(edits({ personalNotes: [note(1)] }));
+    beside.change({ personal_notes: elsewhere.slice(0, 1) });
+    await beside.start().commands.syncPendingMutations();
+    expect(beside.row().personal_notes).toEqual([note(1), note(2)]);
+    expect(beside.dream()).toMatchObject({ personalNotes: [note(1), note(2)], syncState: 'clean' });
+
+    const full = setup(edits({ personalNotes: [note(1)] }));
+    full.change({ personal_notes: elsewhere });
+    await full.start().commands.syncPendingMutations();
+    expect(full.row().personal_notes).toEqual(elsewhere);
+    expect(full.dream()).toMatchObject({ personalNotes: [note(1)], syncState: 'conflict' });
+  });
+
+  it('keeps a picture already uploaded and does not upload it again', async () => {
+    const reference = 'supabase-storage://dream-images/a/dream-42.jpg';
+    const upload = jest.fn(async (dream: DreamAnalysis) => dream.imageUrl.startsWith('file:') ? { ...dream, imageUrl: reference } : dream);
+    const state = setup(edits({ imageUrl: 'file:///picked.jpg', thumbnailUrl: 'file:///picked.jpg' }, { isFavorite: true }), upload);
+    state.change({ chat_history: [question, answer] });
+
+    await state.start().commands.syncPendingMutations();
+
+    expect(state.row()).toMatchObject({ image_url: reference, is_favorite: true, chat_history: [question, answer] });
+    expect(state.dream()).toMatchObject({ imageUrl: reference, isFavorite: true, syncState: 'clean' });
+    // Once for each edit of the refused request, as before; never for the new one.
+    expect(upload.mock.calls.filter(([dream]) => dream.imageUrl.startsWith('file:'))).toHaveLength(2);
+  });
+
+  it('continues after the app stops between the refusal and the saved queue', async () => {
+    const state = setup(edits({ isFavorite: true }));
+    state.change({ chat_history: [question, answer] });
+    const { engine, commands } = state.start();
+    state.afterEachReply(() => engine.setMounted(false));
+    await commands.syncPendingMutations();
+    expect(state.queue()[0].clientRequestId).toBe('receipt-1');
+
+    state.afterEachReply(() => {});
+    state.change({ chat_history: [question, answer, { ...question, id: 'question-2' }] });
+    // The stored receipt answers with the older row first.
+    await state.start().commands.syncPendingMutations();
+    expect(state.queue()).toEqual([]);
+    expect(state.row()).toMatchObject({ is_favorite: true, chat_history: [question, answer, { id: 'question-2' }] });
+  });
+
+  it('sends nothing more once the account changed', async () => {
+    const state = setup(edits({ isFavorite: true }));
+    state.change({ chat_history: [question, answer] });
+    const { engine, options, commands } = state.start();
+    let other!: ReturnType<typeof engine.bind>;
+    state.save.mockImplementationOnce(async () => {}).mockImplementationOnce(async () => {
+      engine.activate('user:b', true);
+      other = engine.bind({ ...options, userScope: 'user:b' }, { id: 'b' });
+    });
+
+    await commands.syncPendingMutations();
+
+    expect(state.rpc).toHaveBeenCalledTimes(1);
+    expect(other.pendingMutationsRef.current).toEqual([]);
+    expect(state.row().is_favorite).toBe(false);
+  });
+
+  it('stores only the replaced values, and nothing for a picture held in its field', () => {
+    expect(edits({ title: 'High tide', theme: 'surreal' })[0].before).toEqual({ title: 'Tide', theme: null });
+    expect(valuesBeforeEdit({ ...known, imageUrl: 'data:image/png;base64,AAAA' }, known)).toBeUndefined();
+  });
+});

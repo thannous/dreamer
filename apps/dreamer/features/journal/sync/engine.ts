@@ -1,10 +1,10 @@
 /** Durable Journal replay engine. No React, native storage or network imports. */
-import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, recoverIncompleteAck } from './queueTransitions';
+import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, moveConflictedEdits, recoverIncompleteAck } from './queueTransitions';
 import { type DreamTarget, matchesDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from '../storage/storageRead';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import type { SyncMutationResult } from './contracts';
-import { type DreamListUpdater, generateMutationId, getMutationDreamTarget, getMutationRemoteId, upsertDream, generateUUID } from '@/apps/dreamer/core/dream/utils';
+import { type DreamListUpdater, generateMutationId, getMutationDreamTarget, getMutationRemoteId, resolveDreamListUpdater, upsertDream, generateUUID } from '@/apps/dreamer/core/dream/utils';
 import type { recordSyncReplayMetrics as recordMetrics, reportSyncQueueMetrics as reportMetrics } from './observability';
 
 export type JournalSyncOptions = {
@@ -40,6 +40,9 @@ export function matchesInitialJournalScope({ initialMutations = [], initialMutat
   return initialMutationsLoaded && initialMutationsScope === userScope &&
     initialMutations.every((mutation) => !userScope || !mutation.userScope || mutation.userScope === userScope);
 }
+
+/** Per run: a chat turn changes the server row when it starts and again when it ends. */
+const MAX_EDIT_MOVES = 2;
 
 const cell = <T>(current: T): { current: T } => ({ current });
 
@@ -186,7 +189,10 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
 
     const queueOfflineOperation = async (mutation: DreamMutation, updater: DreamListUpdater, persistRemoteDreams: JournalSyncOptions['persistRemoteDreams']) => {
       await appendPendingMutation(normalizeMutation(mutation, userScope));
-      await persistRemoteDreams(updater);
+      // While this edit was being stored, the answer to an earlier one may have moved it onto a newer server row.
+      const queued = pendingMutationsRef.current.find((entry) => entry.id === mutation.id);
+      const moved = queued?.baseRevision !== mutation.baseRevision ? queued?.payload.dream : undefined;
+      await persistRemoteDreams(moved ? (prev) => upsertDream(resolveDreamListUpdater(updater, prev), moved) : updater);
     };
 
     const clearQueuedMutationsForDream = async (dreamId: DreamTarget): Promise<boolean> => {
@@ -273,7 +279,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
     user: { id: string } | null | undefined,
     persistence = bindPersistence({ canUseRemoteSync, userScope })) => {
     const { persistPendingMutations } = persistence;
-    const syncPendingMutations = async function replayPendingMutations(target?: DreamTarget): Promise<void> {
+    const replayPendingMutations = async (target: DreamTarget | undefined, movesLeft: number): Promise<void> => {
       if (!pendingMutationsRef.current.length && !flights.size) return;
       const deferredReason = !canUseRemoteSync || !user ? 'session_unavailable'
         : !hasNetwork ? 'offline_snapshot'
@@ -339,6 +345,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
       };
 
       let resolvedDependencies = false;
+      let movedDreams: DreamTarget[] = [];
       const syncPromise = (async () => {
         const startedAt = Date.now();
         const sendingIds = new Set(eligibleMutations.map((mutation) => mutation.id));
@@ -363,7 +370,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
           eligibleMutations.forEach(mutation => preparingCreatesRef.current.delete(mutation.id));
           networkStarted = true;
           const canUseBatchSync = userScope && typeof syncDreamMutationsInSupabase === 'function';
-          const results = canUseBatchSync
+          const received = canUseBatchSync
             // A thrown upload keeps these mutations queued with their retry count,
             // so a picture Storage could not take is tried again, then let go.
             ? await syncDreamMutationsInSupabase(eligibleMutations, user.id, { keepLocalImageOnUploadFailure: true })
@@ -477,6 +484,14 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
             return;
           }
 
+          // Queue and journal move in the same step: an edit made from here on starts from the
+          // server's row, never from the copy it replaces.
+          const movedEdits = new Map((movesLeft > 0 ? moveConflictedEdits(pendingMutationsRef.current, received) : [])
+            .map((mutation) => [mutation.id, mutation]));
+          if (movedEdits.size) {
+            pendingMutationsRef.current = pendingMutationsRef.current.map((mutation) => movedEdits.get(mutation.id) ?? mutation);
+          }
+          const results = received.filter((result) => !movedEdits.has(result.mutationId));
           const resultsById = new Map(results.map((result) => [result.mutationId, result]));
           const recoveryReceiptIds = new Map(results.filter(result => result.incompleteAck)
             .map(result => [result.mutationId, generateUUID()]));
@@ -588,13 +603,19 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                 result.error ?? 'Failed to sync mutation'
               );
             });
+            movedEdits.forEach(({ payload }) => {
+              if (payload.dream) nextDreams = upsertDream(nextDreams, payload.dream);
+            });
             return nextDreams;
           });
 
           const nextQueue = buildNextQueue();
           await persistPendingMutations(nextQueue);
+          movedDreams = [...new Map([...movedEdits.values()].map(getMutationDreamTarget)
+            .map((dream) => [getDreamIdentityKey(dream), dream])).values()];
           recordSyncReplayMetrics({
-            attemptedCount: eligibleMutations.length,
+            // An edit that moved is counted with the answer to its new request.
+            attemptedCount: eligibleMutations.length - (received.length - results.length),
             ackCount: results.filter((result) => result.status === 'ack').length,
             failedCount: results.filter((result) => result.status === 'failed').length,
             conflictCount: results.filter((result) => result.status === 'conflict').length,
@@ -658,10 +679,12 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
       flight.promise = syncPromise;
       flights.add(flight);
       await syncPromise;
-      if (resolvedDependencies && mountedRef.current && activeUserScopeRef.current === userScope) {
-        await replayPendingMutations(target);
+      for (const next of resolvedDependencies ? [target] : movedDreams) {
+        if (!mountedRef.current || activeUserScopeRef.current !== userScope) return;
+        await replayPendingMutations(next, movedDreams.length ? movesLeft - 1 : movesLeft);
       }
     };
+    const syncPendingMutations = (target?: DreamTarget) => replayPendingMutations(target, MAX_EDIT_MOVES);
 
     const subscribeSnapshot = (remoteSnapshot: JournalSyncOptions['remoteSnapshot'], initialSnapshotMatchesScope: boolean) => {
       const resolveDependencies = () => {
