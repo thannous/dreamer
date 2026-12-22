@@ -30,7 +30,7 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
+import { getDreamOriginalImageSource, getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
@@ -138,10 +138,11 @@ export function JournalPagePreview({ dream, folio, height, side }: {
       picture={hasPainting ? (
         <View style={{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }}>
           <PaintingAtRest>
-            {coverPlaceholder && (coverPlaceholder.cacheKey ?? coverPlaceholder.uri) !== (cover?.cacheKey ?? cover?.uri) ? (
-              <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
+            {coverPlaceholder ? (
+              <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover"
+                cachePolicy={getPictureCachePolicy(coverPlaceholder.uri)} />
             ) : null}
-            {cover ? <Image source={cover} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" /> : null}
+            {cover ? <Image source={cover} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy={getPictureCachePolicy(cover.uri)} /> : null}
           </PaintingAtRest>
         </View>
       ) : null}>

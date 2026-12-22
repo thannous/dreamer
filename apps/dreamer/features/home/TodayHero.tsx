@@ -12,7 +12,7 @@ import { BookOrnament } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
+import { getDreamImageVersion, getPictureCachePolicy, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { TID } from '@/shared/platform/testIDs';
 import type { TodayState } from '@/apps/dreamer/features/home/todayState';
@@ -97,7 +97,7 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
           <PaintingTilt active={immersive} dominantUntil={pictureHeight * 0.35}>
             {hasArtwork ? (
               <Image testID="image.home.today" source={source} contentFit="cover" contentPosition="center"
-                cachePolicy="memory-disk" recyclingKey={`${dream?.id}:${uri}`} transition={0}
+                cachePolicy={getPictureCachePolicy(uri)} recyclingKey={`${dream?.id}:${uri}`} transition={0}
                 onError={() => setFailedUri(uri)} style={IMAGE_FILL} />
             ) : (
               <Image testID="image.background.reverie" source={getDreamerArtwork('reverie', sceneMode)}

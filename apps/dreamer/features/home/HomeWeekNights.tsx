@@ -9,7 +9,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getTodayDreamHref } from '@/apps/dreamer/core/dream/route';
-import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
+import { getDreamThumbnailCacheKey, getDreamThumbnailUri, getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { getHomeWeekNights, type Night } from '@/apps/dreamer/features/home/weekNights';
 import { TID } from '@/shared/platform/testIDs';
@@ -86,7 +86,7 @@ function WeekNight({ night, locale }: { night: Night; locale: string }) {
         backgroundColor: dream ? ink.surface.raised : 'transparent',
       }}>
         {/* After the hero's image: these faces are small and can wait. */}
-        {source && thumbnail !== failedUri ? <Image source={source} contentFit="cover" cachePolicy="memory-disk"
+        {source && thumbnail !== failedUri ? <Image source={source} contentFit="cover" cachePolicy={getPictureCachePolicy(thumbnail)}
           priority="low" recyclingKey={`${dream?.id}:${thumbnail}`} transition={0} onError={() => setFailedUri(thumbnail ?? null)}
           style={{ width: '100%', height: '100%' }} />
           : dream ? <IconSymbol name="sparkles" size={16} color={ink.accent.text} />

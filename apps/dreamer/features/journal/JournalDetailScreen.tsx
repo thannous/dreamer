@@ -106,7 +106,7 @@ import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env'
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType } from '@/shared/network/errors';
 import { QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
-import { getDreamImageVersion, getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
+import { getDreamImageVersion, getDreamOriginalImageSource, getImageConfig, getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,
   resolveJournalIllustrationCta,
@@ -1270,10 +1270,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [isShareSheetVisible, setShareSheetVisible] = useState(false);
   const shareMedia = useMemo(() => ({
     imageUrl: media.imageUrl,
+    imageCacheKey: media.imageCacheKey,
     thumbnailUrl: media.thumbnailUrl,
     loading: media.loading,
     placeholder: coverPlaceholder,
-  }), [coverPlaceholder, media.imageUrl, media.loading, media.thumbnailUrl]);
+  }), [coverPlaceholder, media.imageCacheKey, media.imageUrl, media.loading, media.thumbnailUrl]);
   const closeShareSheet = useCallback(() => setShareSheetVisible(false), []);
   const shareInFlightRef = useRef(false);
   const shareScreenMountedRef = useRef(true);
@@ -1466,13 +1467,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       },
     });
   }, [dream, shareMessage]);
-  // Use full-resolution image config for detail view
-  const imageConfig = useMemo(() => getImageConfig('full'), []);
   const { imageUrl: resolvedImageUrl, imageCacheKey: resolvedImageKey } = media;
   const originalImage = useMemo(() => getDreamOriginalImageSource(dream, {
     imageUrl: resolvedImageUrl, imageCacheKey: resolvedImageKey,
   }), [dream, resolvedImageKey, resolvedImageUrl]);
   const displayImageUrl = originalImage?.uri;
+  // Use full-resolution image config for detail view
+  const imageConfig = useMemo(() => getImageConfig('full', displayImageUrl), [displayImageUrl]);
 
   const imageTraceKey = `image:${dream?.clientRequestId ?? dream?.id}`;
   useEffect(() => {
@@ -3035,10 +3036,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       <PaintingTilt active={!isEditing && !isIllustrationFullscreen && !(coverFlight && !coverFlight.landed)}
         dominantUntil={spreadOpen ? Number.POSITIVE_INFINITY : coverHeight * 0.35}>
       {/* Beneath, the painting the journal's card already holds: the page opens on it, and the
-          original sharpens it once loaded. */}
-      {coverPlaceholder && (coverPlaceholder.cacheKey ?? coverPlaceholder.uri) !== (originalImage?.cacheKey ?? displayImageUrl) ? (
-        <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk"
-          transition={0} accessible={false} />
+          original sharpens it once loaded. Even the same file has to be decoded again for the
+          page's size, and whenever its address changes. */}
+      {coverPlaceholder ? (
+        <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover"
+          cachePolicy={getPictureCachePolicy(coverPlaceholder.uri)} transition={0} accessible={false} />
       ) : null}
       <Image
         key={displayImageUrl ?? dream.imageUrl}
@@ -3676,6 +3678,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
                   source={originalImage}
                   style={{ width: '100%', height: '80%' }}
                   contentFit="contain"
+                  cachePolicy={imageConfig.cachePolicy}
                 />
               ) : null}
             </View>

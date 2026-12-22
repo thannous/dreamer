@@ -43,7 +43,7 @@ import { AiConsentWithdrawnError, classifyError } from '@/shared/network/errors'
 import { coerceQuotaError, QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { HttpError } from '@/shared/network/http';
-import { getImageConfig } from '@/apps/dreamer/core/dream/images';
+import { getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { TID } from '@/shared/platform/testIDs';
@@ -318,9 +318,6 @@ function DreamChatContent() {
 
   // Speech recognition locale based on language
   const transcriptionLocale = useMemo(() => getTranscriptionLocale(language), [language]);
-
-  // Use full-resolution image config for chat view
-  const imageConfig = useMemo(() => getImageConfig('full'), []);
 
   const quotaMessages = quotaStatus?.usage.messages;
   const rawMessageLimit = quotaMessages?.limit;
@@ -790,7 +787,10 @@ function DreamChatContent() {
   const replyChoices = useMemo(() => (lastMessage?.role === 'model' && !lastMessage.meta?.isError
     ? extractReplyChoices(lastMessage.text)
     : []), [lastMessage]);
-  const dreamImageUri = media.imageUrl;
+  // The dream's page and journal card keep the same painting: the conversation reads it there.
+  const dreamImage = getDreamOriginalImageSource(dream, media);
+  // Use full-resolution image config for chat view
+  const imageConfig = getImageConfig('full', dreamImage?.uri);
 
   const handleBackPress = useCallback(() => {
     // An open keyboard would otherwise take the first tap on the way out.
@@ -919,7 +919,7 @@ function DreamChatContent() {
         }}>
         {dream?.imageUrl ? (
           <Image
-            source={dreamImageUri ? { uri: dreamImageUri } : null}
+            source={dreamImage}
             style={styles.dreamImage}
             contentFit={imageConfig.contentFit}
             transition={imageConfig.transition}
@@ -1148,7 +1148,7 @@ function DreamChatContent() {
           {spreadOpen ? (
             <View style={styles.spread}>
               <View style={{ width: `${DREAM_PAGE_SHARE * 100}%` }}>
-                <ChatDreamPage dream={dream} imageUri={dreamImageUri}
+                <ChatDreamPage dream={dream} image={dreamImage}
                   onAskAboutSymbol={(symbol) => composerRef.current?.prepare({ text: t('dream_chat.ask_about_symbol', { symbol }) })}
                   disabled={!allowSuggestions} />
               </View>
@@ -1164,7 +1164,7 @@ function DreamChatContent() {
           ) : conversation}
           <ChatTopBar
             title={dream.title.trim() || t('journal.detail.untitled_dream')}
-            thumbnailUri={dreamImageUri}
+            thumbnail={dreamImage}
             onBack={handleBackPress}
             backLabel={t('journal.back_button')}
             revealAfter={Math.max(0, paintingHeight - 52)}

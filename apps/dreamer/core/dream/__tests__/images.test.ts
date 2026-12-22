@@ -3,8 +3,10 @@ import { describe, expect, it } from '@jest/globals';
 import {
   getDreamImageVersion,
   getDreamOriginalImageSource,
+  getDreamThumbnailCacheKey,
   getDreamThumbnailUri,
   getImageConfig,
+  getPictureCachePolicy,
   getThumbnailUrl,
   withCacheBuster,
 } from '../images';
@@ -22,12 +24,29 @@ describe('imageUtils', () => {
         .toEqual({ uri: `${uri}&v=33`, cacheKey: undefined });
     });
 
-    it('shares a direct original while giving later versions a distinct cache entry', () => {
+    it('gives a direct original the entry its journal card fills, and each version its own', () => {
       const imageUrl = 'https://example.com/image.jpg';
+      const page = (imageUpdatedAt: number) => getDreamOriginalImageSource({ imageUrl, imageUpdatedAt }, { imageUrl });
+      const card = (imageUpdatedAt: number) => ({
+        uri: getDreamThumbnailUri({ imageUrl, thumbnailUrl: imageUrl, imageUpdatedAt }),
+        cacheKey: getDreamThumbnailCacheKey({ thumbnailUrl: imageUrl }),
+      });
+      expect(page(123)).toEqual({ uri: `${imageUrl}?v=123`, cacheKey: undefined });
+      expect(page(123)).toEqual(card(123));
+      expect(page(124)).toEqual({ uri: `${imageUrl}?v=124`, cacheKey: undefined });
+    });
+
+    it('keeps the version of a picture whose address cannot carry it', () => {
+      const imageUrl = 'file:///dreams/portrait.jpg';
       expect(getDreamOriginalImageSource({ imageUrl, imageUpdatedAt: 123 }, { imageUrl }))
-        .toEqual({ uri: `${imageUrl}?v=123`, cacheKey: `${imageUrl}|123` });
-      expect(getDreamOriginalImageSource({ imageUrl, imageUpdatedAt: 124 }, { imageUrl }))
-        .toEqual({ uri: `${imageUrl}?v=124`, cacheKey: `${imageUrl}|124` });
+        .toEqual({ uri: imageUrl, cacheKey: `${imageUrl}|123` });
+    });
+  });
+
+  describe('getDreamThumbnailCacheKey', () => {
+    it('is the thumbnail\'s own entry, or the original\'s when the thumbnail is that original', () => {
+      expect(getDreamThumbnailCacheKey({ thumbnailUrl: 'https://signed/thumb', thumbnailCacheKey: 'thumb', imageCacheKey: 'painting' })).toBe('thumb');
+      expect(getDreamThumbnailCacheKey({ imageCacheKey: 'painting' })).toBe('painting');
     });
   });
 
@@ -103,6 +122,29 @@ describe('imageUtils', () => {
       const rank = { low: 0, normal: 1, high: 2 } as const;
 
       expect(rank[getImageConfig('full').priority]).toBeGreaterThan(rank[getImageConfig('thumbnail').priority]);
+    });
+  });
+
+  // expo-image on Android saves a second copy of a local picture for each size it is drawn at,
+  // and counts it as uncached every time, which fades it. iOS and the web do neither.
+  describe('pictures already on the device', () => {
+    it.each(['file:///cache/painting', 'content://media/painting', 'data:image/png;base64,AAAA'])('are not saved again on Android, nor faded in: %s', (uri: string) => {
+      expect(getPictureCachePolicy(uri, 'android')).toBe('memory');
+      expect(getImageConfig('thumbnail', uri, 'android')).toMatchObject({ cachePolicy: 'memory', transition: { duration: 0 } });
+      expect(getImageConfig('full', uri, 'android')).toMatchObject({ cachePolicy: 'memory', transition: { duration: 0 } });
+    });
+
+    it.each(['ios', 'web'])('keep the usual cache and fade on %s', (platform: string) => {
+      const uri = 'file:///cache/painting';
+      expect(getImageConfig('full', uri, platform)).toEqual(getImageConfig('full', undefined, platform));
+      expect(getPictureCachePolicy(uri, platform)).toBe('memory-disk');
+    });
+
+    it('leave a picture from the network saved on Android', () => {
+      const uri = 'https://signed/painting';
+      expect(getImageConfig('full', uri, 'android')).toMatchObject({ cachePolicy: 'memory-disk', transition: { duration: 300 } });
+      expect(getPictureCachePolicy(uri, 'android')).toBe('memory-disk');
+      expect(getPictureCachePolicy(undefined, 'android')).toBe('memory-disk');
     });
   });
 

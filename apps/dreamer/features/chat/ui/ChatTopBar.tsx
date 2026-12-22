@@ -1,9 +1,10 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { ArtworkStatusBar } from '@/apps/dreamer/core/ui/ArtworkStatusBar';
 import { useMessageListContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -16,7 +17,7 @@ const BAR_HEIGHT = 60;
 
 type ChatTopBarProps = {
   title: string;
-  thumbnailUri?: string | null;
+  thumbnail?: ImageSource | null;
   onBack: () => void;
   backLabel: string;
   /** Scroll offset past which the dream's name joins the bar: the bottom of the header painting. */
@@ -30,7 +31,7 @@ type ChatTopBarProps = {
  * has scrolled away, a paper bar that names the dream so the reader always knows which one
  * the conversation is about.
  */
-export function ChatTopBar({ title, thumbnailUri, onBack, backLabel, revealAfter, backOnly = false }: ChatTopBarProps) {
+export function ChatTopBar({ title, thumbnail, onBack, backLabel, revealAfter, backOnly = false }: ChatTopBarProps) {
   const insets = useSafeAreaInsets();
   const { colors, mode, shadows } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
@@ -62,7 +63,7 @@ export function ChatTopBar({ title, thumbnailUri, onBack, backLabel, revealAfter
         {backOnly ? null : (
           <Animated.View pointerEvents="none" style={[styles.name, revealStyle]}
             accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {thumbnailUri ? <Image source={{ uri: thumbnailUri }} style={styles.thumbnail} contentFit="cover" /> : null}
+            {thumbnail ? <Image source={thumbnail} style={styles.thumbnail} contentFit="cover" cachePolicy={getPictureCachePolicy(thumbnail.uri)} /> : null}
             <Text numberOfLines={1} style={[styles.title, { color: noctalia.text.primary }]}>{title}</Text>
           </Animated.View>
         )}

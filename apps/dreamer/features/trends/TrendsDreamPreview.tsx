@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Image as NativeImage, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
+import { getDreamOriginalImageSource, getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { DreamStar } from '@/apps/dreamer/core/ui/DreamStar';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
@@ -58,12 +58,16 @@ function DreamPreviewMedia({ dream, label, inline }: { dream: DreamAnalysis; lab
       {uri ? <Image
         source={source}
         recyclingKey={uri}
-        cachePolicy="memory-disk"
+        cachePolicy={getPictureCachePolicy(uri)}
         style={{ width: '100%', height: '100%' }}
         contentFit="contain"
         accessible
         accessibilityLabel={label}
-        onError={() => setUnavailable((previous) => [...previous, uri])}
+        onError={() => {
+          setUnavailable((previous) => [...previous, uri]);
+          // A generated painting's two sources are one stored file: only the server has another.
+          if (uri.startsWith('file:')) media.retry();
+        }}
       /> : null}
     </View>
   );

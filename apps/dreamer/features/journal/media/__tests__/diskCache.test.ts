@@ -10,12 +10,13 @@ process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://project.supabase.co';
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
 jest.mock('expo-image', () => ({ Image: { getCachePathAsync: (key: string) => mockCachePath(key) } }));
-jest.mock('@/shared/auth/guestSession', () => ({ getGuestMediaOwner: async () => null }));
+jest.mock('@/shared/auth/guestSession', () => ({ getGuestMediaOwner: async () => 'guest_device' }));
 jest.mock('@/shared/network/supabase', () => ({
   supabase: { storage: { from: () => ({ createSignedUrls: (paths: string[], ttl: number) => mockSign(paths, ttl) }) } },
 }));
 
 const { resolveWithDiskCache } = require('@/apps/dreamer/features/journal/media/diskCache');
+const { thumbnailFailures } = require('@/apps/dreamer/features/journal/media/thumbnailFailureCache');
 const { resolveDreamMedia, setDreamMediaScope, invalidateDreamMedia } = require('@/apps/dreamer/features/journal/media/dreamMediaService');
 
 const dreams = Array.from({ length: 20 }, (_, index) => ({
@@ -23,6 +24,16 @@ const dreams = Array.from({ length: 20 }, (_, index) => ({
   thumbnailUrl: `supabase-storage://dream-images/user-1/dream-${index}-thumb.png`,
   analyzedAt: 1_000 + index,
 }));
+// What the server writes for a generated painting: one file for the card and the page.
+const painting = {
+  imageUrl: 'supabase-storage://dream-images/user-1/painting.png',
+  thumbnailUrl: 'supabase-storage://dream-images/user-1/painting.png',
+  imageUpdatedAt: 7,
+};
+const entryOf = (path: string, entry: 'thumbnail' | 'original', version: number, account = 'user-1') =>
+  JSON.stringify(['dream-media-v1', 'https://project.supabase.co', account, 'dream-images', path, entry, version]);
+const holdOnDisk = (...entries: string[]) => mockCachePath.mockImplementation(
+  async (key: string) => entries.includes(key) ? `/cache/${entries.indexOf(key)}` : null);
 const signedPaths = () => mockSign.mock.calls.reduce((total, [paths]) => total + paths.length, 0);
 
 beforeEach(() => {
@@ -112,4 +123,73 @@ it('never reads another account object or a changed image from disk', async () =
   const unversioned = await resolveWithDiskCache({ imageUrl: dreams[0].imageUrl }, 'user-1', false);
   expect(unversioned.imageUrl).toMatch(/^https:\/\//);
   expect(mockCachePath).not.toHaveBeenCalled();
+});
+
+it('opens offline a dream whose painting only its journal card has loaded', async () => {
+  const card = await resolveDreamMedia({ ...painting, imageUrl: '' }, 'user-1');
+  invalidateDreamMedia();
+  mockSign.mockClear();
+  holdOnDisk(card.thumbnailCacheKey);
+
+  const page = await resolveWithDiskCache(painting, 'user-1', true);
+  expect(page).toMatchObject({
+    imageUrl: 'file:///cache/0', imageStatus: 'ready', imageCacheKey: card.thumbnailCacheKey,
+    thumbnailUrl: 'file:///cache/0', thumbnailStatus: 'ready',
+  });
+  expect(mockSign).not.toHaveBeenCalled();
+  expect(mockCachePath).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  ['page', undefined, 'imageUrl', 'imageCacheKey'],
+  ['card', { variant: 'thumbnail' }, 'thumbnailUrl', 'thumbnailCacheKey'],
+] as const)('shows on the %s a painting only the page had stored before the update', async (_reader, options, url, key) => {
+  const former = entryOf('user-1/painting.png', 'original', 7);
+  holdOnDisk(former);
+  const media = await resolveWithDiskCache(painting, 'user-1', false, options);
+  expect(media).toMatchObject({ [url]: 'file:///cache/0', [key]: former });
+  expect(mockSign).not.toHaveBeenCalled();
+});
+
+it('downloads a painting made again instead of showing the one it replaces', async () => {
+  holdOnDisk(entryOf('user-1/painting.png', 'thumbnail', 7), entryOf('user-1/painting.png', 'original', 7));
+  const media = await resolveWithDiskCache({ ...painting, imageUpdatedAt: 8 }, 'user-1', false);
+  expect(media.imageUrl).toMatch(/^https:\/\//);
+  expect(signedPaths()).toBe(1);
+});
+
+it('fetches anew a stored file that just failed to load, and still offers it offline', async () => {
+  const entry = entryOf('user-1/painting.png', 'thumbnail', 7);
+  holdOnDisk(entry);
+  thumbnailFailures.record('user-1', entry);
+  expect((await resolveWithDiskCache(painting, 'user-1', true)).imageUrl).toBe('file:///cache/0');
+  const media = await resolveWithDiskCache(painting, 'user-1', false);
+  expect(media.imageUrl).toMatch(/^https:\/\//);
+  // Under the same entry, which the new download replaces.
+  expect(media.imageCacheKey).toBe(entry);
+});
+
+it('finds offline the painting of a dream saved as a guest, once it belongs to the account', async () => {
+  holdOnDisk(entryOf('guest_device/painting.png', 'thumbnail', 7));
+  const guestPath = 'supabase-storage://dream-images/guest_device/painting.png';
+  const media = await resolveWithDiskCache({ ...painting, imageUrl: guestPath, thumbnailUrl: guestPath }, 'user-1', true);
+  expect(media).toMatchObject({ imageUrl: 'file:///cache/0', imageStatus: 'ready' });
+});
+
+it('shows a guest the painting only the page had stored before the update, while its link is valid', async () => {
+  setDreamMediaScope(null);
+  const path = 'guest_device/painting.png';
+  const linkUntil = (exp: number) => 'https://project.supabase.co/storage/v1/object/sign/dream-images/' + path
+    + `?token=x.${btoa(JSON.stringify({ exp, url: `dream-images/${path}` }))}.x`;
+  const valid = linkUntil(Date.now() / 1000 + 3600);
+  const former = entryOf(path, 'original', 7, 'guest');
+  const open = (imageUrl: string) => resolveWithDiskCache({ imageUrl, thumbnailUrl: imageUrl, imageUpdatedAt: 7 }, null, true);
+
+  holdOnDisk(former);
+  expect(await open(valid)).toMatchObject({ imageUrl: valid, imageStatus: 'ready', imageCacheKey: former });
+  expect(await open(linkUntil(0))).toMatchObject({ imageUrl: '', imageStatus: 'error' });
+  // Once the card's entry is there too, everyone reads that one.
+  const entry = entryOf(path, 'thumbnail', 7, 'guest');
+  holdOnDisk(entry, former);
+  expect(await open(valid)).toMatchObject({ imageCacheKey: entry, thumbnailCacheKey: entry });
 });

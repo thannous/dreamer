@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
+import { getDreamOriginalImageSource, getPictureCachePolicy } from '@/apps/dreamer/core/dream/images';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
@@ -34,6 +34,7 @@ function DreamSource({ dream }: { dream: DreamAnalysis }) {
       testID={`moon.source.${dream.id}`} onPress={() => router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) })}
       style={{ flexDirection: 'row', gap: 14, alignItems: 'center', minHeight: 60 }}>
       {source?.uri ? <Image source={source} accessible={false} contentFit="cover" recyclingKey={String(dream.id)}
+        cachePolicy={getPictureCachePolicy(source.uri)}
         style={{ width: 68, height: 68, borderRadius: 34 }} /> : null}
       <View className="flex-1 gap-1">
         <Text className="font-sans-medium text-caption text-champagne-on">{date}</Text>
