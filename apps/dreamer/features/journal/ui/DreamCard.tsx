@@ -231,7 +231,7 @@ export const DreamCard = memo(function DreamCard({
   const themeLabel = useMemo(() => getDreamThemeLabel(dream.theme, t) ?? dream.theme, [dream.theme, t]);
 
   // Get optimized image config for thumbnails
-  const imageConfig = useMemo(() => getImageConfig('thumbnail'), []);
+  const imageConfig = useMemo(() => getImageConfig('thumbnail', imageUri), [imageUri]);
   const imageRecyclingKey = JSON.stringify([accessScope, getDreamIdentityKey(dream), imageVersion ?? 0]);
   const imageTransition = imageConfig.transition;
   const imagePlaceholder = CARD_IMAGE_PLACEHOLDER;
