@@ -33,7 +33,8 @@ export function WordReveal({ text, delay = 0, stagger = 90, style, align = 'cent
   const justifyContent = align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start';
   // The space between words is a gap, not a trailing space in each word: iOS measured the space
   // before a sentence's last word narrower than the others ("porte bleue" read "portebleue").
-  const fontSize = StyleSheet.flatten(style)?.fontSize ?? 16;
+  const size = StyleSheet.flatten(style)?.fontSize;
+  const fontSize = typeof size === 'number' ? size : 16;
   const caretDelay = delay + words.length * stagger;
   return <View accessible accessibilityLabel={text} style={[styles.words, { justifyContent, columnGap: fontSize * WORD_SPACE }]}>
     {words.map((word, index) => <Animated.View key={`${index}-${word}`} accessible={false} style={{

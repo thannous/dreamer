@@ -256,6 +256,8 @@ export function getConstellationStory(sky: DreamSky, constellation: SkyConstella
 const STAR_GAP = 3;
 /** A star's tips reach this far past its radius, top and bottom. */
 const STAR_REACH = 1.14;
+/** How far apart two stars' centres sit to read, and be tapped, as two. */
+export const starsApart = (a: { radius: number }, b: { radius: number }) => STAR_REACH * (a.radius + b.radius) + STAR_GAP;
 /** Stars drawn at their full spacing fill no more than this share of the sky. */
 const SKY_FILL = 0.55;
 const SPREAD_PASSES = 48;
@@ -276,8 +278,7 @@ export function spreadStars<Star extends Drawn>(
   const width = Math.max(0, box.right - box.left);
   const height = Math.max(0, box.bottom - box.top);
   if (stars.length < 2 || width === 0 || height === 0) return [...stars];
-  const reach = (a: Drawn, b: Drawn) => STAR_REACH * (a.radius + b.radius) + STAR_GAP;
-  const wanted = stars.reduce((sum, star) => sum + reach(star, star) ** 2, 0);
+  const wanted = stars.reduce((sum, star) => sum + starsApart(star, star) ** 2, 0);
   const tighten = Math.min(1, Math.sqrt((SKY_FILL * width * height) / wanted));
   const xs = stars.map((star) => Math.min(box.right, Math.max(box.left, star.x)));
   const ys = stars.map((star) => Math.min(box.bottom, Math.max(box.top, star.y)));
@@ -285,14 +286,14 @@ export function spreadStars<Star extends Drawn>(
   // even for an unsorted input, keeping the exact order of the collision pushes.
   const leftmost = xs.slice();
   for (let i = leftmost.length - 2; i >= 0; i--) leftmost[i] = Math.min(leftmost[i], leftmost[i + 1]);
-  const maxGap = stars.reduce((gap, star) => Math.max(gap, reach(star, star)), 0) * tighten;
+  const maxGap = stars.reduce((gap, star) => Math.max(gap, starsApart(star, star)), 0) * tighten;
   let drift = 0;
   for (let pass = 0; pass < SPREAD_PASSES; pass++) {
     let moved = false;
     for (let i = 0; i < stars.length; i++) {
       for (let j = i + 1; j < stars.length; j++) {
         if (leftmost[j] - xs[i] > maxGap + drift) break;
-        const apart = reach(stars[i], stars[j]) * tighten;
+        const apart = starsApart(stars[i], stars[j]) * tighten;
         let dx = xs[j] - xs[i];
         let dy = ys[j] - ys[i];
         if (Math.abs(dx) >= apart || Math.abs(dy) >= apart) continue;

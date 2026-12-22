@@ -62,6 +62,21 @@ it('repairs unfinished formatting only during streaming without replacing the so
   expect(latestProps().markdown).toBe(source);
 });
 
+it('shows a word typed between angle brackets only in a message a person typed', () => {
+  const source = 'A door called <moon>';
+  const view = render(<MarkdownText>{source}</MarkdownText>);
+  expect(latestProps().markdown).toBe('A door called ');
+  view.rerender(<MarkdownText typed>{source}</MarkdownText>);
+  expect(latestProps().markdown).toBe('A door called \\<moon\\>');
+
+  // A pasted block is shown as typed, without going through the renderer at all.
+  const pasted = '<!-- logo -->\n    ![logo](https://example.com/p.png)';
+  jest.mocked(EnrichedMarkdownText).mockClear();
+  view.rerender(<MarkdownText typed>{pasted}</MarkdownText>);
+  expect(EnrichedMarkdownText).not.toHaveBeenCalled();
+  expect(view.getByText(pasted)).toBeTruthy();
+});
+
 it('keeps unsafe URLs out of navigation and follows safe links', async () => {
   const canOpen = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);

@@ -107,6 +107,7 @@ test('French symbol readings keep natural titles when shared', async ({ app, bro
     ['argent', 'Rêver d’argent'],
     ['abandon', 'Rêver d’abandon'],
     ['hotel', 'Rêver d’hôtel'],
+    ['yeux', 'Rêver d’yeux'],
     ['hibou', 'Rêver de hibou'],
     ['noel', 'Rêver de Noël'],
   ]) {

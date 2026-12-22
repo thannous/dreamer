@@ -85,8 +85,10 @@ test('withdrawing AI in settings asks again before the next reading and turning 
     await expect(card).toHaveCount(1);
     await card.tap();
     await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
-    // Reopened dreams now share a cover. The reading action appears below it.
-    await screen.getByTestId('component.dreamDetail.savedMoment').scrollIntoView();
+    // Reopened dreams now share a cover. The reading action comes in with the first scroll, and
+    // from the evening on this short page already shows its seal without any.
+    await screen.getByTestId('component.transcriptCard').hover();
+    await browser.mouse.wheel(0, 400);
     await screen.getByTestId('btn.dream.primaryCta', { visible: true }).tap();
     await expect(screen.getByTestId('component.dreamDetail.readingZone')).toContainText(/\S[\s\S]{80}/);
     await expect(consent).toBeHidden();

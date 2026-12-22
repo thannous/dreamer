@@ -10,7 +10,8 @@
     "types": [
       "react",
       "react-native",
-      "node"
+      "node",
+      "expo/types"
     ]
   },
   "include": [

@@ -1,6 +1,7 @@
 import {
   MAX_MARKDOWN_INPUT_LENGTH,
   sanitizeMarkdown,
+  sanitizeTypedMarkdown,
   isAllowedMarkdownUrl,
   shouldRenderMarkdown,
 } from '@/apps/dreamer/core/ui/markdownSecurity';
@@ -20,6 +21,27 @@ describe('markdown security policy', () => {
     expect(result).not.toContain('<img');
     expect(result).not.toContain('[Ouvrir]');
     expect(result).not.toContain('[Référence]');
+  });
+
+  it('keeps a word a person typed between angle brackets as inert text', () => {
+    const typed = 'I saw <moon>, then **a <b>bold</b> door** and ![Photo](https://example.com/pixel)';
+    expect(sanitizeMarkdown(typed)).toBe('I saw , then **a bold door** and Photo');
+    expect(sanitizeTypedMarkdown(typed)).toBe('I saw \\<moon\\>, then **a \\<b\\>bold\\</b\\> door** and Photo');
+    expect(sanitizeTypedMarkdown('**No tag** here')).toBe('**No tag** here');
+  });
+
+  // Escaping these would change how the lines around them are read: quoted code became a live
+  // remote image or link, or backslashes nobody typed showed up. The message is shown as typed.
+  it.each([
+    ['an image quoted as code under a comment', '<!-- logo -->\n    ![logo](https://example.com/p.png)'],
+    ['a link quoted as code under a tag', '<pre>x</pre>\n    [x](javascript:alert(1))'],
+    ['an image under a comment in a list', '- <!-- a -->\n      ![logo](https://example.com/p.png)'],
+    ['a code span cut by a comment', 'x `y\n<!-- a -->\nz `![a](https://example.com/p.png)` w'],
+    ['code inside a pasted block', '<pre>\n\n    foo(bar) - x.\n</pre>'],
+    ['a tag that completes an image reference', '![<x>]\n\n[\\<x\\>]: https://example.com/p.png'],
+    ['a word right after a web address starts', 'http://<ip>:3000'],
+  ])('leaves %s to plain text', (_, typed) => {
+    expect(sanitizeTypedMarkdown(typed)).toBeNull();
   });
 
   it('does not mistake unmatched code markers for protection around an image', () => {

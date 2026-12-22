@@ -13,7 +13,10 @@ export async function readToExample(page: Page, feature: string) {
 export async function turnPage(page: Page, feature: string, step: number) {
   const next = page.getByTestId('btn.onboarding.story.next');
   const scene = page.getByTestId(`component.onboarding.story.${feature}.${step}`);
-  await expect.poll(async () => await scene.isVisible() || await next.isEnabled(), { timeout: 20_000 }).toBe(true);
+  // The last page swaps this button for another one. Without its own limit, a check begun just
+  // before the page turned would wait for the button that left, and never look at the scene again.
+  await expect.poll(async () => await scene.isVisible() || await next.isEnabled({ timeout: 250 }).catch(() => false),
+    { timeout: 20_000 }).toBe(true);
   if (!await scene.isVisible()) await next.click();
   await expect(scene).toBeVisible();
   // What the story showed before fades out under what follows: wait until it has gone, so
