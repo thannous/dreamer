@@ -25,8 +25,8 @@ export type DreamsStatusContextValue = {
 // Actions context - changes only when action implementations change
 export type DreamsActionsContextValue = {
   addDream: (dream: DreamAnalysis) => Promise<DreamAnalysis>;
-  updateDream: (dream: DreamAnalysis, priorTarget?: DreamTarget) => Promise<void>;
-  applyServerDreamState: (dream: DreamAnalysis) => Promise<void>;
+  updateDream: (dream: DreamAnalysis, priorTarget?: DreamTarget, base?: DreamAnalysis) => Promise<void>;
+  applyServerDreamState: (dream: DreamAnalysis, base?: DreamAnalysis) => Promise<void>;
   loadRemoteDreamForPreview: (remoteId: number) => Promise<DreamAnalysis>;
   applyDreamCategorization: (
     dreamId: DreamTarget,

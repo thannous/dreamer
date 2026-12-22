@@ -17,6 +17,7 @@ import { AiConsentWithdrawnError, GuestDreamLimitError } from '@/shared/network/
 import { QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
 import { getDreamAnalysisFreshness, hashDreamTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
+import { createDreamChatSend } from '@/apps/dreamer/features/chat/send';
 import { IncompleteJournalAckError } from '../remote/errors';
 import type { SyncMutationResult } from '../sync/contracts';
 
@@ -1675,6 +1676,65 @@ describe('useDreamJournal', () => {
           syncState: 'clean',
         })
       );
+    });
+  });
+
+  describe('a chat reply', () => {
+    const sendFrom = (dream: DreamAnalysis, userId: string | undefined, journal: { current: ReturnType<typeof useDreamJournal> }) => {
+      let answer!: () => void;
+      const reply = new Promise<{ text: string }>((resolve) => { answer = () => resolve({ text: 'Because it returns.' }); });
+      const sent = createDreamChatSend().send({
+        dream, userId, mock: false, text: 'Why the tide?', displayText: 'Why the tide?', language: 'en', requestId: 'question',
+        baseMessages: [], onAccepted: () => {}, onReply: () => {}, onDelta: () => {},
+      }, {
+        createId: () => 'answer', now: () => 10, getFingerprint: async () => 'device', syncDream: async (value) => value,
+        updateDream: journal.current.updateDream, applyServerDream: journal.current.applyServerDreamState, requestReply: () => reply,
+      });
+      return { sent, answer };
+    };
+    const conversation = [expect.objectContaining({ id: 'question' }), expect.objectContaining({ id: 'answer' })];
+
+    it('leaves alone an edit the server acknowledged during the turn', async () => {
+      const known = buildDream({ id: 98, remoteId: 1098, revisionId: 'r1', title: 'Tide', syncState: 'clean' });
+      setCachedRemoteDreams([known]);
+      mockFetchDreamsFromSupabase.mockResolvedValue([known]);
+      mockUpdateDreamInSupabase.mockImplementation(async (value: DreamAnalysis) => ({ ...value, revisionId: 'r2' }));
+      mockGetAccessToken.mockRejectedValue(new Error('Network request failed'));
+      mockUseAuth.mockReturnValue({ user: { id: 'user-1' }, sessionReady: false });
+      const { result, rerender } = await renderLoadedDreamJournal();
+      await act(async () => { await result.current.updateDream({ ...known, title: 'High tide' }); });
+      expect(result.current.dreams[0]).toMatchObject({ revisionId: 'r1', syncState: 'pending' });
+      const turn = sendFrom(result.current.dreams[0], 'user-1', result);
+
+      mockGetAccessToken.mockResolvedValue('token');
+      setMockUser({ id: 'user-1' });
+      rerender();
+      await waitFor(() => expect(result.current.dreams[0]).toMatchObject({ revisionId: 'r2', syncState: 'clean' }));
+      await act(async () => { turn.answer(); expect(await turn.sent).toMatchObject({ status: 'sent' }); });
+
+      expect(result.current.dreams[0]).toMatchObject({ title: 'High tide', revisionId: 'r2', syncState: 'clean', chatHistory: conversation });
+      expect(result.current.dreams[0].pendingSync).toBeUndefined();
+    });
+
+    it('does not bring back a dream deleted during the turn', async () => {
+      const known = buildDream({ id: 98, remoteId: 1098, revisionId: 'r1', syncState: 'clean' });
+      setMockUser({ id: 'user-1' });
+      mockFetchDreamsFromSupabase.mockResolvedValue([known]);
+      const { result } = await renderLoadedDreamJournal();
+      const turn = sendFrom(result.current.dreams[0], 'user-1', result);
+      await act(async () => { await result.current.deleteDream(98); });
+      await act(async () => { turn.answer(); await turn.sent; });
+      expect(result.current.dreams).toEqual([]);
+    });
+
+    it('keeps the painting a guest received during the turn', async () => {
+      setMockUser(null);
+      setSavedDreams([buildDream({ id: 1, imageUrl: '', thumbnailUrl: undefined })]);
+      const { result } = await renderLoadedDreamJournal();
+      const turn = sendFrom(result.current.dreams[0], undefined, result);
+      await act(async () => { await result.current.updateDream({ ...result.current.dreams[0], imageUrl: 'https://example.com/tide.jpg' }); });
+      await act(async () => { turn.answer(); await turn.sent; });
+      expect(result.current.dreams[0]).toMatchObject({ imageUrl: 'https://example.com/tide.jpg', chatHistory: conversation });
     });
   });
 

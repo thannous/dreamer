@@ -13,8 +13,8 @@ type Ports = {
   now: () => number;
   getFingerprint: () => Promise<string>;
   syncDream: (dream: DreamAnalysis, userId: string) => Promise<DreamAnalysis>;
-  updateDream: (dream: DreamAnalysis, previous?: DreamAnalysis) => Promise<unknown>;
-  applyServerDream: (dream: DreamAnalysis) => Promise<unknown>;
+  updateDream: (dream: DreamAnalysis, previous?: DreamAnalysis, base?: DreamAnalysis) => Promise<unknown>;
+  applyServerDream: (dream: DreamAnalysis, base?: DreamAnalysis) => Promise<unknown>;
   requestReply: ReplyRequest;
 };
 
@@ -128,11 +128,13 @@ export function createDreamChatSend() {
         const messages = [...pendingMessages, modelMessage];
         request.onReply(messages, modelMessage.id);
         phase('persisting');
+        // Only the conversation is written: `dream` is the copy this message left with, and an edit
+        // sent or a painting received during the turn must not be undone by it.
         const saved = { ...dream, chatHistory: messages };
         // The server already committed authenticated turns atomically. Cache them
         // without issuing a redundant full-dream mutation that could race revisions.
-        if (request.userId && !request.mock) await ports.applyServerDream(saved);
-        else await ports.updateDream(saved);
+        if (request.userId && !request.mock) await ports.applyServerDream(saved, dream);
+        else await ports.updateDream(saved, undefined, dream);
         if (!current()) return { status: 'cancelled' };
         publish({ status: 'sent', requestId: request.requestId });
         return { status: 'sent', dream, messages, synced: syncing };

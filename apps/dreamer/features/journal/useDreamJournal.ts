@@ -334,14 +334,23 @@ export const useDreamJournal = () => {
     []
   );
 
+  /**
+   * With `base`, the copy the server's answer started from, only what differs from it is written,
+   * on the dream as it is now. A dream deleted meanwhile stays deleted.
+   */
   const applyServerDreamState = useCallback(
-    async (dream: DreamAnalysis): Promise<void> => {
+    async (dream: DreamAnalysis, base?: DreamAnalysis): Promise<void> => {
+      if (base) {
+        const current = resolveDreamTarget(dreamsRef.current, dream);
+        if (current) await persistDreamClientState(applyDreamUpdateIntent(current, createDreamUpdateIntent(base, dream)));
+        return;
+      }
       await persistDreamClientState({
         ...resolveCurrentDream(dream),
         ...dream,
       });
     },
-    [persistDreamClientState, resolveCurrentDream]
+    [dreamsRef, persistDreamClientState, resolveCurrentDream]
   );
 
   const previewScopeRef = useRef({ userId: user?.id, allowed: remotePreviewAllowed });
@@ -893,8 +902,9 @@ export const useDreamJournal = () => {
     ]
   );
 
+  /** `base` is the copy the change was made from, when it can be older than the dream as it is now. */
   const updateDream = useCallback(
-    async (updatedDream: DreamAnalysis, priorTarget?: DreamTarget) => {
+    async (updatedDream: DreamAnalysis, priorTarget?: DreamTarget, base?: DreamAnalysis) => {
       if (priorTarget !== undefined) {
         const prior = resolveDreamTarget(dreamsRef.current, priorTarget);
         if (!prior || (prior.remoteId != null && prior.remoteId !== updatedDream.remoteId) ||
@@ -906,7 +916,7 @@ export const useDreamJournal = () => {
       }
       const current = resolveDreamTarget(dreamsRef.current, updatedDream);
       if (!current) throw new Error('Dream identity is ambiguous or missing');
-      await updateDreamFromBase(current, updatedDream);
+      await updateDreamFromBase(base ?? current, updatedDream);
     },
     [dreamsRef, updateDreamFromBase]
   );
