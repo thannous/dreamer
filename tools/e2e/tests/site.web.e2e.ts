@@ -1159,7 +1159,7 @@ test('French pricing opens the same chat terms from the Plus plan and comparison
   }
 });
 
-test('French pricing keeps the footer colon on the same line at 360px', async ({ app, browser }) => {
+test('French pricing keeps each store apart from its platform and the footer colon on the same line at 360px', async ({ app, browser }) => {
   await browser.setViewport({ width: 360, height: 800 });
   await app.open('/fr/tarifs.html');
   const result = await browser.evaluate(async () => {
@@ -1172,12 +1172,20 @@ test('French pricing keeps the footer colon on the same line at 360px', async ({
       range.setEnd(label, offset + 1);
       return range.getBoundingClientRect().top;
     };
+    // Each store and its platform are one line of text: they must read as two words.
+    const storeGaps = Array.from(document.querySelectorAll('main .store-pair a'), link => {
+      const store = document.createRange();
+      store.selectNodeContents(Array.from(link.childNodes).filter(node => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()).pop()!);
+      return link.querySelector('span')!.getBoundingClientRect().left - store.getBoundingClientRect().right;
+    });
     return {
+      stores: storeGaps.length,
+      storesApart: storeGaps.every(gap => gap > 2),
       together: index > 1 && topAt(index - 2) === topAt(index),
       fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     };
   });
-  expect(result).toEqual({ together: true, fits: true });
+  expect(result).toEqual({ stores: 2, storesApart: true, together: true, fits: true });
 });
 
 test('Brazilian iPhone users can contact support directly without opening an FAQ', async ({ app, browser }) => {

@@ -490,7 +490,8 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.fraunces.semiBold,
     fontSize: 46,
-    lineHeight: 50,
+    // Android cuts a selectable title at its line box: Fraunces needs 57 for its g, p and q.
+    lineHeight: 58,
     letterSpacing: -0.5,
     textShadowColor: 'rgba(8,3,15,0.7)',
     textShadowOffset: { width: 0, height: 2 },

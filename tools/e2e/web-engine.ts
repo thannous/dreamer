@@ -32,3 +32,23 @@ export const webEngine = web({
   // already disables cache. traced-parity-test.ts tries a registration to prove the block.
   headers: {},
 });
+
+/**
+ * The same engine for an Expo app, whose first page compiles the whole bundle: about a
+ * minute, and more while other passes start beside it. Each worker loads it before its first
+ * journey, within the launch timeout, so that no journey pays for it out of its own time.
+ * Metro compiles once for all of them.
+ */
+export const warmedWebEngine: typeof webEngine = {
+  ...webEngine,
+  async init(info) {
+    const { origin } = info.app;
+    if (origin) {
+      const page = await (await fetch(origin, { signal: info.signal })).text();
+      const bundle = /<script[^>]+src="([^"]+\.bundle\?[^"]+)"/.exec(page)?.[1].replaceAll('&amp;', '&');
+      info.log(`app bundle ${bundle ? 'loading' : 'not found'}`);
+      if (bundle) await (await fetch(new URL(bundle, origin), { signal: info.signal })).arrayBuffer();
+    }
+    await webEngine.init?.(info);
+  },
+};

@@ -7,7 +7,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
 import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
 import { TrendsSkyPoster } from '@/apps/dreamer/features/trends/TrendsSkyPoster';
-import { ConstellationLayer, placeStars, StarField } from '@/apps/dreamer/features/trends/TrendsSkyField';
+import { ConstellationLayer, placeStars, settleNext, StarField } from '@/apps/dreamer/features/trends/TrendsSkyField';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { shareViewImage } from '@/apps/dreamer/features/journal/share/shareViewImage';
 import { planSkyReplay } from '@/apps/dreamer/features/trends/sky';
@@ -516,6 +516,46 @@ describe('TrendsSky next star', () => {
     tap(view, next.x - 18, next.y);
     expect(onOpenDream).toHaveBeenCalledWith(near);
     expect(onCaptureDream).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows its caption only once measured, at a height where no dream\'s star shines through it', () => {
+    const onCaptureDream = jest.fn();
+    const view = renderView({ sky: waiting, onCaptureDream });
+    layout(view);
+    const caption = () => StyleSheet.flatten(view.getByTestId('trends.sky.next.caption', hidden).props.style);
+    expect(caption().opacity).toBe(0);
+
+    // The near star sits where the caption would read: the empty star waits at another height.
+    const size = { width: 120, height: 18 };
+    fireEvent(view.getByTestId('trends.sky.next.caption', hidden), 'layout', { nativeEvent: { layout: size } });
+    const { left, top, opacity } = caption();
+    expect(opacity).toBeUndefined();
+    const { placed } = placeStars(waiting, 300, true, false);
+    for (const star of placed) {
+      const x = star.x - Math.min(left + size.width, Math.max(left, star.x));
+      const y = star.y - Math.min(top + size.height, Math.max(top, star.y));
+      expect(Math.hypot(x, y)).toBeGreaterThan(star.radius);
+    }
+    // A finger finds it where it is now drawn.
+    const { next: settled } = settleNext(placeStars(waiting, 300, true, false).next!, placed, size, 300);
+    tap(view, settled.x, settled.y);
+    expect(onCaptureDream).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves neither the empty star nor the dreams while the caption reads whole', () => {
+    const alone: DreamSky = { ...waiting, stars: [waiting.stars[0]!] };
+    const { placed, next: star } = placeStars(alone, 300, true, false);
+    const settled = settleNext(star!, placed, { width: 120, height: 18 }, 300);
+    expect(settled.next).toBe(star);
+    expect(settled.caption!.left + 120).toBeLessThan(star!.x);
+  });
+
+  it('keeps the empty star without its caption when no height is free', () => {
+    const crowd = Array.from({ length: 12 * 9 }, (_, index) => ({
+      dream: older, x: (index % 12) * 26, y: Math.floor(index / 12) * 32, analyzed: true, radius: 9, fullMoon: false,
+    }));
+    const star = { x: 270, y: 110, radius: 9 };
+    expect(settleNext(star, crowd, { width: 120, height: 18 }, 300)).toEqual({ next: star, caption: null });
   });
 
   it('lets a screen reader note tonight\'s dream through the legend', () => {

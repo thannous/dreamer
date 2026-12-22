@@ -1,6 +1,6 @@
 import { defineConfig } from 'e2e';
 import { mobile } from '@e2e-dev/mobile';
-import { webEngine, webLocale } from './web-engine';
+import { warmedWebEngine, webEngine, webLocale } from './web-engine';
 import { fileURLToPath } from 'node:url';
 import { managedAppCommand } from './managed-app';
 import { createDreamerPersonaAgents } from './dreamer-personas';
@@ -138,7 +138,7 @@ export default defineConfig({
         // run.mjs names one agent-device session per device; iOS sheets and fades outlast the
         // default 500 ms the engine gives a control that came with the last action.
         session: process.env.E2E_AGENT_SESSION, transition: platform === 'ios' ? 800 : undefined })
-      : webEngine,
+      : product === 'site' ? webEngine : warmedWebEngine,
     app: native ? { bundleId, environment: 'test' as const } : {
       url: `http://127.0.0.1:${port}`,
       environment: 'test' as const,
