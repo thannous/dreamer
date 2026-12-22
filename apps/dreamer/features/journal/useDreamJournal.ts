@@ -1,6 +1,6 @@
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '@/apps/dreamer/features/journal/analysis';
 import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
-import { hasWaitingCreation, isRetryableMutation, mergeServerDreamWithLocalState, valuesBeforeEdit } from '@/apps/dreamer/features/journal/sync/queueTransitions';
+import { hasWaitingCreation, mergeServerDreamWithLocalState, valuesBeforeEdit } from '@/apps/dreamer/features/journal/sync/queueTransitions';
 import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 /**
  * useDreamJournal - Main hook for dream journal operations
@@ -135,6 +135,12 @@ const legacyJobLookup = (error: unknown) => {
 const IMAGE_JOB_ABANDONED_AFTER_MS = 24 * 60 * 60 * 1000;
 const isAbandonedImageJob = (job: PendingImageJob): boolean =>
   Date.now() - job.requestedAt > IMAGE_JOB_ABANDONED_AFTER_MS;
+
+const asConflict = (dream: DreamAnalysis, remoteDream?: DreamAnalysis, message?: string): DreamAnalysis =>
+  setDreamSyncState(dream, 'conflict', {
+    lastSyncError: message ?? 'A newer server revision exists for this dream.',
+    conflictRemoteDream: remoteDream,
+  });
 
 /** Coming back to the app reads the account's journal again at most this often. */
 const FOREGROUND_RELOAD_MIN_INTERVAL_MS = 30_000;
@@ -513,19 +519,7 @@ export const useDreamJournal = () => {
 
   const markDreamConflict = useCallback(
     async (dream: DreamAnalysis, remoteDream?: DreamAnalysis, message?: string) => {
-      const conflicted = setDreamSyncState(
-        {
-          ...dream,
-          conflictRemoteDream: remoteDream,
-        },
-        'conflict',
-        {
-          lastSyncError: message ?? 'A newer server revision exists for this dream.',
-          conflictRemoteDream: remoteDream,
-        }
-      );
-
-      await persistRemoteDreams((prev) => upsertDream(prev, conflicted));
+      await persistRemoteDreams((prev) => upsertDream(prev, asConflict(dream, remoteDream, message)));
     },
     [persistRemoteDreams]
   );
@@ -803,15 +797,16 @@ export const useDreamJournal = () => {
           return;
         }
 
-        // An earlier change of this dream is still waiting to be sent. Writing
-        // this one directly would move the server past the revision the queued
-        // one was built on: its replay would come back as a conflict and put
-        // the older text over this edit. Keep the order and send both in turn.
+        // An earlier change of this dream is still waiting, to be sent or for the
+        // person to settle its conflict. Writing this one directly would move the
+        // server past the revision the queued one was built on: its replay would
+        // come back as a conflict and put the older text over this edit, and a
+        // conflict would disappear with its text. Keep the order and send both in turn.
         // Same while the account has no token yet: the direct write would wait for it, with
         // this edit in memory only.
         const queuedTarget = candidate;
         const mustQueue = !sessionReady || livePendingMutationsRef.current.some((mutation) =>
-          isRetryableMutation(mutation) && matchesDreamTarget(getMutationDreamTarget(mutation), queuedTarget));
+          matchesDreamTarget(getMutationDreamTarget(mutation), queuedTarget));
         if (mustQueue) {
           const pendingVersion = setDreamSyncState({ ...candidate, remoteId }, 'pending', {
             lastSyncError: undefined,
@@ -854,7 +849,12 @@ export const useDreamJournal = () => {
             }
 
             if (isConflictError(error)) {
-              await markDreamConflict(candidate, error.remoteDream, error.message);
+              // Kept in the queue until the person chooses: a full read replaces the rest of the journal.
+              const conflicted = asConflict(candidate, error.remoteDream, error.message);
+              await queueOfflineOperation(
+                { ...buildQueuedMutation('update', candidate), status: 'blocked', lastError: error.message },
+                (prev) => applyCandidate(prev, conflicted)
+              );
               return;
             }
 

@@ -1648,6 +1648,32 @@ describe('useDreamJournal', () => {
       );
     });
 
+    it('keeps the text of a conflict through a favourite and a full read, until the person chooses', async () => {
+      setMockUser({ id: 'user-1' });
+      const known = buildDream({ id: 1, remoteId: 101, revisionId: 'revision-1', title: 'Original title', isFavorite: false });
+      const remoteDream = { ...known, revisionId: 'revision-2', title: 'Title from another device' };
+      mockFetchDreamsFromSupabase.mockResolvedValueOnce([known]).mockResolvedValue([remoteDream]);
+      mockFetchDreamFromSupabase.mockResolvedValue(remoteDream);
+      mockGetPendingDreamMutations.mockImplementation(async () => mockSavePendingDreamMutations.mock.calls.at(-1)?.[0] ?? []);
+      mockUpdateDreamInSupabase.mockRejectedValue(Object.assign(new Error('Dream revision conflict'), { code: 'CONFLICT', remoteDream }));
+      mockSyncBatch.current = async (sent) => sent.map(({ id, clientRequestId, operation, baseRevision, payload }) => ({
+        mutationId: id, clientRequestId, operation, remoteId: 101, ...(baseRevision === 'revision-2'
+          ? { status: 'ack' as const, dream: { ...payload.dream!, revisionId: 'revision-3' } }
+          : { status: 'conflict' as const, error: 'Dream revision conflict', dream: remoteDream }) }));
+      try {
+        const { result } = await renderLoadedDreamJournal();
+        await act(async () => { await result.current.updateDream({ ...known, title: 'Local title' }); });
+        await act(async () => { await result.current.toggleFavorite(1); });
+        await waitFor(() => expect(result.current.dreams[0].syncState).toBe('conflict'));
+        await act(async () => { await result.current.reloadDreams(); });
+        expect(result.current.dreams).toMatchObject([{ title: 'Local title', isFavorite: true, syncState: 'conflict' }]);
+
+        await act(async () => { await result.current.resolveDreamConflict(1, 'keep_local'); });
+        expect(result.current.dreams).toMatchObject([{ title: 'Local title', isFavorite: true, revisionId: 'revision-3', syncState: 'clean' }]);
+        expect(mockSavePendingDreamMutations.mock.calls.at(-1)?.[0]).toEqual([]);
+      } finally { mockSyncBatch.current = undefined; }
+    });
+
     it('accepts a conflicting revision that already contains the requested value', async () => {
       setMockUser({ id: 'user-1' });
       const existingDream = buildDream({
