@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { countFirstWeek, firstWeekAvailable, forgetFirstWeek, nextStep, pruneFirstWeek } from '../firstWeek';
+import { countFirstWeek, firstWeekAvailable, forgetFirstWeek, pruneFirstWeek } from '../firstWeek';
+import { nextStep } from '../firstWeekRuntime';
 import { sendFirstWeekCounter } from '../guestSession';
 import { getProductAnalyticsPreference } from '../productAnalytics';
 
