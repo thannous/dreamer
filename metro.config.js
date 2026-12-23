@@ -12,6 +12,13 @@ const {
   resolveNativeStub,
 } = require('./scripts/metro-native-stubs');
 
+// The native film player brings its own HTML and script. Expo also copies
+// the whole public folder into www.bundle, including the PWA icons and worker.
+// Reserve a separate, optional directory for files needed by embedded pages.
+if (process.argv[2] === 'export:embed') {
+  process.env.EXPO_PUBLIC_FOLDER ??= 'public-native';
+}
+
 const config = getDefaultConfig(__dirname);
 
 // Release export may reuse Metro transforms in CI. Include every statically
