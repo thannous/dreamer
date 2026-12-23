@@ -167,6 +167,9 @@ export function WorldScene({
     );
   }, [ambientMotionPaused, reveal, world.id]);
 
+  // A painting sits on solid paper: a video under it would only drain the battery.
+  const playsVideo = video && !painting && !ambientMotionPaused;
+
   return (
     <View
       className="flex-1 overflow-hidden"
@@ -175,7 +178,7 @@ export function WorldScene({
       {isFocused ? <StatusBar style={world.appearance === 'dark' ? 'light' : 'dark'} /> : null}
       {/* Android can composite a video surface at full opacity. Keep it
           behind the illustration and control the blend on the image. */}
-      {video && !ambientMotionPaused ? <ForegroundVideo name={video} opacity={1} /> : null}
+      {playsVideo ? <ForegroundVideo name={video} opacity={1} /> : null}
       <Animated.View
         testID={`world-scene-motion.${world.motion}`}
         accessibilityElementsHidden
@@ -189,7 +192,7 @@ export function WorldScene({
           contentPosition="center"
           recyclingKey={`${world.id}-${artwork}`}
           transition={ambientMotionPaused ? 0 : Duration.slow}
-          style={[StyleSheet.absoluteFill, { opacity: video && !ambientMotionPaused ? 0.87 : 1 }]}
+          style={[StyleSheet.absoluteFill, { opacity: playsVideo ? 0.87 : 1 }]}
         />
       </Animated.View>
 

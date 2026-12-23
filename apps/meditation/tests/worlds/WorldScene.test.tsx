@@ -214,6 +214,21 @@ describe('WorldScene', () => {
       .toBe(Themes.dark.background);
   });
 
+  it('plays no video under the session painting, where nobody would see it', async () => {
+    const player = { play: jest.fn(), pause: jest.fn() } as unknown as VideoPlayer;
+    jest.mocked(useVideoPlayer).mockReturnValue(player);
+    const scene = (painting?: number) => (
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="trainer" video="player" painting={painting}>
+        <RNText>Constellation</RNText>
+      </WorldScene>
+    );
+    const view = render(scene(42));
+    await act(async () => { await Promise.resolve(); });
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+    view.rerender(scene());
+    await waitFor(() => expect(player.play).toHaveBeenCalled());
+  });
+
   it('mounts the immersive canvas only when a route explicitly opts in', () => {
     const view = render(
       <WorldScene world={WORLD_BY_ID.constellation} artwork="journey">
