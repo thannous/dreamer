@@ -6,6 +6,9 @@
 - `content/`: editable source content for managed pages and blog articles.
 - `locales/`: shared UI strings for navigation, footer, and legal labels.
 - `static/`: build-owned static files copied into `docs/`.
+- `vendor/`: third-party files read by the build only, never published. The
+  Lucide icons stay at 0.562.0: `scripts/lib/lucide-inline.js` writes them into
+  the pages, and a later version redraws several of them.
 - [Templates and components](templates/README.md) for pages and articles.
 
 `docs/` is generated output. It is ignored by Git, should never be edited
@@ -387,19 +390,22 @@ Three tiers, decided by a synchronous inline `<script>` in the `<head>`
 (source: `scripts/lib/experience-tier.js`, unit-tested) and exposed as
 `html[data-exp-tier]`:
 
-- `full` (recent desktops): canvas sky (2D canvas stars/nebula/moon plus an
-  occasional shooting star, pixel ratio <= 1.5), Lenis + GSAP/ScrollTrigger
-  scenes, magnetic buttons.
-- `light` (mobiles, older laptops): simplified canvas sky (fewer stars, pixel
-  ratio 1), Lenis, IntersectionObserver reveals.
+- `full` (recent desktops): hero film (1280 px loop on wide screens), Lenis,
+  scroll-driven scenes and IntersectionObserver reveals written without an
+  animation library.
+- `light` (mobiles, older laptops): the same scenes and reveals, with the
+  854 px loop.
 - `static` (`prefers-reduced-motion`, save-data, very weak hardware): no
   libraries at all; CSS fallbacks in `static/css/experience.css` keep content
   visible and add scroll-driven effects where supported.
 
-Runtime guards: the sky chunk is a dynamic import that only loads after the
-LCP; rendering is capped at 30 fps and pauses when the hero leaves the
-viewport or the tab is hidden; an FPS watchdog halves the stars and pins the
-pixel ratio, then kills the sky and falls back to CSS. Cross-document view transitions stay disabled on
+GSAP is not part of this layer: only `/auth/callback` loads it, from
+`static/js/gsap.min.js`. That file is copied unchanged from the `gsap` npm
+package; set the version in the page's `?v=` when you replace it.
+
+Runtime guards: the scenes and Lenis (a dynamic import) only load after the
+LCP; the film pauses when the hero leaves the viewport or the tab is hidden;
+any failure falls back to the static CSS. Cross-document view transitions stay disabled on
 purpose (`scripts/lib/docs-view-transitions.js`): an aborted transition can
 leave Chrome stuck in a washed-out composited state.
 
@@ -412,14 +418,37 @@ npm run docs:build:experience
 
 `docs:build` runs this step automatically before computing the asset version
 hash. Edit sources in `docs-src/experience/`, never the bundled output. The
-hero LCP image and `observatory.css` remain the static baseline: the sky
-canvas is an additive layer above them and must never replace them.
+chunk names depend on the content only, not on where the packages are
+installed, so an unchanged source leaves Git clean. The hero LCP image and
+`observatory.css` remain the static baseline: the film is an additive layer
+above them and must never replace them.
+
+On a first visit the opening film starts behind an ink veil. Where the browser
+supports `interactivity: inert`, the hero copy is painted under that veil
+instead of being hidden: the reader sees the same ink, and the copy stays out
+of reach of the keyboard and screen readers until the film hands over.
 
 Landing pages load two stylesheets: the shared `styles.min.css` and
 `css/landing.css`, which `docs:build` generates from `language-dropdown.css`,
 `observatory.css` and `experience.css` in that order
 (`scripts/lib/landing-stylesheet.js`). Edit those three source files, never
 the generated bundle.
+
+## Next page prepared ahead
+
+`scripts/lib/next-page.js` adds speculation rules to every generated page. On
+hover with a mouse, or on press with a finger, a supporting browser prerenders
+the linked blog, guide or symbol page of the same language, so it opens at once.
+A touch screen never uses the `moderate` eagerness: it would prepare pages each
+time the scroll stops. Fragment links and links to the
+current page keep a normal visit.
+
+A prerendered page runs its scripts before anyone sees it. Until it is opened,
+`html.is-prerendering` pauses its CSS animations and the same inline script holds
+requests sent through `XMLHttpRequest` or `sendBeacon`, which Cloudflare's
+injected beacon uses to count visits. Code that plays an arrival, reads a marker
+left by the previous page, asks for consent or measures must wait for
+`prerenderingchange` when `document.prerendering` is true.
 
 ## Consent-gated analytics
 

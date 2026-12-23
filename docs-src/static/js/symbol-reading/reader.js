@@ -29,6 +29,23 @@
   let last = 0;
   let slide = 0;
 
+  // Les images des scènes et des symboles associés attendent dans un <template> : le chargement différé
+  // du navigateur les demanderait dès l'ouverture, en même temps que le tableau d'en-tête. Elles sont
+  // montées une fois la page chargée ou au premier défilement ; le navigateur ne demande ensuite que les
+  // plus proches. Leur copie <noscript> part tout de suite : son HTML brut s'ajouterait au texte des boutons.
+  const waiting = Array.from(document.querySelectorAll('.mini > noscript, .paysage > noscript'), copy => {
+    const art = copy.previousElementSibling;
+    copy.remove();
+    return art;
+  });
+  function mountArt() {
+    for (const art of waiting.splice(0)) art.replaceWith(art.content);
+    panels[current]?.querySelector('.peinture')?.setAttribute('loading', 'eager');
+  }
+  // Une page ouverte sur une ancre ou déjà près des scènes les montre tout de suite.
+  if (location.hash || section.getBoundingClientRect().top < innerHeight + 240) mountArt();
+  else for (const type of ['load', 'scroll', 'resize']) window.addEventListener(type, mountArt, { once: true, passive: true });
+
   function choose(i, align = false, focus = false) {
     current = i;
     if (i !== -1) last = i;
@@ -67,6 +84,7 @@
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       near.disconnect();
+      mountArt();
       addThumbnails();
     }, { rootMargin: '240px' });
     near.observe(section);
@@ -196,6 +214,7 @@
     moved = null;
   }
   function show(n) {
+    mountArt();
     putBack();
     slide = (n + buttons.length) % buttons.length;
     const art = panels[slide].querySelector('.paysage');

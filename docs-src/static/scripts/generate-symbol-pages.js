@@ -37,6 +37,7 @@ const { ATLAS_SIX_IMAGES, atlasSixBox, atlasSixLayerSrc } = require('../../scrip
 // Depth relief of a pack's paintings: settings read and checked beside the engine's own config.
 const { VIEWS: SYMBOL_RELIEF_VIEWS, SITE_LEVEL: SYMBOL_RELIEF_LEVEL, SCENE_LOOK: SYMBOL_RELIEF_SCENE_LOOK, loadSymbolRelief, reliefMaps, reliefView } = require('../../scripts/lib/symbol-relief');
 const { renderAhrefsAnalyticsScript } = require('../../scripts/lib/ahrefs-analytics');
+const { renderNextPageHead } = require('../../scripts/lib/next-page');
 const { renderResponsivePicture } = require('../../scripts/lib/image-seo-assets');
 const { getPageIllustration } = require('../../scripts/lib/page-illustrations');
 const {
@@ -676,7 +677,7 @@ function renderTigerAtlasActions(lang, content, pagePath, placement) {
 }
 
 // All 260 symbols have their own original paintings and localized scene bindings.
-const SYMBOL_LIVING_DIR = '/js/symbol-living/845626ee71dd';
+const SYMBOL_LIVING_DIR = '/js/symbol-living/9b0ba4f88b1d';
 const ATLAS_SIX_ASSETS_PATH = path.join(DOCS_SRC_DIR, 'config', 'symbol-atlas-six-assets.json');
 const ATLAS_SIX_PORTRAIT_MEDIA = TIGER_LIVING.media;
 // The six pages, an explicit allowlist read from docs-src/config/symbol-atlas-pilots.json: per
@@ -1313,6 +1314,7 @@ ${hreflangLinks}
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/logo192.png" sizes="192x192">
 ${renderAhrefsAnalyticsScript()}
+${renderNextPageHead(lang)}
 
     <!-- Open Graph -->
     <meta property="og:type" content="article">
@@ -1729,6 +1731,7 @@ ${CONFIG.languages.filter(l => hreflang[l]).map(l => `    <link rel="alternate" 
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/logo192.png" sizes="192x192">
 ${renderAhrefsAnalyticsScript()}
+${renderNextPageHead(lang)}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
@@ -1777,7 +1780,7 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
         }
         /* Static night backdrop + film grain (no animated aurora, no orbs) */
         .aurora-bg {
-            position: fixed; inset: 0; z-index: -1;
+            position: fixed; inset: 0; z-index: -1; animation: none;
             background:
                 radial-gradient(58rem 38rem at 88% -12%, rgba(234, 212, 180, 0.07), transparent 62%),
                 radial-gradient(46rem 34rem at -8% -6%, rgba(150, 122, 204, 0.09), transparent 58%),
@@ -2349,6 +2352,7 @@ ${CONFIG.languages.filter(l => hreflang[l]).map(l => `    <link rel="alternate" 
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/logo192.png" sizes="192x192">
 ${renderAhrefsAnalyticsScript()}
+${renderNextPageHead(lang)}
 
     <!-- Open Graph -->
     <meta property="og:type" content="article">
@@ -2399,7 +2403,7 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
         }
         /* Static night backdrop + film grain (no animated aurora, no orbs) */
         .aurora-bg {
-            position: fixed; inset: 0; z-index: -1;
+            position: fixed; inset: 0; z-index: -1; animation: none;
             background:
                 radial-gradient(58rem 38rem at 88% -12%, rgba(234, 212, 180, 0.07), transparent 62%),
                 radial-gradient(46rem 34rem at -8% -6%, rgba(150, 122, 204, 0.09), transparent 58%),

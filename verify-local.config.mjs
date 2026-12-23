@@ -173,7 +173,7 @@ const SITE_LIBS = [
   'docs-renderer', 'docs-seo-utils', 'docs-site-config', 'docs-source-utils', 'docs-view-transitions',
   'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',
   'image-build-cache', 'image-seo-assets', 'landing-stylesheet', 'lucide-inline',
-  'minify-static-stylesheets', 'page-illustrations', 'pages-redirect-contract', 'site-manifest',
+  'minify-static-stylesheets', 'next-page', 'page-illustrations', 'pages-redirect-contract', 'site-manifest',
   'site-media', 'site-release', 'symbol-image-assets', 'symbol-locales',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [

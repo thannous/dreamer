@@ -1,7 +1,9 @@
 const path = require('path');
 const { DOCS_SRC_DIR } = require('./docs-site-config');
 
-const lucide = require(path.join(DOCS_SRC_DIR, 'static', 'js', 'lucide.min.js'));
+// Read by the build only, so it stays out of static/ and is never published.
+// Pinned to 0.562.0: later versions redraw icons in use and drop the brand ones.
+const lucide = require(path.join(DOCS_SRC_DIR, 'vendor', 'lucide.min.js'));
 
 const ICONS = lucide.icons || {};
 

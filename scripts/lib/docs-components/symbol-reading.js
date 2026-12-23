@@ -200,9 +200,15 @@ const plus =
 function attributes(name, art) {
   return (name ? ` data-living-surface="${esc(name)}"` : '') + (art.depth ? ` data-plan="${esc(art.depth)}"` : '');
 }
+// reader.js mounts these images once the page has loaded, so none competes with the
+// cover. Search engines and visitors without scripts read the copy in <noscript>.
+const deferred = image => `<template>${image}</template><noscript>${image}</noscript>`;
+// Should reader.js fail to load, its own tag mounts them.
+const MOUNT_WITHOUT_READER = "document.querySelectorAll('.mini > noscript, .paysage > noscript').forEach(function(copy){var art=copy.previousElementSibling;copy.remove();art.replaceWith(art.content)})";
 function thumbnail(name, art) {
   const image = `<img crossorigin="anonymous" width="80" height="54" loading="lazy" decoding="async" src="${esc(art.thumb ?? art.src)}" alt="">`;
-  const content = art.ambient ? `<template>${image}</template>` : image;
+  // An ambient view repeats the cover: without scripts it stays out, as its large copy does.
+  const content = art.ambient ? `<template>${image}</template>` : deferred(image);
   return `<span class="mini"${attributes(name, art)}>${content}</span>`;
 }
 
@@ -216,7 +222,7 @@ function sceneMarkup(scene, index) {
     </button>
     <div class="detail" id="texte-${index}" aria-labelledby="scene-${id}" role="region">
       <div class="paysage${scene.ambient ? ' scenery' : ''}"${attributes(role && role + '-expanded', scene)}>
-        <img class="peinture" crossorigin="anonymous" width="640" height="360" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">
+        ${deferred(`<img class="peinture" crossorigin="anonymous" width="640" height="360" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`)}
       </div>
       <div class="sens-scene">${contextLine}<h3${heading === title && !headingHtml.includes('<a ') ? ' class="repeat-title"' : ''}>${headingHtml}</h3>${body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     </div>`;
@@ -335,7 +341,7 @@ function renderReading(c, atlas) {
   const sceneStyles = `
     <link rel="stylesheet" href="/css/symbol-reading.css?v=${c.version}">
     <script defer src="/js/symbol-reading/parallax.js?v=${c.version}"></script>
-    <script defer src="/js/symbol-reading/reader.js?v=${c.version}"></script>`;
+    <script defer src="/js/symbol-reading/reader.js?v=${c.version}" onerror="${esc(MOUNT_WITHOUT_READER)}"></script>`;
   return { html, sceneStyles };
 }
 

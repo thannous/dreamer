@@ -1,16 +1,16 @@
 /*!
- * symbol-living.js — Noctalia · premier lot de fiches Atlas (serpent, mer, forêt, maison, chute, papillon)
+ * symbol-living.js — Noctalia · atlas des rêves
  * Moteur commun, paramètres par fiche : <script type="application/json" id="symbol-living-config">.
  * Amélioration progressive : sans JS, image absente ou calque en échec → l'image reste telle quelle.
- * Uniquement transform et opacity animés en CSS ; aucun travail JS hors défilement et redimensionnement.
+ * Uniquement transform et opacity animés par le navigateur ; aucun travail JS hors geste et redimensionnement.
  * Les peintures ne s'animent jamais (aucun zoom) : seul le héros descend avec ses calques au défilement.
  *
  * Surfaces : chaque image animée (héros, illustration latérale, vignette de scène) porte deux canaux
- * raster distincts, a (calque) et b (accent), et ne s'anime que lorsqu'elle est elle-même à l'écran.
+ * graphiques distincts, a (calque) et b (accent), et ne s'anime que lorsqu'elle est elle-même à l'écran.
  * La pause de l'utilisateur, l'onglet caché et le mouvement réduit valent pour toutes ; une même
  * commande de pause, présente sur chaque groupe d'images, les arrête et les reprend ensemble.
  * Contrôle, sur chaque surface : [data-living="pending|ready|off"] [data-living-scene]
- *            [data-living-motion-state="running|paused|reduced"] [data-living-motion-reasons="user hidden offscreen"]
+ *            [data-living-motion-state="running|paused|reduced"] [data-living-motion-reasons="user hidden reader offscreen"]
  *            calques : .slp-l[data-living-channel="a|b"]
  *
  * Configuration (boîtes en fractions de la peinture affichée, 0..1) :
@@ -53,17 +53,32 @@
     return 'animation:' + name + ' ' + num(dur) + 's ' + easing + ' -' + num(delay) + 's infinite' + (alternate ? ' alternate' : '') + ';';
   }
 
-  function layerCss(key, layer, phase) {
+  function layerCss(key, layer, phase, index) {
     var pre = '.slp-l-' + key;
-    var b = layer.box, tex = layer.tex || [1, 1], move = layer.move || [0, 0], depth = layer.depth || [0, 0];
-    var op = layer.op || [1, 1], dur = layer.dur || 10, shift = dur * (phase || 0), css = [];
+    var b = layer.box, tex = layer.tex || [1, 1], move = layer.move || [0, 0], depth = layer.depth;
+    // Keep painted highlights attached to the subject. A drift or flow
+    // passes in front of it. Explicit registration (falling, tiger) wins.
+    var light = layer.motion === 'pulse';
+    var sign = atmosphere.seed % 2 === 0 ? 1 : -1;
+    var amount = index === 0 ? 1 : 0.4;
+    if (!depth) depth = light ? [0, 0] : [sign * 0.021 * amount, -0.084 * amount];
+    var op = layer.op || [1, 1], css = [];
+    // Keep broad drifting textures in the background. The exceptions are
+    // subject matter in their own right (rain, leaves, flames, petals).
+    if (!light && (atmosphere.material === 'mist' || layer.src.indexOf('mist-mobile') !== -1)) {
+      op = [op[0] * 0.38, op[1] * 0.46];
+    }
+    var beat = (atmosphere.seed % 103) / 103;
+    var dur = (layer.dur || 10) * (0.78 + beat * 0.29 + (index % 3) * 0.062);
+    var shift = dur * ((phase || 0) + beat * (light ? 0.41 : 0.22));
     // Translations en % de l'image : un déplacement d'une boîte vaut 1 / tex.
     var mx = num(move[0] / tex[0] * 100), my = num(move[1] / tex[1] * 100);
     // Un déplacement signé (vers le haut, vers la gauche) : le départ est son opposé, calculé, jamais préfixé d'un « - ».
     var from = 'translate3d(' + num(-mx) + '%,' + num(-my) + '%,0)', to = 'translate3d(' + mx + '%,' + my + '%,0)';
     css.push(
       pre + '{left:' + pct(b[0]) + ';top:' + pct(b[1]) + ';width:' + pct(b[2]) + ';height:' + pct(b[3]) + ';' +
-        (layer.blend ? 'mix-blend-mode:' + layer.blend + ';' : '') + '}',
+        (index === 0 && !light ? '--near:-1.6%;' : '') +
+        (layer.blend && !atmosphere.replace.includes(layer.channel) ? 'mix-blend-mode:' + layer.blend + ';' : '') + '}',
       pre + ' .slp-s{transform:translate3d(calc(var(--slp-p,0) * ' + pct(depth[0]) + '),calc(var(--slp-p,0) * ' + pct(depth[1]) + '),0)}',
       pre + ' .slp-t{left:' + pct((1 - tex[0]) / 2) + ';top:' + pct((1 - tex[1]) / 2) + ';width:' + pct(tex[0]) + ';height:' + pct(tex[1]) + '}'
     );
@@ -100,6 +115,7 @@
       '.slp-host--clip{overflow:hidden}',
       '.slp-stage{position:absolute;z-index:0;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease;contain:layout paint}',
       '.symbol-living .slp-stage{opacity:1}',
+      '.slp-stage--still *{transition:none!important}',
       '.slp-stage--masked{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}',
       '.slp-scene{position:absolute;left:0;top:0;width:100%;height:100%}',
       '.slp-l,.slp-s{position:absolute}',
@@ -135,7 +151,7 @@
     ];
     config.surfaces.forEach(function (surface, index) {
       Object.keys(surface.scenes).forEach(function (name) {
-        surface.scenes[name].layers.forEach(function (layer, i) { css.push(layerCss(keyOf(index, name, i), layer, surface.phase)); });
+        surface.scenes[name].layers.forEach(function (layer, i) { css.push(layerCss(keyOf(index, name, i), layer, surface.phase, index)); });
       });
     });
     return css.join('\n');
@@ -174,7 +190,37 @@
 
   // Une texture par fichier, chargée une fois et clonée pour chaque calque qui l'emploie.
   var textures = {};
-  function texture(src) {
+  // A reused sheet of fog or dust becomes a transparent field of highlights
+  // spread around the drawing. The browser decodes it once for all eight
+  // surfaces, with the original WebP available if inline images are blocked.
+  function localTexture(channel) {
+    var near = channel === 'a', seed = atmosphere.seed + (near ? 17 : 83);
+    var guide = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    guide.setAttribute('d', near ? atmosphere.lines : atmosphere.flight);
+    var length = guide.getTotalLength(), material = atmosphere.material;
+    var water = material === 'water', rain = material === 'rain';
+    var markup = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 300 180" preserveAspectRatio="none">' +
+      '<radialGradient id="spark"><stop stop-color="#fffcef"/><stop offset=".23" stop-color="' +
+      atmosphere.color + '" stop-opacity=".85"/><stop offset="1" stop-color="' + atmosphere.color + '" stop-opacity="0"/></radialGradient>';
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    var count = near ? 49 : 27;
+    for (var i = 0; i < count; i++) {
+      var p = guide.getPointAtLength(random() * length);
+      var x = num(22 + p.x * 0.85 + (random() - 0.5) * 34);
+      var y = num(27 + p.y * 0.7 + (random() - 0.5) * 41);
+      var size = 0.45 + random() * (near ? 0.9 : 1.65);
+      var rx = num(size * (water ? 2.8 : rain ? 0.37 : 1));
+      var ry = num(size * (water ? 0.35 : rain ? 5 : 1));
+      markup += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry +
+        '" fill="url(#spark)"' + (rain ? ' transform="rotate(18 ' + x + ' ' + y + ')"' : '') + '/>';
+    }
+    return 'data:image/svg+xml,' + encodeURIComponent(markup + '</svg>');
+  }
+
+  function texture(src, channel) {
     if (!textures[src]) {
       var im = new Image();
       im.crossOrigin = 'anonymous';
@@ -183,8 +229,13 @@
       if ('fetchPriority' in im) im.fetchPriority = 'low';
       im.draggable = false;
       im.setAttribute('aria-hidden', 'true');
-      im.src = src;
-      textures[src] = ready(im);
+      var replace = atmosphere.replace.indexOf(channel) !== -1;
+      im.src = replace ? localTexture(channel) : src;
+      textures[src] = ready(im).catch(function (error) {
+        if (!replace) throw error;
+        im.src = src;
+        return ready(im);
+      });
     }
     return textures[src];
   }
@@ -205,10 +256,12 @@
 
   var config = readConfig();
   if (!config || !config.surfaces) return;
+  var atmosphere = config.atmosphere || { material: 'dust', seed: 0, replace: [] };
   var reducedMq = mql(MQ_REDUCED);
   var state = {
     user: false,
     hidden: document.visibilityState === 'hidden',
+    reader: document.documentElement.classList.contains('rv-active'),
     reduced: !!(reducedMq && reducedMq.matches)
   };
   var surfaces = [], toggles = {};
@@ -257,7 +310,7 @@
       var what = s.pending;
       s.pending = 0;
       if (what & 1) s.place();
-      if (what & 2 && s.mode === 'running') s.depth();
+      if (what & 6 && s.mode === 'running') s.depth(what & 4);
     });
   }
 
@@ -266,10 +319,18 @@
       state.hidden = document.visibilityState === 'hidden';
       syncAll();
     });
+    // The full-screen reader covers the atlas without changing its intersection.
+    new MutationObserver(function () {
+      var open = document.documentElement.classList.contains('rv-active');
+      if (state.reader === open) return;
+      state.reader = open;
+      syncAll();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     onChange(reducedMq, function (e) { state.reduced = e.matches; syncAll(); });
-    // Défilement passif : seul le héros en marche a de la profondeur à suivre.
+    // Défilement passif : seuls les tableaux visibles suivent le geste. Sous le relief, l'en-tête garde le
+    // sien, qui déplace aussi la toile.
     window.addEventListener('scroll', function () {
-      surfaces.forEach(function (s) { if (s.depthOn && s.mode === 'running') queue(s, 2); });
+      surfaces.forEach(function (s) { if (s.depthOn && s.mode === 'running' && (s.hero || !s.covered)) queue(s, 2); });
     }, { passive: true });
   }
 
@@ -278,12 +339,135 @@
     for (var i = 0; i < nodes.length; i++) nodes[i].parentNode.removeChild(nodes[i]);
     node.classList.remove('symbol-living', 'symbol-living--running', 'symbol-living--paused', 'symbol-living--reduced',
       'symbol-living--depth', 'symbol-living--settling');
-    node.style.removeProperty('--slp-y');
-    node.style.removeProperty('--slp-p');
+    var figure = node.querySelector('.symbol-hero-figure');
+    if (figure) figure.style.removeProperty('--slp-y');
     node.removeAttribute('data-living-scene');
     node.removeAttribute('data-living-motion-state');
     node.removeAttribute('data-living-motion-reasons');
     node.setAttribute('data-living', 'off');
+  }
+
+  // The light follows a line drawn for this particular painting. Read the
+  // curve once, before mounting it. Percentage transforms keep the samples
+  // valid when a phone rotates. The compositor owns playback, including fades.
+  function foreground(stage) {
+    var air = el('div', 'slp-air');
+    var ink = el('div', 'slp-mote');
+    var sky = svg('svg', { viewBox: '0 0 300 180', focusable: 'false' });
+    var route = svg('path', { d: atmosphere.flight });
+    var style = air.style;
+    var material = atmosphere.material;
+    var tide = material === 'water';
+    var quick = material === 'ember' || material === 'rain';
+    var constellations = material === 'stars' || material === 'crystal';
+    var beat = (atmosphere.seed % 97) / 97;
+    var cycle = (quick ? 4.1 : tide ? 6.4 : 7.3) + beat * 2.8;
+    var duration = cycle * 1000;
+
+    function frame(key, position) {
+      style.setProperty('--' + key + '-x', position[0] + '%');
+      style.setProperty('--' + key + '-y', position[1] + '%');
+      style.setProperty('--' + key + '-width', position[2] + '%');
+    }
+    function svg(tag, attributes) {
+      var element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.keys(attributes).forEach(function (name) { element.setAttribute(name, attributes[name]); });
+      return element;
+    }
+    air.dataset.material = material;
+    frame('wide', atmosphere.landscape);
+    frame('tall', atmosphere.portrait);
+    style.color = atmosphere.color;
+    style.setProperty('--cycle', num(cycle) + 's');
+    style.setProperty('--lag', num(-cycle * (0.12 + beat * 0.37)) + 's');
+    var wash = svg('linearGradient', { id: 'slp-ink', x1: '0%', x2: '100%' });
+    [0, 0.22, 0.57, 0.86, 1].forEach(function (stop, i) {
+      wash.appendChild(svg('stop', {
+        offset: stop, 'stop-color': i === 2 ? '#fffaed' : atmosphere.color,
+        'stop-opacity': [0, 0.65, 1, 0.65, 0][i]
+      }));
+    });
+    sky.appendChild(wash);
+    sky.appendChild(svg('path', { d: atmosphere.lines, 'stroke-width': 0.65, opacity: 0.7 }));
+    sky.appendChild(svg('path', { d: atmosphere.flight, 'stroke-width': 3.8, opacity: 0.13 }));
+    sky.appendChild(route);
+
+    var length = route.getTotalLength();
+    var samples = Math.min(96, Math.max(40, Math.round(length / 6)));
+    var points = [];
+    // Smoke, ripples and embroidery have different accents along the line.
+    var steps = constellations ? 5 : quick ? 3 : 4;
+    for (var n = 0; n <= steps; n++) {
+      var at = route.getPointAtLength(length * n / steps);
+      var r = constellations ? 1.65 : 0.85;
+      sky.appendChild(svg('circle', { cx: num(at.x), cy: num(at.y), r: r }));
+    }
+    for (var i = 0; i <= samples; i++) {
+      var f = i / samples;
+      var pos = route.getPointAtLength(length * f);
+      var t = f * (quick ? 0.46 : 0.77);
+      points.push({
+        offset: t,
+        transform: 'translate3d(' + pct(pos.x / 300) + ',' + pct(pos.y / 180) + ',0)',
+        opacity: Math.min(1, f * 9, (1 - f) * 7)
+      });
+    }
+    points.push({ offset: 1, opacity: 0, transform: points[points.length - 1].transform });
+    ink.appendChild(sky);
+    air.appendChild(ink);
+    stage.appendChild(air);
+    var spark = el('span', 'slp-flash');
+    ink.appendChild(spark);
+    if (!spark.animate) return;
+    return spark.animate(points, { duration: duration, iterations: Infinity, delay: -duration * (0.12 + beat * 0.37) });
+  }
+
+  // Tant que le relief peint par-dessus, le navigateur saute le contenu de ces calques (symbol.css) et une
+  // scène ne suit plus le défilement. Quand il s'arrête, ils reviennent comme s'ils avaient continué : au même
+  // instant du cycle que l'étincelle, et déjà à leur place, sans y glisser.
+  function cover(node, stage, surface, flight) {
+    function masked() { return /^(running|paused)$/.test(node.getAttribute('data-relief')); }
+    surface.covered = masked();
+    new MutationObserver(function () {
+      if (masked() === surface.covered) return;
+      surface.covered = !surface.covered;
+      if (surface.covered) return;
+      if (surface.mode === 'running') surface.depth();
+      stage.classList.add('slp-stage--still');
+      void stage.offsetWidth;
+      if (flight) stage.getAnimations({ subtree: true }).forEach(function (loop) {
+        if (!loop.animationName) return;
+        if (flight.startTime === null) loop.currentTime = flight.currentTime;
+        else loop.startTime = flight.startTime;
+      });
+      stage.classList.remove('slp-stage--still');
+    }).observe(node, { attributes: true, attributeFilter: ['data-relief'] });
+  }
+
+  // The pointer only steers the near planes. Scroll progress stays a pure
+  // function of the viewport. No sensor access, touch capture or idle loop.
+  function steer(node, stage, surface) {
+    var cursor = null;
+    function aim(event) {
+      if (event.pointerType !== 'mouse' || surface.mode !== 'running') return;
+      cursor = [event.clientX, event.clientY];
+      queue(surface, 4);
+    }
+    function centre() {
+      if (!cursor) return;
+      cursor = null;
+      stage.style.removeProperty('--slp-u');
+      stage.style.removeProperty('--slp-v');
+    }
+    surface.centre = centre;
+    surface.point = function (rect) {
+      if (!cursor || !rect.width || !rect.height) return;
+      stage.style.setProperty('--slp-u', num((cursor[0] - rect.left) / rect.width - 0.5));
+      stage.style.setProperty('--slp-v', num((cursor[1] - rect.top) / rect.height - 0.5));
+    };
+    node.addEventListener('pointermove', aim, { passive: true });
+    node.addEventListener('pointerleave', centre);
+    node.addEventListener('pointercancel', centre);
   }
 
   function mount(cfg, index, node, img, loaded) {
@@ -293,7 +477,9 @@
     if (!host || !host.contains(img)) host = node;
     if (getComputedStyle(host).position === 'static') host.classList.add('slp-host');
     if (cfg.clip) host.classList.add('slp-host--clip');
-    var depthOn = Boolean(cfg.depth) && host !== node; // la profondeur déplace le figure : peinture et calques restent alignés
+    var hero = Boolean(cfg.depth) && host !== node;
+    var expanded = cfg.name.endsWith('-expanded');
+    var depthOn = hero || expanded || cfg.mask;
 
     var stage = el('div', 'slp-stage' + (cfg.mask ? ' slp-stage--masked' : ''));
     stage.setAttribute('aria-hidden', 'true');
@@ -322,7 +508,7 @@
     var r0 = node.getBoundingClientRect();
     var vh = window.innerHeight || document.documentElement.clientHeight;
     var s = {
-      pending: 0, mode: null, depthOn: depthOn,
+      pending: 0, mode: null, depthOn: depthOn, hero: hero, covered: false,
       offscreen: r0.bottom <= 0 || r0.top >= vh || !r0.width,
       still: false, scene: null, lastY: 0, lastP: 0, settleTimer: 0
     };
@@ -331,8 +517,8 @@
       if (y === s.lastY && p === s.lastP) return;
       s.lastY = y;
       s.lastP = p;
-      node.style.setProperty('--slp-y', y + 'px');
-      node.style.setProperty('--slp-p', String(p));
+      if (hero) host.style.setProperty('--slp-y', y + 'px');
+      stage.style.setProperty('--slp-p', String(p));
     }
     function settle() {
       if (state.reduced) return;
@@ -341,9 +527,16 @@
       s.settleTimer = setTimeout(function () { node.classList.remove('symbol-living--settling'); }, 450);
     }
     // Une lecture, une écriture : appelée au plus une fois par image, seulement en marche.
-    s.depth = function () {
+    s.depth = function (steering) {
       if (!depthOn) return;
       var r = node.getBoundingClientRect();
+      if (steering && s.point) s.point(r);
+      if (!hero) {
+        var range = window.innerHeight + r.height;
+        var progress = (window.innerHeight - r.top) / range;
+        setDepth(0, num(Math.min(1, Math.max(0, progress)) - 0.5));
+        return;
+      }
       var d = Math.min(Math.max(-r.top, 0), r.height);
       var dpr = window.devicePixelRatio || 1;
       setDepth(Math.round(d * cfg.depth * dpr) / dpr, r.height ? num(d / r.height) : 0);
@@ -352,14 +545,17 @@
       var reasons = [];
       if (state.user) reasons.push('user');
       if (state.hidden) reasons.push('hidden');
+      if (state.reader) reasons.push('reader');
       if (s.offscreen) reasons.push('offscreen');
       s.mode = state.reduced ? 'reduced' : (reasons.length ? 'paused' : 'running');
       ['running', 'paused', 'reduced'].forEach(function (m) {
         node.classList.toggle('symbol-living--' + m, m === s.mode);
       });
+      if (flight) flight[s.mode === 'running' ? 'play' : 'pause']();
       node.setAttribute('data-living-motion-state', s.mode);
       node.setAttribute('data-living-motion-reasons', reasons.join(' '));
       if (!depthOn) return;
+      if (s.mode !== 'running' && s.centre) s.centre();
       // Pause et mouvement réduit ramènent la profondeur au départ ; hors écran ou onglet caché, elle reste figée.
       var nowStill = state.user || state.reduced;
       if (nowStill) {
@@ -408,13 +604,16 @@
       }
     };
 
-    if (depthOn) node.classList.add('symbol-living--depth');
+    if (hero) node.classList.add('symbol-living--depth');
+    var flight = hero && atmosphere.flight && foreground(stage);
     s.place();
     host.appendChild(stage);
 
     // Si le <style> injecté est bloqué (CSP…), on se retire plutôt que d'afficher des calques bruts :
     // ni la surface ni sa commande n'existent encore, teardown() ne laisse rien derrière lui.
     if (getComputedStyle(stage).position !== 'absolute') throw new Error('styles non appliqués');
+    if (hero) steer(node, stage, s);
+    cover(node, stage, s, flight);
     surfaces.push(s);
     ensureToggle(cfg.toggle);
     s.sync();
@@ -429,7 +628,14 @@
     }
     var relayout = function () { queue(s, 3); };
     if ('ResizeObserver' in window) {
-      var ro = new ResizeObserver(relayout);
+      // Son premier relevé redonne la taille de départ, déjà posée : la reposer alors la mesurerait en
+      // pleine inclinaison de la vignette (parallax.js).
+      var box = function () { return [img.offsetWidth, img.offsetHeight, host.offsetWidth, host.offsetHeight].join(); };
+      var posed = box();
+      var ro = new ResizeObserver(function () {
+        if (posed !== box()) relayout();
+        posed = null;
+      });
       ro.observe(img);
       ro.observe(host);
     } else {
@@ -453,11 +659,11 @@
     ready(img)
       .then(function () {
         if (!sceneOf(cfg, img.currentSrc || img.src)) throw new Error('peinture inconnue');
-        var srcs = [];
+        var srcs = [], channels = {};
         Object.keys(cfg.scenes).forEach(function (name) {
-          cfg.scenes[name].layers.forEach(function (layer) { if (srcs.indexOf(layer.src) === -1) srcs.push(layer.src); });
+          cfg.scenes[name].layers.forEach(function (layer) { if (!channels[layer.src]) srcs.push(layer.src); channels[layer.src] = layer.channel; });
         });
-        return Promise.all(srcs.map(texture)).then(function (images) {
+        return Promise.all(srcs.map(function (src) { return texture(src, channels[src]); })).then(function (images) {
           var loaded = {};
           srcs.forEach(function (src, i) { loaded[src] = images[i]; });
           return loaded;
