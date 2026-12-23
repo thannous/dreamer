@@ -74,6 +74,7 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/apps/dreamer/core/authReturnRoutes';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
+import { useScreenReaderEnabled } from '@/apps/dreamer/features/onboarding/story/useScreenReaderEnabled';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -830,6 +831,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [isPickingImage, setIsPickingImage] = useState(false);
   // A page being written in, or its illustration held open, is not leafed through.
   useJournalPageTurnLock(isEditing || isInteractingWithNote || isIllustrationFullscreen);
+  const screenReader = useScreenReaderEnabled();
   const turnedTo = useJournalPageTurnedTo();
   const pageVisible = useJournalPageVisible();
   const [coverShown, setCoverShown] = useState(false);
@@ -3430,6 +3432,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             ? { minIndexForVisible: hasCoverPlate ? 1 : 2 } : undefined}
           keyboardDismissMode={Platform.OS === 'ios' && isInteractingWithNote ? 'interactive' : undefined}
           keyboardShouldPersistTaps="handled"
+          // Android hands the focus of a page that leaves to the next text that can be selected,
+          // the story, and scrolls to it under the reader's finger. Only a field being written in,
+          // or what a screen reader reaches, is scrolled to.
+          scrollsChildToFocus={isEditing || isInteractingWithNote || screenReader}
         >
           {spreadOpen ? (
             <View style={{ marginBottom: RUNNING_HEAD_GAP }} collapsable={false}>{facingHead}</View>
