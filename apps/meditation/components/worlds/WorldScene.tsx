@@ -13,6 +13,7 @@ import Animated, {
 import {
   SafeAreaView as RNSafeAreaView,
   type Edge,
+  useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
@@ -23,7 +24,7 @@ import {
   type VideoBackgroundName,
 } from '@/components/atmosphere/VideoBackground';
 import { ImmersiveScene } from '@/components/immersive';
-import { PaintingFoot, PaintingShade } from '@/components/page/PaintingEdge';
+import { PAINTING_FOCUS, PaintingFoot, PaintingShade, PaintingWash, UNDER_WASH } from '@/components/page/PaintingEdge';
 import { BreathAmplitude, Curve, Duration } from '@/constants/motion';
 import { Atmosphere, NightTheme, Themes } from '@/constants/theme';
 import type { MeditationWorld, WorldMotion } from '@/constants/worlds';
@@ -248,7 +249,7 @@ export function WorldScene({
       ) : null}
 
       {painting ? (
-        <SessionPainting source={painting} paper={colors.background} still={ambientMotionPaused}
+        <SessionPainting source={painting} paper={colors.background} plate={world.appearance === 'light'} still={ambientMotionPaused}
           testID={paintingTestID} />
       ) : null}
       <GrainOverlay opacity={world.appearance === 'dark' ? 0.035 : 0.022} />
@@ -266,32 +267,41 @@ export function WorldScene({
 }
 
 /** What the listener chose on the previous page, still there, breathing very slightly. */
-function SessionPainting({ source, paper, still, testID }: {
+function SessionPainting({ source, paper, plate, still, testID }: {
   source: ImageProps['source'];
   paper: string;
+  /** On light paper: a watercolour under the controls, as on the page before. */
+  plate: boolean;
   still: boolean;
   testID?: string;
 }) {
   const { height, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { progress } = useBreath();
   // On a short phone or with enlarged words, copy climbs over the painting: it steps back.
   const underCopy = height < 700 || fontScale >= 1.3;
   const breath = useAnimatedStyle(() => ({
-    transform: [{ scale: still ? 1 : 1 + progress.get() * 0.025 }],
-  }), [still]);
-  const tall = Math.round(height * 0.52);
+    // Inside a wash it only shrinks: paint that crossed the edge would draw a line.
+    transform: [{ scale: still ? 1 : (plate ? 0.975 : 1) + progress.get() * 0.025 }],
+  }), [plate, still]);
+  const top = plate ? insets.top + 64 : 0;
+  const tall = Math.round(height * (plate ? 0.44 : 0.52)) - top;
   return (
     <View testID={testID} pointerEvents="none" accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, { backgroundColor: paper }]}>
-      <View style={{ height: tall, overflow: 'hidden', opacity: underCopy ? 0.35 : 1 }}>
-        <Animated.View style={[StyleSheet.absoluteFill, breath]}>
-          <Image accessible={false} source={source} contentFit="cover" contentPosition="center"
+      <View style={{ marginTop: top, marginHorizontal: plate ? 20 : 0, height: tall, overflow: 'hidden', opacity: underCopy ? 0.35 : 1 }}>
+        <Animated.View style={[plate ? UNDER_WASH : StyleSheet.absoluteFill, breath]}>
+          <Image accessible={false} source={source} contentFit="cover" contentPosition={plate ? PAINTING_FOCUS.short : PAINTING_FOCUS.tall}
             transition={still ? 0 : Duration.base} style={StyleSheet.absoluteFill}
             testID={testID ? `${testID}.image` : undefined} />
         </Animated.View>
-        <PaintingShade paper={paper} height={142} />
-        <PaintingFoot paper={paper} height={Math.round(tall * 0.5)} />
+        {plate ? <PaintingWash paper={paper} /> : (
+          <>
+            <PaintingShade paper={paper} height={142} />
+            <PaintingFoot paper={paper} height={Math.round(tall * 0.5)} />
+          </>
+        )}
       </View>
     </View>
   );

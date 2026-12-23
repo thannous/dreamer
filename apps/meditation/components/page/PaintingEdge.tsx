@@ -10,6 +10,14 @@ import { useTheme } from '@/context/ThemeContext';
 const WASH = require('@/assets/images/journal-wash.webp');
 /** The paint stops one point short of its wash: flush edges would draw a hairline of paint. */
 export const UNDER_WASH = { position: 'absolute', top: 1, left: 1, right: 1, bottom: 1 } as const;
+/**
+ * Paintings hold their subject in the upper half, over calm ground. A tall one opens on
+ * its sky; a strip or a small one drops the sky, whose moon would sit behind the title.
+ */
+export const PAINTING_FOCUS = {
+  tall: { top: '18%', left: '50%' },
+  short: { top: '40%', left: '50%' },
+} as const;
 const FILL = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
 
 /** All four edges of a painting melt into the paper. */
@@ -49,7 +57,7 @@ export function MeltedPainting({ source, style, testID }: {
   return (
     <View testID={testID} pointerEvents="none" accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants" style={[{ overflow: 'hidden' }, style]}>
-      <Image accessible={false} source={source} contentFit="cover" contentPosition="center"
+      <Image accessible={false} source={source} contentFit="cover" contentPosition={PAINTING_FOCUS.short}
         testID={testID ? `${testID}.artwork` : undefined} style={UNDER_WASH} />
       <PaintingWash paper={colors.background} />
     </View>

@@ -11,7 +11,7 @@ import { usePressMotion } from '@/hooks/usePressMotion';
 import { useScreenReader } from '@/hooks/useScreenReader';
 
 import { PaintedRow } from './PaintedRow';
-import { PaintingFoot, PaintingWash } from './PaintingEdge';
+import { PAINTING_FOCUS, PaintingFoot, PaintingWash } from './PaintingEdge';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -34,7 +34,7 @@ function PaintedDoor({ door }: { door: Door }) {
       onPress={door.onPress} onPressIn={handlePressIn} onPressOut={handlePressOut}
       style={[style, { width: 148 }]}>
       <View pointerEvents="none" style={{ height: 124, overflow: 'hidden', borderRadius: light ? 0 : 20 }}>
-        <Image accessible={false} source={door.artwork} contentFit="cover" style={StyleSheet.absoluteFill} />
+        <Image accessible={false} source={door.artwork} contentFit="cover" contentPosition={PAINTING_FOCUS.short} style={StyleSheet.absoluteFill} />
         {light ? <PaintingWash paper={colors.background} /> : <PaintingFoot paper={colors.background} height={56} />}
       </View>
       <Text variant="h2" className="mt-1 text-center" style={{ fontSize: 19, lineHeight: 23 }}>{door.title}</Text>

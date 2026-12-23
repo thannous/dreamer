@@ -26,7 +26,7 @@ export const LIGHT_CATEGORY_ARTWORK: Record<CategorySlug, ImageSourcePropType> =
 };
 
 export const SESSION_ARTWORK: Record<SessionId, ImageSourcePropType> = {
-  'sleep-descent': require('@/assets/session-artwork/sessions/sleep-descent.webp'),
+  'sleep-descent': require('@/assets/session-artwork/sessions/sleep-descent-v2.webp'),
   'sleep-quick-fall': require('@/assets/session-artwork/sessions/sleep-quick-fall.webp'),
   'sleep-body-scan': require('@/assets/session-artwork/sessions/sleep-body-scan.webp'),
   'sleep-night-return': require('@/assets/session-artwork/sessions/sleep-night-return.webp'),
@@ -53,7 +53,7 @@ export const SESSION_ARTWORK: Record<SessionId, ImageSourcePropType> = {
 };
 
 export const LIGHT_SESSION_ARTWORK: Record<SessionId, ImageSourcePropType> = {
-  'sleep-descent': require('@/assets/session-artwork/light/sessions/sleep-descent.webp'),
+  'sleep-descent': require('@/assets/session-artwork/sessions/sleep-descent-v2.webp'),
   'sleep-quick-fall': require('@/assets/session-artwork/light/sessions/sleep-quick-fall.webp'),
   'sleep-body-scan': require('@/assets/session-artwork/light/sessions/sleep-body-scan.webp'),
   'sleep-night-return': require('@/assets/session-artwork/light/sessions/sleep-night-return.webp'),

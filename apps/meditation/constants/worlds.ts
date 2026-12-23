@@ -72,11 +72,13 @@ export type MeditationWorld = {
   };
 };
 
-const CONSTELLATION_ARTWORK = require('@/assets/worlds/constellation.webp');
-const CONSTELLATION_TRAINER_ARTWORK = require('@/assets/worlds/constellation-trainer.webp');
+const CONSTELLATION_ARTWORK = require('@/assets/worlds/constellation-v2.webp');
+// The calm water of the same painting: its moon would sit on the breathing circle.
+const CONSTELLATION_TRAINER_ARTWORK = require('@/assets/worlds/constellation-trainer-v2.webp');
 const CONSTELLATION_THUMBNAIL = require('@/assets/worlds/constellation-thumbnail.webp');
-const DAWN_ARTWORK = require('@/assets/worlds/dawn.webp');
-const DAWN_TRAINER_ARTWORK = require('@/assets/worlds/dawn-trainer.webp');
+const DAWN_ARTWORK = require('@/assets/worlds/dawn-v2.webp');
+// The same painting under a veil of paper, so the pale breathing circle stands out.
+const DAWN_TRAINER_ARTWORK = require('@/assets/worlds/dawn-trainer-v2.webp');
 const DAWN_THUMBNAIL = require('@/assets/worlds/dawn-thumbnail.webp');
 const FOREST_ARTWORK = require('@/assets/worlds/forest.webp');
 const FOREST_TRAINER_ARTWORK = require('@/assets/worlds/forest-trainer.webp');
@@ -130,7 +132,7 @@ export const WORLD_BY_ID = {
       journey: CONSTELLATION_ARTWORK,
       trainer: CONSTELLATION_TRAINER_ARTWORK,
       completion: CONSTELLATION_ARTWORK,
-      purchase: CONSTELLATION_TRAINER_ARTWORK,
+      purchase: CONSTELLATION_ARTWORK,
     },
     atmosphere: {
       scrimColor: NightTheme.background,
@@ -159,7 +161,7 @@ export const WORLD_BY_ID = {
       journey: DAWN_ARTWORK,
       trainer: DAWN_TRAINER_ARTWORK,
       completion: DAWN_ARTWORK,
-      purchase: DAWN_TRAINER_ARTWORK,
+      purchase: DAWN_ARTWORK,
     },
     atmosphere: {
       scrimColor: PaperTheme.background,

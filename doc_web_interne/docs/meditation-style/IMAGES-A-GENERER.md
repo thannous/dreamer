@@ -1,6 +1,6 @@
 # Meditation dans le style de Dreamer : direction et images à générer
 
-Direction du 23 décembre 2026, **validée par Thanh**. Les écrans sont faits avec les images actuelles (`avant-*.jpg` et `apres-*.jpg`, version web). Les 23 images ci-dessous restent à fournir, en commençant par les trois du lot 1.
+Direction du 23 décembre 2026, **validée par Thanh**. Les écrans sont faits avec les images actuelles (`avant-*.jpg` et `apres-*.jpg`, version web). Les 23 images ont été fournies par Thanh ; les trois du lot 1 sont dans l'app, les 20 autres attendent la validation de ce premier rendu.
 
 **23 images à générer, en commençant par 3 images de test.**
 
@@ -46,7 +46,7 @@ Les couleurs de base, les polices et l'échelle de texte sont déjà communes. L
 
 ### 01. constellation
 
-- **Sert à** : univers « Constellation » : haut de Rechercher, Respirer, Profil et Parcours, fond de l'exercice de respiration, page et vignette de l'univers, écran de bienvenue
+- **Sert à** : univers « Constellation » : haut de Rechercher, Respirer, Profil et Parcours, fond de l'exercice de respiration, page et vignette de l'univers
 - **Variante** : sombre
 - **À déposer** : `01-constellation.png`
 - **Fichier final** : `apps/meditation/assets/worlds/constellation-v2.webp`

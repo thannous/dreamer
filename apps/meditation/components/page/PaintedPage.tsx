@@ -27,7 +27,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { ThemeScope, useTheme } from '@/context/ThemeContext';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
-import { PaintingFoot, PaintingShade, PaintingWash, UNDER_WASH } from './PaintingEdge';
+import { PAINTING_FOCUS, PaintingFoot, PaintingShade, PaintingWash, UNDER_WASH } from './PaintingEdge';
 
 /** The controls' row: 48 pt of touch, 12 pt under the status bar. */
 const CONTROLS = { gap: 12, height: 48 } as const;
@@ -141,7 +141,8 @@ export function PaintedPage<Item = never>({
       style={[{ height: paintingHeight, overflow: 'hidden' },
         plate ? styles.plate : styles.bleed]}>
       <Animated.View style={plate ? UNDER_WASH : [StyleSheet.absoluteFill, { transformOrigin: 'top center' }, depth]}>
-        <Image accessible={false} source={painting} contentFit="cover" contentPosition="center"
+        <Image accessible={false} source={painting} contentFit="cover"
+          contentPosition={hero && !plate ? PAINTING_FOCUS.tall : PAINTING_FOCUS.short}
           transition={reducedMotion ? 0 : Duration.base} style={StyleSheet.absoluteFill}
           testID={`${paintingTestID}.image`} />
       </Animated.View>
