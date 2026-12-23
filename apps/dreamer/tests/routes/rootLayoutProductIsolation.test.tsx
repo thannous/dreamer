@@ -233,6 +233,15 @@ describe('root product composition (real root and DreamsProvider)', () => {
 
   // A visual E2E cannot inspect the native Observe call or hold the splash after
   // route readiness. Keep that counterexample here using the real root lifecycle.
+  it('keeps the launch image until the cover that looks like it has painted', async () => {
+    const { hideAsync } = require('expo-splash-screen');
+    render(<RootLayout />);
+    await act(async () => { jest.advanceTimersByTime(16); });
+    expect(hideAsync).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(16); });
+    expect(hideAsync).toHaveBeenCalledTimes(1);
+  });
+
   it('marks interactive once, after the startup cover is removed and a frame has painted', async () => {
     mockUser = null;
     const view = await mountStartup();
