@@ -236,7 +236,7 @@ test('Meditation release erases its data and a new onboarding starts from nothin
   await expect(saved).toHaveText(/^(Favorites|Favourites|Favoris) · 1$/);
   await screen.scrollUntilVisible(screen.getByTestId('btn.profile.settings', { visible: true }));
   await screen.getByTestId('btn.profile.settings', { visible: true }).tap();
-  await screen.getByRole('button', /^(Your profile|Votre profil)/, { visible: true }).tap();
+  await screen.getByRole('button', /^(Your profile|Ton profil)/, { visible: true }).tap();
   const erase = screen.getByRole('button', /^(Erase my data|Effacer mes données)$/, { visible: true });
   await screen.scrollUntilVisible(erase);
   await erase.tap();

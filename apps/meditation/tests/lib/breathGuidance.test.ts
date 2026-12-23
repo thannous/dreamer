@@ -60,8 +60,8 @@ describe('breathGuidance', () => {
   });
 
   it('speaks localised copy and stops on cleanup', async () => {
-    await speakBreathPhase('Inspirez', 'fr');
-    expect(Speech.speak).toHaveBeenCalledWith('Inspirez', expect.objectContaining({
+    await speakBreathPhase('Inspire', 'fr');
+    expect(Speech.speak).toHaveBeenCalledWith('Inspire', expect.objectContaining({
       language: 'fr-FR',
     }));
 

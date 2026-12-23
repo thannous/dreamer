@@ -120,7 +120,7 @@ describe('paywall commercial structure', () => {
     const quota = render(<PaywallScreen />);
     await waitFor(() => expect(quota.getByTestId(TID.Button.PaywallBuy)).toBeTruthy());
     expect(
-      quota.getByText('Vous avez déjà utilisé vos trois séances gratuites de ce mois.')
+      quota.getByText('Tu as déjà utilisé tes trois séances gratuites de ce mois.')
     ).toBeTruthy();
     expect(
       quota.queryByText('Cette séance appartient à Noctalia Plus. Ce n’est pas une pratique gratuite.')
