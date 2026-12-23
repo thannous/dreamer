@@ -1,6 +1,6 @@
 import type { Device } from '@e2e-dev/mobile';
-import { expect, type TestFixtures } from 'e2e';
-import { controlCenter, tapWhenStill, waitUntilStill } from './native-settle';
+import { expect, type Locator, type TestFixtures } from 'e2e';
+import { controlCenter, tapWhenStill, trendsClearanceSwipe, waitForNativeDismissal, waitUntilStill } from './native-settle';
 
 export type LucidNativeFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
 
@@ -52,6 +52,24 @@ export async function openLucidNight({ screen, platform }: Pick<LucidNativeFixtu
   await expect(screen.getByTestId('lucid-night', { visible: true })).toBeVisible();
 }
 
+/** Scrolling to a control stops as soon as it shows, sometimes under the floating tabs, which take
+ * the tap on iOS. Pull the page up until its centre is clear, from the left so that the drag never
+ * starts on a switch. */
+export async function scrollClearOfTabs({ screen, platform }: Pick<LucidNativeFixtures, 'screen' | 'platform'>, control: Locator, pageId: string) {
+  await screen.scrollUntilVisible(control);
+  if (platform !== 'ios') return;
+  const tab = screen.getByTestId('lucid-tab-today', { visible: true });
+  const page = screen.getByTestId(pageId, { visible: true });
+  for (let drag = 0; drag <= 2; drag += 1) {
+    const frame = await page.boundingBox();
+    const swipe = trendsClearanceSwipe(await waitUntilStill(control), await tab.boundingBox(), frame);
+    if (!swipe || !frame) return;
+    if (drag === 2) throw new Error('The floating tabs still cover the control.');
+    const x = frame.x + frame.width * 0.2;
+    await screen.swipe({ ...swipe, from: { ...swipe.from, x }, to: { ...swipe.to, x } });
+  }
+}
+
 // The capture is confirmed by a native alert, which the web build cannot show.
 export async function captureWrittenDream({ screen, device, platform }: LucidNativeFixtures, note: string) {
   await screen.getByTestId('lucid-tab-journal', { visible: true }).tap();
@@ -68,5 +86,6 @@ export async function captureWrittenDream({ screen, device, platform }: LucidNat
   await tapWhenStill(screen.getByTestId('lucid-morning-save', { visible: true }));
   // Android's alert shows its buttons in capitals (« DONE »).
   await screen.getByRole('button', /^(Terminé|Done)$/i, { visible: true }).tap();
-  await expect(screen.getByTestId('lucid-morning', { visible: true })).toHaveCount(0);
+  // On iOS the closing page still takes the taps for a moment after it leaves the tree.
+  await waitForNativeDismissal(screen.getByTestId('lucid-morning', { visible: true }));
 }
