@@ -124,7 +124,9 @@ export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, i
       }}>
         {blurs ? <BlurView intensity={70}
           tint={mode === 'dark' ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight'}
-          style={StyleSheet.absoluteFill} /> : null}
+          style={StyleSheet.absoluteFill} />
+          // Without blur, words scrolling below would read through the bar.
+          : <View testID="tabs.bar.ground" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: blurs ? material.glass.tint : material.glass.solid }]} />
         <LinearGradient colors={material.glass.highlight} end={{ x: 0.5, y: 0.6 }} style={StyleSheet.absoluteFill} />
       </View>

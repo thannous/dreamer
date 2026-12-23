@@ -19,10 +19,9 @@ const NOCTALIA_DEEP_LINK = 'noctalia://recording';
 const NOCTALIA_STORE = 'https://noctalia.app';
 
 /**
- * End of a session, and the one daylight moment of the practice: the world's
- * night becomes a watercolour on paper, the way the landing turns to ivory at
- * waking. Quiet by design: a congratulation screen with confetti would
- * undo the twenty minutes that came before it.
+ * End of a session, in the light it was practised in: a night world stays dark,
+ * so nothing dazzles a listener about to sleep. Quiet by design: a congratulation
+ * screen with confetti would undo the twenty minutes that came before it.
  */
 export default function SessionCompleteScreen() {
   const { id, worldId: worldParam, listenedSec } = useLocalSearchParams<{
@@ -36,9 +35,6 @@ export default function SessionCompleteScreen() {
   const { world: selectedWorld } = useWorld();
   const { isWorldOwned } = useWorldPurchases();
   const world = resolveAccessibleWorld([worldParam, selectedWorld.id], isWorldOwned);
-
-  // The night just left is a picture on the morning's paper, whatever its world.
-  const waking = { ...world, appearance: 'light' as const };
 
   const session = id ? SESSION_BY_ID[id] : undefined;
 
@@ -62,7 +58,7 @@ export default function SessionCompleteScreen() {
     <PaintedPage
       hero
       back={false}
-      world={waking}
+      world={world}
       painting={world.artwork.completion as ImageProps['source']}
       title={t(credited ? 'complete.title' : 'complete.partial')}
       testID={TID.Screen.SessionComplete}
