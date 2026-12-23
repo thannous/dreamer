@@ -198,7 +198,10 @@ this target remains excluded from `test:testerarmy:all`.
 
 ## Mobile
 
-No mobile journey for now. The Maestro sign-in (`npm run test:e2e:branch:mobile`,
+No mobile journey signs in to the hosted branch for now. Native sign-in, sign-out,
+sync and analysis are covered against the disposable local server instead
+(`tools/e2e/tests/dreamer-recovery.mobile.e2e.ts`,
+`tools/e2e/tests/dreamer-sync-account.mobile.e2e.ts`). The Maestro sign-in (`npm run test:e2e:branch:mobile`,
 `scripts/maestro-branch-sign-in.mjs`, `maestro/e2e-account-sign-in.yml`) was retired
 with Maestro on 2026-10-14 without ever running: the branch does not exist and the
 allowlist is empty. When the branch exists, a TesterArmy native journey
