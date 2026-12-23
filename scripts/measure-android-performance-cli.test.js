@@ -16,6 +16,7 @@ describe('Android performance report CLI', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-perf-cli-'));
     try {
       const result = spawnSync(process.execPath, [
+        ...(process.platform === 'win32' ? ['--require', path.join(__dirname, 'fixtures/windows-shebang.cjs')] : []),
         path.join(__dirname, 'measure-android-performance.js'), '--device', 'synthetic',
         '--runs', '3', '--settle-ms', '0', '--timeout-ms', '1', '--output', dir,
       ], { encoding: 'utf8', env: { ...process.env,
