@@ -17,17 +17,18 @@ const variantKeys = [
   'subscription.paywall.variant.stats_profile.title',
   'subscription.paywall.variant.stats_profile.subtitle',
   'subscription.paywall.variant.stats_profile.cta',
-  'subscription.paywall.variant.settings.title',
-  'subscription.paywall.variant.settings_quota.title',
+  'subscription.paywall.header.free',
+  'subscription.paywall.button.primary.free',
+  'subscription.paywall.comparison.plan_note',
   'subscription.paywall.comparison.free',
   'subscription.paywall.comparison.plus',
   'subscription.paywall.comparison.analysis',
   'subscription.paywall.comparison.free_analyses',
   'subscription.paywall.comparison.unlimited',
   'subscription.paywall.comparison.exchanges',
-  'subscription.paywall.comparison.synthesis_360',
-  'subscription.paywall.comparison.included',
-  'subscription.paywall.comparison.none',
+  'subscription.paywall.comparison.model',
+  'subscription.paywall.comparison.more_powerful',
+  'subscription.paywall.comparison.standard',
   'subscription.paywall.comparison.recording_note',
   'subscription.paywall.saved_dream.waiting',
   'subscription.paywall.saved_dream.reset',
@@ -58,7 +59,7 @@ describe('paywallVariants', () => {
       primaryLabelKey: 'subscription.paywall.variant.exploration_limit.cta',
     });
 
-    // The end of a free chat sells the conversation, not the 360° synthesis.
+    // The end of a free chat sells the conversation, not a recap.
     expect(getPaywallVariant('chat_limit')).toMatchObject({
       trigger: 'chat_limit',
       headerTitleKey: 'subscription.paywall.variant.chat_limit.title',
@@ -70,6 +71,7 @@ describe('paywallVariants', () => {
     expect(getPaywallVariant('direct')).toMatchObject({
       trigger: 'direct',
       headerTitleKey: 'subscription.paywall.header.free',
+      headerSubtitleKey: null,
       primaryLabelKey: 'subscription.paywall.button.primary.free',
     });
   });
@@ -83,16 +85,12 @@ describe('paywallVariants', () => {
     });
   });
 
-  it('uses its own copy for settings-triggered plan browsing', () => {
-    expect(getPaywallVariant('settings')).toMatchObject({
-      trigger: 'settings',
-      headerTitleKey: 'subscription.paywall.variant.settings.title',
-    });
-
-    expect(getPaywallVariant('settings_quota')).toMatchObject({
-      trigger: 'settings_quota',
-      headerTitleKey: 'subscription.paywall.variant.settings_quota.title',
-    });
+  it('keeps the original source when settings and voluntary recaps open the short offer', () => {
+    const { trigger: _direct, ...offer } = getPaywallVariant('direct');
+    for (const trigger of ['settings', 'settings_quota', 'exploration_limit'] as const) {
+      expect(getPaywallVariant(trigger, trigger === 'exploration_limit')).toEqual({ trigger, ...offer });
+    }
+    expect(getPaywallVariant('analysis_limit', true)).toEqual(getPaywallVariant('analysis_limit'));
   });
 
   it('has localized copy for the primary variant and benefit keys', async () => {
@@ -100,7 +98,10 @@ describe('paywallVariants', () => {
 
     for (const language of SUPPORTED_APP_LANGUAGES) {
       const t = getTranslator(language);
+      expect(t('subscription.paywall.header.free')).not.toMatch(/[¿?]/);
+      expect(t('subscription.paywall.comparison.standard')).not.toBe(t('subscription.paywall.comparison.more_powerful'));
       for (const key of variantKeys) {
+        expect(t(key)).not.toContain('360°');
         expect(t(key)).not.toBe(key);
       }
     }

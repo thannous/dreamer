@@ -153,14 +153,18 @@ test('free reader sees the Plus recap only after an exchange and opens the offer
   await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
   await expect(screen.getByText(mockReply, { visible: true })).toHaveCount(1);
-  const control = process.env.EXPO_PUBLIC_RECAP_COPY === 'control';
-  await expect(recap).toContainText(control ? 'Take stock' : 'Explore recaps with Plus');
+  await expect(recap).toContainText('Explore recaps with Plus');
   await expect(screen.getByTestId('screen.paywall')).toHaveCount(0);
   await recap.scrollIntoView();
   await app.screenshot('recap-in-chat');
   await recap.tap();
   const offer = screen.getByTestId('screen.paywall');
-  await expect(offer).toContainText(control ? 'Finish the guided reflection' : 'What do your answers reveal?');
+  await expect(offer).toContainText('Unlock saving, analysis and illustrations for all your dreams.');
+  await expect(offer).toContainText('Recording dreams stays free. Usage limits apply.');
+  await expect(offer).toContainText('AI model');
+  await expect(offer).toContainText('More powerful');
+  await expect(offer).not.toContainText('What do your answers reveal?');
+  await expect(offer).not.toContainText('360°');
   await expect(offer).not.toContainText('Reflection limit reached');
   await expect(screen.getByTestId('btn.paywall.purchase')).toBeEnabled();
   await expect.poll(() => browser.evaluate(() => {

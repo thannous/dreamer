@@ -4,6 +4,7 @@ import type { Page } from 'playwright/test';
 import { answerSeal, createParityTest, expect, leaveOnboarding, signInFromToday } from '../web-parity-fixtures';
 const test = createParityTest();
 
+const planTitle = 'Unlock saving, analysis and illustrations for all your dreams.';
 const nudge = 'btn.quota.freeAnalysesNudge';
 // Home stays mounted behind other screens; read the row of the visible screen only.
 const homeRow = (page: Page) => page.getByTestId('screen.home').getByTestId(nudge);
@@ -57,8 +58,8 @@ test('a free account that used its analyses learns when they come back and opens
   await expect(offer).toBeVisible();
   await expect(offer).toContainText(comeBack);
   // Real numbers, not "limited": 3 analyses a month, each with its illustration, 10 exchanges against
-  // unlimited ones, the synthesis only with Plus.
-  for (const text of ['Illustrations', 'All your dreams', 'Exchanges per dream', '10', '360° synthesis', 'Not included', 'Included']) {
+  // unlimited ones, and the model for each plan.
+  for (const text of ['Illustrations', 'All your dreams', 'Exchanges per dream', '10', 'AI model', 'Standard', 'More powerful']) {
     await expect(offer.getByText(text, { exact: true })).toBeVisible();
   }
   await expect(offer.getByText('3 a month', { exact: true })).toHaveCount(2);
@@ -108,7 +109,7 @@ test('Home waits for the last included analysis before it mentions Plus', async 
   const row = homeRow(page);
   await expect(row).toContainText('You have 1 included analysis left this month');
   await row.click();
-  await expectOffer(page, 'Noctalia Plus', 'Analyze every dream, no counting');
+  await expectOffer(page, 'Noctalia Plus', planTitle);
 });
 
 test('an analyzed dream offers Plus once the included analyses are used', async ({ page }) => {
@@ -213,7 +214,7 @@ test('the account screen keeps its own way to Plus for a free account', async ({
   await expect(page.getByTestId('screen.account')).toBeVisible();
   await expect(page.getByTestId('quota.analysisValue')).toHaveText('3 / 3');
   await page.getByRole('button', { name: 'Upgrade to Noctalia Plus', exact: true }).click();
-  await expectOffer(page, 'Noctalia Plus', 'Analyze dreams without limits');
+  await expectOffer(page, 'Noctalia Plus', planTitle);
 });
 
 test('Trends points to Plus only when used analyses leave dreams unread', async ({ page }) => {

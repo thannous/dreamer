@@ -32,7 +32,7 @@ export function Exploration360Panel({ hasSynthesis, canGenerateSynthesis, onSynt
   const current = hasSynthesis && !canGenerateSynthesis;
   const action = current ? onReadSynthesisPress : onSynthesisPress;
   const disabled = !current && synthesisDisabled;
-  const explainRecap = requiresPlus && !hasSynthesis && process.env.EXPO_PUBLIC_RECAP_COPY !== 'control';
+  const explainRecap = requiresPlus && !hasSynthesis;
   const actionKey = explainRecap ? 'subscription.recap.cta' : current ? 'dream_categories.recap.read'
     : hasSynthesis ? 'dream_categories.recap.update' : 'dream_categories.exploration360.synthesis.cta';
 

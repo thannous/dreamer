@@ -148,7 +148,7 @@ export function PaywallScreen() {
     : null;
   const delayedReading = useRef<{ key: string; startedAt: number; pending: boolean } | null>(null);
   useFocusEffect(useCallback(() => () => { delayedReading.current = null; }, []));
-  const paywallVariant = useMemo(() => getPaywallVariant(paywallTrigger), [paywallTrigger]);
+  const paywallVariant = getPaywallVariant(paywallTrigger, params.recap === '1');
   const { dreams } = useDreamsData();
   // The saved-dream offer shows the person's own first words: the dream is what they pay to read.
   const offeredDreamText = useMemo(() => {
@@ -489,15 +489,12 @@ export function PaywallScreen() {
   }, [t, translationRevision]);
 
   const activeTierKey = 'plus';
-  const isRecapOffer = paywallTrigger === 'exploration_limit' && params.recap === '1';
-  const explainRecap = isRecapOffer && process.env.EXPO_PUBLIC_RECAP_COPY !== 'control';
   const headerTitle = awaitingServerAccess
     ? t('subscription.paywall.activation_pending.title')
     : isActive
     ? t(`subscription.paywall.header.${activeTierKey}` as const)
     : isPreparedOffer ? t('subscription.paywall.prepared.title')
     : isDreamAnalysisOffer ? t('recording.saved_analysis.title')
-      : explainRecap ? t('subscription.recap.title')
       : translateWithFallback(paywallVariant.headerTitleKey);
   const guestBalance = !user && paywallVariant.trigger === 'analysis_limit'
     ? guestBalanceText(getGuestQuotaSummary(quotaStatus, locale), t)
@@ -505,7 +502,7 @@ export function PaywallScreen() {
   const headerSubtitle = isActive && !awaitingServerAccess
     ? t(`subscription.paywall.header.subtitle.${activeTierKey}` as const)
     : isDreamAnalysisOffer ? t('subscription.paywall.saved_dream.message')
-      : explainRecap ? t('subscription.recap.benefit')
+      : !paywallVariant.headerSubtitleKey ? null
       : !user && paywallVariant.trigger === 'analysis_limit'
         ? (guestBalance ? `${guestBalance}. ` : '') + t('subscription.paywall.variant.analysis_limit.subtitle_guest', QUOTA_COPY)
         : t(paywallVariant.headerSubtitleKey, { ...QUOTA_COPY, date: resetDate });
@@ -630,16 +627,15 @@ export function PaywallScreen() {
           icon: 'bubble.left.and.bubble.right' as const,
           label: t('subscription.paywall.comparison.exchanges'),
           free: formatNumber(QUOTA_COPY.freeExchanges),
-          // Plus sells exchanges as unlimited; the note under the table names the abuse safeguards.
           plus: t('subscription.paywall.comparison.unlimited_exchanges'),
           showPlusInfinity: true,
         },
         {
-          key: 'synthesis',
+          key: 'model',
           icon: 'sparkles' as const,
-          label: t('subscription.paywall.comparison.synthesis_360'),
-          free: t('subscription.paywall.comparison.none'),
-          plus: t('subscription.paywall.comparison.included'),
+          label: t('subscription.paywall.comparison.model'),
+          free: t('subscription.paywall.comparison.standard'),
+          plus: t('subscription.paywall.comparison.more_powerful'),
           showPlusInfinity: false,
         },
       ];
@@ -694,14 +690,18 @@ export function PaywallScreen() {
               <View style={styles.kickerRow}>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
                 <Text style={[styles.kickerText, { color: noctalia.accent.text }]}>
-                  {isDreamAnalysisOffer || isRecapOffer ? 'Noctalia Plus' : translateWithFallback(paywallVariant.chipKey)}
+                  {isDreamAnalysisOffer ? 'Noctalia Plus' : translateWithFallback(paywallVariant.chipKey)}
                 </Text>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
               </View>
             ) : null}
 
-            <Text style={[styles.headerTitle, { color: noctalia.text.primary }]}>{headerTitle}</Text>
-            <Text style={[styles.headerSubtitle, { color: noctalia.text.secondary }]}>{headerSubtitle}</Text>
+            <Text style={[styles.headerTitle, !headerSubtitle && styles.planTitle, { color: noctalia.text.primary }]}>
+              {headerTitle}
+            </Text>
+            {headerSubtitle ? (
+              <Text style={[styles.headerSubtitle, { color: noctalia.text.secondary }]}>{headerSubtitle}</Text>
+            ) : null}
 
             {offeredDreamText && !isActive ? (
               <View
@@ -793,7 +793,7 @@ export function PaywallScreen() {
                       {row.showPlusInfinity ? (
                         <Text style={[styles.comparisonInfinity, { color: noctalia.accent.text }]}>∞</Text>
                       ) : null}
-                      <Text style={[styles.comparisonPlusText, { color: noctalia.text.primary }]}>
+                      <Text android_hyphenationFrequency="normal" style={[styles.comparisonPlusText, { color: noctalia.text.primary }]}>
                         {row.plus}
                       </Text>
                     </View>
@@ -802,8 +802,9 @@ export function PaywallScreen() {
               ))}
             </View>
             <Text style={[styles.comparisonNote, { color: noctalia.text.secondary }]}>
-              {t('subscription.paywall.comparison.recording_note')}{' '}
-              {t('subscription.paywall.comparison.fair_use_note')}
+              {paywallVariant.headerSubtitleKey
+                ? t('subscription.paywall.comparison.recording_note') + ' ' + t('subscription.paywall.comparison.fair_use_note')
+                : t('subscription.paywall.comparison.plan_note')}
             </Text>
             </>
           ) : (
@@ -1109,6 +1110,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
     fontFamily: Fonts.fraunces.semiBold,
     textAlign: 'center',
+  },
+  planTitle: {
+    fontSize: 26,
+    lineHeight: 32,
   },
   headerSubtitle: {
     // A short measure keeps the subtitle a centred block, not a ragged paragraph.

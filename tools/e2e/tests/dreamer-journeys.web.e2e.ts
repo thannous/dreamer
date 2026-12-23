@@ -34,7 +34,7 @@ test('guest saves the first dream and can read its simulated analysis', { tags: 
   await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
 });
 
-phoneTest('first two nights can be compared on request without opening Plus', { tags: ['zone-sauvegarde'] }, async ({ app, screen, browser }) => {
+phoneTest('first two nights only prompt for a detail once without comparing dreams or opening Plus', { tags: ['zone-sauvegarde'] }, async ({ app, screen, browser }) => {
   await startGuest(screen, browser);
   const first = 'A blue lighthouse above an island of silver birches.';
   const second = 'The lighthouse is now in the middle of a quiet forest.';
@@ -42,6 +42,8 @@ phoneTest('first two nights can be compared on request without opening Plus', { 
   await screen.getByTestId('btn.saveDream').tap();
   const prompt = screen.getByTestId('firstNights.prompt');
   await expect(prompt).toContainText('Which image stayed with you?');
+  await expect(prompt).toContainText('Jot down a detail, even a single word.');
+  await expect(prompt).not.toContainText('side by side');
   await expect(screen.getByTestId('screen.paywall')).toHaveCount(0);
   await expect(screen.getByTestId('btn.firstNights.compare')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.readingZone')).toContainText(/\S[\s\S]{80}/);
@@ -52,18 +54,15 @@ phoneTest('first two nights can be compared on request without opening Plus', { 
   await screen.getByTestId('input.dreamTranscript').fill(second);
   await screen.getByTestId('btn.saveDream').tap();
   await answerSeal(screen, 'later');
-  const compare = screen.getByTestId('btn.firstNights.compare', { visible: true });
-  await expect(compare).toBeEnabled();
-  const excerpts = screen.getByTestId('film.comparison');
-  await expect(excerpts).toHaveCount(0);
-  await compare.tap();
-  await expect(excerpts).toContainText(first);
-  await expect(excerpts).toContainText(second);
+  const story = screen.getByTestId('component.transcriptCard', { visible: true });
+  await expect(story).toContainText(second);
+  await expect(story).not.toContainText(first);
+  await expect(screen.getByTestId('firstNights.prompt', { visible: true })).toHaveCount(0);
+  await expect(screen.getByTestId('btn.firstNights.compare')).toHaveCount(0);
+  await expect(screen.getByTestId('film.comparison')).toHaveCount(0);
   await expect(screen.getByTestId('screen.paywall')).toHaveCount(0);
-  await excerpts.scrollIntoView();
+  await story.scrollIntoView();
   await app.screenshot('second-night');
-  await compare.tap();
-  await expect(excerpts).toHaveCount(0);
 });
 
 test('free user saves a dream and finds the exact story in the journal', { tags: ['smoke', 'zone-sauvegarde'] }, async ({ screen, browser }) => {
