@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PASS_MAX_AGE_MS, REUSED, REUSE_BEFORE_ENV, REUSE_ENV, isJourneyFile, journeyContext, journeyInputs, passLookup, passName, passStore, readPass, recordPasses, withoutPassed } from './journey-passes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -251,7 +251,7 @@ test('the runner refuses either switch outside the mock web products, before it 
   const probe = mkdtempSync(join(tmpdir(), 'fully-parallel-'));
   t.after(() => rmSync(probe, { recursive: true, force: true }));
   writeFileSync(join(probe, 'e2e.config.ts'), `import { writeFileSync } from 'node:fs';
-import config from ${JSON.stringify(join(here, 'e2e.config.ts'))};
+import config from ${JSON.stringify(pathToFileURL(join(here, 'e2e.config.ts')).href)};
 writeFileSync(process.env.FULLY_PARALLEL_PROBE, JSON.stringify(config.fullyParallel));
 export default config;
 `);

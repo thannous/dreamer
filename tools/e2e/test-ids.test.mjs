@@ -11,7 +11,7 @@
 // (`${testID}.option.${value}`) is checked up to the next variable, not beyond.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { join, posix, relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseSync, visitorKeys } from 'oxc-parser';
@@ -214,8 +214,9 @@ function assertedAbsent(call) {
 /** Where a relative import of `file` points among the journeys, if it points to one. */
 function moduleAt(file, specifier, journeys) {
   if (!specifier.startsWith('.')) return undefined;
-  const base = join(dirname(file), specifier);
-  return [base, `${base}.ts`, join(base, 'index.ts')].find(candidate => journeys.has(candidate));
+  // Sources are named with `/` on every system.
+  const base = posix.join(posix.dirname(file), specifier);
+  return [base, `${base}.ts`, posix.join(base, 'index.ts')].find(candidate => journeys.has(candidate));
 }
 
 /** Each journey file parsed once: its calls, the functions it names, and the names it imports or re-exports. */
@@ -297,11 +298,11 @@ export const expectedTestIds = text => askedTestIds([{ file: 'journey.ts', text 
 /** Every such ID of the journeys and their fixtures, with the files that ask for it. */
 export function journeyTestIds() {
   const sources = [...files(join(here, 'tests'), name => name.endsWith('.ts')), ...readdirSync(here).filter(name => name.endsWith('.ts')).map(name => join(here, name))]
-    .map(file => ({ file, text: readFileSync(file, 'utf8') }));
+    .map(file => ({ file: relative(root, file).split('\\').join('/'), text: readFileSync(file, 'utf8') }));
   const asked = new Map();
   for (const [id, file] of askedTestIds(sources)) {
     if (!asked.has(id)) asked.set(id, []);
-    asked.get(id).push(relative(root, file));
+    asked.get(id).push(file);
   }
   return asked;
 }
