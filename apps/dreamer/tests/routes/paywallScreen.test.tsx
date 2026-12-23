@@ -316,7 +316,7 @@ describe('Paywall screen', () => {
     mockDreams = [];
   });
 
-  it.each(['direct', 'settings', 'settings_quota', 'exploration_limit'])('uses a single plan headline for %s browsing', trigger => {
+  it.each(['direct', 'settings', 'settings_quota', 'exploration_limit'])('uses a single plan headline for %s browsing', (trigger: string) => {
     mockParams = trigger === 'exploration_limit' ? { trigger, recap: '1' } : { trigger };
     render(<PaywallScreen />);
     expect(screen.getByText('subscription.paywall.header.free')).toBeTruthy();
