@@ -83,7 +83,7 @@ export function PaywallScreen() {
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t, translationRevision, currentLang } = useTranslation();
   const { formatDate, formatNumber, formatTime, locale } = useLocaleFormatting();
-  const params = useLocalSearchParams<AnalysisPaywallParams & { trigger?: string }>();
+  const params = useLocalSearchParams<AnalysisPaywallParams & { trigger?: string; recap?: string }>();
   const { user, sessionGeneration, isCurrentSession } = useAuth();
   const userId = user?.id;
   const currentSession = useCallback(() => isCurrentSession(userId ?? null, sessionGeneration),
@@ -489,8 +489,8 @@ export function PaywallScreen() {
   }, [t, translationRevision]);
 
   const activeTierKey = 'plus';
-  const explainRecap = paywallTrigger === 'exploration_limit' &&
-    process.env.EXPO_PUBLIC_RECAP_COPY !== 'control';
+  const isRecapOffer = paywallTrigger === 'exploration_limit' && params.recap === '1';
+  const explainRecap = isRecapOffer && process.env.EXPO_PUBLIC_RECAP_COPY !== 'control';
   const headerTitle = awaitingServerAccess
     ? t('subscription.paywall.activation_pending.title')
     : isActive
@@ -694,7 +694,7 @@ export function PaywallScreen() {
               <View style={styles.kickerRow}>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
                 <Text style={[styles.kickerText, { color: noctalia.accent.text }]}>
-                  {isDreamAnalysisOffer || paywallTrigger === 'exploration_limit' ? 'Noctalia Plus' : translateWithFallback(paywallVariant.chipKey)}
+                  {isDreamAnalysisOffer || isRecapOffer ? 'Noctalia Plus' : translateWithFallback(paywallVariant.chipKey)}
                 </Text>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
               </View>
