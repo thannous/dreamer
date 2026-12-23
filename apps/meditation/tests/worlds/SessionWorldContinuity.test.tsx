@@ -185,7 +185,7 @@ jest.mock('@/components/ui', () => {
     </Pressable>
   );
   const IconSymbol = ({ name }: { name: string }) => <RNText>{name}</RNText>;
-  return { BackLink, Button, Card: UI, Chip, IconSymbol, RoundButton: Pressable, Rule: UI, Text };
+  return { BackLink, Button, Card: UI, Chip, IconSymbol, RoundButton: Pressable, Text };
 });
 
 jest.mock('@/hooks/usePressMotion', () => ({

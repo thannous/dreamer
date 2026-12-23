@@ -45,7 +45,6 @@ jest.mock('@/hooks/useReducedMotion', () => ({
 
 jest.mock('@/hooks/useTabBarInset', () => ({
   useTabBarInset: () => 96,
-  DrawerButtonClearance: 56,
   accessibleTabBarHeight: (baseHeight: number, fontScale: number) =>
     Math.ceil(baseHeight + Math.max(0, fontScale - 1) * 44),
 }));

@@ -92,7 +92,6 @@ jest.mock('@/hooks/useCompactLayout', () => ({
 
 jest.mock('@/hooks/useTabBarInset', () => ({
   useTabBarInset: () => 96,
-  DrawerButtonClearance: 56,
 }));
 
 describe('TI-391 access, sound and settings copy', () => {
