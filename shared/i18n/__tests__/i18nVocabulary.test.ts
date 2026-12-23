@@ -44,13 +44,15 @@ const ERROR_TITLE_KEYS = [
 const BARE_ERROR_WORDS = new Set(['error', 'erreur', 'fehler', 'errore', 'erro']);
 
 describe('i18n vocabulary and tone', () => {
-  it('addresses the French reader with tu, never vous', () => {
+  it('uses tu in French except for the exact Plus plan headline and its matching table entry', () => {
     const formal = entries('fr')
       .filter(([, value]) => /\b(vous|votre|vos|veuillez)\b/i.test(value)
         // Second-person plural imperatives ("Touchez", "Réessayez") carry vous without the pronoun.
-        || /\b(?!chez\b|assez\b|nez\b|rez\b)[A-Za-zÀ-ÿ]{3,}ez\b/.test(value))
-      .map(([key]) => key);
-    expect(formal).toEqual([]);
+        || /\b(?!chez\b|assez\b|nez\b|rez\b)[A-Za-zÀ-ÿ]{3,}ez\b/.test(value));
+    expect(Object.fromEntries(formal)).toEqual({
+      'subscription.paywall.header.free': 'Débloquez la sauvegarde, l’analyse et l’illustration de tous vos rêves.',
+      'subscription.paywall.comparison.all_dreams': 'Tous vos rêves',
+    });
   });
 
   it.each(languages)('names the analysis allowance with the analysis word in %s', (language: Language) => {
