@@ -251,7 +251,7 @@ test('keeps the only evidence when relocation fails and releases only after a su
     assert.equal(finishWorkspace(options), destination);
     assert.equal(readFileSync(join(destination, 'failure.json'), 'utf8'), 'unique failure');
     assert.equal(existsSync(workspace), false);
-    assert.equal(results['mock:ios'].dir, 'report/e2e');
+    assert.equal(results['mock:ios'].dir, join('report', 'e2e'));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

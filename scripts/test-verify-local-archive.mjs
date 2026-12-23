@@ -8,6 +8,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { retireVerifiedCopies } from './retire-verified-copies.mjs';
 
+// The archiver only retires a copy once lsof and ps show it unused. Windows has
+// neither, so nothing can be retired there and there is no removal to test.
+const options = { skip: process.platform === 'win32' && 'the archiver needs lsof and ps' };
+
 function fixture(t) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'archive-check-')));
   const previous = process.env.TMPDIR;
@@ -44,7 +48,7 @@ function fixture(t) {
   return { repo, root, folder, dir, tmp, log, record, close, git, retire: (busy = () => false) => retireVerifiedCopies(repo, folder, busy) };
 }
 
-test('retire only after archive verification, leave the evidence and allow retries', t => {
+test('retire only after archive verification, leave the evidence and allow retries', options, t => {
   const { dir, tmp, log, close, git, retire } = fixture(t);
   close('active');
   assert.throws(() => retire(), /not closed/);
@@ -59,7 +63,7 @@ test('retire only after archive verification, leave the evidence and allow retri
   assert.ok(!git('worktree', 'list').includes(dir));
 });
 
-test('refuse a reused slot, an active process, an owner, a lock and unrelated work', t => {
+test('refuse a reused slot, an active process, an owner, a lock and unrelated work', options, t => {
   const { dir, tmp, record, close, git, retire } = fixture(t);
   record.copy.inode++;
   close();
@@ -78,7 +82,7 @@ test('refuse a reused slot, an active process, an owner, a lock and unrelated wo
   assert.ok(existsSync(dir) && existsSync(tmp));
 });
 
-test('the archive callback hands off comparison data and automatically removes a completed copy', t => {
+test('the archive callback hands off comparison data and automatically removes a completed copy', options, t => {
   const { root, repo, folder, dir, tmp, log } = fixture(t);
   const scripts = fileURLToPath(new URL('.', import.meta.url));
   // Keep the process inventory deterministic even on hosts without lsof.
