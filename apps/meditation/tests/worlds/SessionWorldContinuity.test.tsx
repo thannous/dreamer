@@ -476,6 +476,13 @@ describe('world continuity from journey into practice', () => {
     expect(screen.queryByTestId(TID.Button.PlayerToggle)).toBeNull();
   });
 
+  it('names a free meditation once', () => {
+    mockRouteSessionId = 'free-10';
+    render(<SessionDetail />);
+    expect(screen.getByText('session.free-10.title')).toBeTruthy();
+    expect(screen.queryByTestId('session.method')).toBeNull();
+  });
+
   it('rejects an unowned paid world supplied by a deep link', () => {
     mockRouteWorldId = 'tide';
 

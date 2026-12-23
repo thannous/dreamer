@@ -141,10 +141,12 @@ export default function SessionDetail() {
               </Text>
             </View>
           ) : null}
-          <Text variant="overline" className="text-center">
-            {isStory(session.id) ? t('studio.stories') : isFreeTimer(session.id) ? t('studio.timer') :
-              t(`session.method.${method}`)} · {t('common.minutes', { count: toMinutes(session.durationSec) })}
-          </Text>
+          {/* A free meditation's title already gives its name and its length. */}
+          {isFreeTimer(session.id) ? null : (
+            <Text variant="overline" testID="session.method" className="text-center">
+              {isStory(session.id) ? t('studio.stories') : t(`session.method.${method}`)} · {t('common.minutes', { count: toMinutes(session.durationSec) })}
+            </Text>
+          )}
           <Text variant="h1" accessibilityRole="header" className="text-center">
             {t(`session.${session.id}.title` as TranslationKey)}
           </Text>

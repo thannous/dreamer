@@ -25,9 +25,15 @@ describe('Android native patches', () => {
       'expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt'
     );
     const clear = service.slice(service.indexOf('private fun clearSessionInternal()'));
-    expect(clear.indexOf('mainQueue?.launch { hideNotification() }')).toBeGreaterThan(
-      clear.indexOf('stopForeground(STOP_FOREGROUND_REMOVE)')
-    );
+    // The identifier is derived from the playable, so it must be read first.
+    const order = [
+      'val closedNotificationId = notificationId',
+      'currentPlayable = null',
+      'stopForeground(STOP_FOREGROUND_REMOVE)',
+      'mainQueue?.launch { hideNotification(closedNotificationId) }',
+    ].map((step) => clear.indexOf(step));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(service.match(/if \(currentPlayable !== playable\) return@launch/g)).toHaveLength(2);
   });
 });
