@@ -32,7 +32,7 @@ import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalS
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
 import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import {
-  JournalPageTurner, JournalSpreadLeaf, useJournalPageReadable, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
+  JournalPageTurner, JournalSpreadLeaf, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
 } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { returnTabAnswers, returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
@@ -74,6 +74,7 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/apps/dreamer/core/authReturnRoutes';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
+import { useScreenReaderEnabled } from '@/apps/dreamer/features/onboarding/story/useScreenReaderEnabled';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -830,6 +831,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [isPickingImage, setIsPickingImage] = useState(false);
   // A page being written in, or its illustration held open, is not leafed through.
   useJournalPageTurnLock(isEditing || isInteractingWithNote || isIllustrationFullscreen);
+  const screenReader = useScreenReaderEnabled();
   const turnedTo = useJournalPageTurnedTo();
   const pageVisible = useJournalPageVisible();
   const [coverShown, setCoverShown] = useState(false);
@@ -2086,11 +2088,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // A page just turned to takes over from its likeness once it has laid itself out: its
   // heading measured and its illustration, sized to it, on screen.
   const pageReady = coverIntroHeight !== null && (!hasIllustratedCover || coverShown);
-  const pageReadable = useJournalPageReadable();
-  const wordsInPlace = coverIntroHeight !== null;
-  useEffect(() => {
-    if (wordsInPlace) pageReadable();
-  }, [pageReadable, wordsInPlace]);
   // What names the dream elsewhere: the same object for as long as it is the same dream.
   const dreamId = dream?.id;
   const dreamRemoteId = dream?.remoteId;
@@ -3435,6 +3432,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             ? { minIndexForVisible: hasCoverPlate ? 1 : 2 } : undefined}
           keyboardDismissMode={Platform.OS === 'ios' && isInteractingWithNote ? 'interactive' : undefined}
           keyboardShouldPersistTaps="handled"
+          // Android hands the focus of a page that leaves to the next text that can be selected,
+          // the story, and scrolls to it under the reader's finger. Only a field being written in,
+          // or what a screen reader reaches, is scrolled to.
+          scrollsChildToFocus={isEditing || isInteractingWithNote || screenReader}
         >
           {spreadOpen ? (
             <View style={{ marginBottom: RUNNING_HEAD_GAP }} collapsable={false}>{facingHead}</View>

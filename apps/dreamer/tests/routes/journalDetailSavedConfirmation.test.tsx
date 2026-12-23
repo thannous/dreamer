@@ -76,6 +76,7 @@ const mockSetParams = jest.fn();
 const mockStoryScrollTo = jest.fn();
 let mockStorySize: (width: number, height: number) => void;
 let mockStoryDrag: () => void;
+let mockScrollsToFocus: boolean | undefined;
 let mockPageVisible = true;
 let mockSpread: { spine: number; width: number } | null = null;
 let mockReadingFocused = true;
@@ -120,6 +121,7 @@ jest.mock('react-native', () => {
       contentContainerStyle: _contentContainerStyle,
       keyboardShouldPersistTaps: _keyboardShouldPersistTaps,
       scrollEventThrottle: _scrollEventThrottle,
+      scrollsChildToFocus: _scrollsChildToFocus,
       onScrollBeginDrag: _onScrollBeginDrag,
       onScrollEndDrag: _onScrollEndDrag,
       onMomentumScrollBegin: _onMomentumScrollBegin,
@@ -159,7 +161,11 @@ jest.mock('react-native', () => {
 
   return {
     __esModule: true,
-    AccessibilityInfo: { announceForAccessibility: mockAnnounceForAccessibility },
+    AccessibilityInfo: {
+      announceForAccessibility: mockAnnounceForAccessibility,
+      isScreenReaderEnabled: async () => false,
+      addEventListener: () => ({ remove: () => {} }),
+    },
     AppState: { currentState: 'active', addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
     ActivityIndicator: () => <div role="progressbar" />,
     Alert: { alert: jest.fn() },
@@ -186,6 +192,7 @@ jest.mock('react-native', () => {
     ) {
       const reading = props.testID === 'journal.detail.readingScroll';
       React.useImperativeHandle(ref, () => ({ scrollTo: reading ? mockStoryScrollTo : jest.fn() }), [reading]);
+      if (props.scrollsChildToFocus !== undefined) mockScrollsToFocus = props.scrollsChildToFocus;
       if (reading) {
         mockStorySize = onContentSizeChange;
         mockStoryDrag = props.onScrollBeginDrag;
@@ -319,7 +326,7 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   // A phone's single page: the reading's page is the whole screen.
   JournalSpreadLeaf: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useJournalPageTurnLock: () => {},
-  useJournalPageReadable: () => () => {}, useJournalPageLaidOut: () => () => {},
+  useJournalPageLaidOut: () => () => {},
   useJournalPageOpening: () => false,
   useJournalPageTurnedTo: () => false,
   useJournalPageVisible: () => mockPageVisible,
@@ -2021,6 +2028,15 @@ describe('journal detail saved confirmation route', () => {
     expect(screen.queryByTestId('chip.theme.calm')).toBeNull();
     fireEvent.click(screen.getByTestId('btn.dreamDetail.theme'));
     expect(screen.getByTestId('chip.theme.calm')).toBeTruthy();
+  });
+
+  it('never scrolls by itself to a text taking the focus, only to a field being written in', () => {
+    render(<JournalDetailScreen />);
+    expect(mockScrollsToFocus).toBe(false);
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    expect(mockScrollsToFocus).toBe(true);
+    fireEvent.click(screen.getByTestId(TID.Button.CancelDreamEdit));
+    expect(mockScrollsToFocus).toBe(false);
   });
 
   it('edits the name and the story from one control and cancels without writing the dream', () => {

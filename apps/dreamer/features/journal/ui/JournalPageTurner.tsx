@@ -217,9 +217,8 @@ export function JournalSpreadLeaf({ side, spread, edges = true, children }: {
     </Animated.View>
   );
 }
-const PageArrivalContext = createContext<{ laidOut: () => void; readable: () => void; arriving: () => boolean; opening: boolean; visible: boolean }>({
+const PageArrivalContext = createContext<{ laidOut: () => void; arriving: () => boolean; opening: boolean; visible: boolean }>({
   laidOut: () => {},
-  readable: () => {},
   arriving: () => false,
   opening: false,
   visible: true,
@@ -228,14 +227,6 @@ const PageArrivalContext = createContext<{ laidOut: () => void; readable: () => 
 /** The dream page says it has laid itself out, so a page just turned to can take over. */
 export function useJournalPageLaidOut(): () => void {
   return useContext(PageArrivalContext).laidOut;
-}
-
-/**
- * The dream page says its words are in their place, its painting perhaps still to come: a
- * reader who scrolls it need not wait any longer to see it move.
- */
-export function useJournalPageReadable(): () => void {
-  return useContext(PageArrivalContext).readable;
 }
 
 /**
@@ -359,8 +350,6 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   // The turn waiting for its page to lay itself out before that page takes over (0: none).
   const awaiting = useSharedValue(0);
   const awaitTimer = useSharedValue<ReturnType<typeof setTimeout> | null>(null);
-  // The page awaited has its words in place: a finger on the screen is on that page.
-  const readable = useSharedValue(false);
   useEffect(() => () => {
     const timer = awaitTimer.get();
     if (timer) clearTimeout(timer);
@@ -381,12 +370,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   // Tonight's page is drawn as they are, or at once when it is turned to without them.
   const drawsTonight = tonight && !shown.newer && (atTonight || (likenesses ? !drawn.newer : reduced));
 
-  const settled = useCallback(() => {
-    const timer = awaitTimer.get();
-    if (timer) clearTimeout(timer);
-    awaitTimer.set(null);
-    setFrozen(null);
-  }, [awaitTimer]);
+  const settled = useCallback(() => setFrozen(null), []);
 
   // Opening on its likeness, the page is laid out two frames on, once the likeness is on screen.
   const startsWithLikeness = opensOnLikeness && !reduced;
@@ -476,8 +460,8 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     });
   }, [awaitTimer, awaiting, direction, fading, likenessesDrawn, pageScroll, phase, progress, settle, settled, spreadOpen, touched]);
 
-  // The page is in front at once, its likeness gone. A page turned to is waited for until its
-  // words are in place: until then the page touched may still be the one turned over.
+  // The page is in front at once, its likeness gone. A page turned to is waited for until it has
+  // laid itself out: until then the page touched may still be the one turned over.
   const comeInFront = useCallback(() => {
     'worklet';
     if (likenessShown.get() > 0) {
@@ -486,12 +470,11 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       letFall(hintWaits, direction, progress);
       scheduleOnRN(opened);
     }
-    if (phase.get() !== IDLE && (awaiting.get() === 0 || readable.get())) {
-      awaiting.set(0);
+    if (phase.get() !== IDLE && awaiting.get() === 0) {
       endTurn({ phase, direction, progress, settle }, fading, likenessesDrawn);
       scheduleOnRN(settled);
     }
-  }, [awaiting, direction, fading, hintWaits, likenessShown, likenessesDrawn, opened, openingNow, phase, progress, readable, settle, settled]);
+  }, [awaiting, direction, fading, hintWaits, likenessShown, likenessesDrawn, opened, openingNow, phase, progress, settle, settled]);
   // Scrolled, it is so from that very frame: this runs where the scroll does, however busy the
   // page still is laying itself out.
   useAnimatedReaction(() => Math.abs(pageScroll.get()) >= SCROLLED, (scrolled, before) => {
@@ -506,18 +489,9 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     awaiting.set(0);
     requestAnimationFrame(() => requestAnimationFrame(() => settleIn(turnedTo)));
   }, [awaiting, openPage, openingNow, settleIn]);
-  // Its painting can be long to come back from the phone's memory. Scrolled meanwhile, the page
-  // would move unseen beneath its likeness, then show its words at another height all at once.
-  const pageReadable = useCallback(() => scheduleOnUI(() => {
-    'worklet';
-    if (awaiting.get() === 0) return;
-    readable.set(true);
-    if (Math.abs(pageScroll.get()) >= SCROLLED) comeInFront();
-  }), [awaiting, comeInFront, pageScroll, readable]);
   const arriving = useCallback(() => openingNow.get() || awaiting.get() !== 0, [awaiting, openingNow]);
   const visible = !opening && !frozen && !atTonight;
-  const arrival = useMemo(() => ({ laidOut: pageLaidOut, readable: pageReadable, arriving, opening, visible }),
-    [arriving, opening, pageLaidOut, pageReadable, visible]);
+  const arrival = useMemo(() => ({ laidOut: pageLaidOut, arriving, opening, visible }), [arriving, opening, pageLaidOut, visible]);
 
   const finishTurn = useCallback((turnedTo: number) => {
     endOpening();
@@ -548,13 +522,12 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       settle.set(1);
       phase.set(SETTLING_BACK);
     }
-    readable.set(false);
     awaiting.set(turnedTo);
     awaitTimer.set(setTimeout(() => {
       if (awaiting.get() !== 0) settleIn(awaiting.get());
     }, SETTLE_AT_LATEST));
     onTurn(target);
-  }, [awaitTimer, awaiting, direction, endOpening, onTurn, phase, progress, reachTonight, readable, settle, settleIn, shown, spreadOpen]);
+  }, [awaitTimer, awaiting, direction, endOpening, onTurn, phase, progress, reachTonight, settle, settleIn, shown, spreadOpen]);
 
   const turnAtOnce = useCallback((turnedTo: number) => {
     endOpening();
@@ -657,7 +630,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       // Touched while its likeness fades, the page is in front before it can be scrolled. A layout
       // React puts on screen brings back, for a frame, the opacities it read as it began: read in the
       // middle of a fade, a page scrolled since would show at two heights.
-      if (phase.get() === IDLE ? !openingNow.get() : fading.get() || readable.get()) comeInFront();
+      if (phase.get() === IDLE ? !openingNow.get() : fading.get()) comeInFront();
     })
     .onStart(() => {
       caughtAt.set(0);
@@ -783,7 +756,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     })
     .onFinalize(() => { touched.set(false); }),
   [caughtAt, comeInFront, covering, direction, dreamAfter, drawLikenesses, fading, fallingBack, finishTurn, held, hintWaits, holdAtMost,
-    leaveTonight, likenessesDrawn, locked, openingNow, pageAfter, pageBefore, phase, progress, readable, reduced, spreadOpen, touched, turnAtOnce,
+    leaveTonight, likenessesDrawn, locked, openingNow, pageAfter, pageBefore, phase, progress, reduced, spreadOpen, touched, turnAtOnce,
     turnedOver, width]);
 
   // The page turning over: it lifts from the binding, darkening as it stands on edge. Once

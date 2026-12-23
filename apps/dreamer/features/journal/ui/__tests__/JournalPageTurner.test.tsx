@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { JournalAfterStory } from '@/apps/dreamer/features/journal/ui/JournalAfterStory';
-import { JournalPageTurner, useJournalPageLaidOut, useJournalPageReadable, useJournalPageVisible } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
+import { JournalPageTurner, useJournalPageLaidOut, useJournalPageVisible } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { useJournalPageTurns } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { HeaderScrollContext } from '@/shared/ui/scrollDepth';
@@ -458,44 +458,6 @@ describe('JournalPageTurner', () => {
       // Scrolled itself before it was laid out, the page turned to comes in without a fade.
       act(() => { layOut(); });
       pass(100);
-      expect(mockFades).toEqual([]);
-      expect(inFront).toBe(1);
-    });
-
-    it.each([
-      ['scrolled once its words are in place', ['words', 'scroll']],
-      ['scrolled just before they are', ['scroll', 'words']],
-      ['touched once its words are in place', ['words', 'touch']],
-    ])('shows the page turned to without waiting for its painting when %s', (_when: string, steps: string[]) => {
-      let wordsInPlace = () => {};
-      let layOut = () => {};
-      function Unpainted() {
-        const readable = useJournalPageReadable();
-        const laidOut = useJournalPageLaidOut();
-        const visible = useJournalPageVisible();
-        useLayoutEffect(() => { if (visible) whenVisible?.(); }, [visible]);
-        useEffect(() => { wordsInPlace = readable; layOut = laidOut; }, [laidOut, readable]);
-        return null;
-      }
-      render(scrolled(
-        <JournalPageTurner dream={JOURNAL[1]} newer={JOURNAL[0]} older={JOURNAL[2]} hint={false} onExit={() => {}} onTurn={onTurn}>
-          <Unpainted />
-        </JournalPageTurner>));
-      inFront = 0;
-      act(() => swipe(BACK));
-      for (const step of steps) {
-        expect(inFront).toBe(0);
-        act(() => {
-          if (step === 'words') wordsInPlace();
-          else if (step === 'scroll') scroll.set(30);
-          else tap();
-        });
-      }
-      pass(32);
-      expect(inFront).toBe(1);
-      // Its painting come at last, or the longest wait over, the turn does not end a second time.
-      act(() => { layOut(); });
-      pass(1000);
       expect(mockFades).toEqual([]);
       expect(inFront).toBe(1);
     });
