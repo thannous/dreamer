@@ -173,7 +173,7 @@ const SITE_LIBS = [
   'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup', 'build-reverie',
   'canonical-organization', 'content-hub-registry', 'docs-check-helpers', 'docs-deploy-staging', 'docs-link-targets',
   'docs-renderer', 'docs-seo-utils', 'docs-site-config', 'docs-source-utils', 'docs-view-transitions',
-  'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',
+  'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model', 'hero-first',
   'image-build-cache', 'image-seo-assets', 'landing-stylesheet', 'lucide-inline',
   'minify-static-stylesheets', 'next-page', 'page-illustrations', 'pages-redirect-contract', 'site-manifest',
   'site-media', 'site-release', 'symbol-image-assets', 'symbol-locales', 'symbol-matter', 'symbol-relief',

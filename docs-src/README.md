@@ -453,6 +453,14 @@ injected beacon uses to count visits. Code that plays an arrival, reads a marker
 left by the previous page, asks for consent or measures must wait for
 `prerenderingchange` when `document.prerendering` is true.
 
+## Header image before the thumbnails
+
+On the blog, guides and dictionary indexes, `scripts/lib/hero-first.js` keeps the
+lazy thumbnails of `<main>` without a box until the header image
+(`fetchpriority="high"`) has arrived, or until the first scroll or press. On a slow
+connection they would otherwise share the line with it. Their frames must keep
+their size without the image.
+
 ## Consent-gated analytics
 
 `static/js/site-shell.js` contains the shared Microsoft Clarity consent control.

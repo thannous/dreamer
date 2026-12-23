@@ -12,6 +12,7 @@ const {
 const { escapeHtml } = require('./docs-source-utils');
 const { renderAhrefsAnalyticsScript } = require('./ahrefs-analytics');
 const { renderNextPageHead } = require('./next-page');
+const { renderHeroFirstHead } = require('./hero-first');
 const { enhanceAlternativesTable } = require('./alternatives-table');
 const { renderViewTransitionHeadStyles } = require('./docs-view-transitions');
 const { createRenderContext } = require('./docs-components/context');
@@ -618,6 +619,7 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
     `    <meta name="twitter:image" content="${escapeHtml(twitterImage)}">`,
     `    <meta name="twitter:image:alt" content="${escapeHtml(twitterImageAlt)}">`,
     renderNextPageHead(lang),
+    meta.layout === 'blogIndex' ? renderHeroFirstHead() : '',
     // The styles use font-display: swap. Preloading all three faces would
     // compete with the blocking styles and the first visible image.
     renderHeadScripts(meta),
