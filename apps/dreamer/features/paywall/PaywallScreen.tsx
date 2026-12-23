@@ -148,7 +148,8 @@ export function PaywallScreen() {
     : null;
   const delayedReading = useRef<{ key: string; startedAt: number; pending: boolean } | null>(null);
   useFocusEffect(useCallback(() => () => { delayedReading.current = null; }, []));
-  const paywallVariant = getPaywallVariant(paywallTrigger, params.recap === '1');
+  const isRecap = params.recap === '1';
+  const paywallVariant = useMemo(() => getPaywallVariant(paywallTrigger, isRecap), [paywallTrigger, isRecap]);
   const { dreams } = useDreamsData();
   // The saved-dream offer shows the person's own first words: the dream is what they pay to read.
   const offeredDreamText = useMemo(() => {
