@@ -3,7 +3,14 @@ const path = require('node:path');
 const { IOSConfig, withFinalizedMod, withPodfile, withXcodeProject } = require('expo/config-plugins');
 
 const POD_MARKER = '# Noctalia Dreamer Release Swift optimization';
-const POST_INSTALL = /^([ \t]*)post_install do \|installer\|[ \t]*$/m;
+const POST_INSTALL = /^([ \t]*)post_install do \|installer\|[ \t]*\n([\s\S]*?)^\1end[ \t]*$/m;
+// ThinLTO needs matching compiler and linker settings on the source pods
+// and the executables. Prebuilt dynamic frameworks remain separate.
+const NATIVE_RELEASE_SETTINGS = {
+  GCC_OPTIMIZATION_LEVEL: 'z',
+  LLVM_LTO: 'YES_THIN',
+  SWIFT_LTO: 'YES_THIN',
+};
 
 // Expo regenerates these PNGs from the originals on every prebuild. Xcode
 // stores the 1024 px icon as ZIP even with space optimization. A dithered
@@ -26,36 +33,53 @@ async function optimizeIosCatalog(catalog, sharp = require('sharp')) {
 }
 
 function optimizePodfile(contents) {
-  if (contents.includes(POD_MARKER)) return contents;
-  if (!POST_INSTALL.test(contents)) {
+  const hook = contents.match(POST_INSTALL);
+  if (!hook || !hook[2].includes('react_native_post_install(')) {
     throw new Error('Unable to find the CocoaPods post_install block for Dreamer.');
   }
 
+  // React Native sets -O2 for its pods in react_native_post_install. Apply
+  // our Release settings afterwards, including on an existing Expo prebuild.
+  const [, indent, body] = hook;
+  const previous = /^[ \t]*# Noctalia Dreamer Release Swift optimization\n[\s\S]*?^[ \t]*DreamerIosFrameworkSymbols\.configure\(installer\)\n/m;
   const settings = [
     POD_MARKER,
     'installer.pods_project.targets.each do |target|',
     '  target.build_configurations.each do |configuration|',
     '    next unless configuration.type == :release',
     "    configuration.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-Osize'",
+    ...Object.entries(NATIVE_RELEASE_SETTINGS).map(([name, value]) =>
+      `    configuration.build_settings['${name}'] = '${value}'`
+    ),
     '  end',
     'end',
     "require_relative '../plugins/stripDreamerIosFrameworkSymbols'",
     'DreamerIosFrameworkSymbols.configure(installer)',
   ];
-  return contents.replace(POST_INSTALL, (line, indent) =>
-    [line, ...settings.map((entry) => `${indent}  ${entry}`)].join('\n')
+  return contents.replace(POST_INSTALL, () =>
+    `${indent}post_install do |installer|\n${body.replace(previous, '')}` +
+    settings.map((entry) => `${indent}  ${entry}\n`).join('') +
+    `${indent}end`
   );
+}
+
+function optimizeReleaseSettings(configurations) {
+  for (const configuration of Object.values(configurations)) {
+    if (configuration.name !== 'Release' || !configuration.buildSettings) continue;
+    const settings = configuration.buildSettings;
+    settings.SWIFT_OPTIMIZATION_LEVEL = '"-Osize"';
+    Object.assign(settings, NATIVE_RELEASE_SETTINGS);
+    settings.ASSETCATALOG_COMPILER_OPTIMIZATION = 'space';
+    // Both executables consume Swift pods statically. Their Swift definitions
+    // need no dynamic exports. Leave ObjC and coalesced C++ symbols alone.
+    settings.UNEXPORTED_SYMBOLS_FILE = '"$(SRCROOT)/../plugins/dreamer-private-swift-symbols.txt"';
+  }
 }
 
 module.exports = function withDreamerIosSizeOptimization(config) {
   const withReleaseProject = withXcodeProject(config, (modConfig) => {
     // Target settings also cover the widget extension, which has its own Release config.
-    for (const configuration of Object.values(modConfig.modResults.pbxXCBuildConfigurationSection())) {
-      if (configuration.name === 'Release' && configuration.buildSettings) {
-        configuration.buildSettings.SWIFT_OPTIMIZATION_LEVEL = '"-Osize"';
-        configuration.buildSettings.ASSETCATALOG_COMPILER_OPTIMIZATION = 'space';
-      }
-    }
+    optimizeReleaseSettings(modConfig.modResults.pbxXCBuildConfigurationSection());
     return modConfig;
   });
 
@@ -72,3 +96,5 @@ module.exports = function withDreamerIosSizeOptimization(config) {
 };
 
 module.exports.optimizeIosCatalog = optimizeIosCatalog;
+module.exports.optimizePodfile = optimizePodfile;
+module.exports.optimizeReleaseSettings = optimizeReleaseSettings;

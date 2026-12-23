@@ -482,8 +482,15 @@
         "buildFromSource": [
           "expo-dev-launcher",
           "expo-dev-menu",
+          "EASClient",
+          "EXManifests",
+          "EXUpdatesInterface",
+          "ExpoFileSystem",
+          "ExpoFont",
           "ExpoImage",
-          "ExpoImageManipulator"
+          "ExpoImageManipulator",
+          "ExpoMediaSession",
+          "ExpoStructuredHeaders"
         ]
       }
     }

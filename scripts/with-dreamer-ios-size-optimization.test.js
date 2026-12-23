@@ -1,0 +1,84 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const {
+  optimizePodfile,
+  optimizeReleaseSettings,
+} = require('../plugins/withDreamerIosSizeOptimization');
+
+const PODFILE = `target 'Noctalia' do
+  post_install do |installer|
+    expo_widgets_post_install(installer)
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+    )
+  end
+end
+`;
+
+describe('Dreamer native iOS size', () => {
+  it('builds app-only Expo pods from source and keeps the widget runtime shared', () => {
+    const patterns = require('../package.json').expo.autolinking.ios.buildFromSource;
+    const fromSource = name => patterns.some(pattern => new RegExp(`^${pattern}$`).test(name));
+    const appOnly = [
+      'EASClient', 'EXManifests', 'EXUpdatesInterface', 'ExpoFileSystem',
+      'ExpoFont', 'ExpoMediaSession', 'ExpoStructuredHeaders',
+    ];
+    expect(appOnly.filter(fromSource)).toEqual(appOnly);
+    expect(['ExpoModulesCore', 'ExpoModulesWorklets', 'ExpoModulesJSI'].filter(fromSource)).toEqual([]);
+  });
+
+  it('applies size optimization once, after React Native sets its own compiler flags', () => {
+    const output = optimizePodfile(PODFILE);
+    expect(output).toContain('next unless configuration.type == :release');
+    expect(output).toContain("configuration.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-Osize'");
+    expect(output).toContain("configuration.build_settings['GCC_OPTIMIZATION_LEVEL'] = 'z'");
+    expect(output).toContain("configuration.build_settings['LLVM_LTO'] = 'YES_THIN'");
+    expect(output).toContain("configuration.build_settings['SWIFT_LTO'] = 'YES_THIN'");
+    expect(output.indexOf('GCC_OPTIMIZATION_LEVEL')).toBeGreaterThan(output.indexOf('react_native_post_install('));
+    expect(output).toContain('expo_widgets_post_install(installer)');
+    expect(output.match(/DreamerIosFrameworkSymbols.configure/g)).toHaveLength(1);
+    expect(optimizePodfile(output)).toBe(output);
+  });
+
+  it('fails visibly on an unsupported Podfile template', () => {
+    expect(() => optimizePodfile("target 'Noctalia' do\nend")).toThrow(/post_install/);
+    expect(() => optimizePodfile(PODFILE.replace('react_native_post_install', 'new_hook')))
+      .toThrow(/post_install/);
+  });
+
+  it('moves an older prebuild’s Swift settings after the React Native hook', () => {
+    const previous = PODFILE.replace('    expo_widgets_post_install', `    # Noctalia Dreamer Release Swift optimization
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |configuration|
+        next unless configuration.type == :release
+        configuration.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-Osize'
+      end
+    end
+    require_relative '../plugins/stripDreamerIosFrameworkSymbols'
+    DreamerIosFrameworkSymbols.configure(installer)
+    expo_widgets_post_install`);
+    expect(optimizePodfile(previous)).toBe(optimizePodfile(PODFILE));
+  });
+
+  it('limits export changes to Swift names in Release, preserving reflection and diagnostics', () => {
+    const debug = { name: 'Debug', buildSettings: { SWIFT_OPTIMIZATION_LEVEL: '"-Onone"' } };
+    const release = { name: 'Release', buildSettings: { DEBUG_INFORMATION_FORMAT: '"dwarf-with-dsym"' } };
+    optimizeReleaseSettings({ debug, release, comment: 'Release' });
+    expect(debug.buildSettings).toEqual({ SWIFT_OPTIMIZATION_LEVEL: '"-Onone"' });
+    expect(release.buildSettings).toMatchObject({
+      SWIFT_OPTIMIZATION_LEVEL: '"-Osize"',
+      GCC_OPTIMIZATION_LEVEL: 'z',
+      LLVM_LTO: 'YES_THIN',
+      SWIFT_LTO: 'YES_THIN',
+      DEBUG_INFORMATION_FORMAT: '"dwarf-with-dsym"',
+      ASSETCATALOG_COMPILER_OPTIMIZATION: 'space',
+    });
+    expect(release.buildSettings.SWIFT_REFLECTION_METADATA_LEVEL).toBeUndefined();
+    const file = release.buildSettings.UNEXPORTED_SYMBOLS_FILE.replaceAll('"', '')
+      .replace('$(SRCROOT)', path.resolve(__dirname, '../ios'));
+    expect(fs.readFileSync(file, 'utf8').trim()).toBe('_$s*');
+  });
+});
