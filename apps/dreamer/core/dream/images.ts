@@ -176,7 +176,9 @@ export function getImageConfig(
     return {
       cachePolicy,
       priority: 'normal' as const,
-      transition: fade(200),
+      // A list hands its native view from one painting to the next. On Android a painting shown at
+      // once in a view that is still fading out ends up transparent, for good: nothing fades there.
+      transition: fade(platform === 'android' ? 0 : 200),
       // Thumbnail-specific: reduce quality slightly for smaller file size
       contentFit: 'cover' as const,
     };

@@ -536,10 +536,11 @@ function prebuild(workspace, platform, qa, env, backend, log) {
     const scheme = iosScheme(readdirSync(join(workspace, 'ios')));
     const expoPlist = join(workspace, 'ios', scheme, 'Supporting/Expo.plist');
     if (existsSync(expoPlist)) read('plutil', ['-replace', 'EXUpdatesEnabled', '-bool', 'NO', expoPlist]);
-    const { removeTruncatedCocoaPodsEntries } = require('./ios-native-preflight.js');
+    const { removeReactNativeDependenciesLeftovers, removeTruncatedCocoaPodsEntries } = require('./ios-native-preflight.js');
     removeTruncatedCocoaPodsEntries(process.env.CP_CACHE_DIR ?? join(homedir(), 'Library/Caches/CocoaPods'));
     const pods = await stream('pod', ['install'], { cwd: join(workspace, 'ios'), env: prebuildEnv, log });
     if (pods.code !== 0) throw new Error(`pod install failed (code ${pods.code})`);
+    removeReactNativeDependenciesLeftovers(workspace);
     if (!existsSync(join(workspace, 'ios', `${scheme}.xcworkspace`))) throw new Error(`pod install did not create ios/${scheme}.xcworkspace.`);
     return scheme;
   });

@@ -22,6 +22,7 @@ import {
   isDraftTitle,
   createDreamUpdateIntent,
   hasDreamUpdateIntentConflict,
+  settleAnalysisState,
   mergeAuthoritativeDreamIdentity,
 } from '../utils';
 
@@ -168,6 +169,21 @@ describe('dreamUtils', () => {
           intent
         )
       ).toBe(false);
+    });
+
+    it.each([
+      { name: 'replaces a failed one', server: { analysisStatus: 'failed', analysisRequestId: 'tablet' }, result: { analysisStatus: 'pending', analysisRequestId: 'phone' } },
+      { name: 'gives way to a running one', server: { analysisStatus: 'pending', analysisRequestId: 'tablet' }, result: { analysisStatus: 'pending', analysisRequestId: 'tablet' } },
+      { name: 'gives way to a reading', server: { analysisStatus: 'done', analysisRequestId: 'tablet' }, result: { analysisStatus: 'done', analysisRequestId: 'tablet' } },
+    ])('a request for an analysis $name, without a conflict', ({ server, result }: { server: object; result: object }) => {
+      const base = buildDream({ analysisStatus: 'none', title: 'Original title' });
+      const intent = createDreamUpdateIntent(base, { ...base, analysisStatus: 'pending', analysisRequestId: 'phone', title: 'Local title' });
+      const latest: DreamAnalysis = { ...base, ...server };
+      const settled = settleAnalysisState(base, latest, intent);
+      expect(hasDreamUpdateIntentConflict(base, latest, settled)).toBe(false);
+      expect(applyDreamUpdateIntent(latest, settled)).toMatchObject({ ...result, title: 'Local title' });
+      // What the person wrote is still theirs to settle.
+      expect(hasDreamUpdateIntentConflict(base, { ...latest, title: 'Title from another device' }, settled)).toBe(true);
     });
 
     it('merges newly resolved server identity without rewinding a later revision', () => {

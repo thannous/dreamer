@@ -232,7 +232,7 @@
     relief = window.SymbolRelief.mount(hero, {
       img: painting, position: pos, depth: view.depth, back: view.back, focus: view.focus, far: view.far, pivot: view.pivot, light: view.light,
       layers: view.layers, spark: symbol.spark, motes: symbol.motes, life: view.life, dofFocus: view.dofFocus,
-      intensity: l[2] || 1, cine: l[3], capture: capture, introSide: view.pivot[0] > 0.5 ? 1 : -1
+      exact: true, intensity: l[2] || 1, cine: l[3], capture: capture, introSide: view.pivot[0] > 0.5 ? 1 : -1
     });
     relief.setEnabled(l[2] > 0);
     window.RELIEF = { relief: relief, view: view, name: viewName };
@@ -275,7 +275,7 @@
     var l = levelOf(level);
     sceneRelief = window.SymbolRelief.mount(pic, {
       img: img, depth: scene.depth, focus: scene.focus, far: scene.far, pivot: [0.5, 0.5], light: [0.5, 0.4],
-      spark: symbol.spark, motes: symbol.motes, intensity: l[2] || 1, cine: l[3], capture: capture, look: { vignette: 0.3, dof: 1.6 }
+      spark: symbol.spark, motes: symbol.motes, exact: true, intensity: l[2] || 1, cine: l[3], capture: capture, look: { vignette: 0.3, dof: 1.6 }
     });
     sceneRelief.setEnabled(l[2] > 0);
     window.RELIEF_SCENE = sceneRelief;

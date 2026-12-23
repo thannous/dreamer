@@ -88,6 +88,39 @@ function hasTruncatedProjectPods(cwd, entries) {
   });
 }
 
+// React Native's pod copies its framework to framework/packages/, then deletes
+// the regular files of the first copy only: the links of the macOS slices stay
+// behind without a target, and the release fingerprint refuses such links.
+// Only that known leftover goes. A link broken in the delivered framework, or
+// one pointing elsewhere, is a real defect and stays for the fingerprint to refuse.
+function removeReactNativeDependenciesLeftovers(cwd) {
+  const pod = path.join(cwd, 'ios/Pods/ReactNativeDependencies');
+  const leftover = path.join(pod, 'react-native/third-party/ReactNativeDependencies.xcframework');
+  const delivered = path.join(pod, 'framework/packages/react-native/ReactNativeDependencies.xcframework');
+  if (!fs.existsSync(leftover)) return [];
+  const directories = [leftover];
+  const links = [];
+  for (const directory of directories) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) directories.push(file);
+      else if (entry.isSymbolicLink()) links.push(file);
+      else return []; // Still a framework, not what the pod left of it.
+    }
+  }
+  const removed = links.filter((link) => {
+    const target = fs.readlinkSync(link);
+    const copy = path.join(delivered, path.relative(leftover, link));
+    return !path.isAbsolute(target)
+      && path.resolve(path.dirname(link), target).startsWith(leftover + path.sep)
+      && !fs.existsSync(link)
+      && fs.existsSync(copy) && fs.lstatSync(copy).isSymbolicLink() && fs.readlinkSync(copy) === target;
+  });
+  for (const link of removed) fs.unlinkSync(link);
+  for (const directory of directories.reverse()) if (fs.readdirSync(directory).length === 0) fs.rmdirSync(directory);
+  return removed;
+}
+
 function prebuildIos({ cwd = process.cwd(), env = process.env, run = spawnSync } = {}) {
   const result = run(
     process.execPath,
@@ -129,5 +162,6 @@ module.exports = {
   findTruncatedCocoaPodsEntries,
   prepareIosNativeProject,
   readPodfileLockExpoVersion,
+  removeReactNativeDependenciesLeftovers,
   removeTruncatedCocoaPodsEntries,
 };

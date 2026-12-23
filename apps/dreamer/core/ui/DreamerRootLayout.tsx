@@ -1091,7 +1091,9 @@ function RootLayout() {
       }
     };
 
-    void hideAsync();
+    // Taken away as the app is about to draw, it would leave the bare window in sight, white or
+    // black: it stays until the app's own cover, which looks the same, is on screen.
+    return scheduleAfterStartupPaint(() => void hideAsync());
   }, [fontsSettled]);
 
   useEffect(() => {

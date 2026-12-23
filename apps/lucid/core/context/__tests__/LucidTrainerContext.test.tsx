@@ -13,6 +13,7 @@ import type { LucidReminderReconciliationResult } from '@/apps/lucid/core/servic
 
 const mockClaimJournalCopies = jest.fn(async (..._args: unknown[]) => undefined);
 let mockAuthUserId = 'user-1';
+let mockSessionReady = true;
 const mockClearClaimedGuest = jest.fn(async (..._args: unknown[]) => undefined);
 const mockClearRetainedGuestCopies = jest.fn(async (..._args: unknown[]) => undefined);
 const mockClaimGuestScope = jest.fn();
@@ -37,7 +38,7 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en-US
 jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000001' }));
 
 jest.mock('@/shared/auth/AuthContext', () => ({
-  useAuth: () => ({ user: { id: mockAuthUserId } }),
+  useAuth: () => ({ user: { id: mockAuthUserId }, sessionReady: mockSessionReady }),
 }));
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => { throw new Error('Lucid must not access Journal context'); },
@@ -94,6 +95,7 @@ const { LucidTrainerProvider, useLucidTrainer } = require('../LucidTrainerContex
 describe('LucidTrainerContext account boundary', () => {
   beforeEach(() => {
     mockAuthUserId = 'user-1';
+    mockSessionReady = true;
     jest.clearAllMocks();
     mockDreams = [];
     const state = createInitialLucidTrainerState({ now: 1_700_000_000_000, timeZone: 'UTC' });
@@ -264,6 +266,43 @@ describe('LucidTrainerContext account boundary', () => {
     await waitFor(() => expect(result.current.syncStatus).toBe('error'));
     // A failed batch is not retried in a loop within the same run.
     expect(sync.replayLucidTrainerQueue).toHaveBeenCalledTimes(1);
+  });
+
+  it('synchronizes again when the token arrives after a sync that failed without it, and only then', async () => {
+    const initial = createInitialLucidTrainerState({ now: 1_700_000_000_000, timeZone: 'UTC' }) as LucidTrainerState;
+    mockLoadState.mockResolvedValue({
+      state: { ...initial, preferences: { ...initial.preferences, cloudSyncEnabled: true } }, source: 'stored',
+    });
+    const sync = jest.requireMock('@/apps/lucid/core/services/sync') as {
+      pullLucidTrainerRemoteState: jest.Mock; replayLucidTrainerQueue: jest.Mock;
+    };
+    sync.replayLucidTrainerQueue.mockResolvedValue({
+      outcome: 'idle', attempted: 0, acknowledged: 0, failed: 0, conflicts: 0, blocked: 0, pending: 0,
+    });
+    const pulled = { outcome: 'completed', received: 0, merged: 0, deleted: 0, reset: false };
+    sync.pullLucidTrainerRemoteState.mockRejectedValueOnce(new Error('Network request failed')).mockResolvedValue(pulled);
+    mockSessionReady = false;
+    const failed = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(failed.result.current.syncStatus).toBe('error'));
+
+    mockSessionReady = true;
+    failed.rerender();
+    await waitFor(() => expect(failed.result.current.syncStatus).toBe('synced'));
+    expect(sync.pullLucidTrainerRemoteState).toHaveBeenCalledTimes(2);
+    failed.unmount();
+
+    // A first sync that waited for the token itself is enough.
+    sync.pullLucidTrainerRemoteState.mockClear();
+    let answer: (value: unknown) => void = () => undefined;
+    sync.pullLucidTrainerRemoteState.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    mockSessionReady = false;
+    const waiting = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(waiting.result.current.syncStatus).toBe('syncing'));
+    mockSessionReady = true;
+    waiting.rerender();
+    await act(async () => { answer(pulled); });
+    await waitFor(() => expect(waiting.result.current.syncStatus).toBe('synced'));
+    expect(sync.pullLucidTrainerRemoteState).toHaveBeenCalledTimes(1);
   });
 
   it('sends a long queue batch after batch within one run', async () => {

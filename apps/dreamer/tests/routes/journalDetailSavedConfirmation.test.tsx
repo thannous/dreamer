@@ -75,6 +75,10 @@ const mockDeleteDream = jest.fn();
 const mockSetParams = jest.fn();
 const mockStoryScrollTo = jest.fn();
 let mockStorySize: (width: number, height: number) => void;
+let mockStoryDrag: () => void;
+let mockScrollsToFocus: boolean | undefined;
+let mockPageVisible = true;
+let mockSpread: { spine: number; width: number } | null = null;
 let mockReadingFocused = true;
 let mockSearchParams: { id: string; fromSky?: string; storyY?: string; returnTo?: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string } = { id: '42', saved: '1' };
 const mockCategorizeDream = jest.fn();
@@ -117,6 +121,7 @@ jest.mock('react-native', () => {
       contentContainerStyle: _contentContainerStyle,
       keyboardShouldPersistTaps: _keyboardShouldPersistTaps,
       scrollEventThrottle: _scrollEventThrottle,
+      scrollsChildToFocus: _scrollsChildToFocus,
       onScrollBeginDrag: _onScrollBeginDrag,
       onScrollEndDrag: _onScrollEndDrag,
       onMomentumScrollBegin: _onMomentumScrollBegin,
@@ -156,7 +161,11 @@ jest.mock('react-native', () => {
 
   return {
     __esModule: true,
-    AccessibilityInfo: { announceForAccessibility: mockAnnounceForAccessibility },
+    AccessibilityInfo: {
+      announceForAccessibility: mockAnnounceForAccessibility,
+      isScreenReaderEnabled: async () => false,
+      addEventListener: () => ({ remove: () => {} }),
+    },
     AppState: { currentState: 'active', addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
     ActivityIndicator: () => <div role="progressbar" />,
     Alert: { alert: jest.fn() },
@@ -183,7 +192,11 @@ jest.mock('react-native', () => {
     ) {
       const reading = props.testID === 'journal.detail.readingScroll';
       React.useImperativeHandle(ref, () => ({ scrollTo: reading ? mockStoryScrollTo : jest.fn() }), [reading]);
-      if (reading) mockStorySize = onContentSizeChange;
+      if (props.scrollsChildToFocus !== undefined) mockScrollsToFocus = props.scrollsChildToFocus;
+      if (reading) {
+        mockStorySize = onContentSizeChange;
+        mockStoryDrag = props.onScrollBeginDrag;
+      }
       return React.createElement('div', toDomProps(props), children);
     }),
     Share: { share: jest.fn() },
@@ -300,6 +313,7 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPap
 jest.mock('@/apps/dreamer/features/analysis/preview', () => ({
   fetchAnalysisPreview: async () => ({ state: 'available', preview: null, preparedAt: null, retryAt: null }),
 }));
+jest.mock('@/apps/dreamer/features/journal/ui/useJournalSpread', () => ({ useJournalSpread: () => mockSpread }));
 // Leafing through the journal is a gesture around the page; these journeys only need the page.
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   JournalPageTurner: ({ children, newer, older, onTurn }: {
@@ -313,8 +327,9 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   JournalSpreadLeaf: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useJournalPageTurnLock: () => {},
   useJournalPageLaidOut: () => () => {},
+  useJournalPageOpening: () => false,
   useJournalPageTurnedTo: () => false,
-  useJournalPageVisible: () => true,
+  useJournalPageVisible: () => mockPageVisible,
 }));
 
 jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
@@ -557,6 +572,8 @@ describe('journal detail saved confirmation route', () => {
   beforeEach(() => {
     mockAnnounceForAccessibility.mockClear();
     mockReadingFocused = true;
+    mockPageVisible = true;
+    mockSpread = null;
     require('react-native').BackHandler.addEventListener.mockClear();
     mockThemeMode = 'dark';
     mockCategorizeDream.mockReset();
@@ -894,6 +911,65 @@ describe('journal detail saved confirmation route', () => {
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId(TID.Button.NavigateJournal));
     expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith('/(tabs)/journal');
+  });
+
+  describe('with a story that fills the page', () => {
+    beforeEach(() => {
+      mockSearchParams = { id: '42' };
+      mockPageVisible = false;
+      // The paper kept under the story, the only bare view measured, starts below the screen.
+      jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.childElementCount === 0 ? 5000 : 0;
+      });
+    });
+    afterEach(() => { jest.restoreAllMocks(); });
+
+    it('opens on the story alone, then lays out what follows it once the page is in front', () => {
+      const view = render(<JournalDetailScreen />);
+      expect(screen.getByTestId(TID.Component.TranscriptCard)).toBeTruthy();
+      expect(screen.queryByTestId(TID.Component.SavedDreamMoment)).toBeNull();
+      expect(screen.queryByTestId(TID.Button.DreamDelete)).toBeNull();
+
+      mockPageVisible = true;
+      mockDreams = [{ ...mockDreams[0] }];
+      view.rerender(<JournalDetailScreen />);
+      expect(screen.getByTestId(TID.Component.SavedDreamMoment)).toBeTruthy();
+      expect(screen.getByTestId(TID.Button.DreamDelete)).toBeTruthy();
+    });
+
+    it.each([
+      ['back from the sky', 'storyY', '725'], ['just saved', 'saved', '1'], ['to recall', 'recall', '1'],
+      ['to share', 'share', '1'], ['to analyze', 'autoAnalyze', '1'],
+    ])('lays the whole page out at once %s', (_arrival: string, param: string, value: string) => {
+      mockSearchParams = { id: '42', [param]: value };
+      render(<JournalDetailScreen />);
+      expect(screen.getByTestId(TID.Button.DreamDelete)).toBeTruthy();
+    });
+
+    it('lays the whole page out at once while its reading is under way', () => {
+      mockDreams = [buildDream({ analysisStatus: 'pending', updatedAt: Date.now() })];
+      render(<JournalDetailScreen />);
+      expect(screen.getByTestId(TID.Button.DreamDelete)).toBeTruthy();
+    });
+
+    it.each([
+      ['on the web', () => scrollReadingTo(10)], ['by hand', () => act(() => mockStoryDrag())],
+    ])('lays out what follows it as soon as the page is scrolled %s', (_way: string, scroll: () => void) => {
+      render(<JournalDetailScreen />);
+      expect(screen.queryByTestId(TID.Button.DreamDelete)).toBeNull();
+      scroll();
+      expect(screen.getByTestId(TID.Button.DreamDelete)).toBeTruthy();
+    });
+
+    it('shows no second offer on two facing pages before the weekly preview that holds it is laid out', () => {
+      mockSpread = { spine: 512, width: 1024 };
+      mockDreams = [buildDream({ remoteId: 31, syncState: 'clean' })];
+      mockQuotaStatus = {};
+      mockQuotaUsage = { analysis: { used: 3, limit: 3, remaining: 0 } };
+      render(<JournalDetailScreen />);
+      expect(screen.queryByTestId(TID.Button.DreamDelete)).toBeNull();
+      expect(screen.queryByTestId(TID.Button.DreamDetailPrimaryCta)).toBeNull();
+    });
   });
 
   it.each(['saved', 'reopened'])('keeps the star of a %s dream when the weekly preview holds the Plus offer', async (visit: string) => {
@@ -1952,6 +2028,15 @@ describe('journal detail saved confirmation route', () => {
     expect(screen.queryByTestId('chip.theme.calm')).toBeNull();
     fireEvent.click(screen.getByTestId('btn.dreamDetail.theme'));
     expect(screen.getByTestId('chip.theme.calm')).toBeTruthy();
+  });
+
+  it('never scrolls by itself to a text taking the focus, only to a field being written in', () => {
+    render(<JournalDetailScreen />);
+    expect(mockScrollsToFocus).toBe(false);
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    expect(mockScrollsToFocus).toBe(true);
+    fireEvent.click(screen.getByTestId(TID.Button.CancelDreamEdit));
+    expect(mockScrollsToFocus).toBe(false);
   });
 
   it('edits the name and the story from one control and cancels without writing the dream', () => {

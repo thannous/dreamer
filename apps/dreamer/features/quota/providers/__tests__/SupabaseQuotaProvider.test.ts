@@ -80,6 +80,31 @@ describe('SupabaseQuotaProvider', () => {
     provider = new SupabaseQuotaProvider();
   });
 
+  it('says the check failed, never that a limit is reached, while the token cannot be renewed', async () => {
+    const client = supabase as any;
+    const unreachable = { data: { session: null }, error: { name: 'AuthRetryableFetchError' } };
+    client.auth = { getSession: jest.fn(async () => unreachable) };
+    const from = jest.fn(() => mockBuilder);
+    client.from = from;
+    mockBuilder.error = new Error('Network request failed');
+    const checks = () => [
+      provider.getQuotaStatus(freeUser, 'free'),
+      provider.canAnalyzeDream(freeUser, 'free'),
+      provider.canExploreDream({ dreamId: 1 }, freeUser, 'free'),
+    ];
+    try {
+      for (const check of checks()) await expect(check).rejects.toThrow('Network request failed');
+      expect(from).not.toHaveBeenCalled();
+
+      // Nothing was remembered from the failure: the next check has the real counts.
+      client.auth.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+      mockBuilder.error = null;
+      for (const check of checks().slice(1)) await expect(check).resolves.toBe(true);
+    } finally {
+      delete client.auth;
+    }
+  });
+
   describe('private method testing via public interface', () => {
     it('given user when getting used analysis count then queries Supabase correctly', async () => {
       const user = { id: 'test-user' } as any;

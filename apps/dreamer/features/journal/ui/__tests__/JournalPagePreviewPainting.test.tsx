@@ -8,8 +8,7 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { JournalPagePreview } from '../JournalPagePreview';
 
 const mockEntry = 'painting|7';
-let mockImages: { source: unknown; cachePolicy: string }[] = [];
-jest.mock('expo-image', () => ({ Image: (props: (typeof mockImages)[number]) => { mockImages.push(props); return null; } }));
+jest.mock('expo-image', () => ({ Image: 'ExpoImage' }));
 jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
   useDreamMedia: () => ({ accessScope: null, loading: false, error: false,
     imageUrl: 'file:///cache/painting', thumbnailUrl: 'file:///cache/painting', imageCacheKey: mockEntry, thumbnailCacheKey: mockEntry }),
@@ -37,7 +36,9 @@ it('keeps the card\'s painting beneath the original it shares its file with, nei
   const painting = 'supabase-storage://dream-images/user-1/painting.png';
   const dream = { id: 1, title: 'A lagoon', transcript: 'The tide rose.', chatHistory: [], dreamType: 'Symbolic Dream',
     imageUrl: painting, thumbnailUrl: painting, imageUpdatedAt: 7 } as unknown as DreamAnalysis;
-  render(<JournalPagePreview dream={dream} height={800} />);
+  const page = render(<JournalPagePreview dream={dream} height={800} />);
   const picture = { source: { uri: 'file:///cache/painting', cacheKey: mockEntry }, cachePolicy: 'memory' };
-  expect(mockImages).toEqual([expect.objectContaining(picture), expect.objectContaining(picture)]);
+  // The page is drawn in several passes: what counts is what it shows once they are done.
+  const images = page.UNSAFE_getAllByType('ExpoImage' as unknown as React.ComponentType);
+  expect(images.map((image) => image.props)).toEqual([expect.objectContaining(picture), expect.objectContaining(picture)]);
 });

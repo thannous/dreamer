@@ -140,6 +140,11 @@ describe('imageUtils', () => {
       expect(getPictureCachePolicy(uri, platform)).toBe('memory-disk');
     });
 
+    it.each([undefined, 'file:///cache/painting', 'https://signed/painting'])('never fade in a list on Android, where a view passes from one painting to the next: %s', (uri: string | undefined) => {
+      expect(getImageConfig('thumbnail', uri, 'android').transition.duration).toBe(0);
+      expect(getImageConfig('thumbnail', uri, 'ios').transition.duration).toBe(200);
+    });
+
     it('leave a picture from the network saved on Android', () => {
       const uri = 'https://signed/painting';
       expect(getImageConfig('full', uri, 'android')).toMatchObject({ cachePolicy: 'memory-disk', transition: { duration: 300 } });

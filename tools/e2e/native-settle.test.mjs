@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sameBox, readingScrollArea, controlCenter, choiceCenter, trendsClearanceSwipe, homeTileSwipe, chatTopicsSwipe } from './native-settle.ts';
+import { sameBox, readingScrollArea, controlCenter, choiceCenter, trendsClearanceSwipe, trendsVeilSwipe, homeTileSwipe, chatTopicsSwipe } from './native-settle.ts';
 
 test('a native control holds still only at the same place and size, within a pixel', () => {
   const box = { x: 16, y: 412.33, width: 343, height: 62 };
@@ -45,6 +45,20 @@ test('a Trends control must clear the raised iOS Capture tab before a semantic t
   assert.ok(trendsClearanceSwipe({ ...control, y: 670 }, tab, page));
   assert.throws(() => trendsClearanceSwipe(control, null, page), /geometry/);
   assert.throws(() => trendsClearanceSwipe(control, { ...tab, y: 60 }, page), /room/);
+});
+
+test('a Trends row under the status bar is pulled down clear of it', () => {
+  const page = { x: 0, y: 0, width: 402, height: 874 };
+  const row = { x: 12, y: 8, width: 378, height: 54 };
+  for (const hidden of [row, { ...row, y: -20 }]) {
+    const swipe = trendsVeilSwipe(hidden, page);
+    assert.equal(swipe.from.x, swipe.to.x);
+    assert.ok(swipe.from.y > 64 && swipe.to.y < page.height);
+    assert.ok(hidden.y + hidden.height / 2 + swipe.to.y - swipe.from.y > 64);
+  }
+  assert.equal(trendsVeilSwipe({ ...row, y: 40 }, page), null);
+  assert.throws(() => trendsVeilSwipe(null, page), /geometry/);
+  assert.throws(() => trendsVeilSwipe(row, null), /geometry/);
 });
 
 test('a chat topic behind the header needs a swipe clear of both bars', () => {

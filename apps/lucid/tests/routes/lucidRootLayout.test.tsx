@@ -118,6 +118,15 @@ describe('dedicated Lucid composition', () => {
     expect(mockReplace).toHaveBeenCalledWith('/lucid/morning?source=notification#resume');
   });
 
+  it('keeps the launch image until the cover that looks like it has painted', async () => {
+    const { hideAsync } = require('expo-splash-screen');
+    render(<RootLayout />);
+    await act(async () => { jest.advanceTimersByTime(16); });
+    expect(hideAsync).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(16); });
+    expect(hideAsync).toHaveBeenCalledTimes(1);
+  });
+
   it('does not wait indefinitely for preference storage', async () => {
     mockPreferenceLoaded = false;
     await mountStartup();

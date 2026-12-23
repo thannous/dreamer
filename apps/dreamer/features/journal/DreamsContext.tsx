@@ -1,5 +1,6 @@
 import { NoteDraftsContext, type NoteDraft } from './NoteDraftsContext';
 import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
+import type { DreamChange } from '@/apps/dreamer/core/dream/utils';
 import { AnalysisActivityProvider } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { HostDataReloadContext } from '@/shared/platform/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';
@@ -25,8 +26,8 @@ export type DreamsStatusContextValue = {
 // Actions context - changes only when action implementations change
 export type DreamsActionsContextValue = {
   addDream: (dream: DreamAnalysis) => Promise<DreamAnalysis>;
-  updateDream: (dream: DreamAnalysis, priorTarget?: DreamTarget) => Promise<void>;
-  applyServerDreamState: (dream: DreamAnalysis) => Promise<void>;
+  updateDream: (dream: DreamAnalysis, priorTarget?: DreamTarget, change?: DreamChange) => Promise<void>;
+  applyServerDreamState: (dream: DreamAnalysis, change?: DreamChange) => Promise<void>;
   loadRemoteDreamForPreview: (remoteId: number) => Promise<DreamAnalysis>;
   applyDreamCategorization: (
     dreamId: DreamTarget,

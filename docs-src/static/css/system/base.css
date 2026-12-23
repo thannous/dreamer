@@ -3,6 +3,11 @@
   color: var(--oh-on-champagne);
 }
 
+/* A page the browser prepares ahead (scripts/lib/next-page.js) holds its arrival until the reader opens it. */
+.is-prerendering *,
+.is-prerendering ::before,
+.is-prerendering ::after { animation-play-state: paused !important; }
+
 h1, h2, h3, h4 { text-wrap: balance; }
 p, li, dd, blockquote, figcaption { text-wrap: pretty; }
 

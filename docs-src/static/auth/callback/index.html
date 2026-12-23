@@ -125,6 +125,11 @@
             .glow-pulse {
                 animation: none !important;
             }
+            .countdown-number,
+            .countdown-number.tick {
+                transform: none;
+                transition: none;
+            }
             .shimmer-text {
                 animation: none !important;
                 background: none !important;
@@ -249,7 +254,7 @@
     </footer>
 
     <!-- GSAP -->
-    <script src="/js/gsap.min.js?v=20260122-0819"></script>
+    <script src="/js/gsap.min.js?v=3.15.1"></script>
 
     <!-- Animation & Logic Script -->
     <script>
@@ -336,6 +341,77 @@
         countdownPrefix.textContent = t.countdownPrefix;
         countdownSuffix.textContent = t.countdownSuffix;
         skipBtn.textContent = t.skip;
+
+        // ===================
+        // Countdown Logic
+        // Kept above the reduced motion check, which starts the countdown and returns.
+        // ===================
+        let countdown = 5;
+        let countdownInterval = null;
+
+        // Check if auto-redirect is disabled via URL param (for testing)
+        const urlParams = new URLSearchParams(window.location.search);
+        const noRedirect = urlParams.has('noredirect');
+
+        function startCountdown() {
+            if (noRedirect) {
+                countdownEl.innerHTML = '<span class="text-purple-300/40">(Auto-redirect disabled)</span>';
+                return;
+            }
+
+            countdownInterval = setInterval(() => {
+                countdown--;
+
+                // Animate number change
+                countdownNumber.classList.add('tick');
+                setTimeout(() => {
+                    countdownNumber.textContent = countdown;
+                    countdownNumber.classList.remove('tick');
+                }, 150);
+
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    redirect();
+                }
+            }, 1000);
+        }
+
+        function redirect() {
+            // Try deep link first (for mobile apps)
+            const deepLink = 'noctalia://auth/callback/success';
+
+            // For web, redirect based on language
+            const webFallback = lang === 'fr' ? '/fr/' : '/en/';
+
+            // Show "redirecting" message
+            countdownEl.innerHTML = '<span class="text-dream-salmon">' + (lang === 'fr' ? 'Redirection...' : 'Redirecting...') + '</span>';
+
+            // Try deep link
+            window.location.href = deepLink;
+
+            // Fallback to web after short delay
+            setTimeout(() => {
+                window.location.href = webFallback;
+            }, 1000);
+        }
+
+        // Skip button handler
+        skipBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            redirect();
+        });
+
+        // CTA button handler
+        ctaButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            redirect();
+        });
 
         // ===================
         // Reduced Motion Check
@@ -440,76 +516,6 @@
         gsapLib.set(ctaButton, { opacity: 0, y: 20, scale: 0.95 });
         gsapLib.set(countdownEl, { opacity: 0 });
         gsapLib.set(skipBtn, { opacity: 0 });
-
-        // ===================
-        // Countdown Logic
-        // ===================
-        let countdown = 5;
-        let countdownInterval = null;
-
-        // Check if auto-redirect is disabled via URL param (for testing)
-        const urlParams = new URLSearchParams(window.location.search);
-        const noRedirect = urlParams.has('noredirect');
-
-        function startCountdown() {
-            if (noRedirect) {
-                countdownEl.innerHTML = '<span class="text-purple-300/40">(Auto-redirect disabled)</span>';
-                return;
-            }
-
-            countdownInterval = setInterval(() => {
-                countdown--;
-
-                // Animate number change
-                countdownNumber.classList.add('tick');
-                setTimeout(() => {
-                    countdownNumber.textContent = countdown;
-                    countdownNumber.classList.remove('tick');
-                }, 150);
-
-                if (countdown <= 0) {
-                    clearInterval(countdownInterval);
-                    redirect();
-                }
-            }, 1000);
-        }
-
-        function redirect() {
-            // Try deep link first (for mobile apps)
-            const deepLink = 'noctalia://auth/callback/success';
-
-            // For web, redirect based on language
-            const webFallback = lang === 'fr' ? '/fr/' : '/en/';
-
-            // Show "redirecting" message
-            countdownEl.innerHTML = '<span class="text-dream-salmon">' + (lang === 'fr' ? 'Redirection...' : 'Redirecting...') + '</span>';
-
-            // Try deep link
-            window.location.href = deepLink;
-
-            // Fallback to web after short delay
-            setTimeout(() => {
-                window.location.href = webFallback;
-            }, 1000);
-        }
-
-        // Skip button handler
-        skipBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (countdownInterval) {
-                clearInterval(countdownInterval);
-            }
-            redirect();
-        });
-
-        // CTA button handler
-        ctaButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (countdownInterval) {
-                clearInterval(countdownInterval);
-            }
-            redirect();
-        });
 
     })();
     </script>

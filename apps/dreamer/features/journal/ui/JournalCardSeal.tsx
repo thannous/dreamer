@@ -74,14 +74,12 @@ export function JournalCardSeal({ theme, testID, coverHeight }: {
   const scale = coverHeight != null
     ? Math.min(1.25, coverHeight / SKY.height)
     : Math.min(1, Math.max(MIN_SCALE, room / SEAL_REACH));
-  const middle = coverHeight != null
-    ? coverHeight / 2
-    : ACTIONS_BAND + Math.max(room / 2, (MEDALLION * scale) / 2 + 4);
-  const top = Math.round(middle - SKY.height / 2);
+  const middle = ACTIONS_BAND + Math.max(room / 2, (MEDALLION * scale) / 2 + 4);
   return (
     <View style={FILL} onLayout={coverHeight != null ? undefined : ({ nativeEvent }) => setHeight(nativeEvent.layout.height)} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <LinearGradient colors={[paper, sky.glow, paper]} style={FILL} />
-      <View className="absolute left-0 right-0 items-center" style={{ top }}>
+      <View className="absolute inset-0 items-center" style={coverHeight != null
+        ? { justifyContent: 'center' } : { top: Math.round(middle - SKY.height / 2) }}>
         <View style={{ width: SKY.width, height: SKY.height, transform: [{ scale }] }} className="items-center justify-center">
           <Svg width={SKY.width} height={SKY.height} style={FILL}>
             <Defs>

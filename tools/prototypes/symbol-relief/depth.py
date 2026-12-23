@@ -6,11 +6,12 @@ https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/
 Dépendances : pip install onnxruntime numpy pillow (et scipy pour --back)
 
     python depth.py model.onnx hero.webp maps/christmas-hero.png
+    python depth.py --fine model.onnx hero.webp foo-hero.png          # 1024 px, contours plus nets : fiches à matière vivante
     python depth.py --sample maps/christmas-hero.png 0.84,0.45       # valeur à lire pour symbol-relief.json
     python depth.py --back hero.webp maps/christmas-hero.png maps/christmas-hero-back.webp
     python depth.py --scene model.onnx scene-640.webp maps/christmas-scene-<id>.png    # écrit la carte, affiche ses plans
 
-La sortie est un PNG 8 bits en niveaux de gris, 768 px sur le grand côté :
+La sortie est un PNG 8 bits en niveaux de gris, 768 px sur le grand côté (1024 avec --fine) :
 - courbe 0,6 pour étaler les plans lointains, que le modèle tasse près du noir ;
 - contours dilatés de 2 px puis adoucis : l'étirement d'un décalage tombe dans le fond, pas dans le sujet.
 """
@@ -39,7 +40,7 @@ def sample(path, point):
     return round(float(np.median(depth[max(0, y - 9):y + 9, max(0, x - 9):x + 9])), 3)
 
 
-def estimate(model, source, target):
+def estimate(model, source, target, long_side=LONG_SIDE_OUT, blur=1.8):
     import onnxruntime as ort
 
     session = ort.InferenceSession(model, providers=['CPUExecutionProvider'])
@@ -51,11 +52,11 @@ def estimate(model, source, target):
     depth = session.run(None, {session.get_inputs()[0].name: pixels.transpose(2, 0, 1)[None]})[0].squeeze()
     depth = (depth - depth.min()) / (depth.max() - depth.min())
     out = Image.fromarray((depth * 255).astype(np.uint8)).resize(image.size, Image.BICUBIC)
-    scale = LONG_SIDE_OUT / max(out.size)
+    scale = long_side / max(out.size)
     out = out.resize((round(out.width * scale), round(out.height * scale)), Image.LANCZOS)
     curved = (np.asarray(out, dtype=np.float32) / 255) ** CURVE
     out = Image.fromarray((curved * 255 + 0.5).astype(np.uint8))
-    out.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.8)).save(target, optimize=True)
+    out.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(blur)).save(target, optimize=True)
 
 
 def scene(model, source, target):
@@ -146,6 +147,8 @@ if __name__ == '__main__':
         back(*sys.argv[2:])
     elif len(sys.argv) == 5 and sys.argv[1] == '--scene':
         print(scene(*sys.argv[2:]))
+    elif len(sys.argv) == 5 and sys.argv[1] == '--fine':
+        estimate(*sys.argv[2:], long_side=1024, blur=1.0)
     elif len(sys.argv) == 4 and sys.argv[1] == '--sample':
         print(sample(sys.argv[2], [float(v) for v in sys.argv[3].split(',')]))
     elif len(sys.argv) == 4:

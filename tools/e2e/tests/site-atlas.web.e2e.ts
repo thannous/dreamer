@@ -107,6 +107,7 @@ test('French symbol readings keep natural titles when shared', async ({ app, bro
     ['argent', 'Rêver d’argent'],
     ['abandon', 'Rêver d’abandon'],
     ['hotel', 'Rêver d’hôtel'],
+    ['yeux', 'Rêver d’yeux'],
     ['hibou', 'Rêver de hibou'],
     ['noel', 'Rêver de Noël'],
   ]) {
@@ -352,17 +353,20 @@ test('a scene thumbnail that failed before its effects start keeps its choice, a
   await app.screenshot('atlas-six-' + page.id + '-broken-thumbnail-1920');
 });
 
-// The depth relief (js/symbol-relief) rides on the same paintings on the pages named in
-// docs-src/config/symbol-relief.json. A visitor's graphics card draws it; this journey's browser draws
+// The depth relief (js/symbol-relief) rides on the same paintings: Noël keeps its tuned scene effects
+// (docs-src/config/symbol-relief.json), fire moves its painted matter through a mask (symbol-matter.json). A visitor's graphics card draws it; this journey's browser draws
 // WebGL in software, which the pages refuse by design, so the journey forces it on and lifts its
 // frame-rate guard (window.SymbolReliefOptions, read before the page starts).
-test('the depth relief takes over a pack hero and its opened scene, and hands the paintings back with reduced motion', { timeout: 240_000 }, async ({ app, browser, screen }) => {
-  const scene = '[data-living-surface="scene-a-decorated-christmas-tree-expanded"]';
+for (const page of [
+  { id: 'christmas', slug: 'noel', title: 'Noël', scene: 'a-decorated-christmas-tree', maps: 2 },
+  { id: 'fire', slug: 'feu', title: 'Feu', scene: 'reconfort', maps: 3 },
+]) test(`the depth relief takes over the ${page.id} hero and its opened scene, and hands the paintings back with reduced motion`, { timeout: 240_000 }, async ({ app, browser, screen }) => {
+  const scene = `[data-living-surface="scene-${page.scene}-expanded"]`;
   await browser.setViewport({ width: 1440, height: 900 });
   await browser.addInitScript(() => { Object.assign(window, { SymbolReliefOptions: { software: true, unguarded: true } }); });
-  await app.open('/fr/symboles/noel.html');
+  await app.open(`/fr/symboles/${page.slug}.html`);
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(screen.getByRole('heading', { level: 1 })).toHaveText('Noël');
+  await expect(screen.getByRole('heading', { level: 1 })).toHaveText(page.title);
   const relief = (selector: string) => browser.evaluate((query: string) => {
     const node = document.querySelector<HTMLElement>(query)!;
     const canvas = node.querySelector<HTMLCanvasElement>('canvas.srl-canvas');
@@ -384,16 +388,19 @@ test('the depth relief takes over a pack hero and its opened scene, and hands th
   // The hero: the relief draws the painting at the level served on the site, the shared layers step aside.
   await expect.poll(() => relief('.symbol-hero'), { timeout: 90_000 }).toEqual({ state: 'running', shown: true, living: 'hidden' });
   expect(await level()).toEqual([['ready', true], null]);
+  // Its depth and its extended background, plus the mask of the moving matter; never the other framing's.
+  const maps = await browser.evaluate(() => [...new Set(performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname).filter(path => /\/symbol-relief\/maps\/.*-(?:hero|portrait)/.test(path)))]);
+  expect([maps.length, maps.every(path => path.includes(`/${page.id}-hero`))]).toEqual([page.maps, true]);
   const wide = await browser.evaluate(readAtlasSix);
-  expect([wide.scene, wide.src.includes('/christmas/hero-'), wide.overflow, wide.paintingAnimations]).toEqual(['landscape', true, false, 0]);
-  await app.screenshot('atlas-relief-christmas-hero-1440');
+  expect([wide.scene, wide.src.includes(`/${page.id}/hero-`), wide.overflow, wide.paintingAnimations]).toEqual(['landscape', true, false, 0]);
+  await app.screenshot(`atlas-relief-${page.id}-hero-1440`);
 
   // The opened scene takes its own relief once it nears the screen; the hero, now off screen, stops drawing.
   await browser.evaluate((query: string) => { document.querySelector(query)!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; }, scene);
   await expect.poll(() => relief(scene), { timeout: 90_000 }).toEqual({ state: 'running', shown: true, living: 'hidden' });
   expect(await level()).toEqual([['ready', true], ['ready', true]]);
   expect((await relief('.symbol-hero')).state).toBe('paused');
-  await app.screenshot('atlas-relief-christmas-scene-1440');
+  await app.screenshot(`atlas-relief-${page.id}-scene-1440`);
 
   // Reduced motion: both canvases leave, every painting is the page's own again and nothing moves.
   await browser.emulateMedia({ reducedMotion: 'reduce' });

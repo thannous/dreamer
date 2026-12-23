@@ -2,8 +2,9 @@ import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import { mapRowToDream, mapDreamToRow, mapDreamToSyncPayload, parseSyncResult } from './dreamMapper';
 import { formatError, type CodedError } from '@/apps/dreamer/features/journal/remote/errors';
 import type { SyncMutationResult } from '@/apps/dreamer/features/journal/sync/contracts';
-import { buildDreamMutationEntityKey, getMutationDreamId, getMutationRemoteId, normalizeDreamMemoryMetadata } from '@/apps/dreamer/core/dream/utils';
+import { buildDreamMutationEntityKey, getMutationDreamId, getMutationRemoteId, normalizeDreamMemoryMetadata, startedFromCopy } from '@/apps/dreamer/core/dream/utils';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
+import { toStoredImageReference } from '../media/imageReference';
 import { DREAM_IMAGE_UPLOAD_ATTEMPTS, type EnsureRemoteImageOptions } from '../media/mediaUpload';
 
 export interface JournalMutationTransportDependencies {
@@ -247,6 +248,8 @@ export function createJournalMutationTransport({ getClient, ensureRemoteImage }:
   type AcknowledgedDreamState = {
     remoteId?: number;
     revisionId?: string;
+    /** The revision the accepted change started from. */
+    startedFrom?: string;
   };
 
   const getMutationEntityAliases = (mutation: DreamMutation): string[] => {
@@ -278,26 +281,30 @@ export function createJournalMutationTransport({ getClient, ensureRemoteImage }:
       return mutation;
     }
 
+    // An update made from another copy of the dream keeps its own base: with the new revision,
+    // its older row would pass for current and replace what the server gained since.
+    const revisionId = mutation.operation !== 'update' || startedFromCopy(mutation, state.startedFrom)
+      ? state.revisionId : undefined;
     const withRemoteId =
       state.remoteId != null ? applyResolvedRemoteId(mutation, state.remoteId) : mutation;
     const dream = withRemoteId.payload.dream
       ? {
           ...withRemoteId.payload.dream,
           ...(state.remoteId != null ? { remoteId: state.remoteId } : {}),
-          ...(state.revisionId ? { revisionId: state.revisionId } : {}),
+          ...(revisionId ? { revisionId } : {}),
         }
       : undefined;
     const tombstone = withRemoteId.payload.tombstone
       ? {
           ...withRemoteId.payload.tombstone,
           ...(state.remoteId != null ? { remoteId: state.remoteId } : {}),
-          ...(state.revisionId ? { revisionId: state.revisionId } : {}),
+          ...(revisionId ? { revisionId } : {}),
         }
       : undefined;
 
     return {
       ...withRemoteId,
-      ...(state.revisionId ? { baseRevision: state.revisionId } : {}),
+      ...(revisionId ? { baseRevision: revisionId } : {}),
       payload: {
         ...withRemoteId.payload,
         ...(dream ? { dream } : {}),
@@ -546,6 +553,7 @@ export function createJournalMutationTransport({ getClient, ensureRemoteImage }:
     }
 
     const results: SyncMutationResult[] = [];
+    const startedFrom = new Map(mutations.map((mutation) => [mutation.id, mutation.baseRevision]));
     const idsByDreamId = new Map<number, number>();
     const idsByClientRequestId = new Map<string, number>();
     const acknowledgedStatesByAlias = new Map<string, AcknowledgedDreamState>();
@@ -590,6 +598,7 @@ export function createJournalMutationTransport({ getClient, ensureRemoteImage }:
         const acknowledgedState: AcknowledgedDreamState = {
           remoteId,
           revisionId: result.dream?.revisionId ?? result.incompleteAck?.revisionId,
+          startedFrom: startedFrom.get(sourceMutation.id),
         };
         const aliases = new Set([
           ...getMutationEntityAliases(sourceMutation),
@@ -674,7 +683,13 @@ export function createJournalMutationTransport({ getClient, ensureRemoteImage }:
         throw formatError(error, 'Failed to sync dream mutations');
       }
 
-      return parseSyncResult(data);
+      return parseSyncResult(data).map((result) => {
+        const index = batch.findIndex((mutation) => mutation.clientRequestId === result.clientRequestId);
+        if (result.status !== 'conflict' || index < 0) return result;
+        const sent = (preparedMutations[index].payload as { image_url?: string | null }).image_url;
+        return sent && sent !== toStoredImageReference(batch[index].payload.dream?.imageUrl)
+          ? { ...result, uploadedImageUrl: sent } : result;
+      });
     });
   }
 

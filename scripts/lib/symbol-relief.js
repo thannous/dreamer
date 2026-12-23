@@ -2,6 +2,7 @@
 // Relief des tableaux de symboles (docs-src/static/js/symbol-relief) : lit et contrôle les réglages de
 // docs-src/config/symbol-relief.json, et en tire ce que le moteur attend. Les fiches du site
 // (generate-symbol-pages.js) et la page du prototype (tools/prototypes/symbol-relief) partagent ce calcul.
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { atlasSixBox } = require('./atlas-motion');
@@ -12,6 +13,7 @@ const VIEWS = { landscape: 'hero', portrait: 'portrait' };
 const LAYER_ROLES = ['beyond', 'far', 'mid', 'front', 'attach', 'surface'];
 const LIFE_KEYS = ['bursts', 'burstK', 'warm', 'sky', 'skyR', 'skyHide', 'water', 'lamps', 'rays', 'flows'];
 // Le niveau servi sur le site : l'amplitude et le rendu « Cinéma » choisis par Thanh sur le prototype.
+// Les fiches de symbol-relief.json gardent en plus leur rendu d'origine au pixel près (`exact`).
 const SITE_LEVEL = { intensity: 2, cine: 1 };
 // Une scène ouverte : même rendu, vignette et flou plus légers sur une petite image.
 const SCENE_LOOK = { vignette: 0.3, dof: 1.6 };
@@ -138,4 +140,13 @@ function reliefView(settings, name, pilot, assets, layerSrc) {
   };
 }
 
-module.exports = { VIEWS, SITE_LEVEL, SCENE_LOOK, loadSymbolRelief, reliefMaps, reliefView };
+// Le moteur servi : un seul dossier, au nom de son empreinte, à côté des cartes (scripts/build-symbol-relief.js).
+function reliefEngine(dir) {
+  const engines = fs.readdirSync(dir).filter((name) => /^[a-f0-9]{12}$/.test(name));
+  if (engines.length !== 1) throw new Error(`Symbol relief: expected one engine in ${dir}, found ${engines.join(', ') || 'none'}`);
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, engines[0], 'symbol-relief.js'))).digest('hex').slice(0, 12);
+  if (hash !== engines[0]) throw new Error(`Symbol relief: symbol-relief.js hashes to ${hash}, not ${engines[0]}: run npm run docs:build:relief`);
+  return engines[0];
+}
+
+module.exports = { reliefEngine, VIEWS, SITE_LEVEL, SCENE_LOOK, loadSymbolRelief, reliefMaps, reliefView };

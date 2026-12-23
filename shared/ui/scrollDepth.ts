@@ -92,3 +92,30 @@ export function useFrameParallax(travel: number) {
   const onLayout = useCallback(() => { laidOut.set(laidOut.get() + 1); }, [laidOut]);
   return { frame, style, onLayout };
 }
+
+/**
+ * How far a picture at the top of its page has drifted once the page has scrolled by `scrollY`:
+ * nothing at rest, `travel` when the page has moved by `reach`, half the way the picture takes
+ * across the screen.
+ */
+export function pageDrift(scrollY: number, travel: number, reach: number): number {
+  'worklet';
+  return travel > 0 && reach > 0 ? travel * Math.max(-1, Math.min(1, scrollY / reach)) : 0;
+}
+
+/**
+ * The same drift for a picture at the top of its page. Its place follows from the scroll alone,
+ * so it is right from the first frame, where a frame still to be measured would shift the picture
+ * just after it showed, and it rests where the turning page draws it. A `travel` of 0 holds it still.
+ */
+export function usePageParallax(scrollY: SharedValue<number>, travel: number, reach: number) {
+  const { scale } = useWindowDimensions();
+  const pageScroll = travel > 0 ? scrollY : RESTING_SCROLL;
+  const pixel = 1 / (scale > 0 ? scale : 1);
+  // In whole device pixels, apart from its style, as for a frame above.
+  const drift = useDrift(() => {
+    'worklet';
+    return Math.round(pageDrift(pageScroll.get(), travel, reach) / pixel) * pixel;
+  });
+  return useAnimatedStyle(() => ({ transform: [{ translateY: drift.get() }] }));
+}

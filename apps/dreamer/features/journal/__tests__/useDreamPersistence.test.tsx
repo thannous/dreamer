@@ -318,6 +318,25 @@ describe('useDreamPersistence', () => {
       expect(mockSaveCachedRemoteDreams).toHaveBeenLastCalledWith([], 'user:user-123');
     });
 
+    it('keeps the id a creation was just given when the stored queue still holds it', async () => {
+      const remote = deferred<DreamAnalysis[]>();
+      const recorded = buildDream({ id: 705, clientRequestId: 'dream-705', syncState: 'pending' });
+      const created = { ...recorded, remoteId: 1705, revisionId: 'r1', syncState: 'clean' as const };
+      mockGetCachedRemoteDreams.mockResolvedValue({ status: 'loaded', value: [recorded] });
+      mockGetPendingMutations.mockResolvedValue([
+        legacyMutation({ id: 'create', type: 'create', dream: recorded, createdAt: 1 }),
+        legacyMutation({ id: 'edit', type: 'update', dream: recorded, createdAt: 2 }),
+      ]);
+      mockFetchFromSupabase.mockReturnValue(remote.promise);
+      mockGetDreamsMigrationSynced.mockResolvedValue(true);
+      const { result } = renderHook(() => useDreamPersistence({ canUseRemoteSync: true }));
+      await flushEffects();
+      await act(async () => { await result.current.persistRemoteDreams([created]); });
+      await act(async () => { remote.resolve([created]); });
+      expect(result.current.completeness).toEqual({ status: 'complete' });
+      expect(result.current.dreams).toMatchObject([{ remoteId: 1705, revisionId: 'r1', syncState: 'clean' }]);
+    });
+
     it('runs an incomplete migration after the refresh itself changed the cache', async () => {
       const pendingDream = buildDream({ id: 750 });
       const remoteDream = buildDream({ id: 751, remoteId: 1751 });

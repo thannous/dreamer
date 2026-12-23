@@ -260,8 +260,8 @@
   width: min(38vw, var(--oh-reading));
   margin: 0 0 0 var(--ob-left);
 }
-.ob-page #observatory::after {
-  content: '';
+/* A real last child: as ::after, it was painted under a half-parsed page, then pushed down. */
+.ob-nightfall {
   position: relative;
   z-index: 2;
   display: block;

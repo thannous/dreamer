@@ -8,7 +8,8 @@ import {
 } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
-import { getSupabasePublicConfiguration, supabase } from '@/shared/network/supabase';
+import { getSupabasePublicConfiguration, readStoredSession, supabase } from '@/shared/network/supabase';
+import { createAccountUnreachableError, isAuthServerUnreachable } from '@/shared/network/supabaseFetch';
 import * as mockAuth from './mockAuth';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
 import { createScopedLogger } from '@/shared/platform/logger';
@@ -189,22 +190,31 @@ export function initializeGoogleSignIn() {
   });
 }
 
+/**
+ * The token of the signed-in account, or null for a guest. Rejects like a lost connection
+ * when an account is signed in but its token cannot be renewed yet: a caller that took null
+ * for an answer would send the request as a guest.
+ */
 export async function getAccessToken(): Promise<string | null> {
   if (isMockMode) {
     return mockAuth.getAccessToken();
   }
 
+  let unreachable = false;
   try {
-    const { data } = await supabase.auth.getSession();
-    return data.session?.access_token ?? null;
+    const { data, error } = await supabase.auth.getSession();
+    if (data.session) return data.session.access_token;
+    unreachable = isAuthServerUnreachable(error);
   } catch {
     return null;
   }
+  if (unreachable) throw createAccountUnreachableError();
+  return null;
 }
 
 async function waitForAccessToken(): Promise<string | null> {
   for (let attempt = 0; attempt <= ACCESS_TOKEN_WAIT_RETRIES; attempt += 1) {
-    const token = await getAccessToken();
+    const token = await getAccessToken().catch(() => null);
     if (token) {
       return token;
     }
@@ -329,7 +339,8 @@ async function markFingerprintUpgraded(
 async function isCurrentAccountSilent(): Promise<boolean> {
   try {
     const { data } = await supabase.auth.getSession();
-    return isSilentAccount(data?.session?.user);
+    // Without its token the account is still the current one: a new one would strand its journal.
+    return isSilentAccount((data?.session ?? await readStoredSession())?.user);
   } catch {
     return false;
   }
@@ -407,10 +418,23 @@ export function onAuthChange(cb: (user: User | null, session: Session | null) =>
     return mockAuth.onAuthChange(handleAuthChange);
   }
 
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    handleAuthChange(session?.user ?? null, session ?? null);
+  let latest = 0;
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    const current = ++latest;
+    if (session || event !== 'INITIAL_SESSION') {
+      handleAuthChange(session?.user ?? null, session ?? null);
+      return;
+    }
+    // The first event has no session either when the token could not be renewed. Only an
+    // account that is no longer on the device is signed out.
+    void readStoredSession().then(stored => {
+      if (!stored && current === latest) handleAuthChange(null, null);
+    });
   });
-  return () => data.subscription.unsubscribe();
+  return () => {
+    latest += 1;
+    data.subscription.unsubscribe();
+  };
 }
 
 export async function getCurrentUser(): Promise<User | null> {
@@ -919,7 +943,8 @@ export async function signOut() {
     // A normal app logout is device-local. Supabase defaults to `global`,
     // which would revoke refresh tokens on the user's other devices.
     const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) throw error;
+    // Without the network the account still leaves this device, and only the server is not told.
+    if (error && (!isAuthServerUnreachable(error) || await readStoredSession())) throw error;
   } catch (error) {
     log.error('Error during sign out', error);
     throw error;

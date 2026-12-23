@@ -7,29 +7,35 @@
     document.addEventListener('ob:reading', () => arrive());
     return;
   }
-  try {
-    const key = 'noctalia:atlas-entry';
-    const marker = sessionStorage.getItem(key);
-    if (!marker) return;
-    sessionStorage.removeItem(key);
-    const [path, time, variant] = JSON.parse(marker);
-    const age = Date.now() - time;
-    if (path !== location.pathname || !(age >= 0 && age < 6000)) return;
-    if (variant && hero.closest('.symbol-hero')) {
-      // Use only candidates supplied by this page. Start on the cached card
-      // even when the full-size painting hasn't been decoded yet.
-      for (const source of hero.parentElement.querySelectorAll('source, img')) {
-        const src = source.srcset.split(',').map(item => item.trim().split(' ')[0])
-          .find(url => url.endsWith('/' + variant));
-        if (src) {
-          arrive({ src, size: source.hasAttribute('width') ? source : hero });
-          break;
+  // A page prepared ahead of the click is reached later, with a marker written on the way.
+  if (document.prerendering) document.addEventListener('prerenderingchange', land, { once: true });
+  else land();
+
+  function land() {
+    try {
+      const key = 'noctalia:atlas-entry';
+      const marker = sessionStorage.getItem(key);
+      if (!marker) return;
+      sessionStorage.removeItem(key);
+      const [path, time, variant] = JSON.parse(marker);
+      const age = Date.now() - time;
+      if (path !== location.pathname || !(age >= 0 && age < 6000)) return;
+      if (variant && hero.closest('.symbol-hero')) {
+        // Use only candidates supplied by this page. Start on the cached card
+        // even when the full-size painting hasn't been decoded yet.
+        for (const source of hero.parentElement.querySelectorAll('source, img')) {
+          const src = source.srcset.split(',').map(item => item.trim().split(' ')[0])
+            .find(url => url.endsWith('/' + variant));
+          if (src) {
+            arrive({ src, size: source.hasAttribute('width') ? source : hero });
+            break;
+          }
         }
+      } else {
+        requestAnimationFrame(() => arrive());
       }
-    } else {
-      requestAnimationFrame(() => arrive());
-    }
-  } catch { /* The page works without storage. */ }
+    } catch { /* The page works without storage. */ }
+  }
 
   function arrive(card) {
     if (!hero.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -165,7 +165,7 @@ function NarrativeAct({ act: { feature, step, resumed }, direction, reduced, tok
 
 // The night's decor runs past the sheet's edges. In a browser that made the sheet scroll
 // sideways (trackpad, or a control scrolled into view), pushing the cross off its corner: clip it.
-const WEB_SHEET_STYLE = (width: number) => ({ width, overflowX: 'clip' }) as ViewStyle;
+const WEB_SHEET_STYLE = (width: number) => ({ width, overflowX: 'clip' }) as unknown as ViewStyle;
 
 type FooterLink = { label: string; testID: string; onPress: () => void };
 

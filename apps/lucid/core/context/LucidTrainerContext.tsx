@@ -413,7 +413,7 @@ export function LucidTrainerProvider({ children }: { children: ReactNode }) {
 }
 
 function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, sessionReady } = useAuth();
   const userId = user?.id;
   const userScope = toAccountScope(userId);
   const localVoiceExperimentIds = useLocalLucidVoiceAvailability(userScope);
@@ -1495,6 +1495,18 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
     });
     return () => subscription.remove();
   }, [reconcileReminders, state?.preferences.cloudSyncEnabled, syncNow, user?.id]);
+
+  // A sync tried before the account had its token has failed: the token's arrival starts another.
+  const triedWithoutToken = useRef(false);
+  useEffect(() => {
+    if (!sessionReady) {
+      triedWithoutToken.current = Boolean(userId);
+      return;
+    }
+    if (!triedWithoutToken.current || syncStatus === 'syncing') return;
+    triedWithoutToken.current = false;
+    if (syncStatus === 'error' || syncStatus === 'offline') queueMicrotask(() => { void syncNow(); });
+  }, [sessionReady, syncNow, syncStatus, userId]);
 
   const resetLocalData = useCallback((): Promise<void> => {
     if (resetInFlight.current) return resetInFlight.current;
