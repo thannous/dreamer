@@ -48,7 +48,7 @@ function setup(operation: 'create' | 'update') {
   });
   let queue: DreamMutation[] = [{ version: 1, id: 'local-mutation', userScope: 'user:a', entityType: 'dream',
     entityKey: 'client:dream-a', clientRequestId: 'old-receipt', operation, createdAt: 1, clientUpdatedAt: 1,
-    status: 'pending', retryCount: 0, ...(operation === 'update' ? { baseRevision: 'r0' } : {}),
+    status: 'pending', retryCount: 0, ...(operation === 'update' ? { baseRevision: 'r0', before: { personalNotes: null } } : {}),
     payload: { dream: { ...local, ...(operation === 'update' ? { remoteId: 42, revisionId: 'r0' } : {}) } } }];
   let dreams = [local];
   const restart = () => {
@@ -70,7 +70,9 @@ function setup(operation: 'create' | 'update') {
       return { arrived, resume };
     },
     upgrade: () => { upgraded = true; row.personal_notes = []; }, loseNextResponse: () => { loseResponse = true; },
-    remoteEdit: () => { row = { ...row, revision_id: 'newer-remote', personal_notes: [{ ...note, text: 'Other device' }] }; } };
+    remoteEdit: (values: Record<string, unknown> = { personal_notes: [{ ...note, text: 'Other device' }] }) => {
+      row = { ...row, revision_id: 'newer-remote', ...values };
+    } };
 }
 
 describe('personal-note recovery from a legacy durable receipt', () => {
@@ -163,5 +165,22 @@ describe('personal-note recovery from a legacy durable receipt', () => {
     expect(state.dreams()[0].personalNotes).toEqual([note]);
     expect(state.dreams()[0].conflictRemoteDream?.personalNotes).toEqual([{ ...note, text: 'Other device' }]);
     expect(state.writes()).toBe(1);
+  });
+
+  it('keeps a note that only a later edit still carries when a chat turn moved the row on', async () => {
+    const state = setup('update');
+    const [noted] = state.queue();
+    const titled = { ...noted.payload.dream!, title: 'High tide' };
+    const commands = state.restart();
+    await commands.queueOfflineOperation({ ...noted, id: 'title-mutation', clientRequestId: 'title-receipt',
+      before: { title: local.title }, payload: { dream: titled } }, () => [titled]);
+    await commands.syncPendingMutations();
+    expect(state.queue()).toEqual([expect.objectContaining({ id: 'title-mutation', status: 'failed' })]);
+
+    state.remoteEdit({ chat_history: [{ id: 'question', role: 'user', text: 'Why?' }] });
+    await state.restart().syncPendingMutations();
+    expect(state.queue()).toEqual([expect.objectContaining({ id: 'title-mutation', status: 'blocked' })]);
+    expect(state.queue()[0].payload.dream?.personalNotes).toEqual([note]);
+    expect(state.dreams()[0]).toMatchObject({ title: 'High tide', personalNotes: [note], syncState: 'conflict' });
   });
 });

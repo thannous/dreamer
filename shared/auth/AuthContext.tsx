@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { User } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import { router, type Href } from 'expo-router';
 
 import { isMockModeEnabled } from '@/shared/platform/env';
@@ -10,8 +10,9 @@ import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination } from '@/s
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/shared/subscription/types';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
-import { isSupabaseConfigured, supabase } from '@/shared/network/supabase';
+import { isSupabaseConfigured, readStoredSession, supabase } from '@/shared/network/supabase';
 import { observeIosSessionRefresh } from '@/shared/auth/iosSessionRefresh';
+import { observeSessionRecovery } from '@/shared/auth/sessionRecovery';
 
 export type AuthContextValue = {
   user: User | null;
@@ -61,6 +62,8 @@ export type LocalSubscriptionCacheInput =
 const isMockMode = isMockModeEnabled();
 const SESSION_READY_RETRIES = 4;
 const SESSION_READY_DELAY_MS = 150;
+// From this long before its expiry, the auth library renews a token before returning it.
+const TOKEN_RENEWAL_MARGIN_MS = 90_000;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -127,6 +130,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
   }, []);
 
   useEffect(() => {
+    if (isMockMode || !isSupabaseConfigured) return;
+    return observeSessionRecovery(supabase.auth);
+  }, []);
+
+  useEffect(() => {
     userRef.current = user;
   }, [user]);
 
@@ -187,6 +195,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
       setUser(nextUser);
       setSessionGeneration(scope.generation);
     };
+    const publishSession = (session: Session | null, ready: boolean) => {
+      const sessionUser = session?.user ?? null;
+      const scope = advanceSession(sessionUser, session?.access_token);
+      if (__DEV__) {
+        console.log('[AuthContext] bootstrap user', {
+          hasUser: !!sessionUser,
+          email: sessionUser?.email,
+          tier: sessionUser?.app_metadata?.tier ?? sessionUser?.user_metadata?.tier,
+        });
+      }
+      onUserScope?.(sessionUser?.id ?? null);
+      publishUser(sessionUser, scope);
+      setSessionReady(ready);
+
+      setLoading(false);
+      ensureSettingsTab(sessionUser);
+      return scope;
+    };
+    // Renewing an expired token takes the network. The account is already known on the
+    // device: show it now, and let sessionReady say when requests can be made in its name.
+    const publishStoredAccount = async () => {
+      const stored = await readStoredSession();
+      if (!stored?.expires_at || stored.expires_at * 1000 - Date.now() >= TOKEN_RENEWAL_MARGIN_MS) return false;
+      if (mounted && authEvent === 0) publishSession(stored, false);
+      return true;
+    };
 
     const bootstrap = async () => {
       try {
@@ -212,25 +246,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
 
         // Keep startup responsive: restore local session first, then let onAuthChange/getCurrentUser
         // reconcile server-side app_metadata in the background.
+        const storedAccount = publishStoredAccount();
         const { data } = await supabase.auth.getSession();
-        if (!mounted || authEvent !== 0) return;
+        const awaitingToken = await storedAccount;
+        // Without a session here, the account is refused or out of reach: the auth event tells.
+        if (!mounted || authEvent !== 0 || (awaitingToken && !data.session)) return;
         const sessionUser = data.session?.user ?? null;
-        const scope = advanceSession(sessionUser, data.session?.access_token);
-        if (mounted) {
-          if (__DEV__) {
-            console.log('[AuthContext] bootstrap user', {
-              hasUser: !!sessionUser,
-              email: sessionUser?.email,
-              tier: sessionUser?.app_metadata?.tier ?? sessionUser?.user_metadata?.tier,
-            });
-          }
-          onUserScope?.(sessionUser?.id ?? null);
-          publishUser(sessionUser, scope);
-          setSessionReady(Boolean(data.session?.access_token));
-
-          setLoading(false);
-          ensureSettingsTab(sessionUser);
-        }
+        const scope = publishSession(data.session, Boolean(data.session?.access_token));
 
         // Best-effort reconciliation: fetch the authoritative user (server-side) so app_metadata
         // updates are reflected even if there is no auth state change event.

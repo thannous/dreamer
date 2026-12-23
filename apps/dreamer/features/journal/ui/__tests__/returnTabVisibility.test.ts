@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { journalPlateLayout } from '../journalAppearance';
-import { returnTabVisibility } from '../returnTabVisibility';
+import { returnTabAnswers, returnTabVisibility } from '../returnTabVisibility';
 
 describe('Journal return tab', () => {
   it('leaves the first letters of a just-saved, unillustrated dream clear on iPhone 17', () => {
@@ -31,5 +31,14 @@ describe('Journal return tab', () => {
     expect(returnTabVisibility(68, 118, 80)).toBe(0);
     expect(returnTabVisibility(68, -22, 80)).toBe(0);
     expect(returnTabVisibility(68, -28, 80)).toBeCloseTo(0.5);
+  });
+
+  it('answers wherever it is seen, a page stopped with it half faded included', () => {
+    for (let introTop = 160; introTop >= -60; introTop -= 1) {
+      const visibility = returnTabVisibility(68, introTop, 80);
+      expect(returnTabAnswers(1, visibility)).toBe(visibility > 0);
+      expect(returnTabAnswers(0, visibility)).toBe(false);
+    }
+    expect(returnTabAnswers(1, returnTabVisibility(68, -28, 80))).toBe(true);
   });
 });

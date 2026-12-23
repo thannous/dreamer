@@ -1,6 +1,6 @@
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '@/apps/dreamer/features/journal/analysis';
 import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
-import { mergeServerDreamWithLocalState } from '@/apps/dreamer/features/journal/sync/queueTransitions';
+import { hasWaitingCreation, keepOwnEdits, mergeServerDreamWithLocalState, valuesBeforeEdit } from '@/apps/dreamer/features/journal/sync/queueTransitions';
 import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 /**
  * useDreamJournal - Main hook for dream journal operations
@@ -50,12 +50,16 @@ import {
   getDreamSyncState,
   getMutationDreamTarget,
   hasDreamUpdateIntentConflict,
+  hasSameWriting,
   isConflictError,
   mergeAuthoritativeDreamIdentity,
   normalizeDreamImages,
   removeDream,
   setDreamSyncState,
+  settleAnalysisState,
+  showRefusedEdit,
   upsertDream,
+  type DreamChange,
 } from '@/apps/dreamer/core/dream/utils';
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
@@ -135,11 +139,17 @@ const IMAGE_JOB_ABANDONED_AFTER_MS = 24 * 60 * 60 * 1000;
 const isAbandonedImageJob = (job: PendingImageJob): boolean =>
   Date.now() - job.requestedAt > IMAGE_JOB_ABANDONED_AFTER_MS;
 
+const asConflict = (dream: DreamAnalysis, remoteDream?: DreamAnalysis, message?: string): DreamAnalysis =>
+  setDreamSyncState(dream, 'conflict', {
+    lastSyncError: message ?? 'A newer server revision exists for this dream.',
+    conflictRemoteDream: remoteDream,
+  });
+
 /** Coming back to the app reads the account's journal again at most this often. */
 const FOREGROUND_RELOAD_MIN_INTERVAL_MS = 30_000;
 
 export const useDreamJournal = () => {
-  const { user } = useAuth();
+  const { user, sessionReady } = useAuth();
   const { status: subscriptionStatus } = useSubscription();
   const isAuthenticated = Boolean(user);
   const isMockMode = isMockModeEnabled();
@@ -334,14 +344,23 @@ export const useDreamJournal = () => {
     []
   );
 
+  /**
+   * With `change`, only that is written, on the dream as it is now. A dream deleted meanwhile stays
+   * deleted.
+   */
   const applyServerDreamState = useCallback(
-    async (dream: DreamAnalysis): Promise<void> => {
+    async (dream: DreamAnalysis, change?: DreamChange): Promise<void> => {
+      if (change) {
+        const current = resolveDreamTarget(dreamsRef.current, dream);
+        if (current) await persistDreamClientState(change(current));
+        return;
+      }
       await persistDreamClientState({
         ...resolveCurrentDream(dream),
         ...dream,
       });
     },
-    [persistDreamClientState, resolveCurrentDream]
+    [dreamsRef, persistDreamClientState, resolveCurrentDream]
   );
 
   const previewScopeRef = useRef({ userId: user?.id, allowed: remotePreviewAllowed });
@@ -503,19 +522,7 @@ export const useDreamJournal = () => {
 
   const markDreamConflict = useCallback(
     async (dream: DreamAnalysis, remoteDream?: DreamAnalysis, message?: string) => {
-      const conflicted = setDreamSyncState(
-        {
-          ...dream,
-          conflictRemoteDream: remoteDream,
-        },
-        'conflict',
-        {
-          lastSyncError: message ?? 'A newer server revision exists for this dream.',
-          conflictRemoteDream: remoteDream,
-        }
-      );
-
-      await persistRemoteDreams((prev) => upsertDream(prev, conflicted));
+      await persistRemoteDreams((prev) => upsertDream(prev, asConflict(dream, remoteDream, message)));
     },
     [persistRemoteDreams]
   );
@@ -524,7 +531,7 @@ export const useDreamJournal = () => {
     (
       operation: DreamMutation['operation'],
       dream: DreamAnalysis,
-      extras?: { tombstone?: DreamAnalysis; remoteId?: number; dreamId?: number }
+      extras?: { tombstone?: DreamAnalysis; remoteId?: number; dreamId?: number; before?: DreamMutation['before']; clientRequestId?: string }
     ): DreamMutation =>
       createDreamMutation({
         id: generateMutationId(),
@@ -532,10 +539,8 @@ export const useDreamJournal = () => {
         entityType: 'dream',
         entityKey: buildDreamMutationEntityKey(dream),
         operation,
-        clientRequestId:
-          operation === 'create'
-            ? dream.clientRequestId ?? generateUUID()
-            : generateUUID(),
+        clientRequestId: extras?.clientRequestId ??
+          (operation === 'create' ? dream.clientRequestId : undefined) ?? generateUUID(),
         baseRevision: dream.revisionId,
         clientUpdatedAt: dream.clientUpdatedAt ?? Date.now(),
         payload: {
@@ -549,6 +554,7 @@ export const useDreamJournal = () => {
                 dream,
               }),
         },
+        ...(extras?.before ? { before: extras.before } : {}),
         status: 'pending',
         retryCount: 0,
         createdAt: Date.now(),
@@ -715,12 +721,12 @@ export const useDreamJournal = () => {
         if (priorTarget !== undefined && !resolveDreamTarget(dreamsRef.current, priorTarget)) {
           throw new Error('Dream identity is ambiguous or missing');
         }
-        const buildCandidate = (latestDream: DreamAnalysis) => {
+        const buildCandidate = (latestDream: DreamAnalysis, change = intent) => {
           const rebasedDream = applyDreamUpdateIntent(
             getDreamSyncState(latestDream) === 'conflict'
               ? clearDreamConflict(latestDream)
               : latestDream,
-            intent
+            change
           );
           const withIdentity = mergeAuthoritativeDreamIdentity(
             rebasedDream,
@@ -767,9 +773,9 @@ export const useDreamJournal = () => {
           return;
         }
 
-        const queueAndPersist = async (pendingVersion: DreamAnalysis) => {
+        const queueAndPersist = async (pendingVersion: DreamAnalysis, clientRequestId?: string) => {
           await queueOfflineOperation(
-            buildQueuedMutation('update', pendingVersion),
+            buildQueuedMutation('update', pendingVersion, { before: valuesBeforeEdit(baseDream, normalizedRequestedDream), clientRequestId }),
             (prev) => applyCandidate(prev, normalizeDreamImages(pendingVersion))
           );
         };
@@ -794,15 +800,17 @@ export const useDreamJournal = () => {
           return;
         }
 
-        // An earlier change of this dream is still waiting to be sent. Writing
-        // this one directly would move the server past the revision the queued
-        // one was built on: its replay would come back as a conflict and put
-        // the older text over this edit. Keep the order and send both in turn.
+        // An earlier change of this dream is still waiting, to be sent or for the
+        // person to settle its conflict. Writing this one directly would move the
+        // server past the revision the queued one was built on: its replay would
+        // come back as a conflict and put the older text over this edit, and a
+        // conflict would disappear with its text. Keep the order and send both in turn.
+        // Same while the account has no token yet: the direct write would wait for it, with
+        // this edit in memory only.
         const queuedTarget = candidate;
-        const hasUnsentChange = livePendingMutationsRef.current.some((mutation) =>
-          mutation.status !== 'acked' && mutation.status !== 'blocked' &&
+        const mustQueue = !sessionReady || livePendingMutationsRef.current.some((mutation) =>
           matchesDreamTarget(getMutationDreamTarget(mutation), queuedTarget));
-        if (hasUnsentChange) {
+        if (mustQueue) {
           const pendingVersion = setDreamSyncState({ ...candidate, remoteId }, 'pending', {
             lastSyncError: undefined,
             conflictRemoteDream: undefined,
@@ -815,26 +823,29 @@ export const useDreamJournal = () => {
         }
 
         for (let attempt = 0; attempt < 2; attempt += 1) {
+          const clientRequestId = generateUUID();
           try {
             // If Storage cannot take a newly attached picture, this throws and the
             // edit is queued below with its local file instead of being saved without it.
-            const saved = await updateDreamInSupabase({ ...candidate, remoteId }, { keepLocalImageOnUploadFailure: true });
+            const saved = await updateDreamInSupabase({ ...candidate, remoteId }, { keepLocalImageOnUploadFailure: true, clientRequestId });
             const merged = mergeServerDreamWithLocalState(saved, candidate);
             await persistRemoteDreams((prev) => applyCandidate(prev, merged));
             return;
           } catch (error) {
+            const settledIntent = isConflictError(error) && error.remoteDream
+              ? settleAnalysisState(baseDream, error.remoteDream, intent) : intent;
             const canSafelyRebase =
               attempt === 0 &&
               isConflictError(error) &&
               error.remoteDream != null &&
-              !hasDreamUpdateIntentConflict(baseDream, error.remoteDream, intent);
+              !hasDreamUpdateIntentConflict(baseDream, error.remoteDream, settledIntent);
 
             if (canSafelyRebase && isConflictError(error) && error.remoteDream) {
               const latestRemote = mergeServerDreamWithLocalState(
                 error.remoteDream,
                 resolveCurrentDream(candidate)
               );
-              candidate = buildCandidate(latestRemote);
+              candidate = buildCandidate(latestRemote, settledIntent);
               if (areDreamsEqualForRemoteSync(error.remoteDream, candidate)) {
                 await persistRemoteDreams((prev) => applyCandidate(prev, candidate));
                 return;
@@ -843,7 +854,17 @@ export const useDreamJournal = () => {
             }
 
             if (isConflictError(error)) {
-              await markDreamConflict(candidate, error.remoteDream, error.message);
+              // Kept in the queue until the person chooses: a full read replaces the rest of the journal.
+              const refused = {
+                ...buildQueuedMutation('update', candidate, { before: valuesBeforeEdit(baseDream, normalizedRequestedDream) }),
+                status: 'blocked' as const, lastError: error.message,
+              };
+              const shown = error.remoteDream
+                ? showRefusedEdit(refused, mergeServerDreamWithLocalState(error.remoteDream, candidate)) : candidate;
+              await queueOfflineOperation(
+                refused,
+                (prev) => applyCandidate(prev, asConflict(shown, error.remoteDream, error.message))
+              );
               return;
             }
 
@@ -852,9 +873,11 @@ export const useDreamJournal = () => {
               throw quotaError;
             }
             logger.warn('Falling back to offline dream update', error);
-            // The direct online write can already have advanced the server revision
-            // while its old schema omitted notes. Queue the same local writing against
-            // that acknowledged revision, with buildQueuedMutation's fresh receipt.
+            // The server may have made this change and only its answer be lost: the queue asks with
+            // the same request, so that a change undone elsewhere since is not made again.
+            // The direct online write can also have advanced the server revision while its old
+            // schema omitted notes. Queue the same local writing against that acknowledged
+            // revision, with buildQueuedMutation's fresh receipt.
             const incompleteAck = error instanceof IncompleteJournalAckError && error.identity.remoteId === remoteId
               ? error.identity : undefined;
             const pendingVersion = setDreamSyncState({ ...candidate, remoteId,
@@ -863,7 +886,7 @@ export const useDreamJournal = () => {
               lastSyncError: undefined,
               conflictRemoteDream: undefined,
             });
-            await queueAndPersist(pendingVersion);
+            await queueAndPersist(pendingVersion, incompleteAck ? undefined : clientRequestId);
             return;
           }
         }
@@ -875,7 +898,6 @@ export const useDreamJournal = () => {
       dreamsRef,
       hasNetwork,
       livePendingMutationsRef,
-      markDreamConflict,
       persistLocalDreams,
       persistRemoteDreams,
       persistMigrationResolution,
@@ -884,27 +906,50 @@ export const useDreamJournal = () => {
       resolveRemoteId,
       resolveCurrentDream,
       runSerializedDreamWrite,
+      sessionReady,
       syncPendingMutations,
       tier,
     ]
   );
 
+  /**
+   * `priorTarget` names the dream when `updatedDream` gives it an identity. With `change`, only that
+   * is written, on the dream as it is now.
+   */
   const updateDream = useCallback(
-    async (updatedDream: DreamAnalysis, priorTarget?: DreamTarget) => {
+    async (updatedDream: DreamAnalysis, priorTarget?: DreamTarget, change?: DreamChange) => {
       if (priorTarget !== undefined) {
         const prior = resolveDreamTarget(dreamsRef.current, priorTarget);
         if (!prior || (prior.remoteId != null && prior.remoteId !== updatedDream.remoteId) ||
           (prior.clientRequestId && prior.clientRequestId !== updatedDream.clientRequestId)) {
           throw new Error('Dream identity is ambiguous or missing');
         }
-        await updateDreamFromBase(prior, updatedDream, prior);
+        if (updatedDream.remoteId == null) {
+          await updateDreamFromBase(prior, updatedDream, prior);
+          return;
+        }
+        // The server answers a creation it already knows with the row it stored then, which can be
+        // older than the phone's: take the identity from it, never its content.
+        if (prior.remoteId != null) return;
+        if (hasWaitingCreation(livePendingMutationsRef.current, prior)) {
+          // The queue holds this creation and the edits made since: its own answer brings the identity.
+          void syncPendingMutations({ target: prior }).catch((error) => {
+            logger.warn('Background dream creation sync failed', error);
+          });
+          return;
+        }
+        const { remoteId, revisionId, updatedAt } = updatedDream;
+        await updateDreamFromBase({ ...updatedDream, remoteId: undefined }, { ...prior, remoteId, revisionId, updatedAt }, prior);
         return;
       }
       const current = resolveDreamTarget(dreamsRef.current, updatedDream);
       if (!current) throw new Error('Dream identity is ambiguous or missing');
-      await updateDreamFromBase(current, updatedDream);
+      const next = change ? change(current) : updatedDream;
+      // A change that no longer applies writes nothing: a waiting conflict stays for the person to settle.
+      if (change && next === current) return;
+      await updateDreamFromBase(current, next);
     },
-    [dreamsRef, updateDreamFromBase]
+    [dreamsRef, livePendingMutationsRef, syncPendingMutations, updateDreamFromBase]
   );
 
   /**
@@ -1025,14 +1070,25 @@ export const useDreamJournal = () => {
         await forgetRecallDraft(existing!);
       };
 
-      if (!hasNetwork) {
+      if (!hasNetwork || !sessionReady) {
         await queueAndPersist();
+        // If the token arrived meanwhile, nothing else would send this deletion.
+        if (hasNetwork) {
+          void syncPendingMutations().catch((error) => {
+            logger.warn('Background dream deletion sync failed', error);
+          });
+        }
         return;
       }
 
       try {
         await clearQueuedMutationsForDream(target);
-        await deleteDreamFromSupabase(remoteId, existing?.revisionId);
+        await deleteDreamFromSupabase(remoteId, existing.revisionId).catch((error) => {
+          // The reply to a chat message does not bring the revision it gave the row: deleting the
+          // dream just after would be refused, though what the person wrote has not changed.
+          if (!isConflictError(error) || !error.remoteDream || !hasSameWriting(existing, error.remoteDream)) throw error;
+          return deleteDreamFromSupabase(remoteId, error.remoteDream.revisionId);
+        });
         await persistRemoteDreams((prev) => removeDream(prev, target, remoteId));
         await clearPendingImageJobsForDream(target);
         await forgetRecallDraft(existing);
@@ -1045,7 +1101,7 @@ export const useDreamJournal = () => {
         await queueAndPersist();
       }
     },
-    [buildQueuedMutation, canUseRemoteSync, clearPendingImageJobsForDream, clearQueuedMutationsForDream, dreamsRef, forgetRecallDraft, hasNetwork, markDreamConflict, persistLocalDreams, persistRemoteDreams, persistMigrationResolution, reloadDreams, queueOfflineOperation, resolveRemoteId]
+    [buildQueuedMutation, canUseRemoteSync, clearPendingImageJobsForDream, clearQueuedMutationsForDream, dreamsRef, forgetRecallDraft, hasNetwork, markDreamConflict, persistLocalDreams, persistRemoteDreams, persistMigrationResolution, reloadDreams, queueOfflineOperation, resolveRemoteId, sessionReady, syncPendingMutations]
   );
 
   /**
@@ -1634,23 +1690,14 @@ export const useDreamJournal = () => {
       }
 
       const retriedDream = setDreamSyncState(
-        {
-          ...dream,
-          revisionId: remoteConflictDream.revisionId,
-          updatedAt: remoteConflictDream.updatedAt,
-          lastSyncError: undefined,
-          conflictRemoteDream: undefined,
-        },
+        keepOwnEdits(livePendingMutationsRef.current, dream, remoteConflictDream),
         'pending',
-        {
-          lastSyncError: undefined,
-          conflictRemoteDream: undefined,
-        }
+        { lastSyncError: undefined, conflictRemoteDream: undefined }
       );
 
       await clearQueuedMutationsForDream(target);
       await queueOfflineOperation(
-        buildQueuedMutation('update', retriedDream),
+        buildQueuedMutation('update', retriedDream, { before: valuesBeforeEdit(remoteConflictDream, retriedDream) }),
         (prev) => upsertDream(prev, retriedDream)
       );
       await syncPendingMutations();
@@ -1661,6 +1708,7 @@ export const useDreamJournal = () => {
       clearQueuedMutationsForDream,
       dreamsRef,
       hasNetwork,
+      livePendingMutationsRef,
       markDreamConflict,
       persistRemoteDreams,
       persistMigrationResolution,
@@ -1742,6 +1790,26 @@ export const useDreamJournal = () => {
       };
       let currentDreamState = dream;
       let analysisBase = dream;
+      /** Takes back a request that started nothing, and only it: an edit made meanwhile stays. */
+      const withdrawRequest = () => updateDream(currentDreamState, undefined, (latest) =>
+        latest.analysisRequestId === requestId
+        && (analysisBase.analysisRequestId !== requestId || latest.analysisStatus !== analysisBase.analysisStatus) ? {
+          ...latest,
+          analysisStatus: analysisBase.analysisStatus,
+          analysisRequestId: analysisBase.analysisRequestId,
+        } : latest);
+      /** Another device's analysis holds the dream, ended or under way: this request gave way to it. */
+      const gaveWay = () => {
+        const { analysisStatus, analysisRequestId, analyzedAt } = resolveCurrentDream(currentDreamState);
+        if (!canUseRemoteSync || analysisRequestId === requestId) return false;
+        // A photo added elsewhere also changes the request: the reading asked again is still the same one.
+        return analysisStatus === 'pending' || (analysisStatus === 'done'
+          && (analysisBase.analysisStatus !== 'done' || analyzedAt !== analysisBase.analyzedAt));
+      };
+      const forgetRequest = () => {
+        analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
+        analysisStatusOverridesRef.current.delete(getDreamIdentityKey(dream));
+      };
       try {
         assertAnalysisScope();
         markPerformance('analysis.requested', { trace: analysisTrace });
@@ -1775,12 +1843,21 @@ export const useDreamJournal = () => {
         markPerformance('analysis.target_synced', { trace: analysisTrace });
       } catch (error) {
         if (analysisScopeRef.current === userScope) {
-          analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
-          analysisStatusOverridesRef.current.delete(getDreamIdentityKey(dream));
+          forgetRequest();
+          // Nothing was asked of the server: left waiting, the dream would show a reading in progress.
+          await withdrawRequest().catch((withdrawError) => {
+            logger.warn('Could not withdraw an analysis request', withdrawError);
+          });
         }
         throw error;
       }
       const syncedDream = resolveCurrentDream(currentDreamState);
+      if (gaveWay()) {
+        // Asking again would be counted twice and replace the reading, or stop the one under way.
+        forgetRequest();
+        setLastAnalysisOutcome(syncedDream.analysisStatus === 'done' ? { dreamId, status: 'done', completedAt: Date.now() } : null);
+        return syncedDream;
+      }
       const useServerAnalysisJob =
         shouldUseServerAnalysis && syncedDream.remoteId != null;
 
@@ -2033,12 +2110,17 @@ export const useDreamJournal = () => {
           resuming: isResumingAnalysis,
         });
         const quotaError = coerceQuotaError(error, tier);
+        if (gaveWay()) {
+          // This failure says nothing of the analysis that holds the dream now.
+          forgetRequest();
+          setLastAnalysisOutcome(null);
+          throw quotaError ?? error;
+        }
         if (disposition.kind === 'restore') {
-          analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
-          analysisStatusOverridesRef.current.delete(getDreamIdentityKey(dream));
+          forgetRequest();
           setLastAnalysisOutcome(null);
           if (disposition.invalidateQuota) quotaService.invalidate(user);
-          await updateDream(analysisBase);
+          await withdrawRequest();
           throw error;
         }
         if (disposition.kind === 'pending') {

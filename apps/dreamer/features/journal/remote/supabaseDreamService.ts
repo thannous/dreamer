@@ -98,9 +98,10 @@ export async function createDreamInSupabase(dream: DreamAnalysis, userId: string
   return result.dream;
 }
 
+/** The server answers a `clientRequestId` it already knows with what it did then, without writing again. */
 export async function updateDreamInSupabase(
   dream: DreamAnalysis,
-  options: JournalMutationSyncOptions = {}
+  { clientRequestId = generateUUID(), ...options }: JournalMutationSyncOptions & { clientRequestId?: string } = {}
 ): Promise<DreamAnalysis> {
   if (!dream.remoteId) {
     throw new Error('Missing remote id for Supabase dream update');
@@ -112,7 +113,7 @@ export async function updateDreamInSupabase(
       entityType: 'dream',
       entityKey: buildDreamMutationEntityKey(dream),
       operation: 'update',
-      clientRequestId: generateUUID(),
+      clientRequestId,
       baseRevision: dream.revisionId,
       clientUpdatedAt: dream.clientUpdatedAt ?? Date.now(),
       payload: { dream },

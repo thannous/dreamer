@@ -18,7 +18,7 @@ jest.mock('@/shared/network/http', () => ({
   fetchJSON: (url: string, options: unknown) => mockFetchJSON(url, options),
 }));
 
-const { fetchJSONWithSession } = require('../apiSession') as typeof import('../apiSession');
+const { fetchJSONWithSession, withSessionHeaders } = require('../apiSession') as typeof import('../apiSession');
 
 const invalidGuestSession = () => Object.assign(new Error('HTTP 401 Unauthorized'), {
   status: 401,
@@ -35,6 +35,19 @@ describe('fetchJSONWithSession', () => {
     });
     mockInvalidateGuestSession.mockResolvedValue(undefined);
     mockFetchJSON.mockResolvedValue({ ok: true });
+  });
+
+  it('never sends the request of a known account as a guest', async () => {
+    mockGetAccessToken.mockRejectedValue(new Error('Network request failed'));
+
+    await expect(fetchJSONWithSession('https://api.example/transcribe', { method: 'POST' }))
+      .rejects.toThrow('Network request failed');
+    const request = jest.fn(async () => 'sent');
+    await expect(withSessionHeaders(request)).rejects.toThrow('Network request failed');
+    expect(request).not.toHaveBeenCalled();
+
+    expect(mockGetGuestHeaders).not.toHaveBeenCalled();
+    expect(mockFetchJSON).not.toHaveBeenCalled();
   });
 
   it('prefers the signed-in user bearer without bootstrapping a guest session', async () => {

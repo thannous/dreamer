@@ -1,9 +1,10 @@
-import { createClient, type User } from '@supabase/supabase-js';
+import { createClient, type Session, type User } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { isPasswordResetPath } from '@/shared/auth/routes';
 import { isSupabaseReturnPath } from '@/shared/auth/supabaseReturnPaths';
+import { createSupabaseFetch } from '@/shared/network/supabaseFetch';
 import { getQaStartupEnvironment } from '@/shared/platform/qaEnvironment';
 
 type WebRecoveryLinkState = 'none' | 'checking' | 'pending' | 'invalid';
@@ -363,11 +364,31 @@ const WEB_AUTH_STORAGE_KEY = `sb-${new URL(SUPABASE_URL ?? UNCONFIGURED_SUPABASE
 
 quarantineWebAuthCallback();
 
+/**
+ * The session kept on this device, expired token or not, read without the network. Null
+ * when nobody is signed in, and on web, where the client restores the session itself.
+ */
+export async function readStoredSession(): Promise<Session | null> {
+  if (Platform.OS === 'web' || qaMock) return null;
+  try {
+    const session = JSON.parse(await ExpoSecureStoreAdapter.getItem(WEB_AUTH_STORAGE_KEY) ?? 'null') as Session | null;
+    return session?.access_token && session.refresh_token && session.expires_at && session.user?.id ? session : null;
+  } catch {
+    return null;
+  }
+}
+
+const nativeFetch = qaMock || Platform.OS === 'web' ? undefined : createSupabaseFetch({
+  publicKey: SUPABASE_ANON_KEY ?? 'anon-key-not-set',
+  hasStoredSession: async () => await readStoredSession() !== null,
+});
+
 export const supabase = createClient(
   SUPABASE_URL ?? UNCONFIGURED_SUPABASE_URL,
   SUPABASE_ANON_KEY ?? 'anon-key-not-set',
   {
     ...(qaMock ? { global: { fetch: async () => { throw new Error('Supabase is disabled in QA Mock mode'); } } } : {}),
+    ...(nativeFetch ? { global: { fetch: nativeFetch } } : {}),
     auth: {
       // Use secure storage on native platforms, localStorage on web
       storage: Platform.OS === 'web' ? undefined : ExpoSecureStoreAdapter,

@@ -8,7 +8,8 @@ import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbna
 
 /** Resolve only mounted media; never replace durable references in journal state. */
 export function useDreamMedia(dream?: DreamAnalysis | null, options?: { variant: 'thumbnail' }) {
-  const userId = useContext(AuthContext)?.user?.id ?? null;
+  const auth = useContext(AuthContext);
+  const userId = auth?.user?.id ?? null;
   const online = useNetworkOnline();
   const imageUrl = dream?.imageUrl ?? '';
   const thumbnailUrl = dream?.thumbnailUrl ?? '';
@@ -97,6 +98,15 @@ export function useDreamMedia(dream?: DreamAnalysis | null, options?: { variant:
   }, [resolved, identity, refreshEpoch]);
   const value = resolved?.identity === identity && resolved.epoch === refreshEpoch
     ? resolved.value : undefined;
+  const error = value?.imageStatus === 'error' || value?.thumbnailStatus === 'error';
+  // The tries above can all fail while the account waits for its session: ask once more when it
+  // comes. Out of their dependencies, so that a painting already on screen is not resolved again.
+  const sessionReady = auth?.sessionReady ?? false;
+  const [readySession, setReadySession] = useState(sessionReady);
+  if (readySession !== sessionReady) {
+    setReadySession(sessionReady);
+    if (sessionReady && error && value?.imageStatus !== 'ready') setRefreshEpoch(epoch => epoch + 1);
+  }
   return {
     accessScope: userId,
     imageCacheKey: value?.imageCacheKey,
@@ -110,6 +120,6 @@ export function useDreamMedia(dream?: DreamAnalysis | null, options?: { variant:
     imageUrl: value?.imageUrl ?? (!thumbnailOnly ? getDirectDreamMediaUrl(imageUrl) : undefined) ?? '',
     thumbnailUrl: value?.thumbnailUrl ?? getDirectDreamMediaUrl(thumbnailUrl),
     loading: Boolean(imageUrl || thumbnailUrl) && (!value || (!thumbnailOnly && !resolved?.originalAttempted)),
-    error: value?.imageStatus === 'error' || value?.thumbnailStatus === 'error',
+    error,
   };
 }

@@ -56,12 +56,14 @@ export function DreamQuote({ dream }: { dream: DreamAnalysis }) {
 }
 
 /** Read the interpretation and its questions before exploring the dream's symbols. */
-export function DreamAnalysisContent({ dream, seal, reveal = false, onLayout, onInterpretationLayout }: {
+export function DreamAnalysisContent({ dream, seal, reveal = false, textOnly = false, onLayout, onInterpretationLayout }: {
   dream: DreamAnalysis;
   /** The dated seal and its share action close the interpretation, even without questions. */
   seal?: React.ReactNode;
   /** The reading landed while this screen was watching: play the reveal once. */
   reveal?: boolean;
+  /** Only the interpretation and its emotions, for a drawn copy whose page ends there. */
+  textOnly?: boolean;
   onLayout?: ViewProps['onLayout'];
   /** Position of ready text within this reading, independent of decorative stars. */
   onInterpretationLayout?: ViewProps['onLayout'];
@@ -180,6 +182,6 @@ export function DreamAnalysisContent({ dream, seal, reveal = false, onLayout, on
 
   return (
     <JournalReadingLayout testID={tid(TID.Component.DreamDetailReadingZone)} onLayout={onLayout}
-      analysis={analysis} seal={seal} questions={questions} symbols={symbolSection} />
+      analysis={analysis} seal={textOnly ? null : seal} questions={textOnly ? null : questions} symbols={textOnly ? null : symbolSection} />
   );
 }

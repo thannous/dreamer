@@ -4,6 +4,7 @@ import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { createJournalSyncEngine, matchesInitialJournalScope, type JournalSyncOptions } from './engine';
 import { getNetworkStateAsync } from 'expo-network';
 import { AppState } from 'react-native';
+import { getAccessToken } from '@/shared/auth/auth';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { nextJournalRetryDelayMs } from './queueTransitions';
 import { logger } from '@/shared/platform/logger';
@@ -56,6 +57,7 @@ export function useOfflineSyncQueue(options: UseOfflineSyncQueueOptions): UseOff
   const [engine] = useState(() => createJournalSyncEngine({
     savePendingDreamMutations, createDreamInSupabase, updateDreamInSupabase,
     deleteDreamFromSupabase, syncDreamMutationsInSupabase,
+    canSendForAccount: () => getAccessToken().then(() => true, () => false),
     reportSyncQueueMetrics, recordSyncReplayMetrics, logger,
   }, options));
   const persistence = useMemo(() => engine.bindPersistence({ canUseRemoteSync, userScope }),

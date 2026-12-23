@@ -177,7 +177,12 @@ export async function getProductAnalyticsAuthHeaders(): Promise<Record<string, s
 }
 
 export async function canDeliverProductAnalytics(): Promise<boolean> {
-  if (await getAccessToken()) return true;
+  try {
+    if (await getAccessToken()) return true;
+  } catch {
+    // The token of the signed-in account cannot be renewed yet: keep the events for later.
+    return false;
+  }
   return Platform.OS === 'android' || Platform.OS === 'ios';
 }
 

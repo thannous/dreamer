@@ -17,6 +17,7 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
+import { JournalAfterStory } from '@/apps/dreamer/features/journal/ui/JournalAfterStory';
 import { JournalEditActions } from '@/apps/dreamer/features/journal/ui/JournalEditActions';
 import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
 import { BOOK_MEASURE, BookOrnament, BookProse, BookSectionMark } from '@/apps/dreamer/features/journal/ui/JournalBook';
@@ -31,10 +32,10 @@ import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalS
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
 import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import {
-  JournalPageTurner, JournalSpreadLeaf, useJournalPageLaidOut, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
+  JournalPageTurner, JournalSpreadLeaf, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
 } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
-import { returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
+import { returnTabAnswers, returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { StaleAnalysisBanner } from '@/apps/dreamer/features/journal/ui/StaleAnalysisBanner';
 import { DreamStarLink, READING_SEAL_SCALE, SavedDreamMoment, useJournalSeal, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
@@ -160,7 +161,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
 import { useOnScreen } from '@/shared/ui/headerStretch';
-import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/shared/ui/scrollDepth';
+import { isRestingScroll, pageDrift, useHeaderScrollY, usePageParallax } from '@/shared/ui/scrollDepth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -342,7 +343,7 @@ function JournalReturnTab({ top, introTop, introHeight, onPress }: {
   // Keep the gesture's intent while the heading passes. Its measured position can
   // change without another scroll event, for example when the font size changes.
   const clearance = useDerivedValue(() => returnTabVisibility(top, introTop - scrollY.get(), introHeight));
-  useAnimatedReaction(() => wanted.get() === 1 && clearance.get() === 1,
+  useAnimatedReaction(() => returnTabAnswers(wanted.get(), clearance.get()),
     (available, previous) => {
       if (available !== previous) scheduleOnRN(setReachable, available);
     });
@@ -584,7 +585,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [readingActionVisible, setReadingActionVisible] = useState(false);
   const [failedCoverUri, setFailedCoverUri] = useState<string | null>(null);
   const [actionDockHeight, setActionDockHeight] = useState(100);
-  const [previewHoldsOffer, setPreviewHoldsOffer] = useState(false);
+  // Until its card is drawn it holds the offer, as it does while it loads.
+  const [previewHoldsOffer, setPreviewHoldsOffer] = useState(true);
   const [previewShowsReading, setPreviewShowsReading] = useState(false);
   const [coverIntroHeight, setCoverIntroHeight] = useState<number | null>(null);
   const viewportHeight = coverViewport.height;
@@ -828,9 +830,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [isPickingImage, setIsPickingImage] = useState(false);
   // A page being written in, or its illustration held open, is not leafed through.
   useJournalPageTurnLock(isEditing || isInteractingWithNote || isIllustrationFullscreen);
-  // A page just turned to takes over from its likeness once it has laid itself out: its
-  // heading measured and its illustration, sized to it, on screen.
-  const pageLaidOut = useJournalPageLaidOut();
   const turnedTo = useJournalPageTurnedTo();
   const pageVisible = useJournalPageVisible();
   const [coverShown, setCoverShown] = useState(false);
@@ -874,6 +873,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     },
   });
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
+  const afterStoryRef = useRef<{ draw: () => void } | null>(null);
   const resumeFromStar = useRef(Number(storyY));
   const leftPageScrollRef = useRef<ScrollViewInstance | null>(null);
   const editingStoryInputRef = useRef<TextInputInstance | null>(null);
@@ -2052,8 +2052,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // Reopening a dream always keeps the plate, including when a picture is missing
   // or fails to load. Capture keeps its live seal until the painting lands.
   const hasCoverPlate = hasIllustratedCover || (!isEditing && !opensOnSavedMoment && !recallRequested);
-  // Only a real painting drifts and waits for image decoding.
-  const { frame: coverFrame, onLayout: onCoverLayout, style: coverDrift } = useFrameParallax(hasIllustratedCover ? coverTravel : 0);
+  // Only a real painting drifts and waits for image decoding. The web keeps it still: it would
+  // move there on the thread that lays out the page.
+  const coverDepth = reducedMotion || Platform.OS === 'web' ? 0 : coverTravel;
+  const coverReach = (windowSize.height + plate.pictureHeight) / 2;
+  const coverDrift = usePageParallax(readingScrollOffset, hasIllustratedCover ? coverDepth : 0, coverReach);
   useEffect(() => {
     if (readingStory === 'waiting') {
       readingRevealScrolledRef.current = false;
@@ -2080,10 +2083,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     });
     return () => cancelAnimationFrame(frame);
   }, [actionDockHeight, interpretationTop, isEditing, readingContentTop, readingScrollOffset, readingStory, reducedMotion, viewportHeight]);
+  // A page just turned to takes over from its likeness once it has laid itself out: its
+  // heading measured and its illustration, sized to it, on screen.
   const pageReady = coverIntroHeight !== null && (!hasIllustratedCover || coverShown);
-  useEffect(() => {
-    if (pageReady) pageLaidOut();
-  }, [pageLaidOut, pageReady]);
   // What names the dream elsewhere: the same object for as long as it is the same dream.
   const dreamId = dream?.id;
   const dreamRemoteId = dream?.remoteId;
@@ -2319,13 +2321,12 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       // The plate takes the place of the running head and the name, above the reading,
       // which stays where the reader has it: on the screen it ends just above the reading.
       const top = readingContentTop - readingScrollOffset.get() - plate.plate + plate.pictureTop;
-      // As the page lays its picture out there, drifted for its place on the screen.
-      const place = (top + plate.pictureHeight / 2 - windowSize.height / 2) / (windowSize.height / 2 + plate.pictureHeight / 2);
-      const drift = reducedMotion ? 0 : -coverTravel * Math.max(-1, Math.min(1, place));
+      // The page scrolls to keep the reading in place, and its picture drifts by as much.
+      const drift = pageDrift(plate.pictureTop - top, coverDepth, coverReach);
       setCoverFlight({ from: { ...centre, size }, to: { top, drift }, landed: false });
     });
-  }, [coverFlight, plate.plate, plate.pictureHeight, plate.pictureTop, coverTravel, insets.top, isEditing, isIllustrationFullscreen, onScreen, readingContentTop,
-    readingScrollOffset, reducedMotion, revealPlate, sideGutters.left, spread, viewportHeight, windowSize.height]);
+  }, [coverFlight, plate.plate, plate.pictureTop, coverDepth, coverReach, insets.top, isEditing, isIllustrationFullscreen, onScreen, readingContentTop,
+    readingScrollOffset, reducedMotion, revealPlate, sideGutters.left, spread, viewportHeight]);
   useEffect(() => {
     if (!sealHoldsArtwork) return;
     const frame = requestAnimationFrame(releaseArtwork);
@@ -3044,8 +3045,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       accessibilityLabel={t('journal.detail.image.expand_accessibility')}
       className="absolute inset-0"
     >
-      <Animated.View ref={coverFrame} onLayout={onCoverLayout} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }, coverDrift]}>
+      <Animated.View pointerEvents="none"
+        style={[{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }, coverDrift]}>
       {/* While the plate fills the screen, it follows the phone's tilt. */}
       <PaintingTilt active={!isEditing && !isIllustrationFullscreen && !(coverFlight && !coverFlight.landed)}
         dominantUntil={spreadOpen ? Number.POSITIVE_INFINITY : coverHeight * 0.35}>
@@ -3069,7 +3070,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         priority={imageConfig.priority}
       />
       </PaintingTilt>
-      </Animated.View>
       </Animated.View>
       {/* On a covered page, show the brush until scrolling brings the seal into view. */}
       {repaintingCover && (!paintingSealSticks || (!spreadOpen && !readingActionVisible)) ? (
@@ -3409,6 +3409,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             headerScrollY.set(nativeEvent.contentOffset.y);
             readingScrollOffset.set(nativeEvent.contentOffset.y);
             updateReadingChrome(nativeEvent.contentOffset.y);
+            afterStoryRef.current?.draw();
             // The web has no end of drag or momentum: a pause in the scrolling stands for it.
             if (sealHoldsArtwork) {
               if (scrollRestRef.current) clearTimeout(scrollRestRef.current);
@@ -3416,7 +3417,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             }
           } : handleReadingScroll}
           // The reader's own scroll ends the place kept through a fold.
-          onScrollBeginDrag={() => { keptPlaceRef.current = null; resumeFromStar.current = 0; }}
+          onScrollBeginDrag={() => { keptPlaceRef.current = null; resumeFromStar.current = 0; afterStoryRef.current?.draw(); }}
           // Scrolled back to a seal still holding its illustration, the reader sees it leave.
           onScrollEndDrag={sealHoldsArtwork ? releaseArtwork : undefined}
           onMomentumScrollEnd={sealHoldsArtwork ? releaseArtwork : undefined}
@@ -3454,6 +3455,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             }}>
             {captureSealFirst ? sealSection : null}
             {storyBlock}
+            <JournalAfterStory ref={afterStoryRef} height={viewportHeight} pageReady={pageReady}
+              atOnce={isEditing || isSavedArrival || readingInFlight
+                || Boolean(storyY || savedParam || recallParam || autoAnalyzeParam || shareParam)}>
             <View><StaleAnalysisBanner visible={isAnalysisStale && !isEditing} /></View>
             {showReading ? (
               <View onLayout={({ nativeEvent }) => { readingZoneTopRef.current = nativeEvent.layout.y; }}>
@@ -3593,6 +3597,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               ) : null}
               <JournalFolio folio={folio} className="mt-8" turns="dream" />
             </View>}
+            </JournalAfterStory>
             </View>
         </ReadingScrollView>
         </View>
