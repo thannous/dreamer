@@ -42,6 +42,13 @@ export async function signInFromToday(page: Page, profile: MockProfile) {
   await page.getByTestId('btn.header.home.settings').click();
   await page.getByTestId('quick-settings.all').click();
   await page.getByTestId('settings-account-open-signin').click();
+  // The sheet takes 300 ms to rise. On a busy machine a click pressed on the way is released
+  // under another button, and signs nobody in.
+  await page.getByTestId('settings-account-sheet').evaluate(async content => {
+    const rising: Animation[] = [];
+    for (let node: Element | null = content; node; node = node.parentElement) rising.push(...node.getAnimations());
+    await Promise.allSettled(rising.map(({ finished }) => finished));
+  });
   await page.getByTestId(`btn.mockProfile.${profile}`).click();
   await expect(page.getByTestId('screen.recording')).toBeVisible();
 }
