@@ -1202,7 +1202,7 @@ const translations: Record<string, string> = {
     'subscription.paywall.button.close': 'Fermer',
     'subscription.paywall.loading': 'Chargement des options…',
     'subscription.paywall.notice.auth': 'Connecte-toi pour activer et synchroniser ton abonnement sur tous tes appareils.',
-    'subscription.paywall.notice.guest': 'Aucun compte requis. Tu pourras en créer un plus tard pour retrouver Plus sur tes autres appareils.',
+    'subscription.paywall.notice.guest': 'Aucun compte requis. Créer un compte plus tard permet de retrouver Plus sur d’autres appareils.',
     'subscription.paywall.empty': 'Aucune offre disponible pour le moment. Réessaie dans un instant.',
     'subscription.paywall.toast.success': 'Noctalia Plus est actif sur ton compte.',
     'subscription.paywall.toast.success_device': 'Noctalia Plus est maintenant actif sur cet appareil.',
