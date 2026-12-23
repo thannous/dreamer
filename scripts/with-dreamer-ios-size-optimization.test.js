@@ -65,14 +65,21 @@ describe('Dreamer native iOS size', () => {
 
   it('limits export changes to Swift names in Release, preserving reflection and diagnostics', () => {
     const debug = { name: 'Debug', buildSettings: { SWIFT_OPTIMIZATION_LEVEL: '"-Onone"' } };
-    const release = { name: 'Release', buildSettings: { DEBUG_INFORMATION_FORMAT: '"dwarf-with-dsym"' } };
-    optimizeReleaseSettings({ debug, release, comment: 'Release' });
+    const release = { name: 'Release', buildSettings: { PRODUCT_NAME: 'Noctalia', DEBUG_INFORMATION_FORMAT: '"dwarf-with-dsym"' } };
+    const widget = { name: 'Release', buildSettings: { PRODUCT_NAME: '"$(TARGET_NAME)"' } };
+    const project = { name: 'Release', buildSettings: {} };
+    optimizeReleaseSettings({ debug, release, widget, project, comment: 'Release' });
+    expect(project.buildSettings.EXTRA_PACKAGER_ARGS).toBeUndefined();
+    expect(widget.buildSettings.EXPO_UNSTABLE_TREE_SHAKING).toBeUndefined();
     expect(debug.buildSettings).toEqual({ SWIFT_OPTIMIZATION_LEVEL: '"-Onone"' });
     expect(release.buildSettings).toMatchObject({
       SWIFT_OPTIMIZATION_LEVEL: '"-Osize"',
       GCC_OPTIMIZATION_LEVEL: 'z',
       LLVM_LTO: 'YES_THIN',
       SWIFT_LTO: 'YES_THIN',
+      EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH: '1',
+      EXPO_UNSTABLE_TREE_SHAKING: '1',
+      EXTRA_PACKAGER_ARGS: '"$(inherited) --minify true"',
       DEBUG_INFORMATION_FORMAT: '"dwarf-with-dsym"',
       ASSETCATALOG_COMPILER_OPTIMIZATION: 'space',
     });

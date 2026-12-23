@@ -70,6 +70,14 @@ function optimizeReleaseSettings(configurations) {
     settings.SWIFT_OPTIMIZATION_LEVEL = '"-Osize"';
     Object.assign(settings, NATIVE_RELEASE_SETTINGS);
     settings.ASSETCATALOG_COMPILER_OPTIMIZATION = 'space';
+    // Keep Expo's graph optimization scoped to Dreamer Release. React Native's
+    // Xcode script normally skips Metro minification when Hermes is enabled.
+    // EXTRA_PACKAGER_ARGS follows that default, before hermesc runs with -O.
+    if (settings.PRODUCT_NAME === 'Noctalia') {
+      settings.EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH = '1';
+      settings.EXPO_UNSTABLE_TREE_SHAKING = '1';
+      settings.EXTRA_PACKAGER_ARGS = '"$(inherited) --minify true"';
+    }
     // Both executables consume Swift pods statically. Their Swift definitions
     // need no dynamic exports. Leave ObjC and coalesced C++ symbols alone.
     settings.UNEXPORTED_SYMBOLS_FILE = '"$(SRCROOT)/../plugins/dreamer-private-swift-symbols.txt"';

@@ -10,6 +10,7 @@
   },
   "include": [
     "scripts/*.posix-native.ts",
+    "shared/**/*.d.ts",
     "**/*.test.ts",
     "**/*.test.tsx",
     "**/__tests__/**/*.ts",
