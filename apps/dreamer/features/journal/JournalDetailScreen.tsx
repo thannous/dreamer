@@ -32,7 +32,7 @@ import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalS
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
 import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import {
-  JournalPageTurner, JournalSpreadLeaf, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
+  JournalPageTurner, JournalSpreadLeaf, useJournalPageReadable, useJournalPageTurnedTo, useJournalPageTurnLock, useJournalPageVisible,
 } from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { returnTabAnswers, returnTabVisibility } from '@/apps/dreamer/features/journal/ui/returnTabVisibility';
@@ -2086,6 +2086,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // A page just turned to takes over from its likeness once it has laid itself out: its
   // heading measured and its illustration, sized to it, on screen.
   const pageReady = coverIntroHeight !== null && (!hasIllustratedCover || coverShown);
+  const pageReadable = useJournalPageReadable();
+  const wordsInPlace = coverIntroHeight !== null;
+  useEffect(() => {
+    if (wordsInPlace) pageReadable();
+  }, [pageReadable, wordsInPlace]);
   // What names the dream elsewhere: the same object for as long as it is the same dream.
   const dreamId = dream?.id;
   const dreamRemoteId = dream?.remoteId;

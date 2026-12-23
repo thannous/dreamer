@@ -319,7 +319,7 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   // A phone's single page: the reading's page is the whole screen.
   JournalSpreadLeaf: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useJournalPageTurnLock: () => {},
-  useJournalPageLaidOut: () => () => {},
+  useJournalPageReadable: () => () => {}, useJournalPageLaidOut: () => () => {},
   useJournalPageOpening: () => false,
   useJournalPageTurnedTo: () => false,
   useJournalPageVisible: () => mockPageVisible,
