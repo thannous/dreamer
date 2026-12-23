@@ -23,10 +23,11 @@ const pending = () => {
 const result = (imageUrl: string) => ({ imageUrl, imageStatus: 'ready', thumbnailStatus: 'missing' });
 const dream = (imageUrl: string) => ({ id: 1, imageUrl }) as DreamAnalysis;
 let userId = 'A';
+let sessionReady = true;
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <AuthContext.Provider value={{ user: { id: userId } } as any}>{children}</AuthContext.Provider>
+  <AuthContext.Provider value={{ user: { id: userId }, sessionReady } as any}>{children}</AuthContext.Provider>
 );
-beforeEach(() => { resolve.mockReset().mockResolvedValue({ imageUrl: '', imageStatus: 'error', thumbnailStatus: 'error' }); userId = 'A'; mockNetwork.isInternetReachable = true; });
+beforeEach(() => { resolve.mockReset().mockResolvedValue({ imageUrl: '', imageStatus: 'error', thumbnailStatus: 'error' }); userId = 'A'; sessionReady = true; mockNetwork.isInternetReachable = true; });
 it('keeps unresolved media empty and ignores the previous account response', async () => {
   const a = pending(); const b = pending();
   resolve.mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise);
@@ -218,6 +219,41 @@ it('stops after two automatic retries and permits an explicit retry', async () =
     resolve.mockResolvedValue(result('https://signed/recovered') as any);
     await act(async () => { state.current.retry(); });
     expect(state.current.imageUrl).toBe('https://signed/recovered');
+    unmount();
+  } finally { jest.useRealTimers(); }
+});
+
+it('asks once more for a painting in error when the session arrives, never for one already shown', async () => {
+  jest.useFakeTimers();
+  try {
+    sessionReady = false;
+    resolve.mockImplementation(async ({ imageUrl }) => {
+      if (imageUrl === 'on-disk') return result('file:///cached/painting') as any;
+      if (imageUrl === 'without-small-copy') return { ...result('file:///cached/original'), thumbnailStatus: 'error' } as any;
+      if (!sessionReady) throw new Error('No session');
+      return result('https://signed/painting') as any;
+    });
+    const requests = (imageUrl: string) => resolve.mock.calls.filter(([input]) => input.imageUrl === imageUrl).length;
+    const { result: state, rerender, unmount } = renderHook(() => ({
+      missing: useDreamMedia(dream('private')), shown: useDreamMedia(dream('on-disk')),
+      original: useDreamMedia(dream('without-small-copy')),
+    }), { wrapper });
+    await act(async () => {});
+    for (const wait of [1000, 3000, 60_000]) await act(async () => { jest.advanceTimersByTime(wait); });
+    expect(state.current.missing.error).toBe(true);
+    expect(requests('private')).toBe(3);
+    const originalRequests = requests('without-small-copy');
+
+    sessionReady = true; rerender();
+    expect(state.current.original.imageUrl).toBe('file:///cached/original');
+    await act(async () => {});
+    expect(state.current.missing).toMatchObject({ imageUrl: 'https://signed/painting', error: false });
+    expect(requests('private')).toBe(4);
+    rerender();
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(requests('private')).toBe(4);
+    expect(requests('on-disk')).toBe(1);
+    expect(requests('without-small-copy')).toBe(originalRequests);
     unmount();
   } finally { jest.useRealTimers(); }
 });

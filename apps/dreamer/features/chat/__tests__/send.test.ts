@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import type { ChatMessage, DreamAnalysis } from '@/apps/dreamer/core/types';
-import { chatTurnAllowance, createDreamChatSend, type DreamChatSendRequest } from '../send';
+import { chatTurnAllowance, createDreamChatSend, withChatTurn, type DreamChatSendRequest } from '../send';
 
 type Ports = Parameters<ReturnType<typeof createDreamChatSend>['send']>[1];
 const deferred = <T,>() => {
@@ -56,6 +56,24 @@ describe('chat message allowance', () => {
     expect(chatTurnAllowance(history, 2, 0, { clientRequestId: 'last' }).remaining).toBe(0);
     expect(chatTurnAllowance(history, 1, 2, { clientRequestId: 'last' }).remaining).toBe(0);
     expect(chatTurnAllowance(history, null, null).remaining).toBe(Number.POSITIVE_INFINITY);
+  });
+});
+
+describe('the turn written into the stored conversation', () => {
+  const said = (id: string, role: ChatMessage['role'] = 'user', isError?: boolean): ChatMessage =>
+    ({ id, role, text: id, ...(isError ? { meta: { isError } } : {}) });
+  const turn = [said('question'), said('reply', 'model')];
+  const elsewhere = [said('tablet'), said('tablet-reply', 'model')];
+
+  it.each([
+    ['keeps what the screen shows, as its greeting, when nothing else was stored', [], [said('greeting', 'model'), ...turn], ['greeting', 'question', 'reply']],
+    ['drops the error a retry replaced', [said('question'), said('error', 'model', true)], turn, ['question', 'reply']],
+    ['adds the turn after an exchange made elsewhere', elsewhere, turn, ['tablet', 'tablet-reply', 'question', 'reply']],
+    ['answers a question already stored', [...elsewhere, said('question'), said('later')], turn, ['tablet', 'tablet-reply', 'question', 'reply', 'later']],
+    ['replaces a stored error with the reply', [...elsewhere, said('question'), said('error', 'model', true)], turn, ['tablet', 'tablet-reply', 'question', 'reply']],
+    ['changes nothing when the reply is already stored', [...elsewhere, said('question'), said('stored-reply', 'model')], turn, ['tablet', 'tablet-reply', 'question', 'stored-reply']],
+  ])('%s', (_case: string, stored: ChatMessage[], shown: ChatMessage[], expected: string[]) => {
+    expect(withChatTurn(stored, shown).map((message) => message.id)).toEqual(expected);
   });
 });
 

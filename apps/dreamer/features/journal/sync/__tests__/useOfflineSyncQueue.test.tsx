@@ -27,6 +27,9 @@ jest.mock('@/shared/auth/AuthContext', () => ({
   }),
 }));
 
+const mockGetAccessToken = jest.fn();
+jest.mock('@/shared/auth/auth', () => ({ getAccessToken: () => mockGetAccessToken() }));
+
 // Mock storageService
 const mockSavePendingMutations = jest.fn(
   async (_mutations: DreamMutation[], _scope?: string | null): Promise<void> => undefined
@@ -97,6 +100,7 @@ describe('useOfflineSyncQueue', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUser.current = { id: 'user-123' };
+    mockGetAccessToken.mockResolvedValue('token');
     mockGetNetworkState.mockResolvedValue({ isConnected: true, isInternetReachable: true });
   });
 
@@ -1134,6 +1138,37 @@ describe('useOfflineSyncQueue', () => {
       });
 
       expect(mockDeleteDream).toHaveBeenCalledWith(1001);
+    });
+  });
+
+  describe('when the token of the account cannot be renewed yet', () => {
+    it('keeps every change as it is, then sends them all once the token is there', async () => {
+      const dream = buildDream({ id: 1 });
+      const mutations = [
+        { ...legacyMutation({ id: 'mut-1', type: 'create', dream, createdAt: 1 }), status: 'failed' as const, retryCount: 2 },
+        legacyMutation({ id: 'mut-2', type: 'create', dream: buildDream({ id: 2 }), createdAt: 2 }),
+      ];
+      mockCreateDream.mockImplementation(async (sent: DreamAnalysis) => ({ ...sent, remoteId: 1001 }));
+      mockGetAccessToken.mockRejectedValue(new Error('Network request failed'));
+      const { result, rerender } = renderHook(() => useOfflineSyncQueue(defaultOptions));
+      act(() => result.current.setPendingMutations(mutations));
+
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        await act(async () => { await result.current.syncPendingMutations({ refreshNetworkState: true }); });
+      }
+      expect(mockCreateDream).not.toHaveBeenCalled();
+      expect(mockSavePendingMutations).not.toHaveBeenCalled();
+      expect(result.current.pendingMutationsRef.current).toEqual([
+        expect.objectContaining({ id: 'mut-1', status: 'failed', retryCount: 2 }),
+        expect.objectContaining({ id: 'mut-2', status: 'pending', retryCount: 0 }),
+      ]);
+
+      // The renewed token publishes the account again: that alone starts the replay.
+      mockGetAccessToken.mockResolvedValue('token');
+      mockUser.current = { id: 'user-123' };
+      rerender();
+      await waitFor(() => expect(result.current.pendingMutationsRef.current).toEqual([]));
+      expect(mockCreateDream).toHaveBeenCalledTimes(2);
     });
   });
 

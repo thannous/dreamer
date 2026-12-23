@@ -1,10 +1,10 @@
 /** Durable Journal replay engine. No React, native storage or network imports. */
-import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, recoverIncompleteAck } from './queueTransitions';
+import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, followAcceptedChanges, hasWaitingCreation, moveConflictedEdits, recoverIncompleteAck } from './queueTransitions';
 import { type DreamTarget, matchesDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from '../storage/storageRead';
 import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import type { SyncMutationResult } from './contracts';
-import { type DreamListUpdater, generateMutationId, getMutationDreamTarget, getMutationRemoteId, upsertDream, generateUUID } from '@/apps/dreamer/core/dream/utils';
+import { type DreamListUpdater, generateMutationId, getMutationDreamTarget, getMutationRemoteId, resolveDreamListUpdater, upsertDream, generateUUID } from '@/apps/dreamer/core/dream/utils';
 import type { recordSyncReplayMetrics as recordMetrics, reportSyncQueueMetrics as reportMetrics } from './observability';
 
 export type JournalSyncOptions = {
@@ -25,6 +25,8 @@ export type JournalSyncDependencies = {
   updateDreamInSupabase: (dream: DreamAnalysis) => Promise<DreamAnalysis>;
   deleteDreamFromSupabase: (remoteId: number) => Promise<void>;
   syncDreamMutationsInSupabase?: (mutations: DreamMutation[], userId: string, options?: { keepLocalImageOnUploadFailure?: boolean }) => Promise<SyncMutationResult[]>;
+  /** False while the token of the signed-in account cannot be renewed. */
+  canSendForAccount?: () => Promise<boolean>;
   reportSyncQueueMetrics: typeof reportMetrics;
   recordSyncReplayMetrics: typeof recordMetrics;
   logger: {
@@ -39,11 +41,17 @@ export function matchesInitialJournalScope({ initialMutations = [], initialMutat
     initialMutations.every((mutation) => !userScope || !mutation.userScope || mutation.userScope === userScope);
 }
 
+/** Per run: a chat turn changes the server row when it starts and again when it ends. */
+const MAX_EDIT_MOVES = 2;
+
+/** The base of an edit made from no row of the server: never the current one, so it cannot replace it unseen. */
+const NO_REVISION = 'none';
+
 const cell = <T>(current: T): { current: T } => ({ current });
 
 export function createJournalSyncEngine(dependencies: JournalSyncDependencies, initialOptions: JournalSyncOptions) {
   const { savePendingDreamMutations, createDreamInSupabase, updateDreamInSupabase,
-    deleteDreamFromSupabase, syncDreamMutationsInSupabase, reportSyncQueueMetrics,
+    deleteDreamFromSupabase, syncDreamMutationsInSupabase, canSendForAccount, reportSyncQueueMetrics,
     recordSyncReplayMetrics, logger } = dependencies;
   const { userScope, initialMutations = [] } = initialOptions;
   const initialSnapshotMatchesScope = matchesInitialJournalScope(initialOptions);
@@ -184,7 +192,10 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
 
     const queueOfflineOperation = async (mutation: DreamMutation, updater: DreamListUpdater, persistRemoteDreams: JournalSyncOptions['persistRemoteDreams']) => {
       await appendPendingMutation(normalizeMutation(mutation, userScope));
-      await persistRemoteDreams(updater);
+      // While this edit was being stored, the answer to an earlier one may have moved it onto a newer server row.
+      const queued = pendingMutationsRef.current.find((entry) => entry.id === mutation.id);
+      const moved = queued?.baseRevision !== mutation.baseRevision ? queued?.payload.dream : undefined;
+      await persistRemoteDreams(moved ? (prev) => upsertDream(resolveDreamListUpdater(updater, prev), moved) : updater);
     };
 
     const clearQueuedMutationsForDream = async (dreamId: DreamTarget): Promise<boolean> => {
@@ -271,13 +282,19 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
     user: { id: string } | null | undefined,
     persistence = bindPersistence({ canUseRemoteSync, userScope })) => {
     const { persistPendingMutations } = persistence;
-    const syncPendingMutations = async function replayPendingMutations(target?: DreamTarget): Promise<void> {
+    const replayPendingMutations = async (target: DreamTarget | undefined, movesLeft: number): Promise<void> => {
       if (!pendingMutationsRef.current.length && !flights.size) return;
       const deferredReason = !canUseRemoteSync || !user ? 'session_unavailable'
         : !hasNetwork ? 'offline_snapshot'
           : activeUserScopeRef.current !== userScope ? 'account_changed' : null;
       if (deferredReason || !user) {
         logger.warn('Journal sync deferred', { reason: deferredReason, pendingCount: pendingMutationsRef.current.length });
+        return;
+      }
+      // Ask before anything is marked as sent: waiting for the token is not a failed attempt,
+      // and must not use up the tries after which a dream leaves without its picture.
+      if (canSendForAccount && !await canSendForAccount()) {
+        logger.warn('Journal sync deferred', { reason: 'session_unavailable', pendingCount: pendingMutationsRef.current.length });
         return;
       }
 
@@ -316,7 +333,8 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
         sent: DreamMutation,
         state: 'failed' | 'conflict',
         message: string,
-        remoteDream?: DreamAnalysis
+        remoteDream?: DreamAnalysis,
+        acceptedIds?: ReadonlySet<string>
       ): DreamAnalysis[] => {
         const queue = pendingMutationsRef.current;
         const sentIndex = queue.findIndex(entry => entry.id === sent.id);
@@ -324,13 +342,16 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
         // Rehydration or an edit can place newer durable content behind an
         // in-flight create/update. Its failure only changes sync metadata;
         // it must not restore the earlier payload over that newer intent.
-        const latest = queue.slice(sentIndex).filter(entry =>
-          matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(sent))).at(-1) ?? sent;
+        const isOfDream = (entry: DreamMutation) =>
+          matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(sent));
+        const latest = queue.slice(sentIndex).filter(isOfDream).at(-1) ?? sent;
         if (latest.operation === 'delete' && latest.id !== sent.id) return list;
-        return applyFailedMutation(list, latest, state, message, remoteDream);
+        return applyFailedMutation(list, latest, state, message, remoteDream,
+          queue.filter(entry => isOfDream(entry) && !acceptedIds?.has(entry.id)));
       };
 
       let resolvedDependencies = false;
+      let movedDreams: DreamTarget[] = [];
       const syncPromise = (async () => {
         const startedAt = Date.now();
         const sendingIds = new Set(eligibleMutations.map((mutation) => mutation.id));
@@ -355,7 +376,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
           eligibleMutations.forEach(mutation => preparingCreatesRef.current.delete(mutation.id));
           networkStarted = true;
           const canUseBatchSync = userScope && typeof syncDreamMutationsInSupabase === 'function';
-          const results = canUseBatchSync
+          const received = canUseBatchSync
             // A thrown upload keeps these mutations queued with their retry count,
             // so a picture Storage could not take is tried again, then let go.
             ? await syncDreamMutationsInSupabase(eligibleMutations, user.id, { keepLocalImageOnUploadFailure: true })
@@ -469,6 +490,20 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
             return;
           }
 
+          // Queue and journal move in the same step: an edit made from here on starts from the
+          // server's row, never from the copy it replaces.
+          let foundIds = false;
+          const followAccepted = () => {
+            const queue = pendingMutationsRef.current;
+            const followed = followAcceptedChanges(queue, eligibleMutations, received);
+            foundIds ||= followed.some((mutation, index) => getMutationRemoteId(mutation) !== getMutationRemoteId(queue[index]));
+            return followed;
+          };
+          const followed = followAccepted();
+          const movedEdits = new Map((movesLeft > 0 ? moveConflictedEdits(followed, received) : [])
+            .map((mutation) => [mutation.id, mutation]));
+          pendingMutationsRef.current = followed.map((mutation) => movedEdits.get(mutation.id) ?? mutation);
+          const results = received.filter((result) => !movedEdits.has(result.mutationId));
           const resultsById = new Map(results.map((result) => [result.mutationId, result]));
           const recoveryReceiptIds = new Map(results.filter(result => result.incompleteAck)
             .map(result => [result.mutationId, generateUUID()]));
@@ -481,28 +516,11 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                 (later.operation === 'delete' || later.payload.dream?.personalNotes !== undefined) &&
                 matchesDreamTarget(getMutationDreamTarget(mutation), getMutationDreamTarget(later));
             })).map(mutation => mutation.id));
-          const buildNextQueue = () => pendingMutationsRef.current
+          // A change queued while the journal was being written has not learned from the answers yet.
+          const buildNextQueue = () => followAccepted()
             .map((mutation) => {
               const result = resultsById.get(mutation.id);
-              if (!result) {
-                const receipt = results.find((entry) => (entry.status === 'ack' || entry.incompleteAck) &&
-                  (entry.remoteId ?? entry.incompleteAck?.remoteId) != null &&
-                  eligibleMutations.some((sent) => sent.id === entry.mutationId &&
-                    sent.operation === 'create' && matchesDreamTarget(getMutationDreamTarget(sent), getMutationDreamTarget(mutation))));
-                if (!receipt || getMutationRemoteId(mutation) != null) return mutation;
-                resolvedDependencies = true;
-                const remoteId = receipt.remoteId ?? receipt.incompleteAck?.remoteId;
-                const revisionId = receipt.dream?.revisionId ?? receipt.incompleteAck?.revisionId;
-                return {
-                  ...mutation,
-                  baseRevision: revisionId,
-                  payload: {
-                    ...mutation.payload,
-                    remoteId,
-                    ...(mutation.payload.dream ? { dream: { ...mutation.payload.dream, remoteId, revisionId } } : {}),
-                  },
-                };
-              }
+              if (!result) return mutation;
 
               if (result.status === 'ack' || supersededIncompleteIds.has(mutation.id)) {
                 return markMutationState(mutation, 'acked', { lastError: undefined });
@@ -521,6 +539,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
             })
             .filter((mutation) => mutation.status !== 'acked');
 
+          const acceptedIds = new Set(results.filter((result) => result.status === 'ack').map((result) => result.mutationId));
           await persistRemoteDreams((prev) => {
             let nextDreams = prev;
             results.forEach((result) => {
@@ -536,11 +555,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                   matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(mutation))).at(-1);
                 if (laterMutation?.operation === 'delete') return;
                 if (laterMutation?.payload.dream && result.remoteId != null) {
-                  nextDreams = upsertDream(nextDreams, {
-                    ...laterMutation.payload.dream,
-                    remoteId: result.remoteId,
-                    revisionId: result.dream?.revisionId,
-                  });
+                  nextDreams = upsertDream(nextDreams, { ...laterMutation.payload.dream, remoteId: result.remoteId });
                 } else {
                   nextDreams = applyAckedMutation(nextDreams, mutation, result);
                 }
@@ -553,7 +568,8 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                   mutation,
                   'conflict',
                   result.error ?? 'Conflict detected during sync',
-                  result.dream
+                  result.dream,
+                  acceptedIds
                 );
                 return;
               }
@@ -564,10 +580,7 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                 const laterMutation = pendingMutationsRef.current.slice(currentIndex + 1).filter((entry) =>
                   matchesDreamTarget(getMutationDreamTarget(entry), getMutationDreamTarget(mutation))).at(-1);
                 if (laterMutation?.operation === 'delete') return;
-                if (laterMutation?.payload.dream) {
-                  failedMutation = { ...laterMutation, payload: { ...laterMutation.payload,
-                    dream: { ...laterMutation.payload.dream, ...result.incompleteAck } } };
-                }
+                if (laterMutation?.payload.dream) failedMutation = laterMutation;
               }
               // An incomplete receipt carries recovered server identity not yet
               // present in the queue. Preserve it; ordinary failures use the
@@ -580,13 +593,20 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
                 result.error ?? 'Failed to sync mutation'
               );
             });
+            movedEdits.forEach(({ payload }) => {
+              if (payload.dream) nextDreams = upsertDream(nextDreams, payload.dream);
+            });
             return nextDreams;
           });
 
           const nextQueue = buildNextQueue();
+          resolvedDependencies = foundIds;
           await persistPendingMutations(nextQueue);
+          movedDreams = [...new Map([...movedEdits.values()].map(getMutationDreamTarget)
+            .map((dream) => [getDreamIdentityKey(dream), dream])).values()];
           recordSyncReplayMetrics({
-            attemptedCount: eligibleMutations.length,
+            // An edit that moved is counted with the answer to its new request.
+            attemptedCount: eligibleMutations.length - (received.length - results.length),
             ackCount: results.filter((result) => result.status === 'ack').length,
             failedCount: results.filter((result) => result.status === 'failed').length,
             conflictCount: results.filter((result) => result.status === 'conflict').length,
@@ -650,10 +670,12 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
       flight.promise = syncPromise;
       flights.add(flight);
       await syncPromise;
-      if (resolvedDependencies && mountedRef.current && activeUserScopeRef.current === userScope) {
-        await replayPendingMutations(target);
+      for (const next of resolvedDependencies ? [target] : movedDreams) {
+        if (!mountedRef.current || activeUserScopeRef.current !== userScope) return;
+        await replayPendingMutations(next, movedDreams.length ? movesLeft - 1 : movesLeft);
       }
     };
+    const syncPendingMutations = (target?: DreamTarget) => replayPendingMutations(target, MAX_EDIT_MOVES);
 
     const subscribeSnapshot = (remoteSnapshot: JournalSyncOptions['remoteSnapshot'], initialSnapshotMatchesScope: boolean) => {
       const resolveDependencies = () => {
@@ -666,16 +688,21 @@ export function createJournalSyncEngine(dependencies: JournalSyncDependencies, i
           const clientId = tombstone.clientRequestId ?? `dream-${tombstone.id}`;
           const remote = remoteSnapshot.dreams.find((dream) => dream.clientRequestId === clientId);
           if (remote?.remoteId == null) return mutation;
+          // The creation's own answer gives the revision this edit was made from. The row read here can
+          // already hold an exchange the edit does not know, and would lose it.
+          if (mutation.operation === 'update' && hasWaitingCreation(pendingMutationsRef.current, getMutationDreamTarget(mutation))) return mutation;
           changed = true;
+          // Nor was it made from the row read here, when no creation waits: refused, it moves onto it.
+          const revisionId = mutation.operation === 'update' ? NO_REVISION : remote.revisionId;
           return {
             ...mutation,
             status: 'pending' as const,
             lastError: undefined,
-            baseRevision: remote.revisionId,
+            baseRevision: revisionId,
             payload: {
               ...mutation.payload,
               remoteId: remote.remoteId,
-              ...(mutation.payload.dream ? { dream: { ...mutation.payload.dream, remoteId: remote.remoteId, revisionId: remote.revisionId } } : {}),
+              ...(mutation.payload.dream ? { dream: { ...mutation.payload.dream, remoteId: remote.remoteId, revisionId } } : {}),
             },
           };
         });

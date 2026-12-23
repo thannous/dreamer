@@ -17,7 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { useAuth } from '@/shared/auth/AuthContext';
 import { getAccessToken } from '@/shared/auth/auth';
-import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
+import { getDreamIdentityKey, matchesDreamTarget, resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError, GuestDreamConflictError } from './storage/storageRead';
 import { IncompleteJournalAckError } from './remote/errors';
 import type { JournalCursor } from './remote/readContracts';
@@ -28,6 +28,8 @@ import {
   applyPendingMutations,
   areDreamsEqualForLocalState,
   getDreamSyncState,
+  getMutationDreamTarget,
+  getMutationRemoteId,
   isConflictError,
   type DreamListUpdater,
   normalizeDreamList,
@@ -475,7 +477,7 @@ export function useDreamPersistence({
 
       for (let attempt = 0; attempt <= retries; attempt += 1) {
         if (options?.isCurrent && !options.isCurrent()) return false;
-        const token = await getAccessToken();
+        const token = await getAccessToken().catch(() => null);
         if (options?.isCurrent && !options.isCurrent()) return false;
         if (token) return true;
         if (attempt < retries) {
@@ -1261,7 +1263,11 @@ export function useDreamPersistence({
             const mergeAfterWrites = async () => {
               await scope.tail;
               if (!isCurrent() || scope.failed) return;
-              const latestPending = await getPendingDreamMutations(userScope);
+              // The answer to a creation is saved in the journal first, then in the queue: a change
+              // still without its id there, while its dream has it here, is already in the journal.
+              const latestPending = (await getPendingDreamMutations(userScope)).filter((mutation) =>
+                getMutationRemoteId(mutation) != null ||
+                resolveDreamTarget(dreamsRef.current, getMutationDreamTarget(mutation))?.remoteId == null);
               if (!isCurrent() || scope.failed) return;
               const merged = normalizeDreamList(applyPendingMutations(
                 mergeDreamSnapshot(baseline ?? [], dreamsRef.current, sortedRemote), latestPending

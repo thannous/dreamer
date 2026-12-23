@@ -1,6 +1,7 @@
 import { QUOTAS, type UserTier } from '@/apps/dreamer/features/quota/limits';
 import { getDreamAnalysisState, getUserChatMessageCount } from '@/apps/dreamer/features/journal/usage';
 import { getMonthlyQuotaPeriod } from '@/apps/dreamer/features/quota/reset';
+import { getAccessToken } from '@/shared/auth/auth';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { supabase } from '@/shared/network/supabase';
 import type { QuotaStatus } from '@/apps/dreamer/core/types';
@@ -218,6 +219,15 @@ export class SupabaseQuotaProvider implements QuotaProvider {
     });
   }
 
+  /**
+   * Rejects while the token of the account cannot be renewed. The older reads would all fail
+   * then, and their fallback would tell the person that a limit is reached. The snapshot does
+   * not need it: without an answer it throws by itself, within its own time limit.
+   */
+  private async requireAccountToken(): Promise<void> {
+    await getAccessToken();
+  }
+
   // If a count fails, a metered tier must not gain additional actions.
   private getMonthlyErrorFallback(tier: UserTier, quotaType: 'analysis' | 'exploration'): number {
     return QUOTAS[tier][quotaType] ?? 0;
@@ -427,6 +437,7 @@ export class SupabaseQuotaProvider implements QuotaProvider {
       if (snapshot) return snapshot.canAnalyze;
     }
 
+    await this.requireAccountToken();
     const limits = await this.getMonthlyLimitsFromDb(tier);
 
     if (limits.analysis === null) return true;
@@ -442,6 +453,7 @@ export class SupabaseQuotaProvider implements QuotaProvider {
 
   async canExploreDream(target: QuotaDreamTarget | undefined, user: User | null, tier: UserTier = 'free'): Promise<boolean> {
     if (!user) return false;
+    await this.requireAccountToken();
 
     const limits = await this.getMonthlyLimitsFromDb(tier);
 
@@ -515,6 +527,7 @@ export class SupabaseQuotaProvider implements QuotaProvider {
 
     const snapshot = await this.getAuthenticatedQuotaSnapshot(user, target);
     if (snapshot) return snapshot;
+    await this.requireAccountToken();
 
     const messagesUsed = target ? await this.getUsedMessagesCount(target, user) : 0;
 

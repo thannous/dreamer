@@ -287,32 +287,29 @@ async function fetchJSONOnce<T = unknown>(url: string, options: HttpOptions = {}
       console.warn('[HTTP] Skipping Supabase auth headers for insecure URL; use HTTPS in non-local environments.');
     }
 
-    // Attach Supabase access token if present and not explicitly overridden
-    try {
-      if (canAttachSupabaseAuth && !headers.Authorization) {
-        const token = await getAccessToken();
-        if (token) headers.Authorization = `Bearer ${token}`;
-      }
-      // Fallback to anon/legacy function key so public Supabase functions work for guests.
-      // Do not synthesize Authorization for Supabase Auth/REST URLs: anon JWTs do not
-      // identify a user and can trigger "missing sub claim" failures on /auth/v1/user.
-      if (canAttachSupabaseAuth) {
-        const anonKey = isFunctionRequest ? getSupabaseFunctionJwt() : getSupabaseAnonKey();
-        if (anonKey) {
-          // Edge Functions expect an Authorization header even for guests.
-          if (!headers.Authorization && isFunctionRequest) {
-            headers.Authorization = `Bearer ${anonKey}`;
-            if (__DEV__ && isFunctionRequest && !isLikelyJWT(anonKey)) {
-              console.warn(
-                '[HTTP] Supabase functions are using a publishable key; set EXPO_PUBLIC_SUPABASE_FUNCTION_JWT to the legacy anon JWT to avoid 401 errors.'
-              );
-            }
+    // Attach Supabase access token if present and not explicitly overridden. This rejects while
+    // the token of a signed-in account cannot be renewed: its request never leaves without it.
+    if (canAttachSupabaseAuth && !headers.Authorization) {
+      const token = await getAccessToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+    }
+    // Fallback to anon/legacy function key so public Supabase functions work for guests.
+    // Do not synthesize Authorization for Supabase Auth/REST URLs: anon JWTs do not
+    // identify a user and can trigger "missing sub claim" failures on /auth/v1/user.
+    if (canAttachSupabaseAuth) {
+      const anonKey = isFunctionRequest ? getSupabaseFunctionJwt() : getSupabaseAnonKey();
+      if (anonKey) {
+        // Edge Functions expect an Authorization header even for guests.
+        if (!headers.Authorization && isFunctionRequest) {
+          headers.Authorization = `Bearer ${anonKey}`;
+          if (__DEV__ && isFunctionRequest && !isLikelyJWT(anonKey)) {
+            console.warn(
+              '[HTTP] Supabase functions are using a publishable key; set EXPO_PUBLIC_SUPABASE_FUNCTION_JWT to the legacy anon JWT to avoid 401 errors.'
+            );
           }
-          if (!headers.apikey) headers.apikey = anonKey;
         }
+        if (!headers.apikey) headers.apikey = anonKey;
       }
-    } catch {
-      // ignore token retrieval errors; proceed without auth
     }
 
     try {

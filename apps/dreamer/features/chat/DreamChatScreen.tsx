@@ -531,7 +531,8 @@ function DreamChatContent() {
           }
         }
         quotaService.invalidate(user);
-        if (result.synced && isMountedRef.current) router.setParams(getDreamRouteParams(result.dream));
+        // The server gives the dream another id: a changed one would open the conversation again.
+        if (result.synced && isMountedRef.current) router.setParams(getDreamRouteParams({ ...result.dream, id: dreamId }));
       }, {
         catch: (error) => {
           if (!isMountedRef.current) return;

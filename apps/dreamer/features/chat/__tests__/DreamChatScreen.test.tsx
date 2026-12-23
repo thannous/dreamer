@@ -211,9 +211,10 @@ describe('DreamChatScreen', () => {
   });
 
   it('stays the same conversation when its first reply also syncs the dream', async () => {
-    mockRoute = { id: '1' };
+    mockRoute = { id: '1', clientRequestId: 'capture-1' };
     mockDream = { ...mockDream, remoteId: undefined };
-    mockSyncDream.mockImplementation(async (dream: DreamAnalysis) => ({ ...dream, remoteId: 11 }));
+    // The server's row has an id of its own: the date it was created there.
+    mockSyncDream.mockImplementation(async (dream: DreamAnalysis) => ({ ...dream, id: 1_000, remoteId: 11 }));
     mockRouter.setParams.mockImplementation((params: object) => { mockRoute = { ...mockRoute, ...params }; });
     const view = render(<DreamChatScreen />);
 
