@@ -99,10 +99,13 @@ function auditDocsShell(docsDir = DOCS_DIR) {
           if (!/^[a-z0-9][a-z0-9_-]*-$/i.test(view.match) || !filenames.some((filename) => filename.startsWith(view.match))) {
             pageErrors.push(`invalid relief filename prefix on ${name}`);
           }
-          maps.push(view.depth, view.back);
+          // A framing whose depth uncovers nothing has no hidden background; the exact pages all have one.
+          maps.push(view.depth, ...(view.back || page.exact ? [view.back] : []), ...(view.mask ? [view.mask] : []));
+          // A matter without its mask would move the whole painting.
+          if (view.zones?.length && !view.mask) pageErrors.push(`relief matter without a mask on ${name}`);
         }
         for (const map of maps) {
-          const served = /^\/js\/symbol-relief\/maps\/[a-z0-9-]+\.(?:png|webp)\?v=[a-f0-9]{12}$/.test(map);
+          const served = /^\/js\/symbol-relief\/maps\/[a-z0-9-]+\.(?:png|webp|avif)\?v=[a-f0-9]{12}$/.test(map);
           if (!served || !fs.existsSync(path.join(docsDir, map.split('?')[0]))) pageErrors.push(`missing relief map ${map}`);
         }
       } catch {

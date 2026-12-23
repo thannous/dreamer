@@ -6,6 +6,9 @@
 - `content/`: editable source content for managed pages and blog articles.
 - `locales/`: shared UI strings for navigation, footer, and legal labels.
 - `static/`: build-owned static files copied into `docs/`.
+- `symbol-relief/`: sources of the WebGL engine that gives the symbol paintings
+  depth and moving matter. See its
+  [bench and settings](../tools/prototypes/symbol-relief/README.md).
 - `vendor/`: third-party files read by the build only, never published. The
   Lucide icons stay at 0.562.0: `scripts/lib/lucide-inline.js` writes them into
   the pages, and a later version redraws several of them.

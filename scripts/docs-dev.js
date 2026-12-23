@@ -76,6 +76,9 @@ function isWatchableDocsPath(filePath, rootDir = ROOT_DIR) {
   // Windows also reports the js container when the experience bundle changes.
   // Its files have their own watchers; this metadata event would rebuild forever.
   if (relativePath === 'docs-src/static/js') return false;
+  // The relief engine lives in a folder named after its content, replaced when it changes. The depth
+  // maps beside it are sources.
+  if (/^docs-src\/static\/js\/symbol-relief(?:\/[a-f0-9]{12}(?:\/|$)|$)/.test(relativePath)) return false;
 
   // Build outputs living under watched roots: docs:build rewrites them on
   // every run, so watching them would make each build queue the next one

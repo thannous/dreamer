@@ -66,6 +66,7 @@
     "validate-seo": "node ./scripts/validate-i18n-seo.js",
     "docs:build": "node ./scripts/docs-build.js",
     "docs:build:experience": "node ./scripts/build-experience.js",
+    "docs:build:relief": "node ./scripts/build-symbol-relief.js",
     "docs:dev": "node ./scripts/docs-dev.js",
     "docs:check": "node ./scripts/docs-check.js",
     "docs:build-impact": "node ./scripts/check-pages-build-impact.js",

@@ -288,6 +288,8 @@ async function main() {
   // Bundles docs-src/experience into docs-src/static/js/experience so the
   // output is covered by the asset version hash computed just after.
   runNodeScript(path.join('scripts', 'build-experience.js'));
+  // Same for the symbol paintings' relief engine (docs-src/symbol-relief).
+  runNodeScript(path.join('scripts', 'build-symbol-relief.js'));
 
   const version = resolveBuildVersion();
   cleanManagedOutputs();

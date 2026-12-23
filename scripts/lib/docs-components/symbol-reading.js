@@ -203,8 +203,9 @@ function attributes(name, art) {
 // reader.js mounts these images once the page has loaded, so none competes with the
 // cover. Search engines and visitors without scripts read the copy in <noscript>.
 const deferred = image => `<template>${image}</template><noscript>${image}</noscript>`;
-// Should reader.js fail to load, its own tag mounts them.
-const MOUNT_WITHOUT_READER = "document.querySelectorAll('.mini > noscript, .paysage > noscript').forEach(function(copy){var art=copy.previousElementSibling;copy.remove();art.replaceWith(art.content)})";
+// Should reader.js fail to load, its own tag mounts them. Firefox reports the failure while
+// the page is still being read, before any of these images exists: the mount then waits.
+const MOUNT_WITHOUT_READER = "var mount=function(){document.querySelectorAll('.mini > noscript, .paysage > noscript').forEach(function(copy){var art=copy.previousElementSibling;copy.remove();art.replaceWith(art.content)})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount()";
 function thumbnail(name, art) {
   const image = `<img crossorigin="anonymous" width="80" height="54" loading="lazy" decoding="async" src="${esc(art.thumb ?? art.src)}" alt="">`;
   // An ambient view repeats the cover: without scripts it stays out, as its large copy does.
