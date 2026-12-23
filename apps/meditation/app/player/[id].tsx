@@ -4,17 +4,18 @@ import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { Beat } from '@/components/atmosphere/Beat';
-import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
+import { PracticeCue } from '@/components/session/PracticeCue';
 import { NarrationControl } from '@/components/narration';
 import { MixEditor } from '@/components/studio/MixEditor';
 import { isGuidedSession } from '@/content/narration';
 import { decodeMix, initialMix, isSilentMix, isSoundMix } from '@/lib/soundMix';
 import { PlayerControls } from '@/components/player/PlayerControls';
 import { ProgressScrubber } from '@/components/player/ProgressScrubber';
-import { BackLink, Button, Chip, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Chip, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds';
-import { isFreeTimer, isStory, SESSION_BY_ID } from '@/content/sessions';
+import { isFreeTimer, SESSION_BY_ID } from '@/content/sessions';
 import { Atmosphere, Themes } from '@/constants/theme';
+import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { resolveAccessibleWorld } from '@/constants/worlds';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
@@ -39,7 +40,6 @@ export default function PlayerScreen() {
   const [editing, setEditing] = useState(false);
   const [guided, setGuided] = useState(true);
   const { height, fontScale } = useWindowDimensions();
-  const size = usePortalSize();
   const compact = height < 750 || fontScale > 1.15;
   const { loaded, progress } = useLibrary();
   const { gateForSession, openPaywall } = useSubscription();
@@ -164,7 +164,6 @@ export default function PlayerScreen() {
             <Text variant="h2" className="text-center">
               {t('player.unavailable.title')}
             </Text>
-            <Rule />
             <Text variant="bodySm" className="text-center">
               {t('player.unavailable.subtitle')}
             </Text>
@@ -183,7 +182,7 @@ export default function PlayerScreen() {
 
   return (
     <WorldScene world={world} artwork="trainer" video={session.categorySlug === 'sleep' ? 'sleep' : 'player'}
-      quietGround={guided} scrimStrength={1.18}>
+      painting={guided ? getSessionArtwork(session.id, world.appearance) : undefined} paintingTestID="player.artwork" scrimStrength={1.18}>
         <View testID={TID.Screen.Player} className="flex-1">
           <View className="min-h-12 flex-row flex-wrap items-center justify-between gap-x-4 px-gutter py-2">
             <BackLink
@@ -204,12 +203,7 @@ export default function PlayerScreen() {
           <ScrollView contentContainerClassName="grow justify-end px-gutter pb-4"
             showsVerticalScrollIndicator={false}>
             <View className={`w-full max-w-md grow justify-end self-center ${compact ? 'gap-1' : 'gap-3'}`}>
-              <Beat rank={0} className={guided ? 'grow items-center justify-center gap-3 pt-2' : 'hidden'}>
-                {guided ? (
-                  <PracticePortal session={session} appearance={world.appearance}
-                    size={Math.min(size, compact ? 125 : isStory(session.id) ? 152 : narrated ? 196 : 238)}
-                    testID="player.artwork" />
-                ) : null}
+              <Beat rank={0} className={guided ? 'grow items-center justify-end gap-3 pt-2' : 'hidden'}>
                 {guided && !narrated ? <PracticeCue session={session} testID="player.cue" /> : null}
                 <NarrationControl sessionId={session.id} hidden={!guided} />
               </Beat>

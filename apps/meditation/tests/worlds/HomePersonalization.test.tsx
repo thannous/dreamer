@@ -6,6 +6,11 @@ import { SESSION_BY_ID } from '@/content/sessions';
 
 const mockPress = jest.fn();
 
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('uniwind', () => ({
   ScopedTheme: ({ children }: React.PropsWithChildren<{ theme: string }>) => children,
   Uniwind: { setTheme: jest.fn() },
@@ -52,7 +57,7 @@ describe('daily return personalization', () => {
     );
 
     expect(screen.getAllByText('Bringing the breath down')).toHaveLength(1);
-    expect(screen.getByTestId('profile.return.artwork')).toBeTruthy();
+    expect(screen.getByTestId('profile.return.artwork', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('Listen');
     fireEvent.press(screen.getByTestId('profile.return.cta'));
     expect(mockPress).toHaveBeenCalledTimes(1);

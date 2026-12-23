@@ -242,6 +242,8 @@ export const de: Record<keyof typeof en, string> = {
   "search.placeholder": "Schlaf, 10 Min.…",
   'search.categories': 'Kategorien',
   'search.all': 'Alle Sitzungen',
+  'search.filter.all': 'Alle',
+  'home.discover': 'Entdecken',
   'search.results': '{count} Sitzungen',
   'search.results.one': '1 Sitzung',
   'search.empty.title': 'Nichts unter diesem Wort',

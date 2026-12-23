@@ -239,6 +239,8 @@ export const fr: Record<keyof typeof en, string> = {
   "search.placeholder": "Sommeil, 10 min…",
   "search.categories": "Catégories",
   "search.all": "Toutes les séances",
+  "search.filter.all": "Toutes",
+  "home.discover": "À découvrir",
   "search.results": "{count} séances",
   "search.results.one": "1 séance",
   "search.empty.title": "Rien sous ce mot",

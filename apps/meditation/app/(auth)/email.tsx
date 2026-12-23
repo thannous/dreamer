@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { Button, Text, TextField } from '@/components/ui';
+import { Button, TextField } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 
 export default function EmailScreen() {
@@ -13,39 +13,31 @@ export default function EmailScreen() {
   const canSubmit = email.includes('@') && password.length >= 8;
 
   return (
-    <WorldPage>
-      <View className="flex-1 justify-between px-gutter pb-4 pt-12">
-        <View className="gap-6">
-          <View className="gap-3">
-            <Text variant="h1">{t('auth.email.title')}</Text>
-            </View>
-
-          <View className="gap-4">
-            <TextField
-              label={t('auth.email.field')}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              inputMode="email"
-            />
-            <TextField
-              label={t('auth.email.password')}
-              value={password}
-              onChangeText={setPassword}
-              autoCapitalize="none"
-              autoComplete="current-password"
-              secureTextEntry
-            />
-          </View>
-        </View>
-
-        <View className="gap-3 pb-6">
+    <WorldPage title={t('auth.email.title')} contentClassName="gap-4"
+      scrollProps={{ automaticallyAdjustKeyboardInsets: true, keyboardShouldPersistTaps: 'handled' }}
+      footer={(
+        <View className="gap-3">
           <Button label={t('auth.email.cta')} disabled={!canSubmit} />
           <Button label={t('auth.email.forgot')} variant="ghost" />
         </View>
-      </View>
+      )}>
+      <TextField
+        label={t('auth.email.field')}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        inputMode="email"
+      />
+      <TextField
+        label={t('auth.email.password')}
+        value={password}
+        onChangeText={setPassword}
+        autoCapitalize="none"
+        autoComplete="current-password"
+        secureTextEntry
+      />
     </WorldPage>
   );
 }

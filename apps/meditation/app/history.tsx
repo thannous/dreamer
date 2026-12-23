@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { SessionArtwork } from '@/components/session/SessionArtwork';
-import { ArtworkGlassPanel, BackLink, Button, IconSymbol, Text } from '@/components/ui';
+import { PaintedRow } from '@/components/page';
+import { Button, IconSymbol, Text } from '@/components/ui';
 import { WorldPage } from '@/components/worlds/WorldPage';
 import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { Themes } from '@/constants/theme';
@@ -23,8 +23,6 @@ export default function HistoryScreen() {
   const { language, t } = useTranslation();
   const { world } = useWorld();
   const colors = Themes[world.appearance];
-  const { width, fontScale } = useWindowDimensions();
-  const stacked = width / fontScale < 280;
   const [showCountingRule, setShowCountingRule] = useState(false);
   const { practiceLog, progress } = useLibrary();
   const { session: active, status } = usePlayerState();
@@ -47,96 +45,72 @@ export default function HistoryScreen() {
     />
   ) : null;
 
-  return (
-    <WorldPage>
-      <BackLink label={t('common.back')} className="px-gutter pb-2 pt-2" />
-      <FlatList
-        testID="screen.history"
-        data={entries}
-        keyExtractor={(entry) => String(entry.index)}
-        contentContainerClassName="gap-3 px-gutter pb-8 pt-4"
-        ListHeaderComponent={
-          <View className="gap-4 pb-2">
-            <Text variant={stacked ? 'h2' : 'h1'} accessibilityRole="header"
-              accessibilityLabel={`${entries.length === 1
-                ? t('session.completed.one')
-                : t('session.completed', { count: entries.length })}. ${t('history.title')}`}>
-              {t('history.title')}
-            </Text>
-            {resume && resumeIndex === undefined ? (
-              <ArtworkGlassPanel appearance={world.appearance} contentStyle={{ gap: 12, padding: 16 }}>
-                <Text variant="h3">{t(`session.${resume.session.id}.title` as TranslationKey)}</Text>
-                {resumeAction}
-              </ArtworkGlassPanel>
-            ) : null}
+  const renderItem = ({ item }: { item: (typeof entries)[number] }) => {
+    const session = item.sessionId ? SESSION_BY_ID[item.sessionId] : undefined;
+    const pattern = !session && item.patternId && isBreathingPatternId(item.patternId) ? item.patternId : null;
+    const title = session ? t(`session.${session.id}.title` as TranslationKey)
+      : pattern ? t(`breathe.pattern.${pattern}.name` as TranslationKey) : t('history.practice');
+    const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(item.dateISO);
+    const date = dateParts ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))
+      .toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric' }) : item.dateISO;
+    const seconds = Math.max(0, Math.round(item.seconds));
+    const duration = t('history.duration', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
+    const open = () => {
+      if (session) router.push(`/session/${session.id}`);
+      else if (pattern) router.push(`/breathe/${pattern}`);
+    };
+    const entryRow = (
+      <PaintedRow accessibilityLabel={`${title}. ${date}. ${duration}`}
+        accessibilityHint={session || pattern ? t('history.open') : undefined}
+        accessibilityState={{ disabled: !session && !pattern }} disabled={!session && !pattern}
+        onPress={session || pattern ? open : undefined} testID={`history.entry.${item.index}`}
+        title={title} meta={`${date} · ${duration}`}
+        artwork={session ? getSessionArtwork(session.id, world.appearance) : undefined}
+        leading={pattern ? (
+          <View className="h-[72px] w-20 items-center justify-center">
+            <IconSymbol name="wind" size={28} color={colors.accentText} />
           </View>
-        }
-        ListFooterComponent={(
-          <ArtworkGlassPanel appearance={world.appearance} contentStyle={{ paddingHorizontal: 16 }}>
-            <Pressable
-              className="min-h-12 flex-row items-center gap-3 py-3 active:opacity-70"
-              accessibilityRole="button"
-              accessibilityLabel={t('history.how')}
-              accessibilityState={{ expanded: showCountingRule }}
-              testID="btn.history.counted"
-              onPress={() => setShowCountingRule(shown => !shown)}>
-              <IconSymbol name="info.circle" size={20} color={colors.accentText} />
-              <Text variant="bodySm" tone="default" className="flex-1">{t('history.how')}</Text>
-              <IconSymbol name={showCountingRule ? 'chevron.up' : 'chevron.down'} size={18} color={colors.accentText} />
-            </Pressable>
-            {showCountingRule ? (
-              <Text variant="bodySm" className="pb-4" testID="history.counted">{t('history.counted')}</Text>
-            ) : null}
-          </ArtworkGlassPanel>
-        )}
-        ListEmptyComponent={
-          <ArtworkGlassPanel testID="history.empty" appearance={world.appearance} contentStyle={{ padding: 16 }}>
-            <Text variant="bodySm">{t('history.empty')}</Text>
-          </ArtworkGlassPanel>
-        }
-        renderItem={({ item }) => {
-          const session = item.sessionId ? SESSION_BY_ID[item.sessionId] : undefined;
-          const pattern = !session && item.patternId && isBreathingPatternId(item.patternId) ? item.patternId : null;
-          const title = session ? t(`session.${session.id}.title` as TranslationKey)
-            : pattern ? t(`breathe.pattern.${pattern}.name` as TranslationKey) : t('history.practice');
-          const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(item.dateISO);
-          const date = dateParts ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))
-            .toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric' }) : item.dateISO;
-          const seconds = Math.max(0, Math.round(item.seconds));
-          const duration = t('history.duration', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
-          const open = () => {
-            if (session) router.push(`/session/${session.id}`);
-            else if (pattern) router.push(`/breathe/${pattern}`);
-          };
-          return (
-            <ArtworkGlassPanel appearance={world.appearance} contentStyle={{ padding: 14, gap: 12 }}>
-              <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${date}. ${duration}`}
-                accessibilityHint={session || pattern ? t('history.open') : undefined}
-                accessibilityState={{ disabled: !session && !pattern }} disabled={!session && !pattern}
-                onPress={open} testID={`history.entry.${item.index}`}
-                className={`min-h-12 gap-3 active:opacity-70 ${stacked ? '' : 'flex-row items-center'}`}>
-                {session ? (
-                  <SessionArtwork
-                    accent={session.accent}
-                    source={getSessionArtwork(session.id, world.appearance)}
-                    className={stacked ? 'h-20 w-full' : 'h-14 w-14'}
-                    rounded="md"
-                  />
-                ) : pattern ? (
-                  <View className="h-14 w-14 items-center justify-center rounded-full border border-hairline">
-                    <IconSymbol name="wind" size={24} color={colors.accentText} />
-                  </View>
-                ) : null}
-                <View className={stacked ? 'gap-1' : 'flex-1 gap-1'}>
-                  <Text variant="h3">{title}</Text>
-                  <Text variant="bodySm">{date} · {duration}</Text>
-                </View>
-              </Pressable>
-              {item.index === resumeIndex ? resumeAction : null}
-            </ArtworkGlassPanel>
-          );
-        }}
-      />
+        ) : undefined} />
+    );
+    return item.index === resumeIndex ? <View>{entryRow}<View className="py-3">{resumeAction}</View></View> : entryRow;
+  };
+
+  const countingRule = (
+    <View className="pt-4">
+      <Pressable
+        className="min-h-12 flex-row items-center gap-3 py-3 active:opacity-70"
+        accessibilityRole="button"
+        accessibilityLabel={t('history.how')}
+        accessibilityState={{ expanded: showCountingRule }}
+        testID="btn.history.counted"
+        onPress={() => setShowCountingRule(shown => !shown)}>
+        <IconSymbol name="info.circle" size={20} color={colors.accentText} />
+        <Text variant="bodySm" tone="default" className="flex-1">{t('history.how')}</Text>
+        <IconSymbol name={showCountingRule ? 'chevron.up' : 'chevron.down'} size={18} color={colors.accentText} />
+      </Pressable>
+      {showCountingRule ? (
+        <Text variant="bodySm" className="pb-4" testID="history.counted">{t('history.counted')}</Text>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <WorldPage
+      testID="screen.history"
+      title={t('history.title')}
+      titleLabel={`${entries.length === 1
+        ? t('session.completed.one')
+        : t('session.completed', { count: entries.length })}. ${t('history.title')}`}
+      list={{ data: entries, keyExtractor: (entry) => String(entry.index), renderItem, footer: countingRule }}>
+      {resume && resumeIndex === undefined ? (
+        <View className="gap-3 pb-4">
+          <Text variant="h2" className="text-center">{t(`session.${resume.session.id}.title` as TranslationKey)}</Text>
+          {resumeAction}
+        </View>
+      ) : null}
+      {entries.length === 0 ? (
+        <Text variant="body" tone="muted" className="py-6 text-center" testID="history.empty">{t('history.empty')}</Text>
+      ) : null}
     </WorldPage>
   );
 }

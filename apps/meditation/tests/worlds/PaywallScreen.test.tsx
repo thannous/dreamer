@@ -19,6 +19,11 @@ const mockOffers = [
 const mockEn = en;
 const mockFr = fr;
 
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('expo-video', () => ({
   VideoView: 'VideoView',
   useVideoPlayer: () => ({ play: jest.fn(), pause: jest.fn() }),

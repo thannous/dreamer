@@ -103,10 +103,10 @@ test('Meditation applies the selected free universe theme and restores it after 
   await screen.getByRole('radio', 'Inner dawn', { exact: true, visible: true }).tap();
 
   await expect(worldName).toHaveText('Inner dawn');
-  await expect.poll(worldNameColor).toBe('rgb(56, 45, 53)');
+  await expect.poll(worldNameColor).toBe('rgb(50, 35, 50)');
   await app.restart();
   await expect(worldName).toHaveText('Inner dawn');
-  await expect.poll(worldNameColor).toBe('rgb(56, 45, 53)');
+  await expect.poll(worldNameColor).toBe('rgb(50, 35, 50)');
   await app.screenshot('meditation-inner-dawn-theme');
 });
 

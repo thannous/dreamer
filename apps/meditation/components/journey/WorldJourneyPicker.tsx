@@ -15,7 +15,7 @@ const HIT_SLOP = { left: 6, right: 6 } as const;
 const PRESS_RETENTION = { top: 12, bottom: 12, left: 12, right: 12 } as const;
 /** A soft night halo keeps short copy legible where it crosses a highlight
  * of a dark artwork. Light artworks already carry dark text. */
-export const ARTWORK_TEXT_HALO = {
+const ARTWORK_TEXT_HALO = {
   textShadowColor: NightTheme.background,
   textShadowOffset: { width: 0, height: 0 },
   textShadowRadius: 10,

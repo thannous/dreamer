@@ -5,6 +5,7 @@ import React from 'react';
 import SessionDetail from '@/app/session/[id]';
 import PlayerScreen from '@/app/player/[id]';
 import { SessionCard } from '@/components/session/SessionCard';
+import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { WORLD_BY_ID as mockWorldById, type MeditationWorld, type WorldId } from '@/constants/worlds';
 import { TID } from '@/lib/testIDs';
@@ -62,7 +63,8 @@ jest.mock('@/context/WorldPurchaseContext', () => ({
 }));
 
 jest.mock('@/components/worlds/WorldScene', () => ({
-  WorldScene: ({ world, artwork, children }: React.PropsWithChildren<{
+  WorldScene: ({ world, artwork, painting, children }: React.PropsWithChildren<{
+    painting?: unknown;
     world: MeditationWorld;
     artwork: 'journey' | 'trainer' | 'completion';
   }>) => {
@@ -75,11 +77,36 @@ jest.mock('@/components/worlds/WorldScene', () => ({
         accessibilityLabel: `world:${world.id};artwork:${artwork}`,
         worldId: world.id,
         artwork,
+        painting,
       },
       children
     );
   },
 }));
+
+jest.mock('@/components/page', () => {
+  const React = require('react');
+  const { Text, View } = require('react-native');
+  return {
+    PaintedRow: ({ title, titleTestID, meta, metaTestID, children, ...props }: React.PropsWithChildren<{
+      title: string; titleTestID?: string; meta?: string; metaTestID?: string;
+    }>) => (
+      <View accessible accessibilityRole="button" {...props}>
+        <Text testID={titleTestID}>{title}</Text>
+        <Text testID={metaTestID}>{meta}</Text>
+        {children}
+      </View>
+    ),
+    PaintedPage: ({ world, painting, title, overline, testID, action, footer, children }: React.PropsWithChildren<{
+      world: MeditationWorld; painting?: unknown; title: string; overline?: string; testID?: string;
+      action?: React.ReactNode; footer?: React.ReactNode;
+    }>) => React.createElement(
+      View,
+      { testID: 'world-scene', worldId: world.id, painting },
+      <View testID={testID}><Text>{overline}</Text><Text>{title}</Text>{action}{children}{footer}</View>
+    ),
+  };
+});
 
 jest.mock('@/components/atmosphere/Screen', () => {
   const React = require('react');
@@ -158,7 +185,7 @@ jest.mock('@/components/ui', () => {
     </Pressable>
   );
   const IconSymbol = ({ name }: { name: string }) => <RNText>{name}</RNText>;
-  return { BackLink, Button, Card: UI, Chip, IconSymbol, Rule: UI, Text };
+  return { BackLink, Button, Card: UI, Chip, IconSymbol, RoundButton: Pressable, Rule: UI, Text };
 });
 
 jest.mock('@/hooks/usePressMotion', () => ({
@@ -387,22 +414,23 @@ describe('world continuity from journey into practice', () => {
   });
 
   it.each<WorldId>(['constellation', 'forest', 'dawn'])(
-    'keeps the selected %s world and trainer artwork on session detail',
+    'keeps the selected %s world and shows its painting of the session on session detail',
     (worldId) => {
       mockWorldId = worldId;
       render(<SessionDetail />);
 
       const scene = screen.getByTestId('world-scene');
       expect(scene.props.worldId).toBe(worldId);
-      expect(scene.props.artwork).toBe('trainer');
-      expect(scene.props.accessibilityLabel).toBe(`world:${worldId};artwork:trainer`);
+      expect(scene.props.painting).toBe(
+        getSessionArtwork('sleep-descent', mockWorldById[worldId].appearance)
+      );
       expect(screen.getByTestId(TID.Screen.SessionDetail)).toBeTruthy();
       expect(screen.getByTestId(TID.Button.SessionPlay)).toBeTruthy();
       expect(screen.queryByTestId('generic-session-artwork')).toBeNull();
     }
   );
 
-  it('opens the player from the same world without changing the world scene', () => {
+  it('opens the player from the same world, on the same painting', () => {
     mockWorldId = 'constellation';
     render(<SessionDetail />);
 
@@ -413,6 +441,7 @@ describe('world continuity from journey into practice', () => {
     const scene = screen.getByTestId('world-scene');
     expect(scene.props.worldId).toBe('constellation');
     expect(scene.props.artwork).toBe('trainer');
+    expect(scene.props.painting).toBe(getSessionArtwork('sleep-descent', 'dark'));
     expect(screen.getByTestId(TID.Screen.Player)).toBeTruthy();
     expect(screen.getByTestId(TID.Button.PlayerClose)).toBeTruthy();
     expect(screen.getByTestId(TID.Button.PlayerToggle)).toBeTruthy();

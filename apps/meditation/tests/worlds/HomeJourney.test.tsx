@@ -6,6 +6,7 @@ import { useWindowDimensions } from 'react-native';
 import JourneyScreen from '@/app/journey';
 import HomeTab, { WORLD_INDEX_TOGGLE_TEST_ID } from '@/app/(drawer)/(tabs)/index';
 import { ACTIVE_JOURNEY_CTA_TEST_ID } from '@/components/journey/WorldJourneyPicker';
+import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { LibraryProvider } from '@/context/LibraryContext';
 import { OnboardingProvider } from '@/context/OnboardingContext';
 import { WorldProvider } from '@/context/WorldContext';
@@ -15,6 +16,11 @@ import { INITIAL_LIBRARY, INITIAL_ONBOARDING } from '@/lib/types';
 import { StorageKey } from '@/services/storageService';
 
 // These cases cover the one-time world purchase flow, which v1 keeps off.
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('@/constants/worldSales', () => ({ WORLD_SALES_ENABLED: true }));
 
 const mockPush = jest.fn();
@@ -124,6 +130,10 @@ function renderHome({ openWorldIndex = true }: { openWorldIndex?: boolean } = {}
   if (openWorldIndex) fireEvent.press(screen.getByTestId(WORLD_INDEX_TOGGLE_TEST_ID));
   return view;
 }
+
+/** The painting that opens the home: the practice it offers, not a decor. */
+const homePainting = (view: ReturnType<typeof renderHome>) =>
+  view.root.findAllByProps({ testID: 'home.journey.ritual-artwork.image' })[0].props.source;
 
 describe('immersive home journey', () => {
   it('keeps a personal suggestion outside the three editorial steps without duplicating a chapter', async () => {
@@ -236,7 +246,7 @@ describe('immersive home journey', () => {
 
     expect(screen.getByTestId(TID.Screen.Home)).toBeTruthy();
     expect(screen.getByTestId('home.journey.ritual')).toBeTruthy();
-    expect(view.root.findByProps({ testID: 'world-scene-motion.orbit' })).toBeTruthy();
+    expect(homePainting(view)).toBe(getSessionArtwork('sleep-descent', 'dark'));
 
     const primaryAction = screen.getByRole('button', { name: /^Begin[.]/i });
     expect(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID)).toBe(primaryAction);
@@ -304,10 +314,7 @@ describe('immersive home journey', () => {
 
     const forest = await screen.findByRole('radio', { name: 'Inner forest' });
     expect(screen.getByTestId('home.journey.upcoming.dream-threshold')).toBeTruthy();
-    expect(
-      screen.getByTestId('home.journey.upcoming-glass.dream-threshold')
-    ).toBeTruthy();
-    expect(view.root.findByProps({ testID: 'world-scene-motion.orbit' })).toBeTruthy();
+    expect(homePainting(view)).toBe(getSessionArtwork('sleep-descent', 'dark'));
 
     fireEvent.press(forest);
 
@@ -315,9 +322,8 @@ describe('immersive home journey', () => {
       expect(screen.getByTestId('home.journey.upcoming.anxiety-wave')).toBeTruthy()
     );
     expect(screen.queryByTestId('home.journey.upcoming.dream-threshold')).toBeNull();
-    expect(view.root.findByProps({ testID: 'world-scene-motion.canopy' })).toBeTruthy();
-    expect(screen.getByTestId('home.journey.ritual-artwork', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByTestId('home.journey.upcoming-artwork.anxiety-wave')).toBeTruthy();
+    expect(homePainting(view)).toBe(getSessionArtwork('anxiety-ground', 'dark'));
+    expect(screen.getByTestId('home.journey.upcoming-artwork.anxiety-wave', { includeHiddenElements: true })).toBeTruthy();
 
     fireEvent.press(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID));
     expect(mockPush).toHaveBeenCalledWith('/player/anxiety-ground?worldId=forest&intent=resume');

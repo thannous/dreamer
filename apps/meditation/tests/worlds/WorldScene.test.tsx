@@ -10,6 +10,7 @@ import { VideoBackground } from '@/components/atmosphere/VideoBackground';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { Duration } from '@/constants/motion';
 
+import { Themes } from '@/constants/theme';
 import { WORLD_BY_ID } from '@/constants/worlds';
 
 let mockIsFocused = true;
@@ -200,9 +201,22 @@ describe('WorldScene', () => {
     expect(hiddenVisualLayers.length).toBeGreaterThanOrEqual(3);
   });
 
+  it('opens a guided player on the session painting, over solid paper', () => {
+    const view = render(
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="trainer" painting={42} paintingTestID="player.artwork">
+        <RNText>Constellation</RNText>
+      </WorldScene>
+    );
+    expect(view.root.findAllByProps({ testID: 'player.artwork.image' })[0].props.source).toBe(42);
+    expect(StyleSheet.flatten(
+      view.getByTestId('player.artwork', { includeHiddenElements: true }).props.style
+    ).backgroundColor)
+      .toBe(Themes.dark.background);
+  });
+
   it('mounts the immersive canvas only when a route explicitly opts in', () => {
     const view = render(
-      <WorldScene world={WORLD_BY_ID.constellation} artwork="purchase">
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="journey">
         <RNText>Constellation</RNText>
       </WorldScene>
     );
@@ -210,7 +224,7 @@ describe('WorldScene', () => {
     expect(view.queryByTestId('world-scene-immersive.constellation')).toBeNull();
 
     view.rerender(
-      <WorldScene world={WORLD_BY_ID.constellation} artwork="purchase" immersive>
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="journey" immersive>
         <RNText>Constellation</RNText>
       </WorldScene>
     );

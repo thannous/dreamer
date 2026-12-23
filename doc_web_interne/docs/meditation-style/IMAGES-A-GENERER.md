@@ -1,6 +1,6 @@
 # Meditation dans le style de Dreamer : direction et images à générer
 
-Proposition du 23 décembre 2026, **en attente de l'accord de Thanh**. Rien n'est encore modifié dans l'app.
+Direction du 23 décembre 2026, **validée par Thanh**. Les écrans sont faits avec les images actuelles (`avant-*.jpg` et `apres-*.jpg`, version web). Les 23 images ci-dessous restent à fournir, en commençant par les trois du lot 1.
 
 **23 images à générer, en commençant par 3 images de test.**
 
@@ -30,7 +30,7 @@ Les couleurs de base, les polices et l'échelle de texte sont déjà communes. L
 | Citation | Lora italique sous une petite étoile | Outfit | Comme Dreamer |
 | Illustrations | Paysages peints : lac, lune, montagnes, aube dorée | Anneaux, tissus et décors 3D | Paysages peints |
 | Mouvement | Entrée de 400 ms, peinture qui suit le défilement | Lent, au rythme du souffle | Entrées de Dreamer ; le souffle reste sur la respiration et le lecteur |
-| Ton (français) | « tu » | « vous » | « tu », si Thanh est d'accord |
+| Ton (français) | « tu » | « vous » | « tu » (fait) |
 
 ## Comment fournir les images
 

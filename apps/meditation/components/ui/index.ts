@@ -6,6 +6,8 @@ export { Card } from './Card';
 export { Chip } from './Chip';
 export { Eyebrow } from './Eyebrow';
 export { GlassCard } from './GlassCard';
+export { Ornament } from './Ornament';
+export { RoundButton, RoundFace } from './RoundButton';
 export { Rule } from './Rule';
 export { Sheet } from './Sheet';
 export { Tag } from './Tag';

@@ -236,6 +236,8 @@ export const en = {
   "search.placeholder": "Sleep, 10 min…",
   "search.categories": "Categories",
   "search.all": "Every session",
+  "search.filter.all": "All",
+  "home.discover": "Discover",
   "search.results": "{count} sessions",
   "search.results.one": "1 session",
   "search.empty.title": "Nothing under that word",

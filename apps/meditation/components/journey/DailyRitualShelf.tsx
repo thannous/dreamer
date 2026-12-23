@@ -1,16 +1,12 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ACTIVE_JOURNEY_CTA_TEST_ID } from '@/components/journey/WorldJourneyPicker';
-import { WorldPathProgress } from '@/components/journey/WorldPathProgress';
-import { isGuidedSession } from '@/content/narration';
-import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
-import { IconSymbol, Button, Text } from '@/components/ui';
-import { Themes } from '@/constants/theme';
+import { PracticeCue } from '@/components/session/PracticeCue';
+import { Button, Text } from '@/components/ui';
 import { useCompactLayout } from '@/hooks/useCompactLayout';
 import { formatTime } from '@/lib/audio';
 import { useTranslation } from '@/context/LanguageContext';
-import type { MeditationWorld } from '@/constants/worlds';
 import { formatQuotaResetDate, type Gate, type GateReason } from '@/lib/entitlements';
 import type { MeditationSession, SessionId, SessionProgress } from '@/lib/types';
 import type { TranslationKey } from '@/lib/i18n';
@@ -20,8 +16,6 @@ import { RESUME_MAX_RATIO, RESUME_MIN_RATIO } from '@/lib/types';
 type Props = {
   session: MeditationSession;
   sessionProgress?: SessionProgress;
-  journeyProgress: Record<SessionId, SessionProgress>;
-  world: MeditationWorld;
   onDetails?: () => void;
   isSessionIncluded?: (sessionId: SessionId) => boolean;
   accessGate: Gate;
@@ -32,7 +26,6 @@ type Props = {
   onOpen: () => void;
   onOpenPaywall: (reason: GateReason) => void;
   onOpenAlternative?: () => void;
-  onOpenJourney?: () => void;
 };
 
 function remainingQuotaCopy(
@@ -44,12 +37,20 @@ function remainingQuotaCopy(
   return t('paywall.remaining', { count: remainingPlays });
 }
 
-/** The image tells the listener what they are about to practise. */
+/** « 10 min · Sleep », above the title and in the action's accessible name. */
+export function ritualMeta(
+  session: MeditationSession,
+  t: (key: TranslationKey, values?: Record<string, string | number>) => string
+): string {
+  return `${t('home.journey.minutes', { count: toMinutes(session.durationSec) })} · ${t(
+    `category.${session.categorySlug}.name` as TranslationKey
+  )}`;
+}
+
+/** The page already shows and names the practice; this is its cue and its action. */
 export function DailyRitualShelf({
   session,
   sessionProgress,
-  journeyProgress,
-  world,
   onDetails,
   isSessionIncluded,
   accessGate,
@@ -60,9 +61,7 @@ export function DailyRitualShelf({
   onOpen,
   onOpenPaywall,
   onOpenAlternative,
-  onOpenJourney,
 }: Props) {
-  const size = usePortalSize();
   const compact = useCompactLayout();
   const { t, language } = useTranslation();
   const ratio = sessionProgress ? sessionProgress.positionSec / session.durationSec : 0;
@@ -86,9 +85,7 @@ export function DailyRitualShelf({
     !showsPlus &&
     Number.isFinite(remainingPlays);
   const quotaCopy = quotaRelevant ? remainingQuotaCopy(remainingPlays, t) : null;
-  const meta = `${t('home.journey.minutes', { count: toMinutes(session.durationSec) })} · ${t(
-    `category.${session.categorySlug}.name` as TranslationKey
-  )}`;
+  const meta = ritualMeta(session, t);
 
   const resetLabel = t('paywall.reset', {
     date: formatQuotaResetDate(quotaResetDay, language),
@@ -101,34 +98,24 @@ export function DailyRitualShelf({
         : 'session.play';
   return (
     <View testID="home.journey.ritual" className="w-full max-w-md self-center">
-      <PracticePortal appearance={world.appearance} size={size} session={session}
-        testID="home.journey.ritual-artwork" />
-      <View className={compact ? 'items-center gap-1 pt-2' : 'items-center gap-2 pt-4'}>
-        <Text variant={compact ? 'label' : 'overline'} tone="accent" className="text-center"
-          testID="home.journey.ritual-overline">
-          {meta}
-        </Text>
-        <Text variant={compact ? 'chapter' : 'display'} accessibilityRole="header"
-          className="text-center" testID="home.journey.ritual-title">
-          {title}
-        </Text>
+      <View className="items-center gap-2">
         <PracticeCue session={session} testID="home.journey.cue" />
-        <Text variant="bodySm" className="text-center">
-          {canResume && sessionProgress
-            ? t('mini.remaining', { time: formatTime(session.durationSec - sessionProgress.positionSec) })
-            : t(isGuidedSession(session.id) ? 'studio.guided' : 'session.format')}
-        </Text>
+        {canResume && sessionProgress ? (
+          <Text variant="bodySm" className="text-center">
+            {t('mini.remaining', { time: formatTime(session.durationSec - sessionProgress.positionSec) })}
+          </Text>
+        ) : null}
         {showsPlus || blockedReason ? (
-          <Text variant="overline" testID="home.journey.ritual-access">
+          <Text variant="overline" className="text-center" testID="home.journey.ritual-access">
             {accessLabel}
           </Text>
         ) : null}
         {quotaCopy ? (
           <View className="gap-1" testID="home.journey.quota">
-            <Text variant="caption" tone="muted">
+            <Text variant="caption" tone="muted" className="text-center">
               {quotaCopy}
             </Text>
-            <Text variant="caption" tone="muted" testID="home.journey.quota-reset">
+            <Text variant="caption" tone="muted" className="text-center" testID="home.journey.quota-reset">
               {resetLabel}
             </Text>
           </View>
@@ -153,8 +140,8 @@ export function DailyRitualShelf({
 
       <Button
         testID={ACTIVE_JOURNEY_CTA_TEST_ID}
-        className={compact ? 'mt-3' : 'mt-5'}
-        luminous
+        className={compact ? 'mt-3' : 'mt-4'}
+        arrow
         size={compact ? 'md' : 'lg'}
         label={t(ctaKey)}
         accessibilityLabel={[t(ctaKey), title, meta, subscriptionsEnabled ? accessLabel : null].filter(Boolean).join('. ')}
@@ -177,14 +164,9 @@ export function DailyRitualShelf({
         />
       ) : null}
       {onDetails ? (
-        <Pressable testID="home.journey.details" accessibilityRole="button"
-          onPress={onDetails} className="min-h-12 flex-row items-center justify-center gap-1 active:opacity-70">
-          <Text variant="label">{t('journey.details')}</Text>
-          <IconSymbol name="chevron.right" size={15} color={Themes[world.appearance].accentText} />
-        </Pressable>
+        <Button testID="home.journey.details" className="mt-1" variant="ghost" size="md" labelVariant="label"
+          label={t('journey.details')} onPress={onDetails} />
       ) : null}
-      <WorldPathProgress world={world} progress={journeyProgress} sessionId={session.id}
-        onPress={onOpenJourney} className="border-t border-hairline" />
     </View>
   );
 }

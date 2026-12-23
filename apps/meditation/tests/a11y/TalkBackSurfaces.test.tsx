@@ -330,13 +330,16 @@ describe('TI-394 TalkBack surfaces', () => {
     openSpy.mockRestore();
   });
 
-  it('gives Search category tiles an explicit TalkBack name', () => {
+  it('names each Search category and says which one is on', () => {
     render(<SearchTab />);
 
     const sleep = screen.getByLabelText(translate('en', 'category.sleep.name'));
     expect(sleep.props.accessibilityRole).toBe('button');
+    expect(sleep.props.accessibilityState).toEqual({ selected: false });
     fireEvent.press(sleep);
-    expect(mockPush).toHaveBeenCalledWith('/category/sleep');
+    expect(screen.getByLabelText(translate('en', 'category.sleep.name')).props.accessibilityState).toEqual({
+      selected: true,
+    });
 
     const dreamPrep = screen.getByTestId(TID.Option.CategoryDreamPrep);
     expect(dreamPrep.props.accessibilityLabel).toBe(translate('en', 'category.dream-prep.name'));
@@ -452,7 +455,7 @@ describe('TI-394 TalkBack surfaces', () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the world index flat and the upcoming rail horizontal when no screen reader is running', () => {
+  it('never hides a world or an upcoming practice in a sideways list', () => {
     const worlds = WORLD_IDS.slice(0, 3).map((id) => WORLD_BY_ID[id]);
     const worldView = render(
       <WorldJourneyPicker
@@ -473,9 +476,7 @@ describe('TI-394 TalkBack surfaces', () => {
     );
 
     expect(worldView.UNSAFE_queryAllByType(ScrollView)).toHaveLength(0);
-    expect(upcomingView.UNSAFE_getAllByType(ScrollView).some((node) => node.props.horizontal)).toBe(
-      true
-    );
+    expect(upcomingView.UNSAFE_queryAllByType(ScrollView)).toHaveLength(0);
     expect(worldView.getByTestId('home.world-switcher.dawn')).toBeTruthy();
     expect(worldView.getByTestId('home.world-switcher.forest')).toBeTruthy();
     expect(upcomingView.getByTestId('home.journey.upcoming.sleep-descent')).toBeTruthy();

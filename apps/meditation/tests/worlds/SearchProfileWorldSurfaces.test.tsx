@@ -8,6 +8,7 @@ import SearchTab from '@/app/(drawer)/(tabs)/search';
 import CategoryScreen from '@/app/category/[slug]';
 import HistoryScreen from '@/app/history';
 
+import { getCategoryArtwork } from '@/constants/catalogArtwork';
 import { WORLD_BY_ID, type WorldId } from '@/constants/worlds';
 import { WorldProvider } from '@/context/WorldContext';
 import { TID } from '@/lib/testIDs';
@@ -96,10 +97,14 @@ const renderInWorld = async (
     { wrapper: WorldProvider }
   );
 
+  // The painting that opens the page tells which world is on, category pages aside.
+  const world = WORLD_BY_ID[worldId];
+  const painting = screenName === 'category' ? getCategoryArtwork('sleep', world.appearance)
+    : screenName === 'profile' ? world.artwork.completion : world.artwork.journey;
   await waitFor(() =>
-    expect(
-      view.root.findByProps({ testID: `world-scene-motion.${WORLD_BY_ID[worldId].motion}` })
-    ).toBeTruthy()
+    expect(view.root.findAllByProps({
+      testID: screenName === 'category' ? 'category.hero.image' : 'page.painting.image',
+    })[0].props.source).toBe(painting)
   );
 
   return view;
@@ -127,10 +132,30 @@ describe('Search and Profile world surfaces', () => {
     fireEvent.press(screen.getByTestId('btn.search.duration.5'));
     expect(screen.getByTestId(TID.Option.SearchSleepDescent)).toBeTruthy();
     fireEvent.changeText(field, 'anx');
-    expect(screen.getByTestId('search.category-title.anxiety')).toBeTruthy();
-    expect(screen.queryByTestId('search.category-title.sleep')).toBeNull();
+    expect(screen.queryByTestId(TID.Option.SearchSleepDescent)).toBeNull();
+    expect(screen.queryByTestId('search.empty')).toBeNull();
     fireEvent.press(screen.getByTestId('btn.search.clear'));
-    expect(screen.getByTestId('search.category-title.sleep')).toBeTruthy();
+    expect(screen.getByTestId(TID.Option.SearchSleepDescent)).toBeTruthy();
+    expect(screen.queryByTestId('btn.search.clear')).toBeNull();
+  });
+
+  it('filters the list in place by category and combines it with a duration', async () => {
+    await renderInWorld('search', 'constellation');
+    expect(screen.getByTestId('option.category.all').props.accessibilityState).toEqual({ selected: true });
+
+    fireEvent.press(screen.getByTestId('option.category.stress'));
+    expect(screen.getByTestId('option.category.stress').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('option.category.all').props.accessibilityState).toEqual({ selected: false });
+    expect(screen.queryByTestId(TID.Option.SearchSleepDescent)).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByTestId('option.category.sleep'));
+    expect(screen.getByText('4 sessions')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('btn.search.duration.10'));
+    expect(screen.getByTestId(TID.Option.SearchSleepDescent)).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId('btn.search.clear'));
+    expect(screen.getByTestId('option.category.all').props.accessibilityState).toEqual({ selected: true });
   });
 
   it('offers the latest saved session directly before the first practice', async () => {
@@ -172,21 +197,13 @@ describe('Search and Profile world surfaces', () => {
     expect(screen.getByTestId('profile.calendar-glass')).toBeTruthy();
   });
 
-  it('lets Search category titles wrap instead of truncating them', async () => {
-    await renderInWorld('search', 'constellation');
-
-    expect(screen.getByTestId('search.category-title.dream-prep').props.numberOfLines).toBeUndefined();
-  });
-
-  it('keeps Search content above the tab bar and its title clear of the drawer button', async () => {
+  it('keeps Search content above the tab bar and names the page', async () => {
     await renderInWorld('search', 'constellation');
 
     expect(screen.getByTestId(TID.Screen.Search).props.contentContainerStyle).toEqual(
       expect.objectContaining({ paddingBottom: 96 })
     );
-    expect(screen.getByTestId('search.title-row').props.style).toEqual(
-      expect.objectContaining({ paddingRight: 56 })
-    );
+    expect(screen.getByRole('header', { name: 'Search' })).toBeTruthy();
   });
 
   it('reads a Search category hint to assistive technology', async () => {
@@ -205,9 +222,8 @@ describe('Search and Profile world surfaces', () => {
 
     const prefix = TID.Option.SearchSleepDescent;
     expect(screen.getByTestId(`${prefix}.title`).props.numberOfLines).toBeUndefined();
-    expect(screen.getByTestId(`${prefix}.method`)).toHaveTextContent(/^Breathing$/);
-    expect(screen.getByTestId(`${prefix}.thumbnail.artwork`)).toBeTruthy();
-    expect(screen.queryByTestId(`${prefix}.glass.artwork`)).toBeNull();
+    expect(screen.getByTestId(`${prefix}.method`)).toHaveTextContent(/^10 min · Breathing$/);
+    expect(screen.getByTestId(`${prefix}.thumbnail.artwork`, { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId(`${prefix}.benefit.1`)).toBeNull();
     expect(screen.queryByText('A long, slow exhale')).toBeNull();
     expect(screen.getByTestId(`${prefix}.access`)).toHaveTextContent('Free');

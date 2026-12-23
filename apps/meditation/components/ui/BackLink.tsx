@@ -6,6 +6,7 @@ import { PressOpacity } from '@/constants/motion';
 import { useTheme } from '@/context/ThemeContext';
 
 import { IconSymbol } from './icon-symbol';
+import { RoundButton } from './RoundButton';
 import { Text } from './Text';
 
 type Props = {
@@ -17,6 +18,8 @@ type Props = {
   // The tabs sit under two route groups, so the canonical href names both.
   // Plain '/' is ambiguous with `app/index.tsx` and redirects onto itself.
   fallbackHref?: Href;
+  /** A round button over a painting; the label stays for screen readers. */
+  round?: boolean;
   className?: string;
   testID?: string;
 };
@@ -30,6 +33,7 @@ export function BackLink({
   label,
   iconColor,
   fallbackHref = '/(drawer)/(tabs)',
+  round = false,
   className,
   testID,
 }: Props) {
@@ -50,6 +54,10 @@ export function BackLink({
     }
     router.replace(fallbackHref);
   };
+
+  if (round) {
+    return <RoundButton icon="chevron.left" accessibilityLabel={label} testID={testID} onPress={goBack} />;
+  }
 
   return (
     <View className={className}>

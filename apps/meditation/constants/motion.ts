@@ -9,6 +9,8 @@ export const Duration = {
   fast: 220,
   base: 360,
   slow: 640,
+  /** A page's painting settling into place, once. */
+  arrival: 1600,
   /** One full cycle of the animated artwork gradient. */
   artwork: 12000,
 } as const;
