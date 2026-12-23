@@ -8,7 +8,7 @@ const symbolsQuestion = 'Which image in this dream is worth a second look?';
 // a completed reply, then preserves its exact observed text across UI navigation.
 const mockReply = /^(That's an interesting question about|Based on your dream,|Dreams like yours often symbolize|The elements you mentioned in your dream|I sense that this dream is trying to tell you)/;
 
-async function startPlus(app: App, screen: Screen, browser: Browser) {
+async function startReader(app: App, screen: Screen, browser: Browser, profile: 'plus' | 'existing' = 'plus') {
   await app.open();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
@@ -24,7 +24,7 @@ async function startPlus(app: App, screen: Screen, browser: Browser) {
   await screen.getByTestId('btn.header.home.settings', { visible: true }).tap();
   await screen.getByTestId('quick-settings.all', { visible: true }).tap();
   await screen.getByTestId('settings-account-open-signin', { visible: true }).tap();
-  await screen.getByTestId('btn.mockProfile.plus', { visible: true }).tap();
+  await screen.getByTestId('btn.mockProfile.' + profile, { visible: true }).tap();
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
 }
 
@@ -52,7 +52,7 @@ async function openLibrary(screen: Screen) {
 
 test('plus opens a symbols question once and resumes the saved exchange from its category', async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
-  await startPlus(app, screen, browser);
+  await startReader(app, screen, browser);
   await openLibrary(screen);
 
   await screen.getByTestId('btn.dreamCategory.symbols', { visible: true }).tap();
@@ -113,7 +113,7 @@ test('plus opens a symbols question once and resumes the saved exchange from its
 
 test('self-harm mentions receive fixed support with working resource links and survive reopening', async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
-  await startPlus(app, screen, browser);
+  await startReader(app, screen, browser);
   await openLibrary(screen);
   await screen.getByTestId('btn.dreamCategory.freeChat', { visible: true }).tap();
   const input = screen.getByTestId('chat.input.message', { visible: true });
@@ -139,4 +139,39 @@ test('self-harm mentions receive fixed support with working resource links and s
   await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByText(mockReply, { visible: true })).toHaveCount(1);
   await expect(phone).toHaveCount(1);
+});
+
+
+test('free reader sees the Plus recap only after an exchange and opens the offer deliberately', async ({ app, screen, browser }) => {
+  await isolateWeb(browser, app);
+  await browser.setViewport({ width: 390, height: 844 });
+  await startReader(app, screen, browser, 'existing');
+  await openLibrary(screen);
+  await screen.getByTestId('btn.dreamCategory.symbols', { visible: true }).tap();
+  const recap = screen.getByTestId('btn.exploration360.synthesis', { visible: true });
+  await expect(recap).toHaveCount(0);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
+  await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
+  await expect(screen.getByText(mockReply, { visible: true })).toHaveCount(1);
+  const control = process.env.EXPO_PUBLIC_RECAP_COPY === 'control';
+  await expect(recap).toContainText(control ? 'Take stock' : 'Explore recaps with Plus');
+  await expect(screen.getByTestId('screen.paywall')).toHaveCount(0);
+  await recap.scrollIntoView();
+  await app.screenshot('recap-in-chat');
+  await recap.tap();
+  const offer = screen.getByTestId('screen.paywall');
+  await expect(offer).toContainText(control ? 'Finish the guided reflection' : 'What do your answers reveal?');
+  await expect(offer).not.toContainText('Reflection limit reached');
+  await expect(screen.getByTestId('btn.paywall.purchase')).toBeEnabled();
+  await expect.poll(() => browser.evaluate(() => {
+    const button = document.querySelector('[data-testid="btn.paywall.purchase"]');
+    if (!button) return false;
+    for (let node: Element | null = button; node; node = node.parentElement) {
+      if (Number(getComputedStyle(node).opacity) < 0.99) return false;
+    }
+    return true;
+  })).toBe(true);
+  await app.screenshot('recap-offer');
+  await screen.getByTestId('btn.paywall.close').tap();
+  await expect(recap).toBeEnabled();
 });

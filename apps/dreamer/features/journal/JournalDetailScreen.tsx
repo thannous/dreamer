@@ -1,6 +1,7 @@
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import { attempt, whileHeld } from '@/shared/platform/attempt';
 import { AnalysisPreviewCard } from '@/apps/dreamer/features/journal/ui/AnalysisPreviewCard';
+import { FirstNights } from './ui/FirstNights';
 import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
 import { countStoryWords } from '@/apps/dreamer/features/badges/ledger';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
@@ -3480,6 +3481,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             ) : sealVisible && !captureSealFirst ? <JournalReadingLayout seal={sealSection} /> : null}
             {!isEditing && canVisitStar && !recallRequested ? (
               <View className="mb-3"><DreamStarLink onPress={openStar} /></View>
+            ) : null}
+            {isSavedArrival && !isEditing && !recallRequested ? (
+              <FirstNights key={getDreamIdentityKey(dream)} />
             ) : null}
             {!isEditing ? <DreamPersonalNotes key={JSON.stringify([user?.id, dream.clientRequestId ?? getDreamIdentityKey(dream)])} dream={dream} disabled={isAnalysisLocked} onInteractionChange={setIsInteractingWithNote} /> : null}
             {!isEditing && showCompletedReading && !readingInFlight && lastFreeAnalysesNudge ? (

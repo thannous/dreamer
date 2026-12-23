@@ -99,6 +99,9 @@ const appEnv = {
     NOCTALIA_APP_VARIANT: product === 'lucid' ? 'lucid' : 'noctalia',
     EXPO_PUBLIC_APP_VARIANT: product === 'lucid' ? 'lucid' : 'noctalia',
   }),
+  // The opt-in control changes copy only in the mock Dreamer web journey.
+  ...(product === 'dreamer' && !backend && !native && process.env.EXPO_PUBLIC_RECAP_COPY === 'control'
+    ? { EXPO_PUBLIC_RECAP_COPY: 'control' } : {}),
   // Backend journeys take the direct onboarding path, as their evidence records.
   ...(product === 'dreamer' || backend ? {
     EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true' ? 'true' : 'false',

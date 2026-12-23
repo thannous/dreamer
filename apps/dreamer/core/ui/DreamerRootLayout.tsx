@@ -71,6 +71,7 @@ import {
   type StartupDestinationDecision,
 } from '@/apps/dreamer/features/onboarding/state';
 import { markPerformance } from '@/shared/platform/performanceTrace';
+import { pruneFirstWeek } from '@/shared/analytics/firstWeek';
 import { setProductAnalyticsCohort, setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
 import { dreamSaveCohort } from '@/apps/dreamer/core/lib/dreamSaveMilestone';
 import { setAppErrorClassifier } from '@/shared/network/errors';
@@ -311,6 +312,9 @@ function RootLayoutNav({
     initialLaunchUrl !== undefined;
 
   useSubscriptionInitialize({ enabled: nonCriticalStartupEnabled });
+  useEffect(() => {
+    if (nonCriticalStartupEnabled) void pruneFirstWeek();
+  }, [nonCriticalStartupEnabled]);
   // Note: useSubscriptionMonitor est maintenant intégré dans useSubscription
 
   useEffect(() => {

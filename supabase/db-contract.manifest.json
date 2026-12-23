@@ -154,6 +154,11 @@
     },
     {
       "schema": "analytics_private",
+      "name": "noctalia_first_week",
+      "requiredColumns": ["week", "opened", "saved", "offer", "checkout", "plus", "returned"]
+    },
+    {
+      "schema": "analytics_private",
       "name": "product_analytics_daily_aggregates",
       "requiredColumns": [
         "id",
@@ -358,6 +363,12 @@
       "schema": "analytics_private",
       "name": "refresh_product_analytics_daily_aggregates",
       "identityArguments": "",
+      "result": "void"
+    },
+    {
+      "schema": "public",
+      "name": "count_noctalia_first_week",
+      "identityArguments": "p_week date, p_step text",
       "result": "void"
     },
     {

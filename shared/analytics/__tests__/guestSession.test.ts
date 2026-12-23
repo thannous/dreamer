@@ -9,6 +9,7 @@ import {
   canDeliverProductAnalytics,
   fetchProductAnalyticsJSON,
   getProductAnalyticsAuthHeaders,
+  sendFirstWeekCounter,
   resetProductAnalyticsGuestSessionForTesting,
 } from '@/shared/analytics/guestSession';
 
@@ -49,6 +50,19 @@ const iosFingerprint = 'a'.repeat(64);
 describe('product analytics guest session', () => {
   const originalPlatform = Platform.OS;
   const originalCloudProject = process.env.EXPO_PUBLIC_PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER;
+
+  it('uses only guest proof even when the reader is signed in', async () => {
+    mockAccessToken.mockResolvedValue('not-to-be-sent');
+    mockStored.mockResolvedValue(JSON.stringify({ token: 'proof', expiresAt: new Date(Date.now() + 3600000).toISOString() }));
+    await sendFirstWeekCounter('2027-01-04', 'opened', () => true);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[0][1]).toEqual({
+      method: 'POST', guestOnly: true, beforeRequest: expect.any(Function), headers: { 'x-analytics-guest-token': 'proof' }, timeoutMs: 10000,
+      body: { counter: { version: '4.3.0', channel: 'production', week: '2027-01-04', step: 'opened' } },
+    });
+    await sendFirstWeekCounter('2027-01-04', 'saved', () => false);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
 
   beforeEach(async () => {
     Platform.OS = 'android';

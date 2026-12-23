@@ -74,3 +74,17 @@ La déclaration finale doit couvrir la somme de toutes les collectes de la versi
 - [ ] La fiche Google Play Data Safety est mise à jour et relue contre le binaire de release.
 - [ ] La base juridique et, si nécessaire, le recueil du consentement sont validés par le responsable de traitement.
 - [ ] Le kill switch serveur est testé en staging puis en production avant activation client.
+
+
+## Pilote mobile 4.3 en attente de livraison
+
+Le mode première semaine possède son propre accord et ses propres interrupteurs. L’ancien envoi d’événements reste coupé lorsque ce mode est sélectionné. Ne jamais associer le rapport aux comptes, à RevenueCat, aux visites Google ou aux récits.
+
+- Seule une nouvelle personne qui accepte la mesure facultative pendant sa première introduction peut ouvrir une cohorte. La désactivation dans les réglages arrête les envois et efface les étapes locales. Un accord ultérieur ne reconstitue aucun historique.
+- Le téléphone conserve le début et les étapes déjà comptées localement. Il les supprime à l’expiration des sept jours lors du prochain démarrage ou de la prochaine action. Il n’envoie que le lundi UTC de la semaine, une étape, la version et le canal. Le service vérifie une preuve d’intégrité invitée séparée de la session du compte. Les journaux techniques de transport et leurs durées doivent être vérifiés avant activation.
+- Le parcours principal suit l’accord initial, le premier enregistrement, l’offre utilisable après ce rêve, le début d’achat et le droit Plus actif renvoyé par la boutique après achat. Une restauration et un achat de test sont exclus. Un essai peut activer Plus. Le premier paiement se lit séparément dans RevenueCat. Le retour correspond à un autre enregistrement un jour UTC ultérieur dans les sept jours, même sans passage par Plus.
+- Les compteurs sont des observations minimales. Un envoi incertain arrête la suite pour éviter de répéter une incrémentation. Une réinstallation peut compter deux fois. Une absence observée peut aussi venir du refus, du retrait, du réseau ou d’une confirmation tardive. Aucun parcours individuel n’est récupérable.
+- La migration ajoute une ligne par semaine dans un schéma privé. La vue `analytics_private.noctalia_journey_report` montre seulement les cohortes closes depuis neuf jours, avec dix participants au moins. Les petits résultats et leurs compléments restent masqués. La vue ne contient ni contenu ni identifiant. Le collecteur TiMax garde les valeurs masquées à null.
+- La mise en service est distincte. Prévoir le contrôle de confidentialité et des déclarations des boutiques, la migration et l’API avant le client. Les deux interrupteurs `EXPO_PUBLIC_FIRST_WEEK_ENABLED` et `NOCTALIA_FIRST_WEEK_ENABLED` restent absents par défaut. Réserver le premier au profil de boutique production 4.3.0 et le second aux versions déjà publiées. Un test effectué sur le même binaire public peut contribuer aux étapes précédant l’achat.
+
+La variante témoin de l’offre se vérifie en local avec `EXPO_PUBLIC_RECAP_COPY=control` sur le parcours web simulé « free reader sees the Plus recap ». La présentation explicite est proposée par défaut. Comparer la compréhension, la fermeture sans achat et la reprise de la discussion. Aucun tirage aléatoire ni résultat commercial en production.

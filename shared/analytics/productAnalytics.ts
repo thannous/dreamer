@@ -25,7 +25,10 @@ import {
 const log = createScopedLogger('[ProductAnalytics]');
 
 const QUEUE_KEY = 'product-analytics-queue-v1';
-const PREFERENCE_KEY = 'product-analytics-preference-v1';
+// The narrower store experiment neither inherits nor grants legacy consent.
+const PREFERENCE_KEY = process.env.EXPO_PUBLIC_FIRST_WEEK_ENABLED === 'true'
+  ? 'noctalia.first-week.consent.43'
+  : 'product-analytics-preference-v1';
 const JOURNEY_KEY = 'product-analytics-journey-v1';
 const ONCE_KEY = 'product-analytics-once-v1';
 const PENDING_DELETION_KEY = 'product-analytics-pending-deletion-v1';
@@ -577,6 +580,7 @@ export function isProductAnalyticsPlatform(
 
 export function isProductAnalyticsAvailable(): boolean {
   return (
+    process.env.EXPO_PUBLIC_FIRST_WEEK_ENABLED !== 'true' &&
     !remoteDisabled &&
     (process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS_QA ?? '').toLowerCase() !== 'true' &&
     isProductAnalyticsPlatform() &&

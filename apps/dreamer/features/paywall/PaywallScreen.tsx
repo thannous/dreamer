@@ -32,6 +32,7 @@ import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatti
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { countFirstWeek } from '@/shared/analytics/firstWeek';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
 import { isSilentAccount } from '@/shared/subscription/silentAccount';
@@ -200,6 +201,10 @@ export function PaywallScreen() {
   const analyticsTier = subscriptionStatus?.tier ?? 'free';
   const canPurchase =
     Boolean(effectiveSelectedId) && !busy && !awaitingServerAccess && !loading && !isActive && !requiresAuth;
+
+  useEffect(() => {
+    if (canPurchase && selectedPackage) void countFirstWeek('offer');
+  }, [canPurchase, selectedPackage]);
 
   const handleClose = useCallback(() => {
     if (operationInFlightRef.current || processing) return;
@@ -389,6 +394,7 @@ export function PaywallScreen() {
   const handlePurchase = useCallback(async () => {
     if (!currentSession() || !effectiveSelectedId || !canPurchase || !selectedPlan || operationInFlightRef.current) return;
     setOperationPending(true);
+    void countFirstWeek('checkout');
     void trackProductEvent('purchase_started', {
       trigger: paywallTrigger,
       plan: selectedPlan,
@@ -483,12 +489,15 @@ export function PaywallScreen() {
   }, [t, translationRevision]);
 
   const activeTierKey = 'plus';
+  const explainRecap = paywallTrigger === 'exploration_limit' &&
+    process.env.EXPO_PUBLIC_RECAP_COPY !== 'control';
   const headerTitle = awaitingServerAccess
     ? t('subscription.paywall.activation_pending.title')
     : isActive
     ? t(`subscription.paywall.header.${activeTierKey}` as const)
     : isPreparedOffer ? t('subscription.paywall.prepared.title')
     : isDreamAnalysisOffer ? t('recording.saved_analysis.title')
+      : explainRecap ? t('subscription.recap.title')
       : translateWithFallback(paywallVariant.headerTitleKey);
   const guestBalance = !user && paywallVariant.trigger === 'analysis_limit'
     ? guestBalanceText(getGuestQuotaSummary(quotaStatus, locale), t)
@@ -496,6 +505,7 @@ export function PaywallScreen() {
   const headerSubtitle = isActive && !awaitingServerAccess
     ? t(`subscription.paywall.header.subtitle.${activeTierKey}` as const)
     : isDreamAnalysisOffer ? t('subscription.paywall.saved_dream.message')
+      : explainRecap ? t('subscription.recap.benefit')
       : !user && paywallVariant.trigger === 'analysis_limit'
         ? (guestBalance ? `${guestBalance}. ` : '') + t('subscription.paywall.variant.analysis_limit.subtitle_guest', QUOTA_COPY)
         : t(paywallVariant.headerSubtitleKey, { ...QUOTA_COPY, date: resetDate });
@@ -684,7 +694,7 @@ export function PaywallScreen() {
               <View style={styles.kickerRow}>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
                 <Text style={[styles.kickerText, { color: noctalia.accent.text }]}>
-                  {isDreamAnalysisOffer ? 'Noctalia Plus' : translateWithFallback(paywallVariant.chipKey)}
+                  {isDreamAnalysisOffer || paywallTrigger === 'exploration_limit' ? 'Noctalia Plus' : translateWithFallback(paywallVariant.chipKey)}
                 </Text>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
               </View>

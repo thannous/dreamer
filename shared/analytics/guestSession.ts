@@ -109,6 +109,7 @@ async function createAnalyticsGuestSession(): Promise<AnalyticsGuestSessionRecor
     `${getApiBaseUrl()}/analytics/session`,
     {
       method: 'POST',
+      guestOnly: true,
       body,
       headers,
       timeoutMs: 10_000,
@@ -164,6 +165,25 @@ export async function invalidateProductAnalyticsGuestSession(): Promise<void> {
   } catch {
     // The session is still invalidated in memory.
   }
+}
+
+/** Even for a signed-in reader, aggregate counters use only the integrity-backed
+ * guest capability. Never fall back to the reader's account on failure. */
+export async function sendFirstWeekCounter(
+  week: string, step: string, stillAllowed: () => boolean
+): Promise<void> {
+  const session = await ensureAnalyticsGuestSession();
+  if (!stillAllowed()) return;
+  await fetchJSON(getApiBaseUrl() + '/analytics/events', {
+    method: 'POST',
+    guestOnly: true,
+    beforeRequest: async () => {
+      if (!stillAllowed()) throw new Error('Measurement stopped');
+    },
+    headers: { 'x-analytics-guest-token': session.token },
+    body: { counter: { version: '4.3.0', channel: 'production', week, step } },
+    timeoutMs: 10000,
+  });
 }
 
 export async function getProductAnalyticsAuthHeaders(): Promise<Record<string, string>> {
