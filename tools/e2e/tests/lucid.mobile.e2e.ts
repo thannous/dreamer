@@ -2,7 +2,7 @@ import { openNativeLink } from '../native-links';
 import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
-import { activateLucid, captureWrittenDream } from '../lucid-native-fixtures';
+import { activateLucid, captureWrittenDream, openLucidNight } from '../lucid-native-fixtures';
 import { tapWhenStill } from '../native-settle';
 
 for (const lab of ['stabilization', 'ssild']) {
@@ -98,9 +98,7 @@ test('Lucid release completes its local plan, persists activation and opens the 
   }
   // Night opens from Today's « Préparer cette nuit » shortcut, right under the main
   // action and clear of the floating tabs without scrolling.
-  const night = screen.getByTestId('lucid-tab-night', { visible: true });
-  await night.tap();
-  await expect(screen.getByTestId('lucid-night', { visible: true })).toBeVisible();
+  await openLucidNight(fixtures);
   await app.screenshot('release-lucid-activated-tabs');
   if (platform === 'android' && process.env.E2E_ANDROID_MEMORY === '1') {
     await recordAndroidMemory(device, 'lucid');
@@ -112,8 +110,7 @@ test('Lucid release keeps night signals locked until audio safety and the phone 
   await activateLucid({ app, screen, device, platform });
   const start = screen.getByTestId('lucid-night-start', { visible: true });
   const openSignals = async () => {
-    await screen.getByTestId('lucid-tab-night', { visible: true }).tap();
-    await expect(screen.getByTestId('lucid-night', { visible: true })).toBeVisible();
+    await openLucidNight({ screen, platform });
     await screen.scrollUntilVisible(start);
   };
   // The locked button names what is still missing.
@@ -189,10 +186,13 @@ test('Lucid release deletes all its local data and starts again at onboarding', 
   await screen.getByRole('button', deleteLabel, { visible: true }).last().tap();
   await expect(screen.getByText(/^(Données Lucid supprimées|Lucid data deleted)$/, { visible: true })).toBeVisible();
   await screen.getByRole('button', /^(Terminé|Done)$/i, { visible: true }).tap();
-  await expect(screen.getByTestId('lucid-onboarding-continue', { visible: true })).toBeDisabled();
+  // A first visit opens on the illustrated introduction, before the two choices.
+  const skipIntro = screen.getByTestId('lucid-intro-skip', { visible: true });
+  await expect(skipIntro).toBeVisible();
   await app.restart();
-  await expect(screen.getByTestId('lucid-onboarding-continue', { visible: true })).toBeDisabled();
   await expect(screen.getByTestId('lucid-today')).toHaveCount(0);
+  await skipIntro.tap();
+  await expect(screen.getByTestId('lucid-onboarding-continue', { visible: true })).toBeDisabled();
   await app.screenshot('release-lucid-data-deleted');
 });
 

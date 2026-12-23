@@ -1,6 +1,6 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { controlCenter, readingScrollArea, tapWhenStill, trendsClearanceSwipe, waitForNativeDismissal, waitUntilStill } from '../native-settle';
+import { controlCenter, readingScrollArea, tapWhenStill, trendsClearanceSwipe, trendsVeilSwipe, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
 import { recordSkyFrames } from '../test-support/sky-frames';
@@ -675,7 +675,7 @@ test('Dreamer release every destination opens in system dark mode', {
   }
   await expect(screen.getByTestId('trends.expand.passages')).toHaveCount(0);
   await expect(screen.getByTestId('trends.aurora')).toHaveCount(0);
-  // A visible row can still be under the floating Capture tab. Keep the actual
+  // A visible row can still be under the floating Capture tab or the status bar. Keep the actual
   // tap semantic and only scroll when its measured center is in the way.
   const voyage = async (id: 'trends.voyage.print' | 'trends.voyage.map', direction: 'down' | 'up' = 'down') => {
     if (platform !== 'ios') return billingTap(screen, id, direction);
@@ -684,9 +684,11 @@ test('Dreamer release every destination opens in system dark mode', {
     const page = screen.getByTestId('screen.trends', { visible: true });
     await screen.scrollUntilVisible(target, { direction });
     for (let drag = 0; drag <= 2; drag += 1) {
-      const swipe = trendsClearanceSwipe(await waitUntilStill(target), await capture.boundingBox(), await page.boundingBox());
+      const box = await waitUntilStill(target);
+      const frame = await page.boundingBox();
+      const swipe = trendsVeilSwipe(box, frame) ?? trendsClearanceSwipe(box, await capture.boundingBox(), frame);
       if (!swipe) return target.tap();
-      if (drag === 2) throw new Error('Capture still covers the Trends destination.');
+      if (drag === 2) throw new Error('The status bar or Capture still covers the Trends destination.');
       await screen.swipe(swipe);
     }
   };

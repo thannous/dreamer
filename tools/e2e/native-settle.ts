@@ -71,6 +71,19 @@ export function trendsClearanceSwipe(control: Box, tab: Box, page: Box) {
   return { from: { x, y: from }, to: { x, y: to }, duration: 700 };
 }
 
+/** Scrolling back up stops as soon as a Trends row shows, sometimes still under the status bar
+ * veil, which takes the tap. Pull the page down until the row's centre is below it. */
+export function trendsVeilSwipe(control: Box, page: Box) {
+  if (!control || !page) throw new Error('Missing Trends navigation geometry.');
+  // Such a row can start above the screen, a place controlCenter refuses to tap.
+  const center = control.y + control.height / 2;
+  const limit = page.y + 64;
+  if (center >= limit) return null;
+  const x = page.x + page.width * 0.85;
+  const from = page.y + page.height * 0.35;
+  return { from: { x, y: from }, to: { x, y: from + (limit - center) + 60 }, duration: 700 };
+}
+
 /**
  * Taps a control once it holds still. iOS takes a tap on a page that still glides after a scroll
  * for a touch that only stops it, and agent-device refuses a control on an Android sheet still
