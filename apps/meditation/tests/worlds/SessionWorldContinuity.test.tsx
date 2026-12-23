@@ -23,6 +23,7 @@ let mockRouteSessionId = 'sleep-descent';
 let mockOpenSession = false;
 let mockIntent: 'resume' | 'start' | undefined;
 let mockPosition = 0;
+let mockDuration = 600;
 let mockTimer: number | null = null;
 let mockRouteWorldId: WorldId | undefined;
 let mockOwnedWorldIds: WorldId[] = [];
@@ -267,7 +268,7 @@ jest.mock('@/context/PlayerContext', () => {
     worldId: mockOpenSession ? 'constellation' : null,
     status: mockPlayerStatus,
     positionSec: mockPosition,
-    durationSec: 600,
+    durationSec: mockDuration,
     rate: 1,
     ambienceId: 'none',
     fadeMinutes: mockTimer === null ? null : 5,
@@ -291,6 +292,7 @@ describe('world continuity from journey into practice', () => {
     mockOpenSession = false;
     mockIntent = undefined;
     mockPosition = 0;
+    mockDuration = 600;
     mockTimer = null;
     mockRouteSessionId = 'sleep-descent';
     mockRouteWorldId = undefined;
@@ -369,6 +371,14 @@ describe('world continuity from journey into practice', () => {
     mockPlayerStatus = 'playing';
     rerender(<PlayerScreen />);
     expect(screen.getByTestId('player.timer.stop')).toHaveTextContent(/Stops at \d/);
+  });
+
+  it('offers no timer on a session shorter than every choice', () => {
+    mockOpenSession = true;
+    mockDuration = 300;
+    render(<PlayerScreen />);
+    expect(screen.getByTestId('btn.player.mix')).toBeTruthy();
+    expect(screen.queryByTestId('btn.player.timer')).toBeNull();
   });
 
   it('keeps pause directly available after the former silence delay', () => {

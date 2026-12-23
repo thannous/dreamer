@@ -48,12 +48,49 @@ diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/Au
 diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 --- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 +++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
-@@ -465,3 +465,3 @@
+@@ -450,6 +450,8 @@ class AudioControlsService : MediaSessionService() {
+       sessionMetadataPlayer = null
+ 
+       appContext?.mainQueue?.launch {
++        // Closed or replaced before this ran: its session must not come back.
++        if (currentPlayable !== playable) return@launch
+         val context = appContext?.reactContext ?: return@launch
+         val sessionPlayer = MetadataInjectingPlayer(resolveSessionPlayer(playable, options)).apply {
+           updateMetadata(metadata)
+@@ -463,7 +465,7 @@ class AudioControlsService : MediaSessionService() {
+           .build()
+ 
          // Replace the basic media session with a session connected to our playback service.
 -        playable.mediaSession.release()
 +        playable.mediaSession?.release()
          playable.mediaSession = session
-@@ -545,2 +545,2 @@
+ 
+         addSession(session)
+@@ -505,6 +507,9 @@ class AudioControlsService : MediaSessionService() {
+     playable?.assignBasicMediaSession()
+     currentPlayable = null
+     stopForeground(STOP_FOREGROUND_REMOVE)
++    // An update already running on the main queue can post after the line above
++    // and leave a notification nobody can dismiss. Queue the removal behind it.
++    appContext?.mainQueue?.launch { hideNotification() } ?: hideNotification()
+   }
+ 
+   override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
+@@ -533,6 +538,8 @@ class AudioControlsService : MediaSessionService() {
+       mediaSession?.release()
+       sessionMetadataPlayer = null
+       appContext?.mainQueue?.launch {
++        // Closed or replaced before this ran: its session must not come back.
++        if (currentPlayable !== playable) return@launch
+         val context = appContext?.reactContext ?: return@launch
+         val sessionPlayer = MetadataInjectingPlayer(resolveSessionPlayer(playable, options)).apply {
+           updateMetadata(metadata)
+@@ -542,7 +549,7 @@ class AudioControlsService : MediaSessionService() {
+           .setCallback(AudioMediaSessionCallback(this@AudioControlsService))
+           .build()
+ 
 -        playable.mediaSession.release()
 +        playable.mediaSession?.release()
          playable.mediaSession = session
+ 
+         addSession(session)

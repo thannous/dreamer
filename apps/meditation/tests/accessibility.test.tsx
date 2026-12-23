@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { act, fireEvent, render, screen } from '@testing-library/react-native-legacy';
 import React from 'react';
 import * as ReactNative from 'react-native';
 
@@ -101,6 +101,27 @@ describe('text scaling', () => {
     );
     expect(screen.getByText('10 min').props.maxFontSizeMultiplier).toBe(1.25);
     dimensions.mockRestore();
+  });
+
+  it('leaves room for the foot of Fraunces letters on Android', () => {
+    const platform = jest.replaceProperty(ReactNative.Platform, 'OS', 'android');
+    const lineHeight = (text: string) =>
+      ReactNative.StyleSheet.flatten(screen.getByText(text).props.style).lineHeight;
+    const initial = ReactNative.Dimensions.get('window');
+    const at = (fontScale: number) =>
+      act(() => ReactNative.Dimensions.set({ window: { ...initial, fontScale } }));
+
+    at(1);
+    render(<><Text variant="h1">Réglages</Text><Text variant="saga">Programmes</Text><Text variant="body">Texte</Text></>);
+    expect(lineHeight('Réglages')).toBe(35);
+    expect(lineHeight('Programmes')).toBe(55);
+
+    // Android 14 grows the two metrics unequally: the font's own height wins.
+    at(2);
+    expect(lineHeight('Réglages')).toBeUndefined();
+    expect(lineHeight('Texte')).toBe(24);
+    act(() => ReactNative.Dimensions.set({ window: initial }));
+    platform.restore();
   });
 
   it('keeps a caller line height so a larger display figure is not cropped', () => {

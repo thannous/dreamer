@@ -1,0 +1,19 @@
+diff --git a/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt b/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt
+--- a/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt
++++ b/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt
+@@ -38,8 +38,14 @@ class SpeechModule : Module() {
+       TextToSpeech.getMaxSpeechInputLength()
+     }
+ 
++    // The module outlives the activity: Android keeps the process after Back.
++    // Shutting the engine down here left every later request without a voice.
+     OnActivityDestroys {
+-      textToSpeech.shutdown()
++      _textToSpeech?.stop()
++    }
++
++    OnDestroy {
++      _textToSpeech?.shutdown()
+     }
+ 
+     AsyncFunction<Boolean>("isSpeaking") {

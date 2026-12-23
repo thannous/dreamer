@@ -14,7 +14,7 @@ import { useLibrary } from '@/context/LibraryContext';
 import { usePlayerState } from '@/context/PlayerContext';
 import { useWorld } from '@/context/WorldContext';
 import { formatTime } from '@/lib/audio';
-import type { TranslationKey } from '@/lib/i18n';
+import { practiceDuration, type TranslationKey } from '@/lib/i18n';
 import { resumableSession } from '@/lib/library';
 
 /** Recorded local days and durations; never infer an hour or a world. */
@@ -103,7 +103,7 @@ export default function HistoryScreen() {
           const date = dateParts ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))
             .toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric' }) : item.dateISO;
           const seconds = Math.max(0, Math.round(item.seconds));
-          const duration = t('history.duration', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
+          const duration = practiceDuration(t, seconds);
           const open = () => {
             if (session) router.push(`/session/${session.id}`);
             else if (pattern) router.push(`/breathe/${pattern}`);
