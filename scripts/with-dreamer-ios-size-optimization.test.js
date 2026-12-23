@@ -8,6 +8,7 @@ const {
 } = require('../plugins/withDreamerIosSizeOptimization');
 
 const PODFILE = `target 'Noctalia' do
+  use_expo_modules!
   post_install do |installer|
     expo_widgets_post_install(installer)
     react_native_post_install(
@@ -19,6 +20,17 @@ end
 `;
 
 describe('Dreamer native iOS size', () => {
+  it('leaves Android-only services out of the app and preserves widget autolinking', () => {
+    const widget = "target 'ExpoWidgetsTarget' do\n  use_expo_modules_widgets!\nend\n";
+    const output = optimizePodfile(PODFILE + widget);
+    expect(output).toContain('use_expo_modules!(exclude: %w[expo-task-manager expo-web-browser unimodules-app-loader])');
+    expect(output).toContain(widget);
+    expect(output.match(/DreamerMarkdownEditor.configure/g)).toHaveLength(1);
+    expect(optimizePodfile(output)).toBe(output);
+    expect(() => optimizePodfile(PODFILE.replace('use_expo_modules!', 'use_expo_modules!(custom)')))
+      .toThrow(/use_expo_modules!/);
+  });
+
   it('builds app-only Expo pods from source and keeps the widget runtime shared', () => {
     const patterns = require('../package.json').expo.autolinking.ios.buildFromSource;
     const fromSource = name => patterns.some(pattern => new RegExp(`^${pattern}$`).test(name));
@@ -86,6 +98,6 @@ describe('Dreamer native iOS size', () => {
     expect(release.buildSettings.SWIFT_REFLECTION_METADATA_LEVEL).toBeUndefined();
     const file = release.buildSettings.UNEXPORTED_SYMBOLS_FILE.replaceAll('"', '')
       .replace('$(SRCROOT)', path.resolve(__dirname, '../ios'));
-    expect(fs.readFileSync(file, 'utf8').trim()).toBe('_$s*');
+    expect(fs.readFileSync(path.normalize(file), 'utf8').trim()).toBe('_$s*');
   });
 });

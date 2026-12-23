@@ -14,6 +14,31 @@ const ASSET_BASELINES = {
 };
 
 describe('mobile static asset contract', () => {
+  const mobileDir = path.join(ROOT_DIR, 'assets', 'mobile');
+  const mobileArt = require('../assets/mobile/quality.json');
+  it.each(Object.keys(mobileArt))('keeps the smaller offline copy of %s faithful to its source', async (file) => {
+    const source = fs.readFileSync(path.join(IMAGE_DIR, file));
+    const mobile = fs.readFileSync(path.join(mobileDir, file));
+    expect(mobile.length).toBeLessThan(source.length);
+    const decode = buffer => sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const [original, copy] = await Promise.all([decode(source), decode(mobile)]);
+    expect([copy.info.width, copy.info.height]).toEqual([original.info.width, original.info.height]);
+
+    // Measure visible pixels. Include partial alpha in proportion to coverage,
+    // so transparent borders cannot hide differences in the painted area.
+    let error = 0;
+    let weight = 0;
+    for (let i = 0; i < original.data.length; i += 4) {
+      const alpha = original.data[i + 3];
+      if (alpha !== copy.data[i + 3]) throw new Error('Transparency changed in ' + file);
+      for (let channel = i; channel < i + 3; channel++) {
+        error += alpha * (original.data[channel] - copy.data[channel]) ** 2;
+      }
+      weight += alpha;
+    }
+    expect(Math.sqrt(error / (3 * weight))).toBeLessThan(file.startsWith('badges/') ? 6.5 : 5.5);
+  });
+
   it.each([
     ['AppIcon.appiconset', 'App-Icon-1024x1024@1x.png', 'icon.png', 1024, 180, false],
     ['SplashScreenLogo.imageset', 'image.png', 'splash-logo.png', 280, 280, true],

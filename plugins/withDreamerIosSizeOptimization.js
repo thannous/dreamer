@@ -3,6 +3,10 @@ const path = require('node:path');
 const { IOSConfig, withFinalizedMod, withPodfile, withXcodeProject } = require('expo/config-plugins');
 
 const POD_MARKER = '# Noctalia Dreamer Release Swift optimization';
+// Dreamer opens the App Store with Linking and receives notification replies
+// in the app on iOS. Only the Android integrations need these two modules
+// and TaskManager's loader. Lucid uses WebBrowser and omits this plugin.
+const DREAMER_AUTOLINK = 'use_expo_modules!(exclude: %w[expo-task-manager expo-web-browser unimodules-app-loader])';
 const POST_INSTALL = /^([ \t]*)post_install do \|installer\|[ \t]*\n([\s\S]*?)^\1end[ \t]*$/m;
 // ThinLTO needs matching compiler and linker settings on the source pods
 // and the executables. Prebuilt dynamic frameworks remain separate.
@@ -37,6 +41,10 @@ function optimizePodfile(contents) {
   if (!hook || !hook[2].includes('react_native_post_install(')) {
     throw new Error('Unable to find the CocoaPods post_install block for Dreamer.');
   }
+  const podfile = contents.replace(/^([ \t]*)use_expo_modules![ \t]*$/m, (_, indent) => indent + DREAMER_AUTOLINK);
+  if (!podfile.includes(DREAMER_AUTOLINK)) {
+    throw new Error('Unable to configure use_expo_modules! for Dreamer.');
+  }
 
   // React Native sets -O2 for its pods in react_native_post_install. Apply
   // our Release settings afterwards, including on an existing Expo prebuild.
@@ -53,10 +61,12 @@ function optimizePodfile(contents) {
     ),
     '  end',
     'end',
+    "require_relative '../plugins/trimDreamerMarkdownEditor'",
+    'DreamerMarkdownEditor.configure(installer)',
     "require_relative '../plugins/stripDreamerIosFrameworkSymbols'",
     'DreamerIosFrameworkSymbols.configure(installer)',
   ];
-  return contents.replace(POST_INSTALL, () =>
+  return podfile.replace(POST_INSTALL, () =>
     `${indent}post_install do |installer|\n${body.replace(previous, '')}` +
     settings.map((entry) => `${indent}  ${entry}\n`).join('') +
     `${indent}end`

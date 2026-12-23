@@ -34,7 +34,7 @@ const OPAQUE_FROM = 248;
 const CLEAR_TO = 3;
 
 /** The resized painting with its alpha noise snapped, encoded as WebP. */
-export async function encodeBadge(source, width) {
+export async function encodeBadge(source, width, quality = WEBP.quality) {
   const { data, info } = await sharp(source).resize({ width, height: width, fit: 'contain' })
     .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let index = 3; index < data.length; index += 4) {
@@ -43,7 +43,8 @@ export async function encodeBadge(source, width) {
   }
   // sharp reports this raw buffer as premultiplied although its pixels are straight: passing
   // `info` back would un-premultiply them and halo the edges. Describe the pixels instead.
-  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).webp(WEBP).toBuffer();
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .webp({ ...WEBP, quality }).toBuffer();
 }
 
 async function main() {
