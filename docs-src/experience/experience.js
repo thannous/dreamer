@@ -718,7 +718,7 @@ const playIntro = (film, loop, variant, manual = false) =>
         film.classList.add('is-handoff', 'is-playing');
         loop.play().catch(() => {});
       }
-      // Start the title during the dissolve, independently of Lenis and GSAP.
+      // Start the title during the dissolve, independently of Lenis.
       // A skip or failed download goes straight to the readable HTML instead.
       if (cut) {
         overlay.classList.add('is-cut');

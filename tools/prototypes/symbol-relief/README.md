@@ -4,20 +4,25 @@ Essai demandé par Thanh le 19 décembre 2026 sur Noël, Danser et Feu d'artific
 [symboles-lot-260-relief.md](../../../doc_web_interne/docs/symboles-lot-260-relief.md), puis retenu au
 niveau « Cinéma » pour les fiches du site (« oui c'est parfait », « je veux le niveau cinema »), puis
 étendu aux dix-sept autres symboles du lot de fin d'année sur son choix « Étendre aux 17 autres »
-(19 décembre, 23 h 43 UTC). Les vingt fiches du lot ont leur relief.
+(19 décembre, 23 h 43 UTC). Le 23 décembre 2026, à sa demande (« mets à jour tous les symboles sur la
+qualité des nouveaux symboles »), les 240 autres symboles ont reçu leur relief et une **matière vivante** :
+l'eau, les nuages, les étoffes, les flammes ou les ailes peintes bougent elles-mêmes. Les vingt premières
+fiches gardent leur rendu au pixel près.
 
 ## Où vit quoi
 
 | Quoi | Où |
 | --- | --- |
-| Moteur servi par le site | `docs-src/static/js/symbol-relief/<empreinte>/symbol-relief.js` |
-| Cartes de profondeur et fonds prolongés | `docs-src/static/js/symbol-relief/maps/` |
-| Réglages par symbole | `docs-src/config/symbol-relief.json` |
-| Lecture et contrôle des réglages | `scripts/lib/symbol-relief.js` (fiches et banc) |
+| Sources du moteur | `docs-src/symbol-relief/` |
+| Moteur servi par le site | `docs-src/static/js/symbol-relief/<empreinte>/symbol-relief.js`, écrit par `scripts/build-symbol-relief.js` |
+| Cartes de profondeur, fonds prolongés et masques | `docs-src/static/js/symbol-relief/maps/` |
+| Réglages des vingt fiches du lot de fin d'année | `docs-src/config/symbol-relief.json`, lus par `scripts/lib/symbol-relief.js` |
+| Réglages des 240 fiches à matière vivante | `docs-src/config/symbol-matter.json`, lus par `scripts/lib/symbol-matter.js` |
 | Branchement sur les fiches | `docs-src/static/scripts/generate-symbol-pages.js` (`SYMBOL_RELIEF_PAGES`) |
-| Banc de réglage (ce dossier) | `index.html`, `build.mjs`, `depth.py` |
+| Banc des vingt fiches (ce dossier) | `index.html`, `build.mjs` |
+| Fabrication des fichiers (ce dossier) | `depth.py`, `background.py`, `masks.py`, `export.py` |
 
-Une fiche reçoit le relief quand son symbole a une entrée dans `symbol-relief.json`. Ce dossier n'est
+Une fiche reçoit le relief quand son symbole a une entrée dans l'un des deux fichiers de réglages. Ce dossier n'est
 ni construit ni publié par `docs:build` : il sert à régler un tableau avant de l'ajouter.
 
 ## Sur les fiches du site
@@ -32,16 +37,21 @@ ni construit ni publié par `docs:build` : il sert à régler un tableau avant d
 - **Moteur commun.** `js/symbol-living` reste chargé. Ses calques sont masqués tant que le relief
   tourne, et reviennent s'il s'arrête.
 - **Repli.** Sans carte graphique (rendu logiciel), avec la réduction des animations, en économie de
-  données ou sur un réseau 2G ou 3G, la fiche reste telle qu'avant et rien n'est téléchargé ; de même
-  si un fichier manque. La résolution du rendu baisse d'abord ; un appareil qui reste trois secondes
-  sous 22 images par seconde à la résolution la plus basse perd le rendu Cinéma, puis le relief s'il
-  ne remonte pas. À l'impression, le canevas s'efface devant l'image de la page.
+  données ou sur un réseau 2G, la fiche reste telle qu'avant et aucune carte n'est téléchargée ; de
+  même si un fichier manque. Seul le moteur l'est (27 Ko compressés, gardés un an par le navigateur). Une estimation « 3g » ne l'arrête plus : Chrome l'annonce souvent sur une
+  bonne connexion mobile, et les cartes arrivent après le chargement : une vingtaine de Ko par cadrage
+  pour les fiches à matière vivante (71 au plus), 51 à 116 Ko pour les vingt fiches de fin d'année. La résolution du rendu baisse d'abord ; un appareil qui reste trois
+  secondes sous 22 images par seconde à la résolution la plus basse perd le rendu Cinéma, puis le
+  relief s'il ne remonte pas. À l'impression, le canevas s'efface devant l'image de la page.
+- **Page préparée d'avance.** Une fiche que le navigateur prépare au survol ne télécharge ni ne dessine
+  rien avant d'être ouverte (`prerenderingchange`, `scripts/symbol-relief-page.test.js`).
 - **Essais.** `window.SymbolReliefOptions = { software: true, unguarded: true }` avant le chargement
   force le relief sur un rendu logiciel et coupe le garde de cadence ; `window.SymbolRelief.page`
   donne les instances du héros et de la scène.
-- **Après une retouche du moteur.** Son dossier porte l'empreinte de son contenu (les douze premiers
-  caractères de son SHA-256) : le renommer et mettre `SYMBOL_RELIEF_DIR` à jour, la construction le
-  réclame. Une carte modifiée change seule son `?v=`.
+- **Après une retouche du moteur.** `npm run docs:build:relief` (aussi lancé par `docs:build`) réécrit le
+  moteur servi dans un dossier au nom de son empreinte ; les fiches le retrouvent seules. Un test refuse un
+  moteur servi qui ne vient pas de ses sources (`scripts/build-symbol-relief.test.js`) ; `verify:pr` ne le lance pas
+  quand seules les sources du moteur changent, la publication si. Une carte modifiée change seule son `?v=`.
 
 ## Voir le banc
 
@@ -121,7 +131,7 @@ profondeur en niveaux de gris (blanc = proche) qui dit de combien chaque pixel s
 `docs-src/config/symbol-relief.json` donne par symbole et par cadrage le point net (`subject` → `focus`), le fond (`far`),
 la position de la lumière au repos et le rôle de chaque texture, et par symbole le scintillement
 (`spark`) et les poussières (`motes`), et par cadrage le plan net au repos (`dofFocus`) et la scène
-vivante (`life`, décrite en tête de `symbol-relief.js`). La page propose quatre niveaux : À l'arrêt,
+vivante (`life`, décrite en tête de `docs-src/symbol-relief/mount.js`). La page propose quatre niveaux : À l'arrêt,
 Doux (0,55), Spectaculaire (1,8, sans recomposition) et Cinéma (2, avec le rendu cinéma et la scène
 vivante, celui par défaut depuis la demande de Thanh du 19 décembre : « c'est bien mais sois plus
 ambitieux »). Les valeurs `focus` et `far` se lisent dans la carte :
@@ -158,16 +168,55 @@ Ce qu'ont demandé les dix-sept symboles ajoutés après les trois premiers. Les
    relief forcé (`window.SymbolReliefOptions = { software: true, unguarded: true }` avant le
    chargement), en paysage et en portrait, regard à gauche puis à droite, et ses trois scènes ouvertes.
 
+## Matière vivante (`symbol-matter.json`)
+
+Chaque cadrage décrit au plus trois **zones** peintes qui bougent, trois **airs** (poussières, neige, braises,
+pétales…), des rayons (`shafts`) et des éclairs (`flashes`, jamais à moins de cinq secondes d'intervalle). Une zone
+a une matière (`kind`), une recette de masque (`mask`, voir l'en-tête de `masks.py`) et ses réglages ; les valeurs
+par défaut et leur sens sont dans `docs-src/symbol-relief/matter.js` et `air.js`.
+
+- **Ce qui coule** (`stream`, `clouds`, `smoke`, `fire`) : la peinture est lue deux fois, en deux temps décalés, puis
+  fondue, de sorte que le mouvement n'a ni début ni fin.
+- **Ce qui se plie** (`wind`, `cloth`, `swing`, `wing`, `breath`) : la peinture se déforme autour d'une attache
+  (`anchor`), qui reste fixe. `water` et `caustics` ondulent sur place, sans attache.
+- **Ce qui s'éclaire** (`stars`, `lamps`, `glow`, `pulse`, `sheen`, `storm`, `bolt`, `mist`) : seule la lumière change.
+
+Règles de réglage : un effet principal par tableau, les noirs et les teintes de la peinture conservés, aucun contour
+d'objet qui bouge, et des sujets graves (deuil, violence, corps, maladie) laissés calmes.
+
+Pour ajouter ou reprendre un tableau : sa profondeur avec `depth.py --fine` (1024 px), son fond avec `background.py`, ses réglages dans
+`symbol-matter.json`, ses masques avec `masks.py` (carte graphique conseillée), puis `export.py`, qui écrit les
+fichiers livrés en AVIF. Un cadrage pèse environ 22 Ko, une scène 4 Ko.
+
+Les cartes livrées font foi. Après relecture à l'œil des 480 cadrages, 99 cartes de profondeur (poteaux, montants, mèches,
+cordages remis sur un seul plan) et 125 fonds ont été repris à la main : relancer `depth.py` ou `background.py` sur
+un de ces tableaux perdrait la reprise. Comparer avant de remplacer.
+
+**Fond prolongé ou pente bornée.** Un sujet proche qui glisse découvre un décor que la peinture ne contient pas. Deux
+façons d'y répondre, au choix par cadrage :
+- le **fond prolongé** (par défaut) repeint ce décor. L'occultation est vraie, mais un reste de contour ou une bande
+  floue peut paraître à côté du sujet ;
+- la **pente bornée** (`"back": false`, et toutes les scènes) élargit la profondeur autour du sujet, qui garde sa forme :
+  le décor s'étire au lieu de se découvrir, sans fantôme ni déchirure, et sans fichier de fond. En échange, une droite ou
+  une lune peinte juste derrière le sujet se courbe un peu. À réserver aux ciels, feuillages, eaux et brumes.
+
+**Ampleur.** Chaque cadrage porte son `amplitude` (0,75 au plus ; 1 correspond aux fiches de fin d'année) et chaque scène
+ses trois nombres : `[plan immobile, lointain, amplitude]` (0,5 au plus). La valeur retenue est la plus forte où rien ne se
+voit à la taille réelle de l'écran, caméra aux deux bouts de sa course. Une mesure compare le rendu à la peinture, mais
+elle ne voit ni une bande de fond floue ni un petit sujet abîmé : c'est l'œil qui tranche. Un nouveau tableau démarre à
+0,3. Sur téléphone, le décalage des scènes reste proportionnel à leur largeur (`least` à 0 dans `page.js`).
+
 ## Limites connues
 
 - Au réglage le plus fort et regard tout au bord, le fond découvert derrière une tête proche est une
   brume sans détail (spectateurs du feu d'artifice), et les mèches fines suivent le fond. Des calques
   peints lèvent cette limite : voir le
   [handoff Codex](../../../doc_web_interne/docs/symboles-relief-handoff-codex.md).
-- La fluidité n'a pas été mesurée sur un vrai processeur graphique (conteneur sans carte). Le banc
+- La fluidité n'a pas été mesurée sur un vrai téléphone. Le banc
   affiche la cadence mesurée sur l'appareil ; sur les fiches, le garde de cadence coupe le rendu
   Cinéma puis le relief quand l'appareil ne suit pas.
-- La plaque latérale reste une image fixe. Les scènes n'ont ni fond prolongé ni scène vivante.
+- La plaque latérale reste une image fixe. Les scènes n'ont pas de scène vivante, et leur
+  profondeur est à pente bornée.
 - Les effets de la scène vivante sont placés à la main, par cadrage (centres des gerbes, lampes,
   source des rayons, zones qui ondulent), et le rôle des deux textures se décide en regardant ce
   qu'elles peignent. Un nouveau symbole demande ce réglage, ou des repères fournis avec son pack.

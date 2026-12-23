@@ -11,6 +11,8 @@ const {
 } = require('./docs-site-config');
 const { escapeHtml } = require('./docs-source-utils');
 const { renderAhrefsAnalyticsScript } = require('./ahrefs-analytics');
+const { renderNextPageHead } = require('./next-page');
+const { renderHeroFirstHead } = require('./hero-first');
 const { enhanceAlternativesTable } = require('./alternatives-table');
 const { renderViewTransitionHeadStyles } = require('./docs-view-transitions');
 const { createRenderContext } = require('./docs-components/context');
@@ -616,6 +618,8 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
     `    <meta name="twitter:description" content="${escapeHtml(twitterDescription)}">`,
     `    <meta name="twitter:image" content="${escapeHtml(twitterImage)}">`,
     `    <meta name="twitter:image:alt" content="${escapeHtml(twitterImageAlt)}">`,
+    renderNextPageHead(lang),
+    meta.layout === 'blogIndex' ? renderHeroFirstHead() : '',
     // The styles use font-display: swap. Preloading all three faces would
     // compete with the blocking styles and the first visible image.
     renderHeadScripts(meta),
@@ -661,7 +665,9 @@ function renderContent(meta, bodyHtml, heroHtml = '') {
 
   const classAttr = meta.mainClass ? ` class="${escapeHtml(meta.mainClass)}"` : '';
   const observatory = observatoryEdition(meta) ? ' id="observatory"' : '';
-  const sections = [heroHtml, bodyHtml].filter(Boolean).join('\n');
+  // The closing fade must arrive with the end of the page (reading.css).
+  const nightfall = observatory ? '      <div class="ob-nightfall" aria-hidden="true"></div>' : '';
+  const sections = [heroHtml, bodyHtml, nightfall].filter(Boolean).join('\n');
   return `    <main${classAttr}${observatory}>\n${sections}\n    </main>`;
 }
 

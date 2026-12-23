@@ -4,9 +4,8 @@
  * Bundles the landing experience layer (docs-src/experience/) with esbuild.
  *
  * Output goes to docs-src/static/js/experience/ so it is copied to docs/ and
- * covered by the global asset hash (resolveBuildVersion). The WebGL scene
- * (three.js) is code-split into its own chunk and only ever downloaded on
- * devices whose tier justifies it.
+ * covered by the global asset hash (resolveBuildVersion). Lenis is code-split
+ * into its own chunk and only ever downloaded on devices whose tier justifies it.
  *
  * Runs inside `npm run docs:build` (before the version hash) and standalone
  * via `npm run docs:build:experience`.
@@ -46,10 +45,18 @@ async function buildExperience() {
     metafile: true,
     // Resolve before bundling so esbuild hashes the bytes actually delivered.
     plugins: [{ name: 'site-dependencies', setup(build) {
-      build.onResolve({ filter: /^(lenis|motion\/mini)$/ }, ({ path: name, kind, resolveDir }) => {
+      // esbuild hashes each module's path into the chunk names. A path that does
+      // not say where the package is installed keeps the tracked bundle identical
+      // with the root install and with the standalone one.
+      build.onResolve({ filter: /^lenis$/ }, async ({ path: name, kind, resolveDir }) => {
         if (resolveDir === siteDependencyRoot) return;
-        return build.resolve(name, { kind, resolveDir: siteDependencyRoot });
+        const { errors, path: file, sideEffects } = await build.resolve(name, { kind, resolveDir: siteDependencyRoot });
+        if (errors.length) return { errors };
+        return { path: name, namespace: 'site-lib', sideEffects, pluginData: file };
       });
+      build.onLoad({ filter: /.*/, namespace: 'site-lib' }, ({ pluginData: file }) => (
+        { contents: fs.readFileSync(file, 'utf8'), loader: 'js', resolveDir: path.dirname(file) }
+      ));
     } }, { name: 'site-media', setup(build) {
       build.onLoad({ filter: /\.js$/ }, ({ path: file }) => {
         if (!file.startsWith(path.join(ROOT_DIR, 'docs-src', 'experience') + path.sep)) return;

@@ -5,6 +5,8 @@ const { renderStoreLinks } = require('./lib/docs-components/store-links');
 const path = require('path');
 const { imageSize } = require('../apps/site/dependencies')('image-size');
 const { renderAhrefsAnalyticsScript } = require('./lib/ahrefs-analytics');
+const { renderNextPageHead } = require('./lib/next-page');
+const { renderHeroFirstHead } = require('./lib/hero-first');
 const { createRenderContext } = require('./lib/docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./lib/docs-components/footer');
 const { renderNavigation } = require('./lib/docs-components/navigation');
@@ -749,6 +751,8 @@ ${SUPPORTED_LANGS.map((targetLang) => `    <link rel="alternate" hreflang="${get
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/logo192.png" sizes="192x192">
 ${renderAhrefsAnalyticsScript()}
+${renderNextPageHead(lang)}
+${renderHeroFirstHead()}
     <meta property="og:type" content="website">
     <meta property="og:title" content="${escapeHtml(socialTitle)}">
     <meta property="og:description" content="${escapeHtml(socialDescription)}">
@@ -1252,6 +1256,8 @@ ${hreflangLinks}
 
     <link rel="apple-touch-icon" href="/logo192.png" sizes="192x192">
 ${renderAhrefsAnalyticsScript()}
+${renderNextPageHead(lang)}
+${renderHeroFirstHead()}
     <meta property="og:type" content="article">
     <meta property="og:title" content="${escapeHtml(dc.og_title)}">
     <meta property="og:description" content="${escapeHtml(dc.og_description)}">

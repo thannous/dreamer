@@ -36,8 +36,8 @@
       queue.push([el, x, v, p]);
     }
     for (const [el, x, y, p] of queue) {
-      if (el.dataset.plan && !el.style.getPropertyValue('--source')) {
-        const img = el.querySelector('img');
+      const img = el.dataset.plan && !el.style.getPropertyValue('--source') && el.querySelector('img');
+      if (img) {
         el.style.setProperty('--source', 'url("' + img.src + '")');
         el.style.setProperty('--carte', 'url("' + el.dataset.plan + '")');
       }

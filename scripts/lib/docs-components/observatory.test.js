@@ -68,6 +68,8 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
     expect(Array.from(page.querySelectorAll('.ob-place'), el => el.dataset.place)).toEqual(
       ['observatory', 'forest', 'ocean', 'isles', 'library']
     );
+    // Last in the HTML, the closing fade is never painted before the chapters it follows.
+    expect(page.querySelector('#observatory').lastElementChild.matches('.ob-nightfall[aria-hidden="true"]:empty')).toBe(true);
     expect(page.querySelectorAll('.ob-shelf')).toHaveLength(5);
     expect(flat(page.querySelector('#ob-instruction'))).toBeTruthy();
     expect(page.querySelectorAll('#navbar')).toHaveLength(1);
