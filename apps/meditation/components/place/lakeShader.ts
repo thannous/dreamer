@@ -10,10 +10,13 @@ export const PLACE_SHOTS: Record<PlaceShot, { x: number; y: number; zoom: number
   return: { x: 440, y: 784, zoom: 1.05 },
 };
 
-/** The moon's way across the sky, in pixels from where it was painted. */
+/**
+ * The moon's way across the sky, in pixels from where it was painted. It rises and
+ * sets between the two constellations: a star never shows through its dark side.
+ */
 export function moonOffset(ratio: number): [number, number] {
   'worklet';
-  return [-172 + 300 * ratio, 26 - 62 * Math.sin(Math.PI * ratio)];
+  return [-92 + 252 * ratio, 26 - 62 * Math.sin(Math.PI * ratio)];
 }
 
 /**

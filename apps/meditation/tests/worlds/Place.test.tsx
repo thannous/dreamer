@@ -80,11 +80,13 @@ it('replaces the session painting in the scene, and says nothing to a screen rea
   expect(screen.getByText('words')).toBeTruthy();
 });
 
-it('crosses the sky from left to right, always above the mountains', () => {
+it('crosses the sky from left to right, above the mountains and between the constellations', () => {
   const way = [0, 0.25, 0.5, 0.75, 1].map(moonOffset);
   way.slice(1).forEach(([x], i) => expect(x).toBeGreaterThan(way[i][0]));
   // Painted at 528,334: the peaks begin near 400, and the disc is about 40 wide.
   way.forEach(([, y]) => expect(334 + y).toBeLessThan(370));
+  // Its crescent, 46 to each side, stays clear of the stars drawn at 372 and 765.
+  way.forEach(([x]) => { expect(528 + x - 46).toBeGreaterThan(372); expect(528 + x + 46).toBeLessThan(765); });
 });
 
 it('gives the shader every value it declares', () => {

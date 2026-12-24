@@ -152,12 +152,10 @@ export function WorldScene({
         [0, 1],
         [overlayOpacity * (1 - BreathAmplitude.halo * 2), overlayOpacity]
       ),
-    }),
-    [ambientMotionPaused, overlayOpacity]
+    })
   );
   const artworkMotionStyle = useAnimatedStyle(
-    () => worldArtworkMotionStyle(world.motion, ambientMotionPaused ? 0.5 : progress.get()),
-    [ambientMotionPaused, world.motion]
+    () => worldArtworkMotionStyle(world.motion, ambientMotionPaused ? 0.5 : progress.get())
   );
   const revealStyle = useAnimatedStyle(() => ({ opacity: reveal.get() * 0.18 }));
 
@@ -302,7 +300,7 @@ function SessionPainting({ source, paper, plate, still, testID }: {
   const breath = useAnimatedStyle(() => ({
     // Inside a wash it only shrinks: paint that crossed the edge would draw a line.
     transform: [{ scale: still ? 1 : (plate ? 0.975 : 1) + progress.get() * 0.025 }],
-  }), [plate, still]);
+  }));
   const top = plate ? insets.top + 64 : 0;
   const tall = Math.round(height * (plate ? 0.44 : 0.52)) - top;
   return (

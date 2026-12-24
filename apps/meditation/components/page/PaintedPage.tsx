@@ -136,7 +136,7 @@ export function PaintedPage<Item = never>({
         { scale: (y < 0 ? 1 - y / paintingHeight : 1) * (1.05 - arrival.get() * 0.05) },
       ],
     };
-  }, [paintingHeight, reducedMotion]);
+  });
   // Going down the page is turning one's eyes from the lake: it dims, it does not leave.
   const veil = useAnimatedStyle(() => ({
     opacity: 0.88 * Math.max(0, Math.min(1, scrollY.get() / (height * 0.42))),

@@ -39,8 +39,11 @@ small_hole = cv2.dilate(cv2.resize(hole, (W // 4, H // 4), interpolation=cv2.INT
 filled = cv2.inpaint(np.clip(small, 0, 255).astype(np.uint8), small_hole, 24, cv2.INPAINT_TELEA).astype(np.float32)
 filled = cv2.GaussianBlur(cv2.resize(filled, (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), 9)
 grain = painting - cv2.GaussianBlur(painting, (0, 0), 3)
-grain = np.roll(grain, 210, axis=1)
-grain[np.abs(grain).max(axis=2) > 12] = 0
+# Borrowed from the empty sky above. Around a star the grain is dropped with its whole
+# surroundings: only its brightest pixels gone, a constellation leaves its drawing behind.
+grain = np.roll(grain, 212, axis=0)
+starry = cv2.dilate((np.abs(grain).max(axis=2) > 9).astype(np.uint8), np.ones((25, 25), np.uint8))
+grain *= 1 - cv2.GaussianBlur(starry.astype(np.float32), (0, 0), 4)[..., None]
 sky_mask = smooth(116, 92, np.hypot(xx - MOON[0], yy - MOON[1]))[..., None]
 clean = clean * (1 - sky_mask) + (filled + grain) * sky_mask
 
@@ -64,7 +67,8 @@ light = np.clip(painting - clean, 0, 255)
 near_moon = smooth(150, 84, np.hypot(xx - MOON[0], yy - MOON[1]))
 on_water = smooth(HORIZON - 3, HORIZON + 2, yy) * smooth(1190, 1040, yy)
 light *= np.maximum(near_moon, on_water)[..., None]
-light[light.max(axis=2) < 5] = 0
+# The faintest light is grain, not moon: it fades out instead of being cut along its edge.
+light *= smooth(3, 11, cv2.GaussianBlur(light.max(axis=2), (0, 0), 3))[..., None]
 
 # --- Map. Water comes nearer towards the viewer; the two banks stand before the mountains.
 water = smooth(HORIZON - 1, HORIZON + 10, yy)
