@@ -31,6 +31,7 @@ import {
   getMutationDreamTarget,
   getMutationRemoteId,
   isConflictError,
+  isNotFoundError,
   type DreamListUpdater,
   normalizeDreamList,
   resolveDreamListUpdater,
@@ -237,7 +238,14 @@ const migrateDream = async (dream: DreamAnalysis, userId: string): Promise<Dream
     await deleteDreamFromSupabase(recovery.remoteId, recovery.revisionId, recovery);
     return null;
   }
-  return createDreamInSupabase(dream, userId);
+  try {
+    return await createDreamInSupabase(dream, userId);
+  } catch (error) {
+    // Its first creation arrived, only the answer was lost, and the dream was
+    // deleted since: nothing is left to move. A recovery holds newer writing.
+    if (!recovery && isNotFoundError(error)) return null;
+    throw error;
+  }
 };
 
 const EMPTY_DREAMS_REF: React.RefObject<DreamAnalysis[]> = { current: [] };

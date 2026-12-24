@@ -1385,6 +1385,21 @@ describe('useDreamPersistence', () => {
       expect(mockGuestMigrationOwner.current).toBeNull();
     });
 
+    it.each([false, true])('ends the migration of a dream deleted since its lost creation (newer writing kept: %s)', async (hasRecovery) => {
+      const recovery = { userId: 'user-123', mutationId: 'm', receiptId: 'r', remoteId: 42, revisionId: 'r1' };
+      const owned = buildDream({ id: 36, transcript: 'deleted elsewhere', ...(hasRecovery ? { migrationRecovery: recovery } : {}) });
+      let stored = [owned];
+      mockGuestMigrationOwner.current = { userId: 'user-123', dreamIds: [36] };
+      mockGetSavedDreams.mockImplementation(async () => ({ status: 'loaded', value: stored }));
+      mockSaveDreams.mockImplementation(async (value) => { stored = value; });
+      mockCreateInSupabase.mockRejectedValue(Object.assign(new Error('gone'), { code: 'NOT_FOUND' }));
+      const { result } = renderHook(() => useDreamPersistence({ canUseRemoteSync: true }));
+      await waitFor(() => expect(result.current.loaded).toBe(true));
+      await flushEffects();
+      expect(stored).toHaveLength(hasRecovery ? 1 : 0);
+      expect(mockGuestMigrationOwner.current).toEqual(hasRecovery ? { userId: 'user-123', dreamIds: [36] } : null);
+    });
+
     it('honors a durable owner after restart and never gives its remaining guest data to B', async () => {
       const remaining = buildDream({
         id: 36,

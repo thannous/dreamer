@@ -139,7 +139,8 @@ describe('deleting a dream deletes its copies', () => {
       ];
       await add(11, shared);
       await t.db.query(`insert into public.ai_jobs (user_id, dream_id, job_type, status, request_payload, result_payload, client_request_id)
-        values ($1, $2, 'generate_image', 'succeeded', '{}', $3, 'r1')`, [OWNER, ids[0], { imageUrl: signed(`${OWNER}/former.png`) }]);
+        values ($1, $2, 'generate_image', 'succeeded', $3, $4, 'r1')`,
+      [OWNER, ids[0], { pendingImageUrl: signed(`${OWNER}/held.png`) }, { imageUrl: signed(`${OWNER}/former.png`) }]);
       await t.db.query(`insert into public.analysis_previews (user_id, dream_id, status, lang, transcript_sha256, image_status, image_path, band_path)
         values ($1, $2, 'used', 'fr', $3, 'used', $4, $5)`,
       [OWNER, ids[4], 'a'.repeat(64), `previews/${OWNER}/p.png`, `previews/${OWNER}/p-band.jpg`]);
@@ -148,7 +149,7 @@ describe('deleting a dream deletes its copies', () => {
       // A direct Data API deletion goes the same way.
       await t.as('authenticated', OWNER, () => t.rows('delete from public.dreams where id = any($1)', [ids.slice(1)]));
       const own = [
-        `${OWNER}/1700-abc.png`, `${OWNER}/2.png`, `${OWNER}/dream-1.webp`, `${OWNER}/former.png`, `${OWNER}/shared.webp`,
+        `${OWNER}/1700-abc.png`, `${OWNER}/2.png`, `${OWNER}/dream-1.webp`, `${OWNER}/former.png`, `${OWNER}/held.png`, `${OWNER}/shared.webp`,
         `guest_${FINGERPRINT}/2.png`, `previews/${OWNER}/p-band.jpg`, `previews/${OWNER}/p.png`,
       ].sort();
       expect((await t.queued()).sort()).toEqual(own);
@@ -164,6 +165,24 @@ describe('deleting a dream deletes its copies', () => {
       expect((await t.service('select public.finish_dream_image_erasures($1) as n', [[`${OWNER}/dream-1.webp`]]))[0].n).toBe(1);
       expect(await t.queued()).toHaveLength(own.length - 2);
       expect((await t.rows('select min(attempts) as least, max(attempts) as most from public.dream_image_erasures'))[0]).toEqual({ least: 1, most: 1 });
+    } finally { await t.db.close(); }
+  });
+
+  it('resolves only the links that can show a due picture', async () => {
+    const t = await open(ERASURE);
+    try {
+      await t.db.query(`insert into public.dreams (user_id, transcript, title, interpretation, shareable_quote, dream_type, image_url)
+        select $1::uuid, 'dream', '', '', '', 'Symbolic Dream', 'supabase-storage://dream-images/' || $1 || '/kept-' || n || '.webp' from generate_series(1, 200) n`, [OWNER]);
+      await t.db.query(`insert into public.dream_image_erasures (object_path, user_id, due_at)
+        select $1 || '/' || case when n = 1 then 'kept-1' else 'gone-' || n end || '.webp', $1::uuid, now() from generate_series(1, 200) n`, [OWNER]);
+      // Resolving every link for every picture took seconds, enough for the hourly call to time out for good.
+      await t.db.exec(`set track_functions = 'all'; begin`);
+      await t.rows('select public.claim_dream_image_erasures(500)');
+      const [{ calls }] = await t.rows(`select coalesce(sum(calls), 0)::int as calls from pg_stat_xact_user_functions where funcname = 'dream_image_objects'`);
+      await t.db.exec('commit');
+      expect(calls).toBeLessThanOrEqual(1);
+      expect(await t.queued()).toHaveLength(199);
+      expect(await t.queued()).not.toContain(`${OWNER}/kept-1.webp`);
     } finally { await t.db.close(); }
   });
 

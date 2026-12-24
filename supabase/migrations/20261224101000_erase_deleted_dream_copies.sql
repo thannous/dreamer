@@ -124,7 +124,9 @@ begin
     from (
       select old.image_url as url
       union
-      select j.result_payload->>'imageUrl' from public.ai_jobs j
+      -- pendingImageUrl: painted, and waiting for the reading to be written.
+      select unnest(array[j.result_payload->>'imageUrl', j.request_payload->>'pendingImageUrl'])
+      from public.ai_jobs j
       where j.dream_id = old.id and j.user_id = old.user_id
       union
       select r.response#>>'{dream,image_url}' from public.dream_sync_receipts r
@@ -171,6 +173,9 @@ begin
       select 1 from public.dreams d
       where d.user_id = e.user_id
         and d.image_url is not null
+        -- A shown object always keeps the file name of its link. This cheap test
+        -- runs first and spares the function below for nearly every pair.
+        and strpos(d.image_url, substring(e.object_path from '[^/]+$')) > 0
         and e.object_path in (select public.dream_image_objects(d.user_id, d.image_url))
     );
   return query
