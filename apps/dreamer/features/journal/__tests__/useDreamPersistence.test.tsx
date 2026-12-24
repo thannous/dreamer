@@ -1385,7 +1385,7 @@ describe('useDreamPersistence', () => {
       expect(mockGuestMigrationOwner.current).toBeNull();
     });
 
-    it.each([false, true])('ends the migration of a dream deleted since its lost creation (newer writing kept: %s)', async (hasRecovery) => {
+    it.each([false, true])('ends the migration of a dream deleted since its lost creation (newer writing kept: %s)', async (hasRecovery: boolean) => {
       const recovery = { userId: 'user-123', mutationId: 'm', receiptId: 'r', remoteId: 42, revisionId: 'r1' };
       const owned = buildDream({ id: 36, transcript: 'deleted elsewhere', ...(hasRecovery ? { migrationRecovery: recovery } : {}) });
       let stored = [owned];
