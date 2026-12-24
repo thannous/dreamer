@@ -2993,6 +2993,26 @@ describe('Recording screen', () => {
     expect(mockAddDream).not.toHaveBeenCalled();
   });
 
+  it.each(['text', 'voice'] as const)('keeps the iPhone %s words and says a call cut the dictation', async (mode: 'text' | 'voice') => {
+    mockPlatformOS = 'ios';
+    mockRecordingPermissionState = 'granted';
+    mockGetInputModePreference.mockResolvedValue(mode);
+    mockStopRecording.mockImplementationOnce(async () => {
+      mockIsRecordingRef.current = false;
+      return { transcript: 'Une femme me tendait une clé', interrupted: true };
+    });
+    const view = render(<RecordingScreen />);
+    await awaitEditorReady();
+    await tap('recording-voice-control');
+    mockIsRecording = true;
+    view.rerender(<RecordingScreen />);
+    mockIsRecording = false;
+    await act(async () => { mockOnNativeEnd?.(); });
+    expect((await screen.findByTestId(TID.Text.RecordingFallbackNotice)).textContent)
+      .toContain('recording.status.fallback.interrupted');
+    expect(document.body.innerHTML).toContain('Une femme me tendait une clé');
+  });
+
   it.each(['text', 'voice'] as const)('shows a silent iPhone input before pause and recovers in %s', async (mode: 'text' | 'voice') => {
     mockPlatformOS = 'ios';
     mockRecordingPermissionState = 'granted';

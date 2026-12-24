@@ -832,7 +832,9 @@ export async function startNativeSpeechSession(
 
       cleanup();
 
-      const transcript = (finalChunks.join(' ') || lastPartial).trim();
+      // Exactly what onPartial last showed: an interruption or a slow recognizer
+      // ends the session without turning the phrase in progress into a final result.
+      const transcript = buildPreview(finalChunks, lastPartial).trim();
       // The recognizer stops its engine but leaves the shared AVAudioSession
       // active. Release a silent input before the next user-initiated retry.
       if (

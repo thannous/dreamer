@@ -200,6 +200,10 @@ jest.mock('@/shared/design/ThemeContext', () => ({
 
 
 
+const mockKeepScreenAwake = jest.fn();
+jest.mock('@/apps/lucid/core/hooks/useKeepScreenAwake', () => ({
+  useKeepScreenAwake: (...args: unknown[]) => mockKeepScreenAwake(...args),
+}));
 jest.mock('@/apps/lucid/core/hooks/useLucidReducedMotion', () => ({
   useLucidReducedMotion: () => mockReduceMotion,
 }));
@@ -559,6 +563,17 @@ describe('Lucid Trainer session', () => {
     });
     const { Alert } = require('react-native');
     expect(Alert.alert).not.toHaveBeenCalled();
+  });
+
+  it('keeps the screen on through the phases, and lets it sleep once a step cannot be saved', async () => {
+    addMildSource();
+    mockProgress = [{ technique: 'mild', status: 'active', currentDay: 1, completedExerciseIds: [], guidedRitual: guidedProgress() }];
+    render(<LucidSessionScreen />);
+    expect(mockKeepScreenAwake).toHaveBeenLastCalledWith(true, 'lucid-guided-session');
+
+    mockUpdateGuidedRitual.mockRejectedValueOnce(new Error('storage'));
+    await act(async () => { await jest.advanceTimersByTimeAsync(80_000); });
+    expect(mockKeepScreenAwake).toHaveBeenLastCalledWith(false, 'lucid-guided-session');
   });
 
   it('persists a non-final phase transition when its timer elapses', async () => {

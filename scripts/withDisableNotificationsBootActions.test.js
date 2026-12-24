@@ -49,14 +49,9 @@ describe('withDisableNotificationsBootActions', () => {
     expect(receiver.$['android:exported']).toBe('false');
     expect(actions).toEqual([NOTIFICATION_EVENT]);
     expect(actions).not.toContain(BOOT_COMPLETED);
+    // The persisted restore job needs the permission even without the receiver.
     expect(manifest.manifest['uses-permission']).toEqual([
       { $: { 'android:name': RECEIVE_BOOT_COMPLETED } },
     ]);
-  });
-
-  it('can also drop RECEIVE_BOOT_COMPLETED when asked', () => {
-    const manifest = bootReceiverManifest();
-    disableNotificationBootActions(manifest, { removeBootPermission: true });
-    expect(manifest.manifest['uses-permission']).toEqual([]);
   });
 });

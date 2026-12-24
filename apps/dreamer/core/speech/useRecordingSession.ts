@@ -113,6 +113,8 @@ export type RecordingPermissionState = 'unknown' | 'granted' | 'denied';
 export interface RecordingSessionResult {
   transcript: string;
   error?: string;
+  /** iOS cut the session (call, Siri, alarm) after these words: they are safe, listening is not. */
+  interrupted?: true;
 }
 
 export interface UseRecordingSessionOptions {
@@ -267,10 +269,12 @@ export function useRecordingSession({
           normalizedNativeError?.includes('too many requests') ||
           false;
 
+        const inputLost = Platform.OS === 'ios'
+          && (nativeResult.errorCode === 'audio-capture' || nativeResult.errorCode === 'interrupted');
+
         // iOS can announce a start and then lose the input before the first sample.
         // Leave any words already received intact when that happens mid-dictation.
-        if (nativeSession.usesCaptureSession && !transcriptText && Platform.OS === 'ios'
-          && (nativeResult.errorCode === 'audio-capture' || nativeResult.errorCode === 'interrupted')) {
+        if (nativeSession.usesCaptureSession && !transcriptText && inputLost) {
           return { transcript: '', error: nativeResult.startedListening ? 'interrupted' : 'start_failed' };
         }
         // iOS ends the session at once when Dictation is turned off in Settings
@@ -316,6 +320,7 @@ export function useRecordingSession({
               ? 'rate_limited'
               : 'no_speech'
             : undefined,
+          ...(transcriptText && inputLost ? { interrupted: true as const } : {}),
         };
       } catch (err) {
         nativeSession?.abort();

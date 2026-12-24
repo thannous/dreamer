@@ -900,6 +900,39 @@ describe('iOS first-use speech authorization', () => {
     });
   });
 
+  it.each([
+    ['a call interrupts it', true],
+    ['the recognizer never confirms the stop', false],
+  ])('keeps the phrase in progress on screen when %s', async (_case: string, interrupted: boolean) => {
+    jest.useFakeTimers();
+    Platform.OS = 'ios';
+    AppState.currentState = 'active';
+    const { speechModule, listeners } = createSpeechModule();
+    speechModule.getPermissionsAsync.mockResolvedValue({ granted: true });
+    if (!interrupted) speechModule.stop.mockImplementation(() => undefined);
+    const onPartial = jest.fn();
+    const emit = (event: string, payload: unknown) => listeners.get(event)?.(payload);
+
+    const pendingSession = startNativeSpeechSession('fr-FR', { permissionAlreadyGranted: true, onPartial });
+    await jest.advanceTimersByTimeAsync(0);
+    const session = await pendingSession;
+    emit('result', { isFinal: true, results: [{ transcript: 'Je marchais au bord du lac.' }] });
+    emit('result', { isFinal: false, results: [{ transcript: 'Une femme en rouge me tendait une clé' }] });
+    if (interrupted) {
+      emit('error', { error: 'interrupted', message: 'Audio session interrupted' });
+      emit('end', null);
+    }
+
+    const stopped = session!.stop();
+    await jest.advanceTimersByTimeAsync(10_000);
+    const shown = 'Je marchais au bord du lac. Une femme en rouge me tendait une clé';
+    expect(onPartial).toHaveBeenLastCalledWith(shown);
+    await expect(stopped).resolves.toMatchObject({
+      transcript: shown,
+      errorCode: interrupted ? 'interrupted' : undefined,
+    });
+  });
+
   it('does not start when speech authorization is denied despite microphone access', async () => {
     Platform.OS = 'ios';
     const { speechModule } = createSpeechModule();

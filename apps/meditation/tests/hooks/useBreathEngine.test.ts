@@ -3,6 +3,9 @@ import * as Haptics from 'expo-haptics';
 
 import { PATTERN_BY_ID } from '@/content/breathing';
 import { useBreathEngine } from '@/hooks/useBreathEngine';
+import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+
+jest.mock('@/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }));
 
 jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Heavy: 'heavy', Rigid: 'rigid', Soft: 'soft' },
@@ -40,12 +43,16 @@ describe('useBreathEngine', () => {
       })
     );
 
+    const awake = () => jest.mocked(useKeepScreenAwake).mock.lastCall?.[0];
+    expect(awake()).toBe(false);
     act(() => result.current.start());
     expect(result.current.running).toBe(true);
+    expect(awake()).toBe(true);
 
     act(() => {
       jest.advanceTimersByTime(200);
     });
+    expect(awake()).toBe(false);
 
     expect(result.current).toMatchObject({
       finished: true,

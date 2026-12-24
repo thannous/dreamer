@@ -1,9 +1,10 @@
 // plugins/withDisableNotificationsBootActions.js
 // Workaround for Android 15 BOOT_COMPLETED restrictions.
 // See: https://github.com/expo/expo/issues/41627
-// Dreamer does not restore scheduled reminders on reboot; launch/foreground
-// reconciliation is the recovery path.
+// Without this receiver nothing re-arms the reminders after a reboot, so the
+// plugin always installs withReminderRestoreJob, which does it when the app process starts.
 const { withAndroidManifest } = require('expo/config-plugins');
+const withReminderRestoreJob = require('./withReminderRestoreJob');
 
 const NOTIFICATIONS_SERVICE = 'expo.modules.notifications.service.NotificationsService';
 const BOOT_COMPLETED = 'android.intent.action.BOOT_COMPLETED';
@@ -38,8 +39,7 @@ function createNotificationsReceiverWithoutBoot() {
   };
 }
 
-function disableNotificationBootActions(manifest, options = {}) {
-  const { removeBootPermission = false } = options;
+function disableNotificationBootActions(manifest) {
   manifest.manifest = manifest.manifest || {};
   manifest.manifest.$ = manifest.manifest.$ || {};
   if (!manifest.manifest.$['xmlns:tools']) {
@@ -61,19 +61,12 @@ function disableNotificationBootActions(manifest, options = {}) {
 
   app.receiver = receivers;
 
-  if (removeBootPermission && manifest.manifest['uses-permission']) {
-    const perms = asArray(manifest.manifest['uses-permission']);
-    manifest.manifest['uses-permission'] = perms.filter(
-      (p) => p?.$?.['android:name'] !== RECEIVE_BOOT_COMPLETED
-    );
-  }
-
   return manifest;
 }
 
-function withDisableNotificationsBootActions(config, options = {}) {
-  return withAndroidManifest(config, (config) => {
-    disableNotificationBootActions(config.modResults, options);
+function withDisableNotificationsBootActions(config) {
+  return withAndroidManifest(withReminderRestoreJob(config), (config) => {
+    disableNotificationBootActions(config.modResults);
     console.log('[withDisableNotificationsBootActions] Replaced NotificationsService receiver');
     return config;
   });

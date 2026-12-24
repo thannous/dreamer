@@ -27,6 +27,7 @@ import {
 import { clearLucidJournalImportStorage } from '@/apps/lucid/features/journal-import/storage';
 import { clearLucidDreamRehearsalState } from '@/apps/lucid/features/dream-rehearsal/storage';
 import { deleteLucidHealthKitSnapshot } from '@/apps/lucid/features/healthkit/storage';
+import { clearLucidMorningDraft } from '@/apps/lucid/features/morning-draft/storage';
 import { clearLucidSignalTrainingState } from '@/apps/lucid/features/signal-training/storage';
 import { clearLucidSsildSensoryLabCurrentSession } from '@/apps/lucid/features/ssild-lab/storage';
 import { clearLucidStabilizationLabSessions } from '@/apps/lucid/features/stabilization-lab/storage';
@@ -459,11 +460,12 @@ export async function clearLucidTrainerClaimedGuestData(
   return clearTrainerScope(userScope, storage, async () => undefined, false);
 }
 
-/** Signed-in deletion also drops Journal copies left under guest after a claim. */
+/** Signed-in deletion also drops Journal copies and a morning draft left under guest after a claim. */
 export async function clearLucidTrainerRetainedGuestCopies(
   storage: AsyncKeyValueStorage = getKeyValueStorage()
 ): Promise<void> {
   await clearLucidJournalImportStorage('guest', storage);
+  await clearLucidMorningDraft('guest', storage);
 }
 
 async function clearTrainerScope(
@@ -483,7 +485,10 @@ async function clearTrainerScope(
       }
       await Promise.all([storage.removeItem(keys.state), storage.removeItem(keys.syncQueue)]);
       const companionResults = await Promise.allSettled([
-        ...(eraseJournalCopies ? [clearLucidJournalImportStorage(userScope, storage)] : []),
+        ...(eraseJournalCopies ? [
+          clearLucidJournalImportStorage(userScope, storage),
+          clearLucidMorningDraft(userScope, storage),
+        ] : []),
         deleteLucidHealthKitSnapshot(userScope, storage),
         clearLucidDreamRehearsalState(userScope, storage),
         clearLucidDreamAtlasPreferences(userScope, storage),

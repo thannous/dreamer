@@ -5,6 +5,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { NarrationControl } from '@/components/narration';
 import { narrationFor, NARRATIONS } from '@/content/narration';
+import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { preferredVoice } from '@/lib/narration';
 import type { AppLanguage } from '@/lib/types';
 
@@ -18,6 +19,7 @@ const voice: Speech.Voice = {
 };
 const story = narrationFor('story-forest', 'fr');
 
+jest.mock('@/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }));
 jest.mock('expo-router', () => ({ useIsFocused: () => mockFocused }));
 jest.mock('expo-speech', () => ({
   speak: jest.fn(), stop: jest.fn(async () => {}), getAvailableVoicesAsync: jest.fn(),
@@ -81,6 +83,21 @@ it('shows written guidance by default and keeps unguided players silent and uncl
   expect(voices).not.toHaveBeenCalled();
   expect(speak).not.toHaveBeenCalled();
   expect(Speech.stop).not.toHaveBeenCalled();
+});
+
+it('keeps the screen on only while the voice still has something to read', async () => {
+  const awake = () => jest.mocked(useKeepScreenAwake).mock.lastCall?.[0];
+  const page = render(panel());
+  expect(awake()).toBe(false);
+  await toggle();
+  expect(awake()).toBe(true);
+  mockStatus = 'paused';
+  page.rerender(panel());
+  expect(awake()).toBe(false);
+  mockStatus = 'playing';
+  mockPosition = story[story.length - 1].end;
+  page.rerender(panel());
+  expect(awake()).toBe(false);
 });
 
 it('starts only on request, follows the player clock and keeps reading when the cue is hidden', async () => {

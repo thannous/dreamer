@@ -847,6 +847,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
       if (applyStoppedTranscript(transcriptText)) {
         consecutiveEmptyHandsFreeRestartsRef.current = 0;
+        // The words are kept, but nothing listens any more: say so.
+        if (result.interrupted && !silent && reason === 'stop') handleVoiceCaptureFailure('interrupted');
         return;
       }
 
