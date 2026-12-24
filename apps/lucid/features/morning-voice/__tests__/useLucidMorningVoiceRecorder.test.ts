@@ -10,7 +10,11 @@ import {
 } from 'expo-audio';
 import { AppState } from 'react-native';
 
-import { LucidMorningVoiceNoteError } from '@/apps/lucid/features/morning-voice/model';
+import { useKeepScreenAwake } from '@/apps/lucid/core/hooks/useKeepScreenAwake';
+import {
+  LucidMorningVoiceNoteError,
+  MAX_LUCID_MORNING_VOICE_DURATION_MS,
+} from '@/apps/lucid/features/morning-voice/model';
 import { useLucidMorningVoiceRecorder } from '@/apps/lucid/features/morning-voice/useLucidMorningVoiceRecorder';
 
 const SOURCE = 'file:///tmp/recorder/morning.m4a';
@@ -71,6 +75,8 @@ jest.mock('expo-audio', () => ({
   useAudioRecorder: jest.fn(),
   useAudioRecorderState: jest.fn(),
 }));
+
+jest.mock('@/apps/lucid/core/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }));
 
 jest.mock('@/apps/lucid/features/morning-voice/storage', () => ({
   persistLucidMorningVoiceNoteFromRecorder: jest.fn(),
@@ -209,6 +215,26 @@ describe('useLucidMorningVoiceRecorder', () => {
     expect(result.current.capture.phase).toBe('recording');
     expect(result.current.durationMillis).toBe(1500);
     expect(AudioModule.requestRecordingPermissionsAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the screen on while recording and ends by itself before the note gets too long to save', async () => {
+    const awake = () => jest.mocked(useKeepScreenAwake).mock.lastCall?.[0];
+    const { result, rerender } = renderRecorder();
+    expect(awake()).toBe(false);
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(awake()).toBe(true);
+    expect(persist).not.toHaveBeenCalled();
+
+    jest.mocked(useAudioRecorderState).mockReturnValue({
+      ...recorderState, isRecording: true, durationMillis: MAX_LUCID_MORNING_VOICE_DURATION_MS - 4_000,
+    } as never);
+    await act(async () => { rerender(); });
+    expect(persist).toHaveBeenCalledTimes(1);
+    expect(persist.mock.calls[0][0]).toMatchObject({ status: 'ready' });
+    expect(result.current.capture.phase).toBe('stopped');
+    expect(awake()).toBe(false);
   });
 
   it('stops once and persists a ready note', async () => {

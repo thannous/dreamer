@@ -103,6 +103,7 @@ import {
   replayLucidTrainerQueue,
   type LucidSyncReplayResult,
 } from '@/apps/lucid/core/services/sync';
+import { moveLucidMorningDraft } from '@/apps/lucid/features/morning-draft/storage';
 import {
   claimLucidMorningVoiceNoteScope,
   clearLucidMorningVoiceNotes,
@@ -174,6 +175,8 @@ function requireCompleteOnboardingAnswers(
 type Submission = { submissionId?: string };
 
 export type LucidExperimentInput = Submission & {
+  /** When the words were written, if not now: a draft kept from an earlier morning. */
+  occurredAt?: number;
   technique: LucidTechnique | null;
   preparationMinutes: number | null;
   result: LucidExperimentResult | null;
@@ -644,6 +647,8 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
     };
     assertClaimActive();
     await claimLucidJournalImportGuestCopies(userScope, assertClaimActive);
+    assertClaimActive();
+    await moveLucidMorningDraft('guest', userScope);
     assertClaimActive();
     // Voice media is out of band from trainer state. Migrate guest notes to
     // the signed-in scope first. Only then claim trainer guest data, so a
@@ -1156,15 +1161,16 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
       let created: LucidExperiment | null = null;
       const next = await commit((current, now) => {
         const previous = submissionId ? current.experiments.find(item => item.id === submissionId) : undefined;
+        const occurredAt = previous?.occurredAt ?? input.occurredAt ?? now;
         const recallText = input.recallText?.trim();
         const techniqueAutoLink = resolvePreviousNightTechniqueLink(
           current.progress,
-          previous?.occurredAt ?? now,
+          occurredAt,
           current.preferences.timeZone
         );
         const experiment: LucidExperiment = {
           id: submissionId ?? Crypto.randomUUID(),
-          occurredAt: previous?.occurredAt ?? now,
+          occurredAt,
           updatedAt: now,
           technique: input.technique,
           preparationMinutes: input.preparationMinutes,
@@ -1543,11 +1549,14 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
     return operation;
   }, [load, userScope]);
 
+  // The loader replaces the whole navigation stack: once a state is on screen,
+  // refreshing it in place keeps the person on the page they are using.
+  const hasState = state !== null;
   const reload = useCallback(async () => {
-    setLoading(true);
+    if (!hasState) setLoading(true);
     setError(null);
     await load();
-  }, [load]);
+  }, [hasState, load]);
 
   const value = useMemo<LucidTrainerContextValue>(
     () => ({

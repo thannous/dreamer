@@ -16,6 +16,7 @@ import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import {
+  getLucidDateKeyInTimeZone,
   LUCID_MORNING_VOICE_AUTOSTART_HREF,
   parseLucidMorningVoiceNoteIdParam,
   queueLucidMorningConfirmation,
@@ -30,6 +31,7 @@ import type {
   LucidTechnique,
 } from '@/apps/lucid/core/lib/model';
 import { closeLucidRoute, LUCID_HOME_HREF } from '@/apps/lucid/core/lib/routes';
+import { useLucidMorningDraft } from '@/apps/lucid/features/morning-draft/useLucidMorningDraft';
 import { getLucidMorningVoiceNote, linkStoredLucidMorningVoiceNoteToExperiment } from '@/apps/lucid/features/morning-voice/storage';
 
 const FACTORS: LucidPersonalFactor[] = ['stress', 'alcohol', 'caffeine_late', 'exercise', 'screen_late', 'sleep_debt', 'unusual_schedule'];
@@ -47,6 +49,9 @@ const COPY = {
     saveDream: 'Save dream',
     saveFailed: 'Couldn’t save. Your text is still here.',
     linkFailed: 'Saved, but the voice note couldn’t be linked.',
+    draftRestored: 'The words you had not saved are back.',
+    draftErase: 'Erase these words',
+    draftDated: 'They will be saved for {date}.',
     retry: 'Retry link',
     speak: 'Speak',
     speakHint: 'The first tap asks for the microphone. Recording starts only if you allow it. Audio stays on this device and is not synced.',
@@ -101,6 +106,9 @@ const COPY = {
     saveDream: 'Enregistrer le rêve',
     saveFailed: 'Échec de l’enregistrement. Votre texte est toujours là.',
     linkFailed: 'Enregistré, mais la note vocale n’a pas pu être rattachée.',
+    draftRestored: 'Vos mots non enregistrés sont de retour.',
+    draftErase: 'Effacer ces mots',
+    draftDated: 'Ils seront enregistrés à la date du {date}.',
     retry: 'Réessayer la liaison',
     speak: 'Parler',
     speakHint: 'Le premier appui demande le micro. L’enregistrement commence seulement si vous l’autorisez. L’audio reste sur cet appareil et n’est pas synchronisé.',
@@ -155,6 +163,9 @@ const COPY = {
     saveDream: 'Guardar el sueño',
     saveFailed: 'No se pudo guardar. Tu texto sigue aquí.',
     linkFailed: 'Guardado, pero no se pudo vincular la nota de voz.',
+    draftRestored: 'Han vuelto las palabras que no habías guardado.',
+    draftErase: 'Borrar estas palabras',
+    draftDated: 'Se guardarán con fecha del {date}.',
     retry: 'Reintentar vinculación',
     speak: 'Hablar',
     speakHint: 'El primer toque pide el micrófono. La grabación empieza solo si lo permites. El audio permanece en este dispositivo y no se sincroniza.',
@@ -209,6 +220,9 @@ const COPY = {
     saveDream: 'Traum speichern',
     saveFailed: 'Speichern fehlgeschlagen. Dein Text ist noch da.',
     linkFailed: 'Gespeichert, aber die Sprachnotiz konnte nicht verknüpft werden.',
+    draftRestored: 'Deine nicht gespeicherten Worte sind wieder da.',
+    draftErase: 'Diese Worte löschen',
+    draftDated: 'Sie werden mit dem Datum {date} gespeichert.',
     retry: 'Erneut verknüpfen',
     speak: 'Sprechen',
     speakHint: 'Der erste Tipp fragt nach dem Mikrofon. Die Aufnahme startet nur, wenn du zustimmst. Das Audio bleibt auf diesem Gerät und wird nicht synchronisiert.',
@@ -263,6 +277,9 @@ const COPY = {
     saveDream: 'Salva il sogno',
     saveFailed: 'Salvataggio non riuscito. Il testo è ancora qui.',
     linkFailed: 'Salvato, ma non è stato possibile collegare la nota vocale.',
+    draftRestored: 'Le parole che non avevi salvato sono tornate.',
+    draftErase: 'Cancella queste parole',
+    draftDated: 'Saranno salvate con la data del {date}.',
     retry: 'Riprova il collegamento',
     speak: 'Parlare',
     speakHint: 'Il primo tap chiede il microfono. La registrazione inizia solo se lo consenti. L’audio resta su questo dispositivo e non viene sincronizzato.',
@@ -314,9 +331,9 @@ const COPY = {
 
 type LocalCopy = (typeof COPY)[keyof typeof COPY];
 
-function formatLinkedDate(dateKey: string, locale: string): string {
+function formatLinkedDate(dateKey: string, locale: string, monthStyle: 'short' | 'long' = 'short'): string {
   const [year, month, day] = dateKey.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(locale, { month: monthStyle, day: 'numeric', timeZone: 'UTC' }).format(
     new Date(Date.UTC(year, month - 1, day))
   );
 }
@@ -334,7 +351,6 @@ export default function LucidMorningScreen() {
   const returnedVoiceNoteId = parseLucidMorningVoiceNoteIdParam(params.voiceNoteId);
   const [captureMode, setCaptureMode] = useState<LucidDreamCaptureMode>('write');
   const [linkedVoiceNoteId, setLinkedVoiceNoteId] = useState<string | null>(null);
-  const [recallText, setRecallText] = useState('');
   const [cueOutcome, setCueOutcome] = useState<LucidNightCueOutcome | null>(null);
   const [technique, setTechnique] = useState<LucidTechnique | null>(null);
   const [preparationMinutes, setPreparationMinutes] = useState<number | null>(null);
@@ -343,19 +359,28 @@ export default function LucidMorningScreen() {
   const [recallLevel, setRecallLevel] = useState<number | null>(null);
   const [sleepQuality, setSleepQuality] = useState<number | null>(null);
   const [factors, setFactors] = useState<LucidPersonalFactor[]>([]);
-  const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [details, setDetails] = useState(false);
   const [error, setError] = useState<'saveFailed' | 'linkFailed' | null>(null);
+  const { recallText, notes, writtenAt, restored, edit, discard } = useLucidMorningDraft({
+    userScope,
+    enabled: !returnedVoiceNoteId,
+  });
+  // Words left here on an earlier day keep that day: found again, or still open on the screen.
+  const dateOf = (timestamp: number) => state && getLucidDateKeyInTimeZone(timestamp, state.preferences.timeZone);
+  const writtenDate = writtenAt === null ? null : dateOf(writtenAt);
+  const today = dateOf(now);
+  const earlierDate = writtenDate && today && writtenDate < today ? writtenDate : null;
+  const earlierAt = earlierDate ? writtenAt : null;
   const saveLocked = useRef(false);
   // Linking local audio is a separate write. A retry must reuse the saved entry.
   const committedId = useRef<string | null>(null);
   const autoLink = useMemo(
     () =>
       state
-        ? resolvePreviousNightTechniqueLink(state.progress, now, state.preferences.timeZone)
+        ? resolvePreviousNightTechniqueLink(state.progress, earlierAt ?? now, state.preferences.timeZone)
         : null,
-    [now, state]
+    [earlierAt, now, state]
   );
   const writing = captureMode === 'write';
   const neutral = captureMode === 'nothing_for_now';
@@ -380,13 +405,13 @@ export default function LucidMorningScreen() {
       setLinkedVoiceNoteId(note.id);
       setCaptureMode('speak');
       if (nextRecall) {
-        setRecallText((current) => current.trim() || nextRecall);
+        edit((current) => (current.recallText.trim() ? {} : { recallText: nextRecall }));
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [returnedVoiceNoteId, userScope]);
+  }, [edit, returnedVoiceNoteId, userScope]);
 
   const toggleFactor = (factor: LucidPersonalFactor) =>
     setFactors((items) => (items.includes(factor) ? items.filter((item) => item !== factor) : [...items, factor]));
@@ -406,6 +431,7 @@ export default function LucidMorningScreen() {
       if (!committedId.current) {
         const created = await addExperiment({
           submissionId: submissionId(),
+          ...(earlierAt !== null ? { occurredAt: earlierAt } : {}),
           technique: neutral ? null : technique,
           preparationMinutes: neutral ? null : preparationMinutes,
           result: neutral ? null : result,
@@ -421,6 +447,7 @@ export default function LucidMorningScreen() {
           ...(linkedVoiceNoteId ? { voiceCapture: 'local_note' as const } : {}),
         });
         committedId.current = created.id;
+        await discard();
       }
       if (linkedVoiceNoteId) {
         await linkStoredLucidMorningVoiceNoteToExperiment(userScope, linkedVoiceNoteId, committedId.current);
@@ -480,7 +507,7 @@ export default function LucidMorningScreen() {
           onSleepQuality={setSleepQuality}
           onClearSleepQuality={() => setSleepQuality(null)}
           onToggleFactor={toggleFactor}
-          onNotesChange={setNotes}
+          onNotesChange={(value) => edit({ notes: value })}
         />
       </LucidScreen>
     );
@@ -516,7 +543,7 @@ export default function LucidMorningScreen() {
         {writing ? (
           <>
             <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.title}</Text>
-            <RecallStep copy={copy} value={recallText} onChange={setRecallText} editable={!saving} />
+            <RecallStep copy={copy} value={recallText} onChange={(value) => edit({ recallText: value })} editable={!saving} />
           </>
         ) : neutral ? (
           <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.nothingSummary}</Text>
@@ -526,6 +553,18 @@ export default function LucidMorningScreen() {
             {trimmedRecall ? <Text style={[styles.transcript, { color: palette.text }]}>{trimmedRecall}</Text> : null}
           </>
         )}
+        {restored || earlierDate ? (
+          <View style={styles.draft}>
+            <Text accessibilityLiveRegion="polite" style={[styles.bannerHint, { color: palette.textSecondary }]} testID="lucid-morning-draft-restored">
+              {[
+                copy.draftRestored,
+                earlierDate ? copy.draftDated.replace('{date}', formatLinkedDate(earlierDate, content.locale, 'long')) : null,
+              ].filter(Boolean).join(' ')}
+            </Text>
+            {/* The summary shows the note only once there is something to save. */}
+            {!canSave && notes.trim() ? <Text style={[styles.bannerHint, { color: palette.text }]}>{notes.trim()}</Text> : null}
+          </View>
+        ) : null}
         {error ? <Text accessibilityRole="alert" style={[styles.bannerHint, { color: palette.danger }]}>{copy[error]}</Text> : null}
         <LucidButton
           label={retryLink ? copy.retry : writing ? copy.saveDream : copy.save}
@@ -596,6 +635,16 @@ export default function LucidMorningScreen() {
               />
             ) : null}
           </>
+        ) : null}
+        {/* Last, away from the save button: one press erases. */}
+        {restored && !saving && !retryLink ? (
+          <LucidButton
+            label={copy.draftErase}
+            variant="ghost"
+            icon="trash-outline"
+            onPress={() => edit({ recallText: '', notes: '' })}
+            testID="lucid-morning-draft-erase"
+          />
         ) : null}
       </View>
     </LucidScreen>
@@ -986,6 +1035,7 @@ const styles = StyleSheet.create({
   eyebrow: { alignItems: 'center', flexDirection: 'row', gap: LucidSpace.sm },
   eyebrowText: { fontFamily: 'Outfit_700Bold', fontSize: LucidType.overline[0], lineHeight: LucidType.overline[1], letterSpacing: 1.6, textTransform: 'uppercase', color: LucidScene.text, paddingVertical: LucidSpace.md },
   body: { paddingHorizontal: LucidSpace.gutter, gap: LucidSpace.lg },
+  draft: { gap: LucidSpace.sm },
   title: { fontFamily: 'Fraunces_400Regular', fontSize: LucidType.display[0], lineHeight: LucidType.display[1] },
   paper: { borderWidth: 1, borderRadius: LucidRadius.xl, padding: LucidSpace.lg, gap: LucidSpace.sm },
   recall: { minHeight: 100, padding: 0 },

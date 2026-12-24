@@ -9,8 +9,10 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, type AppStateStatus, Platform } from 'react-native';
 
+import { useKeepScreenAwake } from '@/apps/lucid/core/hooks/useKeepScreenAwake';
 import {
   LucidMorningVoiceNoteError,
+  MAX_LUCID_MORNING_VOICE_DURATION_MS,
   canLucidMorningVoiceCapture,
   classifyLucidMorningVoiceFailure,
   createIdleLucidMorningVoiceCaptureState,
@@ -26,6 +28,8 @@ import {
 import { persistLucidMorningVoiceNoteFromRecorder } from '@/apps/lucid/features/morning-voice/storage';
 
 const PERMISSION_ACTIVITY_SETTLE_MS = 300;
+// The recorder state is polled and stopping takes a moment: end before the limit.
+const AUTO_STOP_DURATION_MS = MAX_LUCID_MORNING_VOICE_DURATION_MS - 5_000;
 
 export type LucidMorningVoicePermission = 'unknown' | 'granted' | 'denied';
 
@@ -551,6 +555,16 @@ export function useLucidMorningVoiceRecorder(options: UseLucidMorningVoiceRecord
       void enqueueFinalize('draft');
     }
   }, [enqueueFinalize, recorderState.mediaServicesDidReset]);
+
+  useKeepScreenAwake(capture.phase === 'recording', 'lucid-morning-voice');
+
+  // A longer note is refused when saved. Falling asleep mid-sentence no longer
+  // locks the phone, so the recording has to end by itself while it still fits.
+  const reachedLimit = capture.phase === 'recording'
+    && (recorderState.durationMillis ?? 0) >= AUTO_STOP_DURATION_MS;
+  useEffect(() => {
+    if (reachedLimit) void enqueueFinalize('ready');
+  }, [enqueueFinalize, reachedLimit]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state: AppStateStatus) => {

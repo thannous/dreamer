@@ -170,7 +170,9 @@ describe('useRecordingSession', () => {
         await expect(result.current.startRecording('')).resolves.toEqual({ success: true });
       });
       await act(async () => {
-        await expect(result.current.stopRecording()).resolves.toEqual({ transcript, error });
+        await expect(result.current.stopRecording()).resolves.toEqual({
+          transcript, error, ...(transcript ? { interrupted: true } : {}),
+        });
       });
       expect(isMicrophoneHeld()).toBe(false);
       expect(Alert.alert).not.toHaveBeenCalled();
