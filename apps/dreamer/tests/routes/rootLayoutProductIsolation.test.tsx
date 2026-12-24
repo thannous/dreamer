@@ -117,8 +117,6 @@ jest.mock('@/apps/dreamer/core/notifications/dreamTask', () => ({ registerDreamC
 jest.mock('@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider', () => ({ OfflineModelPromptProvider: ({ children }: React.PropsWithChildren) => <div data-testid="speech-host">{children}</div> }));
 jest.mock('@/apps/dreamer/core/ui/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
 jest.mock('@/apps/dreamer/features/settings/QuickSettingsProvider', () => ({ QuickSettingsProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/apps/dreamer/core/web/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
-jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
 // The consent modal draws native SF Symbols; this suite checks which hosts start, not its look.
 jest.mock('@/apps/dreamer/core/ui/AiConsentModal', () => ({ AiConsentModalHost: () => null }));
 jest.mock('@/shared/i18n/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));

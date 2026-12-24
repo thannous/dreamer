@@ -12,7 +12,6 @@ const DEV_LAUNCHER_TEXT =
 
 describe('withoutDevLauncherLocalNetwork', () => {
   async function introspectedInfoPlist(profile) {
-    // expo-widgets warns about its own iOS settings while the mods run.
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const previous = process.env.EAS_BUILD_PROFILE;
     if (profile) process.env.EAS_BUILD_PROFILE = profile;

@@ -1,10 +1,6 @@
-// Gives the widget extension its own privacy manifest. Apple reads the .appex apart from the
-// app (ITMS-91053), and the extension reads the App Group's UserDefaults through expo-widgets'
-// storage (WidgetsStorage.swift), a required-reason API: 1C8F.1 is the App Group reason.
-// app.json's ios.privacyManifests only reaches the app target.
-//
-// Listed before expo-widgets in app.json: a plugin's mods run after those of the plugins
-// listed after it, and the extension target only exists once expo-widgets' have run.
+// Apple reads the .appex separately. Its timeline provider reads shared UserDefaults,
+// so the extension must declare its own App Group purpose (1C8F.1).
+// Listed before withSwiftWidgets so this mod runs after target creation.
 const fs = require('node:fs');
 const path = require('node:path');
 const { withXcodeProject } = require('expo/config-plugins');

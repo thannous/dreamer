@@ -2,6 +2,7 @@ const { createHash } = require('node:crypto');
 const { getDefaultConfig } = require('expo/metro-config');
 const { withQaMasterStatus } = require('./scripts/metro-qa-master');
 const { withUniwindConfig } = require('uniwind/metro');
+const mobileArtwork = require('./assets/mobile/quality.json');
 const {
   RC_WEB_STUB_OPT_OUT,
   isDreamerExpoGoPreview,
@@ -11,6 +12,13 @@ const {
   resolveBuildFlagStub,
   resolveNativeStub,
 } = require('./scripts/metro-native-stubs');
+
+// The native film player brings its own HTML and script. Expo also copies
+// the whole public folder into www.bundle, including the PWA icons and worker.
+// Reserve a separate, optional directory for files needed by embedded pages.
+if (process.argv[2] === 'export:embed') {
+  process.env.EXPO_PUBLIC_FOLDER ??= 'public-native';
+}
 
 const config = getDefaultConfig(__dirname);
 
@@ -45,13 +53,22 @@ config.resolver.blockList = [
 // scripts/metro-native-stubs.js. Local Expo Go can opt out of the RevenueCat
 // stub with NOCTALIA_DISABLE_RC_WEB_STUB=1 (see doc_web_interne/docs/repository-operations.md).
 const upstreamResolveRequest = config.resolver.resolveRequest;
+const isDreamer = [process.env.NOCTALIA_APP_VARIANT, process.env.EXPO_PUBLIC_APP_VARIANT]
+  .every(variant => !variant || variant === 'noctalia');
 if (isRevenueCatWebStubDisabled()) {
   console.warn(`[metro] ${RC_WEB_STUB_OPT_OUT}=1: bundling the real RevenueCat web SDK for native (Expo Go only).`);
 }
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  // Keep the text faces in one manifest. The same subsets are WOFF2 on web,
-  // TTF on native. Leave the icon font and third-party packages alone.
-  if (platform === 'web' && moduleName.endsWith('.ttf') &&
+  // Resolve only one copy of each offline illustration. The web app and
+  // Lucid continue using the originals. See scripts/export-native-artwork.mjs.
+  if (isDreamer && (platform === 'ios' || platform === 'android') &&
+      moduleName.startsWith('@/assets/images/')) {
+    const file = moduleName.slice('@/assets/images/'.length);
+    if (Object.hasOwn(mobileArtwork, file)) moduleName = '@/assets/mobile/' + file;
+  }
+  // Dreamer on iOS can use the same WOFF2 subsets as the web. Keep TTF
+  // for Android and Lucid on iOS. Only rewrite the app's text font manifest.
+  if ((platform === 'web' || (platform === 'ios' && isDreamer)) && moduleName.endsWith('.ttf') &&
       /[\\/]shared[\\/]design[\\/]appFonts\.ts$/.test(context.originModulePath)) {
     moduleName = moduleName.replace(/([^/]+)\.ttf$/, 'web/$1.woff2');
   }

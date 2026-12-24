@@ -29,11 +29,9 @@ import { NotificationDreamImportHost } from '@/apps/dreamer/core/notifications/N
 import { AiConsentModalHost } from '@/apps/dreamer/core/ui/AiConsentModal';
 import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';
 import { WhatsNewModalHost } from '@/apps/dreamer/core/ui/WhatsNewModal';
-import { VercelAnalytics } from '@/apps/dreamer/core/web/VercelAnalytics';
 import { MockDataToggle } from '@/apps/dreamer/core/qa/MockDataToggle';
 import { isMockDataToggleRequested } from '@/apps/dreamer/core/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/shared/platform/env';
-import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
 import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/shared/i18n/LanguageContext';
@@ -948,8 +946,6 @@ const RootNavigator = memo(function RootNavigator({
           </OfflineModelPromptProvider>
           <AiConsentModalHost /><EngagementRemindersHost /><HomeWidgetsHost /><NotificationDreamImportHost /><BadgeLedgerHost /><GuideReadingHost /><AnalysisFlightIndicator />
           {__DEV__ && isMockModeEnabled() && isMockDataToggleRequested() ? <MockDataToggle /> : null}
-          <VercelAnalytics />
-          <VercelSpeedInsights />
         </JournalRuntime>
         {/* One owner across retained routes. Also supplies the initial style for native modals. */}
         <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} animated />

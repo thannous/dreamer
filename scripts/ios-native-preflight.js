@@ -36,6 +36,16 @@ function detectIosNativeDrift(cwd = process.cwd()) {
   return { nativeVersion, installedVersion };
 }
 
+// WidgetKit replaced the Expo renderer without changing Expo SDK versions.
+// The old generated Podfile requires a removed npm package and its Xcode
+// target still compiles the generated Swift wrappers on incremental builds.
+function hasLegacyWidgetProject(cwd) {
+  const podfile = path.join(cwd, 'ios/Podfile');
+  return fs.existsSync(path.join(cwd, 'plugins/withSwiftWidgets.js'))
+    && fs.existsSync(podfile)
+    && fs.readFileSync(podfile, 'utf8').includes("require.resolve('expo-widgets/package.json')");
+}
+
 // Same precedence as CocoaPods: CP_CACHE_DIR, then ~/.cocoapods/config.yaml.
 function cocoaPodsCacheRoot(env = process.env, home = os.homedir()) {
   if (env.CP_CACHE_DIR) return env.CP_CACHE_DIR;
@@ -144,8 +154,10 @@ function prepareIosNativeProject({
   }
 
   const drift = detectIosNativeDrift(cwd);
-  if (drift) {
-    log(`[ios] Native project targets Expo ${drift.nativeVersion} but node_modules has ${drift.installedVersion}; regenerating ios/`);
+  if (drift || hasLegacyWidgetProject(cwd)) {
+    log(drift
+      ? `[ios] Native project targets Expo ${drift.nativeVersion} but node_modules has ${drift.installedVersion}; regenerating ios/`
+      : '[ios] Regenerating ios/ to replace the old Expo widget target with SwiftUI');
     prebuild({ cwd, env });
     return { removed, regenerated: true };
   }
