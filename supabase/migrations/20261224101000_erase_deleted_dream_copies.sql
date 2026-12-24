@@ -108,6 +108,7 @@ as $$
 $$;
 
 revoke all on function public.dream_image_objects(uuid, text) from public, anon, authenticated, service_role;
+grant execute on function public.dream_image_objects(uuid, text) to postgres;
 
 create or replace function public.erase_copies_of_deleted_dream()
 returns trigger

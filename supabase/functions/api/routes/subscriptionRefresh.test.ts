@@ -51,7 +51,10 @@ async function refresh(customer: number | string[], state: State | null = null, 
     return { status: response.status, body: await response.json(), applied, asked };
   } finally {
     globalThis.fetch = previousFetch;
-    for (const [name, value] of Object.entries(previousEnv)) value === undefined ? Deno.env.delete(name) : Deno.env.set(name, value);
+    for (const [name, value] of Object.entries(previousEnv)) {
+      if (value === undefined) Deno.env.delete(name);
+      else Deno.env.set(name, value);
+    }
   }
 }
 
