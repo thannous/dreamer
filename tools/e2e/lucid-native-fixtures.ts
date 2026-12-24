@@ -53,11 +53,10 @@ export async function openLucidNight({ screen, platform }: Pick<LucidNativeFixtu
 }
 
 /** Scrolling to a control stops as soon as it shows, sometimes under the floating tabs, which take
- * the tap on iOS. Pull the page up until its centre is clear, from the left so that the drag never
- * starts on a switch. */
-export async function scrollClearOfTabs({ screen, platform }: Pick<LucidNativeFixtures, 'screen' | 'platform'>, control: Locator, pageId: string) {
+ * the tap on both platforms. Pull the page up until its centre is clear, from the left so that the
+ * drag never starts on a switch. */
+export async function scrollClearOfTabs({ screen }: Pick<LucidNativeFixtures, 'screen'>, control: Locator, pageId: string) {
   await screen.scrollUntilVisible(control);
-  if (platform !== 'ios') return;
   const tab = screen.getByTestId('lucid-tab-today', { visible: true });
   const page = screen.getByTestId(pageId, { visible: true });
   for (let drag = 0; drag <= 2; drag += 1) {

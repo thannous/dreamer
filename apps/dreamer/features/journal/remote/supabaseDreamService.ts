@@ -77,6 +77,10 @@ export async function createDreamInSupabase(dream: DreamAnalysis, userId: string
   if (result.status === 'conflict') {
     throw createConflictError(result.error ?? 'Dream create conflict', result.dream);
   }
+  if (!recovery && result.status === 'ack' && !result.dream && result.remoteId != null) {
+    // The server created this dream earlier, then erased its copy with the dream.
+    throw createNotFoundError('Dream deleted since its creation');
+  }
   if (result.status === 'failed' || !result.dream) {
     if (result.incompleteAck) {
       throw new IncompleteJournalAckError(result.error ?? 'Incomplete dream acknowledgement', result.incompleteAck, {

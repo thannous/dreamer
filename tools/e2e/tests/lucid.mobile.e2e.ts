@@ -132,7 +132,7 @@ test('Lucid release keeps night signals locked until audio safety and the phone 
   // One of the two confirmations is not enough.
   for (const id of ['lucid-night-audio-safety', 'lucid-night-speaker']) {
     const confirmation = screen.getByTestId(id, { visible: true });
-    await scrollClearOfTabs({ screen, platform }, confirmation, 'lucid-night');
+    await scrollClearOfTabs({ screen }, confirmation, 'lucid-night');
     await expect(confirmation).not.toBeChecked();
     await tapWhenStill(confirmation);
     await expect(confirmation).toBeChecked();

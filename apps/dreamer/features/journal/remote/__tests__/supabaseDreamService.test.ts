@@ -172,6 +172,15 @@ describe('supabaseDreamService', () => {
     expect(writes).toBe(5);
   });
 
+  it('says a dream was deleted when the replayed receipt of its creation no longer holds it', async () => {
+    mocks.rpc = jest.fn(async (_name: string, { mutations }: { mutations: { mutation_id: string; client_request_id: string }[] }) => ({
+      error: null, data: [{ mutation_id: mutations[0].mutation_id, client_request_id: mutations[0].client_request_id,
+        operation: 'create', status: 'ack', remote_id: 42 }],
+    }));
+    const { createDreamInSupabase } = require('../supabaseDreamService');
+    await expect(createDreamInSupabase(buildDream(), 'user-1')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
   it('passes an incomplete online acknowledgement identity to the durable fallback', async () => {
     mocks.rpc = jest.fn(async (_name: string, { mutations }: { mutations: { mutation_id: string; client_request_id: string }[] }) => ({
       error: null, data: [{ mutation_id: mutations[0].mutation_id, client_request_id: mutations[0].client_request_id,

@@ -171,7 +171,10 @@ test('a guest personal note survives an old create receipt and reload until acco
       expect(retained.dreams).toHaveLength(1);
       expect(retained.dreams[0].personalNotes).toEqual(originalNotes);
       expect(retained.dreams[0].remoteId).toBeUndefined();
-      expect(retained.claim).toEqual({ userId: accounts.free.id, dreamIds: [local.dreams[0].id] });
+      // The claim also keeps a digest of what was first sent, to tell later writing apart.
+      const [claimedId] = local.dreams.map(dream => dream.id);
+      expect(retained.claim).toEqual({ userId: accounts.free.id, dreamIds: [claimedId],
+        sent: { [claimedId]: expect.any(String) } });
       expect((await read()).map(row => row.personal_notes)).toEqual([[]]);
 
       state.recoveryAllowed = true;

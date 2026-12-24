@@ -356,4 +356,6 @@ export interface QuotaStatus {
 export type GuestDreamMigrationOwner = {
   userId: string;
   dreamIds: number[];
+  /** A digest of each dream's writing when it was first sent, by dream id. */
+  sent?: Record<string, string>;
 };
