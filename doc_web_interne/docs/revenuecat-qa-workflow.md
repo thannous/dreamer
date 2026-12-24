@@ -29,7 +29,7 @@ preuve `passed` avec une autre valeur reste historique et ne qualifie pas le can
 
 ### Comptes QA persistants
 
-- Compte A payant: connexion Google `thannous@gmail.com`. Utiliser la session Google deja presente
+- Compte A payant: connexion Google du proprietaire (adresse hors depot). Utiliser la session Google deja presente
   sur le telephone QA; ne jamais stocker de mot de passe Google dans le depot ou dans un fichier env.
 - Compte B gratuit: compte email confirme, configure uniquement dans `.env.qa.local` via
   `REVENUECAT_QA_SWITCH_FREE_EMAIL` et `REVENUECAT_QA_SWITCH_FREE_PASSWORD`.
