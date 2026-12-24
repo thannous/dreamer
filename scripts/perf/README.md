@@ -128,7 +128,20 @@ In a six-run pilot with the same 46 files, keeping raw scripts under their hashe
 
 - The native atlas and English readings were replayed against a local HTTP server using the generated public content, Brotli quality 5 and 11 paired repeats. Two requests still ran. With a matching ETag and 304 responses their bodies fell from 311,543 bytes to zero. On a server without validators there was no byte saving. In both cases the two unchanged JSON files (about 1.49 MB combined) were no longer rewritten. Headers and first downloads still cost bytes. A separate Android Hermes probe used the Expo file APIs with simulated responses.
 - Active native analysis can now wake on a private completion hint, then asks the status API for the result. A loopback test exercised the real client and channel teardown. A separate virtual-clock comparison used 600 completions, 100 ms apart up to 60 s, with a connection after 350 ms and 40 ms status reads. Status calls fell from 3,872 to 3,384. Median completion-to-detection delay fell from 5,760 to 40 ms in this model. Disconnected polling matched the previous schedule. This measures neither model generation time nor net network traffic, which also includes a connection, heartbeats and messages.
-- Keeping the real subscription client in non-mock Dreamer adds 138,570 Android and 130,001 iOS bytes in isolated Hermes exports, about 60 KB each after compression. The mock releases below exclude that SDK. A test of experimental Metro tree shaking saved a few more percent at more than double the build time, so it remains off.
+- Keeping the real subscription client in non-mock Dreamer adds 138,570 Android and 130,001 iOS bytes in isolated Hermes exports, about 60 KB each after compression. The mock releases below exclude that SDK. A test of experimental Metro tree shaking saved a few more percent at more than double the build time, so it stayed off for those measurements.
+
+## Dreamer release JavaScript
+
+The [iOS Release configuration](../../plugins/withDreamerIosSizeOptimization.js) now enables Metro graph optimization, tree shaking and minification before Hermes compilation. Clean bundles take longer to build. Both native Dreamer releases also share identical Supabase helpers, import the SVG elements used by the app directly and compress the five deferred translation catalogues. English remains available synchronously. The [round-trip tests](../compact-native-locales.test.ts) compare every decoded value with its source. Real releases omit the remaining mock-only modules when the QA panels are disabled.
+
+The reference for this separate comparison is `2b87f72f4`. Both runs used the production profile with the real subscription client, Expo `export:embed` for iOS with `--dev false` and Hermes `-O -output-source-map`. The reference used `--minify false`. To reproduce the optimized pass outside Xcode, set `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1`, `EXPO_UNSTABLE_TREE_SHAKING=1` and use `--minify true`. Measure only the resulting Hermes file with source maps kept separately.
+
+| iOS main.jsbundle (bytes) | Reference | Graph and minification | All changes |
+| --- | ---: | ---: | ---: |
+| Hermes | 9,961,448 | 9,468,692 | 8,926,768 |
+| Raw DEFLATE (zlib 1.2.12, level 6) | 4,243,577 | 4,070,658 | 3,973,589 |
+
+Compression estimates the bundle's contribution to the archive. Apple processes each build separately.
 
 ## Cold launch and Android storage
 

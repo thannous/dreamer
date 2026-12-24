@@ -59,7 +59,9 @@ test('a PR fails on a new skip, on an entry added for it and on an entry left be
     };
     fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(root, 'node_modules'), 'junction');
     write('.gitignore', 'node_modules\n');
-    write('babel.config.js', fs.readFileSync(path.join(ROOT, 'babel.config.js'), 'utf8'));
+    for (const file of ['babel.config.js', 'scripts/compact-native-locales.js', 'scripts/native-svg-imports.js']) {
+      write(file, fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    }
     write('shared/useSave.ts', SKIPPED);
     write('shared/Card.tsx', COMPILED);
     list({ 'shared/useSave.ts': 1 });

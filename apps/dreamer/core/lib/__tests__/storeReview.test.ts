@@ -12,6 +12,8 @@ import {
 } from '@/apps/dreamer/core/lib/storeReview';
 
 jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: jest.fn(() => false) }));
+// Changing Platform.OS alone does not make Jest pick the Android file.
+jest.mock('../openStoreLink', () => jest.requireActual('../openStoreLink.android'));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'opened' })) }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),

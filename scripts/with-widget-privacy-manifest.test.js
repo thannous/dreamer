@@ -8,7 +8,7 @@ const xcode = require('xcode');
 
 const { applyWidgetPrivacyManifest } = require('../plugins/withWidgetPrivacyManifest');
 
-// The app and the widget extension as expo-widgets leaves them. Apple's privacy report on
+// The app and the widget extension as withSwiftWidgets leaves them. Apple's privacy report on
 // the uploaded archive is the only other place this file shows, after the upload.
 const PROJECT = `// !$*UTF8*$!
 {

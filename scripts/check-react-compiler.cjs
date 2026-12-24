@@ -18,7 +18,10 @@ const TARGETS = ['app', 'apps/dreamer', 'apps/lucid', 'shared'];
 // File -> how many of its functions the compiler skips. It may only shrink.
 const BASELINE = 'scripts/react-compiler-baseline.json';
 // A change to one of these can change the result of every file.
-const WHOLE_SCOPE = ['babel.config.js', 'package.json', 'package-lock.json', 'scripts/check-react-compiler.cjs'];
+const WHOLE_SCOPE = [
+  'babel.config.js', 'package.json', 'package-lock.json', 'scripts/check-react-compiler.cjs',
+  'scripts/compact-native-locales.js', 'scripts/native-svg-imports.js',
+];
 
 // Without a hook or JSX a file holds nothing to compile.
 const COMPILABLE = /\buse[A-Z0-9(]|<\/|\/>/;
@@ -45,20 +48,22 @@ function compileFile(root, file, source = fs.readFileSync(path.join(root, file),
       }
     },
   };
-  // Outside the tests, as Metro reads it.
-  const { presets } = require(path.join(root, 'babel.config.js'))({ env: () => false });
-  babel.transformSync(source, {
+  // Let Babel resolve the build's cache, caller and file-specific overrides.
+  const { options } = babel.loadPartialConfig({
     filename: path.join(root, file),
     cwd: root,
     babelrc: false,
-    configFile: false,
-    code: false,
-    presets: [stopAfterCompiler, ...presets.map((preset) => {
-      const [name, options = {}] = [preset].flat();
-      return [name, { ...options, 'react-compiler': { ...options['react-compiler'], logger } }];
-    })],
+    configFile: path.join(root, 'babel.config.js'),
+    envName: 'production',
     // Metro's caller for a native release. The compiler skips the same functions on each platform.
     caller: { name: 'metro', bundler: 'metro', platform: 'ios', engine: 'hermes', isDev: false, isServer: false, projectRoot: root, supportsReactCompiler: true },
+  });
+  babel.transformSync(source, {
+    ...options,
+    code: false,
+    presets: [stopAfterCompiler, ...options.presets.map(({ value, options: settings = {} }) => [
+      value, { ...settings, 'react-compiler': { ...settings['react-compiler'], logger } },
+    ])],
   });
   return { compiled, skipped: [...skipped].map(([line, reason]) => ({ line, reason })) };
 }
