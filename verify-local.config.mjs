@@ -116,6 +116,7 @@ const LINT_SCRIPTS = [
   'data/app/dream-guides.json', 'data/app/dream-symbols.json', 'data/app/dream-symbols-extended.json',
   'data/symbol-lots/lot-260/images.json', 'data/symbol-lots/lot-260/artwork.json',
   'data/practicalDreamGuides.ts', 'shared/i18n/language.ts',
+  'shared/i18n/unpackLocale.ts', 'shared/i18n/locales/en.ts', 'assets/mobile/quality.json',
   'supabase/functions/api/lib/aiLanguage.ts', 'supabase/functions/api/lib/aiRequestPolicy.ts',
   'supabase/functions/api/lib/constants.ts', 'supabase/functions/api/lib/prompts.ts',
 
@@ -136,6 +137,7 @@ const LINT_SCRIPTS = [
 const REACT_COMPILER = [
   'app/', 'apps/dreamer/', 'apps/lucid/', 'shared/', ...not(DOCS), 'babel.config.js', 'package.json', 'package-lock.json',
   'scripts/check-react-compiler.cjs', 'scripts/check-react-compiler.test.cjs', 'scripts/react-compiler-baseline.json',
+  'scripts/compact-native-locales.js', 'scripts/native-svg-imports.js',
 ];
 
 // What jest-changed can select tests from: a module or a snapshot under a

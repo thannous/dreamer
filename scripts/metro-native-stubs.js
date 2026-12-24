@@ -3,6 +3,7 @@
 // Metro resolver stubs for native bundles. Kept out of metro.config.js so the
 // decision is unit-testable without booting Metro.
 
+const fs = require('node:fs');
 const path = require('node:path');
 
 const RC_WEB_SDK = '@revenuecat/purchases-js-hybrid-mappings';
@@ -96,7 +97,7 @@ function resolveReanimatedPresetStub(moduleName, originModulePath) {
   return null;
 }
 
-function isDreamerWebRelease(env, context) {
+function isDreamerRelease(env, context) {
   return context.dev === false
     && (!env.NOCTALIA_APP_VARIANT || env.NOCTALIA_APP_VARIANT === 'noctalia')
     && (!env.EXPO_PUBLIC_APP_VARIANT || env.EXPO_PUBLIC_APP_VARIANT === 'noctalia');
@@ -159,7 +160,7 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
     return sourceFile(path.resolve(path.dirname(manifest), moduleName.slice('framer-motion/'.length)));
   }
   if (!isNative) {
-    if ((moduleName === 'expo-sqlite' || moduleName === 'expo-sqlite/kv-store') && isDreamerWebRelease(env, context)) {
+    if ((moduleName === 'expo-sqlite' || moduleName === 'expo-sqlite/kv-store') && isDreamerRelease(env, context)) {
       const importer = toPosix(path.relative(path.dirname(__dirname), originModulePath));
       if (moduleName === 'expo-sqlite/kv-store' && NATIVE_SQLITE_KV_IMPORTERS.has(importer)) return EMPTY;
       if (moduleName === 'expo-sqlite' && importer === 'apps/dreamer/features/journal/storage/real.ts') return EMPTY;
@@ -261,6 +262,27 @@ const MOCK_ONLY_FILES = [
   'apps/dreamer/features/quota/providers/MockQuotaProvider.ts',
 ];
 
+// On native Release the store selector uses the real service even without
+// a key. The QA billing panel imports the simulated store directly. Journal,
+// chat and preview only call the mock helpers in mock mode, and both panels
+// below are behind __DEV__. Keep mockProfileHost: the root passes its loader
+// to setMockProfileHost at startup, even when auth will ignore it.
+const DREAMER_NATIVE_RELEASE_MOCKS = new Set([
+  'shared/subscription/store/mock.ts',
+  'apps/dreamer/features/quota/providers/MockQuotaEventStore.ts',
+  'apps/dreamer/core/mock-data/assets.ts',
+  'apps/dreamer/core/mock-data/mockDataset.ts',
+  'apps/dreamer/core/qa/MockDataToggle.tsx',
+  'apps/dreamer/core/qa/QAMasterStatus.tsx',
+]);
+
+function isRealBuildWithoutLabs(env) {
+  return env.EXPO_PUBLIC_MOCK_MODE === 'false'
+    && env.NOCTALIA_DREAMER_QA_BUILD !== '1'
+    && !isEnvTrue(env.EXPO_PUBLIC_SUBSCRIPTION_QA_LAB)
+    && !isEnvTrue(env.EXPO_PUBLIC_GUEST_QA_LAB);
+}
+
 /**
  * @param {string} projectRoot
  * @param {{ type: string, filePath?: string }} resolution Metro's resolution.
@@ -274,7 +296,7 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
   // shared/subscription/store/index.ts always selects the simulated store on
   // mock and keyless Dreamer web builds. Keep the purchase guards and selector.
-  if (relative === 'shared/subscription/store/real.ts' && platform === 'web' && isDreamerWebRelease(env, context)
+  if (relative === 'shared/subscription/store/real.ts' && platform === 'web' && isDreamerRelease(env, context)
     && (isMockModeBuild(env) || !env.EXPO_PUBLIC_REVENUECAT_WEB_KEY)) {
     return EMPTY;
   }
@@ -288,6 +310,17 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   // notification and quota services, shared/auth/auth*.ts), and a namespace import of
   // an empty module is an empty object, so loading the importer stays safe.
   if (!includeMocks && MOCK_ONLY_FILES.includes(relative)) return EMPTY;
+  if ((platform === 'ios' || platform === 'android') && isDreamerRelease(env, context)) {
+    if (DREAMER_NATIVE_RELEASE_MOCKS.has(relative) && isRealBuildWithoutLabs(env)) return EMPTY;
+    // Supabase ships several copies of the same standalone helpers. The
+    // root tslib is a different version. Fall back to Metro on any drift.
+    if (/^node_modules\/@supabase\/(functions-js|realtime-js)\/node_modules\/tslib\/tslib\.js$/.test(relative)) {
+      const shared = path.join(projectRoot, 'node_modules/@supabase/auth-js/node_modules/tslib/tslib.js');
+      if (fs.existsSync(shared) && fs.readFileSync(shared).equals(fs.readFileSync(resolution.filePath))) {
+        return sourceFile(shared);
+      }
+    }
+  }
   // Settings renders the labs unconditionally and each one hides itself; the
   // shim renders nothing under the same conditions.
   if (relative === 'apps/dreamer/features/paywall/SubscriptionQALab.tsx'
