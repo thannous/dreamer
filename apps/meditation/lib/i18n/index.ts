@@ -65,3 +65,14 @@ export function translate(
   }
   return interpolate(catalogue[key] ?? EN[key] ?? key, values);
 }
+
+/** Time actually practised: whole minutes stay « 9 min », never « 9 min 0 s ». */
+export function practiceDuration(
+  t: (key: TranslationKey, values?: TranslationValues) => string,
+  seconds: number
+): string {
+  const minutes = Math.floor(seconds / 60);
+  return seconds % 60
+    ? t('history.duration', { minutes, seconds: seconds % 60 })
+    : t('common.minutes', { count: minutes });
+}

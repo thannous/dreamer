@@ -120,6 +120,12 @@ describe('MiniPlayer', () => {
     expect(screen.getByTestId('btn.mini.open').props.accessibilityLabel).toContain('Bringing the breath down');
   });
 
+  it('hides the page behind an opaque ground', () => {
+    render(<MiniPlayer />);
+    // `ink-raised` alone is translucent; `ink` is the solid page colour.
+    expect(screen.getByTestId('mini.player').props.className.split(' ')).toContain('bg-ink');
+  });
+
   it('opens the full-screen player, toggles playback, and closes the session', () => {
     render(<MiniPlayer />);
 

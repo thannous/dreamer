@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native-legacy';
 import React from 'react';
-import { useWindowDimensions } from 'react-native';
+import { BackHandler, useWindowDimensions } from 'react-native';
 
 import JourneyScreen from '@/app/journey';
 import HomeTab, { WORLD_INDEX_TOGGLE_TEST_ID } from '@/app/(drawer)/(tabs)/index';
@@ -141,6 +141,23 @@ describe('immersive home journey', () => {
     expect(screen.queryByTestId('journey.invitation')).toBeNull();
     expect(within(screen.getByTestId('journey.step.sleep-descent')).getByText(mockEn['journey.suggestion'])).toBeTruthy();
     expect(screen.getAllByText(mockEn['journey.suggestion'])).toHaveLength(1);
+  });
+
+  it('closes the open world list on Android Back, then leaves Back alone', async () => {
+    const remove = jest.fn();
+    const listen = jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove });
+    renderHome();
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.getAllByRole('radio')).toHaveLength(6);
+
+    const [event, onBack] = listen.mock.calls.at(-1)!;
+    expect(event).toBe('hardwareBackPress');
+    let handled: boolean | null | undefined;
+    act(() => { handled = onBack({} as Parameters<typeof onBack>[0]); });
+    expect(handled).toBe(true);
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(remove).toHaveBeenCalledTimes(listen.mock.calls.length);
+    listen.mockRestore();
   });
 
   it('opens on the practice, with the six worlds folded behind one row', async () => {

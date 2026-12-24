@@ -103,15 +103,16 @@ export function MiniPlayer() {
   const remaining = !loading ? <TimeLeft duration={durationSec || session.durationSec} /> : null;
 
   return (
+    // Opaque ground under the raised tint: the page must not show through the title.
     <Animated.View
       accessible={false}
       importantForAccessibility="no"
       testID="mini.player"
       style={entranceStyle}
-      className={`mx-2.5 overflow-hidden border border-hairline bg-ink-raised ${
+      className={`mx-2.5 overflow-hidden border border-hairline bg-ink ${
         largeText ? 'rounded-3xl' : 'rounded-2xl'
       }`}>
-      <View className={`gap-2 px-3 py-2 ${stacked ? '' : 'flex-row items-center'}`}>
+      <View className={`gap-2 bg-ink-raised px-3 py-2 ${stacked ? '' : 'flex-row items-center'}`}>
         <AnimatedPressable
           accessibilityRole="button"
           accessibilityLabel={`${t('mini.playing')}. ${sessionTitle}`}
