@@ -650,9 +650,9 @@ const processImageJob = async (input: {
       }
 
       await persistDreamImageResult(adminClient, job, result.imageUrl);
-      // Nothing names the picture of a dream deleted meanwhile: it would stay in Storage. A
-      // prepared painting was queued for erasure with its dream.
-      if (!takenPainting && await dreamWasDeleted(adminClient, job)) {
+      // Nothing names the picture of a dream deleted meanwhile: it would stay in Storage. Nor
+      // does the erasure queue for a prepared painting, moved since the deletion read its place.
+      if (await dreamWasDeleted(adminClient, job)) {
         await createStorageHelpers({
           supabaseUrl: input.supabaseUrl, supabaseServiceRoleKey: input.serviceRoleKey,
           storageBucket: input.storageBucket, ownerId,

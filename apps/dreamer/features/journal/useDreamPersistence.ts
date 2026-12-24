@@ -967,7 +967,8 @@ export function useDreamPersistence({
 
           // createDreamInSupabase does upsert on (user_id, client_request_id)
           // If dream exists on server, fetches just remoteId without creating duplicate
-          const isAsSent = !claimedIds.has(dream.id) || durableOwner?.sent?.[dream.id] === digestWriting(dream);
+          // Without a digest, as for the account's own queue and cache, a copy may hold newer writing: it stays.
+          const isAsSent = durableOwner?.sent?.[dream.id] === digestWriting(dream);
           const synced = await migrateDream(dreamToSync, userId, isAsSent);
 
           // IMPORTANT: synced.id may differ from dream.id (reconstructed from server's created_at)

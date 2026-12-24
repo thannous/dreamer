@@ -1410,6 +1410,21 @@ describe('useDreamPersistence', () => {
       second.unmount();
     });
 
+    it('keeps an account copy whose creation is replayed after a deletion, since nothing says it is as sent', async () => {
+      const edited = buildDream({ id: 37, transcript: 'as sent, and a whole new scene' });
+      let cached = [edited];
+      mockGetCachedRemoteDreams.mockImplementation(async () => ({ status: 'loaded', value: cached }));
+      mockSaveCachedRemoteDreams.mockImplementation(async (value) => { cached = value; });
+      mockFetchFromSupabase.mockResolvedValue([edited]);
+      mockCreateInSupabase.mockRejectedValue(Object.assign(new Error('Deleted since'), { code: 'NOT_FOUND' }));
+      const { result } = renderHook(() => useDreamPersistence({ canUseRemoteSync: true }));
+      await flushEffects();
+      expect(mockCreateInSupabase).toHaveBeenCalledTimes(1);
+      expect(result.current.dreams).toEqual([edited]);
+      expect(cached).toEqual([edited]);
+      expect(mockSetDreamsMigrationSynced).not.toHaveBeenCalled();
+    });
+
     it('honors a durable owner after restart and never gives its remaining guest data to B', async () => {
       const remaining = buildDream({
         id: 36,
