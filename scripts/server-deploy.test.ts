@@ -211,6 +211,11 @@ describe('the names Supabase gives to published files', () => {
   };
   const expected = { [API]: 'x', 'supabase/functions/_shared/a.ts': 'x' };
 
+  it('finds those of a function that uses only its own folder', async () => {
+    const entrypoint = 'file:///tmp/user_fn_x/source/supabase/functions/api/index.ts';
+    expect((await read(entrypoint, ['api/index.ts', 'api/lib/a.ts'])).files).toEqual({ [API]: 'x', 'supabase/functions/api/lib/a.ts': 'x' });
+  });
+
   it.each([
     ['the CLI', 'file:///tmp/user_fn_x/source/supabase/functions/api/index.ts', ['/tmp/user_fn_x/source/supabase/functions/api/index.ts', '/tmp/user_fn_x/source/supabase/functions/_shared/a.ts']],
     ['the dashboard editor', 'file:///tmp/user_fn_x/source/index.ts', ['index.ts', '../_shared/a.ts']],
@@ -245,8 +250,12 @@ it('refuses to publish over a source it cannot read, but still rolls back and ke
   expect(fs.readFileSync(path.join(saved()[0], 'api', 'body.multipart'), 'utf8')).toBe('as received');
 });
 
-it('asks for an up-to-date checkout instead of calling merged work unknown', async () => {
-  git('switch', '-q', '--detach', first);
+it.each([false, true])('asks for an up-to-date checkout instead of calling merged work unknown (own commit: %s)', async (ownCommit) => {
+  git('switch', '-q', '-c', 'feature', first);
+  if (ownCommit) {
+    write('note.txt', 'mine');
+    commit('mine');
+  }
   const live = liveFirst();
   live.migrations.push(SECOND.slice(0, -4));
   live.functions[0].files = { [API]: 'api 2\n' };

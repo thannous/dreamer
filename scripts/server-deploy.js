@@ -89,8 +89,10 @@ const localMigrations = (source) => fs.readdirSync(path.join(source, 'supabase',
 /** Where a published file sits in the repository. Its name depends on what published it. */
 function repositoryPath(slug, name, entrypoint) {
   const strip = (value) => value.replace(/^file:\/\//, '').replace(/^\/tmp\/user_fn_[^/]+\/source\//, '');
-  // The CLI: .../supabase/functions/api/index.ts. The dashboard editor: from the entrypoint's own folder.
-  const known = /(?:^|\/)functions\/(.+)$/.exec(name)?.[1];
+  // The CLI: .../supabase/functions/api/index.ts, or api/index.ts when the function uses only its own folder.
+  // The dashboard editor: from the entrypoint's folder.
+  const known = /(?:^|\/)functions\/(.+)$/.exec(name)?.[1]
+    ?? (entrypoint.includes(`functions/${slug}/`) && strip(name).startsWith(`${slug}/`) ? strip(name) : undefined);
   const from = (value) => path.posix.join('/', slug, slug, slug, value);
   const file = known ?? path.posix.join(slug, path.posix.relative(path.posix.dirname(from(strip(entrypoint))), from(strip(name))));
   // Also a guard: these names become paths when the source is saved.
@@ -239,14 +241,14 @@ async function guardProductionPublish() {
   return assertSitePublishProof({ root: ROOT_DIR, label: 'the Supabase server', targets: ['app'] });
 }
 
-const isOnMaster = (rootDir, commit) =>
-  spawnSync('git', ['merge-base', '--is-ancestor', commit, 'origin/master'], { cwd: rootDir }).status === 0;
+const contains = (rootDir, commit, ancestor) =>
+  spawnSync('git', ['merge-base', '--is-ancestor', ancestor, commit], { cwd: rootDir }).status === 0;
 
 /** The full SHA of a commit that was on master. */
 function masterCommit(rootDir, ref) {
   git(rootDir, 'fetch', '--quiet', 'origin', 'master');
   const commit = git(rootDir, 'rev-parse', '--verify', `${ref}^{commit}`);
-  if (!isOnMaster(rootDir, commit)) {
+  if (!contains(rootDir, 'origin/master', commit)) {
     throw new Error(`${ref} was never on master: a rollback goes back to a published commit.`);
   }
   return commit;
@@ -271,7 +273,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   else {
     git(rootDir, 'fetch', '--quiet', 'origin', 'master');
     commit = git(rootDir, 'rev-parse', 'HEAD');
-    behind = commit !== git(rootDir, 'rev-parse', 'origin/master') && isOnMaster(rootDir, commit);
+    behind = !contains(rootDir, commit, 'origin/master');
   }
 
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-server-'));
