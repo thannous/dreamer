@@ -293,6 +293,21 @@ export const persistDreamImageResult = async (
   });
 };
 
+/** Whether the dream was deleted while it was being painted. A read that fails is no answer: it stays. */
+export const dreamWasDeleted = async (
+  adminClient: ReturnType<typeof createAdminClient>,
+  job: Pick<ImageJobRow, 'dream_id' | 'user_id'>
+): Promise<boolean> => {
+  if (job.dream_id == null || !job.user_id) return false;
+  try {
+    const { data, error } = await adminClient.from('dreams').select('id')
+      .eq('id', job.dream_id).eq('user_id', job.user_id).maybeSingle();
+    return !error && !data;
+  } catch {
+    return false;
+  }
+};
+
 export const persistDreamImageFailure = async (
   adminClient: ReturnType<typeof createAdminClient>,
   job: ImageJobRow
@@ -635,6 +650,14 @@ const processImageJob = async (input: {
       }
 
       await persistDreamImageResult(adminClient, job, result.imageUrl);
+      // Nothing names the picture of a dream deleted meanwhile: it would stay in Storage. A
+      // prepared painting was queued for erasure with its dream.
+      if (!takenPainting && await dreamWasDeleted(adminClient, job)) {
+        await createStorageHelpers({
+          supabaseUrl: input.supabaseUrl, supabaseServiceRoleKey: input.serviceRoleKey,
+          storageBucket: input.storageBucket, ownerId,
+        }).deleteImageFromStorage(result.imageUrl, ownerId);
+      }
       // The prepared painting replaces the former illustration only once the dream holds it.
       const formerImageUrl = requestPayload.previousImageUrl;
       if (takenPainting && formerImageUrl && formerIllustrationGoes(formerImageUrl, takenPainting.path)) {

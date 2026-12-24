@@ -345,28 +345,37 @@ Deno.test('/auth/mark-upgrade copies the guest pictures into the account folder,
     const fingerprint = 'android-device-fingerprint';
     const userId = '11111111-1111-4111-8111-111111111111';
     const session = await createGuestToken(fingerprint, 'android');
-    const upgrade = (storage: unknown) => handleAuthMarkUpgrade(createContext({
+    const recorded: unknown[] = [];
+    const upgrade = (storage: unknown, recordError: { code: string } | null = null) => handleAuthMarkUpgrade(createContext({
       path: '/auth/mark-upgrade',
       body: { fingerprint },
       user: { id: userId },
       headers: { 'x-guest-token': session.token, 'x-guest-fingerprint': fingerprint, 'x-guest-platform': 'android' },
     }), {
       createAdminClient: () => ({
-        rpc: async () => ({ data: { risk_score: 0, risk_level: 'low' }, error: null }),
+        rpc: async (name: string, args: unknown) => {
+          if (name !== 'record_guest_image_adoption') return { data: { risk_score: 0, risk_level: 'low' }, error: null };
+          recorded.push(args);
+          return { data: null, error: recordError };
+        },
         storage,
       } as never),
     });
 
     // The account cannot read `guest_<fingerprint>/`: without the copy its illustrations go blank.
     const copies: [string, string][] = [];
-    const copied = await upgrade({
+    const guestFolder = {
       from: () => ({
         list: async () => ({ data: [{ name: 'dream.webp', id: 'object-1' }], error: null }),
         copy: async (from: string, to: string) => { copies.push([from, to]); return { error: null }; },
       }),
-    });
+    };
+    const copied = await upgrade(guestFolder);
     assertEquals(copied.status, 200);
     assertEquals(copies, [[`guest_${fingerprint}/dream.webp`, `${userId}/dream.webp`]]);
+    // Whose originals they are is kept, so the account's deletion also deletes them.
+    assertEquals(recorded, [{ p_user_id: userId, p_fingerprint: fingerprint }]);
+    assertEquals((await upgrade(guestFolder, { code: 'PGRST202' })).status, 200);
 
     const broken = await upgrade({ from: () => { throw new Error('storage down'); } });
     assertEquals(broken.status, 200);

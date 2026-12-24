@@ -2,6 +2,7 @@ import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/asser
 
 import type { ImageJobRow } from '../api/services/imageJobs.ts';
 import {
+  dreamWasDeleted,
   IMAGE_RETRY_PAYLOAD_HASH_KEY,
   claimSpecificJob,
   formerIllustrationGoes,
@@ -319,4 +320,21 @@ Deno.test('the image retry delay grows with the attempt and stays bounded', () =
   assertEquals(imageRetryDelayMs(1, 0.4), 1000);
   assertEquals(imageRetryDelayMs(3, 0.4), 4000);
   assertEquals(imageRetryDelayMs(12, 1), 30_000);
+});
+
+Deno.test('a dream is deleted only when a successful read finds none', async () => {
+  const reading = (answer: unknown) => {
+    const query = { select: () => query, eq: () => query, maybeSingle: async () => {
+      if (answer instanceof Error) throw answer;
+      return answer;
+    } };
+    return { from: () => query } as any;
+  };
+  const job = { dream_id: 42, user_id: 'user-1' };
+  assertEquals(await dreamWasDeleted(reading({ data: null, error: null }), job), true);
+  assertEquals(await dreamWasDeleted(reading({ data: { id: 42 }, error: null }), job), false);
+  assertEquals(await dreamWasDeleted(reading({ data: null, error: { code: '57014' } }), job), false);
+  assertEquals(await dreamWasDeleted(reading(new Error('down')), job), false);
+  assertEquals(await dreamWasDeleted(reading({ data: null, error: null }), { ...job, dream_id: null }), false);
+  assertEquals(await dreamWasDeleted(reading({ data: null, error: null }), { ...job, user_id: null }), false);
 });
