@@ -2,9 +2,27 @@ import { openNativeLink } from '../native-links';
 import { tapWhenStill } from '../native-settle';
 import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
-import { expect } from 'e2e';
+import { expect, type TestFixtures } from 'e2e';
 import { meditationJourney } from '../journeys';
 import { setTimeout as elapse } from 'node:timers/promises';
+
+async function openFirstSearchSession({ screen, platform }: Pick<TestFixtures, 'screen' | 'platform'>) {
+  const search = screen.getByTestId('tab.search', { visible: true });
+  await search.tap();
+  const session = screen.getByTestId('option.session.sleep-descent', { visible: true });
+  await screen.scrollUntilVisible(session);
+  // Both platforms can report the first card as visible under the floating tabs.
+  if (platform === 'ios') await screen.swipe({ direction: 'down' });
+  else {
+    const card = await session.boundingBox();
+    const tab = await search.boundingBox();
+    if (card && tab && card.y + card.height >= tab.y) {
+      await screen.swipe({ direction: 'down', momentum: 'slow' });
+    }
+  }
+  await session.tap();
+  await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
+}
 
 test('Meditation release persists saving and removing a favourite across restarts', { tags: ['library', 'persistence'] }, async ({ app, screen, platform, device }) => {
   await app.open();
@@ -146,23 +164,7 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await app.open();
   await app.clearState();
   await meditationJourney(app, screen, platform === 'ios');
-  const openSession = async () => {
-    const search = screen.getByTestId('tab.search', { visible: true });
-    await search.tap();
-    const session = screen.getByTestId('option.session.sleep-descent', { visible: true });
-    await screen.scrollUntilVisible(session);
-    // Both platforms can report the first card as visible under the floating tabs.
-    if (platform === 'ios') await screen.swipe({ direction: 'down' });
-    else {
-      const card = await session.boundingBox();
-      const tab = await search.boundingBox();
-      if (card && tab && card.y + card.height >= tab.y) {
-        await screen.swipe({ direction: 'down', momentum: 'slow' });
-      }
-    }
-    await session.tap();
-    await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
-  };
+  const openSession = () => openFirstSearchSession({ screen, platform });
   await openSession();
   await screen.getByTestId('btn.session.play', { visible: true }).tap();
   await expect(screen.getByTestId('screen.player', { visible: true })).toBeVisible();
@@ -219,12 +221,7 @@ test('Meditation release erases its data and a new onboarding starts from nothin
   await app.open();
   await app.clearState();
   await meditationJourney(app, screen, platform === 'ios');
-  await screen.getByTestId('tab.search', { visible: true }).tap();
-  const session = screen.getByTestId('option.session.sleep-descent', { visible: true });
-  await screen.scrollUntilVisible(session);
-  // UIKit reports a partially visible card whose centre is under the floating tabs.
-  if (platform === 'ios') await screen.swipe({ direction: 'down' });
-  await session.tap();
+  await openFirstSearchSession({ screen, platform });
   await screen.getByTestId('btn.session.favorite', { visible: true }).tap();
   // The iOS Simulator runs Méditation in French, the Android emulator in English.
   await expect(screen.getByRole('button', /^(Saved|Enregistrée)$/, { visible: true })).toBeVisible();
