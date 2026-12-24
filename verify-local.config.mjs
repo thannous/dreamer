@@ -47,6 +47,8 @@ const SITE_ONLY = [
   'docs-src/templates/**',
   'docs-src/locales/**',
   'docs-src/experience/**',
+  'docs-src/symbol-relief/**',
+  'docs-src/vendor/**',
   'tools/e2e/tests/**',
 ];
 
@@ -157,7 +159,7 @@ const JEST = [
 // and a later push that leaves them as they were reuses its pass. A release
 // rebuilds the site whatever changed.
 const SITE_SCRIPTS = [
-  'build-content-manifest', 'build-experience', 'build-guides-pages', 'build-site-manifest',
+  'build-content-manifest', 'build-experience', 'build-guides-pages', 'build-site-manifest', 'build-symbol-relief',
   'check-article-date-contract', 'check-content-hub-contract', 'check-content-release-gates',
   'check-docs-deploy-surface', 'check-docs-links', 'check-docs-shell', 'check-image-seo-contract',
   'check-intent-ownership', 'check-public-url-stability', 'check-public-url-stability.test',
@@ -171,10 +173,10 @@ const SITE_LIBS = [
   'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup', 'build-reverie',
   'canonical-organization', 'content-hub-registry', 'docs-check-helpers', 'docs-deploy-staging', 'docs-link-targets',
   'docs-renderer', 'docs-seo-utils', 'docs-site-config', 'docs-source-utils', 'docs-view-transitions',
-  'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',
+  'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model', 'hero-first',
   'image-build-cache', 'image-seo-assets', 'landing-stylesheet', 'lucide-inline',
-  'minify-static-stylesheets', 'page-illustrations', 'pages-redirect-contract', 'site-manifest',
-  'site-media', 'site-release', 'symbol-image-assets', 'symbol-locales',
+  'minify-static-stylesheets', 'next-page', 'page-illustrations', 'pages-redirect-contract', 'site-manifest',
+  'site-media', 'site-release', 'symbol-image-assets', 'symbol-locales', 'symbol-matter', 'symbol-relief',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [
   'assets/images/icon-transparent.webp',

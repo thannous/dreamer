@@ -15,7 +15,7 @@ let mockWakeSensitive = false;
 let mockWakeTime = '07:15';
 let mockAmbiencePlaying = false;
 let mockProtection = { sleepIsFragile: false, hearingConcern: false };
-let mockNightPlan: { sessionId: string; soundId: string } | null = null;
+let mockNightPlan: { sessionId: string; soundId: string; cues: { startsAt: number }[] } | null = null;
 function experiment(cueOutcome: string, index = 1) {
   return { id: `exp-${index}`, occurredAt: 1_700_000_000_000 + index, cueOutcome };
 }
@@ -24,6 +24,7 @@ let lastNightAudioParams: {
   policy?: { mode: string; allowNightSignals: boolean; reasons: string[] };
   experiments?: unknown;
   soundId?: unknown;
+  timerMinutes?: number;
 } | null = null;
 const mockAmbiencePlay = jest.fn();
 const mockAmbiencePause = jest.fn();
@@ -145,6 +146,9 @@ jest.mock('@/shared/sleep-sounds/useSleepSoundPlayer', () => ({
   }),
 }));
 
+let mockNow = Date.parse('2026-01-14T22:45:00+01:00');
+jest.mock('@/apps/lucid/core/hooks/useLucidNow', () => ({ useLucidNow: () => mockNow }));
+
 jest.mock('@/apps/lucid/core/hooks/useLucidNightAudio', () => ({
   useLucidNightAudio: (params: {
     policy?: { mode: string; allowNightSignals: boolean; reasons: string[] };
@@ -221,6 +225,7 @@ describe('Lucid Trainer night audio safety', () => {
       mockProtection[field] = enabled;
     });
     mockNightPlan = null;
+    mockNow = Date.parse('2026-01-14T22:45:00+01:00');
     mockExperiments = [];
     lastNightAudioParams = null;
     mockUpdateAudioSafetyConsent.mockResolvedValue(undefined);
@@ -404,6 +409,61 @@ describe('Lucid Trainer night audio safety', () => {
     expect(mockUpdatePreferences).toHaveBeenCalledTimes(1);
   });
 
+  it('plans cues toward the usual wake time and follows an explicit duration', () => {
+    mockAudioSafetyAccepted = true;
+    render(<LucidNightScreen />);
+    expect(lastNightAudioParams?.timerMinutes).toBe(510);
+    expect(screen.getByText('Planned around 03:30 AM · 04:30 AM · 05:30 AM · 06:30 AM')).not.toBeNull();
+    fireEvent.click(screen.getByTestId('lucid-night-signals-toggle'));
+    expect(screen.getByRole('radio', { name: 'Night window, Wake time 07:15' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByTestId('lucid-night-timer-240'));
+    expect(lastNightAudioParams?.timerMinutes).toBe(240);
+    expect(screen.getByText('Planned around 01:00 AM · 02:00 AM')).not.toBeNull();
+  });
+
+  it('shows the scheduled times once signals are active', () => {
+    mockAudioSafetyAccepted = true;
+    mockNightPlan = { sessionId: 'lucid-night-1', soundId: 'chime', cues: [{ startsAt: Date.parse('2026-01-15T05:30:00+01:00') }] };
+    render(<LucidNightScreen />);
+    expect(screen.getByText('Planned around 05:30 AM')).not.toBeNull();
+  });
+
+  it('explains that the wake time is too close instead of failing at start', () => {
+    mockAudioSafetyAccepted = true;
+    mockNow = Date.parse('2026-01-15T06:00:00+01:00');
+    render(<LucidNightScreen />);
+    fireEvent.click(screen.getByTestId('lucid-night-speaker'));
+    expect((screen.getByTestId('lucid-night-start') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/usual wake time is too close/)).not.toBeNull();
+    fireEvent.click(screen.getByTestId('lucid-night-signals-toggle'));
+    fireEvent.click(screen.getByTestId('lucid-night-timer-240'));
+    expect((screen.getByTestId('lucid-night-start') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('refuses a duration whose cues would fall in the first sleep, and says why', () => {
+    mockAudioSafetyAccepted = true;
+    mockNow = Date.parse('2026-01-14T20:45:00+01:00');
+    render(<LucidNightScreen />);
+    fireEvent.click(screen.getByTestId('lucid-night-speaker'));
+    fireEvent.click(screen.getByTestId('lucid-night-signals-toggle'));
+    fireEvent.click(screen.getByTestId('lucid-night-timer-240'));
+    expect((screen.getByTestId('lucid-night-start') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/in your first sleep/)).not.toBeNull();
+  });
+
+  it('opens the bedtime training, and hides it when night cues are paused', () => {
+    const { router } = jest.requireMock('expo-router') as { router: { push: jest.Mock } };
+    mockAudioSafetyAccepted = true;
+    render(<LucidNightScreen />);
+    fireEvent.click(screen.getByTestId('lucid-night-training'));
+    expect(router.push).toHaveBeenCalledWith('/lucid/signal-training');
+    cleanup();
+    mockWakeSensitive = true;
+    render(<LucidNightScreen />);
+    expect(screen.queryByTestId('lucid-night-training')).toBeNull();
+    expect(screen.queryByTestId('lucid-night-cue-times')).toBeNull();
+  });
+
   it('stops newly scheduled cues if their preference cannot be saved', async () => {
     mockAudioSafetyAccepted = true;
     mockUpdatePreferences.mockRejectedValueOnce(new Error('local write failed'));
@@ -415,7 +475,7 @@ describe('Lucid Trainer night audio safety', () => {
 
   it('does not policy-gate or paywall stop while a plan is still active', () => {
     mockAudioSafetyAccepted = true;
-    mockNightPlan = { sessionId: 'lucid-night-1', soundId: 'rain' };
+    mockNightPlan = { sessionId: 'lucid-night-1', soundId: 'chime', cues: [{ startsAt: Date.parse('2026-01-15T05:30:00+01:00') }] };
     render(<LucidNightScreen />);
 
     fireEvent.click(screen.getByTestId('lucid-night-speaker'));
@@ -502,7 +562,7 @@ describe('Lucid Trainer night audio safety', () => {
     expect(mockStartNight).not.toHaveBeenCalled();
     cleanup();
 
-    mockNightPlan = { sessionId: 'lucid-night-1', soundId: 'rain' };
+    mockNightPlan = { sessionId: 'lucid-night-1', soundId: 'chime', cues: [{ startsAt: Date.parse('2026-01-15T05:30:00+01:00') }] };
     render(<LucidNightScreen />);
     fireEvent.click(screen.getByTestId('lucid-night-signals-toggle'));
     expect(screen.getByText(/TLR is experimental/)).not.toBeNull();

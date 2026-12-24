@@ -11,6 +11,7 @@ import {
 } from '@/apps/lucid/features/dream-atlas/storage';
 import { getLucidDreamRehearsalStorageKey } from '@/apps/lucid/features/dream-rehearsal/storage';
 import { getLucidHealthKitStorageKey } from '@/apps/lucid/features/healthkit/storage';
+import { getLucidSignalTrainingStorageKey } from '@/apps/lucid/features/signal-training/storage';
 import { getLucidSsildSensoryLabStorageKey } from '@/apps/lucid/features/ssild-lab/storage';
 import { getLucidStabilizationLabStorageKey } from '@/apps/lucid/features/stabilization-lab/storage';
 import {
@@ -721,6 +722,7 @@ describe('lucidTrainerStorage', () => {
     const atlasKey = getLucidDreamAtlasStorageKey(SCOPE);
     const stabilizationKey = getLucidStabilizationLabStorageKey(SCOPE);
     const ssildKey = getLucidSsildSensoryLabStorageKey(SCOPE);
+    const signalTrainingKey = getLucidSignalTrainingStorageKey(SCOPE);
     const storage = memoryStorage({
       [keys.state]: JSON.stringify(state()),
       [keys.syncQueue]: JSON.stringify([mutation()]),
@@ -729,6 +731,7 @@ describe('lucidTrainerStorage', () => {
       [atlasKey]: JSON.stringify({ grouping: 'advanced' }),
       [stabilizationKey]: JSON.stringify({ sessions: [{ status: 'completed' }] }),
       [ssildKey]: JSON.stringify({ currentSession: { status: 'completed' } }),
+      [signalTrainingKey]: JSON.stringify({ lastCompletedAt: 1 }),
       unrelated: 'keep',
     });
     const imports = createLucidJournalImportStorage(storage);
@@ -747,6 +750,7 @@ describe('lucidTrainerStorage', () => {
     expect(storage.values.has(atlasKey)).toBe(false);
     expect(storage.values.has(stabilizationKey)).toBe(false);
     expect(storage.values.has(ssildKey)).toBe(false);
+    expect(storage.values.has(signalTrainingKey)).toBe(false);
     expect(storage.values.get('unrelated')).toBe('keep');
   });
 
@@ -817,6 +821,7 @@ describe('lucidTrainerStorage', () => {
     const atlasKey = getLucidDreamAtlasStorageKey(SCOPE);
     const stabilizationKey = getLucidStabilizationLabStorageKey(SCOPE);
     const ssildKey = getLucidSsildSensoryLabStorageKey(SCOPE);
+    const signalTrainingKey = getLucidSignalTrainingStorageKey(SCOPE);
     const storage = memoryStorage({
       [keys.state]: JSON.stringify(state()),
       [keys.syncQueue]: JSON.stringify([mutation()]),
@@ -825,6 +830,7 @@ describe('lucidTrainerStorage', () => {
       [atlasKey]: JSON.stringify({ grouping: 'advanced' }),
       [stabilizationKey]: JSON.stringify({ sessions: [{ status: 'completed' }] }),
       [ssildKey]: JSON.stringify({ currentSession: { status: 'completed' } }),
+      [signalTrainingKey]: JSON.stringify({ lastCompletedAt: 1 }),
     });
 
     await expect(
@@ -839,5 +845,6 @@ describe('lucidTrainerStorage', () => {
     expect(storage.values.has(atlasKey)).toBe(false);
     expect(storage.values.has(stabilizationKey)).toBe(false);
     expect(storage.values.has(ssildKey)).toBe(false);
+    expect(storage.values.has(signalTrainingKey)).toBe(false);
   });
 });

@@ -905,6 +905,14 @@ html:has(#lecteur[open]) {
   isolation: isolate;
   --angle: 50% 50%;
 }
+/* parallax.js les réécrit à chaque image du défilement. Aucun calque de la scène ne les lit : figées ici,
+   elles ne font plus recalculer le style de tout ce qu'elle contient. */
+.slp-scene {
+  --dx: 0;
+  --dy: 0;
+}
+/* Sans JavaScript, l'image reste dans son <noscript>. */
+:is(.paysage, .mini) > noscript > img,
 .paysage > img,
 .mini > img {
   display: block;

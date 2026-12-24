@@ -16,6 +16,6 @@ r=types.SimpleNamespace(phases=['journal-scroll'], scenario={'targetTestId':'car
 w.Runner.journey(r,1)
 assert actions == ['journal-scroll','scroll'], actions
 `;
-  const result = spawnSync('python3', ['-c', code], { encoding: 'utf8' });
+  const result = spawnSync(process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3'), ['-c', code], { encoding: 'utf8' });
   expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
 });

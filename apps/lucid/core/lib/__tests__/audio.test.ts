@@ -1,11 +1,12 @@
 import {
   createLucidNightSignalPlan,
   createLucidPreviewPlan,
+  getLucidNightCueOffsets,
   getLucidNightSoundFile,
   getLucidNightVolumeBand,
-  LUCID_DEFAULT_NIGHT_CUE_OFFSETS_MINUTES,
-  LUCID_REDUCED_NIGHT_CUE_OFFSETS_MINUTES,
+  LUCID_NIGHT_SOUND_IDS,
   LUCID_TLR_CUE_DURATION_MS,
+  LUCID_TLR_SOUND_ID,
   MAX_LUCID_CUE_DURATION_MS,
   MAX_LUCID_NIGHT_VOLUME,
   MAX_LUCID_PREVIEW_DURATION_MS,
@@ -13,6 +14,7 @@ import {
   MAX_LUCID_REDUCED_NIGHT_VOLUME,
   resolveLucidNightCueCalibration,
   resolveLucidNightSignalState,
+  resolveLucidNightWindow,
   shouldRestoreLucidNightSignalPlan,
   type LucidAudioSafety,
   type LucidNightSignalRequest,
@@ -423,6 +425,90 @@ describe('lucid audio safety policy', () => {
   });
 });
 
+describe('lucid night cue timing', () => {
+  const schedule = { bedtime: '22:45', wakeTime: '07:15', timeZone: 'Europe/Paris' };
+  const at = (iso: string) => Date.parse(iso);
+
+  it('keeps one learnable sound, apart from every ambience', () => {
+    expect(LUCID_TLR_SOUND_ID).toBe('chime');
+    // Cues scheduled by an earlier version must stay readable.
+    expect(LUCID_NIGHT_SOUND_IDS).toEqual(expect.arrayContaining(['rain', 'ocean', 'brown-noise']));
+  });
+
+  it('places cues in the last hours of the night, never right before its end', () => {
+    expect(getLucidNightCueOffsets(510, 4)).toEqual([285, 345, 405, 465]);
+    expect(getLucidNightCueOffsets(510, 2)).toEqual([375, 465]);
+    expect(getLucidNightCueOffsets(240, 4)).toEqual([135, 195]);
+    expect(getLucidNightCueOffsets(134, 4)).toEqual([]);
+    expect(getLucidNightCueOffsets(0, 4)).toEqual([]);
+  });
+
+  it('accepts every generated cue for each possible night window', () => {
+    for (let timerMinutes = 135; timerMinutes <= 1_500; timerMinutes += 1) {
+      const result = createLucidNightSignalPlan({
+        enabled: true,
+        sessionStartAt: START,
+        timerMinutes,
+        requestedVolume: 0.2,
+        soundId: LUCID_TLR_SOUND_ID,
+        safety: safeAudio,
+        policy: normalPolicy,
+      });
+      if (result.status !== 'ready') throw new Error(`No plan for ${timerMinutes} minutes.`);
+      expect(result.plan.rejectedCues).toEqual([]);
+    }
+  });
+
+  const night = (choice: 'wake' | number, iso: string, sleep = schedule) => {
+    const window = resolveLucidNightWindow(choice, at(iso), sleep);
+    return window && {
+      ...window,
+      cues: getLucidNightCueOffsets(window.timerMinutes, 4, window.firstCueMinutes),
+    };
+  };
+
+  it('ends the window at the usual wake time, even for a longer choice', () => {
+    expect(night('wake', '2026-01-14T22:45:00+01:00')?.timerMinutes).toBe(510);
+    expect(night(360, '2026-01-14T22:45:00+01:00')?.timerMinutes).toBe(360);
+    expect(night(480, '2026-01-15T01:15:00+01:00')?.timerMinutes).toBe(360);
+  });
+
+  it('keeps the same cue times when the night is prepared early', () => {
+    const atBedtime = night('wake', '2026-01-14T22:45:00+01:00');
+    const atNoon = night('wake', '2026-01-14T12:00:00+01:00');
+    expect(atBedtime?.cues).toEqual([285, 345, 405, 465]);
+    expect(atNoon?.cues.map((cue) => cue - 645)).toEqual(atBedtime?.cues);
+  });
+
+  it('leaves the first ninety minutes after bedtime silent on a short night', () => {
+    const shortNight = { ...schedule, bedtime: '03:00', wakeTime: '07:00' };
+    expect(night('wake', '2026-01-14T21:00:00+01:00', shortNight)).toEqual({
+      timerMinutes: 600,
+      firstCueMinutes: 450,
+      cues: [495, 555],
+    });
+  });
+
+  it('refuses the wake window when it is too short, but keeps an explicit duration', () => {
+    expect(night('wake', '2026-01-15T06:00:00+01:00')).toBeNull();
+    expect(night(240, '2026-01-15T06:00:00+01:00')).toMatchObject({ timerMinutes: 240, cues: [135, 195] });
+    expect(night(240, '2026-01-14T14:00:00+01:00')).toMatchObject({ timerMinutes: 240, cues: [135, 195] });
+  });
+
+  it.each([
+    [240, '2026-01-14T20:15:00+01:00'],
+    [240, '2026-01-14T20:45:00+01:00'],
+    [360, '2026-01-14T18:30:00+01:00'],
+  ])('refuses %i minutes from %s, which end in the first sleep', (minutes, iso) => {
+    expect(night(minutes, iso)).toBeNull();
+  });
+
+  it('follows the wake clock across both DST changes', () => {
+    expect(night('wake', '2026-03-28T23:15:00+01:00')?.timerMinutes).toBe(420);
+    expect(night('wake', '2026-10-24T23:15:00+02:00')?.timerMinutes).toBe(540);
+  });
+});
+
 describe('lucid night cue calibration', () => {
   const experiments = (outcomes: readonly (string | undefined)[]) =>
     outcomes.map((cueOutcome) => ({ cueOutcome }));
@@ -438,7 +524,6 @@ describe('lucid night cue calibration', () => {
       heardWokeCount: 0,
       volume: MAX_LUCID_NIGHT_VOLUME,
       maxCues: 4,
-      cueOffsetsMinutes: [...LUCID_DEFAULT_NIGHT_CUE_OFFSETS_MINUTES],
       cueDurationMs: LUCID_TLR_CUE_DURATION_MS,
     });
 
@@ -470,7 +555,7 @@ describe('lucid night cue calibration', () => {
     expect(preview.plan.stopAt - preview.plan.startsAt).toBe(LUCID_TLR_CUE_DURATION_MS);
     expect(night.plan.cues).toHaveLength(4);
     expect(night.plan.cues.map((cue) => (cue.startsAt - START) / MINUTE)).toEqual([
-      ...LUCID_DEFAULT_NIGHT_CUE_OFFSETS_MINUTES,
+      135, 195, 255, 315,
     ]);
     expect(night.plan.cues.every((cue) => cue.stopAt - cue.startsAt === LUCID_TLR_CUE_DURATION_MS)).toBe(
       true
@@ -496,7 +581,7 @@ describe('lucid night cue calibration', () => {
     expect(night.plan.soundFile).toBe('lucid_cue_ocean_very_low.wav');
     expect(night.plan.cues).toHaveLength(2);
     expect(night.plan.cues.map((cue) => (cue.startsAt - START) / MINUTE)).toEqual([
-      ...LUCID_REDUCED_NIGHT_CUE_OFFSETS_MINUTES,
+      225, 315,
     ]);
 
     const preview = createLucidPreviewPlan({
@@ -579,8 +664,8 @@ describe('lucid night cue calibration', () => {
       expect.objectContaining({
         id: `lucid-night-${START}:cue:1`,
         requestedIndex: 0,
-        startsAt: START + 120 * MINUTE,
-        stopAt: START + 120 * MINUTE + LUCID_TLR_CUE_DURATION_MS,
+        startsAt: START + 135 * MINUTE,
+        stopAt: START + 135 * MINUTE + LUCID_TLR_CUE_DURATION_MS,
       })
     );
     expect(

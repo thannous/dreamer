@@ -238,6 +238,24 @@ html.exp-intro-pending:not(.exp-words) .hero-anim {
   visibility: hidden;
 }
 
+/* First arrival: until the film covers the screen, the veil rises over the copy
+ * instead of the copy being hidden. The reader sees the same ink; the browser can
+ * paint the title at once rather than after the film. The copy stays out of reach. */
+@supports (interactivity: inert) {
+  html.exp-intro-pending:not(.exp-words, .exp-intro-unveiled, .exp-intro-replay) .hero-anim {
+    opacity: 1;
+    visibility: visible;
+    interactivity: inert;
+  }
+  html.exp-intro-pending:not(.exp-words, .exp-intro-unveiled, .exp-intro-replay) .noctalia-observatory > header::after {
+    z-index: 10;
+  }
+  /* The shell drops the other phone's badge meanwhile: keep that move uncounted. */
+  html.exp-intro-pending:not(.exp-words, .exp-intro-unveiled, .exp-intro-replay) .hero-anim .oh-btn-primary {
+    visibility: hidden;
+  }
+}
+
 html.exp-words :is(.oh-hero-intro, .oh-kicker, .oh-preview) {
   animation: oh-hero-arrive var(--oh-reveal) var(--oh-ease-film) var(--oh-fast) backwards;
 }

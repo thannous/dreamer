@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -57,7 +57,7 @@ if (hasMetro) test('all installed Zod v3 entry points reject oversized collectio
   for (const name of consumers) {
     const path = require.resolve(name);
     const cjs = require(name);
-    const esm = await import(path.replace(/\.cjs$/, '.js'));
+    const esm = await import(pathToFileURL(path.replace(/\.cjs$/, '.js')).href);
     for (const z of [cjs, esm]) {
       for (const asyncMode of [false, true]) {
         for (const kind of ['arrayMax', 'arrayLength', 'setMax']) {

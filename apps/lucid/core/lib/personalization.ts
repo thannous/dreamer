@@ -137,6 +137,21 @@ function minuteOfInstant(now: number | Date, timeZone: string): number {
   return hour * 60 + minute;
 }
 
+/** Same key, same usual night: scheduled cues only hold for the schedule they came from. */
+export function lucidScheduleKey({ bedtime, wakeTime, timeZone }: LucidSleepSchedule): string {
+  return [bedtime, wakeTime, timeZone].join('|');
+}
+
+/** Real minutes until a clock time comes next; a DST change in between is included. */
+export function minutesUntilLucidClock(now: number, time: string, timeZone: string): number {
+  const target = minuteOfClock(time);
+  const minutes = wrapMinutes(target - minuteOfInstant(now, timeZone)) || MINUTES_PER_DAY;
+  const drift = wrapMinutes(
+    minuteOfInstant(now + minutes * 60_000, timeZone) - target + MINUTES_PER_DAY / 2
+  ) - MINUTES_PER_DAY / 2;
+  return minutes - drift;
+}
+
 /** A nightly answer follows the next local wake, even after midnight or a DST change. */
 export function getLucidNightWakeDate(now: number, schedule: LucidSleepSchedule): string {
   const parts = new Intl.DateTimeFormat('en-GB', {

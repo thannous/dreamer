@@ -73,10 +73,10 @@ describe('expo-safe-runner', () => {
     it('falls back to the primary checkout when a worktree lacks the ignored profile', () => {
       const resolved = resolveEnvProfilePath('.env.teststore', {
         cwd: '/workspaces/task',
-        existsSync: (file) => file === '/primary/.env.teststore',
+        existsSync: (file) => file === path.resolve('/primary', '.env.teststore'),
         primaryRoot: () => '/primary',
       });
-      expect(resolved).toBe('/primary/.env.teststore');
+      expect(resolved).toBe(path.resolve('/primary', '.env.teststore'));
     });
 
     it('prefers the profile present in the current checkout', () => {
@@ -85,7 +85,7 @@ describe('expo-safe-runner', () => {
         existsSync: () => true,
         primaryRoot: () => { throw new Error('must not look up the primary checkout'); },
       });
-      expect(resolved).toBe('/workspaces/task/.env.teststore');
+      expect(resolved).toBe(path.resolve('/workspaces/task', '.env.teststore'));
     });
   });
 

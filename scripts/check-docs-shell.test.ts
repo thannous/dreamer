@@ -34,12 +34,12 @@ describe('docs shell check', () => {
     const map = (name: string) => `/js/symbol-relief/maps/${name}?v=0123456789ab`;
     const relief = {
       views: {
-        landscape: { match: 'hero-', depth: map('example-hero.png'), back: map('example-hero-back.webp') },
-        portrait: { match: 'portrait-', depth: map('example-portrait.png'), back: '/img/elsewhere.webp' },
+        landscape: { match: 'hero-', depth: map('example-hero.avif'), back: map('example-hero-back.avif'), mask: map('example-hero-matter.avif'), zones: [{ kind: 'water' }] },
+        portrait: { match: 'portrait-', depth: map('example-portrait.png'), back: '/img/elsewhere.webp', zones: [{ kind: 'mist' }] },
       },
       scenes: [{ surface: 'scene-one-expanded', depth: map('example-scene-one.png') }],
     };
-    for (const name of ['example-hero.png', 'example-hero-back.webp', 'example-portrait.png']) writeFile(root, `js/symbol-relief/maps/${name}`, '');
+    for (const name of ['example-hero.avif', 'example-hero-back.avif', 'example-hero-matter.avif', 'example-portrait.png']) writeFile(root, `js/symbol-relief/maps/${name}`, '');
     writeFile(root, 'en/symbols/example.html', `
       <img src="/img/symbols/example/hero-480.webp">
       <script type="application/json" id="symbol-living-config">${JSON.stringify(living)}</script>
@@ -50,6 +50,8 @@ describe('docs shell check', () => {
     expect(errors).not.toContain('invalid relief filename prefix on landscape');
     expect(errors).toContain('invalid relief filename prefix on portrait');
     expect(errors).not.toContain('example-hero');
+    expect(errors).not.toContain('relief matter without a mask on landscape');
+    expect(errors).toContain('relief matter without a mask on portrait');
     expect(errors).toContain('missing relief map /img/elsewhere.webp');
     expect(errors).toContain('missing relief map /js/symbol-relief/maps/example-scene-one.png?v=0123456789ab');
     expect(errors).toContain('symbol-relief-config without symbol-living-config');

@@ -6,6 +6,7 @@ const path = require('path');
 const pilots = require('../../docs-src/config/symbol-atlas-pilots.json');
 const packs = require('../../docs-src/config/symbol-atlas-six-assets.json');
 const { VIEWS, loadSymbolRelief, reliefMaps, reliefView } = require('./symbol-relief');
+const { loadSymbolMatter, matterMaps } = require('./symbol-matter');
 
 const file = path.join(__dirname, '..', '..', 'docs-src', 'config', 'symbol-relief.json');
 const maps = path.join(__dirname, '..', '..', 'docs-src', 'static', 'js', 'symbol-relief', 'maps');
@@ -34,6 +35,11 @@ it('gives every relief page a pack, its maps and both framings', () => {
     for (const view of Object.values(files.views)) used.push(view.depth, view.back);
     for (const scene of Object.keys(files.scenes)) expect(pilots[id].scenes.map((entry) => entry.id)).toContain(scene);
     used.push(...Object.values(files.scenes));
+  }
+  // The pages whose painted matter moves keep their maps in the same folder.
+  for (const [id, matter] of Object.entries(loadSymbolMatter(path.join(path.dirname(file), 'symbol-matter.json')))) {
+    const files = matterMaps(id, matter);
+    used.push(...Object.values(files.views).flatMap((view) => Object.values(view)), ...Object.values(files.scenes));
   }
   // The French reading also animates three borrowed scenes and five related symbols.
   const readings = require('../../docs-src/config/symbol-scene-readings.json');

@@ -133,6 +133,7 @@ describe('Lucid Trainer embedded content', () => {
         '10.1016/j.concog.2012.07.003',
         '35167686',
         '10.5665/sleep.4716',
+        '10.1016/j.concog.2024.103759',
       ]),
     );
     expect(new Set(referenceIds).size).toBe(referenceIds.length);

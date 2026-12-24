@@ -27,6 +27,7 @@ import {
 import { clearLucidJournalImportStorage } from '@/apps/lucid/features/journal-import/storage';
 import { clearLucidDreamRehearsalState } from '@/apps/lucid/features/dream-rehearsal/storage';
 import { deleteLucidHealthKitSnapshot } from '@/apps/lucid/features/healthkit/storage';
+import { clearLucidSignalTrainingState } from '@/apps/lucid/features/signal-training/storage';
 import { clearLucidSsildSensoryLabCurrentSession } from '@/apps/lucid/features/ssild-lab/storage';
 import { clearLucidStabilizationLabSessions } from '@/apps/lucid/features/stabilization-lab/storage';
 import {
@@ -488,6 +489,7 @@ async function clearTrainerScope(
         clearLucidDreamAtlasPreferences(userScope, storage),
         clearLucidStabilizationLabSessions(userScope, storage),
         clearLucidSsildSensoryLabCurrentSession(userScope, storage),
+        clearLucidSignalTrainingState(userScope, storage),
       ]);
       if (cancellationError) throw cancellationError;
       const companionFailure = companionResults.find((result) => result.status === 'rejected');

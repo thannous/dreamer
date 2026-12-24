@@ -24,6 +24,11 @@ export const LUCID_TRAINER_NOTIFICATION_OWNER = 'lucid-trainer';
 export const LUCID_NIGHT_CUE_NOTIFICATION_CHANNEL_IDS: Readonly<
   Record<LucidNightSoundId, Readonly<Record<LucidNightVolumeBand, string>>>
 > = {
+  chime: {
+    very_low: 'lucid-night-cue-chime-very-low-v1',
+    low: 'lucid-night-cue-chime-low-v1',
+    gentle: 'lucid-night-cue-chime-gentle-v1',
+  },
   rain: {
     very_low: 'lucid-night-cue-rain-very-low-v1',
     low: 'lucid-night-cue-rain-low-v1',

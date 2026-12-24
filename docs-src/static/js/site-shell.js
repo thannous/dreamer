@@ -383,10 +383,17 @@
     update: updateAnalyticsConsent,
   });
 
+  // A page prepared ahead of a click has no reader yet. Read the stored choice,
+  // show the panel and start any measurement only once it is opened.
+  const startConsent = () => {
+    if (document.prerendering) document.addEventListener('prerenderingchange', initializeConsentUi, { once: true });
+    else initializeConsentUi();
+  };
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeConsentUi, { once: true });
+    document.addEventListener('DOMContentLoaded', startConsent, { once: true });
   } else {
-    initializeConsentUi();
+    startConsent();
   }
 })();
 

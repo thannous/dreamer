@@ -10,7 +10,7 @@ main:has(> .page-hero-illustrated:first-child),
 
 /* The breadcrumb and painting share a row. Long translations may wrap without
  * shifting the painting down and opening a seam below the navigation. */
-:is(.category-page, .curation-page) > .aurora-bg { background: var(--oh-ink); }
+:is(.category-page, .curation-page) > .aurora-bg { background: var(--oh-ink); animation: none; }
 :is(.category-page, .curation-page) > main.pt-32 { padding-inline: var(--oh-gutter); }
 :is(.category-page, .curation-page) > main > .mx-auto {
   display: grid;

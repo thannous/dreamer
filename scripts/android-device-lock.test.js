@@ -60,7 +60,8 @@ describe('android-device-lock', () => {
   it('shares one host-global lock directory across worktrees', () => {
     const dreamerTree = resolveLockDirectory({}, '/private/tmp/dreamer-vnext-ti-412-rebased');
     const meditationTree = resolveLockDirectory({}, '/Users/tanuki/Documents/dreamer');
-    const uid = typeof process.getuid === 'function' ? String(process.getuid()) : 'user';
+    const uid = typeof process.getuid === 'function' ? String(process.getuid())
+      : process.env.USER || process.env.USERNAME || 'user';
     expect(dreamerTree).toBe(meditationTree);
     expect(dreamerTree).toBe(path.join(os.tmpdir(), `noctalia-android-device-locks-${uid}`));
     expect(dreamerTree).not.toContain(`${path.sep}.tmp${path.sep}`);

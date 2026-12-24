@@ -58,6 +58,11 @@ describe('docs-dev helpers', () => {
     expect(isWatchableDocsPath(path.join(rootDir, 'docs-src', 'static', 'js', 'experience'), rootDir)).toBe(false);
     expect(isWatchableDocsPath(path.join(rootDir, 'docs-src', 'static', 'js'), rootDir)).toBe(false);
     expect(isWatchableDocsPath(path.join(rootDir, 'docs-src', 'static', 'js', 'mobile-menu.js'), rootDir)).toBe(true);
+    const relief = path.join(rootDir, 'docs-src', 'static', 'js', 'symbol-relief');
+    expect(isWatchableDocsPath(relief, rootDir)).toBe(false);
+    expect(isWatchableDocsPath(path.join(relief, '0123456789ab'), rootDir)).toBe(false);
+    expect(isWatchableDocsPath(path.join(relief, '0123456789ab', 'symbol-relief.js'), rootDir)).toBe(false);
+    expect(isWatchableDocsPath(path.join(relief, 'maps', 'fox-hero.avif'), rootDir)).toBe(true);
     expect(isWatchableDocsPath(path.join(rootDir, 'docs-src', 'static', 'img', 'seo', 'sitewide-2026-07-v1', 'editorial', 'x-4x5-480.webp'), rootDir)).toBe(false);
     expect(isWatchableDocsPath(path.join(rootDir, 'docs-src', 'static', 'img', 'symbols', 'posters-v1', 'water.webp'), rootDir)).toBe(false);
     expect(isWatchableDocsPath(path.join(rootDir, 'data', 'content-manifest.json'), rootDir)).toBe(false);
