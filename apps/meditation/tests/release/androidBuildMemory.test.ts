@@ -18,7 +18,7 @@ describe('Android build memory', () => {
     const gradle = 'apply plugin: "expo-root-project"\n';
     const output = plugin.limitSkiaCompilation(gradle);
     expect(output.startsWith(gradle)).toBe(true);
-    expect(output).toContain('project.name == "shopify_react-native-skia"');
+    expect(output).toContain('project.name == "react-native-skia"');
     expect(output).toContain('"-DCMAKE_JOB_POOLS=skia=2", "-DCMAKE_JOB_POOL_COMPILE=skia"');
     expect(plugin.limitSkiaCompilation(output)).toBe(output);
   });
