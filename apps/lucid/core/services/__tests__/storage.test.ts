@@ -737,7 +737,7 @@ describe('lucidTrainerStorage', () => {
     });
     const imports = createLucidJournalImportStorage(storage);
     await imports.save(SCOPE, { version: 1, copies: {}, checkpoint: null }, () => undefined);
-    await saveLucidMorningDraft(SCOPE, { recallText: 'Unsaved words', notes: '' }, storage);
+    await saveLucidMorningDraft(SCOPE, { recallText: 'Unsaved words', notes: '', writtenAt: 1 }, storage);
     const cancelReminders = jest.fn(async () => undefined);
 
     await clearLucidTrainerLocalData(SCOPE, storage, cancelReminders);
@@ -805,7 +805,7 @@ describe('lucidTrainerStorage', () => {
     }, checkpoint: null };
     await imports.save('guest', guestSnapshot, () => undefined);
     await imports.save(SCOPE, accountSnapshot, () => undefined);
-    const guestDraft = { recallText: 'Unsaved guest words', notes: '' };
+    const guestDraft = { recallText: 'Unsaved guest words', notes: '', writtenAt: 1 };
     await saveLucidMorningDraft('guest', guestDraft, storage);
 
     await clearLucidTrainerClaimedGuestData('guest', storage);
