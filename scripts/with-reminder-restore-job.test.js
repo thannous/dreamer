@@ -42,10 +42,15 @@ describe('withReminderRestoreJob', () => {
   it('survives a reboot without a boot receiver and re-arms once per boot', () => {
     const source = buildReminderRestoreJobSource(PACKAGE);
     expect(source).toContain('.setPersisted(true)');
-    expect(source).toContain('TimeUnit.HOURS.toMillis(1)');
     expect(source).toContain('Settings.Global.BOOT_COUNT');
     expect(source).toContain('ExpoSchedulingDelegate(context).setupScheduledNotifications()');
     expect(source).not.toContain('BOOT_COMPLETED');
+  });
+
+  it('is started at boot by the receiver of expo-task-manager', () => {
+    // Without it, reminders due before the next run of the job would be lost.
+    const manifest = require('fs').readFileSync(require.resolve('expo-task-manager/android/src/main/AndroidManifest.xml'), 'utf8');
+    expect(manifest).toMatch(/TaskBroadcastReceiver"[\s\S]*android\.intent\.action\.BOOT_COMPLETED[\s\S]*<\/receiver>/);
   });
 
   it('re-arms again when a force stop dropped the job with the alarms', () => {

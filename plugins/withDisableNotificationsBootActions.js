@@ -2,7 +2,7 @@
 // Workaround for Android 15 BOOT_COMPLETED restrictions.
 // See: https://github.com/expo/expo/issues/41627
 // Without this receiver nothing re-arms the reminders after a reboot, so the
-// plugin always installs withReminderRestoreJob, which does it without BOOT_COMPLETED.
+// plugin always installs withReminderRestoreJob, which does it when the app process starts.
 const { withAndroidManifest } = require('expo/config-plugins');
 const withReminderRestoreJob = require('./withReminderRestoreJob');
 

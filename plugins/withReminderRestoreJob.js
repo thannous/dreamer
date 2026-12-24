@@ -7,10 +7,11 @@
 // JavaScript reconciliation still sees every reminder as armed and repairs
 // nothing.
 //
-// This plugin re-arms them without a boot receiver: JobScheduler itself keeps a
-// persisted periodic job across reboots, and starting the process, for that job
-// or for anything else, restores the alarms once per boot. A force stop drops the
-// alarms and the job together, so a missing job also asks for a restore.
+// This plugin re-arms them without that receiver: starting the process, for any
+// reason, restores the alarms once per boot. The receiver of expo-task-manager
+// starts it as soon as the phone is ready. A persisted periodic job does it later
+// if that receiver is missing or held back. A force stop drops the alarms and the
+// job together, so a missing job also asks for a restore.
 const { AndroidConfig, withAndroidManifest, withDangerousMod, withMainApplication } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
@@ -54,9 +55,8 @@ class ${CLASS_NAME} : JobService() {
     private const val BOOT_COUNT_KEY = "restored_boot_count"
     // Far from the low ids WorkManager and expo-task-manager hand out.
     private const val JOB_ID = 1_313_817_172
-    // After a reboot Android waits for up to two periods, and a reminder due in
-    // that time is lost. Shorter ones would start the app more often for nothing.
-    private val PERIOD_MILLIS = TimeUnit.HOURS.toMillis(1)
+    // A safety net: it starts the app, so not more often than needed.
+    private val PERIOD_MILLIS = TimeUnit.HOURS.toMillis(6)
 
     /** Call from Application.onCreate, before JavaScript can touch the reminders. */
     @JvmStatic
