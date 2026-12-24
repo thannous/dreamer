@@ -9,7 +9,8 @@
 //
 // This plugin re-arms them without a boot receiver: JobScheduler itself keeps a
 // persisted periodic job across reboots, and starting the process, for that job
-// or for anything else, restores the alarms once per boot.
+// or for anything else, restores the alarms once per boot. A force stop drops the
+// alarms and the job together, so a missing job also asks for a restore.
 const { AndroidConfig, withAndroidManifest, withDangerousMod, withMainApplication } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
@@ -41,7 +42,7 @@ class ${CLASS_NAME} : JobService() {
   // Application.onCreate already restored the alarms when it started this
   // process; the call only retries an attempt that failed there.
   override fun onStartJob(params: JobParameters?): Boolean {
-    restoreAfterReboot(applicationContext)
+    restoreOncePerBoot(applicationContext)
     return false
   }
 
@@ -53,40 +54,46 @@ class ${CLASS_NAME} : JobService() {
     private const val BOOT_COUNT_KEY = "restored_boot_count"
     // Far from the low ids WorkManager and expo-task-manager hand out.
     private const val JOB_ID = 1_313_817_172
-    private val PERIOD_MILLIS = TimeUnit.HOURS.toMillis(3)
+    // After a reboot Android waits for up to two periods, and a reminder due in
+    // that time is lost. Shorter ones would start the app more often for nothing.
+    private val PERIOD_MILLIS = TimeUnit.HOURS.toMillis(1)
 
     /** Call from Application.onCreate, before JavaScript can touch the reminders. */
     @JvmStatic
     fun install(context: Context) {
-      ensureScheduled(context)
-      restoreAfterReboot(context)
+      restoreOncePerBoot(context, alarmsDropped = ensureScheduled(context))
     }
 
-    private fun ensureScheduled(context: Context) {
+    /** Returns true when Android no longer had the job, so not the alarms either. */
+    private fun ensureScheduled(context: Context): Boolean {
       try {
-        val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
-        if (scheduler.getPendingJob(JOB_ID) != null) return
+        val scheduler = context.getSystemService(JobScheduler::class.java) ?: return false
+        val pending = scheduler.getPendingJob(JOB_ID)
+        if (pending?.intervalMillis == PERIOD_MILLIS) return false
         scheduler.schedule(
           JobInfo.Builder(JOB_ID, ComponentName(context, ${CLASS_NAME}::class.java))
             .setPeriodic(PERIOD_MILLIS)
             .setPersisted(true)
             .build()
         )
+        return pending == null
       } catch (e: Exception) {
         Log.w(TAG, "Unable to schedule the reminder restore job", e)
+        return false
       }
     }
 
     /**
-     * Only the first process of each boot re-arms: later on, replacing an alarm
-     * Android is delaying would push that reminder to its next occurrence.
+     * Only the first process of each boot re-arms, unless the alarms were dropped
+     * since: replacing an alarm Android is delaying would push that reminder to
+     * its next occurrence.
      */
     @Synchronized
-    private fun restoreAfterReboot(context: Context) {
+    private fun restoreOncePerBoot(context: Context, alarmsDropped: Boolean = false) {
       try {
         val bootCount = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        if (bootCount != -1 && prefs.getInt(BOOT_COUNT_KEY, -1) == bootCount) return
+        if (!alarmsDropped && bootCount != -1 && prefs.getInt(BOOT_COUNT_KEY, -1) == bootCount) return
         ExpoSchedulingDelegate(context).setupScheduledNotifications()
         prefs.edit().putInt(BOOT_COUNT_KEY, bootCount).commit()
         Log.i(TAG, "Reminders re-armed for boot $bootCount")

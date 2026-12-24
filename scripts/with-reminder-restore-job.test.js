@@ -42,8 +42,16 @@ describe('withReminderRestoreJob', () => {
   it('survives a reboot without a boot receiver and re-arms once per boot', () => {
     const source = buildReminderRestoreJobSource(PACKAGE);
     expect(source).toContain('.setPersisted(true)');
+    expect(source).toContain('TimeUnit.HOURS.toMillis(1)');
     expect(source).toContain('Settings.Global.BOOT_COUNT');
     expect(source).toContain('ExpoSchedulingDelegate(context).setupScheduledNotifications()');
     expect(source).not.toContain('BOOT_COMPLETED');
+  });
+
+  it('re-arms again when a force stop dropped the job with the alarms', () => {
+    const source = buildReminderRestoreJobSource(PACKAGE);
+    expect(source).toContain('restoreOncePerBoot(context, alarmsDropped = ensureScheduled(context))');
+    expect(source).toContain('return pending == null');
+    expect(source).toContain('if (!alarmsDropped && bootCount != -1');
   });
 });
