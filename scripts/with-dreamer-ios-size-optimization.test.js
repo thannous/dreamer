@@ -10,7 +10,7 @@ const {
 const PODFILE = `target 'Noctalia' do
   use_expo_modules!
   post_install do |installer|
-    expo_widgets_post_install(installer)
+    other_post_install(installer)
     react_native_post_install(
       installer,
       config[:reactNativePath],
@@ -20,18 +20,17 @@ end
 `;
 
 describe('Dreamer native iOS size', () => {
-  it('leaves Android-only services out of the app and preserves widget autolinking', () => {
-    const widget = "target 'ExpoWidgetsTarget' do\n  use_expo_modules_widgets!\nend\n";
-    const output = optimizePodfile(PODFILE + widget);
+  it('leaves Android-only services out of the app and preserves unrelated hooks', () => {
+    const output = optimizePodfile(PODFILE);
     expect(output).toContain('use_expo_modules!(exclude: %w[expo-task-manager expo-web-browser unimodules-app-loader])');
-    expect(output).toContain(widget);
+    expect(output).toContain('other_post_install(installer)');
     expect(output.match(/DreamerMarkdownEditor.configure/g)).toHaveLength(1);
     expect(optimizePodfile(output)).toBe(output);
     expect(() => optimizePodfile(PODFILE.replace('use_expo_modules!', 'use_expo_modules!(custom)')))
       .toThrow(/use_expo_modules!/);
   });
 
-  it('builds app-only Expo pods from source and keeps the widget runtime shared', () => {
+  it('builds selected Expo pods from source', () => {
     const patterns = require('../package.json').expo.autolinking.ios.buildFromSource;
     const fromSource = name => patterns.some(pattern => new RegExp(`^${pattern}$`).test(name));
     const appOnly = [
@@ -50,7 +49,7 @@ describe('Dreamer native iOS size', () => {
     expect(output).toContain("configuration.build_settings['LLVM_LTO'] = 'YES_THIN'");
     expect(output).toContain("configuration.build_settings['SWIFT_LTO'] = 'YES_THIN'");
     expect(output.indexOf('GCC_OPTIMIZATION_LEVEL')).toBeGreaterThan(output.indexOf('react_native_post_install('));
-    expect(output).toContain('expo_widgets_post_install(installer)');
+    expect(output).toContain('other_post_install(installer)');
     expect(output.match(/DreamerIosFrameworkSymbols.configure/g)).toHaveLength(1);
     expect(optimizePodfile(output)).toBe(output);
   });
@@ -62,7 +61,7 @@ describe('Dreamer native iOS size', () => {
   });
 
   it('moves an older prebuild’s Swift settings after the React Native hook', () => {
-    const previous = PODFILE.replace('    expo_widgets_post_install', `    # Noctalia Dreamer Release Swift optimization
+    const previous = PODFILE.replace('    other_post_install', `    # Noctalia Dreamer Release Swift optimization
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |configuration|
         next unless configuration.type == :release
@@ -71,7 +70,7 @@ describe('Dreamer native iOS size', () => {
     end
     require_relative '../plugins/stripDreamerIosFrameworkSymbols'
     DreamerIosFrameworkSymbols.configure(installer)
-    expo_widgets_post_install`);
+    other_post_install`);
     expect(optimizePodfile(previous)).toBe(optimizePodfile(PODFILE));
   });
 

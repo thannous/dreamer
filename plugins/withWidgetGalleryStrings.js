@@ -1,11 +1,6 @@
-// Translates the widgets' names and descriptions in the iOS widget gallery. expo-widgets
-// writes them in English (app.json) and WidgetKit looks each one up in the widget
-// extension's own Localizable.strings: this lays one per language in the extension only,
-// as Xcode's localized resources do, so the app keeps its Siri strings
-// (app-intents/<language>.lproj) under the same file name.
-//
-// Listed before expo-widgets in app.json: a plugin's mods run after those of the plugins
-// listed after it, and the extension target only exists once expo-widgets' have run.
+// The names and descriptions in DreamWidgets.swift are localization keys. Keep these
+// resources in the extension so the app's own Localizable.strings remain available to Siri.
+// Listed before withSwiftWidgets so this mod runs after target creation.
 const fs = require('node:fs');
 const path = require('node:path');
 const { withXcodeProject } = require('expo/config-plugins');

@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ExpoConfig } from 'expo/config';
@@ -263,14 +263,31 @@ describe('product route roots', () => {
       (config.plugins ?? []).map((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin));
     withEnv({}, () => {
       const names = pluginNames(resolveExpoConfig({ config: baseExpo() } as any));
-      expect(names).toContain('expo-widgets');
+      expect(names).toContain('./plugins/withSwiftWidgets');
       expect(names).toContain('./plugins/withDreamerIosSizeOptimization');
     });
     withEnv({ NOCTALIA_APP_VARIANT: 'lucid', EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' }, () => {
       const names = pluginNames(resolveExpoConfig({ config: baseExpo() } as any));
-      expect(names).not.toContain('expo-widgets');
+      expect(names).not.toContain('./plugins/withSwiftWidgets');
+      expect(names).not.toContain('./plugins/withWidgetPrivacyManifest');
       expect(names).not.toContain('./plugins/withWidgetGalleryStrings');
       expect(names).not.toContain('./plugins/withDreamerIosSizeOptimization');
+    });
+  });
+
+  it('only links the Expo runtime into Dreamer and its QA build from source', () => {
+    const iosOptions = () => {
+      const config = resolveExpoConfig({ config: baseExpo() } as any);
+      const plugin = config.plugins?.find(value => Array.isArray(value) && value[0] === 'expo-build-properties');
+      return Array.isArray(plugin) ? plugin[1]?.ios : undefined;
+    };
+    for (const qa of ['0', '1']) {
+      withEnv({ [DREAMER_QA_BUILD_ENV]: qa }, () => {
+        expect(iosOptions()?.usePrecompiledModules).toBe(false);
+      });
+    }
+    withEnv({ NOCTALIA_APP_VARIANT: 'lucid', EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' }, () => {
+      expect(iosOptions()?.usePrecompiledModules).toBe(true);
     });
   });
 
@@ -300,14 +317,15 @@ describe('product route roots', () => {
     const plugins = (appJson.expo.plugins ?? []) as unknown[];
     const indexOf = (name: string) =>
       plugins.findIndex((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin) === name);
-    const widgets = plugins[indexOf('expo-widgets')] as [string, { widgets: { displayName: string; description: string }[] }];
+    const source = readFileSync(join(__dirname, '../widgets/ios/DreamWidgets.swift'), 'utf8');
     const strings = plugins[indexOf('./plugins/withWidgetGalleryStrings')] as [string, Record<string, Record<string, string>>];
-    // Their mods must run after expo-widgets' own, which creates the extension target.
-    expect(indexOf('./plugins/withWidgetGalleryStrings')).toBeLessThan(indexOf('expo-widgets'));
+    // Both resource plugins need the extension target to exist.
+    expect(indexOf('./plugins/withWidgetGalleryStrings')).toBeLessThan(indexOf('./plugins/withSwiftWidgets'));
     expect(indexOf('./plugins/withWidgetPrivacyManifest')).toBeGreaterThan(-1);
-    expect(indexOf('./plugins/withWidgetPrivacyManifest')).toBeLessThan(indexOf('expo-widgets'));
-    const english = widgets[1].widgets.flatMap(({ displayName, description }) => [displayName, description]).sort();
-    // The app's own languages (shared/i18n/locales), English being the one app.json writes.
+    expect(indexOf('./plugins/withWidgetPrivacyManifest')).toBeLessThan(indexOf('./plugins/withSwiftWidgets'));
+    const keys = source.matchAll(/(?:configurationDisplayName\(|description\(|String\(localized: )"([^"]+)"/g);
+    const english = [...new Set(Array.from(keys, ([, key]) => key))].sort();
+    expect(english).toHaveLength(5);
     const languages = readdirSync(join(__dirname, '../shared/i18n/locales'))
       .filter((file) => /^[a-z]{2}\.ts$/.test(file) && file !== 'en.ts')
       .map((file) => file.slice(0, 2))

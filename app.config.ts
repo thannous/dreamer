@@ -204,7 +204,8 @@ function createLucidExpoConfig(baseExpo: ExpoConfig): ExpoConfig {
       name !== 'expo-app-intents' &&
       name !== './plugins/withAppIntentsLocalizations' &&
       // The widgets open Dreamer's capture, journal and sleep sounds.
-      name !== 'expo-widgets' &&
+      name !== './plugins/withSwiftWidgets' &&
+      name !== './plugins/withWidgetPrivacyManifest' &&
       name !== './plugins/withWidgetGalleryStrings'
     );
   });
@@ -299,7 +300,13 @@ function createLucidExpoConfig(baseExpo: ExpoConfig): ExpoConfig {
       backgroundColor: '#070B18',
     },
     plugins: [
-      ...companionPlugins,
+      // Only Dreamer was validated with Expo Core and Worklets linked
+      // statically after moving the widget extension to SwiftUI.
+      ...companionPlugins.map((plugin): typeof plugin => {
+        if (!Array.isArray(plugin) || plugin[0] !== 'expo-build-properties') return plugin;
+        const options = plugin[1] ?? {};
+        return [plugin[0], { ...options, ios: { ...options.ios, usePrecompiledModules: true } }];
+      }),
       ['expo-router', { root: './apps/lucid/app' }],
       ['expo-secure-store', { faceIDPermission: false }],
       [

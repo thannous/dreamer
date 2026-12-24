@@ -6,8 +6,7 @@ import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { lastDreamImageKey } from '@/apps/dreamer/features/widgets/model';
 import { createScopedLogger } from '@/shared/platform/logger';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
-import { appLink, getNoctaliaWidgets } from '@/apps/dreamer/features/widgets/native';
-import type { LastDreamWidgetProps } from '@/widgets/LastDreamWidget';
+import { appLink, getNoctaliaWidgets, type LastDreamWidgetProps } from '@/apps/dreamer/features/widgets/native';
 
 const log = createScopedLogger('[LastDreamWidget]');
 
@@ -91,7 +90,7 @@ async function publish({ dream, userId, title, date, shortDate, empty, anniversa
   const found = getNoctaliaWidgets();
   if (!found) return false;
   const clear = () => {
-    found.lastDream.updateSnapshot({ url: appLink('recording'), empty });
+    found.updateTimeline('LastDream', [{ timestamp: Date.now(), props: { url: appLink('recording'), empty } }]);
     shown = null;
     if (found.directory) removePaintings(new Directory(found.directory));
   };
@@ -131,21 +130,17 @@ async function publish({ dream, userId, title, date, shortDate, empty, anniversa
     if (painting) days.push({ ...day, props: { image: painting, title: day.title, eyebrow: day.eyebrow, url: dreamLink(day.dream), empty } });
   }
   if (!current()) return false;
-  if (days.length === 0) {
-    found.lastDream.updateSnapshot(last);
-  } else {
-    // The last dream, then each anniversary from its midnight to the next, then the last dream again.
-    const timeline: { date: Date; props: LastDreamWidgetProps }[] = [];
-    let cursor = Date.now();
-    for (const day of days) {
-      if (day.until <= cursor) continue;
-      if (day.from > cursor) timeline.push({ date: new Date(cursor), props: last });
-      timeline.push({ date: new Date(Math.max(day.from, cursor)), props: day.props });
-      cursor = day.until;
-    }
-    timeline.push({ date: new Date(cursor), props: last });
-    found.lastDream.updateTimeline(timeline);
+  // The last dream, then each anniversary from its midnight to the next, then the last dream again.
+  const timeline: { timestamp: number; props: LastDreamWidgetProps }[] = [];
+  let cursor = Date.now();
+  for (const day of days) {
+    if (day.until <= cursor) continue;
+    if (day.from > cursor) timeline.push({ timestamp: cursor, props: last });
+    timeline.push({ timestamp: Math.max(day.from, cursor), props: day.props });
+    cursor = day.until;
   }
+  timeline.push({ timestamp: cursor, props: last });
+  found.updateTimeline('LastDream', timeline);
   shown = { userId, dream: { id: dream.id, remoteId: dream.remoteId, clientRequestId: dream.clientRequestId } };
   // Only now are the paintings it showed no longer needed.
   removePaintings(new Directory(found.directory), [image, ...days.map((day) => day.props.image)]);

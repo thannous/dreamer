@@ -274,7 +274,6 @@
     "expo-task-manager": "~59.0.2",
     "expo-updates": "~59.0.1",
     "expo-web-browser": "~59.0.0",
-    "expo-widgets": "~59.0.4",
     "mdast-util-from-markdown": "2.1.0",
     "moti": "^0.30.0",
     "react": "19.3.0",
@@ -475,11 +474,6 @@
       ]
     },
     "autolinking": {
-      "android": {
-        "exclude": [
-          "expo-widgets"
-        ]
-      },
       "ios": {
         "buildFromSource": [
           "expo-dev-launcher",
