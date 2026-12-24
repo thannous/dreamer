@@ -79,7 +79,8 @@ node scripts/mobile-release.js update --app noctalia --platform android --id <ID
 La commande n'a volontairement pas de script `npm run` : `@expo/fingerprint` hache les `scripts` de `package.json`, si bien qu'ajouter ou modifier un script change l'empreinte et coupe les builds installés des mises à jour (constaté sur cette commande le 18 novembre 2026).
 
 Valider une première mise à jour sur un appareil de test. L’installation peut
-demander deux ouvertures. Un retour arrière demande une décision distincte.
+demander deux ouvertures. Un retour arrière demande une décision
+distincte : voir [Rolling back](repository-operations.md#rolling-back).
 
 ## Risques de distribution interne constatés le 24 septembre 2026
 

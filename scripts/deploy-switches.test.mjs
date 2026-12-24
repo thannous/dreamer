@@ -24,7 +24,7 @@ test('Git deployments are disabled and no hosted pipeline publishes production',
   const watched = [path.join(ROOT, '.circleci/config.yml'), ...filesUnder(path.join(ROOT, '.github'))];
   for (const file of watched) {
     const text = readFileSync(file, 'utf8');
-    for (const forbidden of ['vercel deploy', 'vercel --prod', 'wrangler pages deploy', 'docs:deploy:prod']) {
+    for (const forbidden of ['vercel deploy', 'vercel --prod', 'wrangler pages deploy', 'docs:deploy:prod', 'functions deploy', 'db push', 'server-deploy.js']) {
       assert.ok(!text.includes(forbidden), `${path.relative(ROOT, file)} must not publish production`);
     }
   }

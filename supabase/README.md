@@ -32,4 +32,5 @@ records the database objects checked by `db:contract:check`.
 
 For architecture and implementation entry points, use the
 [architecture index](../doc_web_interne/docs/architecture/README.md). Production deployment
-follows [AGENTS.md](../AGENTS.md) and requires its existing publication authorization.
+and rollback follow [Publishing to production](../doc_web_interne/docs/repository-operations.md#publishing-to-production)
+and require the publication authorization of [AGENTS.md](../AGENTS.md).

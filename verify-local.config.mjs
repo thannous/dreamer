@@ -616,6 +616,9 @@ export default {
     // The Vercel web app production publish (web:deploy:prod), same guard.
     'scripts/web-deploy.js',
     'scripts/web-deploy.test.ts',
+    // The Supabase server production publish (scripts/server-deploy.js), same guard.
+    'scripts/server-deploy.js',
+    'scripts/server-deploy.test.ts',
     // The Vercel project config the CLI deploy reads, and its ignored-build step.
     'vercel.json',
     'scripts/vercel-ignore-build.mjs',
@@ -693,12 +696,12 @@ export default {
     },
     // The production publish guard of noctalia.app (docs:deploy:prod) against
     // proofs written by this engine in scratch repositories (scratch configs).
-    // Also the two production publishes that await it (docs:deploy:prod,
-    // web:deploy:prod), whose tests mock the guard; verify-config checks their
+    // Also the three production publishes that await it (docs:deploy:prod,
+    // web:deploy:prod, server-deploy.js), whose tests mock the guard; verify-config checks their
     // release targets against this file.
     {
       name: 'site-publish-guard',
-      command: `node --test ${PUBLISH_GUARD_TESTS.join(' ')} && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"`,
+      command: `node --test ${PUBLISH_GUARD_TESTS.join(' ')} && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts scripts/server-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
       ...scoped([
         'scripts/check-site-publish-proof.mjs',
@@ -711,6 +714,8 @@ export default {
         'scripts/docs-deploy.test.ts',
         'scripts/web-deploy.js',
         'scripts/web-deploy.test.ts',
+        'scripts/server-deploy.js',
+        'scripts/server-deploy.test.ts',
         'package.json',
         // web-deploy.test.ts checks the vercel@65.2.0 lock entry.
         'package-lock.json',
