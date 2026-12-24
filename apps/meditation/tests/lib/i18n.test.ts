@@ -2,7 +2,13 @@ import { de } from '@/lib/i18n/de';
 import { en } from '@/lib/i18n/en';
 import { es } from '@/lib/i18n/es';
 import { fr } from '@/lib/i18n/fr';
-import { isAppLanguage, translate } from '@/lib/i18n';
+import {
+  isAppLanguage,
+  practiceDuration,
+  translate,
+  type TranslationKey,
+  type TranslationValues,
+} from '@/lib/i18n';
 import { it as itCatalogue } from '@/lib/i18n/it';
 import { pt } from '@/lib/i18n/pt';
 import { contentEn } from '@/lib/i18n/content.en';
@@ -102,5 +108,23 @@ describe('isAppLanguage', () => {
   it('rejects anything else', () => {
     expect(isAppLanguage('xx')).toBe(false);
     expect(isAppLanguage('')).toBe(false);
+  });
+});
+
+describe('practised durations', () => {
+  it('drops the seconds of a whole minute in every language', () => {
+    for (const language of ['fr', 'en', 'es', 'de', 'it', 'pt'] as const) {
+      const t = (key: TranslationKey, values?: TranslationValues) => translate(language, key, values);
+      expect(practiceDuration(t, 540)).toMatch(/^9 min\.?$/i);
+      expect(practiceDuration(t, 545)).toMatch(/^9 min\.? 5 s/i);
+    }
+  });
+
+  it('names a free meditation as such, never as a pause', () => {
+    for (const language of ['fr', 'en', 'es', 'de', 'it', 'pt'] as const) {
+      expect(translate(language, 'session.free-10.title' as TranslationKey)).toContain(
+        translate(language, 'studio.timer')
+      );
+    }
   });
 });

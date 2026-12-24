@@ -67,10 +67,10 @@ describe('Google Play Android DEX', () => {
     const build = { id: 'a', appBuildVersion: '93', appVersion: '4.0.1', artifacts: { buildUrl: 'https://expo.dev/artifacts/app.aab' } };
     let checkedFile;
     expect(() => checkSubmission(build, 'b')).toThrow('identity');
-    expect(() => checkSubmission(build, 'a', () => ({ status: 1 }))).toThrow('download');
-    expect(() => checkSubmission(build, 'a', () => ({ status: 0 }), (file, app, expected) => {
+    expect(() => checkSubmission(build, 'a', 'meditation', () => ({ status: 1 }))).toThrow('download');
+    expect(() => checkSubmission(build, 'a', 'meditation', () => ({ status: 0 }), (file, app, expected) => {
       checkedFile = file;
-      expect(app).toBe('noctalia');
+      expect(app).toBe('meditation');
       expect(expected).toEqual({ version: '4.0.1', code: '93' });
       throw new Error('bad DEX');
     })).toThrow('bad DEX');

@@ -520,7 +520,7 @@ export const de: Record<keyof typeof en, string> = {
   "account.preferences": "Übungseinstellungen",
   "reminders.settings": "Einstellungen öffnen",
   "studio.timer": "Freie Meditation",
-  "studio.timerTitle": "{count} Min. Auszeit",
+  "studio.timerTitle": "Freie Meditation · {count} Min.",
   "studio.timerCue": "Lass deinen Atem seinen Rhythmus finden.",
   "studio.mix": "Meine Klangwelt",
   "studio.stories": "Gute-Nacht-Geschichten",

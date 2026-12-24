@@ -142,7 +142,7 @@
   "expo": {
     "autolinking": {
       "android": {
-        "buildFromSource": ["expo-audio", "expo-video"]
+        "buildFromSource": ["expo-audio", "expo-speech", "expo-video"]
       }
     },
     "install": {

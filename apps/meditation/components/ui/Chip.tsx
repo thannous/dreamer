@@ -42,6 +42,7 @@ export function Chip({
   // exactly like an inactive one.
   const { style, handlePressIn, handlePressOut } = usePressMotion({
     surface: 'chip',
+    restOpacity: rest.disabled ? 0.45 : 1,
     onPressIn,
     onPressOut,
   });

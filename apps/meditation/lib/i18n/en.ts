@@ -489,7 +489,7 @@ export const en = {
   "account.preferences": "Practice preferences",
   "reminders.settings": "Open settings",
   "studio.timer": "Free meditation",
-  "studio.timerTitle": "{count} min break",
+  "studio.timerTitle": "Free meditation · {count} min",
   "studio.timerCue": "Let your breath find its rhythm.",
   "studio.mix": "My soundscape",
   "studio.stories": "Bedtime stories",
