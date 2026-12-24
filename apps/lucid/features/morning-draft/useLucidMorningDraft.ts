@@ -11,36 +11,51 @@ import { useAppState } from '@/shared/platform/useAppState';
 
 const WRITE_DELAY_MS = 500;
 
+type DatedWords = LucidMorningWords & { writtenAt: number | null };
+type WordsChange = Partial<LucidMorningWords>;
+
+const NOTHING: DatedWords = { recallText: '', notes: '', writtenAt: null };
+
+const sameWords = (left: LucidMorningWords, right: LucidMorningWords) =>
+  left.recallText === right.recallText && left.notes === right.notes;
+
+/** The date follows the dream: one typed under an older note, or in a field emptied first, is a new one. */
+function applyChange(current: DatedWords, change: WordsChange, now: number): DatedWords {
+  const next = { ...current, ...change };
+  if (isEmptyLucidMorningDraft(next)) return { ...next, writtenAt: null };
+  const newDream = Boolean(next.recallText.trim()) && !current.recallText.trim();
+  return { ...next, writtenAt: newDream ? now : (current.writtenAt ?? now) };
+}
+
 /**
- * Keeps the morning words on the phone while they are typed. They survive a
- * mistaken close, the back button and an app killed in the background, and come
- * back the next time the screen opens. `discard` once they are saved elsewhere.
- * `restoredAt` dates the words brought back, which may be from an earlier
- * morning; it is null again once both fields are emptied.
+ * Holds the morning words and keeps them on the phone while they are typed. They
+ * survive a mistaken close, the back button and an app killed in the background,
+ * and come back the next time the screen opens. `discard` once they are saved
+ * elsewhere.
+ *
+ * `writtenAt` is when the dream was started, maybe on an earlier morning.
+ * `restored` is true while the words are exactly the ones brought back.
  */
 export function useLucidMorningDraft(params: {
   userScope: string;
   /** False when the screen opens on something else, so a waiting draft stays untouched. */
   enabled: boolean;
-  draft: LucidMorningWords;
-  onRestore: (draft: LucidMorningWords) => void;
-}): { restoredAt: number | null; discard: () => Promise<void> } {
-  const { userScope, enabled, draft, onRestore } = params;
-  const { recallText, notes } = draft;
-  const latestRef = useRef(draft);
-  const onRestoreRef = useRef(onRestore);
-  const writtenRef = useRef<LucidMorningWords>({ recallText: '', notes: '' });
-  const startedAtRef = useRef<number | null>(null);
+}) {
+  const { userScope, enabled } = params;
+  const [words, setWords] = useState<DatedWords>(NOTHING);
+  const [broughtBack, setBroughtBack] = useState<LucidMorningWords | null>(null);
+  const latestRef = useRef(words);
+  const writtenRef = useRef<LucidMorningWords>(NOTHING);
   const phaseRef = useRef<'loading' | 'ready' | 'closed'>('closed');
-  const [restoredAt, setRestoredAt] = useState<number | null>(null);
-  if (restoredAt !== null && isEmptyLucidMorningDraft(draft)) setRestoredAt(null);
 
   useEffect(() => {
-    latestRef.current = { recallText, notes };
-    if (isEmptyLucidMorningDraft(latestRef.current)) startedAtRef.current = null;
-    else if (startedAtRef.current === null) startedAtRef.current = Date.now();
-    onRestoreRef.current = onRestore;
-  }, [notes, onRestore, recallText]);
+    latestRef.current = words;
+  }, [words]);
+
+  const edit = useCallback((change: WordsChange | ((current: LucidMorningWords) => WordsChange)) => {
+    const now = Date.now();
+    setWords((current) => applyChange(current, typeof change === 'function' ? change(current) : change, now));
+  }, []);
 
   const flush = useCallback(() => {
     const next = latestRef.current;
@@ -48,9 +63,9 @@ export function useLucidMorningDraft(params: {
     if (phaseRef.current === 'closed') return;
     // An empty field says nothing until the stored draft has been read.
     if (phaseRef.current === 'loading' && isEmptyLucidMorningDraft(next)) return;
-    if (next.recallText === written.recallText && next.notes === written.notes) return;
+    if (sameWords(next, written)) return;
     writtenRef.current = next;
-    void saveLucidMorningDraft(userScope, { ...next, writtenAt: startedAtRef.current ?? Date.now() }).catch(() => {
+    void saveLucidMorningDraft(userScope, { ...next, writtenAt: next.writtenAt ?? Date.now() }).catch(() => {
       // Try again on the next change or when the app leaves the foreground.
       if (writtenRef.current === next) writtenRef.current = written;
     });
@@ -66,11 +81,9 @@ export function useLucidMorningDraft(params: {
         if (!active || phaseRef.current !== 'loading') return;
         phaseRef.current = 'ready';
         if (!stored || !isEmptyLucidMorningDraft(latestRef.current)) return;
-        const words = { recallText: stored.recallText, notes: stored.notes };
-        writtenRef.current = words;
-        startedAtRef.current = stored.writtenAt;
-        setRestoredAt(stored.writtenAt);
-        onRestoreRef.current(words);
+        writtenRef.current = stored;
+        setWords(stored);
+        setBroughtBack(stored);
       });
     return () => {
       active = false;
@@ -83,7 +96,7 @@ export function useLucidMorningDraft(params: {
   useEffect(() => {
     const timer = setTimeout(flush, WRITE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [flush, notes, recallText]);
+  }, [flush, words]);
 
   useAppState(undefined, flush);
 
@@ -92,5 +105,5 @@ export function useLucidMorningDraft(params: {
     await clearLucidMorningDraft(userScope).catch(() => undefined);
   }, [userScope]);
 
-  return { restoredAt, discard };
+  return { ...words, restored: broughtBack !== null && sameWords(broughtBack, words), edit, discard };
 }
