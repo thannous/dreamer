@@ -255,6 +255,9 @@ function PlayerOptions({ onEdit }: { onEdit: () => void }) {
   const silent = !!player.mix && isSilentMix(player.mix);
   const scheduled = selectedMinutes !== null;
   const interactive = scheduled || choices.length > 0;
+  // A five-minute session is shorter than every timer: offer none at all.
+  const offered = scheduled ||
+    availableFadeTimers(player.durationSec || player.session?.durationSec || 0).length > 0;
   // Seeking can bring the natural end ahead of an already selected timer.
   const effective = Math.min(fadeRemainingSec ?? remaining, remaining);
 
@@ -276,15 +279,17 @@ function PlayerOptions({ onEdit }: { onEdit: () => void }) {
         />
         <Chip testID="btn.player.mix" label={t('studio.edit')}
           disabled={player.status === 'loading'} onPress={onEdit} />
-        <Chip
-          testID="btn.player.timer"
-          label={`${t('player.timer.label')} · ${!scheduled
-            ? t('player.timer.none')
-            : t('common.minutes', { count: selectedMinutes })}`}
-          disabled={!interactive}
-          accessibilityState={{ expanded: interactive && timerExpanded, disabled: !interactive }}
-          onPress={() => setTimerExpanded((expanded) => !expanded)}
-        />
+        {offered ? (
+          <Chip
+            testID="btn.player.timer"
+            label={`${t('player.timer.label')} · ${!scheduled
+              ? t('player.timer.none')
+              : t('common.minutes', { count: selectedMinutes })}`}
+            disabled={!interactive}
+            accessibilityState={{ expanded: interactive && timerExpanded, disabled: !interactive }}
+            onPress={() => setTimerExpanded((expanded) => !expanded)}
+          />
+        ) : null}
       </View>
 
       {timerExpanded && interactive ? (

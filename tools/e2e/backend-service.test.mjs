@@ -9,6 +9,9 @@ import { backendStack } from './backend-service.ts';
 
 // The real service against a fake Supabase CLI (E2E_SUPABASE_CLI) and a fixture repository:
 // a real stack cannot be made to fail at each step, and a leaked one costs a machine's ports.
+// Supabase does not support this native stack on Windows, where the service cannot start its CLI
+// (doc_web_interne/docs/e2e-backend-qualification.md): Linux, WSL2 and macOS run these tests.
+const options = { skip: process.platform === 'win32' && 'the native Supabase stack does not run on Windows', timeout: 30_000 };
 const STACK = 'a'.repeat(64);
 const FAKE_CLI = `const fs = require('node:fs');
 const argv = process.argv.slice(2);
@@ -94,7 +97,7 @@ async function owner(t, root, calls, command, stage) {
   return child;
 }
 
-test('a stopped service destroyed only its own stack and removed its private workdir', { timeout: 30_000 }, async t => {
+test('a stopped service destroyed only its own stack and removed its private workdir', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   const generator = backendStack({ mail: false, qualifyTi528: false }, root).service.start({ signal: new AbortController().signal });
   const { value } = await generator.next();
@@ -108,7 +111,7 @@ test('a stopped service destroyed only its own stack and removed its private wor
   assert.equal(existsSync(workdir()), false);
 });
 
-test('the disposable config and seeding run before the yield: native runtime, no fixed port, guest reset one statement at a time, Deno cache', { timeout: 30_000 }, async t => {
+test('the disposable config and seeding run before the yield: native runtime, no fixed port, guest reset one statement at a time, Deno cache', options, async t => {
   const { root, calls, command } = fixture(t);
   const generator = backendStack({ mail: false, qualifyTi528: false }, root).service.start({ signal: new AbortController().signal });
   await generator.next();
@@ -125,7 +128,7 @@ test('the disposable config and seeding run before the yield: native runtime, no
   } finally { await generator.next(); }
 });
 
-test('a failure after stack start destroys the stack and removes the workdir before the error surfaces', { timeout: 30_000 }, async t => {
+test('a failure after stack start destroys the stack and removes the workdir before the error surfaces', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   process.env.FAKE_MODE = 'cron-active';
   const generator = backendStack({ mail: false, qualifyTi528: false }, root).service.start({ signal: new AbortController().signal });
@@ -134,7 +137,7 @@ test('a failure after stack start destroys the stack and removes the workdir bef
   assert.equal(existsSync(workdir()), false);
 });
 
-test('an abort during stack start stops it, destroys what it started and removes the workdir', { timeout: 30_000 }, async t => {
+test('an abort during stack start stops it, destroys what it started and removes the workdir', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   process.env.FAKE_MODE = 'start-hangs';
   const controller = new AbortController();
@@ -151,7 +154,7 @@ test('an abort during stack start stops it, destroys what it started and removes
   assert.equal(existsSync(workdir()), false);
 });
 
-test('a process that dies holding the service still leaves no stack or workdir behind', { skip: process.platform === 'win32', timeout: 30_000 }, async t => {
+test('a process that dies holding the service still leaves no stack or workdir behind', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   const held = await owner(t, root, calls, command, 'ready');
   assert.equal(calls().some(entry => command(entry, 'stack', 'destroy')), false);
@@ -160,7 +163,7 @@ test('a process that dies holding the service still leaves no stack or workdir b
   assert.deepEqual(calls().filter(entry => command(entry, 'stack', 'destroy')).map(entry => entry.argv.at(-2)), [STACK]);
 });
 
-test('a process that dies during stack start: the guard ends that start before destroying by workdir', { skip: process.platform === 'win32', timeout: 30_000 }, async t => {
+test('a process that dies during stack start: the guard ends that start before destroying by workdir', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   process.env.FAKE_MODE = 'start-hangs';
   const held = await owner(t, root, calls, command, 'start');
@@ -173,7 +176,7 @@ test('a process that dies during stack start: the guard ends that start before d
     [['stack', 'destroy', '--workdir', workdir(), '--yes']]);
 });
 
-test('a guard that cannot start fails the service before any stack starts, and removes the workdir', { timeout: 30_000 }, async t => {
+test('a guard that cannot start fails the service before any stack starts, and removes the workdir', options, async t => {
   const { root, calls, command } = fixture(t);
   // run.mjs's NODE_OPTIONS goes back to the caller's value: here one that kills any Node process.
   Object.assign(process.env, { E2E_APP_NODE_OPTIONS_PRESENT: '1', E2E_APP_NODE_OPTIONS: '--import=/nonexistent/noctalia-preload.mjs' });
@@ -184,7 +187,7 @@ test('a guard that cannot start fails the service before any stack starts, and r
   assert.deepEqual(readdirSync(tmpdir()).filter(name => name.startsWith('noctalia-backend-e2e-') && !before.has(name)), []);
 });
 
-test('a guard killed during the run: the service itself destroys its stack and removes the workdir', { skip: process.platform === 'win32', timeout: 30_000 }, async t => {
+test('a guard killed during the run: the service itself destroys its stack and removes the workdir', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   const generator = backendStack({ mail: false, qualifyTi528: false }, root).service.start({ signal: new AbortController().signal });
   await generator.next();
@@ -199,7 +202,7 @@ test('a guard killed during the run: the service itself destroys its stack and r
 });
 
 const green = { type: 'test-finished', result: { status: 'passed' } };
-test('TI528 runs after green journeys on this stack, before it is destroyed, with the caller\'s NODE_OPTIONS', { timeout: 30_000 }, async t => {
+test('TI528 runs after green journeys on this stack, before it is destroyed, with the caller\'s NODE_OPTIONS', options, async t => {
   const { root, calls, command } = fixture(t);
   // run.mjs preloaded its matchers for e2e and recorded that the caller had no NODE_OPTIONS.
   Object.assign(process.env, { NODE_OPTIONS: '--title=e2e-preloaded', E2E_APP_NODE_OPTIONS_PRESENT: '0', E2E_APP_NODE_OPTIONS: '' });
@@ -216,7 +219,7 @@ test('TI528 runs after green journeys on this stack, before it is destroyed, wit
   assert.ok(calls().findIndex(entry => command(entry, 'stack', 'destroy')) > qualified);
 });
 
-test('TI528 is skipped when a journey failed, and the stack is still destroyed', { timeout: 30_000 }, async t => {
+test('TI528 is skipped when a journey failed, and the stack is still destroyed', options, async t => {
   const { root, calls, command } = fixture(t);
   const { service, reporter } = backendStack({ mail: false, qualifyTi528: true }, root);
   const generator = service.start({ signal: new AbortController().signal });
@@ -228,7 +231,7 @@ test('TI528 is skipped when a journey failed, and the stack is still destroyed',
   assert.equal(calls().filter(entry => command(entry, 'stack', 'destroy')).length, 1);
 });
 
-test('a failed TI528 fails the stop after destroying this stack', { timeout: 30_000 }, async t => {
+test('a failed TI528 fails the stop after destroying this stack', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   process.env.FAKE_TI528_EXIT = '23';
   const { service, reporter } = backendStack({ mail: false, qualifyTi528: true }, root);
@@ -240,7 +243,7 @@ test('a failed TI528 fails the stop after destroying this stack', { timeout: 30_
   assert.equal(existsSync(workdir()), false);
 });
 
-test('with no passed and no failed journey, TI528 cannot pass silently: the stop fails after destroying', { timeout: 30_000 }, async t => {
+test('with no passed and no failed journey, TI528 cannot pass silently: the stop fails after destroying', options, async t => {
   const { root, calls, command, workdir } = fixture(t);
   const { service, reporter } = backendStack({ mail: false, qualifyTi528: true }, root);
   const generator = service.start({ signal: new AbortController().signal });

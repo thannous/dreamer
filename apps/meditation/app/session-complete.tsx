@@ -13,6 +13,7 @@ import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
 import { TID } from '@/lib/testIDs';
 import { isPractised } from '@/lib/audio';
+import { practiceDuration } from '@/lib/i18n';
 
 /** The Noctalia journal app, if it is installed; its store page otherwise. */
 const NOCTALIA_DEEP_LINK = 'noctalia://recording';
@@ -43,9 +44,7 @@ export default function SessionCompleteScreen() {
   const measured = listenedSec === undefined ? session?.durationSec : Number(listenedSec);
   const seconds = measured && Number.isFinite(measured) ? Math.max(0, Math.floor(measured)) : 0;
   const credited = !!session && isPractised(seconds, session.durationSec);
-  const duration = seconds % 60
-    ? t('history.duration', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 })
-    : t('common.minutes', { count: seconds / 60 });
+  const duration = practiceDuration(t, seconds);
 
   const openNoctalia = () => {
     // The sibling app may not be installed: opening its scheme then fails and

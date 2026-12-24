@@ -1,7 +1,7 @@
 import { Image, type ImageProps } from 'expo-image';
 import { useIsFocused, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { BackHandler, Pressable, View } from 'react-native';
 
 import { HomeDoors } from '@/components/home/HomeDoors';
 import { PaintedPage } from '@/components/page';
@@ -92,6 +92,16 @@ export default function HomeTab() {
   // rows of the hero and pushed « Begin » under the tab bar on a short phone;
   // the index is for comparing worlds, not for every visit.
   const [worldIndexOpen, setWorldIndexOpen] = useState(false);
+
+  // Android Back closes the open list first; it used to leave the app.
+  useEffect(() => {
+    if (!worldIndexOpen || !focused) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      setWorldIndexOpen(false);
+      return true;
+    });
+    return () => back.remove();
+  }, [focused, worldIndexOpen]);
 
   useEffect(() => {
     if (

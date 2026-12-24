@@ -59,14 +59,25 @@ describe('Google Cloud project state updater', () => {
     const options = { file, checkedAt: '2026-05-14T12:00:00Z', source: 'first check' };
     updateGoogleCloudProjectState(options, JSON.stringify(gcloudProjects()));
     const reader = fs.openSync(file, 'r');
-    try {
+    const replace = () =>
       updateGoogleCloudProjectState({ ...options, source: 'second check' }, JSON.stringify(gcloudProjects()));
+    let open = true;
+    try {
+      if (process.platform === 'win32') {
+        // Windows refuses to replace a file that is open: the old snapshot stays whole for everyone.
+        expect(replace).toThrow(/EPERM|EACCES|EBUSY/);
+        expect(JSON.parse(fs.readFileSync(file, 'utf8')).source).toBe('first check');
+        expect(fs.readdirSync(path.dirname(file))).toEqual([path.basename(file)]);
+      } else replace();
       expect(JSON.parse(fs.readFileSync(reader, 'utf8')).source).toBe('first check');
+      fs.closeSync(reader);
+      open = false;
+      if (process.platform === 'win32') replace();
       expect(JSON.parse(fs.readFileSync(file, 'utf8')).source).toBe('second check');
       expect(() => updateGoogleCloudProjectState(options, '{')).toThrow(/valid JSON/);
       expect(JSON.parse(fs.readFileSync(file, 'utf8')).source).toBe('second check');
     } finally {
-      fs.closeSync(reader);
+      if (open) fs.closeSync(reader);
       fs.rmSync(path.dirname(file), { recursive: true, force: true });
     }
   });

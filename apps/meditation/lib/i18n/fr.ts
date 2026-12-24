@@ -494,7 +494,7 @@ export const fr: Record<keyof typeof en, string> = {
   "account.preferences": "Préférences de pratique",
   "reminders.settings": "Ouvrir les réglages",
   "studio.timer": "Méditation libre",
-  "studio.timerTitle": "Pause · {count} min",
+  "studio.timerTitle": "Méditation libre · {count} min",
   "studio.timerCue": "Laisse ton souffle prendre son rythme.",
   "studio.mix": "Mon ambiance",
   "studio.stories": "Histoires du soir",

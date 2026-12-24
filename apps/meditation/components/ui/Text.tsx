@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Platform,
   Text as RNText,
   StyleSheet,
   useWindowDimensions,
@@ -88,6 +89,21 @@ const DEFAULT_TONE: Record<TextVariant, TextTone> = {
   quote: 'muted',
 };
 
+/**
+ * Fraunces needs 1.233 of its size between the top of its accents and the foot
+ * of its g. Android cuts a glyph at its line box, and since Android 14 it grows
+ * large sizes less than small ones, so an enlarged line height (34) falls behind
+ * its enlarged font (28). At the default size a floor is enough; beyond it, the
+ * font's own metrics are the only height that always fits.
+ */
+const FRAUNCES_LINE = 1.25;
+
+function lineHeightFor(variant: TextVariant, fontSize: number, fontScale: number) {
+  const base = Math.max(TypeScale[variant].lineHeight, fontSize * 1.2);
+  if (Platform.OS !== 'android' || !VARIANT[variant].includes('font-display')) return base;
+  return fontScale > 1 ? undefined : Math.max(base, Math.ceil(fontSize * FRAUNCES_LINE));
+}
+
 export type TextProps = RNTextProps & {
   variant?: TextVariant;
   tone?: TextTone;
@@ -109,8 +125,7 @@ export function Text({
   // can clip controls or enlarge paragraph spacing a second time.
   const localStyle = StyleSheet.flatten(style);
   const fontSize = localStyle?.fontSize ?? TypeScale[variant].fontSize;
-  const lineHeight = localStyle?.lineHeight ??
-    Math.max(TypeScale[variant].lineHeight, fontSize * 1.2);
+  const lineHeight = localStyle?.lineHeight ?? lineHeightFor(variant, fontSize, fontScale);
 
   return (
     <RNText

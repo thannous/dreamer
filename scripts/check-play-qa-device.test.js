@@ -73,10 +73,14 @@ describe('Play RevenueCat QA device preflight', () => {
       ].join('\n'), { mode: 0o755 });
       fs.writeFileSync(path.join(bin, 'ioreg'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
-      const result = spawnSync(process.execPath, [SCRIPT], {
+      const windows = process.platform === 'win32';
+      const preload = windows ? ['--require', path.join(__dirname, 'fixtures/windows-shebang.cjs')] : [];
+      const result = spawnSync(process.execPath, [...preload, SCRIPT], {
         cwd: path.resolve(__dirname, '..'),
         encoding: 'utf8',
-        env: { PATH: `${bin}:/usr/bin:/bin`, HOME: bin },
+        env: windows
+          ? { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, HOME: bin }
+          : { PATH: `${bin}:/usr/bin:/bin`, HOME: bin },
       });
 
       expect(result.stderr).toBe('');

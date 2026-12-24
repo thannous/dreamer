@@ -83,7 +83,7 @@ ratios avec la preuve de release. Comparer les valeurs dans l'explorateur de
 bundles de Play avant une promotion manuelle. Voir les
 [seuils de Google Play](https://support.google.com/googleplay/android-developer/answer/18852573).
 
-Le script `submit-internal` de Dreamer contrôle aussi le fichier du build EAS
+Le script `submit-internal` de Dreamer et Meditation contrôle aussi le fichier du build EAS
 sélectionné avant tout envoi Android, y compris en simulation. Il utilise
 `curl` pour le téléchargement et supprime le fichier temporaire après analyse.
 Les envois directs hors des scripts du dépôt et les promotions dans Play Console

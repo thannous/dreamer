@@ -7,7 +7,7 @@ const xcode = require('xcode');
 
 const { applyWidgetGalleryStrings } = require('../plugins/withWidgetGalleryStrings');
 
-// The app and the widget extension as expo-widgets leaves them, before any translation.
+// The app and the widget extension as withSwiftWidgets leaves them, before any translation.
 const PROJECT = `// !$*UTF8*$!
 {
 	archiveVersion = 1;

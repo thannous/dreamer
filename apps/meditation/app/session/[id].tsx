@@ -99,8 +99,10 @@ export default function SessionDetail() {
       world={world}
       painting={getSessionArtwork(session.id, world.appearance)}
       paintingTestID="session.artwork"
-      overline={`${isStory(session.id) ? t('studio.stories') : isFreeTimer(session.id) ? t('studio.timer')
-        : t(`session.method.${method}`)} · ${t('common.minutes', { count: toMinutes(session.durationSec) })}`}
+      overlineTestID="session.method"
+      // A free meditation's title already gives its name and its length.
+      overline={isFreeTimer(session.id) ? undefined
+        : `${isStory(session.id) ? t('studio.stories') : t(`session.method.${method}`)} · ${t('common.minutes', { count: toMinutes(session.durationSec) })}`}
       title={t(`session.${session.id}.title` as TranslationKey)}
       testID={TID.Screen.SessionDetail}
       back={{ testID: TID.Button.SessionBack }}

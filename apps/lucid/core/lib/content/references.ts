@@ -61,4 +61,16 @@ export const LUCID_EVIDENCE_REFERENCES = [
     topics: ['sleep-duration', 'safety'],
     note: 'Consensus for healthy adults: preserve a regular opportunity for at least seven hours of sleep; individual needs and clinical situations vary.',
   },
+  {
+    id: 'konkoly-2024',
+    kind: 'original-research',
+    title: 'Provoking lucid dreams at home with sensory cues paired with pre-sleep cognitive training',
+    authors: 'Konkoly, K. R., Whitmore, N. W., Mallett, R., Mazurek, C. Y., & Paller, K. A.',
+    year: 2024,
+    publication: 'Consciousness and Cognition, 125, 103759',
+    identifier: { type: 'doi', value: '10.1016/j.concog.2024.103759' },
+    url: 'https://doi.org/10.1016/j.concog.2024.103759',
+    topics: ['induction', 'rem-sleep', 'safety'],
+    note: 'Small home studies pairing a sound with a lucid state of mind before sleep, then replaying it late in the night. Results were encouraging but self-reported and mixed between comparisons, and cues sometimes woke participants.',
+  },
 ] as const satisfies readonly LucidEvidenceReference[];

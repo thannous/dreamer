@@ -35,6 +35,20 @@ describe('prepareIosNativeProject', () => {
     expect(prepareIosNativeProject({ cwd, env, log: () => {}, prebuild }).regenerated).toBe(false);
   });
 
+  it('regenerates the old widget target once, even on the same Expo SDK', () => {
+    const { cwd, env } = makeProject({ podfileExpo: '59.0.4', installedExpo: '59.0.4' });
+    try {
+      write(path.join(cwd, 'plugins/withSwiftWidgets.js'));
+      const podfile = path.join(cwd, 'ios/Podfile');
+      write(podfile, "require.resolve('expo-widgets/package.json')");
+      const options = { cwd, env, log: () => {}, prebuild: () => write(podfile, 'use_expo_modules!') };
+      expect(prepareIosNativeProject(options).regenerated).toBe(true);
+      expect(prepareIosNativeProject(options).regenerated).toBe(false);
+    } finally {
+      fs.rmSync(path.dirname(cwd), { recursive: true, force: true });
+    }
+  });
+
   it('drops truncated cache entries and the Pods copied from them, keeping healthy ones', () => {
     const { cwd, cache, env } = makeProject({ podfileExpo: '58.0.17', installedExpo: '58.0.17' });
     const truncated = path.join(cache, 'Pods/Release/AppAuth/2.1.0-ef4da');

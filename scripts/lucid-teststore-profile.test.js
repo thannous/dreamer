@@ -1,4 +1,6 @@
 /* global describe, it, expect */
+const path = require('node:path');
+
 const {
   collectLucidTestStoreGateChecks,
   evaluateLucidEasBillingIsolation,
@@ -128,7 +130,7 @@ describe('Lucid Trainer Test Store QA gates', () => {
             'lucid-production': { env: {} },
           },
         },
-        existsSync: (filePath) => filePath === '/repo/.env.lucid.teststore',
+        existsSync: (filePath) => filePath === path.join('/repo', '.env.lucid.teststore'),
         readFileSync: () =>
           [
             'NOCTALIA_APP_VARIANT=lucid',

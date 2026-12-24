@@ -87,7 +87,7 @@ test('Lucid bundles a distinct cue for each volume band matching the preview and
   const audio = require('../apps/lucid/core/lib/audio.ts');
   const files = audio.LUCID_NIGHT_SOUND_IDS.flatMap(id =>
     audio.LUCID_NIGHT_VOLUME_BANDS.map(band => audio.LUCID_NIGHT_SOUND_FILES[id][band]));
-  assert.equal(files.length, 9);
+  assert.equal(files.length, 12);
   assert.equal(new Set(files).size, files.length);
   for (const file of files) {
     const duration = pcmDurationMs(read(`assets/lucid/audio/${file}`), file);

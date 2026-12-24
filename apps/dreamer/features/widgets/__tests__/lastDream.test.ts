@@ -63,11 +63,10 @@ jest.mock('expo-image-manipulator', () => ({
 jest.mock('@/apps/dreamer/features/journal/media/diskCache', () => ({
   resolveWithDiskCache: async (dream: { imageUrl: string }) => ({ imageStatus: 'ready', imageUrl: dream.imageUrl }),
 }));
-const mockUpdateSnapshot = jest.fn();
 const mockUpdateTimeline = jest.fn();
 jest.mock('@/apps/dreamer/features/widgets/native', () => ({
   getNoctaliaWidgets: () => ({
-    lastDream: { updateSnapshot: mockUpdateSnapshot, updateTimeline: mockUpdateTimeline },
+    updateTimeline: mockUpdateTimeline,
     directory: 'file:///group',
   }),
   appLink: (path: string, query?: Record<string, string>) => `noctalia://${path}${query && Object.keys(query).length ? `?${new URLSearchParams(query)}` : ''}`,
@@ -101,7 +100,7 @@ const update = (painted: DreamAnalysis | null, userId: string | null) => ({
   shortDate: painted ? '19 Oct 2026' : null,
   empty: 'Your next painted dream will appear here.',
 });
-const laid = () => mockUpdateSnapshot.mock.calls.map(([props]) => props as Record<string, unknown>);
+const laid = () => mockUpdateTimeline.mock.calls.map(([, entries]) => entries[0].props as Record<string, unknown>);
 const paintings = () => [...mockFiles].filter((uri) => uri.startsWith('file:///group/'));
 
 beforeEach(() => {
@@ -109,7 +108,6 @@ beforeEach(() => {
   mockOffline = false;
   mockUnreachable.clear();
   mockHoldDownload = null;
-  mockUpdateSnapshot.mockClear();
   mockUpdateTimeline.mockClear();
 });
 
@@ -232,7 +230,7 @@ describe('anniversaries', () => {
     clock = jest.spyOn(Date, 'now').mockReturnValue(NOW);
   });
   afterEach(() => clock.mockRestore());
-  const timeline = () => (mockUpdateTimeline.mock.calls.at(-1)?.[0] ?? []) as { date: Date; props: Record<string, unknown> }[];
+  const timeline = () => (mockUpdateTimeline.mock.calls.at(-1)?.[1] ?? []) as { timestamp: number; props: Record<string, unknown> }[];
 
   it('gives each coming anniversary its day, and the last dream the days around it', async () => {
     const service = launch();
@@ -242,8 +240,9 @@ describe('anniversaries', () => {
 
     expect(await service.updateLastDreamWidget({ ...update(dream(10), 'alice'), anniversaries: days })).toBe(true);
 
-    expect(mockUpdateSnapshot).not.toHaveBeenCalled();
-    expect(timeline().map(({ date, props }) => [date.getTime() - NOW, props.title, props.eyebrow])).toEqual([
+    expect(mockUpdateTimeline).toHaveBeenCalledTimes(1);
+    expect(mockUpdateTimeline).toHaveBeenCalledWith('LastDream', expect.any(Array));
+    expect(timeline().map(({ timestamp, props }) => [timestamp - NOW, props.title, props.eyebrow])).toEqual([
       [0, 'Dream 10', undefined],
       [9 * HOUR, monthAgo.title, 'A month ago tonight'],
       [33 * HOUR, 'Dream 10', undefined],
@@ -261,7 +260,7 @@ describe('anniversaries', () => {
 
     await service.updateLastDreamWidget({ ...update(dream(10), 'alice'), anniversaries: [anniversary(monthAgo, NOW - 15 * HOUR)] });
 
-    expect(timeline().map(({ date, props }) => [date.getTime() - NOW, props.title])).toEqual([
+    expect(timeline().map(({ timestamp, props }) => [timestamp - NOW, props.title])).toEqual([
       [0, monthAgo.title],
       [9 * HOUR, 'Dream 10'],
     ]);
@@ -275,7 +274,7 @@ describe('anniversaries', () => {
 
     expect(await service.updateLastDreamWidget(withAnniversary)).toBe(false);
 
-    expect(mockUpdateTimeline).not.toHaveBeenCalled();
+    expect(timeline()).toHaveLength(1);
     expect(laid()).toHaveLength(1);
     expect(laid()[0]).toMatchObject({ title: 'Dream 10' });
     expect(paintings()).toEqual([laid()[0].image]);
@@ -294,6 +293,6 @@ describe('anniversaries', () => {
 
     await service.updateLastDreamWidget(update(dream(10), 'alice'));
 
-    expect(paintings()).toEqual([laid()[0].image]);
+    expect(paintings()).toEqual([laid()[1].image]);
   });
 });

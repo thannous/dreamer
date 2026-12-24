@@ -65,7 +65,8 @@ describe('resolved variant capabilities (no native files generated)', () => {
       expect(journalPlist.NSMicrophoneUsageDescription).toMatch(/^Noctalia uses the microphone only while you dictate/);
       expect(journalPlist.NSSpeechRecognitionUsageDescription).toMatch(/^Noctalia turns the dream you tell aloud into text/);
     } finally {
-      fs.rmSync(cwd, { recursive: true, force: true });
+      // Windows refuses to remove the folder while an Expo child is still leaving it.
+      fs.rmSync(cwd, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     }
   }, 30000);
 });

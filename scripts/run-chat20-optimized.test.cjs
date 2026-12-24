@@ -11,10 +11,10 @@ test('output lives under the platform temp directory on this host', () => {
 });
 
 test('linux and macos parents join to the same leaf name', () => {
-  assert.equal(resolveOutput('/tmp'), '/tmp/ti559-chat20-optimized-run');
-  assert.equal(resolveOutput('/private/tmp'), '/private/tmp/ti559-chat20-optimized-run');
-  assert.equal(resolveOutput('/var/folders/xx/yy/T'), '/var/folders/xx/yy/T/ti559-chat20-optimized-run');
-  assert.equal(resolveOutput('/tmp/'), '/tmp/ti559-chat20-optimized-run');
+  assert.equal(resolveOutput('/tmp', path.posix.join), '/tmp/ti559-chat20-optimized-run');
+  assert.equal(resolveOutput('/private/tmp', path.posix.join), '/private/tmp/ti559-chat20-optimized-run');
+  assert.equal(resolveOutput('/var/folders/xx/yy/T', path.posix.join), '/var/folders/xx/yy/T/ti559-chat20-optimized-run');
+  assert.equal(resolveOutput('/tmp/', path.posix.join), '/tmp/ti559-chat20-optimized-run');
 });
 
 test('windows temp parents join to the same leaf name', () => {

@@ -21,10 +21,16 @@ Les demandes de permission arrivent après explication et la pratique manuelle
 reste accessible en cas de refus. Les formulaires du matin et de test de réalité
 commencent vides pour éviter de comptabiliser une observation fictive.
 Les signaux nocturnes sont facultatifs. Un signal manqué expire.
+Un seul son sert de signal : un carillon distinct des ambiances, identique dans
+l’aperçu, l’entraînement et la nuit. Les signaux se placent dans les dernières
+heures, à rebours de l’heure habituelle de réveil, sans prétendre détecter une
+phase de sommeil. L’entraînement au coucher associe ce son à l’observation de
+l’instant ; il suit les mêmes protections que les signaux et reste facultatif.
 
 [Contenu et précautions](../apps/lucid/core/lib/__tests__/content.test.ts) ·
 [Priorités du coach](../apps/lucid/core/lib/__tests__/safety.test.ts) ·
 [Signaux et limites](../apps/lucid/core/lib/__tests__/audio.test.ts) ·
+[Entraînement au signal](../apps/lucid/features/signal-training/__tests__/useLucidSignalTraining.test.ts) ·
 [Durée des sons embarqués](../scripts/spec-contracts.test.mjs)
 
 ## Consentement et portabilité

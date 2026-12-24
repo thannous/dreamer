@@ -21,6 +21,7 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { isLucidLocalTime } from '@/apps/lucid/core/lib/model';
+import { lucidScheduleKey } from '@/apps/lucid/core/lib/personalization';
 import { getLucidNightProtection } from '@/apps/lucid/core/lib/safety';
 import { LUCID_PLUS_SALES_ENABLED } from '@/apps/lucid/core/lib/plusEntitlements';
 import type {
@@ -532,7 +533,7 @@ export default function LucidSettingsScreen() {
   );
 
   const runSettingChange = async (
-    change: () => Promise<void>,
+    change: () => Promise<string | void>,
     successMessage?: string,
     syncAfterChange = true,
   ) => {
@@ -541,11 +542,11 @@ export default function LucidSettingsScreen() {
     setSettingError(null);
     setSettingStatus(null);
     try {
-      await change();
+      const message = (await change()) ?? successMessage;
       if (syncAfterChange && state?.preferences.cloudSyncEnabled && user?.id) {
         await syncNow();
       }
-      if (successMessage) setSettingStatus(successMessage);
+      if (message) setSettingStatus(message);
     } catch {
       setSettingError(copy.saveError);
     } finally {
@@ -712,10 +713,20 @@ export default function LucidSettingsScreen() {
       return;
     }
     void runSettingChange(async () => {
-      await persistOnboardingSettings({
-        sleepSchedule: { bedtime, wakeTime, timeZone: scheduleTimeZone },
-      }, { timeZone: scheduleTimeZone });
-    }, copy.saved);
+      const sleepSchedule = { bedtime, wakeTime, timeZone: scheduleTimeZone };
+      let stoppedCues: string[] = [];
+      if (lucidScheduleKey(sleepSchedule) !== lucidScheduleKey(state.onboarding.sleepSchedule)) {
+        try {
+          // They were timed on the previous wake time and could ring after the new one.
+          stoppedCues = await cancelLucidNightCues();
+        } catch {
+          setSettingError(protectionCopy.stopError);
+          return '';
+        }
+      }
+      await persistOnboardingSettings({ sleepSchedule }, { timeZone: scheduleTimeZone });
+      return stoppedCues.length > 0 ? `${copy.saved} ${protectionCopy.rescheduled}` : copy.saved;
+    });
   };
 
   const changeAccessibility = (reduceMotion: boolean) => {

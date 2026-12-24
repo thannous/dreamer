@@ -5,6 +5,9 @@ const os = require('os');
 const path = require('path');
 const sharp = require('sharp');
 
+// On Windows, libvips' cache keeps the files read here open, so they cannot be replaced or removed.
+sharp.cache(false);
+
 const appConfig = require('../app.json');
 const { convertLauncherIcons, readMinSdk } = require('../plugins/withWebpLauncherIcons');
 

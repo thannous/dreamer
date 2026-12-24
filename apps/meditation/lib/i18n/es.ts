@@ -522,7 +522,7 @@ export const es: Record<keyof typeof en, string> = {
   "account.preferences": "Preferencias de práctica",
   "reminders.settings": "Abrir ajustes",
   "studio.timer": "Meditación libre",
-  "studio.timerTitle": "Pausa de {count} min",
+  "studio.timerTitle": "Meditación libre · {count} min",
   "studio.timerCue": "Deja que tu respiración encuentre su ritmo.",
   "studio.mix": "Mi ambiente",
   "studio.stories": "Cuentos para dormir",
