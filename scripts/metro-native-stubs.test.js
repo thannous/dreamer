@@ -301,6 +301,21 @@ describe('build-flag stubs', () => {
   const QA_SHIM = { type: 'sourceFile', filePath: SHIMS.qaLabsOff };
   const release = { dev: false };
 
+  it('shares only identical nested Supabase tslib copies in Dreamer native releases', () => {
+    const sdk = name => resolved(`node_modules/@supabase/${name}/node_modules/tslib/tslib.js`);
+    const canonical = sdk('auth-js');
+    for (const target of [sdk('functions-js'), sdk('realtime-js')]) {
+      expect(fs.readFileSync(target.filePath).equals(fs.readFileSync(canonical.filePath))).toBe(true);
+      for (const platform of NATIVE) {
+        expect(resolveBuildFlagStub(ROOT, target, platform, {}, release)).toEqual(canonical);
+      }
+      expect(resolveBuildFlagStub(ROOT, target, 'web', {}, release)).toBeNull();
+      expect(resolveBuildFlagStub(ROOT, target, 'ios', {}, { dev: true })).toBeNull();
+      expect(resolveBuildFlagStub(ROOT, target, 'ios', { NOCTALIA_APP_VARIANT: 'lucid' }, release)).toBeNull();
+    }
+    expect(resolveBuildFlagStub(ROOT, resolved('node_modules/tslib/tslib.js'), 'ios', {}, release)).toBeNull();
+  });
+
   it('omits the unused store only on keyless or simulated Dreamer web releases', () => {
     const store = resolved('shared/subscription/store/real.ts');
     expect(resolveBuildFlagStub(ROOT, store, 'web', {}, release)).toEqual(EMPTY);
@@ -366,9 +381,54 @@ describe('build-flag stubs', () => {
     }
   });
 
-  it('keeps the mocks that real builds still call', () => {
-    for (const file of ['shared/subscription/store/mock.ts', 'apps/dreamer/features/quota/providers/MockQuotaEventStore.ts', 'apps/dreamer/features/journal/storage/index.ts', 'shared/storage/preferences/index.ts']) {
-      expect(resolveBuildFlagStub(ROOT, resolved(file), 'ios', {}, release)).toBeNull();
+  it('omits unreachable Dreamer mock code only in explicitly real native releases', () => {
+    const real = { EXPO_PUBLIC_MOCK_MODE: 'false' };
+    for (const file of [
+      'shared/subscription/store/mock.ts',
+      'apps/dreamer/features/quota/providers/MockQuotaEventStore.ts',
+      'apps/dreamer/core/mock-data/assets.ts',
+      'apps/dreamer/core/mock-data/mockDataset.ts',
+      'apps/dreamer/core/qa/MockDataToggle.tsx',
+      'apps/dreamer/core/qa/QAMasterStatus.tsx',
+    ]) {
+      expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
+      const target = resolved(file);
+      for (const platform of NATIVE) {
+        expect(resolveBuildFlagStub(ROOT, target, platform, real, release)).toEqual(EMPTY);
+        expect(resolveBuildFlagStub(ROOT, target, platform, {
+          ...real, NOCTALIA_APP_VARIANT: 'noctalia', EXPO_PUBLIC_APP_VARIANT: 'noctalia',
+        }, release)).toEqual(EMPTY);
+        for (const overrides of [
+          { EXPO_PUBLIC_MOCK_MODE: 'true' },
+          { EXPO_PUBLIC_MOCK_MODE: 'TRUE' },
+          { NOCTALIA_DREAMER_QA_BUILD: '1' },
+          { EXPO_PUBLIC_SUBSCRIPTION_QA_LAB: 'true' },
+          { EXPO_PUBLIC_GUEST_QA_LAB: 'TRUE' },
+          { NOCTALIA_APP_VARIANT: 'lucid' },
+          { EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' },
+          { NOCTALIA_APP_VARIANT: 'lucid', EXPO_PUBLIC_APP_VARIANT: 'lucid' },
+        ]) {
+          expect(resolveBuildFlagStub(ROOT, target, platform, { ...real, ...overrides }, release)).toBeNull();
+        }
+        expect(resolveBuildFlagStub(ROOT, target, platform, {}, release)).toBeNull();
+        expect(resolveBuildFlagStub(ROOT, target, platform, real, { dev: true })).toBeNull();
+        expect(resolveBuildFlagStub(ROOT, target, platform, real, {})).toBeNull();
+      }
+      expect(resolveBuildFlagStub(ROOT, target, 'web', real, release)).toBeNull();
+    }
+  });
+
+  it('keeps the real subscription, journal, quota and preview entry points', () => {
+    for (const file of [
+      'shared/subscription/store/index.ts', 'shared/subscription/store/real.ts',
+      'apps/dreamer/features/journal/storage/index.ts', 'shared/storage/preferences/index.ts',
+      'apps/dreamer/features/quota/service.ts', 'apps/dreamer/features/analysis/preview.ts',
+      'apps/dreamer/core/mockProfileHost.ts', 'apps/dreamer/core/qa/releaseNotesQaReplay.ts',
+    ]) {
+      expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
+      for (const platform of NATIVE) {
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { EXPO_PUBLIC_MOCK_MODE: 'false' }, release)).toBeNull();
+      }
     }
     expect(resolveBuildFlagStub(ROOT, EMPTY, 'ios', {}, release)).toBeNull();
   });

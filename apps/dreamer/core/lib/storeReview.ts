@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
-import { openBrowserAsync } from 'expo-web-browser';
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { logger } from '@/shared/platform/logger';
 import { isMockModeEnabled } from '@/shared/platform/env';
+import { openStoreLink } from './openStoreLink';
 
 /**
  * In-app store review requests. The native sheet is shown by Apple or Google,
@@ -157,17 +157,7 @@ export function canOpenStoreReviewPage(): boolean {
 export async function openStoreReviewPage(): Promise<boolean> {
   if (!canOpenStoreReviewPage()) return false;
   try {
-    if (Platform.OS === 'ios') {
-      await Linking.openURL(IOS_WRITE_REVIEW_URL);
-    } else {
-      try {
-        // Expo sets the package on ACTION_VIEW. A bare market: link can open
-        // a competing store on phones with several marketplaces installed.
-        await openBrowserAsync(ANDROID_WEB_URL, { browserPackage: 'com.android.vending', createTask: false });
-      } catch {
-        await Linking.openURL(ANDROID_WEB_URL);
-      }
-    }
+    await openStoreLink(Platform.OS === 'ios' ? IOS_WRITE_REVIEW_URL : ANDROID_WEB_URL);
   } catch (error) {
     logger.warn('[storeReview] Failed to open store page', error);
     return false;

@@ -16,7 +16,9 @@ module DreamerIosFrameworkSymbols
             ;;
         esac
       fi
-      xcrun strip -S -x "$binary"
+      # Match Xcode's STRIP_SWIFT_SYMBOLS. -T removes redundant Swift
+      # names from the symbol table, preserving the dyld export trie.
+      xcrun strip -S -x -T "$binary"
     fi
   SH
 
