@@ -125,13 +125,28 @@ describe('useLucidMorningDraft', () => {
     expect(mockSave).not.toHaveBeenCalled();
   });
 
-  it('leaves a waiting draft untouched when the screen opens on a voice note', async () => {
+  it('leaves a waiting draft untouched when the screen opens on a voice note and saves it', async () => {
     mockLoad.mockResolvedValue(draft('forest', MONDAY));
     const { result, unmount } = mount({ enabled: false });
     await act(async () => undefined);
     expect(result.current.recallText).toBe('');
+    await act(async () => { await result.current.discard(); });
     unmount();
     expect(mockLoad).not.toHaveBeenCalled();
     expect(mockSave).not.toHaveBeenCalled();
+    expect(mockClear).not.toHaveBeenCalled();
+  });
+
+  it('forgets its own words when a voice note joins them on the same screen', async () => {
+    const view = renderHook(
+      ({ enabled }: { enabled: boolean }) => useLucidMorningDraft({ userScope: 'guest', enabled }),
+      { initialProps: { enabled: true } },
+    );
+    await act(async () => undefined);
+    act(() => view.result.current.edit({ notes: 'woke at five' }));
+    view.rerender({ enabled: false });
+    expect(mockSave).toHaveBeenCalledWith('guest', { ...words('', 'woke at five'), writtenAt: WEDNESDAY });
+    await act(async () => { await view.result.current.discard(); });
+    expect(mockClear).toHaveBeenCalledWith('guest');
   });
 });

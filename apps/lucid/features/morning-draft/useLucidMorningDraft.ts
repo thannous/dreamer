@@ -31,7 +31,7 @@ function applyChange(current: DatedWords, change: WordsChange, now: number): Dat
  * Holds the morning words and keeps them on the phone while they are typed. They
  * survive a mistaken close, the back button and an app killed in the background,
  * and come back the next time the screen opens. `discard` once they are saved
- * elsewhere.
+ * elsewhere: it leaves a draft this screen never opened.
  *
  * `writtenAt` is when the dream was started, maybe on an earlier morning.
  * `restored` is true while the words are exactly the ones brought back.
@@ -47,6 +47,7 @@ export function useLucidMorningDraft(params: {
   const latestRef = useRef(words);
   const writtenRef = useRef<LucidMorningWords>(NOTHING);
   const phaseRef = useRef<'loading' | 'ready' | 'closed'>('closed');
+  const openedScopeRef = useRef<string | null>(null);
 
   useEffect(() => {
     latestRef.current = words;
@@ -80,6 +81,7 @@ export function useLucidMorningDraft(params: {
       .then((stored) => {
         if (!active || phaseRef.current !== 'loading') return;
         phaseRef.current = 'ready';
+        openedScopeRef.current = userScope;
         if (!stored || !isEmptyLucidMorningDraft(latestRef.current)) return;
         writtenRef.current = stored;
         setWords(stored);
@@ -102,6 +104,7 @@ export function useLucidMorningDraft(params: {
 
   const discard = useCallback(async () => {
     phaseRef.current = 'closed';
+    if (openedScopeRef.current !== userScope) return;
     await clearLucidMorningDraft(userScope).catch(() => undefined);
   }, [userScope]);
 

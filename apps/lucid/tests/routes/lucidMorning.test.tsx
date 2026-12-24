@@ -324,6 +324,27 @@ describe('Lucid morning review form', () => {
     expect(mockDraftValues.size).toBe(0);
   });
 
+  it('keeps a written dream waiting when a voice note is saved on its own', async () => {
+    const first = render(<LucidMorningScreen />);
+    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), { target: { value: 'stairs' } });
+    first.unmount();
+    await waitFor(() => expect(mockDraftValues.size).toBe(1));
+
+    mockVoiceNoteId = 'mvn_morning_note01';
+    mockGetVoiceNote.mockResolvedValue({ id: 'mvn_morning_note01', title: 'Corridor', transcript: 'Corridor' });
+    const second = render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-voice-link');
+    fireEvent.click(screen.getByTestId('lucid-morning-save'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    expect(mockAddExperiment.mock.calls[0][0].recallText).toBe('Corridor');
+    second.unmount();
+
+    mockVoiceNoteId = undefined;
+    render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-draft-restored');
+    expect(screen.getByTestId('lucid-morning-recall-text')).toHaveProperty('value', 'stairs');
+  });
+
   describe('words left from an earlier morning', () => {
     // The screen's clock reads Aug 27. Only the practice of the evening before Monday belongs to these words.
     const monday = Date.UTC(2026, 7, 24, 7, 30);
