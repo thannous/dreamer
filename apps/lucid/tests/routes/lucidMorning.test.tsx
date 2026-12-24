@@ -119,6 +119,16 @@ jest.mock('@/apps/lucid/features/morning-voice/storage', () => ({
   linkStoredLucidMorningVoiceNoteToExperiment: (...args: unknown[]) => mockLinkVoiceNote(...args),
 }));
 
+const mockDraftValues = new Map<string, string>();
+jest.mock('@/shared/storage/keyValueStorage', () => ({
+  ...jest.requireActual('@/shared/storage/keyValueStorage'),
+  getKeyValueStorage: () => ({
+    getItem: async (key: string) => mockDraftValues.get(key) ?? null,
+    setItem: async (key: string, value: string) => void mockDraftValues.set(key, value),
+    removeItem: async (key: string) => void mockDraftValues.delete(key),
+  }),
+}));
+
 jest.mock('@/apps/lucid/core/theme', () => ({
   ...jest.requireActual('@/apps/lucid/core/theme'),
   getLucidPalette: () => ({
@@ -223,6 +233,7 @@ const { default: LucidMorningScreen } = require('@/apps/lucid/app/lucid/morning'
 describe('Lucid morning review form', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDraftValues.clear();
     mockLocale = 'en';
     mockVoiceNoteId = undefined;
     Platform.OS = 'web';
@@ -290,6 +301,124 @@ describe('Lucid morning review form', () => {
     fireEvent.click(save);
     await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledTimes(2);
+  });
+
+  it('brings back unsaved words after the screen closes, then forgets them once saved', async () => {
+    const field = () => screen.getByTestId('lucid-morning-recall-text');
+    const first = render(<LucidMorningScreen />);
+    fireEvent.change(field(), { target: { value: 'stairs' } });
+    first.unmount();
+    await waitFor(() => expect(mockDraftValues.size).toBe(1));
+
+    const second = render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-draft-restored');
+    expect(field()).toHaveProperty('value', 'stairs');
+    fireEvent.click(screen.getByTestId('lucid-morning-save'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    expect(mockDraftValues.size).toBe(0);
+    second.unmount();
+
+    render(<LucidMorningScreen />);
+    await waitFor(() => expect(field()).toHaveProperty('value', ''));
+    expect(screen.queryByTestId('lucid-morning-draft-restored')).toBeNull();
+    expect(mockDraftValues.size).toBe(0);
+  });
+
+  it('keeps a written dream waiting when a voice note is saved on its own', async () => {
+    const first = render(<LucidMorningScreen />);
+    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), { target: { value: 'stairs' } });
+    first.unmount();
+    await waitFor(() => expect(mockDraftValues.size).toBe(1));
+
+    mockVoiceNoteId = 'mvn_morning_note01';
+    mockGetVoiceNote.mockResolvedValue({ id: 'mvn_morning_note01', title: 'Corridor', transcript: 'Corridor' });
+    const second = render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-voice-link');
+    fireEvent.click(screen.getByTestId('lucid-morning-save'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    expect(mockAddExperiment.mock.calls[0][0].recallText).toBe('Corridor');
+    second.unmount();
+
+    mockVoiceNoteId = undefined;
+    render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-draft-restored');
+    expect(screen.getByTestId('lucid-morning-recall-text')).toHaveProperty('value', 'stairs');
+  });
+
+  describe('words left from an earlier morning', () => {
+    // The screen's clock reads Aug 27. Only the practice of the evening before Monday belongs to these words.
+    const monday = Date.UTC(2026, 7, 24, 7, 30);
+    const recall = () => screen.getByTestId('lucid-morning-recall-text');
+    const type = (value: string) => fireEvent.change(recall(), { target: { value } });
+    const onMonday = (run: () => void) => {
+      const clock = jest.spyOn(Date, 'now').mockReturnValue(monday);
+      run();
+      clock.mockRestore();
+    };
+    const noteOnly = (value: string) => {
+      fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
+      fireEvent.click(screen.getByTestId('lucid-morning-details'));
+      fireEvent.change(screen.getByLabelText('A few neutral details'), { target: { value } });
+    };
+    /** Leaves the screen on Monday, then opens it again. */
+    const reopenAfter = async (edit: () => void) => {
+      const first = render(<LucidMorningScreen />);
+      onMonday(edit);
+      first.unmount();
+      await waitFor(() => expect(mockDraftValues.size).toBe(1));
+      const view = render(<LucidMorningScreen />);
+      const notice = await screen.findByTestId('lucid-morning-draft-restored');
+      expect(notice.textContent).toContain('saved for August 24.');
+      return view;
+    };
+    const saved = async () => {
+      fireEvent.click(screen.getByTestId('lucid-morning-save'));
+      await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
+      return mockAddExperiment.mock.calls[0][0];
+    };
+    beforeEach(() => {
+      mockState.progress = [{ technique: 'mild', practiceDates: ['2026-08-23', '2026-08-26'], updatedAt: 1 }];
+    });
+
+    it('saves them under that morning, with its practice', async () => {
+      await reopenAfter(() => type('monday dream'));
+      expect(screen.getByTestId('lucid-morning-auto-link').textContent).toContain('Aug 23');
+      expect(await saved()).toMatchObject({ recallText: 'monday dream', occurredAt: monday });
+    });
+
+    it('does the same when the screen stayed open in the background', async () => {
+      render(<LucidMorningScreen />);
+      await waitFor(() => expect(recall()).toBeTruthy());
+      onMonday(() => type('monday dream'));
+      expect(screen.getByTestId('lucid-morning-draft-restored').textContent).toContain('saved for August 24.');
+      expect(await saved()).toMatchObject({ occurredAt: monday });
+    });
+
+    it('dates today a dream typed next to an older note, which the screen shows', async () => {
+      await reopenAfter(() => noteOnly('monday note'));
+      expect(screen.getByText('monday note')).toBeTruthy();
+      type('thursday dream');
+      expect(screen.queryByTestId('lucid-morning-draft-restored')).toBeNull();
+      expect(screen.getByText('monday note')).toBeTruthy();
+      expect(screen.getByTestId('lucid-morning-auto-link').textContent).toContain('Aug 26');
+      const input = await saved();
+      expect(input).toMatchObject({ recallText: 'thursday dream', notes: 'monday note' });
+      expect(input).not.toHaveProperty('occurredAt');
+    });
+
+    it('erases them in one press, never with words added since', async () => {
+      const view = await reopenAfter(() => type('monday dream'));
+      type('monday dream, then thursday');
+      expect(screen.queryByTestId('lucid-morning-draft-erase')).toBeNull();
+      expect(screen.getByTestId('lucid-morning-draft-restored').textContent).toContain('saved for August 24.');
+      type('monday dream');
+      fireEvent.click(screen.getByTestId('lucid-morning-draft-erase'));
+      expect(recall()).toHaveProperty('value', '');
+      expect(screen.queryByTestId('lucid-morning-draft-restored')).toBeNull();
+      expect(screen.getByTestId('lucid-morning-speak')).toBeTruthy();
+      view.unmount();
+      await waitFor(() => expect(mockDraftValues.size).toBe(0));
+    });
   });
 
   it('retries linking the voice note without creating a second experiment', async () => {

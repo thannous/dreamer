@@ -22,6 +22,7 @@ import {
 } from '@/lib/breathing';
 import { playBreathHaptic } from '@/lib/breathGuidance';
 
+import { useKeepScreenAwake } from './useKeepScreenAwake';
 import { useReducedMotion } from './useReducedMotion';
 
 /** How often the label, countdown and haptics are recomputed. Not per frame. */
@@ -92,6 +93,9 @@ export function useBreathEngine({
       : started
         ? 'paused'
         : 'ready';
+
+  // Eyes closed, nobody touches the screen, and locking pauses the exercise.
+  useKeepScreenAwake(active, 'breath-exercise');
 
   const animateRing = useCallback(() => {
     if (reducedMotion) {

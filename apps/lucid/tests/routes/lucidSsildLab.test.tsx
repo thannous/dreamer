@@ -191,6 +191,10 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   }),
 }));
 
+const mockKeepScreenAwake = jest.fn();
+jest.mock('@/apps/lucid/core/hooks/useKeepScreenAwake', () => ({
+  useKeepScreenAwake: (...args: unknown[]) => mockKeepScreenAwake(...args),
+}));
 jest.mock('@/apps/lucid/core/hooks/useLucidReducedMotion', () => ({
   useLucidReducedMotion: () => mockReduceMotion,
 }));
@@ -327,6 +331,16 @@ describe('Lucid SSILD sensory lab screen', () => {
       totalDurationSeconds: 180,
       soundAllowed: false,
     });
+  });
+
+  it.each([
+    ['running', running(), {}, true],
+    ['not started', null, {}, false],
+    ['no longer saved', running(), { error: 'persistence_failed' }, false],
+  ])('keeps the screen on only for a live cycle: %s', (_state, session, extras, awake) => {
+    syncLab(session, extras);
+    render(<LucidSsildSensoryLabScreen />);
+    expect(mockKeepScreenAwake).toHaveBeenLastCalledWith(awake, 'lucid-ssild-lab');
   });
 
   it('keeps the lab silent when sound is forbidden and still shows the current sense', () => {
