@@ -146,6 +146,7 @@
       ],
       "./plugins/withAndroidFontScale",
       "./plugins/withAndroidImageMemory",
+      "./plugins/withAndroidBuildMemory",
       "expo-image"
     ],
     "experiments": {
