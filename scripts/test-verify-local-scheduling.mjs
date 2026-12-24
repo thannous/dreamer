@@ -287,7 +287,7 @@ test('site pairs share a reservation, wait for both receipts and refuse a failed
     const shards = [];
     let turns = 0, collected = 0;
     const run = runSerial(check, {
-      cwd: tmp, env: { TMPDIR: tmp }, shell: '/bin/sh', log() {}, pairReady: () => true,
+      cwd: tmp, env: { TMPDIR: tmp }, shell: '/bin/sh', platform: 'darwin', log() {}, pairReady: () => true,
       supervise() { collected++; return { status: 0 }; },
     }, () => turns++, (command, { env }) => {
       const file = command.split("'").at(-2);

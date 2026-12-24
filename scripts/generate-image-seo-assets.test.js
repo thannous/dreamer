@@ -22,6 +22,9 @@ beforeEach(async () => {
   }));
   seo = require('./generate-image-seo-assets');
   symbols = require('./generate-symbol-responsive-images');
+  // On Windows, libvips' cache keeps the files read here open, so they cannot be replaced or
+  // removed. Loading sharp again, as the generators just did, turns that cache back on.
+  sharp.cache(false);
   registry = { variants: { formats: ['webp'] }, assets: { sample: {
     source: 'source.png', role: 'fallback', outputStem: '/img/seo/test',
     version: 'v1', slug: 'sample', aspects: { landscape: { width: 32, height: 24, widths: [16], mode: 'contain' } },

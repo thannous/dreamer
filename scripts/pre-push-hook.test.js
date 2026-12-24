@@ -166,8 +166,13 @@ describe('pre-push hook', () => {
     const bin = path.join(base, 'bin');
     mkdirSync(bin);
     const gitPath = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
-    symlinkSync(gitPath, path.join(bin, 'git'));
-    const result = spawnSync('/bin/sh', ['.githooks/pre-push', 'origin'], {
+    let sh = '/bin/sh';
+    if (process.platform === 'win32') {
+      // Git for Windows: its sh has a Windows path, and git only starts from its own folder.
+      sh = spawnSync('sh', ['-c', 'cygpath -w "$(command -v sh)"'], { encoding: 'utf8' }).stdout.trim();
+      writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nexec '${gitPath}' "$@"\n`);
+    } else symlinkSync(gitPath, path.join(bin, 'git'));
+    const result = spawnSync(sh, ['.githooks/pre-push', 'origin'], {
       cwd: repo.work,
       env: { ...repo.env, PATH: bin },
       input: `refs/heads/master ${repo.git('rev-parse', 'HEAD')} refs/heads/master ${ZERO}\n`,

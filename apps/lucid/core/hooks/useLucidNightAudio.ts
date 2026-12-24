@@ -1,16 +1,12 @@
-import {
-  setAudioModeAsync,
-  useAudioPlayer,
-  useAudioPlayerStatus,
-  type AudioSource,
-} from 'expo-audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useLucidCuePlayer } from '@/apps/lucid/core/hooks/useLucidCuePlayer';
 import {
   createLucidNightSignalPlan,
   createLucidPreviewPlan,
   getLucidNightSoundFile,
   LUCID_TLR_CUE_DURATION_MS,
+  LUCID_TLR_SOUND_ID,
   MAX_LUCID_REDUCED_NIGHT_VOLUME,
   resolveLucidNightCueCalibration,
   shouldRestoreLucidNightSignalPlan,
@@ -28,12 +24,6 @@ import {
 // The countdown renders hours and minutes only, so a second-by-second tick would
 // buy nothing and cost ~28 800 wake-ups over an eight-hour night.
 const TICK_MS = 15_000;
-const LUCID_TLR_SOUND_ID = 'rain' as const;
-const NIGHT_CUE_SOURCES: Readonly<Record<string, AudioSource>> = {
-  'lucid_cue_rain_very_low.wav': require('@/assets/lucid/audio/lucid_cue_rain_very_low.wav'),
-  'lucid_cue_rain_low.wav': require('@/assets/lucid/audio/lucid_cue_rain_low.wav'),
-  'lucid_cue_rain.wav': require('@/assets/lucid/audio/lucid_cue_rain.wav'),
-};
 
 export type LucidNightAudioExperiment = LucidHeardWokeObservation;
 
@@ -67,12 +57,15 @@ export type LucidNightRemaining = {
 export function useLucidNightAudio(params: {
   volume: number;
   timerMinutes: number;
+  firstCueMinutes?: number;
+  /** Usual night the cues are timed on; a change stops the cues already scheduled. */
+  scheduleKey?: string;
   safety: LucidAudioSafety;
   policy: LucidSafetyPolicy;
   notificationTitle: string;
   notificationBody: string;
   experiments?: readonly LucidNightAudioExperiment[] | null;
-  /** Ignored: TLR preview/night always use the fixed rain cue. */
+  /** Ignored: TLR preview/night always use the fixed cue. */
   soundId?: string;
 }) {
   const experiments = useMemo(
@@ -89,15 +82,10 @@ export function useLucidNightAudio(params: {
     [experiments, params.policy, params.volume]
   );
   const previewSoundFile = getLucidNightSoundFile(LUCID_TLR_SOUND_ID, calibration.volume || params.volume);
-  const player = useAudioPlayer(NIGHT_CUE_SOURCES[previewSoundFile], {
-    downloadFirst: true,
-    updateInterval: 500,
-  });
-  const status = useAudioPlayerStatus(player);
+  const { isLoaded, isPlaying, play: playPreview, stop: stopPlayback } = useLucidCuePlayer(previewSoundFile);
   const [plan, setPlan] = useState<LucidNightSignalPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isScheduling, setIsScheduling] = useState(false);
-  const stopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const remainingRef = useRef(0);
   const remainingListenersRef = useRef<Set<() => void>>(new Set());
   const policyRef = useRef(params.policy);
@@ -124,47 +112,6 @@ export function useLucidNightAudio(params: {
     []
   );
 
-  const clearStopTimer = useCallback(() => {
-    if (stopTimerRef.current) clearTimeout(stopTimerRef.current);
-    stopTimerRef.current = null;
-  }, []);
-
-  const stopPlayback = useCallback(async () => {
-    clearStopTimer();
-    try {
-      player.pause();
-      await player.seekTo(0);
-    } catch {
-      // The component may have released its native preview player already.
-    }
-  }, [clearStopTimer, player]);
-
-  /* eslint-disable react-hooks/immutability -- expo-audio player controls are mutable native handles. */
-  const playPreview = useCallback(
-    async (soundFile: string, durationMs: number) => {
-      if (!status.isLoaded) throw new Error('audio_not_loaded');
-      if (soundFile !== previewSoundFile || !NIGHT_CUE_SOURCES[soundFile]) {
-        throw new Error('audio_source_mismatch');
-      }
-      await setAudioModeAsync({
-        allowsRecording: false,
-        interruptionMode: 'doNotMix',
-        playsInSilentMode: true,
-        shouldPlayInBackground: false,
-        shouldRouteThroughEarpiece: false,
-      });
-      clearStopTimer();
-      await player.seekTo(0);
-      player.loop = false;
-      player.volume = 1;
-      player.play();
-      stopTimerRef.current = setTimeout(() => {
-        void stopPlayback();
-      }, durationMs);
-    },
-    [clearStopTimer, player, previewSoundFile, status.isLoaded, stopPlayback]
-  );
-
   const preview = useCallback(async () => {
     setError(null);
     const result = createLucidPreviewPlan({
@@ -181,14 +128,12 @@ export function useLucidNightAudio(params: {
       return false;
     }
     try {
-      await playPreview(result.plan.soundFile, result.plan.stopAt - result.plan.startsAt);
-      return true;
+      return await playPreview(result.plan.soundFile, result.plan.stopAt - result.plan.startsAt);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'playback_failed');
       return false;
     }
   }, [experiments, params.policy, params.safety, params.volume, playPreview]);
-  /* eslint-enable react-hooks/immutability */
 
   const bumpNightGeneration = useCallback(() => {
     nightGenerationRef.current += 1;
@@ -207,6 +152,7 @@ export function useLucidNightAudio(params: {
         enabled: true,
         sessionStartAt,
         timerMinutes: params.timerMinutes,
+        firstCueMinutes: params.firstCueMinutes,
         requestedVolume: params.volume,
         requestedCueDurationMs: LUCID_TLR_CUE_DURATION_MS,
         soundId: LUCID_TLR_SOUND_ID,
@@ -281,6 +227,7 @@ export function useLucidNightAudio(params: {
   }, [
     bumpNightGeneration,
     experiments,
+    params.firstCueMinutes,
     params.notificationBody,
     params.notificationTitle,
     params.policy,
@@ -367,6 +314,14 @@ export function useLucidNightAudio(params: {
     void stopNight(blockReason ?? 'no_safe_signals');
   }, [calibration, error, plan, params.policy, stopNight]);
 
+  const scheduleKeyRef = useRef(params.scheduleKey);
+  useEffect(() => {
+    if (scheduleKeyRef.current === params.scheduleKey) return;
+    scheduleKeyRef.current = params.scheduleKey;
+    // Also without a plan: a start still in progress used the previous hours.
+    void stopNight(plan ? 'schedule_changed' : null);
+  }, [params.scheduleKey, plan, stopNight]);
+
   useEffect(() => {
     if (!plan) return;
     const tick = () => {
@@ -382,23 +337,11 @@ export function useLucidNightAudio(params: {
     return () => clearInterval(interval);
   }, [plan, setRemainingSeconds, stopNight]);
 
-  useEffect(
-    () => () => {
-      clearStopTimer();
-      try {
-        player.pause();
-      } catch {
-        // The native preview player may already be released.
-      }
-    },
-    [clearStopTimer, player]
-  );
-
   return useMemo(
     () => ({
       error,
-      isLoaded: status.isLoaded,
-      isPlaying: status.playing,
+      isLoaded,
+      isPlaying,
       isScheduling,
       plan,
       preview,
@@ -408,13 +351,13 @@ export function useLucidNightAudio(params: {
     }),
     [
       error,
+      isLoaded,
+      isPlaying,
       isScheduling,
       plan,
       preview,
       remaining,
       startNight,
-      status.isLoaded,
-      status.playing,
       stopNight,
     ]
   );

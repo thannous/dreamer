@@ -5,7 +5,7 @@
 // list below prevents an edit from silently dropping that local coverage.
 
 const { exec, execFile, execFileSync, spawnSync } = require('node:child_process');
-const { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
+const { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { fileURLToPath, pathToFileURL } = require('node:url');
@@ -76,6 +76,25 @@ async function typecheckInputs(project, files, run = execFileAsync) {
   if (!read.length) throw new Error(`tsc --listFilesOnly for ${project} listed no tracked files`);
   return read;
 }
+
+/** Runs an ES module from stdin and parses its output: the config is too long for a Windows command line. */
+const runModule = (source) => JSON.parse(execFileSync(process.execPath, ['--input-type=module'], { input: source, encoding: 'utf8' }));
+
+const WINDOWS_DENO_RECORDER = `
+const childProcess = require('node:child_process');
+const realSpawnSync = childProcess.spawnSync;
+let denoCalls = 0;
+childProcess.spawnSync = function (command, args, options) {
+  if (command !== 'deno') return realSpawnSync.apply(this, arguments);
+  denoCalls += 1;
+  fs.writeFileSync(path.join(process.env.SCOPE_READS_DIR, process.pid + '-' + denoCalls + '.deno'), args.map((arg) => arg + '\\0').join(''));
+  const env = { ...(options.env || process.env) };
+  delete env.NODE_OPTIONS;
+  if (process.env.SCOPE_NODE_OPTIONS_SET) env.NODE_OPTIONS = process.env.SCOPE_NODE_OPTIONS;
+  return realSpawnSync.call(this, command, args, { ...options, env });
+};
+syncBuiltinESMExports();
+`;
 
 // Records, in each Node process, the repository files that repository code
 // reads (a tool reading for itself, such as Jest's haste map, does not count).
@@ -566,7 +585,8 @@ describe('verify-local.config.mjs', () => {
     // A test there runs a Deno entry: a `deno` first on PATH records each call,
     // and `deno info` gives the local modules of each entry run.
     const check = checkNamed('reflection-launchers');
-    const realDeno = execFileSync('sh', ['-c', 'command -v deno'], { encoding: 'utf8' }).trim();
+    const windows = process.platform === 'win32';
+    const realDeno = windows ? 'deno' : execFileSync('sh', ['-c', 'command -v deno'], { encoding: 'utf8' }).trim();
     const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-launcher-reads-'));
     try {
       writeFileSync(path.join(dir, 'recorder.cjs'), READ_RECORDER);
@@ -576,6 +596,8 @@ describe('verify-local.config.mjs', () => {
         'if [ -n "$SCOPE_NODE_OPTIONS_SET" ]; then export NODE_OPTIONS="$SCOPE_NODE_OPTIONS"; else unset NODE_OPTIONS; fi',
         `exec ${shellQuote(realDeno)} "$@"`, '',
       ].join('\n'), { mode: 0o755 });
+      // Windows starts no shell script by name: there the same record is made where the tests start Deno.
+      if (windows) appendFileSync(path.join(dir, 'recorder.cjs'), WINDOWS_DENO_RECORDER);
       const run = spawnSync(check.command, {
         cwd: ROOT, shell: true, encoding: 'utf8', maxBuffer: 64 << 20,
         env: {
@@ -615,14 +637,11 @@ describe('verify-local.config.mjs', () => {
   it('runs benchmark contracts for a change to any benchmark manifest alone', () => {
     // These manifests can change the canonical command or browser version
     // without touching CI YAML. A browser journey cannot detect a skipped guard.
-    const result = JSON.parse(execFileSync(process.execPath, [
-      '--input-type=module', '-e',
-      `import { normaliseConfig, matchesAny } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
+    const result = runModule(`import { normaliseConfig, matchesAny } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
        const config = normaliseConfig(${JSON.stringify(config)});
        const check = config.checks.find(check => check.name === 'ci-contracts');
        const manifests = ['package.json', 'tools/e2e/package.json', 'tools/e2e/package-lock.json'];
-       process.stdout.write(JSON.stringify(manifests.map(file => ({file, selected:matchesAny(file, check.when)}))));`,
-    ], { encoding: 'utf8' }));
+       process.stdout.write(JSON.stringify(manifests.map(file => ({file, selected:matchesAny(file, check.when)}))));`);
     expect(result).toEqual([
       { file: 'package.json', selected: true },
       { file: 'tools/e2e/package.json', selected: true },
@@ -663,9 +682,7 @@ describe('verify-local.config.mjs', () => {
       ['documentation', 'doc_web_interne/docs'],
       ['site', 'apps/site'],
     ];
-    const result = JSON.parse(execFileSync(process.execPath, [
-      '--input-type=module', '-e',
-      `import { normaliseConfig, matchesAny } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
+    const result = runModule(`import { normaliseConfig, matchesAny } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
        const config = normaliseConfig(${JSON.stringify(config)});
        const projects = ${JSON.stringify(projects)};
        process.stdout.write(JSON.stringify(projects.map(([project, directory]) => {
@@ -673,23 +690,19 @@ describe('verify-local.config.mjs', () => {
          return { project, selected: ['package.json', 'package-lock.json'].map(file =>
            Boolean(check && matchesAny((directory ? directory + '/' : '') + file, check.when))),
            scope: check?.env?.DEPENDENCY_SECURITY_PROJECT };
-       })));`,
-    ], { encoding: 'utf8' }));
+       })));`);
     expect(result).toEqual(projects.map(([project]) => ({ project, selected: [true, true], scope: project })));
   });
 
   it('reuses a pass across a change to a file the check does not read, never one it reads', () => {
     // These are the actual fingerprints used for reuse, not a second classifier.
     // A browser cannot detect a stale proof accidentally accepted for app code.
-    const result = JSON.parse(execFileSync(process.execPath, [
-      '--input-type=module', '-e',
-      `import { normaliseConfig, checkFingerprint } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
+    const result = runModule(`import { normaliseConfig, checkFingerprint } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
        const config = normaliseConfig(${JSON.stringify(config)});
        const checks = config.checks.filter(check => ['typecheck-app', 'typecheck-tests', 'lint', 'lint-scripts'].includes(check.name));
        const paths = ['docs-src/static/scripts/generate-symbol-pages.js', 'docs-src/static/js/main.js', 'tools/e2e/tests/site.web.e2e.ts', 'app/index.tsx', 'apps/lucid/app/lucid/index.tsx', 'apps/dreamer/features/quota/useQuota.ts', 'data/dream-symbols.json', 'docs-src/static/img/shared.png', 'scripts/generate-shared-route-types.cjs', 'eslint.config.js', 'tsconfig.json', 'package-lock.json', 'verify-local.config.mjs'];
        const fingerprint = (check, file, object) => checkFingerprint({check, files:[{path:file,mode:'100644',object}],tree:object,sha:object,environment:{}});
-       process.stdout.write(JSON.stringify(paths.map(file => ({file, reused:checks.filter(check => fingerprint(check,file,'a') === fingerprint(check,file,'b')).map(check=>check.name)}))));`,
-    ], { encoding: 'utf8' }));
+       process.stdout.write(JSON.stringify(paths.map(file => ({file, reused:checks.filter(check => fingerprint(check,file,'a') === fingerprint(check,file,'b')).map(check=>check.name)}))));`);
     const all = ['typecheck-app', 'typecheck-tests', 'lint', 'lint-scripts'];
     const typecheck = ['typecheck-app', 'typecheck-tests'];
     expect(Object.fromEntries(result.map(({ file, reused }) => [file, reused]))).toEqual({
@@ -765,9 +778,7 @@ describe('verify-local.config.mjs', () => {
     // both browser gates (whole-tree fingerprints). The gates pick journeys from
     // the diff against the merge base, so their pass is reused only on a base
     // with the same tree.
-    const result = JSON.parse(execFileSync(process.execPath, [
-      '--input-type=module', '-e',
-      `import { normaliseConfig, checkFingerprint } from ${JSON.stringify(ENGINE)};
+    const result = runModule(`import { normaliseConfig, checkFingerprint } from ${JSON.stringify(ENGINE)};
        const config = normaliseConfig(${JSON.stringify(config)});
        const names = ['parcours-contracts', 'parcours-touches', 'smoke-journeys', 'meditation', 'edge-functions', 'ci-contracts', 'eas-workflow-contracts'];
        const checks = config.checks.filter(check => names.includes(check.name));
@@ -778,8 +789,7 @@ describe('verify-local.config.mjs', () => {
        process.stdout.write(JSON.stringify({
          reused: Object.fromEntries(paths.map(file => [file, checks.filter(check => fingerprint(check, file, 'a') === fingerprint(check, file, 'b')).map(check => check.name).sort()])),
          perBase: checks.filter(check => fingerprint(check, 'app/index.tsx', 'a', 'one') !== fingerprint(check, 'app/index.tsx', 'a', 'two')).map(check => check.name).sort(),
-       }));`,
-    ], { encoding: 'utf8' }));
+       }));`);
     const gates = ['parcours-contracts', 'parcours-touches', 'smoke-journeys'];
     const all = ['ci-contracts', 'eas-workflow-contracts', 'edge-functions', 'meditation', ...gates].sort();
     const without = (...names) => all.filter((name) => !names.includes(name));

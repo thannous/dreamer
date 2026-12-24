@@ -210,6 +210,9 @@ function createLucidExpoConfig(baseExpo: ExpoConfig): ExpoConfig {
   });
   const lucidGooglePlugins = resolveLucidGooglePlugin();
   const lucidCueSounds = [
+    './assets/lucid/audio/lucid_cue_chime_very_low.wav',
+    './assets/lucid/audio/lucid_cue_chime_low.wav',
+    './assets/lucid/audio/lucid_cue_chime.wav',
     './assets/lucid/audio/lucid_cue_rain_very_low.wav',
     './assets/lucid/audio/lucid_cue_rain_low.wav',
     './assets/lucid/audio/lucid_cue_rain.wav',

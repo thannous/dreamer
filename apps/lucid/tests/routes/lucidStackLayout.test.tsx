@@ -164,7 +164,7 @@ describe('Lucid stack onboarding protection', () => {
         expect.objectContaining({
           guard: false,
           redirectTo: '/lucid/onboarding',
-          names: expect.arrayContaining(['(tabs)', 'dream-atlas', 'dream-rehearsal', 'stabilization-lab', 'ssild-lab', 'morning-voice']),
+          names: expect.arrayContaining(['(tabs)', 'dream-atlas', 'dream-rehearsal', 'stabilization-lab', 'ssild-lab', 'signal-training', 'morning-voice']),
         }),
       ])
     );
@@ -188,7 +188,7 @@ describe('Lucid stack onboarding protection', () => {
         expect.objectContaining({
           guard: true,
           redirectTo: '/lucid/onboarding',
-          names: expect.arrayContaining(['(tabs)', 'dream-atlas', 'dream-rehearsal', 'stabilization-lab', 'ssild-lab', 'morning-voice']),
+          names: expect.arrayContaining(['(tabs)', 'dream-atlas', 'dream-rehearsal', 'stabilization-lab', 'ssild-lab', 'signal-training', 'morning-voice']),
         }),
       ])
     );
