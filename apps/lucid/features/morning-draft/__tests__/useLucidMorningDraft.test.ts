@@ -19,7 +19,10 @@ jest.mock('@/shared/platform/useAppState', () => ({
   useAppState: (_foreground: unknown, background: () => void) => { mockOnBackground = background; },
 }));
 
+const MONDAY = Date.UTC(2026, 11, 21, 7);
+const WEDNESDAY = Date.UTC(2026, 11, 23, 7);
 const words = (recallText: string, notes = '') => ({ recallText, notes });
+const draft = (recallText: string, writtenAt = WEDNESDAY) => ({ ...words(recallText), writtenAt });
 
 function mount(options: { enabled?: boolean; recallText?: string } = {}) {
   const onRestore = jest.fn();
@@ -37,7 +40,7 @@ function mount(options: { enabled?: boolean; recallText?: string } = {}) {
 
 describe('useLucidMorningDraft', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    jest.useFakeTimers({ now: WEDNESDAY });
     jest.clearAllMocks();
     mockLoad.mockResolvedValue(null);
     mockSave.mockResolvedValue(undefined);
@@ -52,10 +55,10 @@ describe('useLucidMorningDraft', () => {
     rerender({ recallText: 'stairs' });
     expect(mockSave).not.toHaveBeenCalled();
     act(() => { jest.advanceTimersByTime(500); });
-    expect(mockSave.mock.calls).toEqual([['guest', words('stairs')]]);
+    expect(mockSave.mock.calls).toEqual([['guest', draft('stairs')]]);
     rerender({ recallText: 'stairs and sea' });
     mockOnBackground?.();
-    expect(mockSave).toHaveBeenLastCalledWith('guest', words('stairs and sea'));
+    expect(mockSave).toHaveBeenLastCalledWith('guest', draft('stairs and sea'));
     act(() => { jest.advanceTimersByTime(500); });
     expect(mockSave).toHaveBeenCalledTimes(2);
   });
@@ -65,11 +68,11 @@ describe('useLucidMorningDraft', () => {
     await act(async () => undefined);
     rerender({ recallText: 'stairs' });
     unmount();
-    expect(mockSave.mock.calls).toEqual([['guest', words('stairs')]]);
+    expect(mockSave.mock.calls).toEqual([['guest', draft('stairs')]]);
   });
 
   it('restores a waiting draft without writing it again', async () => {
-    mockLoad.mockResolvedValue(words('forest'));
+    mockLoad.mockResolvedValue(draft('forest', MONDAY));
     const { onRestore, rerender } = mount();
     await act(async () => undefined);
     expect(onRestore).toHaveBeenCalledWith(words('forest'));
@@ -78,12 +81,30 @@ describe('useLucidMorningDraft', () => {
     expect(mockSave).not.toHaveBeenCalled();
   });
 
+  it('keeps the morning the words belong to until both fields are emptied', async () => {
+    mockLoad.mockResolvedValue(draft('forest', MONDAY));
+    const { onRestore, rerender, result } = mount();
+    onRestore.mockImplementation((restored: { recallText: string }) => rerender(restored));
+    await act(async () => undefined);
+    expect(result.current.restoredAt).toBe(MONDAY);
+    rerender({ recallText: 'forest at night' });
+    act(() => { jest.advanceTimersByTime(500); });
+    expect(mockSave).toHaveBeenLastCalledWith('guest', draft('forest at night', MONDAY));
+
+    rerender({ recallText: '' });
+    expect(result.current.restoredAt).toBeNull();
+    rerender({ recallText: 'river' });
+    act(() => { jest.advanceTimersByTime(500); });
+    expect(result.current.restoredAt).toBeNull();
+    expect(mockSave).toHaveBeenLastCalledWith('guest', draft('river', WEDNESDAY + 500));
+  });
+
   it('keeps words typed before the stored draft was read', async () => {
     let finish: (value: unknown) => void = () => undefined;
     mockLoad.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     const { onRestore, rerender } = mount();
     rerender({ recallText: 'new words' });
-    await act(async () => finish(words('older words')));
+    await act(async () => finish(draft('older words', MONDAY)));
     expect(onRestore).not.toHaveBeenCalled();
   });
 
@@ -113,7 +134,7 @@ describe('useLucidMorningDraft', () => {
   });
 
   it('leaves a waiting draft untouched when the screen opens on a voice note', async () => {
-    mockLoad.mockResolvedValue(words('forest'));
+    mockLoad.mockResolvedValue(draft('forest', MONDAY));
     const { onRestore, unmount } = mount({ enabled: false });
     await act(async () => undefined);
     unmount();

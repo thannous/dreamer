@@ -7,10 +7,13 @@ import { getKeyValueStorage, type KeyValueStorage } from '@/shared/storage/keyVa
 
 const VERSION = 1;
 const MAX_TEXT_LENGTH = 4_000;
-const ENVELOPE_KEYS = ['version', 'userScope', 'recallText', 'notes'] as const;
+const ENVELOPE_KEYS = ['version', 'userScope', 'recallText', 'notes', 'writtenAt'] as const;
 
 /** The words typed on waking, until they are saved as an observation. */
-export type LucidMorningDraft = { recallText: string; notes: string };
+export type LucidMorningWords = { recallText: string; notes: string };
+
+/** `writtenAt` is when the first of them was typed: the morning they belong to. */
+export type LucidMorningDraft = LucidMorningWords & { writtenAt: number };
 
 type LucidMorningDraftEnvelope = LucidMorningDraft & {
   version: typeof VERSION;
@@ -27,15 +30,16 @@ export class LucidMorningDraftStorageError extends Error {
 const isDraftText = (value: unknown): value is string =>
   typeof value === 'string' && value.length <= MAX_TEXT_LENGTH;
 
-export const isEmptyLucidMorningDraft = (draft: LucidMorningDraft): boolean =>
+export const isEmptyLucidMorningDraft = (draft: LucidMorningWords): boolean =>
   !draft.recallText.trim() && !draft.notes.trim();
 
 function parseEnvelope(value: unknown, userScope: string): LucidMorningDraftEnvelope | null {
   if (!hasPracticeEnvelopeKeys(value, ENVELOPE_KEYS)) return null;
   if (value.version !== VERSION || value.userScope !== userScope) return null;
-  const { recallText, notes } = value;
+  const { recallText, notes, writtenAt } = value;
   if (!isDraftText(recallText) || !isDraftText(notes)) return null;
-  return { version: VERSION, userScope, recallText, notes };
+  if (typeof writtenAt !== 'number' || !Number.isFinite(writtenAt)) return null;
+  return { version: VERSION, userScope, recallText, notes, writtenAt };
 }
 
 const store = createLucidPracticeStore<LucidMorningDraftEnvelope>({
@@ -47,7 +51,7 @@ const store = createLucidPracticeStore<LucidMorningDraftEnvelope>({
   version: VERSION,
   keys: ENVELOPE_KEYS,
   parse: parseEnvelope,
-  empty: (userScope) => ({ version: VERSION, userScope, recallText: '', notes: '' }),
+  empty: (userScope) => ({ version: VERSION, userScope, recallText: '', notes: '', writtenAt: 0 }),
 });
 
 export const getLucidMorningDraftStorageKey = store.storageKey;
@@ -57,8 +61,8 @@ export async function loadLucidMorningDraft(
   storage: KeyValueStorage = getKeyValueStorage()
 ): Promise<LucidMorningDraft | null> {
   return store.run(userScope, storage, async ({ load }) => {
-    const { recallText, notes } = await load();
-    const draft = { recallText, notes };
+    const { recallText, notes, writtenAt } = await load();
+    const draft = { recallText, notes, writtenAt };
     return isEmptyLucidMorningDraft(draft) ? null : draft;
   });
 }
@@ -72,7 +76,13 @@ export async function saveLucidMorningDraft(
   return store.run(userScope, storage, ({ save, clear }) =>
     isEmptyLucidMorningDraft(draft)
       ? clear()
-      : save({ version: VERSION, userScope, recallText: draft.recallText, notes: draft.notes })
+      : save({
+          version: VERSION,
+          userScope,
+          recallText: draft.recallText,
+          notes: draft.notes,
+          writtenAt: draft.writtenAt,
+        })
   );
 }
 

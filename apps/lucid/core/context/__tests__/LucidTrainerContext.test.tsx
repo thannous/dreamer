@@ -1591,6 +1591,17 @@ describe('LucidTrainerContext account boundary', () => {
       expect(result.current.state?.experiments[0]).toEqual(created);
       expect(trackProductEvent).not.toHaveBeenCalled();
 
+      const earlier = Date.UTC(2026, 7, 20, 7);
+      await act(async () => {
+        created = await result.current.addExperiment({
+          technique: null, preparationMinutes: null, result: null, lucidityLevel: null, recallLevel: null, sleepQuality: null,
+          factors: [], captureMode: 'write', recallText: 'kept from an earlier morning', cueOutcome: 'indeterminate', occurredAt: earlier,
+        });
+      });
+      expect(created?.occurredAt).toBe(earlier);
+      expect(created?.updatedAt).toBeGreaterThan(earlier);
+      expect(created?.techniqueAutoLink).toBeUndefined();
+
       await act(async () => {
         await result.current.addExperiment({
           technique: 'mild',

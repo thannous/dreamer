@@ -16,6 +16,7 @@ import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import {
+  getLucidDateKeyInTimeZone,
   LUCID_MORNING_VOICE_AUTOSTART_HREF,
   parseLucidMorningVoiceNoteIdParam,
   queueLucidMorningConfirmation,
@@ -49,6 +50,7 @@ const COPY = {
     saveFailed: 'Couldn’t save. Your text is still here.',
     linkFailed: 'Saved, but the voice note couldn’t be linked.',
     draftRestored: 'The words you had not saved are back.',
+    draftErase: 'Erase them',
     retry: 'Retry link',
     speak: 'Speak',
     speakHint: 'The first tap asks for the microphone. Recording starts only if you allow it. Audio stays on this device and is not synced.',
@@ -104,6 +106,7 @@ const COPY = {
     saveFailed: 'Échec de l’enregistrement. Votre texte est toujours là.',
     linkFailed: 'Enregistré, mais la note vocale n’a pas pu être rattachée.',
     draftRestored: 'Vos mots non enregistrés sont de retour.',
+    draftErase: 'Les effacer',
     retry: 'Réessayer la liaison',
     speak: 'Parler',
     speakHint: 'Le premier appui demande le micro. L’enregistrement commence seulement si vous l’autorisez. L’audio reste sur cet appareil et n’est pas synchronisé.',
@@ -159,6 +162,7 @@ const COPY = {
     saveFailed: 'No se pudo guardar. Tu texto sigue aquí.',
     linkFailed: 'Guardado, pero no se pudo vincular la nota de voz.',
     draftRestored: 'Han vuelto las palabras que no habías guardado.',
+    draftErase: 'Borrarlas',
     retry: 'Reintentar vinculación',
     speak: 'Hablar',
     speakHint: 'El primer toque pide el micrófono. La grabación empieza solo si lo permites. El audio permanece en este dispositivo y no se sincroniza.',
@@ -214,6 +218,7 @@ const COPY = {
     saveFailed: 'Speichern fehlgeschlagen. Dein Text ist noch da.',
     linkFailed: 'Gespeichert, aber die Sprachnotiz konnte nicht verknüpft werden.',
     draftRestored: 'Deine nicht gespeicherten Worte sind wieder da.',
+    draftErase: 'Worte löschen',
     retry: 'Erneut verknüpfen',
     speak: 'Sprechen',
     speakHint: 'Der erste Tipp fragt nach dem Mikrofon. Die Aufnahme startet nur, wenn du zustimmst. Das Audio bleibt auf diesem Gerät und wird nicht synchronisiert.',
@@ -269,6 +274,7 @@ const COPY = {
     saveFailed: 'Salvataggio non riuscito. Il testo è ancora qui.',
     linkFailed: 'Salvato, ma non è stato possibile collegare la nota vocale.',
     draftRestored: 'Le parole che non avevi salvato sono tornate.',
+    draftErase: 'Cancellale',
     retry: 'Riprova il collegamento',
     speak: 'Parlare',
     speakHint: 'Il primo tap chiede il microfono. La registrazione inizia solo se lo consenti. L’audio resta su questo dispositivo e non viene sincronizzato.',
@@ -353,7 +359,6 @@ export default function LucidMorningScreen() {
   const [saving, setSaving] = useState(false);
   const [details, setDetails] = useState(false);
   const [error, setError] = useState<'saveFailed' | 'linkFailed' | null>(null);
-  const [draftRestored, setDraftRestored] = useState(false);
   const morningDraft = useLucidMorningDraft({
     userScope,
     enabled: !returnedVoiceNoteId,
@@ -361,18 +366,21 @@ export default function LucidMorningScreen() {
     onRestore: (draft) => {
       setRecallText(draft.recallText);
       setNotes(draft.notes);
-      setDraftRestored(true);
     },
   });
+  const { restoredAt } = morningDraft;
+  const restoredDate = restoredAt !== null && state
+    ? getLucidDateKeyInTimeZone(restoredAt, state.preferences.timeZone)
+    : null;
   const saveLocked = useRef(false);
   // Linking local audio is a separate write. A retry must reuse the saved entry.
   const committedId = useRef<string | null>(null);
   const autoLink = useMemo(
     () =>
       state
-        ? resolvePreviousNightTechniqueLink(state.progress, now, state.preferences.timeZone)
+        ? resolvePreviousNightTechniqueLink(state.progress, restoredAt ?? now, state.preferences.timeZone)
         : null,
-    [now, state]
+    [now, restoredAt, state]
   );
   const writing = captureMode === 'write';
   const neutral = captureMode === 'nothing_for_now';
@@ -423,6 +431,7 @@ export default function LucidMorningScreen() {
       if (!committedId.current) {
         const created = await addExperiment({
           submissionId: submissionId(),
+          ...(restoredAt !== null ? { occurredAt: restoredAt } : {}),
           technique: neutral ? null : technique,
           preparationMinutes: neutral ? null : preparationMinutes,
           result: neutral ? null : result,
@@ -535,11 +544,6 @@ export default function LucidMorningScreen() {
           <>
             <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.title}</Text>
             <RecallStep copy={copy} value={recallText} onChange={setRecallText} editable={!saving} />
-            {draftRestored && trimmedRecall ? (
-              <Text accessibilityLiveRegion="polite" style={[styles.bannerHint, { color: palette.textSecondary }]} testID="lucid-morning-draft-restored">
-                {copy.draftRestored}
-              </Text>
-            ) : null}
           </>
         ) : neutral ? (
           <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.nothingSummary}</Text>
@@ -549,6 +553,21 @@ export default function LucidMorningScreen() {
             {trimmedRecall ? <Text style={[styles.transcript, { color: palette.text }]}>{trimmedRecall}</Text> : null}
           </>
         )}
+        {restoredAt !== null ? (
+          <View>
+            <Text accessibilityLiveRegion="polite" style={[styles.bannerHint, { color: palette.textSecondary }]} testID="lucid-morning-draft-restored">
+              {restoredDate ? `${copy.draftRestored} · ${formatLinkedDate(restoredDate, content.locale)}` : copy.draftRestored}
+            </Text>
+            <LucidButton
+              label={copy.draftErase}
+              variant="ghost"
+              icon="trash-outline"
+              disabled={saving || retryLink}
+              onPress={() => { setRecallText(''); setNotes(''); }}
+              testID="lucid-morning-draft-erase"
+            />
+          </View>
+        ) : null}
         {error ? <Text accessibilityRole="alert" style={[styles.bannerHint, { color: palette.danger }]}>{copy[error]}</Text> : null}
         <LucidButton
           label={retryLink ? copy.retry : writing ? copy.saveDream : copy.save}

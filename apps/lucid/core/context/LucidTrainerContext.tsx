@@ -175,6 +175,8 @@ function requireCompleteOnboardingAnswers(
 type Submission = { submissionId?: string };
 
 export type LucidExperimentInput = Submission & {
+  /** When the words were written, if not now: a draft kept from an earlier morning. */
+  occurredAt?: number;
   technique: LucidTechnique | null;
   preparationMinutes: number | null;
   result: LucidExperimentResult | null;
@@ -1159,15 +1161,16 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
       let created: LucidExperiment | null = null;
       const next = await commit((current, now) => {
         const previous = submissionId ? current.experiments.find(item => item.id === submissionId) : undefined;
+        const occurredAt = previous?.occurredAt ?? input.occurredAt ?? now;
         const recallText = input.recallText?.trim();
         const techniqueAutoLink = resolvePreviousNightTechniqueLink(
           current.progress,
-          previous?.occurredAt ?? now,
+          occurredAt,
           current.preferences.timeZone
         );
         const experiment: LucidExperiment = {
           id: submissionId ?? Crypto.randomUUID(),
-          occurredAt: previous?.occurredAt ?? now,
+          occurredAt,
           updatedAt: now,
           technique: input.technique,
           preparationMinutes: input.preparationMinutes,

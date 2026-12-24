@@ -324,6 +324,40 @@ describe('Lucid morning review form', () => {
     expect(mockDraftValues.size).toBe(0);
   });
 
+  it('dates words kept from an earlier morning, saves them there and lets the person erase them', async () => {
+    const monday = Date.UTC(2026, 7, 24, 7, 30);
+    // The screen's clock reads Aug 27. Only the practice of the evening before Monday belongs to these words.
+    mockState.progress = [{ technique: 'mild', practiceDates: ['2026-08-23', '2026-08-26'], updatedAt: 1 }];
+    const keep = async (field: string, text: string) => {
+      const clock = jest.spyOn(Date, 'now').mockReturnValue(monday);
+      const first = render(<LucidMorningScreen />);
+      if (field === 'notes') {
+        fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
+        fireEvent.click(screen.getByTestId('lucid-morning-details'));
+        fireEvent.change(screen.getByLabelText('A few neutral details'), { target: { value: text } });
+      } else fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), { target: { value: text } });
+      first.unmount();
+      await waitFor(() => expect(mockDraftValues.size).toBe(1));
+      clock.mockRestore();
+    };
+
+    await keep('notes', 'monday note');
+    const second = render(<LucidMorningScreen />);
+    expect((await screen.findByTestId('lucid-morning-draft-restored')).textContent).toContain('Aug 24');
+    fireEvent.click(screen.getByTestId('lucid-morning-draft-erase'));
+    expect(screen.queryByTestId('lucid-morning-draft-restored')).toBeNull();
+    second.unmount();
+    await waitFor(() => expect(mockDraftValues.size).toBe(0));
+
+    await keep('recall', 'monday dream');
+    render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-draft-restored');
+    expect(screen.getByTestId('lucid-morning-auto-link').textContent).toContain('Aug 23');
+    fireEvent.click(screen.getByTestId('lucid-morning-save'));
+    await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
+    expect(mockAddExperiment).toHaveBeenCalledWith(expect.objectContaining({ recallText: 'monday dream', occurredAt: monday }));
+  });
+
   it('retries linking the voice note without creating a second experiment', async () => {
     mockVoiceNoteId = 'mvn_morning_note01';
     mockGetVoiceNote.mockResolvedValue({ id: mockVoiceNoteId, transcript: 'a forest' });

@@ -16,7 +16,7 @@ function memoryStorage() {
   };
 }
 
-const DRAFT = { recallText: 'A staircase in the sea', notes: 'Woke at five' };
+const DRAFT = { recallText: 'A staircase in the sea', notes: 'Woke at five', writtenAt: 1_798_000_000_000 };
 
 describe('morning draft storage', () => {
   it('returns the typed words for the same account only', async () => {
@@ -30,7 +30,7 @@ describe('morning draft storage', () => {
   it('leaves nothing on the phone once the fields are emptied or the draft is cleared', async () => {
     const storage = memoryStorage();
     await saveLucidMorningDraft('guest', DRAFT, storage);
-    await saveLucidMorningDraft('guest', { recallText: '  ', notes: '' }, storage);
+    await saveLucidMorningDraft('guest', { ...DRAFT, recallText: '  ', notes: '' }, storage);
     expect(storage.values.size).toBe(0);
     await saveLucidMorningDraft('guest', DRAFT, storage);
     await clearLucidMorningDraft('guest', storage);
@@ -39,7 +39,7 @@ describe('morning draft storage', () => {
 
   it('drops a damaged draft instead of blocking the morning screen', async () => {
     const storage = memoryStorage();
-    storage.values.set(getLucidMorningDraftStorageKey('guest'), JSON.stringify({ version: 1, userScope: 'guest', recallText: 4 }));
+    storage.values.set(getLucidMorningDraftStorageKey('guest'), JSON.stringify({ version: 1, userScope: 'guest', ...DRAFT, writtenAt: 'monday' }));
     await expect(loadLucidMorningDraft('guest', storage)).resolves.toBeNull();
   });
 
@@ -53,7 +53,7 @@ describe('morning draft storage', () => {
 
   it('never overwrites a draft that already waits in the account', async () => {
     const storage = memoryStorage();
-    const waiting = { recallText: 'A forest', notes: '' };
+    const waiting = { recallText: 'A forest', notes: '', writtenAt: 1_797_000_000_000 };
     await saveLucidMorningDraft('guest', DRAFT, storage);
     await saveLucidMorningDraft('user:a', waiting, storage);
     await moveLucidMorningDraft('guest', 'user:a', storage);
