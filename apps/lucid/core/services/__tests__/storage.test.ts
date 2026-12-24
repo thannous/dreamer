@@ -11,6 +11,7 @@ import {
 } from '@/apps/lucid/features/dream-atlas/storage';
 import { getLucidDreamRehearsalStorageKey } from '@/apps/lucid/features/dream-rehearsal/storage';
 import { getLucidHealthKitStorageKey } from '@/apps/lucid/features/healthkit/storage';
+import { loadLucidMorningDraft, saveLucidMorningDraft } from '@/apps/lucid/features/morning-draft/storage';
 import { getLucidSignalTrainingStorageKey } from '@/apps/lucid/features/signal-training/storage';
 import { getLucidSsildSensoryLabStorageKey } from '@/apps/lucid/features/ssild-lab/storage';
 import { getLucidStabilizationLabStorageKey } from '@/apps/lucid/features/stabilization-lab/storage';
@@ -736,11 +737,14 @@ describe('lucidTrainerStorage', () => {
     });
     const imports = createLucidJournalImportStorage(storage);
     await imports.save(SCOPE, { version: 1, copies: {}, checkpoint: null }, () => undefined);
+    await saveLucidMorningDraft(SCOPE, { recallText: 'Unsaved words', notes: '' }, storage);
     const cancelReminders = jest.fn(async () => undefined);
 
     await clearLucidTrainerLocalData(SCOPE, storage, cancelReminders);
 
     expect(await imports.load(SCOPE)).toBeNull();
+    expect(await loadLucidMorningDraft(SCOPE, storage)).toBeNull();
+    expect([...storage.values.keys()].some(key => key.startsWith('noctalia_lucid_morning_draft:'))).toBe(false);
     expect([...storage.values.keys()].some(key => key.startsWith('noctalia_lucid_journal_copies:'))).toBe(false);
     expect(cancelReminders).toHaveBeenCalledTimes(1);
     expect(storage.values.has(keys.state)).toBe(false);
@@ -801,14 +805,18 @@ describe('lucidTrainerStorage', () => {
     }, checkpoint: null };
     await imports.save('guest', guestSnapshot, () => undefined);
     await imports.save(SCOPE, accountSnapshot, () => undefined);
+    const guestDraft = { recallText: 'Unsaved guest words', notes: '' };
+    await saveLucidMorningDraft('guest', guestDraft, storage);
 
     await clearLucidTrainerClaimedGuestData('guest', storage);
+    expect(await loadLucidMorningDraft('guest', storage)).toEqual(guestDraft);
     expect(await imports.load('guest')).toEqual(guestSnapshot);
     expect(await imports.load(SCOPE)).toEqual(accountSnapshot);
 
     await clearLucidTrainerLocalData(SCOPE, storage, async () => undefined);
     await clearLucidTrainerRetainedGuestCopies(storage);
 
+    expect(await loadLucidMorningDraft('guest', storage)).toBeNull();
     expect(await imports.load('guest')).toBeNull();
     expect(await imports.load(SCOPE)).toBeNull();
     expect([...storage.values.keys()].some((key) => key.startsWith('noctalia_lucid_journal_copies:'))).toBe(false);

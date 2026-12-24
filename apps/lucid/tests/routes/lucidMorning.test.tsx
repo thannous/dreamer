@@ -119,6 +119,16 @@ jest.mock('@/apps/lucid/features/morning-voice/storage', () => ({
   linkStoredLucidMorningVoiceNoteToExperiment: (...args: unknown[]) => mockLinkVoiceNote(...args),
 }));
 
+const mockDraftValues = new Map<string, string>();
+jest.mock('@/shared/storage/keyValueStorage', () => ({
+  ...jest.requireActual('@/shared/storage/keyValueStorage'),
+  getKeyValueStorage: () => ({
+    getItem: async (key: string) => mockDraftValues.get(key) ?? null,
+    setItem: async (key: string, value: string) => void mockDraftValues.set(key, value),
+    removeItem: async (key: string) => void mockDraftValues.delete(key),
+  }),
+}));
+
 jest.mock('@/apps/lucid/core/theme', () => ({
   ...jest.requireActual('@/apps/lucid/core/theme'),
   getLucidPalette: () => ({
@@ -223,6 +233,7 @@ const { default: LucidMorningScreen } = require('@/apps/lucid/app/lucid/morning'
 describe('Lucid morning review form', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDraftValues.clear();
     mockLocale = 'en';
     mockVoiceNoteId = undefined;
     Platform.OS = 'web';
@@ -290,6 +301,27 @@ describe('Lucid morning review form', () => {
     fireEvent.click(save);
     await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledTimes(2);
+  });
+
+  it('brings back unsaved words after the screen closes, then forgets them once saved', async () => {
+    const field = () => screen.getByTestId('lucid-morning-recall-text');
+    const first = render(<LucidMorningScreen />);
+    fireEvent.change(field(), { target: { value: 'stairs' } });
+    first.unmount();
+    await waitFor(() => expect(mockDraftValues.size).toBe(1));
+
+    const second = render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-draft-restored');
+    expect(field()).toHaveProperty('value', 'stairs');
+    fireEvent.click(screen.getByTestId('lucid-morning-save'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    expect(mockDraftValues.size).toBe(0);
+    second.unmount();
+
+    render(<LucidMorningScreen />);
+    await waitFor(() => expect(field()).toHaveProperty('value', ''));
+    expect(screen.queryByTestId('lucid-morning-draft-restored')).toBeNull();
+    expect(mockDraftValues.size).toBe(0);
   });
 
   it('retries linking the voice note without creating a second experiment', async () => {

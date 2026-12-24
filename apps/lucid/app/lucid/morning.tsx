@@ -30,6 +30,7 @@ import type {
   LucidTechnique,
 } from '@/apps/lucid/core/lib/model';
 import { closeLucidRoute, LUCID_HOME_HREF } from '@/apps/lucid/core/lib/routes';
+import { useLucidMorningDraft } from '@/apps/lucid/features/morning-draft/useLucidMorningDraft';
 import { getLucidMorningVoiceNote, linkStoredLucidMorningVoiceNoteToExperiment } from '@/apps/lucid/features/morning-voice/storage';
 
 const FACTORS: LucidPersonalFactor[] = ['stress', 'alcohol', 'caffeine_late', 'exercise', 'screen_late', 'sleep_debt', 'unusual_schedule'];
@@ -47,6 +48,7 @@ const COPY = {
     saveDream: 'Save dream',
     saveFailed: 'Couldn’t save. Your text is still here.',
     linkFailed: 'Saved, but the voice note couldn’t be linked.',
+    draftRestored: 'The words you had not saved are back.',
     retry: 'Retry link',
     speak: 'Speak',
     speakHint: 'The first tap asks for the microphone. Recording starts only if you allow it. Audio stays on this device and is not synced.',
@@ -101,6 +103,7 @@ const COPY = {
     saveDream: 'Enregistrer le rêve',
     saveFailed: 'Échec de l’enregistrement. Votre texte est toujours là.',
     linkFailed: 'Enregistré, mais la note vocale n’a pas pu être rattachée.',
+    draftRestored: 'Vos mots non enregistrés sont de retour.',
     retry: 'Réessayer la liaison',
     speak: 'Parler',
     speakHint: 'Le premier appui demande le micro. L’enregistrement commence seulement si vous l’autorisez. L’audio reste sur cet appareil et n’est pas synchronisé.',
@@ -155,6 +158,7 @@ const COPY = {
     saveDream: 'Guardar el sueño',
     saveFailed: 'No se pudo guardar. Tu texto sigue aquí.',
     linkFailed: 'Guardado, pero no se pudo vincular la nota de voz.',
+    draftRestored: 'Han vuelto las palabras que no habías guardado.',
     retry: 'Reintentar vinculación',
     speak: 'Hablar',
     speakHint: 'El primer toque pide el micrófono. La grabación empieza solo si lo permites. El audio permanece en este dispositivo y no se sincroniza.',
@@ -209,6 +213,7 @@ const COPY = {
     saveDream: 'Traum speichern',
     saveFailed: 'Speichern fehlgeschlagen. Dein Text ist noch da.',
     linkFailed: 'Gespeichert, aber die Sprachnotiz konnte nicht verknüpft werden.',
+    draftRestored: 'Deine nicht gespeicherten Worte sind wieder da.',
     retry: 'Erneut verknüpfen',
     speak: 'Sprechen',
     speakHint: 'Der erste Tipp fragt nach dem Mikrofon. Die Aufnahme startet nur, wenn du zustimmst. Das Audio bleibt auf diesem Gerät und wird nicht synchronisiert.',
@@ -263,6 +268,7 @@ const COPY = {
     saveDream: 'Salva il sogno',
     saveFailed: 'Salvataggio non riuscito. Il testo è ancora qui.',
     linkFailed: 'Salvato, ma non è stato possibile collegare la nota vocale.',
+    draftRestored: 'Le parole che non avevi salvato sono tornate.',
     retry: 'Riprova il collegamento',
     speak: 'Parlare',
     speakHint: 'Il primo tap chiede il microfono. La registrazione inizia solo se lo consenti. L’audio resta su questo dispositivo e non viene sincronizzato.',
@@ -347,6 +353,17 @@ export default function LucidMorningScreen() {
   const [saving, setSaving] = useState(false);
   const [details, setDetails] = useState(false);
   const [error, setError] = useState<'saveFailed' | 'linkFailed' | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const morningDraft = useLucidMorningDraft({
+    userScope,
+    enabled: !returnedVoiceNoteId,
+    draft: { recallText, notes },
+    onRestore: (draft) => {
+      setRecallText(draft.recallText);
+      setNotes(draft.notes);
+      setDraftRestored(true);
+    },
+  });
   const saveLocked = useRef(false);
   // Linking local audio is a separate write. A retry must reuse the saved entry.
   const committedId = useRef<string | null>(null);
@@ -421,6 +438,7 @@ export default function LucidMorningScreen() {
           ...(linkedVoiceNoteId ? { voiceCapture: 'local_note' as const } : {}),
         });
         committedId.current = created.id;
+        await morningDraft.discard();
       }
       if (linkedVoiceNoteId) {
         await linkStoredLucidMorningVoiceNoteToExperiment(userScope, linkedVoiceNoteId, committedId.current);
@@ -517,6 +535,11 @@ export default function LucidMorningScreen() {
           <>
             <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.title}</Text>
             <RecallStep copy={copy} value={recallText} onChange={setRecallText} editable={!saving} />
+            {draftRestored && trimmedRecall ? (
+              <Text accessibilityLiveRegion="polite" style={[styles.bannerHint, { color: palette.textSecondary }]} testID="lucid-morning-draft-restored">
+                {copy.draftRestored}
+              </Text>
+            ) : null}
           </>
         ) : neutral ? (
           <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.nothingSummary}</Text>

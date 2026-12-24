@@ -73,6 +73,11 @@ jest.mock('@/apps/lucid/core/services/sync', () => ({
   replayLucidTrainerQueue: jest.fn(),
 }));
 
+const mockMoveMorningDraft = jest.fn(async (..._args: unknown[]) => undefined);
+jest.mock('@/apps/lucid/features/morning-draft/storage', () => ({
+  moveLucidMorningDraft: (...args: unknown[]) => mockMoveMorningDraft(...args),
+}));
+
 jest.mock('@/apps/lucid/features/journal-import/storage', () => ({
   claimLucidJournalImportGuestCopies: (...args: unknown[]) => mockClaimJournalCopies(...args),
 }));
@@ -136,6 +141,21 @@ describe('LucidTrainerContext account boundary', () => {
     expect(result.current.guestImportAvailable).toBe(true);
     expect(mockClaimGuestScope).not.toHaveBeenCalled();
     expect(mockClaimGuestVoiceNotes).not.toHaveBeenCalled();
+  });
+
+  it('refreshes in place, so changing a setting never brings back the loader', async () => {
+    const seen: boolean[] = [];
+    const { result } = renderHook(() => {
+      const trainer = useLucidTrainer();
+      seen.push(trainer.loading);
+      return trainer;
+    }, { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    seen.length = 0;
+    await act(async () => { await result.current.reload(); });
+    expect(mockLoadState).toHaveBeenCalledTimes(2);
+    expect(seen).not.toContain(true);
   });
 
   it('cancels the previous scope reminders when the loaded scope has not completed onboarding', async () => {
@@ -347,6 +367,7 @@ describe('LucidTrainerContext account boundary', () => {
     expect(mockClearClaimedGuest).toHaveBeenCalledWith('guest');
     expect(mockClearLocalData).not.toHaveBeenCalled();
     expect(mockClaimJournalCopies).toHaveBeenCalledWith('user:user-1', expect.any(Function));
+    expect(mockMoveMorningDraft).toHaveBeenCalledWith('guest', 'user:user-1');
     expect(mockClaimJournalCopies.mock.invocationCallOrder[0]).toBeLessThan(mockClaimGuestScope.mock.invocationCallOrder[0]);
     expect(result.current.guestImportAvailable).toBe(false);
   });
@@ -451,9 +472,9 @@ describe('LucidTrainerContext account boundary', () => {
     const { result } = renderHook(() => useLucidTrainer(), { wrapper });
     await waitFor(() => expect(result.current.guestImportAvailable).toBe(true));
 
-    await expect(act(async () => result.current.importGuestData())).rejects.toThrow(
-      'voice transfer failed'
-    );
+    await act(async () => {
+      await expect(result.current.importGuestData()).rejects.toThrow('voice transfer failed');
+    });
     expect(mockClaimGuestVoiceNotes).toHaveBeenCalledTimes(1);
     expect(mockClaimGuestScope).not.toHaveBeenCalled();
     expect(result.current.guestImportAvailable).toBe(true);
@@ -469,9 +490,9 @@ describe('LucidTrainerContext account boundary', () => {
     const { result } = renderHook(() => useLucidTrainer(), { wrapper });
     await waitFor(() => expect(result.current.guestImportAvailable).toBe(true));
 
-    await expect(act(async () => result.current.importGuestData())).rejects.toThrow(
-      'Guest voice notes remain after account copy'
-    );
+    await act(async () => {
+      await expect(result.current.importGuestData()).rejects.toThrow('Guest voice notes remain after account copy');
+    });
     expect(mockClaimGuestVoiceNotes).toHaveBeenCalledWith('guest', 'user:user-1');
     expect(mockClaimGuestScope).not.toHaveBeenCalled();
     expect(result.current.guestImportAvailable).toBe(true);
