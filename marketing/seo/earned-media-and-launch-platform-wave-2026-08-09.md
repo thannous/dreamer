@@ -18,8 +18,8 @@ submission, reciprocal badge, payment or query reply was created.
 
 ## HARO execution pack
 
-Use the same truthful founder bio and exclusions in
-`marketing/seo/media-source-platform-pack-2026-08-09.md`.
+Use the same truthful founder bio and exclusions as the media-source pack,
+kept outside the public repository.
 
 For a future query, the response must contain:
 
