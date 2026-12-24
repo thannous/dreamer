@@ -334,7 +334,7 @@ const DB_CONTRACTS = [
   '&& npm run test:analysis-authorization:db',
   '&& npm run test:analysis-admission:db',
   '&& node scripts/verify-guest-qa-passports.mjs',
-  '&& node --test scripts/ai-daily-budget-migration.test.cjs scripts/dream-sync-limits-migration.test.cjs scripts/ios-app-attest-migration.test.cjs scripts/apple-token-privacy-migration.test.cjs',
+  '&& node --test scripts/ai-daily-budget-migration.test.cjs scripts/dream-sync-limits-migration.test.cjs scripts/ios-app-attest-migration.test.cjs scripts/apple-token-privacy-migration.test.cjs scripts/dream-erasure-migration.test.cjs',
   // The product-scoped RPC guards and the journal import grants of the TI560 migrations.
   '&& node --test scripts/ti560/sql-guards.test.cjs scripts/ti560/import-contract.test.cjs',
 ].join(' ');
