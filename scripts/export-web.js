@@ -11,6 +11,18 @@ function readingVersion(data) {
   return createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 16);
 }
 
+// Dreamer routes can contain private journal and symbol identifiers. Check the
+// actual export, including lazy routes and scripts injected outside React.
+function checkDreamerWebPrivacy(output) {
+  const tracker = /@vercel\/(?:analytics|speed-insights)|\/_vercel\/(?:speed-)?insights\b|va\.vercel-scripts\.com/i;
+  for (const file of fs.readdirSync(output, { recursive: true })) {
+    if (!/\.(?:html|m?js)$/i.test(file)) continue;
+    if (tracker.test(fs.readFileSync(path.join(output, file), 'utf8'))) {
+      throw new Error(`Unexpected Vercel tracking script in Dreamer web export: ${file}`);
+    }
+  }
+}
+
 function writeReadings(output, data) {
   const root = path.join(output, 'symbol-readings', readingVersion(data));
   const directories = new Set();
@@ -109,13 +121,16 @@ if (require.main === module) {
   }
   if (process.argv.includes('--worker')) {
     writeWebWorker(output, Boolean(data)).then(({ count, size, warnings }) => {
+      if (data) checkDreamerWebPrivacy(output);
       for (const warning of warnings) console.warn(warning);
       console.log('Offline startup:', count, 'files,', size, 'uncompressed bytes');
     }).catch(error => {
       console.error(error);
       process.exitCode = 1;
     });
+  } else if (data) {
+    checkDreamerWebPrivacy(output);
   }
 }
 
-module.exports = { readingVersion, writeReadings, preloadStartupFiles, startupCachePatterns, writeWebWorker };
+module.exports = { readingVersion, writeReadings, preloadStartupFiles, startupCachePatterns, writeWebWorker, checkDreamerWebPrivacy };

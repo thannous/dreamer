@@ -1,8 +1,32 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const { writeReadings, readingVersion, preloadStartupFiles, startupCachePatterns } = require('./export-web');
+const { writeReadings, readingVersion, preloadStartupFiles, startupCachePatterns, checkDreamerWebPrivacy } = require('./export-web');
 const { scriptCompression, visited, publicFile } = require('./lib/web-cache');
+
+it('keeps Vercel route tracking out of the web entry point and lazy chunks', () => {
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-privacy-'));
+  try {
+    const index = path.join(output, 'index.html');
+    const chunks = path.join(output, '_expo/static/js/web');
+    fs.mkdirSync(chunks, { recursive: true });
+    const layout = path.join(chunks, '_layout-123.js');
+    fs.writeFileSync(index, '<script src="/_vercel/insights/script.js"></script>');
+    expect(() => checkDreamerWebPrivacy(output)).toThrow(/index\.html/);
+    fs.writeFileSync(index, '<script src="/_expo/static/js/web/_layout-123.js"></script>');
+    for (const src of ['/_vercel/speed-insights/script.js', '@vercel/analytics', '@vercel/speed-insights',
+      'https://va.vercel-scripts.com/v1/script.js']) {
+      fs.writeFileSync(layout, JSON.stringify(src));
+      expect(() => checkDreamerWebPrivacy(output)).toThrow(/_layout-123\.js/);
+    }
+    fs.writeFileSync(layout, 'const route = "/symbol-detail/example";');
+    expect(() => checkDreamerWebPrivacy(output)).not.toThrow();
+    fs.writeFileSync(path.join(output, 'sw.js'), 'importScripts("/_vercel/insights/script.js")');
+    expect(() => checkDreamerWebPrivacy(output)).toThrow(/sw\.js/);
+  } finally {
+    fs.rmSync(output, { recursive: true, force: true });
+  }
+});
 
 it('provides a smaller web encoding for each native text face and preloads only startup assets', () => {
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-startup-'));
