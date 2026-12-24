@@ -50,7 +50,7 @@ const COPY = {
     saveFailed: 'Couldn’t save. Your text is still here.',
     linkFailed: 'Saved, but the voice note couldn’t be linked.',
     draftRestored: 'The words you had not saved are back.',
-    draftErase: 'Erase them',
+    draftErase: 'Erase these words',
     draftDated: 'They will be saved for {date}.',
     retry: 'Retry link',
     speak: 'Speak',
@@ -107,7 +107,7 @@ const COPY = {
     saveFailed: 'Échec de l’enregistrement. Votre texte est toujours là.',
     linkFailed: 'Enregistré, mais la note vocale n’a pas pu être rattachée.',
     draftRestored: 'Vos mots non enregistrés sont de retour.',
-    draftErase: 'Les effacer',
+    draftErase: 'Effacer ces mots',
     draftDated: 'Ils seront enregistrés à la date du {date}.',
     retry: 'Réessayer la liaison',
     speak: 'Parler',
@@ -164,7 +164,7 @@ const COPY = {
     saveFailed: 'No se pudo guardar. Tu texto sigue aquí.',
     linkFailed: 'Guardado, pero no se pudo vincular la nota de voz.',
     draftRestored: 'Han vuelto las palabras que no habías guardado.',
-    draftErase: 'Borrarlas',
+    draftErase: 'Borrar estas palabras',
     draftDated: 'Se guardarán con fecha del {date}.',
     retry: 'Reintentar vinculación',
     speak: 'Hablar',
@@ -221,7 +221,7 @@ const COPY = {
     saveFailed: 'Speichern fehlgeschlagen. Dein Text ist noch da.',
     linkFailed: 'Gespeichert, aber die Sprachnotiz konnte nicht verknüpft werden.',
     draftRestored: 'Deine nicht gespeicherten Worte sind wieder da.',
-    draftErase: 'Worte löschen',
+    draftErase: 'Diese Worte löschen',
     draftDated: 'Sie werden mit dem Datum {date} gespeichert.',
     retry: 'Erneut verknüpfen',
     speak: 'Sprechen',
@@ -278,7 +278,7 @@ const COPY = {
     saveFailed: 'Salvataggio non riuscito. Il testo è ancora qui.',
     linkFailed: 'Salvato, ma non è stato possibile collegare la nota vocale.',
     draftRestored: 'Le parole che non avevi salvato sono tornate.',
-    draftErase: 'Cancellale',
+    draftErase: 'Cancella queste parole',
     draftDated: 'Saranno salvate con la data del {date}.',
     retry: 'Riprova il collegamento',
     speak: 'Parlare',
@@ -331,9 +331,9 @@ const COPY = {
 
 type LocalCopy = (typeof COPY)[keyof typeof COPY];
 
-function formatLinkedDate(dateKey: string, locale: string): string {
+function formatLinkedDate(dateKey: string, locale: string, monthStyle: 'short' | 'long' = 'short'): string {
   const [year, month, day] = dateKey.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(locale, { month: monthStyle, day: 'numeric', timeZone: 'UTC' }).format(
     new Date(Date.UTC(year, month - 1, day))
   );
 }
@@ -558,20 +558,11 @@ export default function LucidMorningScreen() {
             <Text accessibilityLiveRegion="polite" style={[styles.bannerHint, { color: palette.textSecondary }]} testID="lucid-morning-draft-restored">
               {[
                 copy.draftRestored,
-                earlierDate ? copy.draftDated.replace('{date}', formatLinkedDate(earlierDate, content.locale)) : null,
+                earlierDate ? copy.draftDated.replace('{date}', formatLinkedDate(earlierDate, content.locale, 'long')) : null,
               ].filter(Boolean).join(' ')}
             </Text>
             {/* The summary shows the note only once there is something to save. */}
             {!canSave && notes.trim() ? <Text style={[styles.bannerHint, { color: palette.text }]}>{notes.trim()}</Text> : null}
-            {restored && !saving && !retryLink ? (
-              <LucidButton
-                label={copy.draftErase}
-                variant="ghost"
-                icon="trash-outline"
-                onPress={() => edit({ recallText: '', notes: '' })}
-                testID="lucid-morning-draft-erase"
-              />
-            ) : null}
           </View>
         ) : null}
         {error ? <Text accessibilityRole="alert" style={[styles.bannerHint, { color: palette.danger }]}>{copy[error]}</Text> : null}
@@ -644,6 +635,16 @@ export default function LucidMorningScreen() {
               />
             ) : null}
           </>
+        ) : null}
+        {/* Last, away from the save button: one press erases. */}
+        {restored && !saving && !retryLink ? (
+          <LucidButton
+            label={copy.draftErase}
+            variant="ghost"
+            icon="trash-outline"
+            onPress={() => edit({ recallText: '', notes: '' })}
+            testID="lucid-morning-draft-erase"
+          />
         ) : null}
       </View>
     </LucidScreen>

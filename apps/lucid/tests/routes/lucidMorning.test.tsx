@@ -347,7 +347,7 @@ describe('Lucid morning review form', () => {
       await waitFor(() => expect(mockDraftValues.size).toBe(1));
       const view = render(<LucidMorningScreen />);
       const notice = await screen.findByTestId('lucid-morning-draft-restored');
-      expect(notice.textContent).toContain('saved for Aug 24');
+      expect(notice.textContent).toContain('saved for August 24.');
       return view;
     };
     const saved = async () => {
@@ -369,7 +369,7 @@ describe('Lucid morning review form', () => {
       render(<LucidMorningScreen />);
       await waitFor(() => expect(recall()).toBeTruthy());
       onMonday(() => type('monday dream'));
-      expect(screen.getByTestId('lucid-morning-draft-restored').textContent).toContain('saved for Aug 24');
+      expect(screen.getByTestId('lucid-morning-draft-restored').textContent).toContain('saved for August 24.');
       expect(await saved()).toMatchObject({ occurredAt: monday });
     });
 
@@ -389,7 +389,7 @@ describe('Lucid morning review form', () => {
       const view = await reopenAfter(() => type('monday dream'));
       type('monday dream, then thursday');
       expect(screen.queryByTestId('lucid-morning-draft-erase')).toBeNull();
-      expect(screen.getByTestId('lucid-morning-draft-restored').textContent).toContain('saved for Aug 24');
+      expect(screen.getByTestId('lucid-morning-draft-restored').textContent).toContain('saved for August 24.');
       type('monday dream');
       fireEvent.click(screen.getByTestId('lucid-morning-draft-erase'));
       expect(recall()).toHaveProperty('value', '');
