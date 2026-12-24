@@ -239,6 +239,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "@zoontek/react-native-navigation-bar": "2.0.2",
+    "base64-js": "1.5.1",
     "expo": "~59.0.5",
     "expo-app-intents": "~0.6.4",
     "expo-apple-authentication": "~59.0.0",
@@ -275,7 +276,6 @@
     "expo-task-manager": "~59.0.2",
     "expo-updates": "~59.0.1",
     "expo-web-browser": "~59.0.0",
-    "expo-widgets": "~59.0.4",
     "mdast-util-from-markdown": "2.1.0",
     "moti": "^0.30.0",
     "react": "19.3.0",
@@ -296,6 +296,7 @@
     "react-native-worklets": "0.14.1",
     "remend": "1.5.2",
     "tailwindcss": "^4.3.3",
+    "tiny-inflate": "1.0.3",
     "uniwind": "^1.14.1"
   },
   "devDependencies": {
@@ -474,17 +475,19 @@
       ]
     },
     "autolinking": {
-      "android": {
-        "exclude": [
-          "expo-widgets"
-        ]
-      },
       "ios": {
         "buildFromSource": [
           "expo-dev-launcher",
           "expo-dev-menu",
+          "EASClient",
+          "EXManifests",
+          "EXUpdatesInterface",
+          "ExpoFileSystem",
+          "ExpoFont",
           "ExpoImage",
-          "ExpoImageManipulator"
+          "ExpoImageManipulator",
+          "ExpoMediaSession",
+          "ExpoStructuredHeaders"
         ]
       }
     }

@@ -1,7 +1,6 @@
 import * as Notifications from 'expo-notifications';
-import * as TaskManager from 'expo-task-manager';
-import { Platform } from 'react-native';
 
+import { taskManager } from './backgroundTaskManager';
 import { DREAM_CAPTURE_BACKGROUND_TASK } from '@/apps/dreamer/core/notifications/dreamCapture';
 import { captureDreamFromNotificationResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
 
@@ -13,8 +12,8 @@ const CAPTURE_ATTEMPTS = 3;
  * evaluated (see `index.ts`). iOS wakes the app itself and delivers the reply
  * to the regular response listener instead.
  */
-if (Platform.OS === 'android') {
-  TaskManager.defineTask<Notifications.NotificationTaskPayload>(
+if (taskManager) {
+  taskManager.defineTask<Notifications.NotificationTaskPayload>(
     DREAM_CAPTURE_BACKGROUND_TASK,
     async ({ data }) => {
       if (!data || !('actionIdentifier' in data)) return;
@@ -37,7 +36,7 @@ let registered = false;
 
 /** Safe to call on every return to the app: a failed registration is retried. */
 export async function registerDreamCaptureBackgroundTask(): Promise<void> {
-  if (Platform.OS !== 'android' || registered) return;
+  if (!taskManager || registered) return;
   try {
     await Notifications.registerTaskAsync(DREAM_CAPTURE_BACKGROUND_TASK);
     registered = true;
