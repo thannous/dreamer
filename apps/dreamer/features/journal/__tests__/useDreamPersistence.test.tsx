@@ -1257,7 +1257,7 @@ describe('useDreamPersistence', () => {
 
       expect(mockCreateInSupabase).toHaveBeenCalledTimes(1);
       expect(mockCreateInSupabase).not.toHaveBeenCalledWith(expect.anything(), 'user-456');
-      expect(mockSetGuestDreamMigrationOwner).toHaveBeenNthCalledWith(1, { userId: 'user-123', dreamIds: [35] });
+      expect(mockSetGuestDreamMigrationOwner).toHaveBeenNthCalledWith(1, { userId: 'user-123', dreamIds: [35], sent: { 35: expect.any(String) } });
       expect(mockSetGuestDreamMigrationOwner).toHaveBeenLastCalledWith(null);
     });
 
@@ -1385,19 +1385,29 @@ describe('useDreamPersistence', () => {
       expect(mockGuestMigrationOwner.current).toBeNull();
     });
 
-    it.each([false, true])('ends the migration of a dream deleted since its lost creation (newer writing kept: %s)', async (hasRecovery: boolean) => {
-      const recovery = { userId: 'user-123', mutationId: 'm', receiptId: 'r', remoteId: 42, revisionId: 'r1' };
-      const owned = buildDream({ id: 36, transcript: 'deleted elsewhere', ...(hasRecovery ? { migrationRecovery: recovery } : {}) });
-      let stored = [owned];
-      mockGuestMigrationOwner.current = { userId: 'user-123', dreamIds: [36] };
+    it.each([
+      ['ends the migration of a dream deleted since its lost creation', 'as sent', []],
+      ['keeps what was written in the guest copy after it was sent', 'as sent, and a whole new scene', [36]],
+    ])('%s', async (_title: string, transcript: string, kept: number[]) => {
+      let stored = [buildDream({ id: 36, transcript: 'as sent' })];
       mockGetSavedDreams.mockImplementation(async () => ({ status: 'loaded', value: stored }));
       mockSaveDreams.mockImplementation(async (value) => { stored = value; });
-      mockCreateInSupabase.mockRejectedValue(Object.assign(new Error('gone'), { code: 'NOT_FOUND' }));
-      const { result } = renderHook(() => useDreamPersistence({ canUseRemoteSync: true }));
-      await waitFor(() => expect(result.current.loaded).toBe(true));
+      // The server created the dream, but its answer never arrived.
+      mockCreateInSupabase.mockRejectedValue(new Error('Response lost'));
+      const first = renderHook(() => useDreamPersistence({ canUseRemoteSync: true }));
+      await waitFor(() => expect(first.result.current.loaded).toBe(true));
       await flushEffects();
-      expect(stored).toHaveLength(hasRecovery ? 1 : 0);
-      expect(mockGuestMigrationOwner.current).toEqual(hasRecovery ? { userId: 'user-123', dreamIds: [36] } : null);
+      first.unmount();
+      expect(mockGuestMigrationOwner.current).toMatchObject({ userId: 'user-123', dreamIds: [36] });
+
+      stored = stored.map((dream) => ({ ...dream, transcript }));
+      mockCreateInSupabase.mockRejectedValue(Object.assign(new Error('Deleted since'), { code: 'NOT_FOUND' }));
+      const second = renderHook(() => useDreamPersistence({ canUseRemoteSync: true }));
+      await waitFor(() => expect(second.result.current.loaded).toBe(true));
+      await flushEffects();
+      expect(stored.map((dream) => dream.id)).toEqual(kept);
+      expect(mockGuestMigrationOwner.current?.dreamIds ?? []).toEqual(kept);
+      second.unmount();
     });
 
     it('honors a durable owner after restart and never gives its remaining guest data to B', async () => {
@@ -1543,7 +1553,7 @@ describe('useDreamPersistence', () => {
       expect(stored).toEqual([
         expect.objectContaining({ id: 42, transcript: 'newer local edit after logout' }),
       ]);
-      expect(mockGuestMigrationOwner.current).toEqual({ userId: 'user-123', dreamIds: [42] });
+      expect(mockGuestMigrationOwner.current).toMatchObject({ userId: 'user-123', dreamIds: [42] });
 
       mockUser.current = { id: 'user-456' };
       remoteSyncEnabled = true;
@@ -1552,7 +1562,7 @@ describe('useDreamPersistence', () => {
 
       expect(mockCreateInSupabase).toHaveBeenCalledTimes(1);
       expect(mockCreateInSupabase).not.toHaveBeenCalledWith(expect.anything(), 'user-456');
-      expect(mockGuestMigrationOwner.current).toEqual({ userId: 'user-123', dreamIds: [42] });
+      expect(mockGuestMigrationOwner.current).toMatchObject({ userId: 'user-123', dreamIds: [42] });
     });
 
     it('migrates unsynced local dreams to Supabase', async () => {

@@ -310,7 +310,9 @@ export async function getGuestDreamMigrationOwner(): Promise<GuestDreamMigration
         !owner.dreamIds.every((id: unknown) => typeof id === 'number' && Number.isFinite(id))) {
       throw new Error('Invalid guest migration attribution');
     }
-    return { userId: owner.userId, dreamIds: owner.dreamIds };
+    const sent = 'sent' in owner && owner.sent && typeof owner.sent === 'object'
+      ? { sent: owner.sent as Record<string, string> } : {};
+    return { userId: owner.userId, dreamIds: owner.dreamIds, ...sent };
   } catch {
     if (__DEV__) console.error('Failed to read guest dream migration owner');
     throw new Error('Failed to read guest dream migration owner');
