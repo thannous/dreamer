@@ -90,6 +90,17 @@ describe('useLucidMorningDraft', () => {
     expect(result.current.writtenAt).toBeNull();
   });
 
+  it('gives today to the same words typed again after erasing them', async () => {
+    mockLoad.mockResolvedValue(draft('forest', MONDAY));
+    const { result, type } = mount();
+    await act(async () => undefined);
+    type('');
+    type('forest');
+    expect(result.current).toMatchObject({ writtenAt: WEDNESDAY, restored: false });
+    act(() => { jest.advanceTimersByTime(500); });
+    expect(mockSave.mock.calls).toEqual([['guest', draft('forest')]]);
+  });
+
   it('keeps words typed before the stored draft was read', async () => {
     let finish: (value: unknown) => void = () => undefined;
     mockLoad.mockReturnValue(new Promise((resolve) => { finish = resolve; }));

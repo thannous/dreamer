@@ -16,8 +16,9 @@ type WordsChange = Partial<LucidMorningWords>;
 
 const NOTHING: DatedWords = { recallText: '', notes: '', writtenAt: null };
 
-const sameWords = (left: LucidMorningWords, right: LucidMorningWords) =>
-  left.recallText === right.recallText && left.notes === right.notes;
+/** The same words typed again on another morning are another dream. */
+const sameDraft = (left: DatedWords, right: DatedWords) =>
+  left.recallText === right.recallText && left.notes === right.notes && left.writtenAt === right.writtenAt;
 
 /** The date follows the dream: one typed under an older note, or in a field emptied first, is a new one. */
 function applyChange(current: DatedWords, change: WordsChange, now: number): DatedWords {
@@ -43,9 +44,9 @@ export function useLucidMorningDraft(params: {
 }) {
   const { userScope, enabled } = params;
   const [words, setWords] = useState<DatedWords>(NOTHING);
-  const [broughtBack, setBroughtBack] = useState<LucidMorningWords | null>(null);
+  const [broughtBack, setBroughtBack] = useState<DatedWords | null>(null);
   const latestRef = useRef(words);
-  const writtenRef = useRef<LucidMorningWords>(NOTHING);
+  const writtenRef = useRef<DatedWords>(NOTHING);
   const phaseRef = useRef<'loading' | 'ready' | 'closed'>('closed');
   const openedScopeRef = useRef<string | null>(null);
 
@@ -64,7 +65,7 @@ export function useLucidMorningDraft(params: {
     if (phaseRef.current === 'closed') return;
     // An empty field says nothing until the stored draft has been read.
     if (phaseRef.current === 'loading' && isEmptyLucidMorningDraft(next)) return;
-    if (sameWords(next, written)) return;
+    if (sameDraft(next, written)) return;
     writtenRef.current = next;
     void saveLucidMorningDraft(userScope, { ...next, writtenAt: next.writtenAt ?? Date.now() }).catch(() => {
       // Try again on the next change or when the app leaves the foreground.
@@ -108,5 +109,5 @@ export function useLucidMorningDraft(params: {
     await clearLucidMorningDraft(userScope).catch(() => undefined);
   }, [userScope]);
 
-  return { ...words, restored: broughtBack !== null && sameWords(broughtBack, words), edit, discard };
+  return { ...words, restored: broughtBack !== null && sameDraft(broughtBack, words), edit, discard };
 }
