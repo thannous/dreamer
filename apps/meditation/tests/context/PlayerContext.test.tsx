@@ -112,7 +112,7 @@ describe('PlayerContext world continuity', () => {
     expect(audio.createSessionPlayer).toHaveBeenCalledWith(
       expect.anything(),
       600,
-      300,
+      241,
       500,
       expect.objectContaining({
         title: 'Bringing the breath down',
@@ -120,7 +120,7 @@ describe('PlayerContext world continuity', () => {
         albumTitle: 'Constellation',
       })
     );
-    expect(audio.setVolume).toHaveBeenCalledWith(primaryPlayer, 0.2);
+    expect(audio.setVolume).toHaveBeenCalledWith(primaryPlayer, 0.24);
     expect(playbackListener).not.toBeNull();
 
     jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 580_000);
@@ -671,7 +671,7 @@ describe('PlayerContext world continuity', () => {
     expect(audio.createSessionPlayer).toHaveBeenCalledWith(
       expect.anything(),
       600,
-      300,
+      241,
       500,
       expect.objectContaining({
         title: 'Bringing the breath down',

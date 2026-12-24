@@ -61,6 +61,7 @@ export const Curve = {
   breath: Easing.inOut(Easing.sin),
   enter: Easing.out(Easing.cubic),
   exit: Easing.in(Easing.cubic),
+  linear: Easing.linear,
 } as const;
 
 /**

@@ -11,9 +11,9 @@ import { isGuidedSession } from '@/content/narration';
 import { decodeMix, initialMix, isSilentMix, isSoundMix } from '@/lib/soundMix';
 import { PlayerControls } from '@/components/player/PlayerControls';
 import { ProgressScrubber } from '@/components/player/ProgressScrubber';
-import { BackLink, Button, Chip, Text } from '@/components/ui';
+import { BackLink, Button, Chip, Fading, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds';
-import { isFreeTimer, SESSION_BY_ID } from '@/content/sessions';
+import { isFreeTimer, isStory, SESSION_BY_ID } from '@/content/sessions';
 import { Atmosphere, Themes } from '@/constants/theme';
 import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { resolveAccessibleWorld } from '@/constants/worlds';
@@ -22,10 +22,14 @@ import { TID } from '@/lib/testIDs';
 import { useLibrary } from '@/context/LibraryContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { usePlayerCommands, usePlayerState, usePlayerProgress } from '@/context/PlayerContext';
+import { usePlace } from '@/context/PlaceContext';
 import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
+import { useQuietControls } from '@/hooks/useQuietControls';
+import { useScreenReader } from '@/hooks/useScreenReader';
 import { availableFadeTimers, formatTime } from '@/lib/audio';
 import type { TranslationKey } from '@/lib/i18n';
+import type { MeditationSession } from '@/lib/types';
 import { isSessionIncludedInOwnedWorld } from '@/lib/worldJourneys';
 
 export default function PlayerScreen() {
@@ -63,6 +67,8 @@ export default function PlayerScreen() {
 
   const session = id ? SESSION_BY_ID[id] : undefined;
   const alreadyOpen = sameSession && !switchingWorld && !freshTimer;
+  const screenReader = useScreenReader();
+  const { quiet, wake } = useQuietControls(!!world.place && alreadyOpen && state.status === 'playing' && !editing && !screenReader);
   const startedSessionIdRef = useRef<string | null>(null);
 
   // Opening the screen starts the session; coming back to it from the mini
@@ -139,7 +145,6 @@ export default function PlayerScreen() {
     );
   }
 
-  const narrated = isGuidedSession(session.id);
   const playing = player.status === 'playing';
   const loading = player.status === 'loading';
 
@@ -182,9 +187,13 @@ export default function PlayerScreen() {
 
   return (
     <WorldScene world={world} artwork="trainer" video={session.categorySlug === 'sleep' ? 'sleep' : 'player'}
-      painting={guided ? getSessionArtwork(session.id, world.appearance) : undefined} paintingTestID="player.artwork" scrimStrength={1.18}>
-        <View testID={TID.Screen.Player} className="flex-1">
-          <View className="min-h-12 flex-row flex-wrap items-center justify-between gap-x-4 px-gutter py-2">
+      painting={guided ? getSessionArtwork(session.id, world.appearance) : undefined} paintingTestID="player.artwork"
+      shot="session" eyesClosed={quiet} scrimStrength={1.18}>
+        {world.place ? <MoonTravel /> : null}
+        {/* Any touch keeps the controls a little longer, without being taken from them. */}
+        <View testID={TID.Screen.Player} className="flex-1" onFocus={wake}
+          onStartShouldSetResponderCapture={() => { wake(); return false; }}>
+          <Fading away={quiet} className="min-h-12 flex-row flex-wrap items-center justify-between gap-x-4 px-gutter py-2">
             <BackLink
               testID={TID.Button.PlayerClose}
               label={t('player.minimize')}
@@ -199,14 +208,14 @@ export default function PlayerScreen() {
                 {t(guided ? 'session.hideGuide' : 'session.showGuide')}
               </Text>
             </Pressable>
-          </View>
+          </Fading>
           <ScrollView contentContainerClassName="grow justify-end px-gutter pb-4"
             showsVerticalScrollIndicator={false}>
             <View className={`w-full max-w-md grow justify-end self-center ${compact ? 'gap-1' : 'gap-3'}`}>
               <Beat rank={0} className={guided ? 'grow items-center justify-end gap-3 pt-2' : 'hidden'}>
-                {guided && !narrated ? <PracticeCue session={session} testID="player.cue" /> : null}
-                <NarrationControl sessionId={session.id} hidden={!guided} />
+                <Guidance session={session} place={world.place} shown={guided} quiet={quiet} />
               </Beat>
+              <Fading away={quiet} className={compact ? 'gap-1' : 'gap-3'}>
               <Text variant="chapter" className="text-center">{t(`session.${session.id}.title` as TranslationKey)}</Text>
               <PlayerPosition />
 
@@ -220,6 +229,7 @@ export default function PlayerScreen() {
               />
 
               <PlayerOptions onEdit={() => setEditing(true)} />
+              </Fading>
               {editing && sameSession ? (
                 <MixEditor appearance={world.appearance} initial={player.mix ?? initialMix(world.id, session.id)}
                   close={() => setEditing(false)}
@@ -230,9 +240,49 @@ export default function PlayerScreen() {
               ) : null}
             </View>
           </ScrollView>
+          {quiet ? (
+            <Pressable testID={TID.Button.RevealControls} accessibilityRole="button"
+              accessibilityLabel={t('player.reveal')} className="absolute inset-0" onPress={wake} />
+          ) : null}
         </View>
     </WorldScene>
   );
+}
+
+/** The practice's own time, told by the moon instead of a bar. */
+function MoonTravel() {
+  const { positionSec } = usePlayerProgress();
+  const { durationSec } = usePlayerState();
+  const { moveMoon } = usePlace();
+  const ratio = durationSec > 0 ? positionSec / durationSec : 0;
+  useEffect(() => moveMoon(ratio), [moveMoon, ratio]);
+  return null;
+}
+
+/** Three sentences to arrive, then the practice speaks. Told by its clock, so a pause waits for them. */
+const ARRIVAL_ENDS_SEC = [5.5, 11, 17] as const;
+
+function Guidance({ session, place, shown, quiet }: {
+  session: MeditationSession;
+  place?: 'lake';
+  shown: boolean;
+  quiet: boolean;
+}) {
+  const { t } = useTranslation();
+  const { positionSec } = usePlayerProgress();
+  const step = ARRIVAL_ENDS_SEC.findIndex((end) => positionSec < end);
+  const arriving = !!place && !isStory(session.id) && step >= 0;
+  const arrival = arriving ? (
+    <Beat key={step} rank={0}>
+      <Text testID="player.arrival" variant="quote" tone="default" className="text-center">
+        {t(`place.${place}.arrive.${(step + 1) as 1 | 2 | 3}`)}
+      </Text>
+    </Beat>
+  ) : undefined;
+  if (isGuidedSession(session.id)) {
+    return <NarrationControl sessionId={session.id} hidden={!shown} quiet={quiet} arrival={arrival} />;
+  }
+  return shown ? arrival ?? <PracticeCue session={session} testID="player.cue" /> : null;
 }
 
 /** Only these small surfaces subscribe to the half-second position updates. */

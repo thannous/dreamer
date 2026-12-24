@@ -45,6 +45,8 @@ export type MeditationWorld = {
   /** Free worlds open directly; purchase worlds are unlocked once, forever. */
   access: 'free' | 'purchase';
   appearance: 'dark' | 'light';
+  /** A painting one can enter: it stays on screen from the home to the end of a practice. */
+  place?: 'lake';
   nameKey: `world.${WorldId}.name`;
   descriptionKey: `world.${WorldId}.description`;
   personality: WorldPersonality;
@@ -115,6 +117,7 @@ export const WORLD_BY_ID = {
   constellation: {
     ...worldIdentity('constellation'),
     appearance: 'dark',
+    place: 'lake',
     personality: {
       role: 'dream-entry',
       primaryCategory: 'dream-prep',

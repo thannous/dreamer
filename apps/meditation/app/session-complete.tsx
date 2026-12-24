@@ -58,6 +58,8 @@ export default function SessionCompleteScreen() {
       hero
       back={false}
       world={world}
+      shot="return"
+      moon={1}
       painting={world.artwork.completion as ImageProps['source']}
       title={t(credited ? 'complete.title' : 'complete.partial')}
       testID={TID.Screen.SessionComplete}
@@ -88,6 +90,7 @@ export default function SessionCompleteScreen() {
           {duration} · {t(world.nameKey)}
         </Text>
       ) : null}
+      {world.place ? <Text variant="body" className="mt-2 text-center">{t(`place.${world.place}.return`)}</Text> : null}
       {session && !credited ? (
         <Text variant="bodySm" className="text-center">{t('complete.uncredited')}</Text>
       ) : null}

@@ -24,6 +24,7 @@ import {
   type VideoBackgroundName,
 } from '@/components/atmosphere/VideoBackground';
 import { ImmersiveScene } from '@/components/immersive';
+import { Place, type PlaceShot } from '@/components/place';
 import { PAINTING_FOCUS, PaintingFoot, PaintingShade, PaintingWash, UNDER_WASH } from '@/components/page/PaintingEdge';
 import { BreathAmplitude, Curve, Duration } from '@/constants/motion';
 import { Atmosphere, NightTheme, Themes } from '@/constants/theme';
@@ -96,6 +97,10 @@ export type WorldSceneProps = React.PropsWithChildren<{
   /** The session's own painting over solid paper, opening the scene from the top. */
   painting?: ImageProps['source'];
   paintingTestID?: string;
+  /** In a world one can enter, stands there instead of showing any other image. */
+  shot?: PlaceShot;
+  /** Nothing is left to look at: the place slows down and the status bar goes. */
+  eyesClosed?: boolean;
   /** Pause ambient breathing when a foreground trainer owns the rhythm. */
   breathMotion?: boolean;
   /** Opts a route into the experimental Skia atmosphere. */
@@ -119,6 +124,8 @@ export function WorldScene({
   scrimStrength = 1,
   painting,
   paintingTestID,
+  shot,
+  eyesClosed = false,
   breathMotion = true,
   immersive = false,
   edges = ['top', 'bottom'],
@@ -167,6 +174,18 @@ export function WorldScene({
       )
     );
   }, [ambientMotionPaused, reveal, world.id]);
+
+  if (world.place && shot) {
+    return (
+      <View className="flex-1 overflow-hidden" style={{ backgroundColor: world.atmosphere.scrimColor }} testID={testID}>
+        {isFocused ? <StatusBar style="light" hidden={eyesClosed} animated /> : null}
+        <Place world={world} shot={shot} eyesClosed={eyesClosed} />
+        <ThemeScope mode={world.appearance}>
+          <SafeAreaView edges={edges} className={className ?? 'flex-1'} style={{ zIndex: 1 }}>{children}</SafeAreaView>
+        </ThemeScope>
+      </View>
+    );
+  }
 
   // A painting sits on solid paper: a video under it would only drain the battery.
   const playsVideo = video && !painting && !ambientMotionPaused;

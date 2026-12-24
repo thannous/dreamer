@@ -532,4 +532,11 @@ export const en = {
   "sound.lullaby": "Lullaby",
   "sound.temple": "Singing bowls",
   "sound.tidepool": "Water drops",
+  "sound.lake-shore": "Lake shore",
+  "sound.lake-night": "Lake at night",
+  "place.lake.name": "By the lake",
+  "place.lake.arrive.1": "Here you are, by the lake.",
+  "place.lake.arrive.2": "The air is cool.\nThe water barely moves.",
+  "place.lake.arrive.3": "Close your eyes whenever you like.\nThe lake stays.",
+  "place.lake.return": "Open your eyes gently.\nThe lake has not moved.",
 } as const;

@@ -226,6 +226,8 @@ export default function HomeTab() {
   const worldAccessUnknown = world.access === 'purchase' && activeWorldAccess === 'unknown';
   // A world still behind its door shows itself; an open one shows today's practice.
   const practising = !worldLocked && !worldAccessUnknown;
+  // In a world one can enter, the place opens the home and the practice waits in it.
+  const place = practising ? world.place : undefined;
   const worldOffer = offerForWorld(activeWorldId);
 
   const handleRetryWorldAccess = useCallback(async () => {
@@ -270,10 +272,14 @@ export default function HomeTab() {
       world={world}
       painting={practising ? getSessionArtwork(activeSession.id, world.appearance) : undefined}
       paintingTestID="home.journey.ritual-artwork"
-      overline={practising ? ritualMeta(activeSession, t) : t(`world.${activeWorldId}.role` as TranslationKey)}
-      overlineTestID="home.journey.ritual-overline"
-      title={practising ? t(`session.${activeSession.id}.title` as TranslationKey) : worldName}
-      titleTestID="home.journey.ritual-title"
+      shot={place ? 'home' : undefined}
+      moon={activeProgress ? Math.min(activeProgress.positionSec / activeSession.durationSec, 1) : 0}
+      overline={place ? worldName
+        : practising ? ritualMeta(activeSession, t) : t(`world.${activeWorldId}.role` as TranslationKey)}
+      overlineTestID={place ? 'home.place.world' : 'home.journey.ritual-overline'}
+      title={place ? t(`place.${place}.name`)
+        : practising ? t(`session.${activeSession.id}.title` as TranslationKey) : worldName}
+      titleTestID={place ? 'home.place.name' : 'home.journey.ritual-title'}
       testID={TID.Screen.Home}
       bottomInset={tabBarInset}
       contentClassName="gap-6"
@@ -355,6 +361,7 @@ export default function HomeTab() {
         ) : (
           <DailyRitualShelf
             session={activeSession}
+            named={!!place}
             sessionProgress={activeProgress}
             onDetails={() => router.push(`/session/${activeSession.id}?worldId=${activeWorldId}`)}
             isSessionIncluded={(sessionId) =>

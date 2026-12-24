@@ -2,9 +2,16 @@ import { openNativeLink } from '../native-links';
 import { tapWhenStill } from '../native-settle';
 import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
-import { expect } from 'e2e';
+import { expect, type Screen } from 'e2e';
 import { meditationJourney } from '../journeys';
 import { setTimeout as elapse } from 'node:timers/promises';
+
+// By the lake the controls leave after five quiet seconds, and a hidden control is
+// not in the native tree. As a listener would, touch the screen when they are gone.
+async function showControls(screen: Screen) {
+  const reveal = screen.getByTestId('btn.player.reveal');
+  if (await reveal.count()) await reveal.tap();
+}
 
 test('Meditation release persists saving and removing a favourite across restarts', { tags: ['library', 'persistence'] }, async ({ app, screen, platform, device }) => {
   await app.open();
@@ -45,6 +52,7 @@ test('Meditation release keeps playback across background and records one sessio
     const [minutes, remainder] = (text ?? '').split(':').map(Number);
     return minutes * 60 + remainder;
   };
+  await showControls(screen);
   const before = seconds(await position.textContent());
   const started = performance.now();
   await device.home();
@@ -170,6 +178,7 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   const position = screen.getByTestId('text.player.position', { visible: true });
   await expect(position).not.toHaveText('0:00');
   const toggle = screen.getByTestId('btn.player.toggle', { visible: true });
+  await showControls(screen);
   if (platform === 'android') await tapWhenStill(toggle);
   else await toggle.tap();
   await expect(screen.getByRole('button', /^(Play|Lecture)$/, { visible: true })).toBeVisible();
@@ -192,14 +201,17 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await expect.poll(elapsed).toBeLessThan(paused + 30);
   await app.screenshot('release-audio-resumed');
   if (measureAndroidMemory) {
+    await showControls(screen);
     const before = await elapsed();
     const duration = await recordAndroidMemory(device, 'meditation');
     await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
     // Resuming a paused track would still show Pause. Check that the time
     // spent on the Android home screen also counted as playback.
+    await showControls(screen);
     const after = await elapsed();
     expect(after - before).toBeGreaterThanOrEqual(Math.floor(duration) - 2);
     await app.screenshot('release-player-after-background');
+    await showControls(screen);
     await screen.getByTestId('btn.player.close', { visible: true }).tap();
     await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
     // Let the artwork fade in and verify the mini-player still advances.

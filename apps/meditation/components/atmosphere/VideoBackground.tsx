@@ -33,9 +33,12 @@ export function useBackgroundMotion() {
     return () => subscription?.remove();
   }, []);
 
+  const allowed = loaded && videoBackgrounds && !reducedMotion;
   return {
     isFocused,
-    enabled: loaded && videoBackgrounds && isFocused && appState === 'active' && !reducedMotion,
+    /** The listener accepts moving backgrounds; a covered screen still keeps its last image. */
+    allowed,
+    enabled: allowed && isFocused && appState === 'active',
   };
 }
 

@@ -7,6 +7,7 @@ import JourneyScreen from '@/app/journey';
 import HomeTab, { WORLD_INDEX_TOGGLE_TEST_ID } from '@/app/(drawer)/(tabs)/index';
 import { ACTIVE_JOURNEY_CTA_TEST_ID } from '@/components/journey/WorldJourneyPicker';
 import { getSessionArtwork } from '@/constants/catalogArtwork';
+import { WORLD_BY_ID } from '@/constants/worlds';
 import { LibraryProvider } from '@/context/LibraryContext';
 import { OnboardingProvider } from '@/context/OnboardingContext';
 import { WorldProvider } from '@/context/WorldContext';
@@ -131,9 +132,9 @@ function renderHome({ openWorldIndex = true }: { openWorldIndex?: boolean } = {}
   return view;
 }
 
-/** The painting that opens the home: the practice it offers, not a decor. */
-const homePainting = (view: ReturnType<typeof renderHome>) =>
-  view.root.findAllByProps({ testID: 'home.journey.ritual-artwork.image' })[0].props.source;
+/** The painting that opens the home: the practice it offers, or the place one enters. */
+const homePainting = (view: ReturnType<typeof renderHome>, testID = 'home.journey.ritual-artwork.image') =>
+  view.root.findAllByProps({ testID })[0]?.props.source;
 
 describe('immersive home journey', () => {
   it('keeps a personal suggestion outside the three editorial steps without duplicating a chapter', async () => {
@@ -263,7 +264,11 @@ describe('immersive home journey', () => {
 
     expect(screen.getByTestId(TID.Screen.Home)).toBeTruthy();
     expect(screen.getByTestId('home.journey.ritual')).toBeTruthy();
-    expect(homePainting(view)).toBe(getSessionArtwork('sleep-descent', 'dark'));
+    // Constellation is a place: it fills the home, and no session painting covers it.
+    expect(homePainting(view, 'place.painting')).toBe(WORLD_BY_ID.constellation.artwork.journey);
+    expect(homePainting(view)).toBeUndefined();
+    expect(screen.getByTestId('home.place.name')).toHaveTextContent('By the lake');
+    expect(screen.getByTestId('home.journey.ritual-title')).toHaveTextContent('Bringing the breath down');
 
     const primaryAction = screen.getByRole('button', { name: /^Begin[.]/i });
     expect(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID)).toBe(primaryAction);
@@ -331,7 +336,7 @@ describe('immersive home journey', () => {
 
     const forest = await screen.findByRole('radio', { name: 'Inner forest' });
     expect(screen.getByTestId('home.journey.upcoming.dream-threshold')).toBeTruthy();
-    expect(homePainting(view)).toBe(getSessionArtwork('sleep-descent', 'dark'));
+    expect(homePainting(view, 'place.painting')).toBe(WORLD_BY_ID.constellation.artwork.journey);
 
     fireEvent.press(forest);
 
@@ -340,6 +345,8 @@ describe('immersive home journey', () => {
     );
     expect(screen.queryByTestId('home.journey.upcoming.dream-threshold')).toBeNull();
     expect(homePainting(view)).toBe(getSessionArtwork('anxiety-ground', 'dark'));
+    expect(homePainting(view, 'place.painting')).toBeUndefined();
+    expect(screen.queryByTestId('home.place.name')).toBeNull();
     expect(screen.getByTestId('home.journey.upcoming-artwork.anxiety-wave', { includeHiddenElements: true })).toBeTruthy();
 
     fireEvent.press(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID));

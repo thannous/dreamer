@@ -17,6 +17,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Place, type PlaceShot } from '@/components/place';
 import { GrainOverlay } from '@/components/atmosphere/GrainOverlay';
 import { BackLink, IconSymbol, Ornament, Text } from '@/components/ui';
 import { Curve, Duration } from '@/constants/motion';
@@ -50,6 +51,10 @@ export type PaintedPageProps<Item = never> = {
   paintingTestID?: string;
   /** Override the crop when the focal point sits high in a shallow header. */
   paintingPosition?: ImageProps['contentPosition'];
+  /** In a world one can enter: no painting on paper, the page is written over the place. */
+  shot?: PlaceShot;
+  /** How far the practice is, for the place's moon. */
+  moon?: number;
   /** One subject carries the page: a tall painting with the title beside it. */
   hero?: boolean;
   title: string;
@@ -92,7 +97,7 @@ export type PaintedPageProps<Item = never> = {
  * paper a hero reads its title first and shows its painting as a watercolour.
  */
 export function PaintedPage<Item = never>({
-  world, painting = world.artwork.journey as ImageProps['source'], paintingTestID = 'page.painting', hero = false, title,
+  world, shot, moon = 0, painting = world.artwork.journey as ImageProps['source'], paintingTestID = 'page.painting', hero = false, title,
   paintingPosition, titleLabel, titleTestID, overline, overlineTestID, subtitle, back, action, footer, bottomInset,
   contentClassName = '', testID, list, scrollProps, children,
 }: PaintedPageProps<Item>) {
@@ -102,6 +107,7 @@ export function PaintedPage<Item = never>({
   const focused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const paper = Themes[world.appearance].background;
+  const inPlace = !!shot && !!world.place;
   const plate = hero && world.appearance === 'light';
   const controlsEnd = insets.top + CONTROLS.gap + CONTROLS.height;
   const largeText = fontScale >= 1.3;
@@ -131,11 +137,16 @@ export function PaintedPage<Item = never>({
       ],
     };
   }, [paintingHeight, reducedMotion]);
+  // Going down the page is turning one's eyes from the lake: it dims, it does not leave.
+  const veil = useAnimatedStyle(() => ({
+    opacity: 0.88 * Math.max(0, Math.min(1, scrollY.get() / (height * 0.42))),
+  }));
   // The status icons need a little ink over paint and solid paper over scrolling text.
   const strip = useAnimatedStyle(() => ({
-    opacity: plate ? 1
+    opacity: inPlace ? Math.max(0, Math.min(1, scrollY.get() / 120)) * 0.9
+      : plate ? 1
       : 1 - 0.5 * Math.max(0, Math.min(1, (paintingHeight - scrollY.get() - insets.top) / 48)),
-  }), [insets.top, paintingHeight, plate]);
+  }));
 
   // Keep the canopy and rooftops in the strip. The two lake scenes open lower,
   // so their moon and sun stay out of the wordmark.
@@ -143,7 +154,10 @@ export function PaintedPage<Item = never>({
     && world.id !== 'constellation' && world.id !== 'dawn';
   const focus = (hero && !plate) || highLandscape ? PAINTING_FOCUS.tall : PAINTING_FOCUS.short;
 
-  const picture = (
+  // Words begin on the water, just under the far shore; higher when they need the room.
+  const shoreline = height * (height < 700 || largeText ? 0.3 : 0.47);
+
+  const picture = inPlace ? null : (
     <View testID={paintingTestID} pointerEvents="none" accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[{ height: paintingHeight, overflow: 'hidden' },
@@ -165,7 +179,7 @@ export function PaintedPage<Item = never>({
 
   const heading = (
     <View className="items-center px-gutter" style={{
-      paddingTop: hero && !plate ? Math.max(8, paintingHeight - controlsEnd - HERO_OVERLAP) : 8,
+      paddingTop: inPlace ? Math.max(8, shoreline - controlsEnd) : hero && !plate ? Math.max(8, paintingHeight - controlsEnd - HERO_OVERLAP) : 8,
     }}>
       {overline ? (
         <Text variant="overline" className="text-center" style={TitleOverline} testID={overlineTestID}>
@@ -216,8 +230,14 @@ export function PaintedPage<Item = never>({
   return (
     <View style={{ flex: 1, backgroundColor: paper }}>
       {focused ? <StatusBar style={world.appearance === 'dark' ? 'light' : 'dark'} /> : null}
+      {inPlace ? (
+        <>
+          <Place world={world} shot={shot} moon={moon} />
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: paper }, veil]} />
+        </>
+      ) : null}
       <ThemeScope mode={world.appearance}>
-        <GrainOverlay />
+        {inPlace ? null : <GrainOverlay />}
         {list ? (
           <Animated.FlatList {...scroller} data={list.data} keyExtractor={list.keyExtractor}
             renderItem={(info: { item: Item }) => <Column>{list.renderItem(info)}</Column>}
@@ -228,7 +248,7 @@ export function PaintedPage<Item = never>({
         )}
         {footer ? (
           <View className="w-full self-center px-gutter pt-3"
-            style={{ maxWidth: MEASURE, paddingBottom: Math.max(insets.bottom, 12), backgroundColor: paper }}>
+            style={{ maxWidth: MEASURE, paddingBottom: Math.max(insets.bottom, 12), backgroundColor: inPlace ? undefined : paper }}>
             {footer}
           </View>
         ) : null}

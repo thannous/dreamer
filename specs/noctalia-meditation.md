@@ -67,9 +67,23 @@ Une seule étape compte par date locale, tous programmes confondus. Un jour
 sans pratique laisse la progression intacte. L’effacement des données locales
 supprime aussi les inscriptions et leurs dates de pratique.
 
+### Entrer dans le lieu
+
+Un univers est l’endroit où la personne se projette pour méditer. Constellation
+est le premier construit ainsi : le [lac](../apps/meditation/components/place/Place.tsx)
+remplit l’écran de l’accueil à la fin de la séance. L’eau, la brume et les
+étoiles suivent le souffle, le paysage répond à l’inclinaison du téléphone et la
+lune traverse le ciel pendant la pratique. Le [son](../apps/meditation/scripts/place/compose_lake_sound.py)
+est en stéréo et ne change pas d’une séance à l’autre. L’image propre à une
+séance reste dans les listes et sur sa page.
+
+Pendant l’écoute, les commandes s’effacent après cinq secondes et reviennent au
+toucher. Elles restent affichées en pause et avec un lecteur d’écran. Le tableau
+est immobile si les animations sont réduites ou les fonds animés désactivés.
+
 ### Composer une ambiance
 
-Les six univers s’appuient sur [15 ambiances en boucle](../apps/meditation/content/worldSounds.ts)
+Les six univers s’appuient sur [17 ambiances en boucle](../apps/meditation/content/worldSounds.ts)
 intégrées à l’application. On peut combiner deux sons et régler leur volume
 séparément. Le minuteur libre permet de choisir une durée de **1 à 60 minutes**,
 y compris en silence. Pour une durée de 10 minutes ou plus, les niveaux

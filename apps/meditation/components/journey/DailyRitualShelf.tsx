@@ -16,6 +16,8 @@ import { RESUME_MAX_RATIO, RESUME_MIN_RATIO } from '@/lib/types';
 type Props = {
   session: MeditationSession;
   sessionProgress?: SessionProgress;
+  /** The page is titled by its place: the practice then has to be named here. */
+  named?: boolean;
   onDetails?: () => void;
   isSessionIncluded?: (sessionId: SessionId) => boolean;
   accessGate: Gate;
@@ -51,6 +53,7 @@ export function ritualMeta(
 export function DailyRitualShelf({
   session,
   sessionProgress,
+  named = false,
   onDetails,
   isSessionIncluded,
   accessGate,
@@ -99,6 +102,12 @@ export function DailyRitualShelf({
   return (
     <View testID="home.journey.ritual" className="w-full max-w-md self-center">
       <View className="items-center gap-2">
+        {named ? (
+          <>
+            <Text variant="h3" className="text-center" testID="home.journey.ritual-title">{title}</Text>
+            <Text variant="bodySm" className="text-center" testID="home.journey.ritual-overline">{meta}</Text>
+          </>
+        ) : null}
         <PracticeCue session={session} testID="home.journey.cue" />
         {canResume && sessionProgress ? (
           <Text variant="bodySm" className="text-center">

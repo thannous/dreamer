@@ -6,6 +6,7 @@ export const SOUND_IDS = [
   'rain', 'ocean', 'brown-noise',
   'aurora', 'embers', 'stream', 'pines', 'meadow', 'canopy',
   'glass', 'mist', 'drift', 'lullaby', 'temple', 'tidepool',
+  'lake-shore', 'lake-night',
 ] as const;
 export type WorldSoundAssetId = (typeof SOUND_IDS)[number];
 export type SoundMix = {
@@ -33,6 +34,8 @@ export type WorldSoundProfile = {
 export const WORLD_SOUND_TRACK_DURATION_SEC = 300;
 
 export function worldSoundDuration(id: WorldSoundAssetId) {
+  if (id === 'lake-shore') return 241;
+  if (id === 'lake-night') return 173;
   return id === 'rain' || id === 'ocean' || id === 'brown-noise' ? WORLD_SOUND_TRACK_DURATION_SEC : 90;
 }
 
@@ -52,6 +55,8 @@ const SOUND_SOURCE_BY_ID: Record<WorldSoundAssetId, AudioSource> = {
   rain: require('@/assets/audio/ambience/rain.m4a'),
   ocean: require('@/assets/audio/ambience/ocean.m4a'),
   'brown-noise': require('@/assets/audio/ambience/brown-noise.m4a'),
+  'lake-shore': require('@/assets/audio/ambience/lake-shore.m4a'),
+  'lake-night': require('@/assets/audio/ambience/lake-night.m4a'),
 };
 
 const FIRST_BREATH = require('@/assets/audio/ui/first-breath.m4a');
@@ -74,8 +79,9 @@ const layer = (
  */
 export const WORLD_SOUND_BY_ID: Record<WorldId, WorldSoundProfile> = {
   constellation: {
-    primary: layer('brown-noise', 0.2),
-    secondary: layer('aurora', 0.17),
+    // What the painting shows is what one hears: water at the feet, pines, the cabin.
+    primary: layer('lake-shore', 0.24),
+    secondary: layer('lake-night', 0.15),
     cue: FIRST_BREATH,
     cueVolume: 0.22,
   },
@@ -133,7 +139,8 @@ export function resolveSoundProfile(worldId: WorldId, mix?: SoundMix, sessionId?
       secondary: mix.secondary ? layer(mix.secondary, mix.secondaryLevel * 0.3) : null,
     };
   }
-  const overlay = sessionId ? OVERLAY[sessionId] : undefined;
+  // A place keeps its own sound: nobody changes lakes between two sessions.
+  const overlay = sessionId && worldId !== 'constellation' ? OVERLAY[sessionId] : undefined;
   if (!overlay || overlay === profile.primary.assetId) return profile;
   return { ...profile, secondary: layer(overlay, 0.14) };
 }

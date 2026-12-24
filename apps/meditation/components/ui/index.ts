@@ -5,6 +5,7 @@ export { Button, type ButtonSize, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
 export { Eyebrow } from './Eyebrow';
+export { Fading } from './Fading';
 export { GlassCard } from './GlassCard';
 export { Ornament } from './Ornament';
 export { RoundButton, RoundFace } from './RoundButton';

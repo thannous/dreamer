@@ -563,4 +563,11 @@ export const it: Record<keyof typeof en, string> = {
   "sound.lullaby": "Ninna nanna",
   "sound.temple": "Campane tibetane",
   "sound.tidepool": "Gocce d’acqua",
+  "sound.lake-shore": "Riva del lago",
+  "sound.lake-night": "Lago di notte",
+  "place.lake.name": "In riva al lago",
+  "place.lake.arrive.1": "Eccoti in riva al lago.",
+  "place.lake.arrive.2": "L’aria è fresca.\nL’acqua si muove appena.",
+  "place.lake.arrive.3": "Chiudi gli occhi quando vuoi.\nIl lago resta lì.",
+  "place.lake.return": "Riapri gli occhi con calma.\nIl lago non si è mosso.",
 };

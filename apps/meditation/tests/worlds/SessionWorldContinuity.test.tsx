@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
 import { act, fireEvent, render, screen } from '@testing-library/react-native-legacy';
 import React from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import SessionDetail from '@/app/session/[id]';
 import PlayerScreen from '@/app/player/[id]';
@@ -19,6 +20,8 @@ const mockToggleFavorite = jest.fn();
 const mockPlayerOpen = jest.fn();
 const mockPlayerToggle = jest.fn();
 let mockWorldId: WorldId = 'constellation';
+let mockOpenWorldId: WorldId = 'constellation';
+let mockScreenReader = false;
 let mockPlayerStatus: 'idle' | 'paused' | 'playing' | 'unavailable' = 'paused';
 let mockRouteSessionId = 'sleep-descent';
 let mockOpenSession = false;
@@ -64,8 +67,9 @@ jest.mock('@/context/WorldPurchaseContext', () => ({
 }));
 
 jest.mock('@/components/worlds/WorldScene', () => ({
-  WorldScene: ({ world, artwork, painting, children }: React.PropsWithChildren<{
+  WorldScene: ({ world, artwork, painting, shot, children }: React.PropsWithChildren<{
     painting?: unknown;
+    shot?: string;
     world: MeditationWorld;
     artwork: 'journey' | 'trainer' | 'completion';
   }>) => {
@@ -79,6 +83,7 @@ jest.mock('@/components/worlds/WorldScene', () => ({
         worldId: world.id,
         artwork,
         painting,
+        shot,
       },
       children
     );
@@ -186,8 +191,15 @@ jest.mock('@/components/ui', () => {
     </Pressable>
   );
   const IconSymbol = ({ name }: { name: string }) => <RNText>{name}</RNText>;
-  return { BackLink, Button, Card: UI, Chip, IconSymbol, RoundButton: Pressable, Text };
+  const Fading = ({ away, children }: React.PropsWithChildren<{ away: boolean }>) => (
+    <View aria-hidden={away} accessibilityElementsHidden={away}>{children}</View>
+  );
+  return { BackLink, Button, Card: UI, Chip, Fading, IconSymbol, RoundButton: Pressable, Text };
 });
+
+jest.mock('@/components/studio/MixEditor', () => ({ MixEditor: () => null }));
+
+jest.mock('@/hooks/useScreenReader', () => ({ useScreenReader: () => mockScreenReader }));
 
 jest.mock('@/hooks/usePressMotion', () => ({
   usePressMotion: () => ({
@@ -292,7 +304,7 @@ jest.mock('@/context/SubscriptionContext', () => ({
 jest.mock('@/context/PlayerContext', () => {
   const usePlayer = () => ({
     session: mockOpenSession ? { id: mockRouteSessionId } : null,
-    worldId: mockOpenSession ? 'constellation' : null,
+    worldId: mockOpenSession ? mockOpenWorldId : null,
     status: mockPlayerStatus,
     positionSec: mockPosition,
     durationSec: mockDuration,
@@ -408,19 +420,100 @@ describe('world continuity from journey into practice', () => {
     expect(screen.queryByTestId('btn.player.timer')).toBeNull();
   });
 
-  it('keeps pause directly available after the former silence delay', () => {
-    jest.useFakeTimers();
-    try {
+  describe('controls during a practice', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      mockOpenSession = true;
       mockPlayerStatus = 'playing';
+    });
+    afterEach(() => {
+      mockOpenWorldId = 'constellation';
+      mockScreenReader = false;
+      jest.useRealTimers();
+    });
+    const wait = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
+    const reveal = () => screen.queryByTestId(TID.Button.RevealControls);
+
+    it('keeps pause directly available in a world that is not a place', () => {
+      mockOpenWorldId = 'dawn';
       render(<PlayerScreen />);
-      act(() => jest.advanceTimersByTime(7000));
-      expect(screen.queryByTestId(TID.Button.RevealControls)).toBeNull();
+      wait(60_000);
+      expect(reveal()).toBeNull();
       fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
       expect(mockPlayerToggle).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId(TID.Button.PlayerClose)).toBeTruthy();
-    } finally {
-      jest.useRealTimers();
-    }
+    });
+
+    it('leaves only the lake after five seconds, and any touch brings the controls back', () => {
+      render(<PlayerScreen />);
+      wait(4900);
+      expect(reveal()).toBeNull();
+      wait(200);
+      expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+      fireEvent.press(screen.getByRole('button', { name: 'Show controls' }));
+      expect(reveal()).toBeNull();
+      fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+      expect(mockPlayerToggle).toHaveBeenCalledTimes(1);
+      wait(5100);
+      expect(reveal()).toBeTruthy();
+    });
+
+    it('shows them again to someone who unlocks the phone', () => {
+      const subscribe = jest.mocked(AppState.addEventListener);
+      subscribe.mockClear();
+      render(<PlayerScreen />);
+      wait(5100);
+      expect(reveal()).toBeTruthy();
+      act(() => subscribe.mock.calls.forEach(([, listener]) => (listener as (state: AppStateStatus) => void)('active')));
+      expect(reveal()).toBeNull();
+    });
+
+    it('starts the wait again at each touch', () => {
+      render(<PlayerScreen />);
+      wait(4000);
+      fireEvent(screen.getByTestId(TID.Screen.Player), 'startShouldSetResponderCapture');
+      wait(4000);
+      expect(reveal()).toBeNull();
+      wait(1100);
+      expect(reveal()).toBeTruthy();
+    });
+
+    it('never hides them while paused, while the mix is open or with a screen reader', () => {
+      const { rerender, unmount } = render(<PlayerScreen />);
+      wait(5100);
+      mockPlayerStatus = 'paused';
+      rerender(<PlayerScreen />);
+      expect(reveal()).toBeNull();
+      wait(60_000);
+      expect(reveal()).toBeNull();
+      mockPlayerStatus = 'playing';
+      rerender(<PlayerScreen />);
+      fireEvent.press(screen.getByTestId('btn.player.mix'));
+      wait(60_000);
+      expect(reveal()).toBeNull();
+      unmount();
+      mockScreenReader = true;
+      render(<PlayerScreen />);
+      wait(60_000);
+      expect(reveal()).toBeNull();
+    });
+  });
+
+  it('settles the listener by the lake before the practice, once and only at its start', () => {
+    mockOpenSession = true;
+    const { rerender } = render(<PlayerScreen />);
+    const arrival = () => screen.queryByTestId('player.arrival');
+    expect(arrival()).toHaveTextContent('place.lake.arrive.1');
+    mockPosition = 6;
+    rerender(<PlayerScreen />);
+    expect(arrival()).toHaveTextContent('place.lake.arrive.2');
+    mockPosition = 12;
+    rerender(<PlayerScreen />);
+    expect(arrival()).toHaveTextContent('place.lake.arrive.3');
+    mockPosition = 17;
+    rerender(<PlayerScreen />);
+    expect(arrival()).toBeNull();
+    expect(screen.getByTestId('narration.text')).toBeTruthy();
   });
 
   it.each<WorldId>(['constellation', 'forest', 'dawn'])(
@@ -440,7 +533,7 @@ describe('world continuity from journey into practice', () => {
     }
   );
 
-  it('opens the player from the same world, on the same painting', () => {
+  it('opens the player inside the same world', () => {
     mockWorldId = 'constellation';
     render(<SessionDetail />);
 
@@ -451,7 +544,7 @@ describe('world continuity from journey into practice', () => {
     const scene = screen.getByTestId('world-scene');
     expect(scene.props.worldId).toBe('constellation');
     expect(scene.props.artwork).toBe('trainer');
-    expect(scene.props.painting).toBe(getSessionArtwork('sleep-descent', 'dark'));
+    expect(scene.props.shot).toBe('session');
     expect(screen.getByTestId(TID.Screen.Player)).toBeTruthy();
     expect(screen.getByTestId(TID.Button.PlayerClose)).toBeTruthy();
     expect(screen.getByTestId(TID.Button.PlayerToggle)).toBeTruthy();
