@@ -86,6 +86,18 @@ function declaredFunctions(source) {
 const localMigrations = (source) => fs.readdirSync(path.join(source, 'supabase', 'migrations'))
   .filter((name) => /^\d{14}_.*\.sql$/.test(name)).sort();
 
+/** Where a published file sits in the repository. Its name depends on what published it. */
+function repositoryPath(slug, name, entrypoint) {
+  const strip = (value) => value.replace(/^file:\/\//, '').replace(/^\/tmp\/user_fn_[^/]+\/source\//, '');
+  // The CLI: .../supabase/functions/api/index.ts. The dashboard editor: from the entrypoint's own folder.
+  const known = /(?:^|\/)functions\/(.+)$/.exec(name)?.[1];
+  const from = (value) => path.posix.join('/', slug, slug, slug, value);
+  const file = known ?? path.posix.join(slug, path.posix.relative(path.posix.dirname(from(strip(entrypoint))), from(strip(name))));
+  // Also a guard: these names become paths when the source is saved.
+  if (file.split('/').includes('..')) throw new Error(`unexpected file name ${name}`);
+  return `supabase/functions/${file}`;
+}
+
 /** What production runs: applied migrations, and each function with its source files. */
 async function readProduction(token, slugs, { fetch = globalThis.fetch } = {}) {
   const get = async (route, accept = 'application/json') => {
@@ -97,18 +109,20 @@ async function readProduction(token, slugs, { fetch = globalThis.fetch } = {}) {
     get('/database/migrations').then((response) => response.json()),
     get('/functions').then((response) => response.json()),
   ]);
-  const live = await Promise.all(functions.map(async ({ slug, version, status, verify_jwt: verifyJwt }) => {
+  const live = await Promise.all(functions.map(async ({ slug, version, status, verify_jwt: verifyJwt, entrypoint_path: entrypoint }) => {
     if (!slugs.includes(slug)) return { slug, version, status, verifyJwt, files: null };
-    const form = await (await get(`/functions/${slug}/body`, 'multipart/form-data')).formData();
+    const response = await get(`/functions/${slug}/body`, 'multipart/form-data');
+    const raw = Buffer.from(await response.arrayBuffer());
     const files = {};
-    for (const part of form.values()) {
-      // Names vary with the machine that published: /tmp/.../source/supabase/functions/api/index.ts.
-      const name = typeof part === 'string' ? null : /(?:^|\/)functions\/(.+)$/.exec(part.name)?.[1];
-      if (!name) continue;
-      if (name.split('/').includes('..')) throw new Error(`Unexpected file name in ${slug}: ${name}`);
-      files[`supabase/functions/${name}`] = Buffer.from(await part.arrayBuffer()).toString('utf8').replace(/\r\n/g, '\n');
+    try {
+      for (const part of (await new Response(raw, { headers: response.headers }).formData()).values()) {
+        if (typeof part === 'string') continue;
+        files[repositoryPath(slug, part.name, entrypoint ?? 'index.ts')] = Buffer.from(await part.arrayBuffer()).toString('utf8').replace(/\r\n/g, '\n');
+      }
+      if (!Object.keys(files).length) throw new Error('no file returned');
+    } catch (error) {
+      return { slug, version, status, verifyJwt, files: null, raw, unreadable: error.message };
     }
-    if (!Object.keys(files).length) throw new Error(`Supabase returned no source for ${slug}`);
     return { slug, version, status, verifyJwt, files };
   }));
   return { migrations: migrations.map(({ version, name }) => `${version}_${name}`), functions: live };
@@ -146,6 +160,7 @@ function compare({ source, declared, live, known }) {
         verifyJwt,
         accessChanges: Boolean(current) && current.verifyJwt !== verifyJwt,
         active: current?.status === 'ACTIVE',
+        unreadable: current?.unreadable ?? null,
         changed: files.filter(([file, content]) => readLocal(file) !== content).map(([file]) => file),
         unmerged: files.filter(([, content]) => !known.has(blobId(content))).map(([file]) => file),
       };
@@ -159,7 +174,8 @@ function describe(comparison) {
   return [
     `Migrations to apply: ${comparison.pending.length || 'none'}${list(comparison.pending.map((name) => (comparison.older.includes(name) ? `${name} (older than the newest applied one)` : name)))}`,
     ...comparison.functions.map((item) => {
-      const state = item.version === null ? 'new' : `version ${item.version}, ${item.changed.length ? `${item.changed.length} file(s) change` : 'same source'}`;
+      const source = item.unreadable ? 'source unreadable' : item.changed.length ? `${item.changed.length} file(s) change` : 'same source';
+      const state = item.version === null ? 'new' : `version ${item.version}, ${source}`;
       return `${item.slug}: ${state}${item.accessChanges ? `, verify_jwt becomes ${item.verifyJwt}` : ''}`;
     }),
     ...(comparison.untouched.length ? [`Not in this repository, left alone: ${comparison.untouched.join(', ')}`] : []),
@@ -172,7 +188,8 @@ function refusals(comparison, { includeOlder }) {
   if (comparison.foreignMigrations.length) {
     reasons.push(`Production has migrations this commit does not: ${comparison.foreignMigrations.join(', ')}. Merge them into master first.`);
   }
-  for (const { slug, unmerged } of comparison.functions) {
+  for (const { slug, unmerged, unreadable } of comparison.functions) {
+    if (unreadable) reasons.push(`The source of ${slug} in production cannot be compared with master (${unreadable}).`);
     if (unmerged.length) reasons.push(`Production runs a version of ${slug} that was never on master, which this publish would erase: ${unmerged.join(', ')}. Merge it first.`);
   }
   if (comparison.older.length && !includeOlder) {
@@ -185,7 +202,11 @@ function refusals(comparison, { includeOlder }) {
 function saveProduction(rootDir, { action, commit, live, comparison, now = new Date() }) {
   const common = git(rootDir, 'rev-parse', '--path-format=absolute', '--git-common-dir');
   const dir = path.join(common, 'server-deploys', `${now.toISOString().replace(/[:.]/g, '-')}-${commit.slice(0, 8)}`);
-  for (const { slug, files } of live.functions) {
+  for (const { slug, files, raw } of live.functions) {
+    if (raw) {
+      fs.mkdirSync(path.join(dir, slug), { recursive: true });
+      fs.writeFileSync(path.join(dir, slug, 'body.multipart'), raw);
+    }
     for (const [file, content] of Object.entries(files ?? {})) {
       const target = path.join(dir, slug, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -218,11 +239,14 @@ async function guardProductionPublish() {
   return assertSitePublishProof({ root: ROOT_DIR, label: 'the Supabase server', targets: ['app'] });
 }
 
+const isOnMaster = (rootDir, commit) =>
+  spawnSync('git', ['merge-base', '--is-ancestor', commit, 'origin/master'], { cwd: rootDir }).status === 0;
+
 /** The full SHA of a commit that was on master. */
 function masterCommit(rootDir, ref) {
   git(rootDir, 'fetch', '--quiet', 'origin', 'master');
   const commit = git(rootDir, 'rev-parse', '--verify', `${ref}^{commit}`);
-  if (spawnSync('git', ['merge-base', '--is-ancestor', commit, 'origin/master'], { cwd: rootDir }).status !== 0) {
+  if (!isOnMaster(rootDir, commit)) {
     throw new Error(`${ref} was never on master: a rollback goes back to a published commit.`);
   }
   return commit;
@@ -238,12 +262,17 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   const token = takeToken(env);
 
   let commit;
+  let behind = false;
   if (options.action === 'prod') {
     const accepted = await guard();
     log(accepted.message);
     commit = accepted.head;
   } else if (options.action === 'rollback') commit = masterCommit(rootDir, options.commit);
-  else commit = git(rootDir, 'rev-parse', 'HEAD');
+  else {
+    git(rootDir, 'fetch', '--quiet', 'origin', 'master');
+    commit = git(rootDir, 'rev-parse', 'HEAD');
+    behind = commit !== git(rootDir, 'rev-parse', 'origin/master') && isOnMaster(rootDir, commit);
+  }
 
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-server-'));
   try {
@@ -259,9 +288,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
 
     if (options.action === 'rollback') {
       log(`Rollback of ${slugs.join(', ')} to ${commit}. The database stays as it is.`);
+      const unreadable = comparison.functions.filter((item) => item.unreadable).map((item) => item.slug);
+      if (unreadable.length) log(`Saved as received, without its file names: ${unreadable.join(', ')}.`);
       if (comparison.foreignMigrations.length) log(`Applied since that commit, and kept:\n    ${comparison.foreignMigrations.join('\n    ')}`);
     } else {
       log(`Production compared with ${commit}:\n  ${describe(comparison)}`);
+      if (behind) return log('This checkout is behind origin/master: update it, then run plan again. Nothing was written.');
       const reasons = refusals(comparison, options);
       if (options.action === 'plan') return log(reasons.length ? `A publish would be refused:\n- ${reasons.join('\n- ')}` : 'A publish would be accepted. Nothing was written.');
       if (reasons.length) throw new Error(`publish refused, nothing was written:\n- ${reasons.join('\n- ')}`);
@@ -272,7 +304,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
 
     const { VERCEL_CLI_USE_NATIVE_BINARY: _vercelOnly, ...allowed } = vercelEnv(env);
     const context = { cwd: source, env: { ...allowed, SUPABASE_ACCESS_TOKEN: token, SUPABASE_HOME: path.join(temp, 'cli-home'), DO_NOT_TRACK: '1' } };
-    const steps = [{ name: 'functions', args: ['functions', 'deploy', ...slugs, `--remote=${PROJECT_REF}`, '--use-api'] }];
+    const steps = [{ name: 'functions', args: ['functions', 'deploy', ...slugs, `--remote=${PROJECT_REF}`, '--use-api', '--yes'] }];
     if (options.action === 'prod' && comparison.pending.length) {
       const migrations = { name: 'migrations', args: ['db', 'push', `--remote=${PROJECT_REF}`, '--skip-vault', '--yes', ...(comparison.older.length ? ['--include-all'] : [])] };
       steps.splice(options.functionsFirst ? 1 : 0, 0, migrations);
@@ -291,7 +323,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     const after = compare({ source, declared, live: await production(token, slugs), known });
     const wrong = [
       ...(options.action === 'prod' ? after.pending.map((name) => `${name} is not applied`) : []),
-      ...after.functions.filter((item) => item.changed.length || item.accessChanges || !item.active).map((item) => `${item.slug} does not run this commit`),
+      ...after.functions.filter((item) => item.unreadable || item.changed.length || item.accessChanges || !item.active).map((item) => `${item.slug} does not run this commit`),
     ];
     if (wrong.length) throw new Error(`published, but production does not match ${commit}: ${wrong.join('; ')}.`);
     log(`Production runs ${commit}: ${after.functions.map((item) => `${item.slug} v${item.version}`).join(', ')}.`);

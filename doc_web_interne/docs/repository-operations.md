@@ -160,7 +160,7 @@ can wait for its checks. Check the live result, then record both versions.
 | Web app (Vercel) | Dashboard, project `noctalia`, Instant Rollback. The Hobby plan only offers the previous production deployment. | Vercel stops giving the production domains to new deployments. After the fixed publish, promote it (`vercel promote <url>`), then check `dream.noctalia.app`. |
 | Site (Cloudflare Pages) | Dashboard, Deployments, menu of the wanted production deployment, « Rollback to this deployment ». | The next `docs:deploy:prod` replaces it. |
 | Mobile JavaScript (EAS Update) | `npx eas-cli@28.5.0 update:rollback <group id>`, with the faulty update, which must be the latest of its runtime version. The update before it comes back, or the JavaScript embedded in the build if there was none. | The next `mobile-release.js update` replaces it. Phones may need two launches. |
-| Mobile binary (stores) | None: a store never installs an older version. Halt the staged release in Play Console or App Store Connect, then submit a higher build number. | |
+| Mobile binary (stores) | Phones already updated: none, submit a higher build number. To stop the spread, use **Halt rollout** in Play Console, even at 100 %: the previous full release is served again (not for the first release of a track). In App Store Connect, pause the phased release; anyone can still download it by hand. | |
 | Edge Functions | `node scripts/server-deploy.js rollback <sha> [function...]`, with a commit of master that production ran. | The next `prod` publishes master again. |
 | Database | Never backwards. Write a new migration that repairs the schema, and publish it like any other. | |
 

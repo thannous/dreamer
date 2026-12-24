@@ -111,7 +111,7 @@ it('applies the migrations, then publishes every function, from a clean copy of 
   expect(target.guard).toHaveBeenCalledTimes(1);
   expect(target.steps.map((step) => step.args)).toEqual([
     ['db', 'push', `--remote=${PROJECT_REF}`, '--skip-vault', '--yes'],
-    ['functions', 'deploy', 'api', 'worker', `--remote=${PROJECT_REF}`, '--use-api'],
+    ['functions', 'deploy', 'api', 'worker', `--remote=${PROJECT_REF}`, '--use-api', '--yes'],
   ]);
   for (const step of target.steps) {
     expect(step).toMatchObject({ api: 'api 2\n', stray: false });
@@ -181,7 +181,7 @@ it('takes Windows line endings for the same source', async () => {
   expect(functions[0].files).toEqual(live.functions[0].files);
 });
 
-it('reads only production, with the token in the header, and stops on an error or a strange file name', async () => {
+it('reads only production, with the token in the header, and stops on an error', async () => {
   const seen: { url: string; authorization: string }[] = [];
   const answer = (name: string, status = 200) => async (url: string, init: { headers: Record<string, string> }) => {
     seen.push({ url, authorization: init.headers.Authorization });
@@ -194,9 +194,66 @@ it('reads only production, with the token in the header, and stops on an error o
   };
   await readProduction(TOKEN, ['api'], { fetch: answer('functions/api/index.ts') });
   expect(seen.every(({ url, authorization }) => url.startsWith(`https://api.supabase.com/v1/projects/${PROJECT_REF}/`) && !url.includes(TOKEN) && authorization === `Bearer ${TOKEN}`)).toBe(true);
-  await expect(readProduction(TOKEN, ['api'], { fetch: answer('functions/../../x.ts') })).rejects.toThrow('Unexpected file name');
-  await expect(readProduction(TOKEN, ['api'], { fetch: answer('readme.md') })).rejects.toThrow('no source for api');
   await expect(readProduction(TOKEN, ['api'], { fetch: answer('functions/api/index.ts', 403) })).rejects.toThrow('403');
+});
+
+describe('the names Supabase gives to published files', () => {
+  const read = async (entrypoint: string, names: string[]) => {
+    const fetch = async (url: string) => {
+      if (url.endsWith('/database/migrations')) return Response.json([]);
+      if (url.endsWith('/functions')) return Response.json([{ slug: 'api', version: 7, status: 'ACTIVE', verify_jwt: false, entrypoint_path: entrypoint }]);
+      const form = new FormData();
+      form.append('metadata', '{}');
+      names.forEach((name) => form.append('file', new File(['x'], name)));
+      return new Response(form);
+    };
+    return (await readProduction(TOKEN, ['api'], { fetch })).functions[0];
+  };
+  const expected = { [API]: 'x', 'supabase/functions/_shared/a.ts': 'x' };
+
+  it.each([
+    ['the CLI', 'file:///tmp/user_fn_x/source/supabase/functions/api/index.ts', ['/tmp/user_fn_x/source/supabase/functions/api/index.ts', '/tmp/user_fn_x/source/supabase/functions/_shared/a.ts']],
+    ['the dashboard editor', 'file:///tmp/user_fn_x/source/index.ts', ['index.ts', '../_shared/a.ts']],
+    ['the dashboard editor, in full', 'file:///tmp/user_fn_x/source/index.ts', ['/tmp/user_fn_x/source/index.ts', '/tmp/user_fn_x/source/../_shared/a.ts']],
+  ])('finds the repository files published by %s', async (_from, entrypoint, names) => {
+    expect((await read(entrypoint, names)).files).toEqual(expected);
+  });
+
+  it.each([[['functions/../../x.ts']], [['../../../../../x.ts']], [[]]])('keeps the body it cannot place: %j', async (names) => {
+    const { files, raw, unreadable } = await read('index.ts', names);
+    expect(files).toBeNull();
+    expect(unreadable).toMatch(/file/);
+    expect(raw.length).toBeGreaterThan(0);
+  });
+});
+
+it('refuses to publish over a source it cannot read, but still rolls back and keeps the body', async () => {
+  const live = liveFirst();
+  Object.assign(live.functions[0], { files: null, raw: Buffer.from('as received'), unreadable: 'no file returned' });
+  const refused = server(live);
+  await expect(refused.run('prod')).rejects.toThrow(/source of api in production cannot be compared/);
+  expect(refused.steps).toEqual([]);
+  const target = server(live);
+  // The fake server gives readable files again once published.
+  const { run } = target.deps;
+  target.deps.run = (...args) => {
+    run(...args);
+    Object.assign(live.functions[0], { raw: undefined, unreadable: undefined });
+  };
+  await target.run('rollback', first, 'api');
+  expect(target.logs.join('\n')).toMatch(/Saved as received.*: api/);
+  expect(fs.readFileSync(path.join(saved()[0], 'api', 'body.multipart'), 'utf8')).toBe('as received');
+});
+
+it('asks for an up-to-date checkout instead of calling merged work unknown', async () => {
+  git('switch', '-q', '--detach', first);
+  const live = liveFirst();
+  live.migrations.push(SECOND.slice(0, -4));
+  live.functions[0].files = { [API]: 'api 2\n' };
+  const target = server(live);
+  await target.run('plan');
+  expect(target.logs.at(-1)).toMatch(/behind origin\/master/);
+  expect(target.logs.join('\n')).not.toMatch(/Merge/);
 });
 
 it('says what is already live when a step fails', async () => {
@@ -245,7 +302,7 @@ it('rolls the named functions back to an earlier commit and leaves the database 
   const target = server(live);
   await target.run('rollback', first.slice(0, 10), 'api');
   expect(target.guard).not.toHaveBeenCalled();
-  expect(target.steps.map((step) => step.args)).toEqual([['functions', 'deploy', 'api', `--remote=${PROJECT_REF}`, '--use-api']]);
+  expect(target.steps.map((step) => step.args)).toEqual([['functions', 'deploy', 'api', `--remote=${PROJECT_REF}`, '--use-api', '--yes']]);
   expect(target.steps[0].api).toBe('api 1\n');
   expect(target.logs.join('\n')).toMatch(/Applied since that commit, and kept:\s+20260202000000_second/);
   expect(fs.readFileSync(path.join(saved()[0], 'api', API), 'utf8')).toBe('a bad fix published by hand\n');
