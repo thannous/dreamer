@@ -59,5 +59,5 @@ Use this before each Android internal testing upload, production AAB, TestFlight
 - [ ] The bundled artifact contains no unexpected token-like strings.
 - [ ] EAS channel and runtimeVersion match the intended release.
 - [ ] EAS Update is sent with the intended environment.
-- [ ] A rollback path exists for EAS Update and store release.
+- [ ] The [rollback path](repository-operations.md#rolling-back) of each published surface was read, and the version to go back to is written down.
 

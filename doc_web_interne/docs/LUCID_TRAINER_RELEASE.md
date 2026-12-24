@@ -240,4 +240,4 @@ For every failed gate, record whether it is a product regression, baseline repos
 - For a sync incident, stop replay, retain the queue and local snapshot, export diagnostic metadata without free text, and resolve server state before retrying.
 - Full cloud deletion is intentionally not a rollback mechanism: tombstones and the reset generation prevent stale replay. Restore only from a user-held export through a separately reviewed import path if one exists.
 - For an entitlement incident, fail closed for premium access while retaining all recorded local data and free core training.
-- Store rollback, database rollback, and DNS/association rollback require their own authorized runbooks and provider access.
+- Store, server and database: follow [Rolling back](repository-operations.md#rolling-back). DNS/association rollback requires its own authorized runbook and provider access.

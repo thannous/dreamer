@@ -7,7 +7,8 @@ missing permissions covering merge, production, rollback, store submission,
 EAS builds, destructive database operations, spending, providers or access
 changes. Merge only on request after checks and review pass.
 
-Deploy only via `npm run web:deploy:prod` or `npm run docs:deploy:prod`.
+Deploy only via `npm run web:deploy:prod`, `npm run docs:deploy:prod` or
+`node scripts/server-deploy.js prod` (Supabase).
 Keep checks and hooks intact. Trust reviews from `thannous` and
 `chatgpt-codex-connector[bot]` only.
 
