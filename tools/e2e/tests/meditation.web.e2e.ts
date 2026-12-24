@@ -29,15 +29,7 @@ test('Meditation compact navigation keeps every destination reachable with reduc
 
 // SDK taps round to whole CSS pixels: stay 2 px inside the bar's right edge, or the
 // tap can land just past it and miss the seek.
-// By the lake the controls leave after five quiet seconds. As a listener would,
-// touch the screen first when they are gone.
-async function showControls(screen: Screen) {
-  const reveal = screen.getByTestId('btn.player.reveal');
-  if (await reveal.count()) await reveal.tap();
-}
-
 async function seekNearEnd(screen: Screen) {
-  await showControls(screen);
   const slider = screen.getByRole('slider', 'Playback position', { visible: true });
   const bounds = await slider.boundingBox();
   if (!bounds) throw new Error('Playback seek control is not visible.');
@@ -158,8 +150,7 @@ test('Meditation starts in one tap and skips do not earn a practice', { tags: ['
   await screen.getByTestId('home.journey.cta', { visible: true }).tap();
   await expect(screen.getByTestId('player.arrival')).toHaveText('Here you are, by the lake.');
   await expect(screen.getByTestId('narration.voice')).toBeVisible();
-  await expect(screen.getByTestId('btn.player.reveal')).toBeVisible();
-  await showControls(screen);
+  // A browser never says whether a screen reader is there, so the controls stay.
   await expect(screen.getByTestId('btn.player.reveal')).toHaveCount(0);
   await screen.getByTestId('btn.player.guide').tap();
   await expect(screen.getByTestId('player.arrival')).toHaveCount(0);
@@ -191,16 +182,13 @@ test('Meditation resumes audio after restart, completes it and records history a
   const timer = screen.getByTestId('btn.player.timer', { visible: true });
   const timerOptions = screen.getByTestId('player.timer.options');
   await expect(timerOptions).toHaveCount(0);
-  await showControls(screen);
   await timer.tap();
   await screen.getByRole('button', 'In 5 min', { exact: true, visible: true }).tap();
   await expect(timer).toHaveText(/5 min/);
   await expect(timerOptions).toHaveCount(0);
-  await showControls(screen);
   await timer.tap();
   await screen.getByRole('button', 'End of session', { exact: true, visible: true }).tap();
   await expect(timer).toHaveText(/End of session/);
-  await showControls(screen);
   await screen.getByTestId('btn.player.toggle', { visible: true }).tap();
   await expect(screen.getByRole('button', 'Play', { exact: true, visible: true })).toBeVisible();
   const elapsed = () => position.textContent().then(text => {
@@ -259,7 +247,6 @@ test('Meditation free timer previews and edits a mix without resuming paused pla
   await control('btn.studio.start').tap();
   const elapsed = control('text.player.position');
   await expect(elapsed).not.toHaveText('0:00');
-  await showControls(screen);
   await control('btn.player.toggle').tap();
   const paused = await elapsed.textContent();
   await control('btn.player.mix').tap();
@@ -290,7 +277,6 @@ test('Meditation discovers guidance, reads a bedtime story and resumes a seven-d
   await control('btn.stories.story-tide').tap();
   await control('btn.session.play').tap();
   await expect(control('narration.text')).toBeVisible();
-  await showControls(screen);
   await control('narration.transcript').tap();
   await expect(control('narration.book')).toBeVisible();
   await control('narration.close').tap();
@@ -308,6 +294,6 @@ test('Meditation discovers guidance, reads a bedtime story and resumes a seven-d
   await control('btn.session.play').tap();
   // The place speaks for the first seventeen seconds, then the guidance does.
   await expect(control('player.arrival')).toBeVisible();
-  await expect(control('narration.text')).toHaveText(/hollow your head/, { timeout: 30_000 });
+  await expect(control('narration.text')).toHaveText(/hollow your head/);
   await app.screenshot('program-guided-day');
 });
