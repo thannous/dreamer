@@ -236,8 +236,6 @@
     "@react-native-google-signin/google-signin": "^17.0.0",
     "@shopify/flash-list": "2.3.3",
     "@supabase/supabase-js": "2.120.1",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.1",
     "@zoontek/react-native-navigation-bar": "2.0.2",
     "base64-js": "1.5.1",
     "expo": "~59.0.5",
