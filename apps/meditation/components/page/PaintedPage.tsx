@@ -48,6 +48,8 @@ export type PaintedPageProps<Item = never> = {
   /** What the page is about; the world's own painting otherwise. */
   painting?: ImageProps['source'];
   paintingTestID?: string;
+  /** Override the crop when the focal point sits high in a shallow header. */
+  paintingPosition?: ImageProps['contentPosition'];
   /** One subject carries the page: a tall painting with the title beside it. */
   hero?: boolean;
   title: string;
@@ -91,7 +93,7 @@ export type PaintedPageProps<Item = never> = {
  */
 export function PaintedPage<Item = never>({
   world, painting = world.artwork.journey as ImageProps['source'], paintingTestID = 'page.painting', hero = false, title,
-  titleLabel, titleTestID, overline, overlineTestID, subtitle, back, action, footer, bottomInset,
+  paintingPosition, titleLabel, titleTestID, overline, overlineTestID, subtitle, back, action, footer, bottomInset,
   contentClassName = '', testID, list, scrollProps, children,
 }: PaintedPageProps<Item>) {
   const { t } = useTranslation();
@@ -135,6 +137,12 @@ export function PaintedPage<Item = never>({
       : 1 - 0.5 * Math.max(0, Math.min(1, (paintingHeight - scrollY.get() - insets.top) / 48)),
   }), [insets.top, paintingHeight, plate]);
 
+  // Keep the canopy and rooftops in the strip. The two lake scenes open lower,
+  // so their moon and sun stay out of the wordmark.
+  const highLandscape = painting === world.artwork.journey
+    && world.id !== 'constellation' && world.id !== 'dawn';
+  const focus = (hero && !plate) || highLandscape ? PAINTING_FOCUS.tall : PAINTING_FOCUS.short;
+
   const picture = (
     <View testID={paintingTestID} pointerEvents="none" accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -142,7 +150,7 @@ export function PaintedPage<Item = never>({
         plate ? styles.plate : styles.bleed]}>
       <Animated.View style={plate ? UNDER_WASH : [StyleSheet.absoluteFill, { transformOrigin: 'top center' }, depth]}>
         <Image accessible={false} source={painting} contentFit="cover"
-          contentPosition={hero && !plate ? PAINTING_FOCUS.tall : PAINTING_FOCUS.short}
+          contentPosition={paintingPosition ?? focus}
           transition={reducedMotion ? 0 : Duration.base} style={StyleSheet.absoluteFill}
           testID={`${paintingTestID}.image`} />
       </Animated.View>

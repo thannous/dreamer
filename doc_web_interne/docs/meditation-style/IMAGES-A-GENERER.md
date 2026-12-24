@@ -1,8 +1,8 @@
-# Meditation dans le style de Dreamer : direction et images à générer
+# Meditation dans le style de Dreamer · 23 peintures intégrées
 
-Direction du 23 décembre 2026, **validée par Thanh**. Les écrans sont faits avec les images actuelles (`avant-*.jpg` et `apres-*.jpg`, version web). Les 23 images ont été fournies par Thanh ; les trois du lot 1 sont dans l'app, les 20 autres attendent la validation de ce premier rendu.
+Les six univers, quatorze séances, deux histoires et le minuteur utilisent les nouvelles peintures. Voir les captures web en [mode clair](apres-clair.jpg) et en [mode sombre](apres-sombre.jpg).
 
-**23 images à générer, en commençant par 3 images de test.**
+Les univers gardent leur format vertical complet, avec une vignette de 480 × 312 et un fond plus calme pour Respirer. Les séances, les histoires et le minuteur utilisent les 1 280 premiers pixels de chaque image et partagent le même WebP dans les deux thèmes.
 
 ## La direction
 
@@ -32,7 +32,7 @@ Les couleurs de base, les polices et l'échelle de texte sont déjà communes. L
 | Mouvement | Entrée de 400 ms, peinture qui suit le défilement | Lent, au rythme du souffle | Entrées de Dreamer ; le souffle reste sur la respiration et le lecteur |
 | Ton (français) | « tu » | « vous » | « tu » (fait) |
 
-## Comment fournir les images
+## Consignes de production d’origine
 
 - **Format** : PNG vertical de **1024 × 1536**, le même pour toutes. Je recadre et je convertis en WebP.
 - **Dépôt** : dans `outputs/meditation-images/` de ce dossier de travail (ignoré par Git), ou directement dans la conversation.
@@ -42,7 +42,7 @@ Les couleurs de base, les polices et l'échelle de texte sont déjà communes. L
 
 ## Lot 1 : le test (3 images)
 
-À faire en premier. On valide le style sur ces trois images avant de lancer la suite.
+Ces trois peintures ont servi à régler les cadrages des écrans.
 
 ### 01. constellation
 

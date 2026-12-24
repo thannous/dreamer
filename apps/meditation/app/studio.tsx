@@ -42,7 +42,8 @@ export default function StudioScreen() {
 
   return (
     <PaintedPage world={world} testID="screen.studio" title={t('studio.timer')}
-      painting={getSessionArtwork('free-10')} contentClassName="gap-4"
+      painting={getSessionArtwork('free-10')} paintingPosition={{ top: '12%', left: '50%' }}
+      contentClassName="gap-4"
       footer={(
         <Button testID="btn.studio.start" arrow label={t('studio.start')} onPress={() => {
           preview.stop();
