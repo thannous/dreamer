@@ -25,11 +25,13 @@ describe('Android native patches', () => {
       'expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt'
     );
     const clear = service.slice(service.indexOf('private fun clearSessionInternal()'));
-    // The identifier is derived from the playable, so it must be read first.
+    // The identifier is derived from the playable, so it must be read first. The
+    // foreground goes before the session: otherwise Android posts it again itself.
     const order = [
       'val closedNotificationId = notificationId',
-      'currentPlayable = null',
       'stopForeground(STOP_FOREGROUND_REMOVE)',
+      'currentPlayable = null',
+      'session?.release()',
       'mainQueue?.launch { hideNotification(closedNotificationId) }',
     ].map((step) => clear.indexOf(step));
     expect(order).not.toContain(-1);

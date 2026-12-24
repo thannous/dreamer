@@ -66,27 +66,36 @@ diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/se
          playable.mediaSession = session
  
          addSession(session)
-@@ -495,6 +497,8 @@ class AudioControlsService : MediaSessionService() {
+@@ -495,16 +497,25 @@ class AudioControlsService : MediaSessionService() {
  
    private fun clearSessionInternal() {
      val playable = currentPlayable
++    val session = mediaSession
 +    // The identifier follows the playable: read it before letting go of it.
 +    val closedNotificationId = notificationId
++    // Leave the foreground before releasing the session. When a session vanishes
++    // under a foreground service, Android demotes the service and posts its
++    // notification again on its own, after every removal the app can ask for.
++    stopForeground(STOP_FOREGROUND_REMOVE)
      playable?.isActiveForLockScreen = false
      removePlayerListener()
++    currentPlayable = null
      currentMetadata = null
-@@ -505,6 +509,10 @@ class AudioControlsService : MediaSessionService() {
+-    mediaSession?.release()
+     mediaSession = null
+     sessionMetadataPlayer = null
+     clearArtwork()
++    session?.release()
      playable?.assignBasicMediaSession()
-     currentPlayable = null
-     stopForeground(STOP_FOREGROUND_REMOVE)
-+    // An update already running on the main queue can post after the line above
-+    // and leave a notification nobody can dismiss. Queue the removal behind it.
+-    currentPlayable = null
+-    stopForeground(STOP_FOREGROUND_REMOVE)
++    // An update queued before this call may still be on its way.
 +    appContext?.mainQueue?.launch { hideNotification(closedNotificationId) }
 +      ?: hideNotification(closedNotificationId)
    }
  
    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
-@@ -533,6 +541,8 @@ class AudioControlsService : MediaSessionService() {
+@@ -533,6 +544,8 @@ class AudioControlsService : MediaSessionService() {
        mediaSession?.release()
        sessionMetadataPlayer = null
        appContext?.mainQueue?.launch {
@@ -95,7 +104,7 @@ diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/se
          val context = appContext?.reactContext ?: return@launch
          val sessionPlayer = MetadataInjectingPlayer(resolveSessionPlayer(playable, options)).apply {
            updateMetadata(metadata)
-@@ -542,7 +552,7 @@ class AudioControlsService : MediaSessionService() {
+@@ -542,7 +555,7 @@ class AudioControlsService : MediaSessionService() {
            .setCallback(AudioMediaSessionCallback(this@AudioControlsService))
            .build()
  
@@ -104,7 +113,7 @@ diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/se
          playable.mediaSession = session
  
          addSession(session)
-@@ -637,10 +647,10 @@ class AudioControlsService : MediaSessionService() {
+@@ -637,10 +650,10 @@ class AudioControlsService : MediaSessionService() {
      currentArtwork = null
    }
  
