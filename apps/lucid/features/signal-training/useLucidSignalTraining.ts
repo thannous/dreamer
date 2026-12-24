@@ -1,7 +1,7 @@
-import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useKeepScreenAwake } from '@/apps/lucid/core/hooks/useKeepScreenAwake';
 import { useLucidCuePlayer } from '@/apps/lucid/core/hooks/useLucidCuePlayer';
 import {
   createLucidPreviewPlan,
@@ -137,17 +137,14 @@ export function useLucidSignalTraining(params: {
     return () => clearInterval(interval);
   }, [status]);
 
+  useKeepScreenAwake(status === 'running', KEEP_AWAKE_TAG);
+
   useEffect(() => {
     if (status !== 'running') return;
-    // Best effort: without it the phone may lock, which only pauses the training.
-    void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
     const subscription = AppState.addEventListener('change', (next) => {
       if (next === 'background') pause();
     });
-    return () => {
-      subscription.remove();
-      void Promise.resolve(deactivateKeepAwake(KEEP_AWAKE_TAG)).catch(() => undefined);
-    };
+    return () => subscription.remove();
   }, [pause, status]);
 
   return { failed, isLoaded, moment, pause, resume, start, status, stop };

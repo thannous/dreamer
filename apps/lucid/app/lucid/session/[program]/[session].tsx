@@ -29,6 +29,7 @@ import {
   type LucidGuidedRitualMutationInput,
 } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
+import { useKeepScreenAwake } from '@/apps/lucid/core/hooks/useKeepScreenAwake';
 import { useLucidGuidedRitualSound } from '@/apps/lucid/core/hooks/useLucidGuidedRitualSound';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 import {
@@ -562,6 +563,8 @@ function GuidedRitualSession({
     compatibleProgress?.status === 'in_progress' ? compatibleProgress : undefined;
   const canResume = compatibleProgress?.status === 'abandoned';
   const phase = activeProgress ? plan.phases[activeProgress.stepIndex] : undefined;
+  // A step that failed to save stops the timer: let the phone sleep then.
+  useKeepScreenAwake(Boolean(phase) && !error, 'lucid-guided-session');
   const mutationBase = useMemo<Omit<LucidGuidedRitualMutationInput, 'action'>>(
     () => ({
       technique: plan.technique,

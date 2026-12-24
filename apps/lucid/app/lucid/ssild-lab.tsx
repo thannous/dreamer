@@ -22,6 +22,7 @@ import {
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
+import { useKeepScreenAwake } from '@/apps/lucid/core/hooks/useKeepScreenAwake';
 import { useLucidGuidedRitualSound } from '@/apps/lucid/core/hooks/useLucidGuidedRitualSound';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 import { useLucidSsildSensoryLab } from '@/apps/lucid/features/ssild-lab/useLucidSsildSensoryLab';
@@ -417,6 +418,8 @@ export default function LucidSsildSensoryLabScreen() {
   const phase = recoveryBlocked ? null : lab.phase;
   const plan = recoveryBlocked ? null : lab.plan;
   const controlsBusy = busyAction !== null || lab.isMutating;
+  // A session that can no longer be saved never reaches its end: let the phone sleep.
+  useKeepScreenAwake(session?.status === 'running' && !lab.error, 'lucid-ssild-lab');
 
   const runAction = useCallback(
     async (key: string, work: () => Promise<unknown>) => {
