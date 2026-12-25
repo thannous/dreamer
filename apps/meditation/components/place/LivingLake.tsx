@@ -1,6 +1,6 @@
 import {
   Canvas, Fill, FilterMode, ImageShader, MipmapMode, Shader, Skia, useImage, type SkRuntimeEffect,
-} from '@shopify/react-native-skia';
+} from 'react-native-skia';
 import React, { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
