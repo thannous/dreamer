@@ -34,6 +34,37 @@ test('guest saves the first dream and can read its simulated analysis', { tags: 
   await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
 });
 
+phoneTest('first two nights only prompt for a detail once without comparing dreams or opening Plus', { tags: ['zone-sauvegarde'] }, async ({ app, screen, browser }) => {
+  await startGuest(screen, browser);
+  const first = 'A blue lighthouse above an island of silver birches.';
+  const second = 'The lighthouse is now in the middle of a quiet forest.';
+  await screen.getByTestId('input.dreamTranscript').fill(first);
+  await screen.getByTestId('btn.saveDream').tap();
+  const prompt = screen.getByTestId('firstNights.prompt');
+  await expect(prompt).toContainText('Which image stayed with you?');
+  await expect(prompt).toContainText('Jot down a detail, even a single word.');
+  await expect(prompt).not.toContainText('side by side');
+  await expect(screen.getByTestId('screen.paywall')).toHaveCount(0);
+  await expect(screen.getByTestId('btn.firstNights.compare')).toHaveCount(0);
+  await expect(screen.getByTestId('component.dreamDetail.readingZone')).toContainText(/\S[\s\S]{80}/);
+  await prompt.scrollIntoView();
+  await app.screenshot('first-night');
+  await journal(screen);
+  await screen.getByTestId('tab.addDream', { visible: true }).tap();
+  await screen.getByTestId('input.dreamTranscript').fill(second);
+  await screen.getByTestId('btn.saveDream').tap();
+  await answerSeal(screen, 'later');
+  const story = screen.getByTestId('component.transcriptCard', { visible: true });
+  await expect(story).toContainText(second);
+  await expect(story).not.toContainText(first);
+  await expect(screen.getByTestId('firstNights.prompt', { visible: true })).toHaveCount(0);
+  await expect(screen.getByTestId('btn.firstNights.compare')).toHaveCount(0);
+  await expect(screen.getByTestId('film.comparison')).toHaveCount(0);
+  await expect(screen.getByTestId('screen.paywall')).toHaveCount(0);
+  await story.scrollIntoView();
+  await app.screenshot('second-night');
+});
+
 test('free user saves a dream and finds the exact story in the journal', { tags: ['smoke', 'zone-sauvegarde'] }, async ({ screen, browser }) => {
   await selectProfile(screen, browser, 'existing');
   const story = 'E2E sapphire lighthouse above the quiet ocean.';

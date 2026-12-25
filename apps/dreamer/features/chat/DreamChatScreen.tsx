@@ -45,7 +45,7 @@ import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from 
 import { HttpError } from '@/shared/network/http';
 import { getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
-import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
+import { buildPaywallHref, buildRecapOfferHref } from '@/apps/dreamer/features/paywall/route';
 import { TID } from '@/shared/platform/testIDs';
 import { ChatMessage, DreamAnalysis, type DreamChatCategory } from '@/apps/dreamer/core/types';
 import { type ThemeMode } from '@/shared/design/types';
@@ -670,7 +670,7 @@ function DreamChatContent() {
   const handleSynthesisPress = () => {
     if (!allowSynthesisAction || !exploration360Status.canGenerateSynthesis) return;
     if (synthesisRequiresPlus) {
-      router.push(buildPaywallHref('exploration_limit'));
+      router.push(messageLimitReached ? buildPaywallHref('exploration_limit') : buildRecapOfferHref());
       return;
     }
     composerRef.current?.prepare({ text: t('dream_chat.prompt.synthesis_360'), synthesis: true });

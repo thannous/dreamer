@@ -4,6 +4,7 @@ import {
   handleProductAnalytics,
   partitionProductAnalyticsEvents,
   validateProductAnalyticsEvent,
+  validFirstWeekCounter,
 } from './analytics.ts';
 import { createAnalyticsGuestToken } from '../lib/analyticsGuestToken.ts';
 
@@ -275,4 +276,56 @@ Deno.test('dream save cohorts validate dates and reject private or arbitrary pro
 Deno.test('analytics validator accepts web events without accepting an arbitrary platform', () => {
   assertEquals(validateProductAnalyticsEvent(validEvent({ platform: 'web' }), now), true);
   assertEquals(validateProductAnalyticsEvent(validEvent({ platform: 'desktop' }), now), false);
+});
+
+Deno.test('weekly production counters never accept metadata, test builds or stale cohorts', () => {
+  const row = { version: '4.3.0', channel: 'production', week: '2026-07-06', step: 'saved' };
+  for (const step of ['opened', 'saved', 'offer', 'checkout', 'plus', 'returned']) {
+    assertEquals(validFirstWeekCounter({ ...row, step }, now), true);
+  }
+  for (const patch of [{ account: 'private' }, { dream: 'private' }, { step: 'restore' },
+    { version: '4.3.0-beta' }, { channel: 'internal' }, { week: '2026-07-05' }, { week: '2026-06-22' },
+    { week: '2026-07-13' }, { week: '2026-02-30' }]) {
+    assertEquals(validFirstWeekCounter({ ...row, ...patch }, now), false);
+  }
+});
+
+Deno.test('counter requires a guest proof and its own switch and forwards only the aggregate bucket', async () => {
+  const env = ['GUEST_SESSION_SECRET', 'NOCTALIA_FIRST_WEEK_ENABLED'];
+  const original = env.map(key => Deno.env.get(key));
+  const realFetch = globalThis.fetch;
+  try {
+    Deno.env.set(env[0], 'analytics-test-secret-with-sufficient-entropy');
+    Deno.env.delete(env[1]);
+    const session = await createAnalyticsGuestToken();
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() - (date.getUTCDay()+6)%7);
+    const week = date.toISOString().slice(0,10);
+    const counter = { version: '4.3.0', channel: 'production', week, step: 'saved' };
+    const send = (payload: unknown, proof: string, user: unknown = null) =>
+      handleProductAnalytics(context(new Request('https://example.supabase.co/functions/v1/api/analytics/events', {
+        method: 'POST', headers: { 'x-analytics-guest-token': proof }, body: JSON.stringify(payload),
+      }), user));
+    assertEquals((await send({ counter }, '')).status, 401);
+    assertEquals((await send({ counter }, session.token)).status, 503);
+    Deno.env.set(env[1], 'true');
+    assertEquals((await send({ counter }, session.token, { id: 'test' })).status, 403);
+    assertEquals((await send({ counter, identifier: 'invalid' }, session.token)).status, 400);
+    const writes: unknown[] = [];
+    globalThis.fetch = async (input, init) => {
+      const request = new Request(input, init);
+      assertEquals(new URL(request.url).pathname, '/rest/v1/rpc/count_noctalia_first_week');
+      writes.push(await request.json());
+      return new Response(null, { status: 204 });
+    };
+    assertEquals((await send({ counter }, session.token)).status, 200);
+    assertEquals(writes, [{ p_week: week, p_step: 'saved' }]);
+  } finally {
+    globalThis.fetch = realFetch;
+    env.forEach((key,i) => {
+      const value = original[i];
+      if (value == null) Deno.env.delete(key);
+      else Deno.env.set(key, value);
+    });
+  }
 });

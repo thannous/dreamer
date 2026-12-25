@@ -375,6 +375,22 @@ export function partitionProductAnalyticsEvents(
   };
 }
 
+const counterSteps = new Set(['opened', 'saved', 'offer', 'checkout', 'plus', 'returned']);
+
+export function validFirstWeekCounter(value: unknown, now = Date.now()): value is {
+  week: string; step: string; channel: 'production'; version: '4.3.0';
+} {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const obj = value as Record<string, unknown>;
+  if (!hasExactKeys(obj, ['week', 'step', 'channel', 'version']) ||
+    obj.channel !== 'production' || obj.version !== '4.3.0' ||
+    typeof obj.step !== 'string' || !counterSteps.has(obj.step) ||
+    typeof obj.week !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(obj.week)) return false;
+  const week = Date.parse(obj.week);
+  return Number.isFinite(week) && new Date(week).toISOString().slice(0, 10) === obj.week &&
+    new Date(week).getUTCDay() === 1 && week <= now && now - week < 14 * 86400000;
+}
+
 export async function handleProductAnalytics(ctx: ApiContext): Promise<Response> {
   const { req, user, supabaseUrl, supabaseServiceRoleKey } = ctx;
   if (!user) {
@@ -421,6 +437,23 @@ export async function handleProductAnalytics(ctx: ApiContext): Promise<Response>
   }
 
   if (req.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405);
+  if ('counter' in parsed) {
+    // Separate release switch. Even a valid account cannot write counters with
+    // a personal token. No per-event records or caller metadata in storage.
+    if (user) return jsonResponse({ error: 'Guest proof required' }, 403);
+    if (Deno.env.get('NOCTALIA_FIRST_WEEK_ENABLED') !== 'true') {
+      return jsonResponse({ error: 'Counters disabled' }, 503);
+    }
+    const counter = parsed.counter;
+    if (!hasExactKeys(parsed as Record<string, unknown>, ['counter']) || !validFirstWeekCounter(counter)) {
+      return jsonResponse({ error: 'Invalid counter' }, 400);
+    }
+    const { error } = await adminClient.rpc('count_noctalia_first_week', {
+      p_week: counter.week,
+      p_step: counter.step,
+    });
+    return error ? jsonResponse({ error: 'Counter unavailable' }, 503) : jsonResponse({ accepted: true }, 200);
+  }
   if ((Deno.env.get('PRODUCT_ANALYTICS_INGEST_ENABLED') ?? '').toLowerCase() !== 'true') {
     return jsonResponse({
       error: {

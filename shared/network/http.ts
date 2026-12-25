@@ -43,6 +43,8 @@ export class HttpError<TBody = unknown> extends Error {
 }
 
 export type HttpOptions = {
+  /** Guest-only transport. Suppress account tokens and ambient credentials. */
+  guestOnly?: boolean;
   /** Recheck a caller precondition after auth and before every network attempt. */
   beforeRequest?: () => Promise<void>;
   /** Optional validator for a successfully decoded JSON representation. */
@@ -289,7 +291,12 @@ async function fetchJSONOnce<T = unknown>(url: string, options: HttpOptions = {}
 
     // Attach Supabase access token if present and not explicitly overridden. This rejects while
     // the token of a signed-in account cannot be renewed: its request never leaves without it.
-    if (canAttachSupabaseAuth && !headers.Authorization) {
+    if (options.guestOnly) {
+      for (const header of Object.keys(headers)) {
+        if (['authorization', 'cookie', 'apikey'].includes(header.toLowerCase())) delete headers[header];
+      }
+    }
+    if (canAttachSupabaseAuth && !options.guestOnly && !headers.Authorization) {
       const token = await getAccessToken();
       if (token) headers.Authorization = `Bearer ${token}`;
     }
@@ -315,6 +322,7 @@ async function fetchJSONOnce<T = unknown>(url: string, options: HttpOptions = {}
     try {
       if (options.beforeRequest) await options.beforeRequest();
       const request: RequestInit = {
+        ...(options.guestOnly ? { credentials: 'omit' as const } : {}),
         method: options.method ?? 'GET',
         headers,
         body: options.body === undefined ? undefined : JSON.stringify(options.body),

@@ -306,6 +306,20 @@ describe('http', () => {
       expect(request.headers.apikey).toBe(LEGACY_ANON_JWT);
     });
 
+    it('keeps account tokens and ambient credentials out of guest-only counters', async () => {
+      mockGetAccessToken.mockResolvedValue('signed-in-session');
+      global.fetch = jest.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+      await fetchJSON('https://test.functions.supabase.co/api/analytics/events', {
+        guestOnly: true, method: 'POST', headers: { authorization: 'private', Cookie: 'private', 'x-analytics-guest-token': 'proof' },
+        body: {},
+      });
+      const request = (global.fetch as any).mock.calls[0][1];
+      expect(request.credentials).toBe('omit');
+      expect(request.headers).toEqual({ Accept: 'application/json', 'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + LEGACY_ANON_JWT, apikey: LEGACY_ANON_JWT, 'x-analytics-guest-token': 'proof' });
+      expect(mockGetAccessToken).not.toHaveBeenCalled();
+    });
+
     it('given Supabase function URL without user auth token when fetching then sends function bearer', async () => {
       mockGetAccessToken.mockResolvedValue(null);
       global.fetch = jest.fn().mockResolvedValue({

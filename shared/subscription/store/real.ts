@@ -358,8 +358,17 @@ export async function purchasePackage(id: string, options?: StoreOperationOption
   if (!internal) {
     throw new Error('Package not found');
   }
-  const { customerInfo } = await Purchases.purchasePackage(internal.pkg);
+  const { customerInfo, productIdentifier } = await Purchases.purchasePackage(internal.pkg);
   const status = mapStatus(customerInfo);
+  // Only an actual purchase returning a live entitlement counts. This path is
+  // never taken on restore, a cancelled purchase or an existing session refresh.
+  const transaction = customerInfo?.subscriptionsByProductIdentifier?.[productIdentifier];
+  const store = Platform.OS === 'ios' ? 'APP_STORE' : 'PLAY_STORE';
+  if (process.env.EXPO_PUBLIC_FIRST_WEEK_ENABLED === 'true' && status.isActive && status.tier === 'plus' &&
+      transaction?.isActive && transaction.isSandbox === false && transaction.store === store &&
+      getStoreMode() !== 'RevenueCat Test Store') {
+    void import('@/shared/analytics/firstWeek').then(({ countFirstWeek }) => countFirstWeek('plus')).catch(() => undefined);
+  }
   return status;
 }
 

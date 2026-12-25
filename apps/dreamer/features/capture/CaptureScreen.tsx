@@ -1,3 +1,4 @@
+import { countFirstWeek } from '@/shared/analytics/firstWeek';
 import { markPerformance } from '@/shared/platform/performanceTrace';
 import { RecordingDurationLabel } from '@/apps/dreamer/features/capture/ui/RecordingDurationLabel';
 import { BOTTOM_NAV_HREFS, NoctaliaBottomNav } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
@@ -1230,6 +1231,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       });
       if (!saved) return;
       const { dream: savedDream, capture, isNewDream, trace: saveTrace } = saved;
+      if (isNewDream) void countFirstWeek('saved');
       void trackProductEvent('recording_saved', {
         input_mode: lastInputSourceRef.current,
         capture_context: captureIntent,

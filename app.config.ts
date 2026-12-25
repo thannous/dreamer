@@ -390,5 +390,10 @@ export default function resolveExpoConfig({ config }: ConfigContext): ExpoConfig
     return withIosAppAttestEnvironment(createDreamerQaExpoConfig(baseExpo));
   }
 
+  // Some internal builds share the production channel or environment. Only
+  // the actual store profile may opt into the counters, never a QA binary.
+  if (process.env.EAS_BUILD_PROFILE === 'production' && process.env.EXPO_PUBLIC_FIRST_WEEK_ENABLED === 'true') {
+    baseExpo = { ...baseExpo, extra: { ...baseExpo.extra, firstWeekStoreBuild: true } };
+  }
   return withIosAppAttestEnvironment(baseExpo);
 }

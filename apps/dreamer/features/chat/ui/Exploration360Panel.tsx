@@ -32,13 +32,14 @@ export function Exploration360Panel({ hasSynthesis, canGenerateSynthesis, onSynt
   const current = hasSynthesis && !canGenerateSynthesis;
   const action = current ? onReadSynthesisPress : onSynthesisPress;
   const disabled = !current && synthesisDisabled;
-  const actionKey = current ? 'dream_categories.recap.read'
+  const explainRecap = requiresPlus && !hasSynthesis;
+  const actionKey = explainRecap ? 'subscription.recap.cta' : current ? 'dream_categories.recap.read'
     : hasSynthesis ? 'dream_categories.recap.update' : 'dream_categories.exploration360.synthesis.cta';
 
   return <View style={[styles.panel, reflection && styles.reflectionPanel, reflection && { borderColor: tokens.surface.border }, style]} testID={TID.Component.Exploration360Panel}>
     <Text accessibilityLiveRegion="polite" testID={current ? 'text.reflection.recapCurrent' : undefined}
       style={[styles.body, { color: reflection ? tokens.text.primary : tokens.text.secondary }]}>
-      {t(current ? 'dream_categories.exploration360.body.done'
+      {t(explainRecap ? 'subscription.recap.context' : current ? 'dream_categories.exploration360.body.done'
         : hasSynthesis ? 'dream_categories.recap.enrich' : reflection ? 'dream_categories.recap.context' : 'dream_categories.exploration360.body.ready')}
     </Text>
     {action ? <Pressable onPress={action} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled }}
@@ -48,7 +49,7 @@ export function Exploration360Panel({ hasSynthesis, canGenerateSynthesis, onSynt
       <Text style={[styles.buttonText, reflection && styles.reflectionButtonText, { color: current ? tokens.accent.text : tokens.action.primaryText }]}>{t(actionKey)}</Text>
       <IconSymbol name="arrow.right" size={reflection ? 22 : 18} color={current ? tokens.accent.text : tokens.action.primaryText} />
     </Pressable> : null}
-    {!current && requiresPlus ? <Text style={[styles.access, reflection && styles.reflectionAccess, { color: tokens.text.secondary }]}>{t('dream_categories.recap.plus')}</Text> : null}
+    {!current && requiresPlus && !explainRecap ? <Text style={[styles.access, reflection && styles.reflectionAccess, { color: tokens.text.secondary }]}>{t('dream_categories.recap.plus')}</Text> : null}
   </View>;
 }
 

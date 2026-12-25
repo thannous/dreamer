@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { firstWeekAvailable, forgetFirstWeek } from '@/shared/analytics/firstWeek';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   getProductAnalyticsPreference,
@@ -10,7 +11,7 @@ import { attempt } from '@/shared/platform/attempt';
 
 export function useAnalyticsPreferenceController() {
   const { t } = useTranslation();
-  const collectionAvailable = isProductAnalyticsAvailable();
+  const collectionAvailable = isProductAnalyticsAvailable() || firstWeekAvailable();
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
@@ -33,6 +34,7 @@ export function useAnalyticsPreferenceController() {
     if ((nextEnabled && !collectionAvailable) || saving) return;
     const previous = enabled;
     setEnabled(nextEnabled);
+    if (!nextEnabled) void forgetFirstWeek();
     setSaving(true);
     setError(false);
     await attempt(() => setProductAnalyticsEnabled(nextEnabled), {
@@ -56,7 +58,7 @@ export function useAnalyticsPreferenceController() {
 
   return {
     title: t('analytics.privacy.title'),
-    description: t('analytics.privacy.description'),
+    description: t(firstWeekAvailable() ? 'analytics.first_week' : 'analytics.privacy.description'),
     toggleLabel: t('analytics.privacy.toggle_label'),
     status,
     errorMessage: t('analytics.privacy.error'),

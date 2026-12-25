@@ -14,6 +14,7 @@ import { DarkTheme } from '@/shared/design/journalTheme';
 import { getLegalLink } from '@/shared/platform/legalLinks';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { countFirstWeek, firstWeekAvailable, forgetFirstWeek } from '@/shared/analytics/firstWeek';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { SIGN_IN_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -171,6 +172,7 @@ export function OnboardingScreen() {
   const introTitleRef = useRef<ViewInstance | null>(null);
   const pathTitleRef = useRef<ViewInstance | null>(null);
   const startedRef = useRef(false);
+  const countedOpening = useRef(false);
   const viewedStepsRef = useRef<Set<OnboardingStep>>(new Set());
   const focusedStepRef = useRef<OnboardingStep | null>(null);
   const isLeavingRef = useRef(false);
@@ -669,6 +671,7 @@ export function OnboardingScreen() {
   }, []);
 
   const toggleAnalytics = useCallback(async (enabled: boolean) => {
+    if (!enabled) void forgetFirstWeek();
     setAnalyticsEnabled(enabled);
     setAnalyticsPreferenceLoading(true);
     setAnalyticsPreferenceError(false);
@@ -722,12 +725,16 @@ export function OnboardingScreen() {
   const canContinueForSession = failedAction?.type === 'skip' || failedAction?.type === 'complete';
   const selectedPath = selectedPathOverride ?? state.selectedPath ?? 'analyze';
   const selectedDefinition = PATHS.find((path) => path.id === selectedPath) ?? PATHS[0];
-  const analyticsAvailable = isProductAnalyticsAvailable();
+  const analyticsAvailable = isProductAnalyticsAvailable() || firstWeekAvailable();
   // Saves the usage box when it changed (and this build collects at all), then closes.
   const closePrivacy = async () => {
     if (analyticsAvailable && usageChecked !== analyticsEnabled) {
       const saved = await toggleAnalytics(usageChecked);
       if (!saved) return;
+      if (usageChecked && !isReplay && startedRef.current && !countedOpening.current) {
+        countedOpening.current = true;
+        void countFirstWeek('opened');
+      }
     }
     setShowPrivacySheet(false);
   };
@@ -1180,6 +1187,9 @@ export function OnboardingScreen() {
           </View>
           <View style={styles.privacyCheckCopy}>
             <Text style={[styles.privacyToggleLabel, { color: sheetTokens.text.primary }]}>{t('onboarding.privacy.toggle_label')}</Text>
+            {firstWeekAvailable() ? <Text style={[styles.privacyDetails, { color: sheetTokens.text.secondary }]}>
+              {t('analytics.first_week')}
+            </Text> : null}
             {analyticsPreferenceError || !analyticsAvailable ? (
               <Text accessibilityLiveRegion="polite"
                 style={[styles.privacyStatus, { color: analyticsPreferenceError ? sheetTokens.status.danger.text : sheetTokens.accent.text }]}>

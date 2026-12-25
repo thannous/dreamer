@@ -26,7 +26,7 @@ test('an annual plan with a free trial says what is free and what is billed afte
   await expect(purchase(page)).toHaveText('Start 7 free days');
   await expect(footnote(page)).toHaveText('7 days free, then 29,99 € per year. Cancel anytime in your store settings.');
   await page.getByTestId('btn.paywall.selectMonthly').click();
-  await expect(purchase(page)).toHaveText('Unlock unlimited');
+  await expect(purchase(page)).toHaveText('Get Plus');
   await expect(footnote(page)).toHaveCount(0);
   await page.getByTestId('btn.paywall.selectAnnual').click();
   await expect(purchase(page)).toHaveText('Start 7 free days');

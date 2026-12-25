@@ -316,11 +316,20 @@ describe('Paywall screen', () => {
     mockDreams = [];
   });
 
-  it('compares the free plan and Plus with real numbers, recording and abuse safeguards said once under the table', () => {
-    mockParams = { trigger: 'settings_quota' };
+  it.each(['direct', 'settings', 'settings_quota', 'exploration_limit'])('uses a single plan headline for %s browsing', (trigger: string) => {
+    mockParams = trigger === 'exploration_limit' ? { trigger, recap: '1' } : { trigger };
+    render(<PaywallScreen />);
+    expect(screen.getByText('subscription.paywall.header.free')).toBeTruthy();
+    expect(screen.queryByText(/subscription\.paywall\..*subtitle/)).toBeNull();
+    expect(screen.getByText('subscription.paywall.comparison.plan_note')).toBeTruthy();
+    expect(screen.getByText('subscription.paywall.button.primary.free')).toBeTruthy();
+  });
+
+  it('compares plans with real numbers, recording and abuse safeguards in the limit offer', () => {
+    mockParams = { trigger: 'analysis_limit' };
     render(<PaywallScreen />);
 
-    for (const key of ['exchanges', 'unlimited_exchanges', 'illustrations', 'all_dreams', 'synthesis_360', 'none', 'included']) {
+    for (const key of ['exchanges', 'unlimited_exchanges', 'illustrations', 'all_dreams', 'model', 'standard', 'more_powerful']) {
       expect(screen.getByText(`subscription.paywall.comparison.${key}`)).toBeTruthy();
     }
     // The free plan's 3 analyses a month each bring their illustration.

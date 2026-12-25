@@ -8,7 +8,7 @@ export type PaywallVariant = {
   trigger: PaywallTrigger;
   chipKey: string;
   headerTitleKey: string;
-  headerSubtitleKey: string;
+  headerSubtitleKey: string | null;
   primaryLabelKey: string;
 };
 
@@ -17,6 +17,13 @@ export const PLUS_PAYWALL_FEATURE_KEYS = [
   'subscription.paywall.card.feature.unlimited_explorations',
   'subscription.paywall.card.feature.final_synthesis',
 ] as const;
+
+const planOffer = {
+  chipKey: 'subscription.paywall.variant.direct.chip',
+  headerTitleKey: 'subscription.paywall.header.free',
+  headerSubtitleKey: null,
+  primaryLabelKey: 'subscription.paywall.button.primary.free',
+};
 
 const variants: Record<PaywallTrigger, PaywallVariant> = {
   analysis_limit: {
@@ -61,20 +68,8 @@ const variants: Record<PaywallTrigger, PaywallVariant> = {
     headerSubtitleKey: 'subscription.paywall.variant.stats_profile.subtitle',
     primaryLabelKey: 'subscription.paywall.variant.stats_profile.cta',
   },
-  settings_quota: {
-    trigger: 'settings_quota',
-    chipKey: 'subscription.paywall.variant.settings_quota.chip',
-    headerTitleKey: 'subscription.paywall.variant.settings_quota.title',
-    headerSubtitleKey: 'subscription.paywall.variant.settings_quota.subtitle',
-    primaryLabelKey: 'subscription.paywall.variant.settings_quota.cta',
-  },
-  settings: {
-    trigger: 'settings',
-    chipKey: 'subscription.paywall.variant.settings.chip',
-    headerTitleKey: 'subscription.paywall.variant.settings.title',
-    headerSubtitleKey: 'subscription.paywall.variant.settings.subtitle',
-    primaryLabelKey: 'subscription.paywall.variant.settings.cta',
-  },
+  settings_quota: { trigger: 'settings_quota', ...planOffer },
+  settings: { trigger: 'settings', ...planOffer },
   restore: {
     trigger: 'restore',
     chipKey: 'subscription.paywall.variant.restore.chip',
@@ -82,15 +77,11 @@ const variants: Record<PaywallTrigger, PaywallVariant> = {
     headerSubtitleKey: 'subscription.paywall.variant.restore.subtitle',
     primaryLabelKey: 'subscription.paywall.variant.restore.cta',
   },
-  direct: {
-    trigger: 'direct',
-    chipKey: 'subscription.paywall.variant.direct.chip',
-    headerTitleKey: 'subscription.paywall.header.free',
-    headerSubtitleKey: 'subscription.paywall.header.subtitle.free',
-    primaryLabelKey: 'subscription.paywall.button.primary.free',
-  },
+  direct: { trigger: 'direct', ...planOffer },
 };
 
-export function getPaywallVariant(trigger: PaywallTrigger): PaywallVariant {
+export function getPaywallVariant(trigger: PaywallTrigger, recap = false): PaywallVariant {
+  // A voluntary recap shares the plan offer without claiming a quota was reached.
+  if (trigger === 'exploration_limit' && recap) return { trigger, ...planOffer };
   return variants[trigger] ?? variants.direct;
 }

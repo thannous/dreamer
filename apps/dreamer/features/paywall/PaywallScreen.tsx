@@ -32,6 +32,7 @@ import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatti
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { countFirstWeek } from '@/shared/analytics/firstWeek';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
 import { isSilentAccount } from '@/shared/subscription/silentAccount';
@@ -82,7 +83,7 @@ export function PaywallScreen() {
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t, translationRevision, currentLang } = useTranslation();
   const { formatDate, formatNumber, formatTime, locale } = useLocaleFormatting();
-  const params = useLocalSearchParams<AnalysisPaywallParams & { trigger?: string }>();
+  const params = useLocalSearchParams<AnalysisPaywallParams & { trigger?: string; recap?: string }>();
   const { user, sessionGeneration, isCurrentSession } = useAuth();
   const userId = user?.id;
   const currentSession = useCallback(() => isCurrentSession(userId ?? null, sessionGeneration),
@@ -147,7 +148,8 @@ export function PaywallScreen() {
     : null;
   const delayedReading = useRef<{ key: string; startedAt: number; pending: boolean } | null>(null);
   useFocusEffect(useCallback(() => () => { delayedReading.current = null; }, []));
-  const paywallVariant = useMemo(() => getPaywallVariant(paywallTrigger), [paywallTrigger]);
+  const isRecap = params.recap === '1';
+  const paywallVariant = useMemo(() => getPaywallVariant(paywallTrigger, isRecap), [paywallTrigger, isRecap]);
   const { dreams } = useDreamsData();
   // The saved-dream offer shows the person's own first words: the dream is what they pay to read.
   const offeredDreamText = useMemo(() => {
@@ -200,6 +202,10 @@ export function PaywallScreen() {
   const analyticsTier = subscriptionStatus?.tier ?? 'free';
   const canPurchase =
     Boolean(effectiveSelectedId) && !busy && !awaitingServerAccess && !loading && !isActive && !requiresAuth;
+
+  useEffect(() => {
+    if (canPurchase && selectedPackage) void countFirstWeek('offer');
+  }, [canPurchase, selectedPackage]);
 
   const handleClose = useCallback(() => {
     if (operationInFlightRef.current || processing) return;
@@ -389,6 +395,7 @@ export function PaywallScreen() {
   const handlePurchase = useCallback(async () => {
     if (!currentSession() || !effectiveSelectedId || !canPurchase || !selectedPlan || operationInFlightRef.current) return;
     setOperationPending(true);
+    void countFirstWeek('checkout');
     void trackProductEvent('purchase_started', {
       trigger: paywallTrigger,
       plan: selectedPlan,
@@ -496,6 +503,7 @@ export function PaywallScreen() {
   const headerSubtitle = isActive && !awaitingServerAccess
     ? t(`subscription.paywall.header.subtitle.${activeTierKey}` as const)
     : isDreamAnalysisOffer ? t('subscription.paywall.saved_dream.message')
+      : !paywallVariant.headerSubtitleKey ? null
       : !user && paywallVariant.trigger === 'analysis_limit'
         ? (guestBalance ? `${guestBalance}. ` : '') + t('subscription.paywall.variant.analysis_limit.subtitle_guest', QUOTA_COPY)
         : t(paywallVariant.headerSubtitleKey, { ...QUOTA_COPY, date: resetDate });
@@ -620,16 +628,15 @@ export function PaywallScreen() {
           icon: 'bubble.left.and.bubble.right' as const,
           label: t('subscription.paywall.comparison.exchanges'),
           free: formatNumber(QUOTA_COPY.freeExchanges),
-          // Plus sells exchanges as unlimited; the note under the table names the abuse safeguards.
           plus: t('subscription.paywall.comparison.unlimited_exchanges'),
           showPlusInfinity: true,
         },
         {
-          key: 'synthesis',
+          key: 'model',
           icon: 'sparkles' as const,
-          label: t('subscription.paywall.comparison.synthesis_360'),
-          free: t('subscription.paywall.comparison.none'),
-          plus: t('subscription.paywall.comparison.included'),
+          label: t('subscription.paywall.comparison.model'),
+          free: t('subscription.paywall.comparison.standard'),
+          plus: t('subscription.paywall.comparison.more_powerful'),
           showPlusInfinity: false,
         },
       ];
@@ -690,8 +697,12 @@ export function PaywallScreen() {
               </View>
             ) : null}
 
-            <Text style={[styles.headerTitle, { color: noctalia.text.primary }]}>{headerTitle}</Text>
-            <Text style={[styles.headerSubtitle, { color: noctalia.text.secondary }]}>{headerSubtitle}</Text>
+            <Text style={[styles.headerTitle, !headerSubtitle && styles.planTitle, { color: noctalia.text.primary }]}>
+              {headerTitle}
+            </Text>
+            {headerSubtitle ? (
+              <Text style={[styles.headerSubtitle, { color: noctalia.text.secondary }]}>{headerSubtitle}</Text>
+            ) : null}
 
             {offeredDreamText && !isActive ? (
               <View
@@ -783,7 +794,7 @@ export function PaywallScreen() {
                       {row.showPlusInfinity ? (
                         <Text style={[styles.comparisonInfinity, { color: noctalia.accent.text }]}>∞</Text>
                       ) : null}
-                      <Text style={[styles.comparisonPlusText, { color: noctalia.text.primary }]}>
+                      <Text android_hyphenationFrequency="normal" style={[styles.comparisonPlusText, { color: noctalia.text.primary }]}>
                         {row.plus}
                       </Text>
                     </View>
@@ -792,8 +803,9 @@ export function PaywallScreen() {
               ))}
             </View>
             <Text style={[styles.comparisonNote, { color: noctalia.text.secondary }]}>
-              {t('subscription.paywall.comparison.recording_note')}{' '}
-              {t('subscription.paywall.comparison.fair_use_note')}
+              {paywallVariant.headerSubtitleKey
+                ? t('subscription.paywall.comparison.recording_note') + ' ' + t('subscription.paywall.comparison.fair_use_note')
+                : t('subscription.paywall.comparison.plan_note')}
             </Text>
             </>
           ) : (
@@ -1099,6 +1111,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
     fontFamily: Fonts.fraunces.semiBold,
     textAlign: 'center',
+  },
+  planTitle: {
+    fontSize: 26,
+    lineHeight: 32,
   },
   headerSubtitle: {
     // A short measure keeps the subtitle a centred block, not a ragged paragraph.
