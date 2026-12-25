@@ -44,7 +44,7 @@ export function planChecks(changed, exists = existsSync) {
     );
   }
   if (compiled || changed.some((file) => file.endsWith('.css'))) {
-    checks.push({ name: 'brand colours', args: ['scripts/check-brand-tokens.js'], again: 'npm run brand:check' });
+    checks.push({ name: 'brand colours', args: ['scripts/check-brand-tokens.js', '--all'], again: 'npm run brand:check -- --all' });
   }
   if (code.length) {
     checks.push(

@@ -64,6 +64,8 @@ describe('the checks a change calls for', () => {
   test('a translation is compiled, a stylesheet only has its colours checked', () => {
     assert.ok(names(['shared/i18n/fr.json']).includes('types'));
     assert.deepEqual(names(['global.css']), ['tracked files', 'named paths', 'brand colours']);
+    // Meditation keeps its own stylesheet and tokens.
+    assert.deepEqual(planChecks(['apps/meditation/global.css']).at(-1).args.slice(1), ['--all']);
   });
 
   test('Meditation is read when it or shared code changes, and only its present files are linted', () => {
