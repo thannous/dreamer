@@ -79,24 +79,17 @@ jobs:
         with:
           deno-version: 2.9.8
 
-      # Pull requests only read the npm downloads that master saves (Linux).
-      - if: matrix.lane.root && runner.os == 'Linux'
-        id: npm
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.npm
-          key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: npm-${{ runner.os }}-
-      # Side by side: the root install is the long one, the others fit in it.
+      # Side by side: the root install is the long one, the others fit in it. No
+      # cache: a full install takes about 40 s, and restoring one would cost as much.
       - name: Install
         run: |
           installs=()
           install() { "$@" & installs+=($!); }
-          if ${{ matrix.lane.root }}; then install npm ci --prefer-offline; fi
-          if ${{ matrix.lane.e2e }}; then install npm run test:testerarmy:setup -- --prefer-offline; fi
-          if ${{ matrix.lane.meditation }}; then install npm ci --prefer-offline --prefix apps/meditation; fi
-          if ${{ matrix.lane.documentation }}; then install npm ci --prefer-offline --prefix doc_web_interne/docs; fi
-          if ${{ matrix.lane.site }}; then install npm ci --prefer-offline --prefix apps/site; fi
+          if ${{ matrix.lane.root }}; then install npm ci; fi
+          if ${{ matrix.lane.e2e }}; then install npm run test:testerarmy:setup; fi
+          if ${{ matrix.lane.meditation }}; then install npm ci --prefix apps/meditation; fi
+          if ${{ matrix.lane.documentation }}; then install npm ci --prefix doc_web_interne/docs; fi
+          if ${{ matrix.lane.site }}; then install npm ci --prefix apps/site; fi
           for pid in "${installs[@]}"; do wait "$pid"; done
       - if: matrix.lane.chromium
         run: npm run test:testerarmy:browsers
@@ -113,11 +106,6 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
-      - if: github.ref == 'refs/heads/master' && matrix.lane.chromium && steps.npm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.npm
-          key: ${{ steps.npm.outputs.cache-primary-key }}
 
   # One name to require, whatever lanes a change needs. A skipped or cancelled
   # lane is not a pass.

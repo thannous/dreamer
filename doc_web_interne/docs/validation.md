@@ -50,7 +50,8 @@ Une exception demeure : le runtime Supabase natif du parcours backend de
   fois pour toutes les PR. Un contrôle court rejoint un runner existant (`LANES`).
 - Un contrôle déclare ses chemins (`when`). Sans eux, il tourne sur toutes les PR.
 - Un test instable se corrige ou se retire. Il ne se relance pas jusqu'au vert.
-- `master` seul enregistre les caches ; les PR les lisent.
+- Pas de cache d'installation : `npm ci` prend environ 40 s sous Linux. Mesurer
+  avant d'en ajouter un.
 
 ## Avant une publication autorisée
 
