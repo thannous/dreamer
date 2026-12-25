@@ -306,13 +306,14 @@ const EAS_WORKFLOW_READS = [
 // deployments off, its ignored-build step).
 const CI_CONTRACT_READS = [
   'scripts/ci-checks.mjs', 'scripts/ci-checks.test.mjs', 'verify-local.config.mjs', 'scripts/verify-local.mjs',
+  'scripts/verify-pr.mjs', 'scripts/verify-pr.test.mjs', 'scripts/lib/push-guard.mjs',
   'scripts/test-support/verify-fixture.mjs', 'scripts/test-support/fixture-lock.mjs', 'mise.toml', 'package.json', '.nvmrc',
   'vercel.json', 'scripts/vercel-ignore-build.mjs', 'scripts/deploy-switches.test.mjs', '.github/',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/compat/',
   'tools/e2e/benchmark-setup.mjs', 'tools/e2e/benchmark-setup.test.mjs',
   'tools/e2e/install-browsers.mjs', 'tools/e2e/install-browsers.test.mjs',
 ];
-const CI_CONTRACTS = 'node --test scripts/ci-checks.test.mjs tools/e2e/benchmark-setup.test.mjs tools/e2e/install-browsers.test.mjs scripts/deploy-switches.test.mjs';
+const CI_CONTRACTS = 'node --test scripts/ci-checks.test.mjs scripts/verify-pr.test.mjs tools/e2e/benchmark-setup.test.mjs tools/e2e/install-browsers.test.mjs scripts/deploy-switches.test.mjs';
 
 // Keep the independent Git, CLI and cross-target guards in separate processes.
 // The files are balanced by measured duration, with their own scratch repositories.

@@ -1,6 +1,6 @@
 'use strict';
 
-// Exercise the shipped hook and configuration against a local bare remote.
+// Exercise the shipped hook against a local bare remote.
 
 const { spawnSync } = require('node:child_process');
 const { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } = require('node:fs');
@@ -8,7 +8,7 @@ const { tmpdir } = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const SHIPPED = ['.githooks/pre-push', 'scripts/verify-local.mjs', 'verify-local.config.mjs'];
+const SHIPPED = ['.githooks/pre-push', 'scripts/verify-pr.mjs', 'scripts/lib/push-guard.mjs'];
 const ZERO = '0'.repeat(40);
 
 jest.setTimeout(60_000);
@@ -77,24 +77,24 @@ describe('pre-push hook', () => {
 
     const deletion = repo.push('origin', '--delete', 'copy');
     expect(deletion.status).toBe(0);
-    expect(deletion.output).toContain('nothing new to send; no check run');
+    expect(deletion.output).toContain('nothing new to send');
 
     const head = repo.git('rev-parse', 'HEAD');
     const known = repo.run('sh', ['.githooks/pre-push', 'origin'], {
       input: `refs/heads/again ${head} refs/heads/again ${ZERO}\n`,
     });
     expect(known.status).toBe(0);
-    expect(known.stdout).toContain('nothing new to send; no check run');
+    expect(known.stdout).toContain('nothing new to send');
   });
 
-  it('sends a branch in a few seconds, with no local proof', () => {
+  it('sends a branch in a few seconds, even before its dependencies are installed', () => {
     const repo = fixture();
     repo.git('checkout', '--quiet', '-b', 'feature');
     const sha = repo.commit('feature', { 'lib/value.ts': 'export const value = 2;\n' });
 
     const result = repo.push('--quiet', 'origin', 'feature');
     expect(result.status).toBe(0);
-    expect(result.output).toContain('fast checks passed');
+    expect(result.output).toMatch(/not run: .*types.*npm ci[\s\S]*passed in .* s: secrets\./);
     expect(result.elapsed).toBeLessThan(10_000);
     expect(repo.git('rev-parse', 'origin/feature')).toBe(sha);
   });
@@ -123,7 +123,7 @@ describe('pre-push hook', () => {
     const result = repo.push('--quiet', 'origin', 'feature');
     expect(result.status).not.toBe(0);
     expect(result.output).toContain('.env.local: forbidden file');
-    expect(result.output).toContain('lib/leak.ts: looks like a AWS access key');
+    expect(result.output).toContain('lib/leak.ts: looks like it holds a secret (AWS access key)');
     expect(result.output).not.toContain('.env.mock');
     expect(result.output).not.toContain('playIntegrity.ts');
     expect(repo.git('ls-remote', 'origin', 'refs/heads/feature')).toBe('');
