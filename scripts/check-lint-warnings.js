@@ -122,7 +122,7 @@ function git(root, args) {
 
 // The base of the diff: in verify:pr's isolated copy (HEAD has the verified
 // tree, VERIFY_LOCAL_TREE), the merge base the engine scoped the run with
-// (VERIFY_LOCAL_MERGE_BASE, a stacked parent's with `verify:pr --base`), so
+// (VERIFY_LOCAL_MERGE_BASE), so
 // the files linted match the engine's fingerprint; elsewhere origin/master.
 function diffBase(root, env) {
   const base = env.VERIFY_LOCAL_MERGE_BASE;

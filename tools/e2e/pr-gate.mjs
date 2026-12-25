@@ -83,8 +83,7 @@ function decide(mode, files, options) {
 
 /**
  * The base the diff is taken from: in verify:pr's isolated copy, the merge
- * base the engine scoped the run with (VERIFY_LOCAL_MERGE_BASE, which a
- * `verify:pr --base` run of a stacked PR sets to its parent's), so the
+ * base the engine scoped the run with (VERIFY_LOCAL_MERGE_BASE), so the
  * journeys picked match the engine's fingerprint. It counts only where HEAD
  * has the verified tree (VERIFY_LOCAL_TREE): elsewhere (by hand, a test's
  * scratch repository, the probe in the main checkout) origin/master, as before.
@@ -99,8 +98,8 @@ export function diffBase(root, env = process.env, git = spawnSync) {
 /**
  * The range a readiness probe judges. verify:pr runs it in the main checkout,
  * whose HEAD need not be the verified commit, and hands it that commit
- * (VERIFY_LOCAL_SHA) and its merge base (VERIFY_LOCAL_MERGE_BASE, a stacked
- * parent's with `verify:pr --base`): the probe then judges the check's own
+ * (VERIFY_LOCAL_SHA) and its merge base (VERIFY_LOCAL_MERGE_BASE): the probe
+ * then judges the check's own
  * range. Both must be commits of this repository (a test's scratch repository
  * has neither); otherwise HEAD against diffBase(), as before.
  */

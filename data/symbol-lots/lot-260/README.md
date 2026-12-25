@@ -98,7 +98,7 @@ Les 20 packs et le guide sont décrits dans [le manifeste des peintures](artwork
    `symbol-rollout-report.mjs`, `atlas-workflow-cases.mjs`) et `NEW_SYMBOL_PACKS` dans
    `tools/e2e/site-fixtures.ts` suivent la chaîne des packs.
 
-6. `npm run docs:check`, puis `npm run verify:pr`.
+6. `npm run docs:check`, puis la pull request.
 
 Déjà fait dans la PR des textes : le motif de fond de chaque fiche
 (`scripts/lib/docs-components/reverie-themes.js`), sans lequel la page n'est pas générée.

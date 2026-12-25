@@ -54,7 +54,7 @@ atteint par ricochet à travers quatre imports du code commun (`EmailAuthCard` �
    7. les routes de Dreamer (`app/`) en dernier. Elles peuvent rester à la racine : les en sortir
       impose à Dreamer une racine Expo Router personnalisée, ce qu'Expo déconseille
       ([TI-561](../doc_web_interne/docs/architecture/TI561-LUCID-ROUTE-ROOT.md)).
-7. **Contrôles par app.** `verify:pr` reste local. Un changement dans le dossier d'une app lance
+7. **Contrôles par app.** Un changement dans le dossier d'une app lance
    les contrôles de cette app ; un changement dans `shared/` lance ceux de toutes les apps qui le
    consomment. Le typecheck reste une passe commune au début.
 8. **Meditation reste un package autonome pour l'instant.** On décidera de son mode de partage le

@@ -12,7 +12,6 @@ const internalPrefixes = [
   "tools/",
   "tests/",
   "e2e/",
-  ".circleci/",
   ".github/",
   ".claude/",
   ".agents/",

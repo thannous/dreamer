@@ -326,7 +326,7 @@ describe('verify-local.config.mjs', () => {
       .join('\n');
     expect(FORMER_CI_STEPS.filter((step) => !release.includes(step))).toEqual([]);
     // Each runs once per release: release-contracts no longer repeats the pins and CI contracts.
-    for (const step of ['node scripts/mobile-release.js verify --app all', 'node --test .circleci/tests/benchmark.test.mjs']) {
+    for (const step of ['node scripts/mobile-release.js verify --app all', 'node --test scripts/ci-checks.test.mjs']) {
       expect({ step, runs: release.split(step).length - 1 }).toEqual({ step, runs: 1 });
     }
   });
@@ -784,7 +784,7 @@ describe('verify-local.config.mjs', () => {
        const checks = config.checks.filter(check => names.includes(check.name));
        const paths = ['doc_web_interne/docs/repository-operations.md', 'tools/dev-local/api-server.ts', 'app/index.tsx',
          'apps/meditation/app/index.tsx', 'supabase/functions/api/router.ts', 'scripts/lib/backend-e2e-local.cjs',
-         '.circleci/config.yml', 'eas.json'];
+         '.github/workflows/ci.yml', 'eas.json'];
        const fingerprint = (check, file, object, baseTree = 'base') => checkFingerprint({ check, files: [{ path: file, mode: '100644', object }], tree: object, sha: object, environment: {}, baseTree });
        process.stdout.write(JSON.stringify({
          reused: Object.fromEntries(paths.map(file => [file, checks.filter(check => fingerprint(check, file, 'a') === fingerprint(check, file, 'b')).map(check => check.name).sort()])),
@@ -800,7 +800,7 @@ describe('verify-local.config.mjs', () => {
       'apps/meditation/app/index.tsx': without('meditation', ...gates),
       'supabase/functions/api/router.ts': without('edge-functions', ...gates),
       'scripts/lib/backend-e2e-local.cjs': without('edge-functions', 'eas-workflow-contracts', ...gates),
-      '.circleci/config.yml': without('ci-contracts', ...gates),
+      '.github/workflows/ci.yml': without('ci-contracts', ...gates),
       'eas.json': without('eas-workflow-contracts', ...gates),
     });
     expect(result.perBase).toEqual(gates);
@@ -808,7 +808,6 @@ describe('verify-local.config.mjs', () => {
 
   it('discovers every tracked Edge test in local and coverage commands', () => {
     // UI journeys cannot detect a worker suite silently omitted by a Deno path.
-    // Current CircleCI only benchmarks installation; local verification owns Edge execution.
     const edgeTests = execFileSync('git', ['ls-files', '--', 'supabase/functions'], {
       cwd: ROOT, encoding: 'utf8',
     }).trim().split('\n')
