@@ -22,7 +22,7 @@ function repository() {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
   Object.assign(env, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(base, 'none') });
   const git = (...args) => {
-    const result = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@noctalia.invalid', ...args], { cwd: root, env, encoding: 'utf8' });
+    const result = spawnSync('git', ['-c', 'maintenance.auto=false', '-c', 'gc.auto=0', '-c', 'user.name=Test', '-c', 'user.email=test@noctalia.invalid', ...args], { cwd: root, env, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout.trim();
   };
