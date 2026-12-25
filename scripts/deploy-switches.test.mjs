@@ -1,6 +1,6 @@
 // Production never follows a push: Git deployments stay off on Vercel, no
 // hosted pipeline publishes, and Vercel's ignored-build step skips previews
-// and documentation-only changes. Run by ci-contracts (verify-local.config.mjs).
+// and documentation-only changes. Run by ci-contracts (ci-checks.config.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

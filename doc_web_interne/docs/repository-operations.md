@@ -29,7 +29,7 @@ journal and use « Nouvel invité » in Settings.
 
 ## Validation and CI
 
-[Validation](validation.md) · [Check selection](../../verify-local.config.mjs) · [Native backend](e2e-backend-qualification.md)
+[Validation](validation.md) · [Check selection](../../ci-checks.config.mjs) · [Native backend](e2e-backend-qualification.md)
 
 GitHub Actions decides whether a pull request can merge (check `CI`). Push the
 branch, open the pull request, and replay a failed check on any system with the
@@ -49,7 +49,7 @@ web journey of the apps it serves, and the first two also run every Jest test.
 Before an app release, run `npm run test:bugbash:prerelease` on Dreamer web in
 mock mode (the script refuses a production Supabase ref). Each confirmed bug
 becomes a failing test under `tools/e2e/tests/bugbash/`, tagged `bugbash`.
-`verify:release` runs those tests (`bugbash-repros` / `npm run test:bugbash:repros`).
+Replay those tests with `npm run test:bugbash:repros`.
 The exploration launcher retains one receipt per campaign and returns 1 for
 observations awaiting triage, or 2 for incomplete exploration. Follow the
 [triage procedure](../../tools/e2e/tests/bugbash/README.md); an empty repro suite
@@ -107,8 +107,8 @@ deployment and commit. A rollback requires a separate decision.
 
 ### Vercel (noctalia.vercel.app and dream.noctalia.app)
 
-For the web app, use `npm run verify:release` then `npm run web:deploy:prod`
-with `VERCEL_TOKEN`. See [publisher](../../scripts/web-deploy.js).
+For the web app, use `npm run web:deploy:prod` with `VERCEL_TOKEN`.
+It refuses a commit [GitHub Actions did not pass](validation.md#publier). See [publisher](../../scripts/web-deploy.js).
 Use a separate user or container to isolate credentials from dependency scripts.
 If interrupted during upload, check the dashboard before retrying.
 
@@ -122,8 +122,8 @@ The Git integration is controlled in the Pages dashboard. Confirm production
 branch auto-deploy is disabled and preview branches are set to None. A Git
 push cannot apply this setting.
 
-For the site, use `npm run verify:release:site` then `npm run docs:deploy:prod`
-with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+For the site, use `npm run docs:deploy:prod` with `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. It has the same guard, then builds and checks the site.
 See [publisher](../../scripts/docs-deploy.js).
 
 ## Official references

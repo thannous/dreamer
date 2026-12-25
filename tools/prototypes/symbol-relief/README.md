@@ -50,8 +50,8 @@ ni construit ni publié par `docs:build` : il sert à régler un tableau avant d
   donne les instances du héros et de la scène.
 - **Après une retouche du moteur.** `npm run docs:build:relief` (aussi lancé par `docs:build`) réécrit le
   moteur servi dans un dossier au nom de son empreinte ; les fiches le retrouvent seules. Un test refuse un
-  moteur servi qui ne vient pas de ses sources (`scripts/build-symbol-relief.test.js`) ; `verify:pr` ne le lance pas
-  quand seules les sources du moteur changent, la publication si. Une carte modifiée change seule son `?v=`.
+  moteur servi qui ne vient pas de ses sources (`scripts/build-symbol-relief.test.js`) ; GitHub Actions le
+  lance sur chaque pull request. Une carte modifiée change seule son `?v=`.
 
 ## Voir le banc
 

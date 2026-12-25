@@ -141,7 +141,7 @@ another worktree's `agent-cli` simulator. CLI `smoke` checks development loading
 and runtime errors; TesterArmy remains the real journey and Release authority.
 No EAS build/session, deployment, Store submission, permission change or data
 reset is implied by setup. There is no EAS backend configured by this integration.
-`verify:pr` and `verify:release` retain their full existing scope.
+`verify:pr` and GitHub Actions retain their full existing scope.
 
 ## Upstream references
 

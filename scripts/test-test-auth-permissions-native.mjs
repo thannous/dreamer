@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { makeAuthAction } from './test-auth-setup.mjs';
 
-test('native auth directory is 0700 and session files are 0600', async () => {
+test('native auth directory is 0700 and session files are 0600', { skip: process.platform === 'win32' && 'Windows has no POSIX modes' }, async () => {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'auth-permissions-'));
   const dir = path.join(parent, '.auth');
   try {

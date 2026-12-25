@@ -1,8 +1,8 @@
 'use strict';
 
-// verify-local.config.mjs: the checks verify:pr and verify:release announce
-// must exist and retain the former CircleCI validation portfolio. The frozen
-// list below prevents an edit from silently dropping that local coverage.
+// ci-checks.config.mjs: the checks must exist, start for every file they read,
+// and retain the former CircleCI validation portfolio. The frozen list below
+// prevents an edit from silently dropping that coverage.
 
 const { exec, execFile, execFileSync, spawnSync } = require('node:child_process');
 const { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
@@ -12,14 +12,14 @@ const { fileURLToPath, pathToFileURL } = require('node:url');
 const { promisify } = require('node:util');
 
 const ROOT = path.resolve(__dirname, '..');
-const ENGINE = pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href;
+const CHECKS = pathToFileURL(path.join(ROOT, 'scripts/lib/checks.mjs')).href;
 const execFileAsync = promisify(execFile);
 
 // The config is an ES module; Jest runs this project without ESM support.
 const config = JSON.parse(execFileSync(process.execPath, [
   '--input-type=module',
   '-e',
-  `const { default: config } = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'verify-local.config.mjs')).href)});
+  `const { default: config } = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'ci-checks.config.mjs')).href)});
    process.stdout.write(JSON.stringify(config));`,
 ], { encoding: 'utf8' }));
 
@@ -27,7 +27,7 @@ const scriptsOf = (file) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8
 
 const tracked = () => execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }).trim().split('\n');
 
-/** The files a scope leaves out, by the engine's own matcher (an ES module). */
+/** The files a scope leaves out, by the matcher of ci-checks (an ES module). */
 function outside(globs, files) {
   return outsideBatch([{ globs, files }])[0];
 }
@@ -42,7 +42,7 @@ function outsideBatch(scopes) {
     const results = JSON.parse(execFileSync(process.execPath, [
       '--input-type=module', '-e',
       `import { readFileSync } from 'node:fs';
-       import { matchesAny } from ${JSON.stringify(ENGINE)};
+       import { matchesAny } from ${JSON.stringify(CHECKS)};
        const scopes = JSON.parse(readFileSync(process.argv[1], 'utf8'));
        const results = scopes.map(({ globs, files }) => files.filter((file) => !matchesAny(file, globs)));
        process.stdout.write(JSON.stringify(results));`,
@@ -76,9 +76,6 @@ async function typecheckInputs(project, files, run = execFileAsync) {
   if (!read.length) throw new Error(`tsc --listFilesOnly for ${project} listed no tracked files`);
   return read;
 }
-
-/** Runs an ES module from stdin and parses its output: the config is too long for a Windows command line. */
-const runModule = (source) => JSON.parse(execFileSync(process.execPath, ['--input-type=module'], { input: source, encoding: 'utf8' }));
 
 const WINDOWS_DENO_RECORDER = `
 const childProcess = require('node:child_process');
@@ -150,37 +147,9 @@ const FORMER_CI_STEPS = [
   'scripts/product-analytics-schema-parity.test.js',
 ];
 
-describe('verify-local.config.mjs', () => {
-  // The pin lives here, in verify-config, which runs on any edit of the
-  // config, the engine or .gitattributes: the engine's own tests read only
-  // scratch configs, so a config edit does not rerun them.
-  it('pins the engine as committed (LF), and .gitattributes keeps both files LF', () => {
-    const { createHash } = require('node:crypto');
-    const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-    const pinned = execFileSync(process.execPath, ['--input-type=module', '-e',
-      `const { ENGINE_SHA256 } = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'verify-local.config.mjs')).href)});
-       process.stdout.write(String(ENGINE_SHA256));`], { encoding: 'utf8' });
-    expect(pinned).toMatch(/^[0-9a-f]{64}$/);
-    // Update the pin after a deliberate engine edit.
-    expect(sha256(readFileSync(path.join(ROOT, 'scripts/verify-local.mjs')))).toBe(pinned);
-    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
-    // Commit the engine, then pin the hash of its blob.
-    const blob = spawnSync('git', ['show', 'HEAD:scripts/verify-local.mjs'], { cwd: ROOT, env, maxBuffer: 64 << 20 });
-    expect({ status: blob.status, stderr: String(blob.stderr) }).toEqual({ status: 0, stderr: '' });
-    expect(sha256(blob.stdout)).toBe(pinned);
-    const attributes = readFileSync(path.join(ROOT, '.gitattributes'), 'utf8').split(/\r?\n/);
-    expect(attributes).toEqual(expect.arrayContaining(['scripts/verify-local*.mjs text eol=lf', 'verify-local.config.mjs text eol=lf']));
-    const eol = spawnSync('git', ['check-attr', 'eol', '--', 'scripts/verify-local.mjs', 'verify-local.config.mjs'], { cwd: ROOT, env, encoding: 'utf8' });
-    expect(eol.stdout.trim().split('\n').filter((line) => line.endsWith(': eol: lf'))).toHaveLength(2);
-    // Neither engine-level check reruns for a config edit any more.
-    for (const name of ['verify-local-engine', 'site-publish-guard']) {
-      expect({ name, inputs: checkNamed(name).inputs.filter((input) => ['verify-local.config.mjs', '.gitattributes'].includes(input)) }).toEqual({ name, inputs: [] });
-    }
-  });
-
-  it('brings a tooling self-test into a PR for every file it loads and for a new Node, package set or command', () => {
-    // These checks left every PR for the PRs that change them: a module their
-    // tests import but their list misses would let that PR skip the check.
+describe('ci-checks.config.mjs', () => {
+  it('starts a check of the tooling for every file it loads and for a new Node, package set or command', () => {
+    // A module their tests import but their list misses would let a pull request skip the check.
     const { existsSync, statSync } = require('node:fs');
     const MODULE = /\.(?:[cm]?js|tsx?)$/;
     const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g;
@@ -190,13 +159,12 @@ describe('verify-local.config.mjs', () => {
       return candidates.find((candidate) => existsSync(path.join(ROOT, candidate)) && statSync(path.join(ROOT, candidate)).isFile()) ?? null;
     };
     const files = tracked();
-    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts', 'reflection-launchers'].map(checkNamed);
+    const scopedChecks = ['publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'reflection-launchers'].map(checkNamed);
     // The files each check names one by one (a whole-folder glob is read as text, not imported).
     const modules = files.filter((file) => MODULE.test(file));
-    const unnamed = outsideBatch(scopedChecks.map(({ inputs }) => ({
-      globs: inputs.filter((glob) => !glob.includes('**') && !glob.endsWith('/')), files: modules,
+    const unnamed = outsideBatch(scopedChecks.map(({ when }) => ({
+      globs: when.filter((glob) => !glob.includes('**') && !glob.endsWith('/')), files: modules,
     })));
-    const notInputs = outsideBatch(scopedChecks.map(({ inputs }) => ({ globs: inputs, files })));
     const comparisons = [];
     for (const [index, { name, when }] of scopedChecks.entries()) {
       const excluded = new Set(unnamed[index]);
@@ -215,21 +183,17 @@ describe('verify-local.config.mjs', () => {
         }
       }
       comparisons.push({ name, globs: when, files: [...seen] });
-      // What the fingerprint covers besides the files: Node, the packages and the command.
-      comparisons.push({ name, globs: when, files: ['.nvmrc', 'mise.toml', 'package.json', 'package-lock.json', 'verify-local.config.mjs'] });
-      const excludedInputs = new Set(notInputs[index]);
-      comparisons.push({ name, globs: when, files: files.filter((file) => !excludedInputs.has(file)) });
+      // Besides the files: Node, the packages and the command.
+      comparisons.push({ name, globs: when, files: ['.nvmrc', 'mise.toml', 'package.json', 'package-lock.json', 'ci-checks.config.mjs'] });
     }
-    for (const name of ['site-publish-guard', 'test-supabase-guard', 'installed-package-contracts']) {
-      comparisons.push({ name, globs: checkNamed(name).when, files: ['jest.config.js', 'jest.setup.ts', 'babel.config.js'] });
-    }
+    comparisons.push({ name: 'test-supabase-guard', globs: checkNamed('test-supabase-guard').when, files: ['jest.config.js', 'jest.setup.ts', 'babel.config.js'] });
     const missing = outsideBatch(comparisons);
     for (const [index, { name }] of comparisons.entries()) {
       expect({ name, missing: missing[index] }).toEqual({ name, missing: [] });
     }
-    // Every PR still runs these, whatever it changes: the Node check first, then the five.
-    const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
-    expect(always).toEqual(['node-runtime', 'repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants', 'test-collection']);
+    // Every pull request runs these, whatever it changes (jest-changed only stands in for jest-full).
+    const always = config.checks.filter((check) => !check.when && !check.masterOnly && !check.byHand).map((check) => check.name);
+    expect(always).toEqual(['node-runtime', 'repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants', 'jest-full', 'jest-changed']);
   }, 120000);
 
   it('flags any EAS workflow, eas.json or release guard edit as a delivery check change', () => {
@@ -242,23 +206,14 @@ describe('verify-local.config.mjs', () => {
       'scripts/check-android-release-ref.js',
       'scripts/check-android-release-gates.js',
     ];
-    const matched = JSON.parse(execFileSync(process.execPath, [
-      '--input-type=module',
-      '-e',
-      `const { globToRegExp } = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)});
-       const globs = ${JSON.stringify(config.deliveryFiles)};
-       const files = ${JSON.stringify(files)};
-       process.stdout.write(JSON.stringify(files.filter((file) => globs.some((glob) => globToRegExp(glob).test(file)))));`,
-    ], { encoding: 'utf8' }));
-    expect(matched).toEqual(files);
+    expect(outside(config.deliveryFiles, files)).toEqual([]);
   });
 
-  it('checks named paths and platform siblings on every PR/release', () => {
+  it('checks named paths and platform siblings on every change', () => {
     // A moved file or an export added to one sibling fails no compiler, unit test or journey start.
     const contracts = config.checks.find((check) => check.name === 'source-contracts');
     expect(contracts).toBeDefined();
-    expect(contracts.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
-    for (const key of ['when', 'targets', 'inputs', 'exclude']) expect(contracts[key]).toBeUndefined();
+    for (const key of ['when', 'masterOnly', 'byHand']) expect(contracts[key]).toBeUndefined();
     expect(contracts.command).toBe('npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs scripts/architecture-contract.test.mjs scripts/spec-contracts.test.mjs scripts/lib/mobile-publication.test.cjs');
     const scripts = scriptsOf('package.json');
     expect(scripts['paths:check']).toBe('node scripts/check-named-paths.cjs');
@@ -270,12 +225,11 @@ describe('verify-local.config.mjs', () => {
     }
   });
 
-  it('enforces index hygiene on every PR/release and retains the complete warning scope', () => {
+  it('enforces index hygiene on every change and retains the complete warning scope', () => {
     // UI assertions cannot notice a newly tracked private file or a skipped CLI gate.
     const hygiene = config.checks.find((check) => check.name === 'repository-hygiene');
     expect(hygiene).toBeDefined();
-    expect(hygiene.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
-    for (const key of ['when', 'targets', 'inputs', 'exclude']) expect(hygiene[key]).toBeUndefined();
+    for (const key of ['when', 'masterOnly', 'byHand']) expect(hygiene[key]).toBeUndefined();
     expect(hygiene.command).toBe('npm run repository:hygiene && npm run test:repository-hygiene');
     const scripts = scriptsOf('package.json');
     expect(scripts.lint).toBe('npm run brand:check && npm run lint:warnings');
@@ -288,14 +242,12 @@ describe('verify-local.config.mjs', () => {
     }
   });
 
-  it('checks the grants of new public tables on every PR and release', () => {
+  it('checks the grants of new public tables on every change', () => {
     // A migration creating a public table without explicit grants only fails once deployed (42501).
     const check = config.checks.find((entry) => entry.name === 'migration-grants');
     expect(check).toBeDefined();
-    expect(check.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
-    expect(check.when).toBeUndefined();
+    for (const key of ['when', 'masterOnly', 'byHand']) expect(check[key]).toBeUndefined();
     expect(check.command).toBe('npm run migrations:grants && npm run test:migration-grants');
-    expect(check.inputs).toEqual(expect.arrayContaining(['supabase/migrations/**', 'scripts/check-migration-grants.cjs']));
     const scripts = scriptsOf('package.json');
     expect(scripts['migrations:grants']).toBe('node scripts/check-migration-grants.cjs');
     expect(scripts['test:migration-grants']).toBe('node --test scripts/check-migration-grants.test.cjs');
@@ -317,128 +269,52 @@ describe('verify-local.config.mjs', () => {
     expect(missing).toEqual([]);
   });
 
-  it('runs every step of the former CircleCI portfolio on a published master commit', () => {
-    // A release runs every release check of its target, `when` ones included;
-    // verify:release and verify:release:site together run them all.
-    const release = config.checks
-      .filter((check) => (check.kinds ?? ['pr', 'release']).includes('release'))
-      .map((check) => check.command)
-      .join('\n');
-    expect(FORMER_CI_STEPS.filter((step) => !release.includes(step))).toEqual([]);
-    // Each runs once per release: release-contracts no longer repeats the pins and CI contracts.
+  it('keeps every step of the former CircleCI portfolio, once', () => {
+    const commands = config.checks.map((check) => check.command).join('\n');
+    expect(FORMER_CI_STEPS.filter((step) => !commands.includes(step))).toEqual([]);
     for (const step of ['node scripts/mobile-release.js verify --app all', 'node --test scripts/ci-checks.test.mjs']) {
-      expect({ step, runs: release.split(step).length - 1 }).toEqual({ step, runs: 1 });
+      expect({ step, runs: commands.split(step).length - 1 }).toEqual({ step, runs: 1 });
     }
   });
 
-  it('never hands VERIFY_LOCAL_KEEP_FAILED to a check', () => {
-    // The engine reads it from its own environment to keep a failed copy; the
-    // engine tests, which expect their scratch copies removed, must not see it.
-    expect(config.stripEnv).toEqual(['VERIFY_LOCAL_KEEP_FAILED']);
-  });
-
-  it('keeps security, platform and shared checks exhaustive on site releases', () => {
-    const scoped = config.checks.filter(check => check.siteWhen);
-    expect(scoped.map(check => check.name)).toEqual(['time-budgets', 'meditation', 'parcours-touches', 'smoke-journeys']);
-    for (const check of scoped) {
-      expect(check.when.length).toBeGreaterThan(0);
-      expect(check.targets).toBeUndefined();
-      expect(check.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
-    }
-  });
-
-  it('limits only local site release shards on larger Macs and leaves explicit budgets alone', () => {
-    const budgets = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
-      `import config, { siteShardEnv } from './verify-local.config.mjs';
-       import { availableParallelism } from 'node:os';
-       const local = env => siteShardEnv('darwin', 18, env);
-       process.stdout.write(JSON.stringify([
-         local({}), local({ CI: 'false' }), local({ CI: 'true' }), local({ E2E_WORKERS: '6' }),
-         siteShardEnv('darwin', 6, {}), siteShardEnv('linux', 18, {}),
-         config.checks.find(c => c.name === 'testerarmy-site').env,
-         siteShardEnv(process.platform, availableParallelism(), process.env),
-       ]));`], { cwd: ROOT, encoding: 'utf8' }));
-    expect(budgets.slice(0, 6)).toEqual([{ E2E_WORKERS: '4' }, { E2E_WORKERS: '4' }, {}, {}, {}, {}]);
-    expect(budgets[6]).toEqual(budgets[7]);
-    expect(config.checks.filter(check => check.name !== 'testerarmy-site' && check.env?.E2E_WORKERS !== undefined)).toEqual([]);
-  });
-
-  it('verify:release runs the app checks the web app publish requires; verify:release:site runs the site campaign instead', () => {
-    // The site publish asks the guard for the site target, so the backend journey and the app
-    // campaigns never hold back noctalia.app, and the site campaign never holds back the app.
-    // A target dropped on any side would let a publish ship without its checks.
-    const { RELEASE_TARGETS } = require('./web-deploy');
-    expect(RELEASE_TARGETS).toEqual(['app']);
-    const siteTargets = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
-      `const { SITE_TARGETS } = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/check-site-publish-proof.mjs')).href)});
-       process.stdout.write(JSON.stringify(SITE_TARGETS));`], { encoding: 'utf8' }));
-    expect(siteTargets).toEqual(['site']);
-    const scripts = scriptsOf('package.json');
-    expect(scripts['verify:release']).toBe('node scripts/verify-local.mjs release --target app');
-    expect(scripts['verify:release:site']).toBe('node scripts/verify-local.mjs release --target site');
-    const app = config.checks.filter((check) => check.targets).map((check) => [check.name, check.targets]);
-    expect(app).toEqual([
-      ['web-build', ['app']],
-      ['app-media-published', ['app']],
-      ['e2e-backend', ['app']],
-      // It drives the docs/ that `site`, earlier in every release, built.
-      ['testerarmy-site', ['site']],
-      ['testerarmy-dreamer', ['app']],
-      ['testerarmy-lucid', ['app']],
-      ['testerarmy-meditation', ['app']],
-      ['bugbash-repros', ['app']],
-    ]);
-    const names = config.checks.map((check) => check.name);
-    expect(names.indexOf('site')).toBeLessThan(names.indexOf('testerarmy-site'));
-    expect(checkNamed('testerarmy-site')).toMatchObject({ command: 'npm run test:testerarmy:site', e2eShards: 4 });
-    // The verifier calls this entry point directly for collection after the last shard.
-    expect(scripts['test:testerarmy:site']).toBe('node tools/e2e/run.mjs site web');
-    expect(scripts['pretest:testerarmy:site']).toBeUndefined();
-    expect(scripts['posttest:testerarmy:site']).toBeUndefined();
-    // targets apply on release only. A target here would drop the PR gates.
-    // A missing browser on a touched zone must be incomplete, not a green pass.
+  it('runs the browser gates on a pull request, and leaves the campaigns to a machine', () => {
+    // A missing browser on a touched zone is a failure, not a green pass.
     for (const [name, probe] of [['parcours-touches', 'probe parcours'], ['smoke-journeys', 'probe smoke']]) {
-      const check = config.checks.find((entry) => entry.name === name);
-      expect(check.targets).toBeUndefined();
-      expect(check.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
-      expect(check.specialised).toBe(true);
+      const check = checkNamed(name);
+      for (const key of ['masterOnly', 'byHand']) expect(check[key]).toBeUndefined();
       expect(check.requires.command).toBe(`node tools/e2e/pr-gate.mjs ${probe}`);
-      expect(check.requires.hint).toContain('proof is incomplete');
     }
+    // The site campaign drives the docs/ that a build left.
+    const scripts = scriptsOf('package.json');
+    expect(checkNamed('testerarmy-site').command).toBe('npm run test:testerarmy:site');
+    expect(scripts['test:testerarmy:site']).toBe('node tools/e2e/run.mjs site web');
+    // The campaigns start from the whole list of journeys, in the four contexts of Dreamer.
+    expect(checkNamed('testerarmy-dreamer').command.match(/run\.mjs dreamer web run/g)).toHaveLength(4);
   });
 
   it('e2e-backend needs the native Supabase runtime, never Docker, and really runs the journeys', () => {
-    // A failed probe leaves the check unavailable (proof incomplete); it can never pass it.
     const check = config.checks.find((entry) => entry.name === 'e2e-backend');
     expect(check.command).toBe('npm run test:e2e:backend -- --mail --qualify-ti528');
-    expect(check.specialised).toBe(true);
     expect(check.requires.command).toBe('node scripts/check-native-supabase-runtime.cjs');
     expect(check.requires.hint).toContain('needs Linux glibc>=2.35 (WSL2 on Windows) or macOS 14+ Apple silicon');
     expect(JSON.stringify(config.checks.map((entry) => entry.requires?.command ?? ''))).not.toMatch(/docker|podman/i);
     expect(scriptsOf('package.json')['test:e2e:backend']).toBe('node ./scripts/run-backend-e2e.cjs');
   });
 
-  it('keeps the former pre-push suite in verify:pr', () => {
-    const pr = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr'));
+  it('keeps the former pre-push suite on a pull request', () => {
+    const pr = config.checks.filter((check) => !check.masterOnly && !check.byHand);
     const commands = pr.map((check) => check.command).join('\n');
     for (const script of ['typecheck:app', 'typecheck:tests', 'lint', 'lint:scripts', 'test:changed', 'docs:build', 'docs:check']) {
       expect(commands).toMatch(new RegExp(`npm run ${script}(?![\\w:-])`));
     }
-    expect(commands).toContain('npm run test:verify-local');
-    expect(scriptsOf('package.json')['test:verify-local']).toBe('node scripts/run-verify-tests.mjs');
     expect(pr.find((check) => check.command.includes('docs:build')).when).toEqual(expect.arrayContaining(['docs-src/', 'data/']));
   });
 
   it('scopes the site check to every script the site build and check load', () => {
-    // A script left out would let a PR skip the site check, or reuse an old pass,
+    // A script left out would let a pull request skip the site check
     // after changing what the build runs. strace found the list; this walk of
     // relative requires and spawned scripts keeps it complete.
     const site = config.checks.find((check) => check.name === 'site');
-    // This test runs in the site check itself, so a PR on the site path runs it.
-    const name = expect.getState().currentTestName.replace(/^verify-local\.config\.mjs /, '');
-    expect(site.command).toContain(`npm run test:file -- scripts/verify-local-config.test.js -t '${name}'`);
-    // A pass is reused only while the site, this test and what it reads are unchanged.
-    expect(site.inputs).toEqual([...site.when, 'scripts/verify-local-config.test.js', 'verify-local.config.mjs', 'scripts/verify-local.mjs', 'jest.config.js']);
     const { existsSync, statSync } = require('node:fs');
     const isFile = (file) => existsSync(file) && statSync(file).isFile();
     const seen = new Set();
@@ -459,20 +335,14 @@ describe('verify-local.config.mjs', () => {
     visit(path.join(ROOT, 'scripts/docs-build.js'));
     visit(path.join(ROOT, 'scripts/docs-check.js'));
     expect(seen.size).toBeGreaterThan(50);
-    const uncovered = JSON.parse(execFileSync(process.execPath, [
-      '--input-type=module', '-e',
-      `import { matchesAny } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
-       const when = ${JSON.stringify(site.when)};
-       process.stdout.write(JSON.stringify(${JSON.stringify([...seen])}.filter(file => !matchesAny(file, when))));`,
-    ], { encoding: 'utf8' }));
-    expect(uncovered).toEqual([]);
+    expect(outside(site.when, [...seen])).toEqual([]);
   });
 
   // The compiler inventories and the DB read recorder are independent.
   // Only these two cases overlap. Jest still reports each result separately.
   it.concurrent('scopes both typechecks to every tracked file the two tsc programs read', async () => {
     // A file tsc reads but TYPESCRIPT leaves out would let a PR changing only
-    // that file skip both typechecks, or reuse an old pass.
+    // that file skip both typechecks.
     const files = new Set(tracked());
     // Two independent lists. Drain both children even if either command fails.
     const read = (await runListings([
@@ -482,7 +352,6 @@ describe('verify-local.config.mjs', () => {
     expect(read.length).toBeGreaterThan(500);
     for (const name of ['typecheck-app', 'typecheck-tests']) {
       const check = checkNamed(name);
-      expect({ name, inputs: check.inputs }).toEqual({ name, inputs: check.when });
       expect({ name, outside: outside(check.when, [...new Set(read)]) }).toEqual({ name, outside: [] });
     }
   }, 60000);
@@ -513,7 +382,6 @@ describe('verify-local.config.mjs', () => {
     const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
     for (const [name, linted] of [['lint', () => true], ['lint-scripts', (file) => file.startsWith('scripts/')]]) {
       const check = checkNamed(name);
-      expect({ name, inputs: check.inputs }).toEqual({ name, inputs: check.when });
       const reached = lintScope({ changed: outside(check.when, files), files, read });
       expect({ name, reached: reached && reached.filter(linted) }).toEqual({ name, reached: [] });
     }
@@ -522,26 +390,7 @@ describe('verify-local.config.mjs', () => {
   it('scopes react-compiler to every file it compiles and to what can change them all', () => {
     const { BASELINE, WHOLE_SCOPE, isSource } = require('./check-react-compiler.cjs');
     const check = checkNamed('react-compiler');
-    expect(check).toMatchObject({ perBase: true, inputs: check.when });
     expect(outside(check.when, [...tracked().filter(isSource), ...WHOLE_SCOPE, BASELINE, 'scripts/check-react-compiler.test.cjs'])).toEqual([]);
-  });
-
-  it('scopes jest-changed to every file Jest can select a test from', () => {
-    // jest --changedSince leaves out a changed file its haste map does not hold:
-    // one outside the roots of every project, or with another extension.
-    const { defaults } = require('jest-config');
-    const probes = [];
-    for (const project of require('../jest.config').projects) {
-      const options = require(project.replace('<rootDir>', ROOT));
-      for (const root of options.roots ?? ['<rootDir>']) {
-        const dir = path.relative(ROOT, root.replace('<rootDir>', ROOT)).split(path.sep).join('/');
-        for (const extension of ['snap', ...(options.moduleFileExtensions ?? defaults.moduleFileExtensions)]) {
-          probes.push(`${dir ? `${dir}/` : ''}probe.${extension}`, `${dir ? `${dir}/` : ''}a/b/probe.${extension}`);
-        }
-      }
-    }
-    expect(probes.length).toBeGreaterThan(100);
-    expect(outside(checkNamed('jest-changed').when, probes)).toEqual([]);
   });
 
   it('runs admission regressions for admission migrations and Edge functions', () => {
@@ -560,7 +409,6 @@ describe('verify-local.config.mjs', () => {
     // These tests read migrations and sources as files, which no import graph
     // shows: they run here with every file they read recorded.
     const check = checkNamed('db-contracts');
-    expect(check.inputs).toEqual(check.when);
     const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-db-reads-'));
     try {
       writeFileSync(path.join(dir, 'recorder.cjs'), READ_RECORDER);
@@ -627,8 +475,7 @@ describe('verify-local.config.mjs', () => {
           if (files.has(file) && !file.split('/').includes('node_modules')) reads.add(file);
         }
       }
-      // The inputs: a pass is reused only while none of these changed (and `when` takes them all).
-      expect(outside(check.inputs, [...reads])).toEqual([]);
+      expect(outside(check.when, [...reads])).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -637,41 +484,7 @@ describe('verify-local.config.mjs', () => {
   it('runs benchmark contracts for a change to any benchmark manifest alone', () => {
     // These manifests can change the canonical command or browser version
     // without touching CI YAML. A browser journey cannot detect a skipped guard.
-    const result = runModule(`import { normaliseConfig, matchesAny } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
-       const config = normaliseConfig(${JSON.stringify(config)});
-       const check = config.checks.find(check => check.name === 'ci-contracts');
-       const manifests = ['package.json', 'tools/e2e/package.json', 'tools/e2e/package-lock.json'];
-       process.stdout.write(JSON.stringify(manifests.map(file => ({file, selected:matchesAny(file, check.when)}))));`);
-    expect(result).toEqual([
-      { file: 'package.json', selected: true },
-      { file: 'tools/e2e/package.json', selected: true },
-      { file: 'tools/e2e/package-lock.json', selected: true },
-    ]);
-  });
-
-  it('runs these tests for a change to the configuration or the engine alone', () => {
-    // A narrowed scope must meet its guard before release, not at release.
-    const check = checkNamed('verify-config');
-    const command = 'npm run test:file -- scripts/verify-local-config.test.js';
-    const guard = 'test collection collects every test file in a check, save the listed exceptions';
-    const collection = checkNamed('test-collection');
-    expect(collection.command).toBe(`${command} -t '^${guard}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`);
-    expect(check.command).toBe(`${command} -t '^(?!${guard}$)' --json --outputFile="$TMPDIR/config-$VERIFY_LOCAL_RUN_ID.json"`);
-    // Both halves must be present for PRs and for every release target.
-    for (const part of [collection, check]) {
-      expect(part.kinds).toBeUndefined();
-      expect(part.targets).toBeUndefined();
-    }
-    expect(outside(check.when, ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes'])).toEqual([]);
-  });
-
-  it('runs the tests that read installed packages for a lockfile, manifest or patch change alone', () => {
-    // Jest relates none of them to the lockfile: jest-changed never ran them for a dependency update.
-    const check = checkNamed('installed-package-contracts');
-    const patch = 'patches/some-package+1.0.0.patch';
-    expect(outside(check.when, ['package-lock.json', 'package.json', patch])).toEqual([]);
-    // patch-package changes the installed files without touching the lockfile in every fingerprint.
-    expect(outside(check.inputs, [patch])).toEqual([]);
+    expect(outside(checkNamed('ci-contracts').when, ['package.json', 'tools/e2e/package.json', 'tools/e2e/package-lock.json'])).toEqual([]);
   });
 
   it('checks each independent security graph when only its manifest or lockfile changes', () => {
@@ -682,128 +495,37 @@ describe('verify-local.config.mjs', () => {
       ['documentation', 'doc_web_interne/docs'],
       ['site', 'apps/site'],
     ];
-    const result = runModule(`import { normaliseConfig, matchesAny } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
-       const config = normaliseConfig(${JSON.stringify(config)});
-       const projects = ${JSON.stringify(projects)};
-       process.stdout.write(JSON.stringify(projects.map(([project, directory]) => {
-         const check = config.checks.find(item => item.name === 'dependency-security' + (project === 'root' ? '' : '-' + project));
-         return { project, selected: ['package.json', 'package-lock.json'].map(file =>
-           Boolean(check && matchesAny((directory ? directory + '/' : '') + file, check.when))),
-           scope: check?.env?.DEPENDENCY_SECURITY_PROJECT };
-       })));`);
-    expect(result).toEqual(projects.map(([project]) => ({ project, selected: [true, true], scope: project })));
+    for (const [project, directory] of projects) {
+      const check = checkNamed(`dependency-security${project === 'root' ? '' : `-${project}`}`);
+      const files = ['package.json', 'package-lock.json'].map((file) => (directory ? `${directory}/${file}` : file));
+      expect({ project, scope: check.env.DEPENDENCY_SECURITY_PROJECT, missing: outside(check.when, files) }).toEqual({ project, scope: project, missing: [] });
+    }
   });
 
-  it('reuses a pass across a change to a file the check does not read, never one it reads', () => {
-    // These are the actual fingerprints used for reuse, not a second classifier.
-    // A browser cannot detect a stale proof accidentally accepted for app code.
-    const result = runModule(`import { normaliseConfig, checkFingerprint } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href)};
-       const config = normaliseConfig(${JSON.stringify(config)});
-       const checks = config.checks.filter(check => ['typecheck-app', 'typecheck-tests', 'lint', 'lint-scripts'].includes(check.name));
-       const paths = ['docs-src/static/scripts/generate-symbol-pages.js', 'docs-src/static/js/main.js', 'tools/e2e/tests/site.web.e2e.ts', 'app/index.tsx', 'apps/lucid/app/lucid/index.tsx', 'apps/dreamer/features/quota/useQuota.ts', 'data/dream-symbols.json', 'docs-src/static/img/shared.png', 'scripts/generate-shared-route-types.cjs', 'eslint.config.js', 'tsconfig.json', 'package-lock.json', 'verify-local.config.mjs'];
-       const fingerprint = (check, file, object) => checkFingerprint({check, files:[{path:file,mode:'100644',object}],tree:object,sha:object,environment:{}});
-       process.stdout.write(JSON.stringify(paths.map(file => ({file, reused:checks.filter(check => fingerprint(check,file,'a') === fingerprint(check,file,'b')).map(check=>check.name)}))));`);
-    const all = ['typecheck-app', 'typecheck-tests', 'lint', 'lint-scripts'];
-    const typecheck = ['typecheck-app', 'typecheck-tests'];
-    expect(Object.fromEntries(result.map(({ file, reused }) => [file, reused]))).toEqual({
-      'docs-src/static/scripts/generate-symbol-pages.js': all,
-      'docs-src/static/js/main.js': all,
-      'tools/e2e/tests/site.web.e2e.ts': all,
-      // lint-scripts reads scripts/ and the few files scripts import.
-      'app/index.tsx': ['lint-scripts'],
-      'apps/lucid/app/lucid/index.tsx': ['lint-scripts'],
-      'apps/dreamer/features/quota/useQuota.ts': ['lint-scripts'],
-      // tsc reads no asset and only the data the app imports (data/app/).
-      'data/dream-symbols.json': [...typecheck, 'lint-scripts'],
-      'docs-src/static/img/shared.png': [...typecheck, 'lint-scripts'],
-      'scripts/generate-shared-route-types.cjs': [],
-      'eslint.config.js': typecheck,
-      'tsconfig.json': [],
-      'package-lock.json': [],
-      'verify-local.config.mjs': [...typecheck, 'lint-scripts'],
-    });
-  });
-
-  it('typechecks TesterArmy before the heavy batch on E2E PRs and on both release targets', () => {
+  it('typechecks TesterArmy on every change to the journeys', () => {
     const check = checkNamed('testerarmy-typecheck');
-    expect(config.checks.slice(0, 2).map((entry) => entry.name)).toEqual(['node-runtime', check.name]);
-    expect(check.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
-    expect(check.targets).toBeUndefined();
-    expect(check.parallel).toBeFalsy();
-    expect(check.specialised).toBe(true);
-    expect(check.requires).toEqual(checkNamed('test-collection').requires);
-    expect(check.requires.installHere).toBe(true);
     expect(check.command).toBe('npm run test:testerarmy:typecheck');
-    expect(checkNamed('testerarmy-tooling')).toMatchObject({
-      command: 'npm run test:testerarmy:guards', kinds: ['release'], specialised: true, requires: check.requires,
-    });
-    // The fingerprint covers imports outside the E2E project too.
-    expect(check.inputs).toBeUndefined();
-    expect(check.exclude).toBeUndefined();
+    expect(checkNamed('testerarmy-tooling')).toMatchObject({ command: 'npm run test:testerarmy:guards', masterOnly: true, requires: check.requires });
     expect(outside(check.when, [
       'tools/e2e/tests/site.web.e2e.ts', 'tools/e2e/tests/nested/new.ts', 'tools/e2e/manual/probe.ts',
       'tools/e2e/site-fixtures.ts', 'tools/e2e/tsconfig.json', 'tools/e2e/package.json', 'tools/e2e/package-lock.json',
-      'package.json', 'package-lock.json', '.nvmrc', 'mise.toml', 'verify-local.config.mjs',
+      'package.json', 'package-lock.json', '.nvmrc', 'mise.toml', 'ci-checks.config.mjs',
       'tools/e2e/README.md', 'docs-src/static/css/theme.css',
     ])).toEqual(['tools/e2e/README.md', 'docs-src/static/css/theme.css']);
   });
 
-  it('runs the independent checks in one parallel step, and the writers, Jest and the browsers serially after it', () => {
-    const pr = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr'));
-    const parallel = pr.filter((check) => check.parallel).map((check) => check.name);
-    // The Node check runs first and alone: under another Node nothing else starts.
-    expect({ name: pr[0].name, parallel: Boolean(pr[0].parallel), when: pr[0].when }).toEqual({ name: 'node-runtime', parallel: false, when: undefined });
-    // The engine overlaps consecutive parallel checks only, after the two early checks.
-    expect(pr.slice(2, 2 + parallel.length).map((check) => check.name)).toEqual(parallel);
-    expect(parallel).toEqual(expect.arrayContaining(['verify-local-engine', 'site-publish-guard', 'typecheck-app', 'lint-scripts', 'db-contracts', 'verify-config', 'parcours-contracts']));
-    const parcours = checkNamed('parcours-touches');
-    expect(checkNamed('parcours-contracts')).toEqual(expect.objectContaining({
-      when: parcours.when, inputs: parcours.inputs, perBase: parcours.perBase, env: parcours.env,
-    }));
-    // Both browser gates need the pristine checkout before docs:build
-    // rewrites tracked assets. Keep Jest and the site writer serial.
-    for (const name of ['site', 'jest-changed', 'meditation', 'edge-functions', 'parcours-touches', 'smoke-journeys']) {
+  it('runs the writers, Jest and the browsers one at a time, the site build last', () => {
+    // The browser gates need the clean checkout, before docs:build rewrites tracked files
+    // that lint-scripts reads.
+    for (const name of ['node-runtime', 'jest-full', 'jest-changed', 'meditation', 'edge-functions', 'parcours-touches', 'smoke-journeys', 'site']) {
       expect({ name, parallel: Boolean(checkNamed(name).parallel) }).toEqual({ name, parallel: false });
     }
-    expect(pr.slice(-3).map((check) => check.name)).toEqual(['parcours-touches', 'smoke-journeys', 'site']);
-    const release = config.checks.filter((check) => !check.kinds || check.kinds.includes('release'));
-    const order = release.map((check) => check.name);
-    expect(order.indexOf('site')).toBeGreaterThan(order.indexOf('lint-scripts'));
-    expect(order.indexOf('site')).toBeLessThan(order.indexOf('testerarmy-site'));
-    expect(config.checks.filter((check) => check.kinds && !check.kinds.includes('pr') && check.parallel)).toEqual([]);
-  });
-
-  it('reuses the web gates and the scoped contract checks across a docs-only commit, never across a file they read', () => {
-    // A follow-up commit that only edits documents or the local backend reran
-    // both browser gates (whole-tree fingerprints). The gates pick journeys from
-    // the diff against the merge base, so their pass is reused only on a base
-    // with the same tree.
-    const result = runModule(`import { normaliseConfig, checkFingerprint } from ${JSON.stringify(ENGINE)};
-       const config = normaliseConfig(${JSON.stringify(config)});
-       const names = ['parcours-contracts', 'parcours-touches', 'smoke-journeys', 'meditation', 'edge-functions', 'ci-contracts', 'eas-workflow-contracts'];
-       const checks = config.checks.filter(check => names.includes(check.name));
-       const paths = ['doc_web_interne/docs/repository-operations.md', 'tools/dev-local/api-server.ts', 'app/index.tsx',
-         'apps/meditation/app/index.tsx', 'supabase/functions/api/router.ts', 'scripts/lib/backend-e2e-local.cjs',
-         '.github/workflows/ci.yml', 'eas.json'];
-       const fingerprint = (check, file, object, baseTree = 'base') => checkFingerprint({ check, files: [{ path: file, mode: '100644', object }], tree: object, sha: object, environment: {}, baseTree });
-       process.stdout.write(JSON.stringify({
-         reused: Object.fromEntries(paths.map(file => [file, checks.filter(check => fingerprint(check, file, 'a') === fingerprint(check, file, 'b')).map(check => check.name).sort()])),
-         perBase: checks.filter(check => fingerprint(check, 'app/index.tsx', 'a', 'one') !== fingerprint(check, 'app/index.tsx', 'a', 'two')).map(check => check.name).sort(),
-       }));`);
-    const gates = ['parcours-contracts', 'parcours-touches', 'smoke-journeys'];
-    const all = ['ci-contracts', 'eas-workflow-contracts', 'edge-functions', 'meditation', ...gates].sort();
-    const without = (...names) => all.filter((name) => !names.includes(name));
-    expect(result.reused).toEqual({
-      'doc_web_interne/docs/repository-operations.md': all,
-      'tools/dev-local/api-server.ts': without('edge-functions'),
-      'app/index.tsx': without(...gates),
-      'apps/meditation/app/index.tsx': without('meditation', ...gates),
-      'supabase/functions/api/router.ts': without('edge-functions', ...gates),
-      'scripts/lib/backend-e2e-local.cjs': without('edge-functions', 'eas-workflow-contracts', ...gates),
-      '.github/workflows/ci.yml': without('ci-contracts', ...gates),
-      'eas.json': without('eas-workflow-contracts', ...gates),
-    });
-    expect(result.perBase).toEqual(gates);
+    const alone = config.checks.filter((check) => !check.parallel && !check.masterOnly && !check.byHand).map((check) => check.name);
+    expect(alone[0]).toBe('node-runtime');
+    expect(alone.slice(-3)).toEqual(['parcours-touches', 'smoke-journeys', 'site']);
+    // The selector tests judge the same diff as the journeys it selects.
+    const { when, env } = checkNamed('parcours-touches');
+    expect(checkNamed('parcours-contracts')).toMatchObject({ when, env });
   });
 
   it('discovers every tracked Edge test in local and coverage commands', () => {
@@ -834,7 +556,7 @@ describe('verify-local.config.mjs', () => {
 
 // ---- Every test file runs somewhere: a file no runner
 // collects stays green while its code drifts red. The guard reads the check
-// commands as the engine runs them (through npm scripts, `cd` and runner
+// commands as ci-checks runs them (through npm scripts, `cd` and runner
 // scripts) and asks Jest, vitest and the e2e CLI what those invocations collect.
 
 // Deliberately collected by no check. Each entry needs its reason; the guard
@@ -1129,9 +851,6 @@ function runnerInvocations(command, cwd, found = { node: new Set(), deno: [], je
         if (script === E2E_RUNNER && parameters[0] === 'all') found.launches.push({ script: 'tools/e2e/full-campaign.mjs', args: parameters.slice(1), env: assigned });
         else if (script === E2E_RUNNER) found.e2e.push(e2eRun(parameters, assigned));
         else found.launches.push({ script, args: parameters, env: assigned });
-        // A wrapper such as scripts/verify-cache.mjs runs the command after `--`.
-        const wrapped = args.indexOf('--', index);
-        if (wrapped >= 0) runnerInvocations(args.slice(wrapped + 1).map(shellQuote).join(' '), cwd, found, depth + 1, assigned);
       }
     } else if (program === 'deno' && args[0] === 'test') {
       const targets = args.slice(1).filter((word) => !word.startsWith('-'));
@@ -1204,7 +923,7 @@ async function testCollection(checks, campaignRuns = []) {
   for (const { script, args, env } of found.launches) {
     if (Object.hasOwn(E2E_LAUNCHERS, script)) runs.push(...E2E_LAUNCHERS[script](args, env).filter(Boolean));
     else if (isFile(path.join(ROOT, script)) && STARTS_E2E_RUNNER.test(read(script))) {
-      throw new Error(`a check runs ${script}, which starts ${E2E_RUNNER}: add the runs it starts to E2E_LAUNCHERS (scripts/verify-local-config.test.js)`);
+      throw new Error(`a check runs ${script}, which starts ${E2E_RUNNER}: add the runs it starts to E2E_LAUNCHERS (scripts/ci-checks-config.test.js)`);
     }
   }
   const { files: listings, selections } = await listSelections(tools, [...runs, ...campaignRuns]);
@@ -1250,8 +969,8 @@ async function testCollection(checks, campaignRuns = []) {
 /** Where a test file of this kind gets collected. */
 function whereToWire(file, source) {
   if (/\.e2e\.[cm]?[jt]sx?$/.test(file)) return 'select it in the `tests` of tools/e2e/e2e.config.ts for a product and platform a check runs (`node tools/e2e/run.mjs <product> <platform>`), or list its campaign in UNCHECKED_JOURNEYS';
-  if (DENO_TEST.test(source)) return 'move it under a folder that a `deno test` of edge-functions names (EDGE_CHECKS in verify-local.config.mjs)';
-  if (NODE_TEST.test(source)) return 'add it to a `node --test` command of a check in verify-local.config.mjs (or of the package.json script that check runs), or import it from a test file one collects';
+  if (DENO_TEST.test(source)) return 'move it under a folder that a `deno test` of edge-functions names (EDGE_CHECKS in ci-checks.config.mjs)';
+  if (NODE_TEST.test(source)) return 'add it to a `node --test` command of a check in ci-checks.config.mjs (or of the package.json script that check runs), or import it from a test file one collects';
   if (/\.perf\.test\./.test(file)) return 'move it under tests/perf, which the time-budgets check runs with vitest';
   if (file.startsWith('apps/meditation/')) return 'move it under apps/meditation/tests, which apps/meditation/jest.config.js collects';
   return 'move it under a root of a root Jest project whose testMatch takes it (jest.config.node.js, jest.config.journal.js, jest.config.expo.js)';
@@ -1281,13 +1000,8 @@ describe('test collection', () => {
   });
 
   it('collects every test file in a check, save the listed exceptions', async () => {
-    // The test-collection check runs this test by name on every PR: a test file
-    // added anywhere, or a command that stops naming one, fails here.
-    const name = expect.getState().currentTestName;
-    const check = checkNamed('test-collection');
-    expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '^${name}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`);
-    expect({ when: check.when, inputs: check.inputs }).toEqual({ when: undefined, inputs: undefined });
-
+    // Jest runs whole on every change: a test file added anywhere, or a command
+    // that stops naming one, fails here.
     const campaigns = Object.entries(UNCHECKED_JOURNEYS);
     const runsOf = (listed) => listed.flatMap((command) => runnerInvocations(command, ROOT).e2e.filter(Boolean));
     const campaignRuns = campaigns.flatMap(([, { listed = [] }]) => runsOf(listed));
@@ -1302,7 +1016,7 @@ describe('test collection', () => {
       return campaign ? [[file, campaign[0]]] : [];
     }));
     const orphans = [...tests.keys()].filter((file) => !collected.has(file) && !accepted.has(file) && !Object.hasOwn(UNCOLLECTED, file))
-      .map((file) => `${file} is collected by no check: ${whereToWire(file, tests.get(file))}, or list it in UNCOLLECTED (scripts/verify-local-config.test.js) with its reason`);
+      .map((file) => `${file} is collected by no check: ${whereToWire(file, tests.get(file))}, or list it in UNCOLLECTED (scripts/ci-checks-config.test.js) with its reason`);
     expect(orphans).toEqual([]);
     const stale = Object.keys(UNCOLLECTED).flatMap((file) => {
       if (!tests.has(file)) return [`${file} is in UNCOLLECTED but is no test file of the working tree: remove the entry`];

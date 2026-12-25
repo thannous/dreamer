@@ -70,7 +70,7 @@ describe('web-deploy: guarded, clean copy, pinned project, prebuilt upload', () 
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
 
-  const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[site-publish-proof] OK: HEAD ${head}` });
+  const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[publish-guard] OK: HEAD ${head}` });
   const link = (projectId = VERCEL_PROJECT_ID, orgId = VERCEL_ORG_ID) => JSON.stringify({ projectId, orgId, projectName: 'noctalia' });
 
   // A fake Vercel CLI: link and pull write .vercel/project.json, pull writes

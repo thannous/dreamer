@@ -48,7 +48,7 @@ test('the baseline gains no entry; a renamed file keeps its own', () => {
 test('a PR fails on a new skip, on an entry added for it and on an entry left behind', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-react-compiler-'));
   try {
-    const env = { ...process.env, VERIFY_LOCAL_KIND: '', VERIFY_LOCAL_MERGE_BASE: '' };
+    const env = { ...process.env, CI_CHECKS_KIND: '', CI_CHECKS_MERGE_BASE: '' };
     const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root, env, encoding: 'utf8' });
     const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
     const list = (entries) => write(BASELINE, JSON.stringify(entries));

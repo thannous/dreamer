@@ -4,10 +4,8 @@
  * installed packages (every journey runs) or an OpenAI key lets the decision
  * model judge an unzoned Dreamer app diff.
  * A native-only diff does too: this gate has no emulator. When a zone is touched, a missing
- * pinned Node, e2e install, or Chromium exits 1. verify:pr probes the same
- * condition first and records the check unavailable, so the proof is
- * incomplete instead of passed. On a published master the diff is empty, so a
- * release run launches nothing either.
+ * pinned Node, e2e install, or Chromium exits 1. ci-checks probes the same
+ * condition first and fails the check. An empty diff launches nothing.
  */
 import { Buffer } from 'node:buffer';
 import { spawn, spawnSync } from 'node:child_process';
@@ -19,7 +17,6 @@ import { fileURLToPath } from 'node:url';
 import { DECISION_PRODUCTS, decisionEnabled, isDreamerAppPath, isNativeJourney, isSmokeStackPath, isUnzonedJourney, journeysOfChange, updatedProducts, zonesForFiles } from './zones.mjs';
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { SDK_PINS } from './qualification.mjs';
-import { REUSE_ENV } from './journey-passes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PINNED_NODE = 'v' + readFileSync(new URL('../../.nvmrc', import.meta.url), 'utf8').trim();
@@ -82,40 +79,23 @@ function decide(mode, files, options) {
 }
 
 /**
- * The base the diff is taken from: in verify:pr's isolated copy, the merge
- * base the engine scoped the run with (VERIFY_LOCAL_MERGE_BASE), so the
- * journeys picked match the engine's fingerprint. It counts only where HEAD
- * has the verified tree (VERIFY_LOCAL_TREE): elsewhere (by hand, a test's
- * scratch repository, the probe in the main checkout) origin/master, as before.
+ * The base the diff is taken from: the one scripts/ci-checks.mjs gives
+ * (CI_CHECKS_MERGE_BASE), where HEAD has the tree it was given for
+ * (CI_CHECKS_TREE); elsewhere (by hand, a test's scratch repository) origin/master.
  */
 export function diffBase(root, env = process.env, git = spawnSync) {
-  const base = env.VERIFY_LOCAL_MERGE_BASE;
-  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
+  const base = env.CI_CHECKS_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.CI_CHECKS_TREE) return 'origin/master';
   const tree = git('git', ['rev-parse', 'HEAD^{tree}'], { cwd: root, encoding: 'utf8' });
-  return tree.status === 0 && tree.stdout.trim() === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+  return tree.status === 0 && tree.stdout.trim() === env.CI_CHECKS_TREE ? base : 'origin/master';
 }
 
-/**
- * The range a readiness probe judges. verify:pr runs it in the main checkout,
- * whose HEAD need not be the verified commit, and hands it that commit
- * (VERIFY_LOCAL_SHA) and its merge base (VERIFY_LOCAL_MERGE_BASE): the probe
- * then judges the check's own
- * range. Both must be commits of this repository (a test's scratch repository
- * has neither); otherwise HEAD against diffBase(), as before.
- */
-export function probeRange(root, env = process.env, git = spawnSync) {
-  const commit = (rev) => /^[0-9a-f]{40,64}$/.test(rev ?? '')
-    && git('git', ['cat-file', '-e', `${rev}^{commit}`], { cwd: root, encoding: 'utf8' }).status === 0;
-  if (commit(env.VERIFY_LOCAL_SHA) && commit(env.VERIFY_LOCAL_MERGE_BASE)) return { since: env.VERIFY_LOCAL_MERGE_BASE, rev: env.VERIFY_LOCAL_SHA };
-  return { since: diffBase(root, env, git), rev: 'HEAD' };
-}
-
-export function changedFiles(root, git = spawnSync, since = diffBase(root, process.env, git), rev = 'HEAD') {
-  const base = git('git', ['merge-base', since, rev], { cwd: root, encoding: 'utf8' });
+export function changedFiles(root, git = spawnSync, since = diffBase(root, process.env, git)) {
+  const base = git('git', ['merge-base', since, 'HEAD'], { cwd: root, encoding: 'utf8' });
   if (base.status !== 0) {
-    return { error: `merge-base ${since} introuvable. Lancer git fetch origin master avant verify:pr.` };
+    return { error: `merge-base ${since} introuvable. Lancer git fetch origin master.` };
   }
-  const diff = git('git', ['diff', '--name-only', '-z', '--no-renames', base.stdout.trim(), rev], { cwd: root, encoding: 'utf8' });
+  const diff = git('git', ['diff', '--name-only', '-z', '--no-renames', base.stdout.trim(), 'HEAD'], { cwd: root, encoding: 'utf8' });
   if (diff.status !== 0) return { error: (diff.stderr || 'git diff a echoue').trim() };
   return { files: diff.stdout.split('\0').filter(Boolean) };
 }
@@ -259,7 +239,7 @@ export const GATE_MAX_FAILURES = '3';
 
 /**
  * The cores nothing is using right now, from two readings of the CPU counters.
- * The load average would not do: it still counts the checks verify:pr ran just
+ * The load average would not do: it still counts the checks that ran just
  * before the gate.
  */
 export async function idleCores(sampleMs = 1000, read = cpus, wait = ms => new Promise(resolve => setTimeout(resolve, ms))) {
@@ -318,28 +298,21 @@ export function gateContexts(mode, product) {
     args,
     environment: { E2E_PERSONAS: '0', E2E_BUGBASH: '0', E2E_WEB_LOCALE: locale,
       EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: String(featureSheets),
-      // A file's journeys side by side; the parcours also leave out what already passed on the same inputs.
-      E2E_FULLY_PARALLEL: '1', ...(mode === 'parcours' ? { [REUSE_ENV]: '1' } : {}) },
+      // A file's journeys side by side.
+      E2E_FULLY_PARALLEL: '1' },
   }));
 }
 
 /**
  * Every run goes to its end, whatever the others give: a red journey in one
  * language no longer hides the next ones, so one gate run names every red
- * journey, and the passes beside it are kept (journey-passes.mjs). The status
- * is the first failed run's, in the order the runs are listed.
+ * journey. The status is the first failed run's, in the order the runs are listed.
  */
 export async function runGate(mode, root, files, ready, options = {}, execute = launch) {
   const decision = decide(mode, files, options);
   if (!decision.launch) {
     console.log(decision.reason);
     return 0;
-  }
-  // A stale admission must neither start a browser in the light slot nor
-  // turn a required journey into a pass. Readiness itself starts Chromium.
-  if (options.noBrowser) {
-    console.error('Selection modifiee apres admission. Relancer la verification avec le verrou navigateur.');
-    return 1;
   }
   ready ??= runnerReady(root);
   if (!ready.ok) {
@@ -366,7 +339,7 @@ export async function runGate(mode, root, files, ready, options = {}, execute = 
       // A run that cannot start is a red run; the others still go to their end.
       try {
         statuses.set(run, await execute(root, run.product, [...shared, ...run.context.args], {
-          ...run.context.environment, E2E_WORKERS: String(workers), VERIFY_LOCAL_PR_LANES: String(lanes.length),
+          ...run.context.environment, E2E_WORKERS: String(workers),
         }));
       } catch (error) {
         console.error(error.message);
@@ -379,24 +352,21 @@ export async function runGate(mode, root, files, ready, options = {}, execute = 
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const mode = process.argv[2];
-  if (!['parcours', 'smoke', 'probe', 'lane'].includes(mode)) {
-    console.error('Usage: pr-gate.mjs parcours|smoke|{probe|lane} parcours|smoke');
+  if (!['parcours', 'smoke', 'probe'].includes(mode)) {
+    console.error('Usage: pr-gate.mjs parcours|smoke|probe parcours|smoke');
     process.exitCode = 2;
   } else {
-    const which = mode === 'probe' || mode === 'lane' ? process.argv[3] : mode;
+    const which = mode === 'probe' ? process.argv[3] : mode;
     if (which !== 'parcours' && which !== 'smoke') {
-      console.error('Usage: pr-gate.mjs {probe|lane} parcours|smoke');
+      console.error('Usage: pr-gate.mjs probe parcours|smoke');
       process.exitCode = 2;
     } else {
       const root = repoRoot();
-      // A probe judges the verified range; a gate run, the checkout it runs in.
-      const { since, rev } = mode === 'probe' ? probeRange(root) : { since: diffBase(root), rev: 'HEAD' };
-      const diff = changedFiles(root, spawnSync, since, rev);
+      const since = diffBase(root);
+      const diff = changedFiles(root, spawnSync, since);
       if (diff.error) {
         console.error(diff.error);
         process.exitCode = 1;
-      } else if (mode === 'lane') {
-        console.log(decide(which, diff.files).launch ? 'browser' : 'quick');
       } else if (mode === 'probe') {
         const decision = decide(which, diff.files);
         if (!decision.launch) process.exitCode = 0;
@@ -410,8 +380,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       } else {
         relaySignals();
         try {
-          process.exitCode = await runGate(which, root, diff.files, undefined,
-            { since, noBrowser: process.env.VERIFY_LOCAL_PR_GATE === 'quick' });
+          process.exitCode = await runGate(which, root, diff.files, undefined, { since });
         }
         catch (error) { console.error(error.message); process.exitCode = 2; }
       }

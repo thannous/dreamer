@@ -13,8 +13,6 @@ const {
   createDeployStaging,
 } = require('./lib/docs-deploy-staging');
 
-const { directoryDigest, retainStage, verifyStage, openStage } = require('./lib/site-release');
-
 describe('docs-deploy helpers', () => {
   let tmpRoot: string;
 
@@ -185,24 +183,6 @@ describe('docs-deploy helpers', () => {
     }
     expect(fs.readdirSync(path.join(staging.deployDir, 'data')).sort())
       .toEqual([path.basename(dataset), path.basename(symbolIndex)]);
-    const digest = directoryDigest(staging.deployDir);
-    expect(() => openStage(digest, tmpRoot)).toThrow('Missing site artifact');
-    retainStage(tmpRoot, staging.deployDir, digest);
-    const copy = openStage(digest, tmpRoot);
-    try {
-      verifyStage(copy.deployDir, digest);
-      fs.writeFileSync(path.join(copy.deployDir, 'index.html'), 'modified');
-      expect(() => verifyStage(copy.deployDir, digest)).toThrow('differs');
-      fs.copyFileSync(path.join(staging.deployDir, 'index.html'), path.join(copy.deployDir, 'index.html'));
-      fs.renameSync(path.join(copy.deployDir, 'en/about.html'), path.join(copy.deployDir, 'en/new.html'));
-      expect(() => verifyStage(copy.deployDir, digest)).toThrow('differs');
-      if (process.platform !== 'win32') {
-        fs.symlinkSync('index.html', path.join(copy.deployDir, 'link'));
-        expect(() => verifyStage(copy.deployDir, digest)).toThrow('non-file');
-      }
-    } finally { copy.cleanup(); }
-    expect(fs.existsSync(copy.deployDir)).toBe(false);
-    expect(() => openStage('c'.repeat(64), tmpRoot)).toThrow('differs');
     // A public CSV exception must not allow another data export into an upload.
     fs.writeFileSync(path.join(staging.deployDir, 'data', 'private-feedback.csv'), 'private');
     expect(() => assertDeployStaging(staging.deployDir)).toThrow('internal artifact in deployment: data/private-feedback.csv');
@@ -229,7 +209,7 @@ describe('docs-deploy production guard', () => {
     buildCommand: 'npm run docs:build && npm run docs:check',
     buildOutputDirectory: 'docs',
   };
-  const accepted = (head = HEAD) => ({ head, siteArtifact: 'f'.repeat(64), tree: 'b'.repeat(40), message: `[site-publish-proof] OK: HEAD ${head}` });
+  const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[publish-guard] OK: HEAD ${head}` });
 
   function deps(guardProduction: () => Promise<{ head: string; tree: string; message: string }>, overrides: Record<string, unknown> = {}) {
     const calls: string[][] = [];
@@ -243,8 +223,6 @@ describe('docs-deploy production guard', () => {
           calls.push([command, ...args]);
         },
         loadConfig: () => config,
-        loadStage: jest.fn(() => ({ deployDir: '/tmp/staging', cleanup })),
-        checkStage: jest.fn(),
         createStaging: jest.fn(() => ({ deployDir: '/tmp/staging', cleanup })),
         summarizeStaging: () => ({ files: 1, bytes: 1 }),
         readHead: () => HEAD,
@@ -257,9 +235,9 @@ describe('docs-deploy production guard', () => {
 
   it('refuses a production publish before any build or upload when the guard refuses', async () => {
     const setup = deps(async () => {
-      throw new Error('[site-publish-proof] production publish of noctalia.app refused: no proof for tree abc. There is no override.');
+      throw new Error('[publish-guard] noctalia.app refused: CI is still running. There is no override.');
     });
-    await expect(main(['prod'], setup.deps)).rejects.toThrow('production publish of noctalia.app refused');
+    await expect(main(['prod'], setup.deps)).rejects.toThrow('noctalia.app refused');
     expect(setup.deps.guardProduction).toHaveBeenCalledTimes(1);
     expect(setup.calls).toEqual([]);
     expect(setup.deps.createStaging).not.toHaveBeenCalled();
@@ -269,37 +247,27 @@ describe('docs-deploy production guard', () => {
     const setup = deps(async () => accepted());
     await main(['prod'], setup.deps);
     expect(setup.deps.guardProduction).toHaveBeenCalledTimes(2);
-    expect(setup.calls[0]).toEqual(['node', 'scripts/check-docs-links.js', '--external', '--docs-dir=/tmp/staging']);
-    expect(setup.deps.loadStage).toHaveBeenCalledWith(accepted().siteArtifact);
-    expect(setup.deps.checkStage).toHaveBeenCalledWith('/tmp/staging', accepted().siteArtifact);
-    expect(setup.deps.createStaging).not.toHaveBeenCalled();
+    // The site is built and checked in a clean copy of HEAD, live links included, then staged.
+    expect(setup.calls[0]).toEqual(['npm', 'run', 'docs:release-check']);
+    expect(setup.deps.createStaging).toHaveBeenCalledTimes(1);
     expect(setup.calls[1]).toEqual(expect.arrayContaining(['npx', 'wrangler', 'pages', 'deploy', '--branch', 'master', '--commit-hash', HEAD]));
     expect(setup.cleanup).toHaveBeenCalled();
   });
 
-  it('refuses missing or replaced proof bytes, live link failures and a modified stage', async () => {
-    const absent = deps(async () => ({ ...accepted(), siteArtifact: '' }));
-    await expect(main(['prod'], absent.deps)).rejects.toThrow('No verified runtime');
-    expect(absent.calls).toEqual([]);
-    const changed = deps(jest.fn().mockResolvedValueOnce(accepted()).mockResolvedValueOnce({ ...accepted(), siteArtifact: 'e'.repeat(64) }));
-    await expect(main(['prod'], changed.deps)).rejects.toThrow('artifact changed');
-    expect(wranglerCalls(changed.calls)).toEqual([]);
-    for (const step of ['runCommand', 'checkStage']) {
-      const setup = deps(async () => accepted(), { [step]: () => { throw new Error(step); } });
-      await expect(main(['prod'], setup.deps)).rejects.toThrow(step);
-      expect(wranglerCalls(setup.calls)).toEqual([]);
-      expect(setup.cleanup).toHaveBeenCalled();
-    }
+  it('uploads nothing when the build or a check of the site fails', async () => {
+    const setup = deps(async () => accepted(), { runCommand: () => { throw new Error('docs:release-check failed'); } });
+    await expect(main(['prod'], setup.deps)).rejects.toThrow('docs:release-check failed');
+    expect(setup.deps.createStaging).not.toHaveBeenCalled();
   });
 
   it('refuses the upload when origin/master moved or the tree changed during the build (recheck refuses)', async () => {
     const guard = jest
       .fn()
       .mockResolvedValueOnce(accepted())
-      .mockRejectedValueOnce(new Error('[site-publish-proof] production publish of noctalia.app refused: HEAD a is not origin/master c. There is no override.'));
+      .mockRejectedValueOnce(new Error('[publish-guard] noctalia.app refused: HEAD a is not origin/master c. There is no override.'));
     const setup = deps(guard);
     await expect(main(['prod'], setup.deps)).rejects.toThrow('is not origin/master');
-    expect(setup.calls).toEqual([['node', 'scripts/check-docs-links.js', '--external', '--docs-dir=/tmp/staging']]);
+    expect(setup.calls).toEqual([['npm', 'run', 'docs:release-check']]);
     expect(wranglerCalls(setup.calls)).toEqual([]);
     expect(setup.cleanup).toHaveBeenCalled();
   });
@@ -372,8 +340,8 @@ describe('docs-deploy production guard', () => {
   });
 
   it('wires the real guard by default for prod', () => {
-    // A scratch repository whose HEAD is its (local) origin/master, clean, with no release
-    // proof: `docs-deploy.js prod` must run the real guard and refuse before any build.
+    // A scratch repository whose HEAD is not on its (local) origin/master: `docs-deploy.js prod`
+    // must run the real guard and refuse before any build. It needs no network to say so.
     const repoRoot = path.resolve(__dirname, '..');
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-deploy-guard-'));
     afterGuard.push(tmpRoot);
@@ -382,9 +350,9 @@ describe('docs-deploy production guard', () => {
     const bin = path.join(tmpRoot, 'bin');
     const calls = path.join(tmpRoot, 'calls.log');
     for (const file of [
-      'scripts/docs-deploy.js', 'scripts/check-site-publish-proof.mjs', 'scripts/verify-local.mjs',
-      'scripts/lib/docs-deploy-staging.js', 'scripts/lib/site-release.js', 'scripts/lib/docs-site-config.js',
-      'scripts/lib/docs-source-utils.js', 'scripts/lib/site-media.js', 'verify-local.config.mjs',
+      'scripts/docs-deploy.js', 'scripts/publish-guard.mjs', 'scripts/lib/checks.mjs', 'scripts/lib/app-media.js',
+      'scripts/lib/docs-deploy-staging.js', 'scripts/lib/docs-site-config.js',
+      'scripts/lib/docs-source-utils.js', 'scripts/lib/site-media.js',
       'docs-src/config/cloudflare-pages.json', 'docs-src/config/site.config.json',
       'docs-src/config/static-pages.json',
     ]) {
@@ -414,15 +382,14 @@ describe('docs-deploy production guard', () => {
     git(['commit', '--quiet', '-m', 'site']);
     git(['remote', 'add', 'origin', origin]);
     git(['push', '--quiet', 'origin', 'master']);
+    git(['commit', '--quiet', '--allow-empty', '-m', 'not merged']);
 
     const result = spawnSync(process.execPath, ['scripts/docs-deploy.js', 'prod'], { cwd: work, env, encoding: 'utf8' });
 
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(
-      /\[docs-deploy\] Failed: \[site-publish-proof\] production publish of noctalia\.app refused: no proof for tree [0-9a-f]{40};.*There is no override\./
+      /\[docs-deploy\] Failed: \[publish-guard\] noctalia\.app refused: HEAD [0-9a-f]{12} is not origin\/master [0-9a-f]{12}\. There is no override\./
     );
-    // The proof must cover the site target: an app release alone does not run the site campaign.
-    expect(result.stderr).toContain('npm run verify:release:site');
     expect(fs.existsSync(calls)).toBe(false);
   });
 });

@@ -83,7 +83,6 @@ function hashAssetFiles() {
 }
 
 function resolveBuildVersion() {
-  if (process.env.VERIFY_LOCAL_SITE_RELEASE) return require('./lib/site-release').generateReleaseVersion();
   const fromEnv = process.env.DOCS_BUILD_VERSION;
   if (typeof fromEnv === 'string' && fromEnv.trim() !== '') {
     return fromEnv.trim();

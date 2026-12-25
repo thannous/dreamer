@@ -341,27 +341,14 @@ when publication is explicitly requested:
 npm run docs:deploy:prod
 ```
 
-Run `npm run verify:release:site` on the approved `master` SHA. It builds once
-in an isolated copy, checks the full site, content depth and allowed upload
-surface, then runs the browser campaign against the same generated files.
-Only one site qualification per commit can run at a time across worktrees
-of this local clone. A second request exits with code 75 and identifies the
-active process and run. It records no test result and grants no permission
-to publish. Follow the first run in its checkout. Once it finishes, a new
-request runs the checks again. A dead process is recorded as interrupted
-before the next attempt. This also applies to `--force` and mixed targets.
-
-The checkout retains only the checked public directory under
-`.cache/noctalia-site-release`. Its SHA-256 digest is part of the site proof.
-`docs:release-check` remains a standalone rehearsal and cannot issue that proof.
-
-Use the same checkout for `docs:deploy:prod`. The [publish guard](../scripts/check-site-publish-proof.mjs)
-fetches `origin/master` and requires clean `HEAD` at that exact commit with a
-passed site release. A PR proof, app proof or identical tree at another SHA
-cannot authorize an upload. The publisher verifies a private copy, checks
-internal and external links on it, then repeats the guard and checks its
-digest again before `wrangler pages deploy --commit-hash <HEAD>`. Missing,
-changed or replaced files require a new site qualification. There is no override.
+The [publish guard](../scripts/publish-guard.mjs) fetches `origin/master` and
+requires a clean `HEAD` at that exact commit, on which the full `CI` run of
+GitHub Actions passed. The publisher then builds and checks the site in a clean
+copy of `HEAD` (`docs:release-check`: site checks, content depth, allowed upload
+surface, live links), asks the guard again, and runs
+`wrangler pages deploy --commit-hash <HEAD>`. There is no override.
+GitHub Actions does not run the whole browser campaign: after `npm run docs:build`,
+run `npm run test:testerarmy:site` when the change calls for it.
 `docs:deploy:preview`
 is not guarded, but accepts only the exact preview branch `preview` (compared
 byte for byte) and refuses any other value. The token and account

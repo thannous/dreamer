@@ -317,75 +317,23 @@ Use `--shard <index>/<total>` to split one context. Use the resulting
 do not establish coverage. Start and end snapshots detect persistent changes
 but can miss a mutation restored between them.
 
-The site's release check uses four sequential [SDK shards](https://e2e.com/docs/ci).
-Each batch holds the fleet lock through teardown. Local Macs with at least
-16 cores and 64 GiB can admit two heavy jobs and one light check from
-separate verifications. Either heavy slot can take a build, an app PR
-gate (up to twelve browser workers) or a site shard (up to four workers).
-Each can use the next available slot regardless of arrival order. Two
-shards, two builds or two app gates cannot run together.
-The light slot takes TesterArmy type checking or a PR gate whose diff
-requires no browser. The gate runs its selector
-again and fails if a browser is now required.
+`npm run test:testerarmy:site` runs the entire site in one go, on the `docs/`
+that `npm run docs:build` left. `--shard <index>/4` splits it, and
+`node tools/e2e/run.mjs site web collect` then joins the four parts.
+A run uses half the logical cores, up to eight browser workers, and CI one.
+`E2E_WORKERS` replaces that budget: `E2E_WORKERS=4` suits a Mac with other work.
 
-On this Mac profile, the Dreamer and Lucid mock web servers started by
-the PR gate share four Metro transform workers by default. A single
-lane, including the smoke suite, gets all four. Two parallel lanes
-get two each. The SDK's browser worker budget is separate.
+The mock web servers of Dreamer and Lucid that the PR gate starts share four
+Metro transform workers. A single lane, including the smoke suite, gets all
+four. Two parallel lanes get two each. The gate has at least four browser
+workers on any machine with four cores or more. Its two lanes share them, three
+for the English pass on four cores.
 
-On any machine with four cores or more, the PR gate has at least four
-browser workers. Its two lanes share them, three for the English pass
-on four cores. `E2E_WORKERS` replaces that budget.
-
-Alongside browsers, the build slot can also take one PR batch if every
-check opts in with `shareBuild`. Up to four run at a time, longest
-median duration first when local timings are available. History only
-affects the order. Each check keeps its own result.
-The changed Jest suites still follow that batch and use the same build
-slot with at most three workers while browsers run. A solo PR keeps its
-normal parallelism. Timing tests and installations remain exclusive.
-
-Joining a running job requires normal memory pressure and six idle cores
-over 150 ms (two for light checks). When the CPU is busy, a job can start
-alone. Each arrival samples the load again. Missing readings, elevated
-memory pressure, unknown commands and older exclusive locks prevent
-sharing. Set `VERIFY_LOCAL_SERIAL=1` to serialize a run.
-The verifier can give live PRs in the same verification directory up to two
-minutes of priority across a release. A site build or shard can request
-admission while every such PR holds the app slot. A running test
-is never suspended.
-A long test or a job using the previous verifier can still hold up a PR.
-`npm run test:verify-local` exercises these locks on Macs with `flock`
-and as part of Linux native qualification.
-
-On a PR, both app gates run before the site build rewrites tracked assets.
-This keeps the checkout clean for the [journey filter](journey-passes.mjs).
-When a follow-up fixes one journey, the filter can reuse a previous pass
-for an unchanged journey only on the same merge-base tree, with matching
-inputs, product, locale and feature flags. It checks the source commit
-again. Missing evidence, a changed checkout, an open failure on the same
-commit or `npm run verify:pr -- --force` makes the gate run those tests.
-The smoke suite and release never use individual journey passes.
-
-After the final browser group exits, the verifier runs
-`node tools/e2e/run.mjs site web collect` in the same isolated copy. This
-step lists tests and validates evidence without requesting the heavy lock
-or another PR turn. It can overlap another job's CPU and disk use. The
-verifier still waits for collection and rejects a failed or interrupted run.
-
-On an isolated Mac with at least 16 cores, 64 GiB and spare capacity, a
-site release can run two shards under one exclusive fleet lock with three
-workers each. Both finish before the next pair. A failed or missing receipt
-blocks collection. With pressure or `VERIFY_LOCAL_SERIAL=1`, automatic Mac
-budgets use one shard at a time with up to four workers on large machines. Standalone runs (including manual
-`--shard`) still default to half the logical cores, up to eight.
-CI defaults to one. Set `E2E_WORKERS` to compare budgets.
 Every site journey gets an isolated browser context, even within one
 file. Keep site tests independent of worker-local
 state and shared hooks. Collection checks the four shard identities, the
 source and generated assets, and the complete unfiltered SDK inventory.
 A missing, repeated, failed or skipped case prevents a passing verdict.
-Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
 
 The dictionary has 259 entries plus the tiger, which has its own journey.
 Every run of the complete site checks all 1,554 generated documents for
@@ -500,12 +448,7 @@ Inspect `failure-limit` and `time-limit` skips before deciding what remains.
 Inspect `sdk.log` and the failure digest in stderr. Terminal heartbeats
 show elapsed time only. The digest identifies the failing test, code and
 `trace.md` without quoting user content.
-`verify:pr` and `verify:release` delete their isolated copy when they end, traces
-included: the digest's codes and lines remain in the terminal. Keep the copy with
-`VERIFY_LOCAL_KEEP_FAILED=1` or by rerunning the same command with `-- --keep`
-(`verify:pr`, `verify:release` or `verify:release:site`), or rerun the check in the
-main checkout, for example `npm run test:e2e:parcours` / `test:e2e:smoke` for the
-PR gate.
+The run folder keeps the traces. GitHub Actions uploads it for a red run.
 
 After interruption, `web collect` writes `campaign-incomplete.json`
 for missing evidence. Retain partial reports and media for diagnosis.

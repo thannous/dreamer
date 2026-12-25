@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // GitHub Actions decides whether a pull request can merge. This script is its
 // whole logic (.github/workflows/ci.yml only installs and calls it), and
-// verify-local.config.mjs stays the one list of checks and of the paths that
-// start them.
+// ci-checks.config.mjs is the one list of checks and of the paths that start them.
 //
 //   node scripts/ci-checks.mjs plan [--full]            which checks this commit needs, by lane
 //   node scripts/ci-checks.mjs run [--full] <check>...  run them in this checkout
 //
 // A pull request runs the checks its diff touches and the whole Jest suite, on
-// the merge of its head with master. master runs every shared release check (--full): it catches two
-// pull requests that pass alone and break together, while nobody waits for it.
+// the merge of its head with master. master runs all of them (--full): it catches two pull
+// requests that pass alone and break together, while nobody waits for it, and
+// scripts/publish-guard.mjs lets a commit reach production only once that run passed.
 //
 // The team works on Linux, macOS and Windows, and none is the reference. The
 // lanes without a browser run on the three: always on master, and on a pull
@@ -18,12 +18,11 @@
 // `run` is also how to reproduce a red check on any machine. Every check goes
 // to its end, so one run names every failure.
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
 import { appendFileSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCOPE_ENV, changedDeliveryFiles, cleanGitEnv, createGit, loadConfig, matchesAny, posixShell } from './verify-local.mjs';
+import { SCOPE_ENV, changedDeliveryFiles, cleanGitEnv, createGit, loadConfig, matchesAny, posixShell } from './lib/checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -34,7 +33,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  */
 export const LANES = {
   checks: { portable: true },
-  tests: { portable: true, checks: ['verify-local-engine', 'site-publish-guard', 'jest-full', 'time-budgets'] },
+  tests: { portable: true, checks: ['publish-guard', 'jest-full', 'jest-changed', 'time-budgets'] },
   meditation: { portable: true, checks: ['meditation', 'dependency-security-meditation'] },
   edge: { checks: ['edge-functions'] },
   site: { checks: ['site', 'dependency-security-site', 'dependency-security-documentation'] },
@@ -51,18 +50,18 @@ export const NOT_YET = {
 
 /** What a system difference comes from: a pull request that touches it runs its portable lanes on the three systems. */
 export const TOOLING = [
-  'scripts/', 'tools/', '!tools/e2e/tests/', '.githooks/', '.github/workflows/', 'verify-local.config.mjs',
+  'scripts/', 'tools/', '!tools/e2e/tests/', '.githooks/', '.github/workflows/', 'ci-checks.config.mjs',
   'package.json', 'package-lock.json', '.npmrc', '.nvmrc', '.gitattributes', 'mise.toml', 'patches/',
   'jest.*', 'vitest.*', 'babel.config.js', 'apps/meditation/package.json', 'apps/meditation/package-lock.json', '!**/*.md',
 ];
 
 /** What runs the checks: a change here is tried on all of them, as on master. */
-export const PIPELINE = ['.github/workflows/ci.yml', 'scripts/ci-checks.mjs'];
+export const PIPELINE = ['.github/workflows/ci.yml', 'scripts/ci-checks.mjs', 'scripts/lib/checks.mjs'];
 
 /** What a check needs beyond its `requires`: the Jest suite lists the tests of every package and runs a Deno entry. */
-const ALSO = { e2e: ['jest-full'], meditation: ['jest-full'], deno: ['jest-full', 'reflection-launchers'] };
+const ALSO = { e2e: ['jest-full', 'jest-changed'], meditation: ['jest-full', 'jest-changed'], deno: ['jest-full', 'jest-changed', 'reflection-launchers'] };
 
-/** The installs of a lane, from what its checks require (`requires` in verify-local.config.mjs). */
+/** The installs of a lane, from what its checks require (`requires` in ci-checks.config.mjs). */
 export const INSTALLS = {
   // Deno resolves its own packages: the Edge checks need nothing from npm.
   root: (check) => check.name !== 'edge-functions',
@@ -84,19 +83,11 @@ export function laneOf(name) {
 
 const touches = (files, globs) => files.some((file) => matchesAny(file, globs));
 
-/** Whether a check is only Jest suites of the root package, which jest-full runs anyway. */
-export const onlyJest = (check) => /^npm run test:(?:file|changed) -- [^&|;]*$/.test(check.command);
-
-/**
- * The checks of a run: those the changed files touch, or every shared release
- * check. Always with the whole Jest suite: it takes two minutes, and its tests
- * read files no import leads to, so a selection from the diff lets some break.
- */
+/** The checks of a run: those the changed files touch, or all but the ones left to a machine (`byHand`). */
 export function selectChecks(checks, files, full) {
   return checks.filter((check) => {
-    if (check.name === 'jest-full') return true;
-    if (check.targets || onlyJest(check)) return false;
-    return full ? check.kinds.includes('release') : check.kinds.includes('pr') && (!check.when || touches(files, check.when));
+    if (check.byHand || check.name === 'jest-changed') return false;
+    return full || (!check.masterOnly && (!check.when || touches(files, check.when)));
   });
 }
 
@@ -126,9 +117,9 @@ export function planLanes(selected, { full = false, everySystem = full } = {}) {
  * request into master or of master itself: its first parent is the base, and a
  * two-commit checkout is enough. Elsewhere, the merge base with master.
  */
-export function baseOf(git, mainBranch, env) {
+export function baseOf(git, env) {
   if (env.GITHUB_ACTIONS === 'true') return git(['rev-parse', '--verify', 'HEAD^1^{commit}']);
-  return git(['merge-base', `refs/remotes/origin/${mainBranch}`, 'HEAD']);
+  return git(['merge-base', 'refs/remotes/origin/master', 'HEAD']);
 }
 
 const plain = (output) => output.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '');
@@ -204,11 +195,11 @@ function execute(shell, check, { root, env, hear }) {
   });
 }
 
-/** The commit, its config and what it changes. A change to the pipeline is judged in full. */
+/** The checkout, its config and what HEAD changes. A change to the pipeline is judged in full. */
 async function read(asked, { root, env }) {
   const git = createGit(root, env);
-  const config = await loadConfig(git, 'HEAD');
-  const base = baseOf(git, config.mainBranch, env);
+  const config = await loadConfig(root);
+  const base = baseOf(git, env);
   const files = git(['diff', '--name-only', '-z', '--no-renames', base, 'HEAD']).split('\0').filter(Boolean);
   return { git, config, base, files, full: asked || touches(files, PIPELINE) };
 }
@@ -218,7 +209,7 @@ async function plan(asked, { root, env, write }) {
   const selected = selectChecks(config.checks, files, full);
   const lanes = planLanes(selected, { full, everySystem: full || touches(files, TOOLING) });
   const text = [
-    `Changed files: ${files.length} since ${base.slice(0, 12)}. Checks: ${selected.length}${full ? ' (all the shared ones)' : ''}. Runners: ${lanes.length}.`,
+    `Changed files: ${files.length} since ${base.slice(0, 12)}. Checks: ${selected.length}${full ? ' (all of them)' : ''}. Runners: ${lanes.length}.`,
     '', '| Runner | Checks |', '| --- | --- |',
     ...lanes.map((lane) => `| ${lane.name} | ${lane.checks.replaceAll(' ', ', ')} |`),
   ].join('\n');
@@ -226,7 +217,7 @@ async function plan(asked, { root, env, write }) {
   publish(env.GITHUB_STEP_SUMMARY, text);
   publish(env.GITHUB_OUTPUT, `lanes=${JSON.stringify(lanes)}\nmode=${full ? '--full' : ''}`);
   // A pull request can weaken the checks that judge it: say so to whoever merges.
-  const delivery = asked ? [] : changedDeliveryFiles(git, config, { mergeBase: base, files }, 'HEAD');
+  const delivery = asked ? [] : changedDeliveryFiles(git, config, files, base, 'HEAD');
   if (delivery.length) write(`${annotation('warning', 'Checks changed', `This pull request changes what verifies it, for the owner to review: ${delivery.join(', ')}`)}\n`);
   return 0;
 }
@@ -248,12 +239,13 @@ async function run(names, full, { root, env, write }) {
   const tmp = realpathSync.native(mkdtempSync(path.join(env.RUNNER_TEMP || os.tmpdir(), 'ci-checks-')));
   const shared = {
     ...env, TMPDIR: tmp, TMP: tmp, TEMP: tmp,
-    VERIFY_LOCAL_KIND: full ? 'release' : 'pr', VERIFY_LOCAL_ROOT: root,
-    VERIFY_LOCAL_COMMON_DIR: git(['rev-parse', '--path-format=absolute', '--git-common-dir']), VERIFY_LOCAL_RUN_ID: randomBytes(8).toString('hex'),
-    VERIFY_LOCAL_SHA: git(['rev-parse', 'HEAD']), VERIFY_LOCAL_TREE: git(['rev-parse', 'HEAD^{tree}']), VERIFY_LOCAL_MERGE_BASE: base,
+    // The diff a check takes its files from, and the tree it belongs to.
+    CI_CHECKS_KIND: full ? 'full' : 'pr', CI_CHECKS_MERGE_BASE: base, CI_CHECKS_TREE: git(['rev-parse', 'HEAD^{tree}']),
+    // Where docs:build keeps the published images it downloads; the workflow caches it.
+    SITE_MEDIA_COMMON_DIR: git(['rev-parse', '--path-format=absolute', '--git-common-dir']),
   };
   // Nothing inherited may narrow what a check runs.
-  for (const name of [...SCOPE_ENV, ...config.stripEnv]) delete shared[name];
+  for (const name of SCOPE_ENV) delete shared[name];
   const attempt = async (check, hear) => {
     // A missing install is a failure here, never a skip.
     if (check.requires && spawnSync(shell, ['-c', check.requires.command], { cwd: root, env: shared, stdio: 'ignore' }).status !== 0) {

@@ -37,7 +37,7 @@ test.
 
 ## Choisir selon le risque
 
-La commande applique au natif une validation proportionnée au changement ; elle ne remplace ni la `CI` d'une pull request, ni `verify:release`, ni le bug
+La commande applique au natif une validation proportionnée au changement ; elle ne remplace ni la `CI`, ni le bug
 bash en environnement simulé avant une release.
 
 - Avant une soumission aux Stores : la commande par défaut, sur le commit exact du
@@ -158,7 +158,8 @@ deux vérifications ne font pas encore partie de la commande.
 1. Préparer la version et fixer le commit candidat ([versions mobiles](MOBILE_VERSIONING.md)).
 2. Bug bash en mode simulé (`npm run test:bugbash:prerelease`) : chaque anomalie confirmée
    devient un test qui échoue d'abord pour la bonne raison, puis passe après correction.
-3. `npm run verify:release` sur ce commit (il rejoue aussi les tests du bug bash).
+3. `CI` complète réussie sur ce commit, puis les campagnes qui le concernent et
+   `npm run test:bugbash:repros` ([Publier](validation.md#publier)).
 4. `npm run release:simulators -- --ref <ce commit>` sur le Mac mini, avec
    `--suites all` si la configuration de build ou le serveur a changé : tout `OK`.
 5. Builds Store et envoi TestFlight / test interne, sur le go de Thanh.

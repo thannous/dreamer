@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GATE_MAX_FAILURES, changedFiles, decideParcours, decideSmoke, diffBase, gateBudget, gateContexts, gateLanes, idleCores, probeRange, runGate, probeWebBrowser } from './pr-gate.mjs';
-import { REUSE_ENV } from './journey-passes.mjs';
+import { GATE_MAX_FAILURES, changedFiles, decideParcours, decideSmoke, diffBase, gateBudget, gateContexts, gateLanes, idleCores, runGate, probeWebBrowser } from './pr-gate.mjs';
 import { SDK_PINS } from './qualification.mjs';
 import { DEPENDENCIES, SMOKE_STACK, UNZONED, parcoursExclude, selectionOwesNothing } from './zones.mjs';
 
@@ -14,18 +13,6 @@ test('docs-only and non-app diffs skip both gates', () => {
   assert.match(decideParcours(files).reason, /PARCOURS SAUTE/);
   assert.equal(decideSmoke(files).launch, false);
   assert.match(decideSmoke(files).reason, /FUMEE SAUTEE/);
-});
-
-test('light admission runs the selector again and cannot admit a newly required browser', async () => {
-  for (const mode of ['parcours', 'smoke']) {
-    let runs = 0;
-    const execute = () => { runs++; return 0; };
-    const ready = { get ok() { assert.fail('Chromium readiness started on the light slot'); } };
-    const options = { noBrowser: true, model: true };
-    assert.equal(await gate(mode, '.', ['README.md'], ready, options, execute), 0);
-    assert.equal(await gate(mode, '.', ['apps/dreamer/core/ui/Toast.tsx'], ready, options, execute), 1);
-    assert.equal(runs, 0);
-  }
 });
 
 test('a Dreamer recording change runs parcours and smoke on web', () => {
@@ -74,27 +61,23 @@ test('a package update runs the journeys of every app it serves, with or without
   }
 });
 
-test('verify:pr reaches the parcours gate for every package update the gate replays', async () => {
-  const { default: config } = await import('../../verify-local.config.mjs');
+test('a pull request reaches the parcours gate for every package update the gate replays', async () => {
+  const { default: config } = await import('../../ci-checks.config.mjs');
   const { when } = config.checks.find(check => check.name === 'parcours-touches');
   for (const path of Object.keys(DEPENDENCIES)) assert.ok(when.includes(path), path);
 });
 
-test('a parcours proof made without the key is not reused once the key turns the model on', async () => {
+test('the check tells the journeys whether the decision model has a key, never the key', async () => {
   const { decisionEnabled } = await import('./zones.mjs');
   const saved = process.env.OPENAI_API_KEY;
-  const envOf = async (key, tag) => {
-    if (key === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = key;
-    // A fresh module instance reads the environment again.
-    const { default: config } = await import(`${new URL('../../verify-local.config.mjs', import.meta.url).href}?${tag}`);
-    return config.checks.find(check => check.name === 'parcours-touches').env;
-  };
   try {
     for (const [key, tag] of [[undefined, 'none'], ['  ', 'blank'], ['sk-test', 'set']]) {
-      const env = await envOf(key, tag);
+      if (key === undefined) delete process.env.OPENAI_API_KEY;
+      else process.env.OPENAI_API_KEY = key;
+      // A fresh module instance reads the environment again.
+      const { default: config } = await import(`${new URL('../../ci-checks.config.mjs', import.meta.url).href}?${tag}`);
+      const { env } = config.checks.find(check => check.name === 'parcours-touches');
       assert.deepEqual(env, { E2E_DECISION_FILTER: decisionEnabled({ OPENAI_API_KEY: key }) ? 'on' : 'off' }, tag);
-      assert.equal(JSON.stringify(env).includes('sk-test'), false);
     }
   } finally {
     if (saved === undefined) delete process.env.OPENAI_API_KEY;
@@ -137,7 +120,7 @@ test('a change to the stack every journey runs on starts the smoke set, docs and
     'tools/e2e/e2e.config.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/traced-parity-test.ts']) {
     assert.deepEqual(decideSmoke([file]).products, ['dreamer'], file);
   }
-  for (const file of ['README.md', 'tools/e2e/README.md', 'tools/dev-local/manifest.mts', 'scripts/verify-local-config.test.js']) {
+  for (const file of ['README.md', 'tools/e2e/README.md', 'tools/dev-local/manifest.mts', 'scripts/ci-checks-config.test.js']) {
     assert.equal(decideSmoke([file]).launch, false, file);
   }
 });
@@ -159,17 +142,17 @@ test('a missing runner fails only when a web zone would actually run', async () 
 });
 
 test('a change to a shared journey step runs the journeys that import it', async () => {
-  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
-  const { PARCOURS_WHEN } = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+  const { matchesAny } = await import(new URL('../../scripts/lib/checks.mjs', import.meta.url).href);
+  const { PARCOURS_WHEN } = await import(new URL('../../ci-checks.config.mjs', import.meta.url).href);
   for (const step of ['tools/e2e/web-journeys.ts', 'tools/e2e/traced-parity-test.ts', 'tools/e2e/onboarding-fixtures.ts']) {
     assert.equal(matchesAny(step, PARCOURS_WHEN), true, step);
     assert.deepEqual(decideParcours([step], { model: false }).products, ['dreamer'], step);
   }
 });
 
-test('verify:pr reaches the smoke check for every path of the stack the smoke gate watches', async () => {
-  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
-  const { SMOKE_WHEN } = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+test('a pull request reaches the smoke check for every path of the stack the smoke gate watches', async () => {
+  const { matchesAny } = await import(new URL('../../scripts/lib/checks.mjs', import.meta.url).href);
+  const { SMOKE_WHEN } = await import(new URL('../../ci-checks.config.mjs', import.meta.url).href);
   for (const entry of SMOKE_STACK) {
     const file = entry.endsWith('/') ? `${entry}sample.ts` : entry;
     assert.equal(matchesAny(file, SMOKE_WHEN), true, file);
@@ -177,9 +160,9 @@ test('verify:pr reaches the smoke check for every path of the stack the smoke ga
   }
 });
 
-test('verify:pr scopes skip docs and keep the named app paths', async () => {
-  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
-  const { SMOKE_WHEN, PARCOURS_WHEN } = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+test('the scopes skip docs and keep the named app paths', async () => {
+  const { matchesAny } = await import(new URL('../../scripts/lib/checks.mjs', import.meta.url).href);
+  const { SMOKE_WHEN, PARCOURS_WHEN } = await import(new URL('../../ci-checks.config.mjs', import.meta.url).href);
   assert.equal(matchesAny('doc_web_interne/docs/README.md', SMOKE_WHEN), false);
   assert.equal(matchesAny('doc_web_interne/docs/README.md', PARCOURS_WHEN), false);
   assert.equal(matchesAny('AGENTS.md', SMOKE_WHEN), false);
@@ -238,9 +221,9 @@ test('unit tests and snapshots under the app folders start neither gate', () => 
   assert.deepEqual(decideParcours(['shared/subscription/useSubscription.ts'], { model: false }).products, ['dreamer', 'lucid']);
 });
 
-test('verify:pr reaches the gate for every web journey the gate would run', async () => {
-  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
-  const { PARCOURS_WHEN } = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+test('a pull request reaches the gate for every web journey the gate would run', async () => {
+  const { matchesAny } = await import(new URL('../../scripts/lib/checks.mjs', import.meta.url).href);
+  const { PARCOURS_WHEN } = await import(new URL('../../ci-checks.config.mjs', import.meta.url).href);
   const { readdirSync } = await import('node:fs');
   // The engine skips parcours-touches when no path matches, before the gate runs:
   // each journey the gate launches must also be in the check's scope.
@@ -253,9 +236,9 @@ test('verify:pr reaches the gate for every web journey the gate would run', asyn
   for (const file of journeys) assert.equal(matchesAny(file, PARCOURS_WHEN), true, file);
 });
 
-test('a changed smoke journey runs in the smoke check, which verify:pr reaches', async () => {
-  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
-  const { SMOKE_WHEN } = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+test('a changed smoke journey runs in the smoke check, which a pull request reaches', async () => {
+  const { matchesAny } = await import(new URL('../../scripts/lib/checks.mjs', import.meta.url).href);
+  const { SMOKE_WHEN } = await import(new URL('../../ci-checks.config.mjs', import.meta.url).href);
   const { parcoursExclude } = await import('./zones.mjs');
   const file = 'tools/e2e/tests/dreamer-capture-save.web.e2e.ts';
   // The parcours selection leaves its smoke test out by design...
@@ -363,15 +346,10 @@ test('a stopped gate lets its runs in flight end and starts none of the queued o
   assert.equal(status, 130);
 });
 
-test('the gate plays a file\'s journeys side by side, and only the parcours leave out what already passed', () => {
-  for (const { environment } of [...gateContexts('parcours', 'dreamer'), ...gateContexts('parcours', 'lucid'), ...gateContexts('parcours', 'meditation')]) {
-    assert.equal(environment.E2E_FULLY_PARALLEL, '1');
-    assert.equal(environment[REUSE_ENV], '1');
+test('the gate plays a file\'s journeys side by side', () => {
+  for (const [mode, product] of [['parcours', 'dreamer'], ['parcours', 'lucid'], ['parcours', 'meditation'], ['smoke', 'dreamer']]) {
+    for (const { environment } of gateContexts(mode, product)) assert.equal(environment.E2E_FULLY_PARALLEL, '1');
   }
-  const [smoke] = gateContexts('smoke', 'dreamer');
-  assert.equal(smoke.environment.E2E_FULLY_PARALLEL, '1');
-  // The smoke run has no --changed-since: its filter is inactive and it replays every time.
-  assert.equal(smoke.environment[REUSE_ENV], undefined);
 });
 
 test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a systemic break early', async () => {
@@ -380,17 +358,6 @@ test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a
   assert.equal(await gate('smoke', '/unused', ['app/recording.tsx'], { ok: true }, {}, execute), 1);
   assert.deepEqual(calls, [{ product: 'dreamer', args: ['--tag', 'smoke', '--exclude-tag', 'bugbash', '--max-failures', GATE_MAX_FAILURES] }]);
   assert.ok(Number(GATE_MAX_FAILURES) >= 1);
-});
-
-test('Metro shares its budget across concurrent lanes for both single and queued contexts', async () => {
-  for (const [mode, budget, lanes] of [['smoke', 12, 1], ['parcours', 8, 2], ['parcours', 1, 1]]) {
-    const calls = [];
-    const execute = (_root, _product, _args, environment) => { calls.push(environment); return 0; };
-    const status = await gate(mode, '/unused', ['apps/dreamer/core/ui/Toast.tsx'], { ok: true }, { model: true, budget }, execute);
-    assert.equal(status, 0);
-    assert.equal(calls.length, mode === 'smoke' ? 1 : 5);
-    for (const env of calls) assert.equal(env.VERIFY_LOCAL_PR_LANES, String(lanes));
-  }
 });
 
 test('model selection retains Dreamer language passes and the Lucid campaign', async () => {
@@ -457,8 +424,8 @@ test('browser readiness refuses a failed browser cleanup', async () => {
 test('a Markdown file under an app folder starts no journey and no Meditation check', async () => {
   // No bundle loads it: before this, editing apps/meditation/AGENTS.md ran the Meditation
   // checks and its seven web journeys.
-  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
-  const config = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+  const { matchesAny } = await import(new URL('../../scripts/lib/checks.mjs', import.meta.url).href);
+  const config = await import(new URL('../../ci-checks.config.mjs', import.meta.url).href);
   const meditation = config.default.checks.find(check => check.name === 'meditation');
   for (const file of ['apps/meditation/AGENTS.md', 'apps/meditation/store/privacy.md', 'apps/dreamer/features/badges/README.md',
     'apps/dreamer/core/mock-data/README.md', 'apps/lucid/README.md', 'shared/ui/README.mdx']) {
@@ -467,7 +434,6 @@ test('a Markdown file under an app folder starts no journey and no Meditation ch
     assert.equal(matchesAny(file, config.PARCOURS_WHEN), false, file);
     assert.equal(matchesAny(file, config.SMOKE_WHEN), false, file);
     assert.equal(matchesAny(file, meditation.when), false, file);
-    assert.equal(matchesAny(file, meditation.inputs), false, file);
   }
   // Code beside those documents still starts everything it started.
   assert.equal(matchesAny('apps/meditation/app/index.tsx', meditation.when), true);
@@ -480,7 +446,7 @@ test('a Markdown file under an app folder starts no journey and no Meditation ch
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['meditation']);
 });
 
-test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin/master anywhere else', async () => {
+test('the diff starts at the base ci-checks gives, at origin/master anywhere else', async () => {
   const base = 'a'.repeat(40);
   const calls = [];
   const git = (tree) => (_command, args) => {
@@ -489,12 +455,12 @@ test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin
     if (args[0] === 'merge-base') return { status: 0, stdout: `${args[1]}\n` };
     return { status: 0, stdout: 'app/index.tsx\0' };
   };
-  const copy = { VERIFY_LOCAL_MERGE_BASE: base, VERIFY_LOCAL_TREE: 'tree' };
-  assert.equal(diffBase('/copy', copy, git('tree')), base, 'HEAD has the verified tree: the engine\'s base');
+  const copy = { CI_CHECKS_MERGE_BASE: base, CI_CHECKS_TREE: 'tree' };
+  assert.equal(diffBase('/copy', copy, git('tree')), base, 'HEAD has the tree the base was given for');
   assert.equal(diffBase('/copy', {}, git('tree')), 'origin/master', 'by hand');
   assert.equal(diffBase('/other', copy, git('other tree')), 'origin/master', 'a scratch repository of a test');
   assert.equal(diffBase('/unused', copy, git(null)), 'origin/master', 'not a repository');
-  assert.equal(diffBase('/copy', { ...copy, VERIFY_LOCAL_MERGE_BASE: 'origin/main' }, git('tree')), 'origin/master', 'only a commit id');
+  assert.equal(diffBase('/copy', { ...copy, CI_CHECKS_MERGE_BASE: 'origin/main' }, git('tree')), 'origin/master', 'only a commit id');
   // The diff and the journeys' --changed-since use that same base.
   calls.length = 0;
   assert.deepEqual(changedFiles('/copy', git('tree'), base), { files: ['app/index.tsx'] });
@@ -502,29 +468,4 @@ test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin
   const runs = [];
   await gate('parcours', '/copy', ['app/moon-letter.tsx'], { ok: true }, { model: false, since: base }, (_root, _product, args) => { runs.push(args); return 0; });
   assert.ok(runs.length > 0 && runs.every(args => args[args.indexOf('--changed-since') + 1] === base));
-});
-
-test('a readiness probe judges the verified commit against the engine\'s merge base, not the checkout\'s HEAD', () => {
-  const [parent, child] = ['a'.repeat(40), 'c'.repeat(40)];
-  const known = new Set([parent, child]);
-  // A stacked child that changes only a gate test, over a parent that changes a capture screen.
-  const diffs = { [`${parent}..${child}`]: 'tools/e2e/pr-gate.test.mjs\0', 'master..HEAD': 'app/recording.tsx\0tools/e2e/pr-gate.test.mjs\0' };
-  const git = (_command, args) => {
-    if (args[0] === 'cat-file') return { status: known.has(args[2].replace('^{commit}', '')) ? 0 : 1, stdout: '' };
-    if (args[0] === 'rev-parse') return { status: 0, stdout: 'checkout tree\n' };
-    if (args[0] === 'merge-base') return { status: 0, stdout: `${args[1] === 'origin/master' ? 'master' : args[1]}\n` };
-    return { status: 0, stdout: diffs[`${args[4]}..${args[5]}`] ?? '' };
-  };
-  const env = { VERIFY_LOCAL_SHA: child, VERIFY_LOCAL_MERGE_BASE: parent, VERIFY_LOCAL_TREE: 'verified tree' };
-  const range = probeRange('/main-checkout', env, git);
-  assert.deepEqual(range, { since: parent, rev: child });
-  const files = changedFiles('/main-checkout', git, range.since, range.rev).files;
-  assert.deepEqual(files, ['tools/e2e/pr-gate.test.mjs']);
-  assert.equal(decideParcours(files, { model: false }).launch, false, 'no browser journey: the probe needs no browser');
-  // Before: HEAD of the main checkout against origin/master, which includes the parent's screen.
-  const before = changedFiles('/main-checkout', git, 'origin/master', 'HEAD').files;
-  assert.equal(decideParcours(before, { model: false }).launch, true);
-  // Without both commits (by hand, a test's scratch repository): HEAD against diffBase(), as before.
-  assert.deepEqual(probeRange('/scratch', { ...env, VERIFY_LOCAL_SHA: 'd'.repeat(40) }, git), { since: 'origin/master', rev: 'HEAD' });
-  assert.deepEqual(probeRange('/scratch', {}, git), { since: 'origin/master', rev: 'HEAD' });
 });

@@ -1,11 +1,6 @@
 'use strict';
 
 const { spawnSync } = require('node:child_process');
-const fs = require('node:fs');
-const path = require('node:path');
-
-// Every new version of a file adds transform entries: an older cache starts over.
-const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 function git(args) {
   const result = spawnSync('git', args, { encoding: 'utf8' });
@@ -16,18 +11,16 @@ function git(args) {
   return result.stdout.trim();
 }
 
-// The base of the diff: in GitHub Actions and in verify:pr's isolated copy (HEAD
-// has the verified tree, VERIFY_LOCAL_TREE), the base the run was scoped with
-// (VERIFY_LOCAL_MERGE_BASE), so the tests selected match the checks selected;
-// elsewhere origin/master.
+// The base of the diff: the one scripts/ci-checks.mjs gives (CI_CHECKS_MERGE_BASE),
+// where HEAD has the tree it was given for (CI_CHECKS_TREE); elsewhere origin/master.
 function diffBase(env, gitImpl) {
-  const base = env.VERIFY_LOCAL_MERGE_BASE;
-  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
+  const base = env.CI_CHECKS_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.CI_CHECKS_TREE) return 'origin/master';
   let tree = null;
   try {
     tree = gitImpl(['rev-parse', 'HEAD^{tree}']);
   } catch {}
-  return tree === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+  return tree === env.CI_CHECKS_TREE ? base : 'origin/master';
 }
 
 function resolveChangedSince(env = process.env, gitImpl = git) {
@@ -54,26 +47,6 @@ function buildJestArgs(argv = [], env = process.env, gitImpl = git) {
   ];
 }
 
-// verify:pr keeps Jest's cache in the clone's shared git directory. Its
-// isolated copy sits at the same path from one run to the next, so a later run
-// reuses the transforms and file map an earlier one built. A release, or a run
-// outside the engine, keeps Jest's own default.
-function cacheDirectory(env = process.env, now = Date.now(), fsImpl = fs) {
-  if (env.VERIFY_LOCAL_KIND !== 'pr' || !env.VERIFY_LOCAL_COMMON_DIR) return null;
-  const directory = path.join(env.VERIFY_LOCAL_COMMON_DIR, 'verify-cache', 'jest');
-  const stamp = path.join(directory, '.created');
-  let created = null;
-  try {
-    created = fsImpl.statSync(stamp).mtimeMs;
-  } catch {}
-  if (created === null || now - created > CACHE_MAX_AGE_MS) {
-    fsImpl.rmSync(directory, { recursive: true, force: true });
-    fsImpl.mkdirSync(directory, { recursive: true });
-    fsImpl.writeFileSync(stamp, '');
-  }
-  return directory;
-}
-
 function runJestChanged({
   argv = process.argv.slice(2),
   env = process.env,
@@ -82,9 +55,7 @@ function runJestChanged({
   spawnSyncImpl = spawnSync,
   gitImpl = git,
 } = {}) {
-  const cache = cacheDirectory(env);
-  const args = [...buildJestArgs(argv, env, gitImpl), ...(cache ? [`--cacheDirectory=${cache}`] : [])];
-  const result = spawnSyncImpl(execPath, [jestBin, ...args], {
+  const result = spawnSyncImpl(execPath, [jestBin, ...buildJestArgs(argv, env, gitImpl)], {
     env,
     stdio: 'inherit',
   });
@@ -101,4 +72,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildJestArgs, cacheDirectory, resolveChangedSince, runJestChanged, updatesPackages };
+module.exports = { buildJestArgs, resolveChangedSince, runJestChanged, updatesPackages };

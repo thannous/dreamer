@@ -15,7 +15,7 @@ const require = createRequire(join(projectRoot, 'package.json'));
 
 // Node's upward fallback can otherwise hide a missing standalone installation.
 // Resolve each package against its own node_modules entry. Package symlinks are
-// intentional in verify-local's isolated copy, so compare real paths per entry.
+// possible in a worktree, so compare real paths per entry.
 function installed(name) {
   const resolved = realpathSync(require.resolve(name));
   let packageRoot;

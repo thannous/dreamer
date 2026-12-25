@@ -488,13 +488,6 @@ function assertSitemapCoverage(manifest) {
 
 function main() {
   assertDocsBuildReady(ROOT_DIR);
-  const release = process.env.VERIFY_LOCAL_SITE_RELEASE;
-  if (release) {
-    const { directoryDigest } = require('./lib/site-release');
-    fs.mkdirSync(release);
-    fs.writeFileSync(path.join(release, 'docs.sha256'), directoryDigest(DOCS_DIR, 'docs/'), { flag: 'wx' });
-    runNodeScript(path.join('docs', 'scripts', 'check-content-depth.js'));
-  }
   runNodeScript(path.join('scripts', 'check-content-release-gates.js'));
   runNodeScript(path.join('scripts', 'build-content-manifest.js'), ['--check']);
   runNodeScript(path.join('scripts', 'build-site-manifest.js'), ['--check']);
