@@ -16,19 +16,47 @@ const require = createRequire(join(projectRoot, 'package.json'));
 // Node's upward fallback can otherwise hide a missing standalone installation.
 // Resolve each package against its own node_modules entry. Package symlinks are
 // possible in a worktree, so compare real paths per entry.
-function installed(name) {
+function installedPath(name) {
   const resolved = realpathSync(require.resolve(name));
   let packageRoot;
   try { packageRoot = realpathSync(join(projectRoot, 'node_modules', name)); }
   catch { assert.fail(`${name} resolved outside the ${project} installation`); }
   const path = relative(packageRoot, resolved);
   assert.ok(path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path), `${name} resolved outside the ${project} installation`);
-  return require(name);
+  return resolved;
+}
+
+function installed(name) {
+  return require(installedPath(name));
 }
 
 const hasBraces = project !== 'site';
 const hasMetro = project === 'root' || project === 'meditation';
 const braces = hasBraces ? installed('braces') : null;
+
+if (hasMetro) test('SVG and Expo tooling keep patched domutils and Hono in every locked copy', () => {
+  const { gte } = installed('semver');
+  const { packages } = require('./package-lock.json');
+  for (const [name, floor] of [['domutils', '4.1.0'], ['hono', '4.13.26']]) {
+    for (const [path, entry] of Object.entries(packages)) {
+      if (path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`)) {
+        assert.ok(gte(entry.version, floor), `${path}@${entry.version} requires >=${floor}`);
+      }
+    }
+  }
+});
+
+if (hasMetro) test('the SVG selector can match nested elements with the installed DOM adapter', () => {
+  // css-select 5 expects domutils to export isTag, which domutils 4 no longer does.
+  const svg = createRequire(installedPath('react-native-svg'));
+  const { default: select } = svg('css-select');
+  const { Element } = createRequire(svg.resolve('css-select'))('domhandler');
+  const path = new Element('path', { class: 'moon' });
+  const group = new Element('g', {}, [path]);
+  path.parent = group;
+  assert.deepEqual(select('g > path.moon', [group], { xmlMode: true }), [path]);
+  assert.deepEqual(select('g > path.sun', [group], { xmlMode: true }), []);
+});
 
 if (hasMetro) test('deepmerge preserves data keys without poisoning the returned prototype', () => {
   const merge = installed('deepmerge');
