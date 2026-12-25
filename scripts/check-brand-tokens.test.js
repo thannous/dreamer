@@ -50,7 +50,10 @@ test('a colour mismatch identifies the product, mode and both token names', () =
 test('missing CSS and TypeScript tokens fail rather than disappear from coverage', () => {
   const f = fixture();
   f.change('global.css', '--color-ivory: #FFF9EF;', '');
-  f.change('apps/meditation/constants/theme.ts', "accentText: '#EAD4B4',", '');
+  const theme = 'apps/meditation/constants/theme.ts';
+  // The dark palette comes first; its colour is a design choice, not part of this contract.
+  const [darkAccentText] = fs.readFileSync(path.join(f.root, theme), 'utf8').match(/accentText: '#[0-9a-f]{6}',/i);
+  f.change(theme, darkAccentText, '');
   const errors = f.check().errors.join('\n');
   assert.match(errors, /Journal\/Lucid dark --color-ivory.*Missing CSS token/);
   assert.match(errors, /Meditation dark --color-champagne-text.*Missing TypeScript token/);
