@@ -4,6 +4,49 @@ const os = require('node:os');
 const { writeReadings, readingVersion, preloadStartupFiles, startupCachePatterns, checkDreamerWebPrivacy } = require('./export-web');
 const { scriptCompression, visited, publicFile } = require('./lib/web-cache');
 
+it('registers the generated Dreamer worker on load and leaves online startup usable when registration fails', async () => {
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-worker-'));
+  try {
+    const scripts = path.join(output, '_expo/static/js/web');
+    fs.mkdirSync(scripts, { recursive: true });
+    fs.writeFileSync(path.join(scripts, '__common-123.js'), '/* shared */');
+    fs.writeFileSync(path.join(scripts, 'recording-456.js'), '/* recording */');
+    for (const file of [
+      'manifest.json', 'favicon.ico', 'assets/assets/fonts/MaterialIconsSubset.123.ttf',
+      'assets/assets/images/dreamer/journal-v1.123.webp', 'assets/assets/images/journal-paper.123.webp',
+      'assets/assets/images/onboarding-reverie-background.123.webp',
+    ]) {
+      fs.mkdirSync(path.join(output, path.dirname(file)), { recursive: true });
+      fs.writeFileSync(path.join(output, file), '{}');
+    }
+    const index = path.join(output, 'index.html');
+    fs.writeFileSync(index, '<head></head><body><script src="/_expo/static/js/web/__common-123.js"></script></body>');
+    // Run the real bundler outside Jest's JS realm.
+    require('node:child_process').execFileSync(process.execPath, [
+      '-e', 'require(process.argv[1]).writeWebWorker(process.argv[2], true)', require.resolve('./export-web'), output,
+    ]);
+    const html = fs.readFileSync(index, 'utf8');
+    expect(html).toContain('<link rel="manifest" href="/manifest.json">');
+    const inline = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g));
+    expect(inline).toHaveLength(1);
+    const addEventListener = jest.fn();
+    const register = jest.fn().mockRejectedValue(new Error('blocked'));
+    const run = (isSecureContext, navigator) => require('node:vm').runInNewContext(inline[0][1], {
+      window: { isSecureContext, addEventListener }, navigator, console: { warn: jest.fn() },
+    });
+    run(false, { serviceWorker: { register } });
+    run(true, {});
+    expect(addEventListener).not.toHaveBeenCalled();
+    run(true, { serviceWorker: { register } });
+    expect(addEventListener).toHaveBeenCalledWith('load', expect.any(Function), { once: true });
+    expect(register).not.toHaveBeenCalled();
+    await addEventListener.mock.calls[0][1]();
+    expect(register).toHaveBeenCalledWith('/sw.js');
+  } finally {
+    fs.rmSync(output, { recursive: true, force: true });
+  }
+});
+
 it('keeps Vercel route tracking out of the web entry point and lazy chunks', () => {
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-privacy-'));
   try {
@@ -72,18 +115,26 @@ it('precaches the first capture and its destinations without pulling in the dict
     '<link rel="preload" href="/' + font + '"><link rel="preload" href="/' + js + '_layout-123.js">',
     '<script src="/' + js + '__common-dc9.js"></script><script src="/' + js + 'index-6a1.js"></script>',
     '<script src="https://example.invalid/ignore.js"></script>',
-  ].join(''));
+  ].join(''), file => {
+    expect(file).toBe(js + 'index-6a1.js');
+    return '{"paths":{"100":"/' + js + 'index-aaa.js","101":"/' + js + 'settings-123.js"}}';
+  });
   expect(patterns.filter(name => name === css)).toHaveLength(1);
   const matches = name => patterns.some(pattern => path.matchesGlob(name, pattern));
   for (const name of [
-    'index.html', font, js + '__common-dc9.js', js + 'index-6a1.js', js + '_layout-123.js',
+    'index.html', font, js + '__common-dc9.js', js + 'index-6a1.js', js + '_layout-123.js', js + 'index-aaa.js',
     js + 'onboarding-aaa.js', js + 'OnboardingFeatureSheet-ccc.js', js + 'fr-351.js', js + 'recording-12.js',
     'assets/assets/images/dreamer/journal-light-v1.23.webp', 'assets/assets/images/dream-seal-pen.44.webp',
+    'assets/assets/images/dreamer/capture-light-v1.23.webp', 'assets/assets/images/dreamer/reverie-light-v1.23.webp',
+    'assets/assets/images/onboarding-capture-background.abcd.webp',
+    'assets/assets/mobile/journal-wash.123.webp', 'assets/assets/mobile/dreamer/capture-light-v1.23.webp',
+    'assets/assets/mobile/dream-seal-book.123.webp', 'assets/assets/mobile/onboarding-capture-background.abcd.webp',
     'assets/assets/images/journal-paper.34.webp', 'assets/assets/images/journal-first-page.23.webp',
     'assets/assets/fonts/MaterialIconsSubset.4321.ttf', 'assets/assets/images/onboarding-reverie-background.abcd.webp',
   ]) expect(matches(name)).toBe(true);
   for (const name of [
-    js + 'index-444.js', js + 'symbol-dictionary-2.js', 'assets/data/app/symbol-content/de.33.txt',
+    js + 'index-444.js', js + 'settings-123.js', js + 'symbol-dictionary-2.js', 'assets/data/app/symbol-content/de.33.txt',
+    'assets/assets/mobile/dreamer/astral-light-v1.23.webp',
     'symbol-readings/abcdef/en/water.json', 'https://example.invalid/ignore.js',
   ]) expect(matches(name)).toBe(false);
 });

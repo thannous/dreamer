@@ -100,7 +100,7 @@ The repeat visit avoided all 35 hashed-asset validations in every pair. The savi
 
 ### Offline use and export size
 
-Build a keyless Dreamer export in a clean environment with `mise exec -- npm run build:web`. The [offline check](./check-offline-web.mjs) explicitly registers the worker in a new Chromium context on a blank page. The measured single-page export did not register it on its own.
+Build a keyless Dreamer export in a clean environment with `mise exec -- npm run build:web`. The [offline check](./check-offline-web.mjs) measures installation on a blank page to isolate the transfer budget. It then verifies online startup with workers blocked and opens the real entry point in a fresh Chromium profile. The page must register the worker automatically, preserve the sign-in popup and reopen a saved guest dream after the server stops.
 
 ```sh
 for locale in en fr es de it pt; do
