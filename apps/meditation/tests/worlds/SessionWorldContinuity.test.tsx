@@ -458,6 +458,14 @@ describe('world continuity from journey into practice', () => {
       expect(reveal()).toBeTruthy();
     });
 
+    it('leaves the lake alone during a free meditation started from the studio too', () => {
+      mockRouteSessionId = 'free-10';
+      mockIntent = 'start';
+      render(<PlayerScreen />);
+      wait(5100);
+      expect(reveal()).toBeTruthy();
+    });
+
     it('shows them again to someone who unlocks the phone', () => {
       const subscribe = jest.mocked(AppState.addEventListener);
       subscribe.mockClear();

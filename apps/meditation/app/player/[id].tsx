@@ -68,7 +68,7 @@ export default function PlayerScreen() {
   const session = id ? SESSION_BY_ID[id] : undefined;
   const alreadyOpen = sameSession && !switchingWorld && !freshTimer;
   const screenReader = useScreenReader();
-  const { quiet, wake } = useQuietControls(!!world.place && alreadyOpen && state.status === 'playing' && !editing && !screenReader);
+  const { quiet, wake } = useQuietControls(!!world.place && sameSession && state.status === 'playing' && !editing && !screenReader);
   const startedSessionIdRef = useRef<string | null>(null);
 
   // Opening the screen starts the session; coming back to it from the mini
