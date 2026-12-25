@@ -1,6 +1,6 @@
 # Soumission App Store iOS — Noctalia, première version
 
-Préparé le 5 novembre 2026 à partir de l'audit App Store du même jour. Rien n'a été écrit dans App Store Connect, aucune build EAS n'a été lancée, aucun secret ni déploiement Supabase n'a été touché. Remplace [la préparation 3.5.0 du 8 octobre](2026-10-08-soumission-ios.md), dont les notes de revue étaient fausses (Gemini pour le texte, HealthKit).
+Préparé le 5 novembre 2026 à partir de l'audit App Store du même jour. Rien n'a été écrit dans App Store Connect, aucune build EAS n'a été lancée, aucun secret ni déploiement Supabase n'a été touché.
 
 ## Verdict
 

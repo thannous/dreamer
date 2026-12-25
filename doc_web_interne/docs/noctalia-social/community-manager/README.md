@@ -190,7 +190,5 @@ renomme pas rétroactivement les fichiers déjà publiés ou archivés.
 - [`../README.md`](../README.md) : règles et statuts du registre social.
 - [`../PUBLICATION-PLAN.md`](../PUBLICATION-PLAN.md) : calendrier et état réel des
   contenus.
-- [`../../CONTENT-PLANNING.md`](../../CONTENT-PLANNING.md) : planning éditorial du
-  site et sujets réutilisables.
 - [`../../../../README.md`](../../../../README.md) : positionnement produit,
   confidentialité et langues.

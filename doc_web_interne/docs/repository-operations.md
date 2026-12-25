@@ -87,7 +87,7 @@ history, schema and tracked migrations before proposing a repair.
 
 ## Native journeys and inspection
 
-[TesterArmy](../../tools/e2e/README.md) · [Simlock](../../tools/e2e/README.md#automatic-simlock-reservation) · [Android](android-expo57-qa-runbook.md) · [RevenueCat](revenuecat-qa-workflow.md)
+[TesterArmy](../../tools/e2e/README.md) · [Simlock](../../tools/e2e/README.md#automatic-simlock-reservation) · [Android](android-release-checklist.md) · [RevenueCat](revenuecat-qa-workflow.md)
 
 Keep native generation isolated from other tasks. Confirm the installed
 binary, source, signing identity and supported entry points before device work.
