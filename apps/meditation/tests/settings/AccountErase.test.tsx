@@ -16,6 +16,11 @@ const mockReplace = jest.fn();
 const mockClosePlayer = jest.fn();
 
 // The screen only needs the player's stop command; the real provider would load the audio module.
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('@/context/PlayerContext', () => ({
   usePlayerCommands: () => ({ close: mockClosePlayer }),
 }));

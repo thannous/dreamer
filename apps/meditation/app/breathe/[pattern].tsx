@@ -178,7 +178,6 @@ export default function BreatheExercise() {
             <Button
               testID={TID.Button.BreatheStart}
               label={t('complete.done')}
-              luminous
               onPress={() => {
                 if (router.canGoBack()) router.back();
                 else router.replace('/(drawer)/(tabs)/breathe');

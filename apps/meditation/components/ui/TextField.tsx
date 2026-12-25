@@ -59,7 +59,7 @@ export function TextField({
           // The caret and selection are the one place the champagne fill is
           // allowed near text — it is a mark, not a glyph.
           selectionColor={colors.accent}
-          className={`min-h-12 rounded-md border border-hairline bg-ink-card py-3 font-sans text-body text-ivory ${
+          className={`min-h-12 rounded-[14px] border border-hairline bg-ink-card py-3 font-sans text-body text-ivory ${
             icon ? 'pl-11 pr-4' : 'px-4'
           }`}
           {...rest}

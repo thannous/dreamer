@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { BackLink, Button, Card, IconSymbol, Text } from '@/components/ui';
+import { Button, IconSymbol, Text } from '@/components/ui';
 import { SUPPORT_EMAIL } from '@/constants/legalLinks';
 import { useTranslation } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -45,28 +45,18 @@ export default function HelpScreen() {
   const { t } = useTranslation();
 
   return (
-    <WorldPage edges={['top']}>
-      <BackLink label={t('common.back')} className="px-gutter pt-2" />
+    <WorldPage title={t('help.title')} contentClassName="gap-6">
+      <View>
+        {QUESTIONS.map((index) => (
+          <FaqItem key={index} index={index} />
+        ))}
+      </View>
 
-      <ScrollView
-        contentContainerClassName="px-gutter pb-16 pt-2 gap-6"
-        showsVerticalScrollIndicator={false}>
-        <View className="gap-3">
-          <Text variant="h1">{t('help.title')}</Text>
-        </View>
-
-        <Card>
-          {QUESTIONS.map((index) => (
-            <FaqItem key={index} index={index} />
-          ))}
-        </Card>
-
-        <Button
-          label={t('help.contact')}
-          variant="secondary"
-          onPress={() => Linking.openURL(CONTACT).catch(() => {})}
-        />
-      </ScrollView>
+      <Button
+        label={t('help.contact')}
+        variant="secondary"
+        onPress={() => Linking.openURL(CONTACT).catch(() => {})}
+      />
     </WorldPage>
   );
 }

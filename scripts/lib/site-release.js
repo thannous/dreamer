@@ -4,6 +4,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { copyArtifact } = require('./docs-source-utils');
 const { assertDeployStaging } = require('./docs-deploy-staging');
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -44,7 +45,7 @@ function retainStage(root, source, digest) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const slot = fs.mkdtempSync(target + '-');
   try {
-    fs.cpSync(source, path.join(slot, 'public'), { recursive: true });
+    copyArtifact(source, path.join(slot, 'public'));
     verifyStage(path.join(slot, 'public'), digest);
     // Only retire a previous slot owned by this command.
     if (fs.existsSync(target)) {
@@ -69,7 +70,7 @@ function openStage(digest, root = path.resolve(__dirname, '../..')) {
   const deployDir = path.join(tempRoot, 'public');
   const cleanup = () => fs.rmSync(tempRoot, { recursive: true, force: true });
   try {
-    fs.cpSync(source, deployDir, { recursive: true });
+    copyArtifact(source, deployDir);
     verifyStage(deployDir, digest);
     return { deployDir, cleanup };
   } catch (error) {

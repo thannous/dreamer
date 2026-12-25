@@ -2,8 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native-legacy';
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import SessionCompleteScreen from '@/app/session-complete';
+import { Themes } from '@/constants/theme';
 import { WORLD_BY_ID } from '@/constants/worlds';
 import { WorldProvider } from '@/context/WorldContext';
 import { TID } from '@/lib/testIDs';
@@ -13,6 +15,11 @@ const mockDismissTo = jest.fn();
 const mockPush = jest.fn();
 let mockSeconds: string | undefined;
 let mockEnabled = false;
+
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
 
 jest.mock('@/context/SettingsContext', () => ({
   useSettings: () => ({ loaded: true, reminders: { enabled: mockEnabled } }),
@@ -65,6 +72,14 @@ describe('immersive session completion', () => {
     mockEnabled = true;
     view.rerender(<SessionCompleteScreen />);
     expect(screen.queryByTestId('btn.complete.reminder')).toBeNull();
+  });
+
+  it('stays dark after a night practice instead of dazzling the listener', () => {
+    const view = render(<SessionCompleteScreen />);
+    const grounds = view.root.findAll((node) => node.type === View)
+      .map((node) => StyleSheet.flatten(node.props.style)?.backgroundColor);
+    expect(grounds).toContain(Themes.dark.background);
+    expect(grounds).not.toContain(Themes.light.background);
   });
 
   it('renders the selected world completion artwork and preserves the exit CTA', async () => {

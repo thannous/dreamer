@@ -1,60 +1,66 @@
 'use strict';
 
-const { execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const planner = require.resolve('../plugins/dreamerMarkdownEditorExclusions');
+const { planExclusions } = require(planner);
+
 const root = path.resolve(__dirname, '..');
+const slashes = file => file.replaceAll('\\', '/');
 const ios = path.join(root, 'node_modules/react-native-enriched-markdown/ios');
 const sources = fs.readdirSync(ios, { recursive: true })
   .filter(name => /\.mm?$/.test(name))
-  .map(name => path.join(ios, name).replaceAll('\\', '/'));
+  .map(name => slashes(path.join(ios, name)));
 
-// Exercise the real post_install hook without generating a Pods project.
-function configure({ files = sources, target = 'ReactNativeEnrichedMarkdown', settings = {} } = {}) {
-  const script = `
-    input = JSON.parse(STDIN.read)
-    ref = Struct.new(:real_path)
-    phase = Struct.new(:files_references).new(input['files'].map { |file| ref.new(file) })
-    config = Struct.new(:type, :build_settings)
-    debug = config.new(:debug, {})
-    release = config.new(:release, input['settings'])
-    target = Struct.new(:name, :source_build_phase, :build_configurations)
-                   .new(input['target'], phase, [debug, release])
-    installer = Struct.new(:pods_project).new(Struct.new(:targets).new([target]))
-    2.times { DreamerMarkdownEditor.configure(installer) }
-    puts JSON.generate(debug: debug.build_settings, release: release.build_settings)
-  `;
-  return JSON.parse(execFileSync('ruby', ['-rjson', '-r./plugins/trimDreamerMarkdownEditor', '-e', script], {
-    cwd: root, input: JSON.stringify({ files, target, settings }), encoding: 'utf8',
-  }));
+// Apply the plan twice, as repeated pod installs do.
+function configure({ files = sources, target = 'ReactNativeEnrichedMarkdown', excluded = null } = {}) {
+  const configurations = [{ type: 'debug', excluded: null }, { type: 'release', excluded }];
+  for (let run = 0; run < 2; run++) {
+    planExclusions({ target, files, configurations }).forEach((names, index) => {
+      if (names) configurations[index].excluded = names;
+    });
+  }
+  return { debug: configurations[0].excluded, release: configurations[1].excluded };
 }
 
 describe('Dreamer iOS Markdown editor', () => {
+  const editor = sources.filter(file => file.startsWith(`${slashes(ios)}/input/`))
+    .map(file => path.posix.basename(file)).sort();
+
   it('excludes exactly the installed editor implementations once, only in Release', () => {
-    const editor = sources.filter(file => file.startsWith(`${ios.replaceAll('\\', '/')}/input/`))
-      .map(file => path.basename(file)).sort();
     expect(editor).toContain('EnrichedMarkdownTextInput.mm');
     expect(editor).toContain('EnrichedMarkdownTextInputShadowNode.mm');
-    expect(configure()).toEqual({
-      debug: {},
-      release: { EXCLUDED_SOURCE_FILE_NAMES: ['$(inherited)', ...editor] },
-    });
+    expect(configure()).toEqual({ debug: null, release: ['$(inherited)', ...editor] });
   });
 
-  it('retains explicit file exclusions and unrelated settings', () => {
-    const settings = { EXCLUDED_SOURCE_FILE_NAMES: 'Old.mm', OTHER_CFLAGS: '-Oz' };
-    const { release } = configure({ settings });
-    expect(release.EXCLUDED_SOURCE_FILE_NAMES[0]).toBe('Old.mm');
-    expect(release.EXCLUDED_SOURCE_FILE_NAMES).toContain('EnrichedMarkdownTextInput.mm');
-    expect(release.OTHER_CFLAGS).toBe('-Oz');
+  it('retains explicit file exclusions, written as a string or a list', () => {
+    expect(configure({ excluded: 'Old.mm' }).release).toEqual(['Old.mm', ...editor]);
+    expect(configure({ excluded: ['$(inherited)', 'Old.mm'] }).release).toEqual(['$(inherited)', 'Old.mm', ...editor]);
   });
 
   it('leaves other pods, unknown editor layouts and shared reader filenames alone', () => {
-    const unchanged = { debug: {}, release: {} };
+    const unchanged = { debug: null, release: null };
     expect(configure({ target: 'ReactCodegen' })).toEqual(unchanged);
     expect(configure({ files: sources.filter(file => !file.endsWith('/EnrichedMarkdownTextInput.mm')) }))
       .toEqual(unchanged);
     expect(configure({ files: [...sources, '/other/EnrichedMarkdownTextInput.mm'] })).toEqual(unchanged);
+  });
+
+  // The exchange trimDreamerMarkdownEditor.rb has with Node during pod install.
+  it('answers one entry per configuration on stdout, and fails on input it cannot read', () => {
+    const run = input => spawnSync(process.execPath, [planner], { input, encoding: 'utf8' });
+    const answer = run(JSON.stringify({
+      target: 'ReactNativeEnrichedMarkdown', files: sources,
+      configurations: [{ type: 'debug', excluded: null }, { type: 'release', excluded: null }],
+    }));
+    expect(answer.status).toBe(0);
+    expect(JSON.parse(answer.stdout)).toEqual([null, ['$(inherited)', ...editor]]);
+
+    const refusal = run('{');
+    expect(refusal.status).not.toBe(0);
+    expect(refusal.stdout).toBe('');
+    expect(refusal.stderr).toContain('SyntaxError');
   });
 });

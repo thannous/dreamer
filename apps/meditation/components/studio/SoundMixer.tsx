@@ -14,6 +14,7 @@ const ART: Record<WorldSoundAssetId, string> = {
   pines: 'focus-deep', meadow: 'stress-day-close', canopy: 'focus-morning',
   glass: 'focus-thread', mist: 'sleep-night-return', drift: 'sleep-body-scan',
   lullaby: 'sleep-quick-fall', temple: 'anxiety-evening', tidepool: 'gratitude-ordinary',
+  'lake-shore': 'stress-shoulders', 'lake-night': 'dream-threshold',
 };
 type Layer = 'primary' | 'secondary';
 type Props = { mix: SoundMix; onChange: (mix: SoundMix) => void; appearance: ThemeMode };

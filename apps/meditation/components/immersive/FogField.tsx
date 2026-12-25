@@ -1,4 +1,4 @@
-import { BlurMask, Group, Oval, RadialGradient } from '@shopify/react-native-skia';
+import { BlurMask, Group, Oval, RadialGradient } from 'react-native-skia';
 import React from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 

@@ -52,7 +52,7 @@ export default function IntentionStep() {
         testID={TID.Button.OnboardingContinue}
         label={t('common.continue')}
         labelVariant="body"
-        luminous
+        arrow
         loading={leaving}
         onPress={finish}
       />

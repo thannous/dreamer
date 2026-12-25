@@ -1,9 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
   View,
   type PressableProps,
 } from 'react-native';
@@ -12,6 +10,7 @@ import Animated from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { usePressMotion } from '@/hooks/usePressMotion';
 
+import { IconSymbol } from './icon-symbol';
 import { Text, type TextTone, type TextVariant } from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
@@ -25,12 +24,13 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   className?: string;
   labelVariant?: TextVariant;
   labelTone?: TextTone;
-  luminous?: boolean;
+  /** The main action of a page: its label starts the line, an arrow ends it. */
+  arrow?: boolean;
 };
 
 const CONTAINER: Record<ButtonVariant, string> = {
   // `champagne` is a FILL here — the label uses `champagne-on` for contrast.
-  primary: 'bg-champagne border border-champagne-soft',
+  primary: 'bg-champagne border border-champagne',
   secondary: 'bg-ink-card/60 border border-hairline',
   ghost: 'bg-transparent border border-transparent',
 };
@@ -48,7 +48,7 @@ const LABEL_TONE: Record<ButtonVariant, TextTone> = {
  */
 const SIZE: Record<ButtonSize, string> = {
   md: 'min-h-12 px-5 py-3',
-  lg: 'min-h-14 px-6 py-4',
+  lg: 'min-h-14 px-5 py-4',
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -60,9 +60,9 @@ export function Button({
   loading = false,
   disabled,
   className,
-  labelVariant = 'h3',
+  labelVariant = 'action',
   labelTone,
-  luminous = false,
+  arrow = false,
   onPressIn,
   onPressOut,
   ...rest
@@ -86,32 +86,27 @@ export function Button({
       onPressOut={handlePressOut}
       style={style}
       className={[
-        'flex-row items-center justify-center overflow-hidden rounded-full',
+        'flex-row items-center justify-center rounded-[18px]',
         CONTAINER[variant],
         SIZE[size],
         className ?? '',
       ].join(' ')}
       {...rest}>
-      {luminous && variant === 'primary' ? (
-        <LinearGradient
-          pointerEvents="none"
-          colors={[colors.accentLight, colors.accent, colors.accent]}
-          locations={[0, 0.58, 1]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
       {loading ? (
         <ActivityIndicator
           size="small"
           color={variant === 'primary' ? colors.textOnAccent : colors.accentText}
         />
       ) : (
-        <View className="flex-row items-center gap-2">
-          <Text variant={labelVariant} tone={labelTone ?? LABEL_TONE[variant]}>
+        <View className={arrow ? 'flex-1 flex-row items-center justify-between gap-3' : 'flex-row items-center gap-2'}>
+          <Text variant={labelVariant} tone={labelTone ?? LABEL_TONE[variant]}
+            className={arrow ? 'min-w-0 flex-1' : 'shrink text-center'}>
             {label}
           </Text>
+          {arrow ? (
+            <IconSymbol name="arrow.right" size={22}
+              color={variant === 'primary' ? colors.textOnAccent : colors.accentText} />
+          ) : null}
         </View>
       )}
     </AnimatedPressable>

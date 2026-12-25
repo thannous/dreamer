@@ -19,6 +19,11 @@ const mockOffers = [
 const mockEn = en;
 const mockFr = fr;
 
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('expo-video', () => ({
   VideoView: 'VideoView',
   useVideoPlayer: () => ({ play: jest.fn(), pause: jest.fn() }),
@@ -120,7 +125,7 @@ describe('paywall commercial structure', () => {
     const quota = render(<PaywallScreen />);
     await waitFor(() => expect(quota.getByTestId(TID.Button.PaywallBuy)).toBeTruthy());
     expect(
-      quota.getByText('Vous avez déjà utilisé vos trois séances gratuites de ce mois.')
+      quota.getByText('Tu as déjà utilisé tes trois séances gratuites de ce mois.')
     ).toBeTruthy();
     expect(
       quota.queryByText('Cette séance appartient à Noctalia Plus. Ce n’est pas une pratique gratuite.')

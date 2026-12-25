@@ -45,7 +45,7 @@ export default function DrawerLayout() {
         // screen pushed above the tabs, and a wide activation zone here would
         // take that gesture away.
         swipeEdgeWidth: 40,
-        overlayColor: mode === 'dark' ? 'rgba(3, 4, 13, 0.55)' : 'rgba(42, 40, 56, 0.28)',
+        overlayColor: mode === 'dark' ? 'rgba(10, 14, 32, 0.55)' : 'rgba(42, 40, 56, 0.28)',
         overlayAccessibilityLabel: t('drawer.close'),
       }}>
       <Drawer.Screen name="(tabs)" />

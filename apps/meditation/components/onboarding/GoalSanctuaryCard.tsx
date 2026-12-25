@@ -77,7 +77,7 @@ export function GoalSanctuaryCard({
     backgroundColor: interpolateColor(
       selection.get(),
       [0, 1],
-      ['rgba(3, 4, 13, 0.62)', NightTheme.accent]
+      ['rgba(10, 14, 32, 0.62)', NightTheme.accent]
     ),
     borderColor: interpolateColor(
       selection.get(),
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   },
   artworkVeil: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(3, 4, 13, 0.14)',
+    backgroundColor: 'rgba(10, 14, 32, 0.14)',
   },
   smallLabel: { fontSize: 17, lineHeight: 21 },
   label: {
