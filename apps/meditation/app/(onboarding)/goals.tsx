@@ -93,7 +93,7 @@ export default function GoalsStep() {
           <Button
             testID={TID.Button.OnboardingContinue}
             label={t('common.continue')}
-            luminous
+            arrow
             disabled={state.goals.length === 0}
             onPress={() => router.push('/intention')}
           />

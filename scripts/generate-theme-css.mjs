@@ -31,13 +31,16 @@ if (process.argv.includes('--check')) {
 
 // Meditation is an independent Expo package. Generate its adapter locally so its
 // native/web bundles need neither the Dreamer runtime nor a second authored palette.
+// Its page is the paper Today and the Journal share, not the plain app ground.
+const { journalAppearance } = createRequire(import.meta.url)('../apps/dreamer/features/journal/ui/journalAppearance.ts');
 function meditationColors(mode) {
   const p = getNoctaliaPalette(mode);
+  const page = journalAppearance(mode, mode);
   return {
-    background: p.background, backgroundCard: p.raisedTranslucent,
+    background: page.paper, backgroundCard: p.raisedTranslucent,
     backgroundSecondary: p.surface, backgroundRaised: p.navGlass.solid,
-    glassTint: p.raised, textPrimary: p.title, textSecondary: p.muted,
-    textTertiary: p.muted, accent: p.accent, accentText: p.accent,
+    glassTint: p.raised, textPrimary: page.title, textSecondary: page.secondary,
+    textTertiary: p.muted, accent: p.accent, accentText: page.accent,
     accentDark: p.accent, accentLight: p.accent, accentBorder: p.line, textOnAccent: p.onAccent,
     divider: p.line, navbarBg: p.navGlass.solid, navbarBorder: p.navGlass.rim,
   };
@@ -83,11 +86,11 @@ writeGenerated('../apps/meditation/constants/theme.ts', source => {
     return [mode, { glass: p.navGlass, active: p.navActive }];
   }));
   const atmosphere = Object.fromEntries(['dark', 'light'].map(mode => {
-    const p = getNoctaliaPalette(mode);
+    const { paper } = journalAppearance(mode, mode);
     const t = getNoctaliaDesignTokens(createNoctaliaTheme(mode, mode), mode);
     return [mode, {
       ...t.atmosphere,
-      gradient: [p.background, p.background, p.background],
+      gradient: [paper, paper, paper],
       gradientLocations: [0, 0.55, 1],
     }];
   }));

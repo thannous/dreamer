@@ -65,11 +65,10 @@ export function NightBackground({ variant = 'immersive' }: Props) {
 
   const stars = useMemo(() => seededStars(width, height), [width, height]);
 
-  const orbitOpacity = isSubtle ? (isDark ? 0.24 : 0.14) : isDark ? 0.64 : 0.42;
-  const starOpacity = isSubtle ? 0.35 : 1;
+  const orbitOpacity = isDark ? 0.64 : 0.42;
+  const starOpacity = 1;
   const baseGlow = isSubtle ? atmosphere.glowOpacity * 0.5 : atmosphere.glowOpacity;
-  const horizonOpacity = isSubtle ? (isDark ? 0.22 : 0.16) : isDark ? 0.74 : 0.48;
-
+  const horizonOpacity = isDark ? 0.74 : 0.48;
 
   // The halo lives in its own layer so the breath animates a plain opacity on
   // the UI thread, instead of driving SVG props frame by frame.
@@ -107,79 +106,82 @@ export function NightBackground({ variant = 'immersive' }: Props) {
         </Svg>
       </Animated.View>
 
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        {/* Orbits: three thin ellipses, never closed on screen. */}
-        <Ellipse
-          cx={width * 0.5}
-          cy={height * 0.3}
-          rx={width * 0.62}
-          ry={height * 0.22}
-          stroke={atmosphere.orbit}
-          strokeWidth={1}
-          opacity={orbitOpacity}
-          fill="none"
-        />
-        <Ellipse
-          cx={width * 0.62}
-          cy={height * 0.42}
-          rx={width * 0.48}
-          ry={height * 0.3}
-          stroke={atmosphere.orbit}
-          strokeWidth={0.75}
-          opacity={orbitOpacity * 0.7}
-          fill="none"
-        />
-        <Ellipse
-          cx={width * 0.24}
-          cy={height * 0.2}
-          rx={width * 0.4}
-          ry={height * 0.16}
-          stroke={atmosphere.orbit}
-          strokeWidth={0.75}
-          opacity={orbitOpacity * 0.55}
-          fill="none"
-        />
-
-        {stars.map((star, index) => (
-          <Circle
-            key={index}
-            cx={star.cx}
-            cy={star.cy}
-            r={star.r}
-            fill={atmosphere.star}
-            opacity={star.opacity * starOpacity}
+      {/* Behind copy, only paper, light and grain, as in the journal. */}
+      {isSubtle ? null : (
+        <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+          {/* Orbits: three thin ellipses, never closed on screen. */}
+          <Ellipse
+            cx={width * 0.5}
+            cy={height * 0.3}
+            rx={width * 0.62}
+            ry={height * 0.22}
+            stroke={atmosphere.orbit}
+            strokeWidth={1}
+            opacity={orbitOpacity}
+            fill="none"
           />
-        ))}
+          <Ellipse
+            cx={width * 0.62}
+            cy={height * 0.42}
+            rx={width * 0.48}
+            ry={height * 0.3}
+            stroke={atmosphere.orbit}
+            strokeWidth={0.75}
+            opacity={orbitOpacity * 0.7}
+            fill="none"
+          />
+          <Ellipse
+            cx={width * 0.24}
+            cy={height * 0.2}
+            rx={width * 0.4}
+            ry={height * 0.16}
+            stroke={atmosphere.orbit}
+            strokeWidth={0.75}
+            opacity={orbitOpacity * 0.55}
+            fill="none"
+          />
 
-        {/* Horizon line, just below the optical centre. */}
-        <Path
-          d={`M0 ${height * 0.58} Q ${width * 0.5} ${height * 0.545} ${width} ${height * 0.58}`}
-          stroke={atmosphere.horizon}
-          strokeWidth={1}
-          opacity={horizonOpacity}
-          fill="none"
-        />
+          {stars.map((star, index) => (
+            <Circle
+              key={index}
+              cx={star.cx}
+              cy={star.cy}
+              r={star.r}
+              fill={atmosphere.star}
+              opacity={star.opacity * starOpacity}
+            />
+          ))}
 
-        {/* Veil: settles the lower half so text always stays readable.
-            It ramps in from nothing rather than starting flat. A plain
-            rectangle put a hard edge straight across the screen, a few points
-            above the horizon curve it was supposed to sit under — invisible
-            behind the player artwork, glaring on the breathing screen. */}
-        <Defs>
-          <SvgLinearGradient id="veil" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={atmosphere.veil} stopOpacity={0} />
-            <Stop offset="0.45" stopColor={atmosphere.veil} stopOpacity={1} />
-          </SvgLinearGradient>
-        </Defs>
-        <Rect
-          x={0}
-          y={height * 0.4}
-          width={width}
-          height={height * 0.6}
-          fill="url(#veil)"
-          opacity={isSubtle ? 0.5 : 1}
-        />
-      </Svg>
+          {/* Horizon line, just below the optical centre. */}
+          <Path
+            d={`M0 ${height * 0.58} Q ${width * 0.5} ${height * 0.545} ${width} ${height * 0.58}`}
+            stroke={atmosphere.horizon}
+            strokeWidth={1}
+            opacity={horizonOpacity}
+            fill="none"
+          />
+
+          {/* Veil: settles the lower half so text always stays readable.
+              It ramps in from nothing rather than starting flat. A plain
+              rectangle put a hard edge straight across the screen, a few points
+              above the horizon curve it was supposed to sit under — invisible
+              behind the player artwork, glaring on the breathing screen. */}
+          <Defs>
+            <SvgLinearGradient id="veil" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={atmosphere.veil} stopOpacity={0} />
+              <Stop offset="0.45" stopColor={atmosphere.veil} stopOpacity={1} />
+            </SvgLinearGradient>
+          </Defs>
+          <Rect
+            x={0}
+            y={height * 0.4}
+            width={width}
+            height={height * 0.6}
+            fill="url(#veil)"
+            opacity={isSubtle ? 0.5 : 1}
+          />
+        </Svg>
+      )}
 
       <GrainOverlay />
     </View>
