@@ -45,6 +45,8 @@ export type MeditationWorld = {
   /** Free worlds open directly; purchase worlds are unlocked once, forever. */
   access: 'free' | 'purchase';
   appearance: 'dark' | 'light';
+  /** A painting one can enter: it stays on screen from the home to the end of a practice. */
+  place?: 'lake';
   nameKey: `world.${WorldId}.name`;
   descriptionKey: `world.${WorldId}.description`;
   personality: WorldPersonality;
@@ -72,24 +74,25 @@ export type MeditationWorld = {
   };
 };
 
-const CONSTELLATION_ARTWORK = require('@/assets/worlds/constellation.webp');
-const CONSTELLATION_TRAINER_ARTWORK = require('@/assets/worlds/constellation-trainer.webp');
+const CONSTELLATION_ARTWORK = require('@/assets/worlds/constellation-v2.webp');
+// The calm water of the same painting: its moon would sit on the breathing circle.
+const CONSTELLATION_TRAINER_ARTWORK = require('@/assets/worlds/constellation-trainer-v2.webp');
 const CONSTELLATION_THUMBNAIL = require('@/assets/worlds/constellation-thumbnail.webp');
-const DAWN_ARTWORK = require('@/assets/worlds/dawn.webp');
-const DAWN_TRAINER_ARTWORK = require('@/assets/worlds/dawn-trainer.webp');
+const DAWN_ARTWORK = require('@/assets/worlds/dawn-v2.webp');
+// The same painting under a veil of paper, so the pale breathing circle stands out.
+const DAWN_TRAINER_ARTWORK = require('@/assets/worlds/dawn-trainer-v2.webp');
 const DAWN_THUMBNAIL = require('@/assets/worlds/dawn-thumbnail.webp');
-const FOREST_ARTWORK = require('@/assets/worlds/forest.webp');
-const FOREST_TRAINER_ARTWORK = require('@/assets/worlds/forest-trainer.webp');
+const FOREST_ARTWORK = require('@/assets/worlds/forest-v2.webp');
+const FOREST_TRAINER_ARTWORK = require('@/assets/worlds/forest-trainer-v2.webp');
 const FOREST_THUMBNAIL = require('@/assets/worlds/forest-thumbnail.webp');
-const TIDE_ARTWORK = require('@/assets/worlds/tide.webp');
-const TIDE_TRAINER_ARTWORK = require('@/assets/worlds/tide-trainer.webp');
-const TIDE_PURCHASE_ARTWORK = require('@/assets/worlds/tide-purchase.webp');
+const TIDE_ARTWORK = require('@/assets/worlds/tide-v2.webp');
+const TIDE_TRAINER_ARTWORK = require('@/assets/worlds/tide-trainer-v2.webp');
 const TIDE_THUMBNAIL = require('@/assets/worlds/tide-thumbnail.webp');
-const SANCTUARY_ARTWORK = require('@/assets/worlds/sanctuary.webp');
-const SANCTUARY_TRAINER_ARTWORK = require('@/assets/worlds/sanctuary-trainer.webp');
+const SANCTUARY_ARTWORK = require('@/assets/worlds/sanctuary-v2.webp');
+const SANCTUARY_TRAINER_ARTWORK = require('@/assets/worlds/sanctuary-trainer-v2.webp');
 const SANCTUARY_THUMBNAIL = require('@/assets/worlds/sanctuary-thumbnail.webp');
-const CLOUD_ARTWORK = require('@/assets/worlds/cloud.webp');
-const CLOUD_TRAINER_ARTWORK = require('@/assets/worlds/cloud-trainer.webp');
+const CLOUD_ARTWORK = require('@/assets/worlds/cloud-v2.webp');
+const CLOUD_TRAINER_ARTWORK = require('@/assets/worlds/cloud-trainer-v2.webp');
 const CLOUD_THUMBNAIL = require('@/assets/worlds/cloud-thumbnail.webp');
 
 export const WORLD_IDS = [
@@ -114,6 +117,7 @@ export const WORLD_BY_ID = {
   constellation: {
     ...worldIdentity('constellation'),
     appearance: 'dark',
+    place: 'lake',
     personality: {
       role: 'dream-entry',
       primaryCategory: 'dream-prep',
@@ -130,7 +134,7 @@ export const WORLD_BY_ID = {
       journey: CONSTELLATION_ARTWORK,
       trainer: CONSTELLATION_TRAINER_ARTWORK,
       completion: CONSTELLATION_ARTWORK,
-      purchase: CONSTELLATION_TRAINER_ARTWORK,
+      purchase: CONSTELLATION_ARTWORK,
     },
     atmosphere: {
       scrimColor: NightTheme.background,
@@ -159,7 +163,7 @@ export const WORLD_BY_ID = {
       journey: DAWN_ARTWORK,
       trainer: DAWN_TRAINER_ARTWORK,
       completion: DAWN_ARTWORK,
-      purchase: DAWN_TRAINER_ARTWORK,
+      purchase: DAWN_ARTWORK,
     },
     atmosphere: {
       scrimColor: PaperTheme.background,
@@ -188,7 +192,7 @@ export const WORLD_BY_ID = {
       journey: FOREST_ARTWORK,
       trainer: FOREST_TRAINER_ARTWORK,
       completion: FOREST_ARTWORK,
-      purchase: FOREST_TRAINER_ARTWORK,
+      purchase: FOREST_ARTWORK,
     },
     atmosphere: {
       scrimColor: NightTheme.background,
@@ -217,7 +221,7 @@ export const WORLD_BY_ID = {
       journey: TIDE_ARTWORK,
       trainer: TIDE_TRAINER_ARTWORK,
       completion: TIDE_ARTWORK,
-      purchase: TIDE_PURCHASE_ARTWORK,
+      purchase: TIDE_ARTWORK,
     },
     atmosphere: {
       scrimColor: NightTheme.background,
@@ -246,7 +250,7 @@ export const WORLD_BY_ID = {
       journey: SANCTUARY_ARTWORK,
       trainer: SANCTUARY_TRAINER_ARTWORK,
       completion: SANCTUARY_ARTWORK,
-      purchase: SANCTUARY_TRAINER_ARTWORK,
+      purchase: SANCTUARY_ARTWORK,
     },
     atmosphere: {
       scrimColor: NightTheme.background,
@@ -275,7 +279,7 @@ export const WORLD_BY_ID = {
       journey: CLOUD_ARTWORK,
       trainer: CLOUD_TRAINER_ARTWORK,
       completion: CLOUD_ARTWORK,
-      purchase: CLOUD_TRAINER_ARTWORK,
+      purchase: CLOUD_ARTWORK,
     },
     atmosphere: {
       scrimColor: PaperTheme.background,

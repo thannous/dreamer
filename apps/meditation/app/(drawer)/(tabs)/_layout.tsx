@@ -17,9 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CompactTabBar, TabBar } from '@/constants/layout';
 
-import { IconSymbol } from '@/components/ui';
+import { IconSymbol, RoundFace } from '@/components/ui';
 import { usePressMotion } from '@/hooks/usePressMotion';
-import { NavigationMaterial, Radius } from '@/constants/theme';
+import { NavigationMaterial } from '@/constants/theme';
 import { FontFamily } from '@/constants/typography';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
@@ -124,7 +124,9 @@ export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, i
       }}>
         {blurs ? <BlurView intensity={70}
           tint={mode === 'dark' ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight'}
-          style={StyleSheet.absoluteFill} /> : null}
+          style={StyleSheet.absoluteFill} />
+          // Without blur, words scrolling below would read through the bar.
+          : <View testID="tabs.bar.ground" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: blurs ? material.glass.tint : material.glass.solid }]} />
         <LinearGradient colors={material.glass.highlight} end={{ x: 0.5, y: 0.6 }} style={StyleSheet.absoluteFill} />
       </View>
@@ -193,7 +195,7 @@ export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, i
  */
 export function DrawerButton() {
   const { t } = useTranslation();
-  const { colors, mode } = useChromeTheme();
+  const { colors } = useChromeTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<DrawerNavigationProp<Record<string, undefined>>>();
   const { style, handlePressIn, handlePressOut } = usePressMotion({ surface: 'card' });
@@ -207,23 +209,10 @@ export function DrawerButton() {
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       hitSlop={8}
-      style={[style, { position: 'absolute', right: 20, top: insets.top + 8, zIndex: 20, height: 48, width: 48 }]}>
-      <BlurView
-        intensity={mode === 'dark' ? 32 : 40}
-        tint={mode === 'dark' ? 'dark' : 'light'}
-        style={{
-          height: 48,
-          width: 48,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: Radius.full,
-          borderColor: colors.navbarBorder,
-          borderWidth: 1,
-          backgroundColor: colors.navbarBg,
-          overflow: 'hidden',
-        }}>
-        <IconSymbol name="line.3.horizontal" size={19} color={colors.textPrimary} />
-      </BlurView>
+      style={[style, { position: 'absolute', right: 20, top: insets.top + 12, zIndex: 20, height: 48, width: 48,
+        alignItems: 'center', justifyContent: 'center' }]}>
+      <RoundFace icon="line.3.horizontal" background={colors.background} border={colors.textTertiary}
+        ink={colors.textPrimary} />
     </AnimatedPressable>
   );
 }

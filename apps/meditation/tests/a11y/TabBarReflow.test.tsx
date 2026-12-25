@@ -11,7 +11,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   accessibleMiniPlayerHeight,
   accessibleTabBarHeight,
-  DrawerButtonClearance,
 } from '@/hooks/useTabBarInset';
 
 jest.mock('expo-router', () => ({
@@ -73,7 +72,7 @@ describe('accessible tab bar reflow', () => {
     expect(accessibleMiniPlayerHeight(57, fontScale)).toBe(expectedHeight);
   });
 
-  it('reserves at least the drawer button width beside the tab titles', () => {
+  it('keeps the drawer button a full touch target, wider than its drawn circle', () => {
     render(
       <SafeAreaProvider
         initialMetrics={{
@@ -86,6 +85,6 @@ describe('accessible tab bar reflow', () => {
 
     const button = StyleSheet.flatten(screen.getByTestId('btn.drawer.open').props.style);
     expect(button.width).toBeGreaterThanOrEqual(48);
-    expect(DrawerButtonClearance).toBeGreaterThanOrEqual(button.width);
+    expect(button.height).toBeGreaterThanOrEqual(48);
   });
 });

@@ -40,8 +40,8 @@ qualification ; ce document n'affirme pas qu'une instrumentation existe déjà.
 ## Ton et présentation
 
 Distinguer ce que la personne a rapporté, ses associations, les hypothèses
-d’analyse et les informations éducatives sourcées. Le Journal tutoie en
-français et conserve le même registre familier dans ses autres langues.
+d’analyse et les informations éducatives sourcées. Le Journal et Meditation
+tutoient en français et conservent le même registre familier dans leurs autres langues.
 Une erreur doit nommer le problème et proposer une prochaine étape sans
 culpabiliser. Une promesse de diagnostic, de guérison ou de résultat garanti
 reste excessive même si une mention légale l’accompagne.

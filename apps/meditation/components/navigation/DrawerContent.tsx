@@ -9,7 +9,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScopedTheme } from 'uniwind';
 
-import { IconSymbol, Rule, Text } from '@/components/ui';
+import { IconSymbol, Ornament, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { useChromeTheme } from '@/hooks/useChromeTheme';
 import { usePressMotion } from '@/hooks/usePressMotion';
@@ -94,7 +94,7 @@ export function DrawerContent({ navigation, state }: DrawerContentComponentProps
         <View className="flex-1">
           <View className="gap-2 px-5 pb-6">
             <Text variant="overline">{t('welcome.tagline')}</Text>
-            <Rule className="self-start" />
+            <Ornament className="self-start" />
           </View>
 
           <View className="gap-1 px-2">

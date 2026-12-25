@@ -1,4 +1,4 @@
-import { Canvas } from '@shopify/react-native-skia';
+import { Canvas } from 'react-native-skia';
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 

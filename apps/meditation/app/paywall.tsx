@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Linking, Pressable, View, useWindowDimensions } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { BackLink, Button, Card, Rule, Text } from '@/components/ui';
+import { Button, Card, Text } from '@/components/ui';
 import { getLegalLink } from '@/constants/legalLinks';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSubscription } from '@/context/SubscriptionContext';
@@ -167,11 +167,7 @@ export default function PaywallScreen() {
 
   const purchaseActions = (
     <View
-      className={
-        largeText
-          ? 'gap-2 pb-4 pt-2'
-          : 'gap-2 border-t border-hairline bg-ink-raised px-gutter pb-4 pt-3'
-      }>
+      className="gap-2">
       {offer ? (
         <Text variant="caption" className="text-center">
           {commercialTerms(offer, t)}
@@ -218,79 +214,54 @@ export default function PaywallScreen() {
 
   if (isPlus) {
     return (
-      <WorldPage>
-        <BackLink
-          testID={TID.Button.PaywallClose}
-          label={t('paywall.close')}
-          className="px-gutter pt-2"
-        />
-        <View className="flex-1 items-center justify-center gap-3 px-gutter">
-          <Text variant="h1" className="text-center">
-            {t('paywall.active.title')}
-          </Text>
-          <Rule />
-          <Text variant="bodySm" className="text-center">
-            {t('paywall.active.body')}
-          </Text>
-        </View>
+      <WorldPage title={t('paywall.active.title')} back={{ testID: TID.Button.PaywallClose, label: t('paywall.close') }}>
+        <Text variant="body" className="text-center">
+          {t('paywall.active.body')}
+        </Text>
       </WorldPage>
     );
   }
 
   return (
-    <WorldPage>
-      <BackLink
-        testID={TID.Button.PaywallClose}
-        label={t('paywall.close')}
-        className="px-gutter pt-2"
-      />
+    <WorldPage
+      testID={TID.Screen.Paywall}
+      title={t('paywall.title')}
+      back={{ testID: TID.Button.PaywallClose, label: t('paywall.close'), written: true }}
+      contentClassName={prioritizeOffer ? 'gap-4' : 'gap-6'}
+      // At 150–200% text a sticky footer would cover the offer itself.
+      footer={largeText ? null : purchaseActions}>
+      {prioritizeOffer ? null : <Text variant="body">{t(reasonKey)}</Text>}
 
-      <ScrollView
-        testID={TID.Screen.Paywall}
-        contentContainerClassName={
-          prioritizeOffer ? 'px-gutter pb-6 pt-2 gap-4' : 'px-gutter pb-6 pt-2 gap-6'
-        }
-        showsVerticalScrollIndicator={false}>
-        <Text variant="h1">{t('paywall.title')}</Text>
+      {offer ? <PlanCard offer={offer} compact={prioritizeOffer} /> : null}
 
-        {prioritizeOffer ? null : <Text variant="body">{t(reasonKey)}</Text>}
+      {prioritizeOffer ? <Text variant="bodySm">{t(reasonKey)}</Text> : null}
 
-        {offer ? <PlanCard offer={offer} compact={prioritizeOffer} /> : null}
+      {/* Keep the commercial terms in the first viewport at 150–200% text,
+          where a sticky footer would cover the offer itself. */}
+      {largeText ? purchaseActions : null}
 
-        {prioritizeOffer ? <Text variant="bodySm">{t(reasonKey)}</Text> : null}
+      <Card featured>
+        <View className="gap-3">
+          {BENEFITS.map((index) => (
+            <View key={index} className="flex-row items-start gap-3">
+              <View className="mt-[9px] h-[3px] w-3 rounded-full bg-champagne" />
+              <Text variant="body" tone="muted" className="flex-1">
+                {t(`paywall.benefit.${index}` as TranslationKey)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </Card>
 
-        {/* Keep the commercial terms in the first viewport at 150–200% text,
-            where a sticky footer would cover the offer itself. */}
-        {largeText ? purchaseActions : null}
+      {failed ? <Text variant="bodySm">{t('paywall.error')}</Text> : null}
 
-        <Card featured>
-          <View className="gap-3">
-            {BENEFITS.map((index) => (
-              <View key={index} className="flex-row items-start gap-3">
-                <View className="mt-[9px] h-[3px] w-3 rounded-full bg-champagne" />
-                <Text variant="body" tone="muted" className="flex-1">
-                  {t(`paywall.benefit.${index}` as TranslationKey)}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </Card>
-
-        {failed ? <Text variant="bodySm">{t('paywall.error')}</Text> : null}
-
-        <Text variant="caption" className="text-center">
-          {remainingPlays === 0
-            ? t('paywall.remaining.none')
-            : remainingPlays === 1
-              ? t('paywall.remaining.one')
-              : t('paywall.remaining', { count: remainingPlays })}
-        </Text>
-      </ScrollView>
-
-      {/* Chrome over scrolling content, so it says so: the hairline and the
-          raised fill are what tell the eye the page continues underneath
-          instead of ending at the button. */}
-      {largeText ? null : purchaseActions}
+      <Text variant="caption" className="text-center">
+        {remainingPlays === 0
+          ? t('paywall.remaining.none')
+          : remainingPlays === 1
+            ? t('paywall.remaining.one')
+            : t('paywall.remaining', { count: remainingPlays })}
+      </Text>
     </WorldPage>
   );
 }
