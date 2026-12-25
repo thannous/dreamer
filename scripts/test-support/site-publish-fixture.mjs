@@ -84,7 +84,8 @@ export async function withRepository(run) {
   const root = mkdtempSync(path.join(tmpdir(), 'dreamer-site-publish-proof-'));
   try {
     const globalConfig = path.join(root, 'gitconfig');
-    writeFileSync(globalConfig, '');
+    // Git's own upkeep runs in the background: it would add and remove files while the template is copied.
+    writeFileSync(globalConfig, '[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n');
     const runLog = path.join(root, 'run.log');
     const env = {
       ...withoutGitVariables(),

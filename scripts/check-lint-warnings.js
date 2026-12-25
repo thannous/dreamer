@@ -153,11 +153,18 @@ function changedScope(root, env) {
   return files ? { files, base, deleted } : { files: null, reason: 'a change reaches every file' };
 }
 
+// The files named on standard input, without those importing them: seconds, for
+// scripts/verify-pr.mjs. --changed also lints the importers.
+function listedScope(root, text) {
+  const named = text.split(/\r?\n/).filter((file) => TARGETS.some((target) => file.startsWith(`${target}/`)) && CODE.test(file));
+  const present = (file) => fs.existsSync(path.join(root, file));
+  return { files: named.filter(present), deleted: named.filter((file) => !present(file)) };
+}
+
 async function main(args = process.argv.slice(2), root = process.cwd(), env = process.env) {
-  if (args.some((arg) => !['--prune', '--changed'].includes(arg)) || new Set(args).size !== args.length) {
-    throw new Error('Usage: check-lint-warnings.js [--prune | --changed]');
+  if (args.length > 1 || (args.length && !['--prune', '--changed', '--stdin'].includes(args[0]))) {
+    throw new Error('Usage: check-lint-warnings.js [--prune | --changed | --stdin]');
   }
-  if (args.length > 1) throw new Error('--prune checks every file; it cannot take --changed.');
   const baselineFile = path.join(root, BASELINE);
   const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
   validateBaseline(baseline);
@@ -165,14 +172,16 @@ async function main(args = process.argv.slice(2), root = process.cwd(), env = pr
   const eslint = new ESLint({ cwd: root, concurrency: 'auto' });
   let scope = null;
   let deleted = new Set();
-  if (args.includes('--changed')) {
-    const changed = changedScope(root, env);
+  if (args.includes('--changed') || args.includes('--stdin')) {
+    const listed = args.includes('--stdin');
+    const changed = listed ? listedScope(root, fs.readFileSync(0, 'utf8')) : changedScope(root, env);
     if (changed.files) {
       const files = [];
       for (const file of changed.files) if (!(await eslint.isPathIgnored(path.join(root, file)))) files.push(file);
       scope = new Set(files);
       deleted = new Set(changed.deleted);
-      console.log(`ESLint on ${files.length} files changed since ${changed.base.slice(0, 12)} or importing them; a release lints every file.`);
+      console.log(listed ? `ESLint on the ${files.length} files named.`
+        : `ESLint on ${files.length} files changed since ${changed.base.slice(0, 12)} or importing them; a release lints every file.`);
     } else {
       console.log(`ESLint on every file: ${changed.reason}.`);
     }

@@ -134,3 +134,20 @@ describe('--changed', () => {
     expect(pr.status).toBe(1);
   });
 });
+
+describe('--stdin', () => {
+  it('lints the files named, without those importing them, and skips a deleted one', async () => {
+    await fixture('export const value = 1;\n');
+    fs.writeFileSync(path.join(root, 'app', 'importer.js'), "import { value } from './example';\nmissing(value);\n");
+    const lint = (input) => spawnSync(process.execPath, [script, '--stdin'], { cwd: root, encoding: 'utf8', input });
+
+    const named = lint('app/example.js\r\nREADME.md\napp/gone.js\n');
+    expect(named.stderr).toBe('');
+    expect(named.status).toBe(0);
+    expect(named.stdout).toContain('ESLint on the 1 files named.');
+
+    const broken = lint('app/importer.js');
+    expect(broken.status).toBe(1);
+    expect(broken.stdout).toContain('no-undef');
+  });
+});

@@ -1,19 +1,19 @@
 # Validation
 
-`verify-local.config.mjs` porte la liste des contrôles et les chemins qui les
-déclenchent. Deux lanceurs la lisent :
+`verify-local.config.mjs` porte la liste des contrôles de GitHub Actions et des
+publications, et les chemins qui les déclenchent.
 
 | Quand | Lanceur | Rôle |
 | --- | --- | --- |
+| Pendant le travail et à chaque push | `npm run verify:pr`, `scripts/verify-pr.mjs` | Répond en quelques secondes, sans aucun test |
 | Pull request | GitHub Actions, `scripts/ci-checks.mjs` | Décide si la PR peut être fusionnée |
 | Après fusion sur `master` | GitHub Actions, `scripts/ci-checks.mjs --full` | Rejoue tout ; personne ne l'attend |
 | Avant une publication | `npm run verify:release` ou `verify:release:site`, sur une machine | Écrit la preuve qu'exigent les commandes de publication |
 
 ## Livrer une pull request
 
-1. Pousser la branche et ouvrir la PR. Le hook refuse en quelques secondes les
-   secrets, les fichiers interdits ou trop lourds et un push direct sur `master`.
-   Il ne lance aucun test et n'attend aucune preuve locale.
+1. Pousser la branche et ouvrir la PR. Le hook lance `verify:pr` et refuse un push
+   direct sur `master`.
 2. GitHub Actions vérifie la fusion de la branche avec `master` : les contrôles que
    le diff touche, et toute la suite Jest. Un nouveau push annule le run précédent.
 3. En cas d'échec, tout est dans un seul run. Le résumé donne la fin de chaque
@@ -25,9 +25,20 @@ déclenchent. Deux lanceurs la lisent :
 
 4. Un seul nom compte pour la fusion : `CI`. Il passe si tous les autres passent.
 
-`npm run verify:pr` lance les mêmes contrôles dans une copie isolée du commit.
-C'est une réponse anticipée facultative, jamais un passage obligé.
-`npm run verify:pr -- --plan` montre ce qui serait lancé.
+## `npm run verify:pr`
+
+Il lit ce qui a changé depuis `origin/master`, fichiers non commités compris :
+secrets et fichiers interdits, types, lint des fichiers modifiés, frontières entre
+les apps, couleurs de marque, chemins nommés. Compter 2 à 6 secondes.
+
+- **Aucun test.** GitHub Actions les lance tous. Pour en essayer un :
+  `npm run test:file -- <fichier>`.
+- **Un contrôle n'y entre que s'il répond en quelques secondes** sur Linux, macOS et
+  Windows. Au bout de 20 secondes, ceux qui restent sont arrêtés et laissés à
+  GitHub Actions, et la sortie le dit.
+- **Au push**, un secret ou un fichier interdit bloque toujours. Une erreur de types
+  ou de lint bloque, sauf si des changements non commités peuvent l'expliquer. Sans
+  dépendances installées, seuls les secrets sont lus.
 
 ## Linux, macOS et Windows
 
