@@ -14,6 +14,8 @@ module.exports = {
     '<rootDir>/jest.config.expo.js',
   ],
   maxWorkers: process.env.CI ? '75%' : localWorkers,
+  // A runner can take several seconds to load the first screen of a test file.
+  ...(process.env.CI ? { testTimeout: 20_000 } : {}),
   // Node's crawler is deterministic here and avoids sandbox-specific Watchman failures.
   watchman: false,
   // Include application files that no test imports yet, so coverage cannot hide gaps.
