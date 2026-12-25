@@ -1,5 +1,8 @@
 # Noctalia — Comptes sociaux et mandat opérationnel
 
+> Les plans, fiches et preuves de la campagne d'août et septembre 2026 ont été retirés.
+> Ils restent dans l'historique Git, au commit `fcd764f7c`.
+
 Dernière vérification : 2026-08-24.
 
 Statut : **mandat actif**.
@@ -54,7 +57,7 @@ encore l'accord explicite des modérateurs de la communauté concernée.
 Le 24 août 2026 vers 03:24 Europe/Paris, le propriétaire thanh a levé la porte
 qualitative Snapchat (choix explicite « Ouvrir Snapchat maintenant », consigné
 dans
-[`organic-expansion-2026-08-12-2026-09-10/04-METRICS-AND-SNAPCHAT-GATE.md`](./organic-expansion-2026-08-12-2026-09-10/04-METRICS-AND-SNAPCHAT-GATE.md)).
+`organic-expansion-2026-08-12-2026-09-10/04-METRICS-AND-SNAPCHAT-GATE.md`).
 Snapchat n'est toujours pas un compte autorisé live : aucun profil public
 Noctalia n'a été trouvé, aucune ligne n'est ajoutée au tableau ci-dessus, et
 aucune publication Spotlight n'est autorisée tant que le compte n'existe pas,
@@ -172,7 +175,7 @@ consommée et ne peut pas être réutilisée.
 
 ## Références
 
-- [`README.md`](./README.md) : mission, voix de marque et circuit de travail.
-- [`../PUBLICATION-PLAN.md`](../PUBLICATION-PLAN.md) : calendrier TikTok et
+- `README.md` : mission, voix de marque et circuit de travail.
+- `../PUBLICATION-PLAN.md` : calendrier TikTok et
   Instagram Reels, finales et statuts réels.
-- [`../README.md`](../README.md) : source de vérité et définitions des statuts.
+- `../README.md` : source de vérité et définitions des statuts.

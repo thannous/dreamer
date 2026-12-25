@@ -1,11 +1,14 @@
 # Noctalia — inventaire vidéo par plateforme
 
+> Les plans, fiches et preuves de la campagne d'août et septembre 2026 ont été retirés.
+> Ils restent dans l'historique Git, au commit `fcd764f7c`.
+
 Dernière mise à jour : 2026-08-14, 00:45 Europe/Paris.
 
 Ce registre est l'index anti-doublon par vidéo. Le
-[calendrier principal](./community-manager/2026-08-us-europe-publication-plan.md)
+calendrier principal
 reste la source de vérité pour les dates, les heures et les assets affectés.
-Le [journal d'extension organique](./community-manager/organic-expansion-2026-08-12-2026-09-10/05-EXECUTION-LOG.md)
+Le journal d'extension organique
 reste la source de vérité pour les files YouTube, Facebook et Pinterest.
 
 ## Règle de diffusion
@@ -197,7 +200,7 @@ décodées intégralement et possèdent 28 SHA-256 distincts. Le tri visuel a pr
 les 14 candidats retenus le 13/08 ; ils ont été copiés sous leurs noms définitifs
 et leurs SHA après copie correspondent aux sources. L'affectation des 21 lignes
 principales du 4 au 10 septembre est détaillée
-dans [`38-MAIN-CALENDAR-GAP-2026-09-04-10.md`](./community-manager/organic-expansion-2026-08-12-2026-09-10/38-MAIN-CALENDAR-GAP-2026-09-04-10.md).
+dans `38-MAIN-CALENDAR-GAP-2026-09-04-10.md`.
 Ces lignes sont `AFFECTÉES — PRÊTES APRÈS PRÉFLIGHT NATIF`, pas `PROGRAMMÉES`.
 
 | Asset exact | Rôle | Triage archive | Priorité | TikTok | Instagram | X | YouTube | Facebook | Pinterest | Note |

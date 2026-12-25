@@ -1,9 +1,12 @@
 # Noctalia — inventaire média et historique CM
 
+> Les plans, fiches et preuves de la campagne d'août et septembre 2026 ont été retirés.
+> Ils restent dans l'historique Git, au commit `fcd764f7c`.
+
 Dernière mise à jour : 2026-08-13.
 
-Ce registre complète le [plan de publication](./PUBLICATION-PLAN.md) et le
-[plan community manager](./community-manager/2026-08-us-europe-publication-plan.md).
+Ce registre complète le plan de publication et le
+plan community manager.
 Il sépare les fichiers locaux, les fichiers Drive, les contenus publiés et les
 fichiers seulement candidats. Une URL de fichier Drive est conservée comme
 identifiant stable même si son nom est renommé.
@@ -72,7 +75,7 @@ Le 13 août, les **57 masters** affectés aux trois créneaux quotidiens du 13 a
 déjà référencé, puis contrôlés avec SHA-256 et `ffprobe`. Tous disposent d'un
 flux vidéo H.264 vertical et d'un flux audio AAC ; leurs empreintes contrôlées
 sont distinctes. Le détail fichier par fichier se trouve dans le
-[calendrier community manager](./community-manager/2026-08-us-europe-publication-plan.md).
+calendrier community manager.
 
 Ils sont uniquement **PRÊTS** pour la publication Instagram directe à leur
 heure. Ce contrôle local ne prouve ni upload, ni programmation, ni publication.
@@ -192,7 +195,7 @@ fourchette habituelle de 6 à 15 minutes, avec des pointes possibles à 16 minut
 ## Historique CM et preuve de publication
 
 L'historique complet des actions (compte, asset, légende, créneau, statut et
-URL publique) reste dans le [PUBLICATION-PLAN.md](./PUBLICATION-PLAN.md). Le
+URL publique) reste dans le PUBLICATION-PLAN.md. Le
 dernier contrôle confirme les trois créneaux du 07/08 sur les trois réseaux :
 
 | Créneau | Asset | TikTok | Instagram | X |
