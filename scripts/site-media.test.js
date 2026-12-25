@@ -118,6 +118,34 @@ describe('media preservation and recovery', () => {
     expect(fs.readdirSync(path.dirname(localPath(root, relative)))).toEqual(['gift.webp']);
   });
 
+  it('seeds a fresh verification from the primary checkout only for the exact manifest bytes', async () => {
+    setup();
+    const primary = path.join(root, 'primary');
+    const cacheDir = mediaCacheDir({ VERIFY_LOCAL_COMMON_DIR: path.join(primary, '.git') });
+    const input = path.join(primary, 'docs-src/static', relative);
+    const output = localPath(root, relative);
+    fs.mkdirSync(path.dirname(input), { recursive: true });
+    fs.writeFileSync(input, original);
+    fs.unlinkSync(output);
+    const fetcher = jest.fn(async () => response(original));
+    await hydrate(root, { fetcher, log: () => {}, cacheDir });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(fs.readFileSync(output)).toEqual(original);
+    expect(fs.statSync(output).ino).not.toBe(fs.statSync(input).ino);
+    fs.writeFileSync(output, 'edit in verification');
+    expect(fs.readFileSync(input)).toEqual(original);
+
+    fs.unlinkSync(output);
+    const edited = Buffer.from('corrupted same size!');
+    fs.writeFileSync(input, edited);
+    await hydrate(root, { fetcher, log: () => {}, cacheDir });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fs.readFileSync(output)).toEqual(original);
+    expect(fs.readFileSync(input)).toEqual(edited);
+    fs.writeFileSync(output, edited);
+    expect(fs.readFileSync(path.join(cacheDir, sha256(original)))).toEqual(original);
+  });
+
   it('downloads again over a corrupt cache entry, and drops bytes the manifest no longer names', async () => {
     setup();
     const cacheDir = path.join(root, 'verify-cache', 'site-media');

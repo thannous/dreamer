@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { walkFiles } = require('./docs-source-utils');
+const { walkFiles, withClones } = require('./docs-source-utils');
 
 const MANIFEST = 'docs-src/config/site-media.json';
 const CONFIG = 'docs-src/config/site-media-storage.json';
@@ -191,35 +191,69 @@ function mediaCacheDir(env = process.env) {
 
 const temporaryName = file => `${file}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
 
-// A cached copy counts only when its own bytes match the manifest; anything
-// else (absent, truncated, changed) leaves the entry to the download.
-function fromCache(cacheDir, entry, temporary) {
-  if (!cacheDir) return false;
-  try {
-    fs.copyFileSync(path.join(cacheDir, entry[2]), temporary, fs.constants.COPYFILE_EXCL | fs.constants.COPYFILE_FICLONE);
-    if (fs.statSync(temporary).size === entry[1] && sha256(fs.readFileSync(temporary)) === entry[2]) return true;
-  } catch { /* not cached */ }
-  fs.rmSync(temporary, { force: true });
-  return false;
+// A fresh verification checkout often shares a volume with a populated
+// primary checkout. Its images are only candidates: validate the independent
+// copy against this revision's manifest, never trust or edit the original.
+function restoreLocal(root, cacheDir, missing) {
+  const restored = new Map();
+  const candidates = [];
+  if (!cacheDir) return restored;
+  const common = path.resolve(cacheDir, '../..');
+  const primary = path.basename(common) === '.git' && path.resolve(cacheDir) === mediaCacheDir({ VERIFY_LOCAL_COMMON_DIR: common })
+    ? path.dirname(common) : null;
+  for (const entry of missing) {
+    try {
+      let source = path.join(cacheDir, entry[2]);
+      if (!fs.lstatSync(source, { throwIfNoEntry: false })?.isFile()) {
+        if (!primary) continue;
+        source = localPath(primary, entry[0]);
+        if (!fs.lstatSync(source, { throwIfNoEntry: false })?.isFile()) continue;
+      }
+      candidates.push({ source, entry });
+    } catch { /* an unavailable or unsafe source is a cache miss */ }
+  }
+  withClones(candidates, root, ({ source, entry }, clone) => {
+    const file = localPath(root, entry[0]);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const temporary = clone || temporaryName(file);
+    try {
+      try {
+        if (!clone) fs.copyFileSync(source, temporary, fs.constants.COPYFILE_EXCL | fs.constants.COPYFILE_FICLONE);
+        if (!matchesEntry(temporary, entry)) return;
+      } catch { return; }
+      // A concurrent local edit must win, including on the clone path.
+      fs.linkSync(temporary, file);
+      restored.set(entry, path.dirname(source) === cacheDir ? 'cache' : 'primary');
+    } finally { fs.rmSync(temporary, { force: true }); }
+  });
+  return restored;
 }
 
 // A cache that cannot be written only costs the next run a download.
-function keepInCache(cacheDir, entry, file) {
-  if (!cacheDir) return;
-  const target = path.join(cacheDir, entry[2]);
-  const temporary = temporaryName(target);
+function keepInCache(cacheDir, downloaded) {
+  if (!cacheDir || !downloaded.length) return;
   try {
     fs.mkdirSync(cacheDir, { recursive: true });
-    fs.copyFileSync(file, temporary, fs.constants.COPYFILE_EXCL | fs.constants.COPYFILE_FICLONE);
-    fs.renameSync(temporary, target);
-  } catch { fs.rmSync(temporary, { force: true }); }
+    withClones(downloaded, cacheDir, ({ source, entry }, clone) => {
+      const target = path.join(cacheDir, entry[2]);
+      const temporary = clone || temporaryName(target);
+      try {
+        if (!clone) fs.copyFileSync(source, temporary, fs.constants.COPYFILE_EXCL | fs.constants.COPYFILE_FICLONE);
+        if (matchesEntry(temporary, entry)) fs.renameSync(temporary, target);
+      } catch { /* a single cache miss need not prevent the others */ }
+      finally { fs.rmSync(temporary, { force: true }); }
+    });
+  } catch { /* the verified local files remain usable */ }
 }
 
 // The cache holds the current release only: older bytes go once a build no longer names them.
 function pruneCache(cacheDir, media) {
   if (!cacheDir || !fs.existsSync(cacheDir)) return;
   const kept = new Set(media.manifest.files.map(entry => entry[2]));
-  for (const name of fs.readdirSync(cacheDir)) if (!kept.has(name)) fs.rmSync(path.join(cacheDir, name), { force: true });
+  // A concurrent batch can own a temporary file or directory here.
+  for (const name of fs.readdirSync(cacheDir)) {
+    if (/^[0-9a-f]{64}$/.test(name) && !kept.has(name)) fs.rmSync(path.join(cacheDir, name), { force: true });
+  }
 }
 
 async function hydrate(root, { fetcher = fetch, log = console.log, cacheDir = null } = {}) {
@@ -233,25 +267,27 @@ async function hydrate(root, { fetcher = fetch, log = console.log, cacheDir = nu
     if (fs.existsSync(file)) throw new Error(`Local media changed; publish a new inventory: ${entry[0]}`);
     missing.push(entry);
   }
-  let cached = 0;
+  const restored = restoreLocal(root, cacheDir, missing);
+  const downloaded = [];
   const restore = async entry => {
     const file = localPath(root, entry[0]);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const temporary = temporaryName(file);
     try {
-      if (fromCache(cacheDir, entry, temporary)) cached += 1;
-      else {
-        if (!media.config.publicOrigin) throw new Error('Missing media; CDN not yet configured');
-        fs.writeFileSync(temporary, await download(media, entry, fetcher), { flag: 'wx' });
-        keepInCache(cacheDir, entry, temporary);
-      }
+      if (!media.config.publicOrigin) throw new Error('Missing media; CDN not yet configured');
+      fs.writeFileSync(temporary, await download(media, entry, fetcher), { flag: 'wx' });
       // Another worktree/process must never have its different edit replaced.
       fs.linkSync(temporary, file);
+      downloaded.push({ source: file, entry });
     } finally { fs.rmSync(temporary, { force: true }); }
   };
-  await parallel(missing, restore);
+  try {
+    await parallel(missing.filter(entry => !restored.has(entry)), restore);
+  } finally { keepInCache(cacheDir, downloaded); }
   pruneCache(cacheDir, media);
-  log(`[site-media] ${media.manifest.files.length} checked, ${missing.length} restored without re-encoding${cacheDir ? ` (${cached} from the verify cache)` : ''}.`);
+  const primary = [...restored.values()].filter(kind => kind === 'primary').length;
+  const detail = `${restored.size - primary} from the verify cache` + (primary ? `, ${primary} from the primary checkout` : '');
+  log(`[site-media] ${media.manifest.files.length} checked, ${missing.length} restored without re-encoding${cacheDir ? ` (${detail})` : ''}.`);
 }
 
 function verifyLocal(root) {
