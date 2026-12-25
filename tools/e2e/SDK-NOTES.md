@@ -80,9 +80,9 @@ JS
   compiler to `.bin/tsc`. The ID guard still reads the syntax tree via
   [Microsoft's compatibility package](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
   Run `node --test tools/e2e/test-ids.test.mjs` to check the guard independently.
-- For an intermittent failure, set `VERIFY_LOCAL_KEEP_FAILED=1` before the
-  [local checks](README.md#red-runs-liveness-and-interrupted-campaign-evidence)
-  and preserve the failed run's report and traces privately before retrying.
+- For an intermittent failure, preserve the failed
+  [run's report and traces](README.md#red-runs-liveness-and-interrupted-campaign-evidence)
+  privately before retrying.
 
 [SDK releases](https://github.com/e2e-inc/e2e/releases) · [CI guidance](https://e2e.com/docs/ci)
 

@@ -104,7 +104,7 @@ function useGuardedRepository() {
   });
 }
 
-const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[site-publish-proof] OK: HEAD ${head}` });
+const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[publish-guard] OK: HEAD ${head}` });
 const link = (projectId = VERCEL_PROJECT_ID, orgId = VERCEL_ORG_ID) => JSON.stringify({ projectId, orgId, projectName: 'noctalia' });
 
 // A fake Vercel CLI: link and pull write .vercel/project.json, pull writes
@@ -400,7 +400,7 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     const refusing = jest
       .fn()
       .mockResolvedValueOnce(accepted())
-      .mockRejectedValueOnce(new Error('[site-publish-proof] production publish refused: HEAD a is not origin/master c. There is no override.'));
+      .mockRejectedValueOnce(new Error('[publish-guard] production publish refused: HEAD a is not origin/master c. There is no override.'));
     const moved = jest.fn().mockResolvedValueOnce(accepted()).mockResolvedValueOnce(accepted('c'.repeat(40)));
     for (const [guard, overrides, message] of [
       [refusing, {}, 'is not origin/master'],
@@ -505,7 +505,7 @@ describe('web-deploy: guarded, clean copy, pinned project, prebuilt upload', () 
 
   it('a refusal runs nothing and creates no copy', async () => {
     const setup = deps(async () => {
-      throw new Error('[site-publish-proof] production publish refused: the checkout has changes (1 paths). There is no override.');
+      throw new Error('[publish-guard] production publish refused: the checkout has changes (1 paths). There is no override.');
     });
     await expect(main(['prod'], setup.deps)).rejects.toThrow('refused');
     expect(setup.deps.guardProduction).toHaveBeenCalledTimes(1);
@@ -744,13 +744,13 @@ describe('web-deploy: guarded, clean copy, pinned project, prebuilt upload', () 
       expect(() => parseTarget(argv)).toThrow('Expected deployment target: prod.');
     }
     // The default guard, run in a child node (Jest cannot load its ES module)
-    // with the proof module swapped for a refusing fake that reports what it
+    // with the guard module swapped for a refusing fake that reports what it
     // was asked: override flags and variables still meet the guard of the
-    // app release proof, and nothing runs.
-    const fakeProof = 'export function assertSitePublishProof(options) { throw new Error("REFUSED " + JSON.stringify(options)); }';
+    // app, and nothing runs.
+    const fakeProof = 'export function assertPublishable(options) { throw new Error("REFUSED " + JSON.stringify(options)); }';
     const probe = `
       require('node:module').registerHooks({ resolve(specifier, context, next) {
-        if (!specifier.endsWith('/check-site-publish-proof.mjs')) return next(specifier, context);
+        if (!specifier.endsWith('/publish-guard.mjs')) return next(specifier, context);
         return { url: 'data:text/javascript,' + encodeURIComponent(${JSON.stringify(fakeProof)}), shortCircuit: true };
       } });
       const ran = [];
@@ -762,7 +762,7 @@ describe('web-deploy: guarded, clean copy, pinned project, prebuilt upload', () 
     const result = JSON.parse(execFileSync(process.execPath, ['-e', probe], { encoding: 'utf8', env: { PATH: process.env.PATH, ...overrides } }));
     expect(result.ran).toEqual([]);
     expect(result.error).toMatch(/^REFUSED /);
-    expect(JSON.parse(result.error.slice('REFUSED '.length))).toMatchObject({ root: path.join(__dirname, '..'), targets: ['app'] });
+    expect(JSON.parse(result.error.slice('REFUSED '.length))).toMatchObject({ root: path.join(__dirname, '..'), app: true });
   });
 
   it('the CLI is the exact devDependency vercel@65.2.0, locked in package-lock.json', () => {

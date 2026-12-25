@@ -74,8 +74,8 @@ The native runtime needs Linux amd64/arm64 with glibc 2.35+ (Ubuntu 22.04 or lat
 or macOS 14+ on Apple silicon. Supabase does not support it on Windows or on Intel
 Macs; on Windows, WSL2 with a glibc 2.35+ distribution is the Linux case.
 `node scripts/check-native-supabase-runtime.cjs` answers whether this machine
-qualifies; `verify:release` uses it as the `e2e-backend` probe, so an unsupported
-machine leaves the check unavailable (proof incomplete), never passed. Postgres
+qualifies; `node scripts/ci-checks.mjs run e2e-backend` asks it first, so an
+unsupported machine fails the check, never passes it. Postgres
 `initdb` refuses root: a root run needs `SUPABASE_NATIVE_POSTGRES_USER`.
 The CLI assigns separate ports in 20000 to 32767 to each disposable directory
 (`supabase/config.toml` sets `[experimental] stack = true` and no fixed port);
@@ -185,8 +185,8 @@ ownership, ordering of the optional qualifier, interrupt and failure cleanup on 
 fake CLI (`node --test tools/e2e/backend-service.test.mjs`). These are
 negative safety cases that the UI journeys cannot exercise against production.
 
-Run this suite locally when the change requires it; `verify:release` includes the
-backend check, and GitHub Actions does not run it (see [Validation](validation.md)).
+Run this suite locally when the change requires it, and before a release that
+touches it: GitHub Actions does not run it (see [Validation](validation.md#publier)).
 Mock web journeys remain a
 separate fast suite. Native microphone, permissions, SQLite persistence and real
 RevenueCat Test Store behavior are separate qualifications; a web pass does not

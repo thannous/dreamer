@@ -1,14 +1,14 @@
 # Validation
 
-`verify-local.config.mjs` porte la liste des contrôles de GitHub Actions et des
-publications, et les chemins qui les déclenchent.
+`ci-checks.config.mjs` porte la liste des contrôles et les chemins qui les
+déclenchent.
 
 | Quand | Lanceur | Rôle |
 | --- | --- | --- |
 | Pendant le travail et à chaque push | `npm run verify:pr`, `scripts/verify-pr.mjs` | Répond en quelques secondes, sans aucun test |
 | Pull request | GitHub Actions, `scripts/ci-checks.mjs` | Décide si la PR peut être fusionnée |
 | Après fusion sur `master` | GitHub Actions, `scripts/ci-checks.mjs --full` | Rejoue tout ; personne ne l'attend |
-| Avant une publication | `npm run verify:release` ou `verify:release:site`, sur une machine | Écrit la preuve qu'exigent les commandes de publication |
+| À la publication | Les commandes de publication, `scripts/publish-guard.mjs` | Refuse un commit que GitHub Actions n'a pas validé |
 
 ## Livrer une pull request
 
@@ -52,8 +52,8 @@ dans toute PR qui touche l'outillage (`TOOLING` dans `scripts/ci-checks.mjs`), o
 macOS et Windows ne lancent que les tests Jest liés au diff. Un
 test qui ne marche que sur un système se corrige ; il ne se saute pas.
 
-Une exception demeure : le runtime Supabase natif du parcours backend de
-`verify:release` n'existe pas sous Windows. Voir
+Une exception demeure : le runtime Supabase natif du parcours backend
+(`e2e-backend`) n'existe pas sous Windows. Voir
 [la qualification du backend](e2e-backend-qualification.md).
 
 ## Garder la CI rapide
@@ -67,32 +67,40 @@ Une exception demeure : le runtime Supabase natif du parcours backend de
 - Mesurer avant d'ajouter un cache. `npm ci` prend 40 s et n'en a pas besoin ; les
   images publiées du site (1,1 Go) en ont un, que `master` enregistre.
 
-## Avant une publication autorisée
+## Publier
 
-Lancer sur le SHA exact de `master` `npm run verify:release` pour l'application,
-`npm run verify:release:site` pour noctalia.app, ou les deux si les deux partent.
-Un run de GitHub Actions ne remplace pas cette preuve (`externalSources: []`).
+Rien à lancer avant : `npm run web:deploy:prod`, `npm run docs:deploy:prod` et
+`release:build` interrogent eux-mêmes GitHub Actions, sur les trois systèmes. Ils
+refusent, sans dérogation, sauf si :
 
-`verify:release` utilise `release --target app`. Les contrôles `app` sont le
-build web, `e2e-backend` et les campagnes Dreamer/Lucid/Meditation.
-`verify:release:site` utilise `release --target site` : les mêmes contrôles
-communs, plus la campagne site. Seuls les contrôles de performance de
-l'application, Meditation et les deux sélections de parcours de l'application
-gardent leur périmètre de PR pour cette cible seule. Sur le sommet de
-`origin/master`, la comparaison porte sur le premier parent de la livraison.
-Un échec encore ouvert ou une base inconnue impose de rejouer le contrôle.
-Une publication du site exige sa cible, une publication de l'application la
-cible `app` ; deux runs réussis sur le même SHA couvrent les deux.
+- `HEAD` est `origin/master`, qu'ils viennent de relire, sans changement local ;
+- le dernier run complet de `CI` sur ce commit exact a réussi ;
+- les images de l'application sont publiées, pour ce qui les charge.
 
-Une installation manquante (Deno, runtime Supabase natif, TesterArmy) laisse une
-preuve `incomplete`, jamais un succès. Exécuter le contrôle sur une machine
-équipée et fournir sa preuve avec
-`--external <contrôle>="owner-machine: <hôte> <note> on <SHA>"` si nécessaire.
+Le run d'une pull request ne suffit pas : il ne joue que ce que le diff touche.
+Un `master` rouge bloque donc toute publication : le corriger, ou relancer le run
+si la panne vient du runner (`gh run rerun <id> --failed`). Un build Store peut
+partir d'une branche de release, après `gh workflow run ci.yml --ref <branche>`.
+
+GitHub Actions ne joue pas les longues campagnes. Avant une release, lancer celles
+qui concernent ce qui part. Rien ne les exige : le résultat est à rapporter.
+
+```sh
+node scripts/ci-checks.mjs run testerarmy-dreamer bugbash-repros
+```
+
+| Contrôle | Ce qu'il joue |
+| --- | --- |
+| `testerarmy-dreamer`, `testerarmy-lucid`, `testerarmy-meditation` | Tous les parcours web de l'app |
+| `testerarmy-site` | Tous les parcours de noctalia.app, après `npm run docs:build` |
+| `e2e-backend` | Les parcours sur une base Supabase jetable (Linux, macOS) |
+| `bugbash-repros` | Les bugs confirmés et pas encore corrigés |
+
 Les builds EAS et les vérifications sur appareil restent des preuves séparées,
-avec leurs autorisations et prérequis de plateforme.
+avec leurs autorisations.
 
-`scripts/verify-local-config.test.js` fige la liste des commandes de l'ancienne CI
-(`FORMER_CI_STEPS`) : une release doit toutes les exécuter.
+`scripts/ci-checks-config.test.js` fige la liste des commandes de l'ancienne CI
+(`FORMER_CI_STEPS`) et refuse un fichier de test qu'aucun contrôle ne lance.
 `scripts/deploy-switches.test.mjs` vérifie qu'aucun workflow ne publie et que les
 déploiements Git de Vercel restent désactivés.
 

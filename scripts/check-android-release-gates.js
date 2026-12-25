@@ -581,7 +581,7 @@ function checkSubscriptionQaGate(
 // job that runs check-android-release-ref.js before every build.
 //
 // This gate catches honest mistakes; the real control is the owner's review of
-// any .eas/workflows or eas.json change (deliveryFiles in verify-local.config.mjs).
+// any .eas/workflows or eas.json change (deliveryFiles in ci-checks.config.mjs).
 const EAS_WORKFLOWS_DIR = '.eas/workflows';
 const RELEASE_REF_CHECK = 'node ./scripts/check-android-release-ref.js';
 const RELEASE_TAG_FROM_INPUT = '${{ inputs.release_tag }}';

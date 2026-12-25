@@ -78,16 +78,16 @@ function git(root, args) {
   return result.status === 0 ? result.stdout : null;
 }
 
-// The base of the diff: in verify:pr's isolated copy, the merge base the engine
-// scoped the run with, so the files checked match its fingerprint; elsewhere origin/master.
+// The base of the diff: the one scripts/ci-checks.mjs gives (CI_CHECKS_MERGE_BASE),
+// where HEAD has the tree it was given for (CI_CHECKS_TREE); elsewhere origin/master.
 function diffBase(root, env) {
-  const base = env.VERIFY_LOCAL_MERGE_BASE;
-  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
-  return git(root, ['rev-parse', 'HEAD^{tree}'])?.trim() === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+  const base = env.CI_CHECKS_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.CI_CHECKS_TREE) return 'origin/master';
+  return git(root, ['rev-parse', 'HEAD^{tree}'])?.trim() === env.CI_CHECKS_TREE ? base : 'origin/master';
 }
 
 function changedSince(root, env) {
-  if (env.VERIFY_LOCAL_KIND === 'release') return null;
+  if (env.CI_CHECKS_KIND === 'full') return null;
   const base = git(root, ['merge-base', 'HEAD', diffBase(root, env)])?.trim();
   const diff = base && git(root, ['diff', '--name-only', '--no-renames', base]);
   if (typeof diff !== 'string') return null;

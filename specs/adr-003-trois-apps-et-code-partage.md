@@ -97,4 +97,4 @@ de livraison suivent le déplacement dans la même PR, avec sa justification.
 
 [Frontières des applications](../scripts/check-monorepo-boundaries.js) ·
 [Hygiène de la racine](../scripts/check-repository-hygiene.cjs) ·
-[Portées de vérification](../verify-local.config.mjs)
+[Portées de vérification](../ci-checks.config.mjs)

@@ -6,7 +6,7 @@ const path = require('path');
 const { loadSymbolMatter, matterMaps, matterView } = require('./symbol-matter');
 const { loadSymbolRelief } = require('./symbol-relief');
 const pilots = require('../../docs-src/config/symbol-atlas-pilots.json');
-// Read, not required: a change to the catalogue does not relint the scripts (verify-local.config.mjs).
+// Read, not required: a change to the catalogue does not relint the scripts (ci-checks.config.mjs).
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'dream-symbols.json'), 'utf8'));
 
 const config = path.join(__dirname, '..', '..', 'docs-src', 'config');

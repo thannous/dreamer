@@ -1,3 +1,2 @@
-scripts/verify-local*.mjs text eol=lf
-scripts/test-verify-local*.mjs text eol=lf
-verify-local.config.mjs text eol=lf
+# The hook is a shell script: a CRLF checkout on Windows could not run it.
+.githooks/* text eol=lf

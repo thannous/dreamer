@@ -42,7 +42,7 @@ function affects(app, file) {
       || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file) || /\.md$/.test(file)) return false;
   if (file.startsWith('apps/meditation/')) return app === 'meditation';
   if (file.startsWith('apps/lucid/')) return app === 'lucid';
-  // Lucid's bundle holds none of apps/dreamer: verify:pr proves it on every PR (the
+  // Lucid's bundle holds none of apps/dreamer: GitHub Actions proves it on every PR (the
   // `boundaries` check, scripts/check-monorepo-boundaries.js). Keep the two together.
   if (file.startsWith('apps/dreamer/')) return app === 'noctalia';
   if (file.startsWith('apps/') || file.startsWith('docs') || file.startsWith('release/')) return false;
@@ -506,9 +506,9 @@ function main(args = process.argv.slice(2), root = ROOT) {
     }
     assertClean(root, { allowBuildNumbers: true });
     // An update is a publication to every installed build with this fingerprint: like a web
-    // deploy, it ships only the fetched origin/master, clean, with verify:release passed on it.
-    const proof = spawnSync(process.execPath, [path.join(root, 'scripts/check-site-publish-proof.mjs'), '--update', '--root', root], { cwd: root, stdio: 'inherit' });
-    if (proof.error || proof.status !== 0) throw new Error(`No update published: ${proof.error?.message || 'the release proof of this commit is missing or not passed (see above)'}`);
+    // deploy, it ships only the fetched origin/master, clean, with GitHub Actions passed on it.
+    const proof = spawnSync(process.execPath, [path.join(root, 'scripts/publish-guard.mjs'), '--update', '--root', root], { cwd: root, stdio: 'inherit' });
+    if (proof.error || proof.status !== 0) throw new Error(`No update published: ${proof.error?.message || 'the publish guard refused this commit (see above)'}`);
     const env = updateEnv(readJson(root, 'eas.json'));
     const command = process.platform === 'win32' ? 'npx.cmd' : 'npx';
     const inspected = spawnSync(command, ['--yes', 'eas-cli@28.5.0', 'build:view', options.id, '--json'], {
@@ -587,10 +587,9 @@ function main(args = process.argv.slice(2), root = ROOT) {
     return;
   }
   if (apps.length !== 1 || !['android', 'ios'].includes(options.platform)) throw new Error('Build needs one --app and --platform android|ios');
-  // A store build ships what the full local validation proved: the release
-  // proof of exactly this commit, checked before anything is sent to EAS.
-  const proof = spawnSync(process.execPath, [path.join(root, 'scripts/check-site-publish-proof.mjs'), '--build', '--root', root], { cwd: root, stdio: 'inherit' });
-  if (proof.error || proof.status !== 0) throw new Error(`No store build started: ${proof.error?.message || 'the release proof of this commit is missing or not passed (see above)'}`);
+  // GitHub Actions passed on exactly this commit, checked before anything is sent to EAS.
+  const proof = spawnSync(process.execPath, [path.join(root, 'scripts/publish-guard.mjs'), '--build', '--root', root], { cwd: root, stdio: 'inherit' });
+  if (proof.error || proof.status !== 0) throw new Error(`No store build started: ${proof.error?.message || 'the publish guard refused this commit (see above)'}`);
   const app = apps[0];
   const profile = app === 'lucid' ? 'lucid-production' : 'production';
   const env = buildEnv(app, profile);

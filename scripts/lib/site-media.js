@@ -180,13 +180,12 @@ async function download(media, entry, fetcher = fetch, url = publicUrl(media, en
   }
 }
 
-// verify:pr and verify:release build the site in a fresh copy without the
-// ignored media: docs:build keeps the verified bytes in the clone's shared git
-// directory, named by sha256, so the next copy clones them instead of
-// downloading the whole release again (1.1 GB). A build outside the engine
-// has no cache, and hydrate uses one only when its caller passes it.
+// GitHub Actions and docs:release-check build the site in a fresh copy without the
+// ignored media: they name the clone's shared git directory, where docs:build keeps
+// the verified bytes by sha256, so the next copy clones them instead of downloading
+// the whole release again (1.1 GB). Any other build has no cache.
 function mediaCacheDir(env = process.env) {
-  return env.VERIFY_LOCAL_COMMON_DIR ? path.join(env.VERIFY_LOCAL_COMMON_DIR, 'verify-cache', 'site-media') : null;
+  return env.SITE_MEDIA_COMMON_DIR ? path.join(env.SITE_MEDIA_COMMON_DIR, 'verify-cache', 'site-media') : null;
 }
 
 const temporaryName = file => `${file}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
@@ -199,7 +198,7 @@ function restoreLocal(root, cacheDir, missing) {
   const candidates = [];
   if (!cacheDir) return restored;
   const common = path.resolve(cacheDir, '../..');
-  const primary = path.basename(common) === '.git' && path.resolve(cacheDir) === mediaCacheDir({ VERIFY_LOCAL_COMMON_DIR: common })
+  const primary = path.basename(common) === '.git' && path.resolve(cacheDir) === mediaCacheDir({ SITE_MEDIA_COMMON_DIR: common })
     ? path.dirname(common) : null;
   for (const entry of missing) {
     try {
@@ -286,7 +285,7 @@ async function hydrate(root, { fetcher = fetch, log = console.log, cacheDir = nu
   } finally { keepInCache(cacheDir, downloaded); }
   pruneCache(cacheDir, media);
   const primary = [...restored.values()].filter(kind => kind === 'primary').length;
-  const detail = `${restored.size - primary} from the verify cache` + (primary ? `, ${primary} from the primary checkout` : '');
+  const detail = `${restored.size - primary} from the cache` + (primary ? `, ${primary} from the primary checkout` : '');
   log(`[site-media] ${media.manifest.files.length} checked, ${missing.length} restored without re-encoding${cacheDir ? ` (${detail})` : ''}.`);
 }
 
