@@ -186,8 +186,8 @@ fake CLI (`node --test tools/e2e/backend-service.test.mjs`). These are
 negative safety cases that the UI journeys cannot exercise against production.
 
 Run this suite locally when the change requires it; `verify:release` includes the
-backend check. CircleCI now runs only the opt-in E2E/Chromium installation benchmark,
-as described in the [CI guide](circleci-migration.md). Mock web journeys remain a
+backend check, and GitHub Actions does not run it (see [Validation](validation.md)).
+Mock web journeys remain a
 separate fast suite. Native microphone, permissions, SQLite persistence and real
 RevenueCat Test Store behavior are separate qualifications; a web pass does not
 prove them.

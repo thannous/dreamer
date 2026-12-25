@@ -9,7 +9,7 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 
-import { ENGINE_FILE_SHA256, checkReleaseProof, proofBlock, readRunLog, openChecks, RUN_LOG_UNREADABLE, runLogName, status, verify } from './verify-local.mjs';
+import { ENGINE_FILE_SHA256, checkReleaseProof, readRunLog, openChecks, RUN_LOG_UNREADABLE, runLogName, status, verify } from './verify-local.mjs';
 
 import { makeRepository } from './test-support/verify-fixture.mjs';
 
@@ -90,8 +90,8 @@ describe('verify:release and the deploy guard', () => {
     assert.equal(shown.length, 7);
     assert.ok(shown.every((item) => item.kind === 'unreadable'));
     repo.lines.length = 0;
-    await proofBlock([], repo.options);
-    assert.match(repo.lines.join('\n'), /^- Open on this commit: lint \(unreadable run log line \d+/m);
+    await status([], repo.options);
+    assert.match(repo.lines.join('\n'), /open on this commit: lint \(unreadable run log line \d+/);
     // Nothing is reused after it, and a PR pass does not clear it.
     repo.clearRuns();
     assert.equal((await verify('pr', [], repo.options)).status, 0);

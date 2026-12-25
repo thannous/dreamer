@@ -1,4 +1,4 @@
-// First check of verify:pr and verify:release: the Node that runs the checks is
+// First check of a pull request and of verify:release: the Node that runs the checks is
 // the one .nvmrc pins. The web journeys refuse any other (tools/e2e/run.mjs), and
 // a run that found out at its last check had already done every other one for
 // nothing: its results are tied to the Node that produced them, so the rerun
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 /** The refusal for `version`, or null when it is the pinned one. */
 export function runtimeRefusal(version, pinned) {
   if (version === pinned) return null;
-  return `Node ${pinned} is required (.nvmrc); this is ${version}. Nothing else ran. Run the same command under the pinned version: mise exec -- npm run verify:pr (mise install adds it).`;
+  return `Node ${pinned} is required (.nvmrc); this is ${version}. Nothing else ran. Run the same command under the pinned version: mise exec -- <command> (mise install adds it).`;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

@@ -1,18 +1,19 @@
 // Keep this module standalone. The verifier loads it outside the checkout.
 //
-//   npm run verify:pr       before every push: the former pre-push `verify:fast`, split
-//                           into checks, plus the surfaces the PR changed.
-//                           App diffs also run the local web smoke journeys and
-//                           the named parcours (`--changed-since` the merge base
-//                           with origin/master, or with `--base <parent>` for a
-//                           stacked PR verified ahead of time: never its proof).
-//                           No GitHub Actions minutes, and no model call unless
+//   GitHub Actions          on every pull request: the `pr` checks its diff
+//                           touches; on master, every shared release check
+//                           (scripts/ci-checks.mjs). It decides what can merge.
+//   npm run verify:pr       the same pull request checks on this machine, when an
+//                           earlier answer helps. No push needs it.
+//                           App diffs also run the web smoke journeys and the
+//                           named parcours (`--changed-since` the merge base
+//                           with origin/master). No model call unless
 //                           OPENAI_API_KEY is set. A docs-only diff skips both.
 //                           A touched zone without the pinned Node, the e2e
 //                           install or Chromium leaves the proof incomplete.
 //   npm run verify:release  before an app publish: the PR checks, run again,
 //                           plus the full local validation of
-//                           doc_web_interne/docs/circleci-migration.md
+//                           doc_web_interne/docs/validation.md
 //                           (`release --target app`). The web app and mobile
 //                           releases need it.
 //   npm run verify:release:site
@@ -102,7 +103,7 @@ const TYPESCRIPT = [
 // import graph scripts/check-lint-warnings.js reads.
 // The navigation renderer and its tests import the same labels as the reader.
 const REVERIE_COPY = 'docs-src/experience/reverie-copy.json';
-const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), REVERIE_COPY, ...not(AGENT_META), '!supabase/migrations/', '!.circleci/', '!.eas/'];
+const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), REVERIE_COPY, ...not(AGENT_META), '!supabase/migrations/', '!.eas/'];
 
 // What `lint-scripts` (expo lint scripts) can read: scripts/, the files
 // outside it that scripts import (and those they re-export), and the ESLint
@@ -299,19 +300,19 @@ const EAS_WORKFLOW_READS = [
   'app.json',
 ];
 
-// What ci-contracts reads: the one CircleCI job (the opt-in install benchmark)
-// and its test, the root package.json (the benchmark's canonical command), the
-// e2e install manifests and tools, and the switches that keep a push from
-// publishing (Vercel Git deployments off, its ignored-build step, .github/),
-// and .nvmrc, the Node the benchmark job must install.
+// What ci-contracts reads: the GitHub Actions workflows and the runner they
+// call, with this file and the engine it imports, the e2e install manifests and
+// tools, and the switches that keep a push from publishing (Vercel Git
+// deployments off, its ignored-build step).
 const CI_CONTRACT_READS = [
-  '.circleci/', 'package.json', '.nvmrc',
+  'scripts/ci-checks.mjs', 'scripts/ci-checks.test.mjs', 'verify-local.config.mjs', 'scripts/verify-local.mjs',
+  'scripts/test-support/verify-fixture.mjs', 'scripts/test-support/fixture-lock.mjs', 'mise.toml', 'package.json', '.nvmrc',
   'vercel.json', 'scripts/vercel-ignore-build.mjs', 'scripts/deploy-switches.test.mjs', '.github/',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/compat/',
   'tools/e2e/benchmark-setup.mjs', 'tools/e2e/benchmark-setup.test.mjs',
   'tools/e2e/install-browsers.mjs', 'tools/e2e/install-browsers.test.mjs',
 ];
-const CI_CONTRACTS = 'node --test .circleci/tests/benchmark.test.mjs tools/e2e/benchmark-setup.test.mjs tools/e2e/install-browsers.test.mjs scripts/deploy-switches.test.mjs';
+const CI_CONTRACTS = 'node --test scripts/ci-checks.test.mjs tools/e2e/benchmark-setup.test.mjs tools/e2e/install-browsers.test.mjs scripts/deploy-switches.test.mjs';
 
 // Keep the independent Git, CLI and cross-target guards in separate processes.
 // The files are balanced by measured duration, with their own scratch repositories.
@@ -352,6 +353,8 @@ const DB = [
   'supabase/', 'scripts/', 'apps/dreamer/features/quota/limits.ts', 'shared/analytics/productAnalytics.ts',
   'docs-src/config/', 'docs-src/locales/', 'jest.config*.js', 'babel.config.js', 'tsconfig.json',
   'package.json', 'package-lock.json', '.npmrc',
+  // Read when Jest's cache is cold, as on a new machine.
+  'tests/jest/text-asset-transformer.js',
 ];
 
 // Job meditation-quality. The engine links apps/meditation/node_modules from the
@@ -390,13 +393,13 @@ const EDGE_CHECKS = [
 const DENO = {
   command: 'deno --version',
   installHere: true,
-  hint: 'install Deno 2.9.8 on this machine (`mise install`) and run the check here; until then the proof is incomplete: do not push, report it as a blocker',
+  hint: 'install Deno 2.9.8 on this machine (`mise install`) and run the check here; until then the proof is incomplete',
 };
 
 const TESTERARMY = {
   command: 'test -d tools/e2e/node_modules/@e2e-dev/web',
   installHere: true,
-  hint: 'install the browser tooling in the main checkout (`npm run test:testerarmy:setup && npm run test:testerarmy:browsers`) and run the check here; until then the proof is incomplete: do not push, report it as a blocker',
+  hint: 'install the browser tooling in the main checkout (`npm run test:testerarmy:setup && npm run test:testerarmy:browsers`) and run the check here; until then the proof is incomplete',
 };
 
 // Unit tests and snapshots under the app folders: no bundle loads them and
@@ -472,8 +475,7 @@ export const PARCOURS_WHEN = [
 // What the two web gates read: everything but documents and the local
 // development backend, which no web journey starts. They pick their journeys
 // from the diff against the merge base, hence perBase: a docs-only follow-up
-// commit on a base with the same tree (the same base, or the squash of a stack
-// parent verified with `verify:pr --base`) reuses their pass.
+// commit on a base with the same tree reuses their pass.
 const E2E_GATE_READS = ['**', ...not(DOCS), '!tools/dev-local/'];
 // The selector tests and the journeys it selects use the same diff and mode.
 // Only the presence of the decision-model key enters a fingerprint.
@@ -505,7 +507,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'ddc035500747c1d276d00d7654a929fd648101440c6e2a755be92dec96002cfd';
+  '456b353fbe52c49087ea96b40eab4c3d0ac10d422884644d43d40d5cd4bd77f0';
 
 export default {
   mainBranch: 'master',
@@ -526,13 +528,11 @@ export default {
   // VERIFY_LOCAL_KEEP_FAILED=1; a check never inherits it (the engine tests,
   // which expect their scratch copies removed, would fail).
   stripEnv: ['VERIFY_LOCAL_KEEP_FAILED'],
-  // `verify:pr -- --base <parent>` (a stacked PR verified ahead of time) is
-  // sound here: every check that uses a diff takes its base from VERIFY_LOCAL_MERGE_BASE
+  // Every check that uses a diff takes its base from VERIFY_LOCAL_MERGE_BASE
   // (tools/e2e/pr-gate.mjs, scripts/check-lint-warnings.js,
   // scripts/check-react-compiler.cjs, scripts/run-jest-changed.js). A new perBase check must do the same.
-  stackedBase: true,
-  // The scripts these checks run: changing them changes what a proof proves,
-  // so proof-block flags them for the owner's review like this file.
+  // The scripts these checks run: changing them changes what a pass proves, so
+  // GitHub Actions flags them for the owner's review like this file.
   deliveryFiles: [
     // Owner-requested maintenance guards: changes to their policy require review.
     'scripts/check-repository-hygiene.cjs',
@@ -644,7 +644,7 @@ export default {
     'tools/e2e/persona-models.mjs',
     'tools/e2e/bugbash-prerelease.mjs',
     // The suites ci-contracts runs.
-    '.circleci/tests/benchmark.test.mjs',
+    'scripts/ci-checks.test.mjs',
     'scripts/deploy-switches.test.mjs',
   ],
   checks: [
@@ -657,7 +657,7 @@ export default {
       command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
       // Its test also compares every other place that names a Node with .nvmrc.
       inputs: ['.nvmrc', 'scripts/check-node-runtime.mjs', 'scripts/check-node-runtime.test.mjs',
-        'mise.toml', '.circleci/config.yml', 'eas.json', 'apps/meditation/eas.json',
+        'mise.toml', 'eas.json', 'apps/meditation/eas.json',
         'package.json', 'apps/meditation/package.json', 'apps/site/package.json', 'tools/e2e/package.json', 'tools/expo-agent/package.json'],
     },
     // The app tsconfigs exclude TesterArmy. Catch a broken journey before
@@ -1041,7 +1041,7 @@ export default {
     // Measured on a 37-file onboarding diff (116 journeys), Mac mini under a load
     // of 12 to 30: parcours 241 to 273 s before, 106 to 140 s after; 10 s when
     // every journey is reused, 22 s after a fix in one journey file.
-    // Web only, no Actions. No model unless OPENAI_API_KEY is set: the
+    // Web only. No model unless OPENAI_API_KEY is set: the
     // decision model then judges the parcours the zones leave out (zones.mjs).
     // A diff with no web zone exits 0, or with the key, no Dreamer app path.
     // A touched zone without the Node version in .nvmrc, tools/e2e/node_modules or Chromium
@@ -1056,7 +1056,7 @@ export default {
       requires: {
         command: 'node tools/e2e/pr-gate.mjs probe parcours',
         installHere: true,
-        hint: 'a diff that touches a web app zone needs the Node version in .nvmrc, tools/e2e/node_modules (`npm run test:testerarmy:setup`) and Chromium (`npm run test:testerarmy:browsers`): install them on this machine and run the journeys here. If this probe fails the proof is incomplete: do not push. A diff with no app zone does not need the browser and the probe passes',
+        hint: 'a diff that touches a web app zone needs the Node version in .nvmrc, tools/e2e/node_modules (`npm run test:testerarmy:setup`) and Chromium (`npm run test:testerarmy:browsers`): install them on this machine and run the journeys here. If this probe fails the proof is incomplete. A diff with no app zone does not need the browser and the probe passes',
       },
     },
     {
@@ -1069,7 +1069,7 @@ export default {
       requires: {
         command: 'node tools/e2e/pr-gate.mjs probe smoke',
         installHere: true,
-        hint: 'a Dreamer app diff needs the Node version in .nvmrc, tools/e2e/node_modules (`npm run test:testerarmy:setup`) and Chromium (`npm run test:testerarmy:browsers`): install them on this machine and run the smoke journeys here. If this probe fails the proof is incomplete: do not push. A diff that touches neither Dreamer app paths nor the SMOKE_STACK paths of tools/e2e/zones.mjs (dependencies, build config, the mock web app, the e2e runner and its shared web helpers) does not need the browser and the probe passes',
+        hint: 'a Dreamer app diff needs the Node version in .nvmrc, tools/e2e/node_modules (`npm run test:testerarmy:setup`) and Chromium (`npm run test:testerarmy:browsers`): install them on this machine and run the smoke journeys here. If this probe fails the proof is incomplete. A diff that touches neither Dreamer app paths nor the SMOKE_STACK paths of tools/e2e/zones.mjs (dependencies, build config, the mock web app, the e2e runner and its shared web helpers) does not need the browser and the probe passes',
       },
     },
 
@@ -1118,7 +1118,7 @@ export default {
       // succeeds the journeys really run and must pass.
       requires: {
         command: 'node scripts/check-native-supabase-runtime.cjs',
-        hint: 'native Supabase runtime, no Docker: needs Linux glibc>=2.35 (WSL2 on Windows) or macOS 14+ Apple silicon, the pinned CLI from `npm ci` and Chromium (`npm run test:testerarmy:browsers`); if this machine cannot, a machine where the probe passes runs it and passes --external e2e-backend="owner-machine: <host> <note> on <SHA>" (the fixed evidence keyword); until then the proof is incomplete: do not push, report it as a blocker',
+        hint: 'native Supabase runtime, no Docker: needs Linux glibc>=2.35 (WSL2 on Windows) or macOS 14+ Apple silicon, the pinned CLI from `npm ci` and Chromium (`npm run test:testerarmy:browsers`); if this machine cannot, a machine where the probe passes runs it and passes --external e2e-backend="owner-machine: <host> <note> on <SHA>" (the fixed evidence keyword); until then the proof is incomplete',
       },
     },
     {

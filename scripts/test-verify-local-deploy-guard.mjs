@@ -5,63 +5,17 @@
 // each test builds its own scratch repository. Run: npm run test:verify-local
 
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 
-import { PROOF_FORMAT_VERSION, ENGINE_FILE_SHA256, attemptName, checkReleaseProof, loadExternalSources, proofBlock, readProof, readRunLog, windowsLocalPath, runLogName, stepGrace, status, verify } from './verify-local.mjs';
+import { PROOF_FORMAT_VERSION, ENGINE_FILE_SHA256, attemptName, checkReleaseProof, loadExternalSources, readProof, readRunLog, windowsLocalPath, runLogName, stepGrace, status, verify } from './verify-local.mjs';
 
 import { ENGINE, makeRepository } from './test-support/verify-fixture.mjs';
 
 describe('verify:release and the deploy guard', () => {
-  test('the proof block fails while a check is open, for example after an interrupted later PR run', async () => {
-    const repo = makeRepository();
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    const head = repo.commit('feature', { 'src/b.js': '1\n' });
-    const commonDir = path.join(repo.work, '.git');
-    assert.equal((await verify('pr', [], repo.options)).status, 0);
-    assert.equal((await proofBlock([], { ...repo.options, log: () => {} })).status, 0);
-    const dead = spawnSync(process.execPath, ['-e', '']).pid;
-    appendFileSync(path.join(commonDir, 'verify-proofs', runLogName(head)), `${JSON.stringify({ kind: 'pr', sha: head, tree: repo.git(['rev-parse', `${head}^{tree}`]), runId: 'cut', result: 'started', startedAt: new Date().toISOString(), pid: dead, host: os.hostname(), selected: ['lint'], checks: [] })}\n`);
-    const lines = [];
-    assert.equal((await proofBlock([], { ...repo.options, log: (line) => lines.push(line) })).status, 1);
-    assert.match(lines.join('\n'), /^- Result: not passed \(checks open on this commit\), pr proof/m);
-    assert.match(lines.join('\n'), /^- Open on this commit: lint \(pr interrupted at /m);
-  });
-
-  test('proof-block --rev binds the pass to that commit: a same-tree commit whose run was killed is not passed', async () => {
-    const repo = makeRepository();
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    const a = repo.commit('feature', { 'src/b.js': '1\n' });
-    const tree = repo.git(['rev-parse', `${a}^{tree}`]);
-    const commonDir = path.join(repo.work, '.git');
-    assert.equal((await verify('pr', [], repo.options)).status, 0);
-    const b = repo.git(['commit-tree', tree, '-p', 'origin/main', '-m', 'same tree']);
-    const block = async (rev) => {
-      const lines = [];
-      const {
-  status: code
-} = await proofBlock(['--rev', rev], { ...repo.options, log: (line) => lines.push(line) });
-      return { code, text: lines.join('\n') };
-    };
-    assert.equal((await block(a)).code, 0);
-    // B has no run of its own: A's pass does not count for it.
-    let shown = await block(b);
-    assert.equal(shown.code, 1);
-    assert.match(shown.text, new RegExp(`^- Commit SHA: \`${b}\`$`, 'm'));
-    assert.match(shown.text, new RegExp(`^- Result: not passed \\(no run of this commit; the proof is for ${a}\\)`, 'm'));
-    // B's run was killed (a start with no end).
-    const dead = spawnSync(process.execPath, ['-e', '']).pid;
-    appendFileSync(path.join(commonDir, 'verify-proofs', runLogName(b)), `${JSON.stringify({ kind: 'pr', sha: b, tree, runId: 'killed', result: 'started', startedAt: new Date().toISOString(), pid: dead, host: os.hostname(), selected: ['lint', 'test'], checks: [] })}\n`);
-    shown = await block(b);
-    assert.equal(shown.code, 1);
-    assert.match(shown.text, new RegExp(`^- Commit SHA: \`${b}\`$`, 'm'));
-    assert.match(shown.text, /^- Result: not passed \(checks open on this commit\)/m);
-    assert.equal((await block(a)).code, 0, 'A itself still passes');
-  });
-
   test('Windows: an admin-share spelling of a local path compares as its drive path', () => {
     for (const [given, wanted] of [
       ['\\\\localhost\\c$\\repo', 'c:\\repo'],
@@ -82,10 +36,8 @@ describe('verify:release and the deploy guard', () => {
     assert.equal((await verify('release', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '1', FAIL_BUILD: '1' } })).status, 1);
     assert.equal((await verify('pr', [], repo.options)).status, 0);
     repo.lines.length = 0;
-    assert.equal((await proofBlock([], repo.options)).status, 1, 'a check is open: the proof block fails');
-    const shown = repo.lines.join('\n');
-    assert.match(shown, /^- Result: not passed \(checks open on this commit\), pr proof/m);
-    assert.match(shown, /^- Open on this commit: build \(release failed at [^)]+\); a run that really reruns them must pass$/m);
+    await status([], repo.options);
+    assert.match(repo.lines.join('\n'), /pr proof passed .*; open on this commit: build \(release failed at /);
     repo.git(['checkout', '--quiet', 'main']);
     repo.git(['reset', '--quiet', '--hard', head]);
     repo.git(['push', '--quiet', 'origin', 'main']);
@@ -229,23 +181,6 @@ describe('verify:release and the deploy guard', () => {
     assert.deepEqual(failuresOf(`https://other.example/run/1 on ${head}`, ['https://ci.example/run/']), ['proof-external']);
   });
 
-  test('proof-block prints the Local proof section the merge gate reads', async () => {
-    const repo = makeRepository();
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    const head = repo.commit('feature', { 'src/b.js': '1\n' });
-    await verify('pr', [], repo.options);
-    repo.lines.length = 0;
-    assert.equal((await proofBlock([], repo.options)).status, 0);
-    const block = repo.lines.join('\n');
-    assert.match(block, /^## Local proof$/m);
-    assert.match(block, /^- Commands: `npm run verify:pr`$/m);
-    assert.match(block, new RegExp(`^- Commit SHA: \`${head}\`$`, 'm'));
-    assert.match(block, /^- Result: passed/m);
-    assert.match(block, /^- Tree \(`git rev-parse <sha>\^\{tree\}`\): `[0-9a-f]{40}`$/m);
-    assert.match(block, /^- Integration: base unchanged/m);
-    assert.doesNotMatch(block, /Delivery checks changed/);
-  });
-
   test('the TERM to KILL grace of a step is 5 s by default, clamped to 1 s to 30 s', () => {
     assert.equal(stepGrace({}), 5000);
     for (const [value, expected] of [['', 5000], [' ', 5000], ['abc', 5000], ['-1', 5000], ['Infinity', 5000], ['0', 1000], ['999', 1000], ['1000', 1000], ['2500', 2500], ['30000', 30000], ['99999999', 30000]]) {
@@ -253,7 +188,7 @@ describe('verify:release and the deploy guard', () => {
     }
   });
 
-  test('a PR head with the tree of an earlier release proof gets its own proof block, and the release proof stays for a deploy', async () => {
+  test('a PR head with the tree of an earlier release proof gets its own proof, and the release proof stays for a deploy', async () => {
     const repo = makeRepository();
     repo.env.DB_AVAILABLE = '1';
     const released = repo.commit('site', { 'site/index.html': '<p>ok</p>\n' });
@@ -265,11 +200,6 @@ describe('verify:release and the deploy guard', () => {
     repo.git(['checkout', '--quiet', '-b', 'feature', head]);
     assert.equal((await verify('pr', [], repo.options)).status, 0);
     assert.ok(repo.lines.some((line) => line.includes('the passed release proof of this tree is kept')), repo.lines.join('\n'));
-    repo.lines.length = 0;
-    assert.equal((await proofBlock([], repo.options)).status, 0);
-    const block = repo.lines.join('\n');
-    assert.match(block, new RegExp(`^- Commit SHA: \`${head}\`$`, 'm'), block);
-    assert.match(block, /^- Result: passed, pr proof/m);
     repo.lines.length = 0;
     await status([], repo.options);
     assert.ok(repo.lines.some((line) => line.includes(`pr proof passed`) && line.includes(head.slice(0, 12))), repo.lines.join('\n'));
@@ -285,85 +215,7 @@ describe('verify:release and the deploy guard', () => {
     repo.git(['checkout', '--quiet', '-b', 'second', second]);
     assert.equal((await verify('pr', [], repo.options)).status, 0);
     for (const commit of [head, second]) {
-      repo.lines.length = 0;
-      await proofBlock(['--rev', commit], repo.options);
-      assert.match(repo.lines.join('\n'), new RegExp(`^- Commit SHA: \`${commit}\`$`, 'm'), commit);
       assert.ok(existsSync(path.join(repo.work, '.git', 'verify-proofs', attemptName(tree, 'pr', commit))));
     }
-    // With no run for the head, the tree's proof (of another commit) does not pass it.
-    const other = repo.git(['commit-tree', tree, '-p', released, '-m', 'unverified']);
-    repo.lines.length = 0;
-    assert.equal((await proofBlock(['--rev', other], repo.options)).status, 1);
-    assert.match(repo.lines.join('\n'), new RegExp(`^- Commit SHA: \`${other}\`$`, 'm'));
-    assert.match(repo.lines.join('\n'), new RegExp(`^- Result: not passed \\(no run of this commit; the proof is for ${released}\\)`, 'm'));
-  });
-
-  test('proof-block flags a change to the checks themselves for the owner', async () => {
-    const repo = makeRepository();
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    const config = readFileSync(path.join(repo.work, 'verify-local.config.mjs'), 'utf8');
-    repo.commit('relax', { 'verify-local.config.mjs': config.replace("allow: ['public/*.pem']", "allow: ['public/*.pem', '**/*.key']") });
-    await verify('pr', [], repo.options);
-    repo.lines.length = 0;
-    await proofBlock([], repo.options);
-    assert.match(repo.lines.join('\n'), /^- Delivery checks changed: verify-local.config.mjs \(needs the owner's review\)$/m);
-  });
-
-  test('a ! glob of the config never takes back one of the engine delivery files', async () => {
-    const repo = makeRepository();
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    const config = readFileSync(path.join(repo.work, 'verify-local.config.mjs'), 'utf8')
-      .replace("mainBranch: 'main',", "mainBranch: 'main',\n  deliveryFiles: ['scripts/', '!verify-local.config.mjs'],");
-    repo.commit('hide', { 'verify-local.config.mjs': config });
-    await verify('pr', [], repo.options);
-    repo.lines.length = 0;
-    await proofBlock([], repo.options);
-    assert.match(repo.lines.join('\n'), /^- Delivery checks changed: verify-local.config.mjs \(needs the owner's review\)$/m);
-  });
-
-  test('proof-block also flags the repository check scripts and package.json changes', async () => {
-    const repo = makeRepository();
-    const config = readFileSync(path.join(repo.work, 'verify-local.config.mjs'), 'utf8')
-      .replace("mainBranch: 'main',", "mainBranch: 'main',\n  deliveryFiles: ['scripts/lint-changed.mjs'],");
-    repo.commit('declare', { 'verify-local.config.mjs': config });
-    repo.git(['push', '--quiet', 'origin', 'main']);
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    repo.commit('weaken', {
-      'scripts/lint-changed.mjs': 'process.exit(0);\n',
-      'package.json': '{ "name": "fixture", "packageManager": "npm@11.0.0", "scripts": { "lint": "true" } }\n',
-    });
-    await verify('pr', [], repo.options);
-    repo.lines.length = 0;
-    await proofBlock([], repo.options);
-    assert.match(repo.lines.join('\n'), /^- Delivery checks changed: scripts\/lint-changed.mjs, package.json \(needs the owner's review\)$/m);
-
-    // A workspace's scripts, tool config inside a package.json and tool config files count too.
-    repo.commit('weaken more', {
-      'apps/web/package.json': '{ "name": "web", "scripts": { "test": "true" } }\n',
-      'apps/web/tsconfig.json': '{ "compilerOptions": { "strict": false } }\n',
-      'eslint.config.mjs': 'export default [];\n',
-      'apps/mobile/package.json': '{ "name": "mobile", "jest": { "passWithNoTests": true, "testPathIgnorePatterns": [".*"] } }\n',
-      'supabase/functions/deno.json': '{ "test": { "exclude": ["api/"] } }\n',
-      'sdk/python/pyproject.toml': '[tool.pytest.ini_options]\naddopts = "--collect-only"\n',
-    });
-    await verify('pr', [], repo.options);
-    repo.lines.length = 0;
-    await proofBlock([], repo.options);
-    const flagged = repo.lines.join('\n');
-    for (const item of ['apps/web/package.json', 'apps/web/tsconfig.json', 'eslint.config.mjs', 'apps/mobile/package.json', 'supabase/functions/deno.json', 'sdk/python/pyproject.toml']) {
-      assert.ok(flagged.includes(item), `${item} is flagged`);
-    }
-
-    // A dependency or version bump alone is not flagged, nor is a key reordering.
-    repo.git(['checkout', '--quiet', 'main']);
-    repo.git(['checkout', '--quiet', '-b', 'deps']);
-    repo.commit('bump', {
-      'package-lock.json': '{ "lockfileVersion": 3, "bump": 1 }\n',
-      'package.json': '{ "packageManager": "npm@11.0.0", "name": "fixture", "version": "2.0.0", "dependencies": { "ext": "^1.0.0" } }\n',
-    });
-    await verify('pr', [], repo.options);
-    repo.lines.length = 0;
-    await proofBlock([], repo.options);
-    assert.doesNotMatch(repo.lines.join('\n'), /Delivery checks changed/);
   });
 });

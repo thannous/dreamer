@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Prepare a fresh clone or cloud container so `npm run verify:pr` can prove a
-# diff there: the Node version pinned in .nvmrc, the root dependencies (which
-# install the pre-push hook), the e2e tooling and its browsers.
+# Prepare a fresh clone or cloud container to work on the project and replay any
+# check there (scripts/ci-checks.mjs): the Node version pinned in .nvmrc, the root
+# dependencies (which install the pre-push hook), the e2e tooling and its browsers.
 #
 #   scripts/setup_agent_session.sh [--link] [--meditation]
 #
@@ -101,5 +101,5 @@ fi
 
 echo "setup: ready. Node $(run node --version), hooks at $(git config --get core.hooksPath || echo 'not installed')."
 if ! command -v deno >/dev/null 2>&1 && ! command -v mise >/dev/null 2>&1; then
-  echo "setup: Deno is not installed: a diff under supabase/functions leaves verify:pr incomplete here."
+  echo "setup: Deno is not installed: the checks of supabase/functions cannot run here."
 fi

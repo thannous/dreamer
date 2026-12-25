@@ -6,7 +6,9 @@ module.exports = {
   displayName: 'node',
   roots: ['<rootDir>/scripts'],
   testEnvironment: 'node',
-  testMatch: ['<rootDir>/scripts/**/*.test.js'],
+  // Not under <rootDir>: on Windows Jest reads the `\\.` of a checkout in
+  // `.workspaces` or `.claude` as an escape and finds no test.
+  testMatch: ['**/scripts/**/*.test.js'],
   // The root install nests some of them: node_modules/@noctalia/site-tooling/node_modules/parse5.
   transformIgnorePatterns: [`node_modules/(?!(?:.+/node_modules/)?${esmPackages}/)`],
   transform: {

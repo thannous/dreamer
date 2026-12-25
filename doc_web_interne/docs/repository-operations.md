@@ -27,13 +27,15 @@ Purchases, provider quality, Google/Apple login and e-mail need separate evidenc
 `--reset` destroys local state. To renew one guest, empty only the owned QA
 journal and use « Nouvel invité » in Settings.
 
-## Local validation and CI
+## Validation and CI
 
-[Validation](circleci-migration.md) · [Check selection](../../verify-local.config.mjs) · [Native backend](e2e-backend-qualification.md)
+[Validation](validation.md) · [Check selection](../../verify-local.config.mjs) · [Native backend](e2e-backend-qualification.md)
 
-`npm run verify:pr -- --plan` previews checks for the committed tree. Fetch
-`origin/master` first. Use `npm run verify:pr:status` only when posting the result
-to GitHub is intended. An installed hook is local to the clone.
+GitHub Actions decides whether a pull request can merge (check `CI`). Push the
+branch, open the pull request, and replay a failed check on any system with the
+command its summary gives (`node scripts/ci-checks.mjs run <check>`). No local
+run is needed before a push; the hook only refuses secrets, forbidden or
+oversized files, and a push straight to `master`.
 
 Setting `OPENAI_API_KEY` enables the optional [journey filter](../../tools/e2e/zones.mjs)
 which sends the committed code diff and test sources for model review. Leave it
@@ -63,7 +65,7 @@ Choose one appropriate entry point; these are alternatives, not a sequence:
 | Surface | Commands and guide |
 | --- | --- |
 | Jest | `test:related -- <files>`, `test:file -- <tests>`, `test:changed`, or `npm test` for justified broader coverage; `test:node` and `test:expo` select projects. Use `--watchman=false` when Watchman is blocked. |
-| Types, lint, performance | `typecheck:app`, `typecheck:tests`, `npx expo lint <paths>`, `lint`; `test:perf` owns performance tests, and `verify:pr` runs the two time budgets under `tests/perf` (check `time-budgets`) when app code changes. |
+| Types, lint, performance | `typecheck:app`, `typecheck:tests`, `npx expo lint <paths>`, `lint`; `test:perf` owns performance tests, and a PR runs the two time budgets under `tests/perf` (check `time-budgets`) when app code changes. |
 | Site | Edit source, then `docs:build` and `docs:check`; the build includes `docs-src/experience/`. Use `docs:dev` and the [single-page loop](../../docs-src/README.md#iterate-quickly-on-one-generated-page); `docs:release-check` is for release-ready work. |
 | Backend | `db:contract:check` or `db:contract:check:local`; [owned native stack qualification](e2e-backend-qualification.md) runs on the native Supabase runtime (no Docker); `test:e2e:backend -- --qualify-ti528` adds the TI528 cases to the release gate's browser journeys. |
 | Android | `android:gates`, `security:audit:mobile`, and the smallest affected TesterArmy selection (`test:testerarmy:mobile -- <product> android --grep ...`). |

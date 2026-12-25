@@ -62,12 +62,13 @@ module.exports = {
     '^react-native-worklets$': '<rootDir>/tests/react-native-worklets-stub.ts',
     '\\.css$': '<rootDir>/tests/css-stub.js',
   },
+  // Not under <rootDir>, as in jest.config.node.js.
   testPathIgnorePatterns: [
     // These five run in the Node-only journal project (jest.config.journal.js).
-    '<rootDir>/apps/dreamer/features/journal/(remote/__tests__/(dreamMapper|repository|mutationTransport)|sync/__tests__/(queueTransitions|engine))\\.test\\.ts$',
-    '<rootDir>/node_modules/',
-    '<rootDir>/scripts/.*\\.test\\.js$',
+    '/apps/dreamer/features/journal/(remote/__tests__/(dreamMapper|repository|mutationTransport)|sync/__tests__/(queueTransitions|engine))\\.test\\.ts$',
+    '/node_modules/',
+    '/scripts/.*\\.test\\.js$',
     '\\.perf\\.test\\.(ts|tsx)$',
-    '<rootDir>/supabase/functions/.*\\.test\\.ts$',
+    '/supabase/functions/.*\\.test\\.ts$',
   ],
 };
