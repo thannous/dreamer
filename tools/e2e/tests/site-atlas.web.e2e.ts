@@ -144,7 +144,8 @@ test('French symbol readings keep the Christmas variations and FAQ in a shorter 
   expect(reading.paragraphs.length).toBe(3);
   expect(Math.max(...reading.paragraphs)).toBeLessThan(60);
   expect(reading.variations).toBe(6);
-  expect(reading.faq.length).toBe(4);
+  // The searched questions come first, then the ones the reading leaves open.
+  expect(reading.faq.length).toBe(7);
   expect(reading.faq).toEqual(reading.answers);
   expect(reading.text).not.toMatch(/pas une règle|pas des prédictions|ne prédit|pas un sens universel/i);
   expect(reading.invitations).toEqual(['garder-noctalia']);
@@ -162,7 +163,7 @@ test('Christmas readers return to their sentence or FAQ without changing the sel
     const order = await browser.evaluate(() => Array.from(document.querySelectorAll('article section'), node => node.id));
     expect(order).toEqual(width === 390 ? ['meaning','scenes','questions','faq','associes'] : ['meaning','questions','scenes','faq','associes']);
     for (const selector of ['#meaning a[href="#scene-sapin"]', '#faq a[href="#scene-seul"]']) {
-      if (selector.startsWith('#faq')) await browser.locator('#faq details:first-child summary').tap();
+      if (selector.startsWith('#faq')) await browser.locator('#faq details:has(a[href="#scene-seul"]) summary').tap();
       await browser.evaluate(async (s: string) => {
         const link = document.querySelector(s)!;
         const row = link.closest('details');
