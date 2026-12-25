@@ -19,7 +19,7 @@
 // to its end, so one run names every failure.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -240,8 +240,8 @@ async function run(names, full, { root, env, write }) {
     write('No POSIX shell: on Windows, install Git for Windows.\n');
     return 1;
   }
-  // The name scripts/verified-jest-filter.cjs expects, for a replay of jest-changed.
-  const tmp = `${root}.tmp`;
+  // Its own directory, so two replays side by side never clear each other's files.
+  const tmp = realpathSync.native(mkdtempSync(path.join(env.RUNNER_TEMP || os.tmpdir(), 'ci-checks-')));
   const shared = {
     ...env, TMPDIR: tmp, TMP: tmp, TEMP: tmp,
     VERIFY_LOCAL_KIND: full ? 'release' : 'pr', VERIFY_LOCAL_ROOT: root,
@@ -264,8 +264,6 @@ async function run(names, full, { root, env, write }) {
     if (result.status !== 0) write(`${annotation('error', result.name, `${excerpt(result.output, 15)}\nReplay: ${reproduce(result, full)}`)}\n`);
     return result;
   };
-  rmSync(tmp, { recursive: true, force: true });
-  mkdirSync(tmp, { recursive: true });
   try {
     const together = checks.filter((check) => check.parallel);
     const results = await pool(together, Math.max(2, os.availableParallelism()), async (check) => {

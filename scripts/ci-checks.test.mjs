@@ -2,7 +2,7 @@
 // (scripts/ci-checks.mjs), and the workflow that calls them. Run by
 // ci-contracts (verify-local.config.mjs).
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -147,6 +147,15 @@ describe('a run', () => {
     const { repo, call } = branch({ 'src/b.js': '1\n' });
     assert.equal(await call(['run', '--full', 'build'], { JEST_CHANGED_SINCE: 'HEAD' }), 0);
     assert.deepEqual(repo.runs(), [`build:${repo.git(['rev-parse', 'HEAD'])}`]);
+  });
+
+  test('works in a directory of its own, and removes nothing else', async () => {
+    const { repo, call } = branch({ 'src/b.js': '1\n' });
+    const temporary = path.join(path.dirname(repo.work), 'temporary');
+    mkdirSync(temporary);
+    writeFileSync(path.join(temporary, 'evidence'), 'kept');
+    assert.deepEqual(await Promise.all([call(['run', 'lint'], { RUNNER_TEMP: temporary }), call(['run', 'test'], { RUNNER_TEMP: temporary })]), [0, 0]);
+    assert.deepEqual(readdirSync(temporary), ['evidence']);
   });
 
   test('never runs more than its size at once, and keeps the order', async () => {
