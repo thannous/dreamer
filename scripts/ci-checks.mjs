@@ -135,12 +135,12 @@ const plain = (output) => output.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '');
 
 /**
  * What a reader or an agent needs first of a failed check, without colours: the
- * lines from the first failure Jest (●) or node --test (✖ failing tests)
- * reports, else the last ones.
+ * lines from the first suite Jest fails (FAIL) or from the failures node --test
+ * lists (✖ failing tests), else the last ones.
  */
 export function excerpt(output, lines = 60) {
   const all = plain(output).trimEnd().split(/\r?\n/);
-  const first = all.findIndex((line) => /^\s*● .*› |^\s*● Test suite failed|^✖ failing tests/.test(line));
+  const first = all.findIndex((line) => /^FAIL .*\.test\.|^✖ failing tests/.test(line));
   return (first < 0 ? all.slice(-lines) : all.slice(first, first + lines)).join('\n');
 }
 

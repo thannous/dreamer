@@ -186,7 +186,7 @@ describe('a run', () => {
 
   test('a report shows the failure itself, or the end of the output, readable whatever it holds', () => {
     assert.equal(excerpt('\u001b[31mred\u001b[0m\none\ntwo\n\n', 2), 'one\ntwo');
-    assert.equal(excerpt('PASS a\n  ● suite › case\n\n    expected 1\nTests: 1 failed\nTime: 2 s\n', 3), '  ● suite › case\n\n    expected 1');
+    assert.equal(excerpt('PASS node a.test.js\nFAIL node b.test.js\n  ● a case outside any suite\n    expected 1\nTests: 1 failed\nTime: 2 s\n', 3), 'FAIL node b.test.js\n  ● a case outside any suite\n    expected 1');
     assert.equal(excerpt('ok\n✖ failing tests:\n\ntest at x\n', 9), '✖ failing tests:\n\ntest at x');
     assert.equal(annotation('error', 'a:b,c', '50%\nnext'), '::error title=a%3Ab%2Cc::50%25%0Anext');
     const text = summary([{ name: 'ok', status: 0, ms: 1400, output: '' }, { name: 'bad', status: 1, ms: 0, output: '```js\nx\n```\n' }], true);
