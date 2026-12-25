@@ -55,16 +55,24 @@ config.resolver.blockList = [
 const upstreamResolveRequest = config.resolver.resolveRequest;
 const isDreamer = [process.env.NOCTALIA_APP_VARIANT, process.env.EXPO_PUBLIC_APP_VARIANT]
   .every(variant => !variant || variant === 'noctalia');
+// The web worker also needs both themes on the first offline visit. Use
+// the same-dimension, size-checked encodings for these startup assets only.
+const webStartupArtwork = new Set([
+  'dreamer/journal-v1.webp', 'dreamer/journal-light-v1.webp',
+  'dreamer/reverie-light-v1.webp', 'dreamer/capture-light-v1.webp',
+  'onboarding-reverie-background.webp', 'onboarding-capture-background.webp',
+  'journal-first-page.webp', 'journal-wash.webp',
+  'dream-seal-book.webp', 'dream-seal-book-night.webp',
+]);
 if (isRevenueCatWebStubDisabled()) {
   console.warn(`[metro] ${RC_WEB_STUB_OPT_OUT}=1: bundling the real RevenueCat web SDK for native (Expo Go only).`);
 }
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  // Resolve only one copy of each offline illustration. The web app and
-  // Lucid continue using the originals. See scripts/export-native-artwork.mjs.
-  if (isDreamer && (platform === 'ios' || platform === 'android') &&
-      moduleName.startsWith('@/assets/images/')) {
+  // Resolve only one copy of each offline illustration. Lucid keeps the originals.
+  if (isDreamer && moduleName.startsWith('@/assets/images/')) {
     const file = moduleName.slice('@/assets/images/'.length);
-    if (Object.hasOwn(mobileArtwork, file)) moduleName = '@/assets/mobile/' + file;
+    if ((platform === 'ios' || platform === 'android' || (platform === 'web' && webStartupArtwork.has(file))) &&
+        Object.hasOwn(mobileArtwork, file)) moduleName = '@/assets/mobile/' + file;
   }
   // Dreamer on iOS can use the same WOFF2 subsets as the web. Keep TTF
   // for Android and Lucid on iOS. Only rewrite the app's text font manifest.
