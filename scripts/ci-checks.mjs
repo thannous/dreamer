@@ -100,8 +100,12 @@ export function selectChecks(checks, files, full) {
   });
 }
 
-/** The matrix of the workflow: one entry per lane with something to run, and per system it runs on. */
-export function planLanes(selected, everySystem) {
+/**
+ * The matrix of the workflow: one entry per lane with something to run, and per
+ * system it runs on. On a pull request, Linux runs the whole Jest suite and the
+ * two others the tests the diff selects: they take twice the time.
+ */
+export function planLanes(selected, { full = false, everySystem = full } = {}) {
   return Object.entries(LANES).flatMap(([lane, { portable }]) => {
     const systems = portable && everySystem ? Object.keys(RUNNERS) : ['linux'];
     return systems.flatMap((system) => {
@@ -110,7 +114,7 @@ export function planLanes(selected, everySystem) {
       return [{
         name: system === 'linux' ? lane : `${lane} (${system})`,
         runner: RUNNERS[system],
-        checks: checks.map((check) => check.name).join(' '),
+        checks: checks.map(({ name }) => (name === 'jest-full' && !full && system !== 'linux' ? 'jest-changed' : name)).join(' '),
         ...Object.fromEntries(Object.entries(INSTALLS).map(([install, needs]) => [install, checks.some(needs)])),
       }];
     });
@@ -212,7 +216,7 @@ async function read(asked, { root, env }) {
 async function plan(asked, { root, env, write }) {
   const { git, config, base, files, full } = await read(asked, { root, env });
   const selected = selectChecks(config.checks, files, full);
-  const lanes = planLanes(selected, full || touches(files, TOOLING));
+  const lanes = planLanes(selected, { full, everySystem: full || touches(files, TOOLING) });
   const text = [
     `Changed files: ${files.length} since ${base.slice(0, 12)}. Checks: ${selected.length}${full ? ' (all the shared ones)' : ''}. Runners: ${lanes.length}.`,
     '', '| Runner | Checks |', '| --- | --- |',

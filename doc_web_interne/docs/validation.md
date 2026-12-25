@@ -37,7 +37,8 @@ Node plutôt qu'un outil propre à un système, `path` et `os.tmpdir()` plutôt 
 des chemins écrits à la main.
 
 Les contrôles sans navigateur tournent sur les trois systèmes sur `master`, et
-dans toute PR qui touche l'outillage (`TOOLING` dans `scripts/ci-checks.mjs`). Un
+dans toute PR qui touche l'outillage (`TOOLING` dans `scripts/ci-checks.mjs`), où
+macOS et Windows ne lancent que les tests Jest liés au diff. Un
 test qui ne marche que sur un système se corrige ; il ne se saute pas.
 
 Une exception demeure : le runtime Supabase natif du parcours backend de

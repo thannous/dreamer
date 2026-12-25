@@ -37,11 +37,11 @@ describe('which checks run', () => {
   test('a document runs only the checks that always run, on one system', () => {
     const selected = selectChecks(checks, ['doc_web_interne/docs/test-login.md'], false);
     assert.deepEqual(names(selected).sort(), ['boundaries', 'jest-full', 'migration-grants', 'node-runtime', 'repository-hygiene', 'source-contracts']);
-    assert.deepEqual(planLanes(selected, false).map(({ name, runner }) => [name, runner]), [['checks', RUNNERS.linux], ['tests', RUNNERS.linux]]);
+    assert.deepEqual(planLanes(selected).map(({ name, runner }) => [name, runner]), [['checks', RUNNERS.linux], ['tests', RUNNERS.linux]]);
   });
 
   test('a surface brings its own lane, with its installs only', () => {
-    const lanesFor = (file) => planLanes(selectChecks(checks, [file], false), false);
+    const lanesFor = (file) => planLanes(selectChecks(checks, [file], false));
     const edge = lanesFor('supabase/functions/api/index.ts').find(({ name }) => name === 'edge');
     assert.deepEqual({ root: edge.root, deno: edge.deno, e2e: edge.e2e }, { root: false, deno: true, e2e: false });
     const journeys = lanesFor('apps/dreamer/features/quota/limits.ts').find(({ name }) => name === 'journeys');
@@ -55,7 +55,7 @@ describe('which checks run', () => {
     for (const check of [...selectChecks(checks, [], true), ...checks.filter((candidate) => candidate.kinds.includes('pr'))]) {
       if (!check.requires) continue;
       assert.ok(known.some((pattern) => pattern.test(check.requires.command)), `${check.name} requires \`${check.requires.command}\`: add its install to INSTALLS`);
-      const [lane] = planLanes([check], false);
+      const [lane] = planLanes([check]);
       assert.ok(Object.keys(INSTALLS).some((install) => install !== 'root' && lane[install]), `${check.name} gets its install`);
     }
   });
@@ -67,7 +67,7 @@ describe('which checks run', () => {
   });
 
   test('a check a system cannot run yet is named with its reason, and still runs elsewhere', () => {
-    const lanes = planLanes(selectChecks(checks, [], true), true);
+    const lanes = planLanes(selectChecks(checks, [], true), { full: true });
     for (const [system, reasons] of Object.entries(NOT_YET)) {
       for (const [name, reason] of Object.entries(reasons)) {
         assert.ok(checks.some((check) => check.name === name) && reason, name);
@@ -77,8 +77,16 @@ describe('which checks run', () => {
     }
   });
 
+  test('a pull request on the tooling runs all of Jest on Linux and what its diff selects elsewhere', () => {
+    const lanes = planLanes(selectChecks(checks, ['scripts/docs-build.js'], false), { everySystem: true });
+    const jest = Object.fromEntries(lanes.map((lane) => [lane.name, /\bjest-\w+/.exec(lane.checks)?.[0]]));
+    assert.deepEqual([jest.tests, jest['tests (macos)'], jest['tests (windows)']], ['jest-full', 'jest-changed', 'jest-changed']);
+    // Those tests may be the configuration's own, which list every package.
+    assert.ok(lanes.filter(({ name }) => name.startsWith('tests')).every((lane) => lane.e2e && lane.meditation && lane.deno));
+  });
+
   test('the lanes without a browser run on the three systems for the tooling and the pipeline', () => {
-    const lanes = planLanes(selectChecks(checks, [], true), true).map(({ name }) => name);
+    const lanes = planLanes(selectChecks(checks, [], true), { full: true }).map(({ name }) => name);
     for (const lane of ['checks', 'tests', 'meditation']) {
       for (const name of [lane, `${lane} (macos)`, `${lane} (windows)`]) assert.ok(lanes.includes(name), name);
     }
