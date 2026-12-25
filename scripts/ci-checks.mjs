@@ -7,8 +7,8 @@
 //   node scripts/ci-checks.mjs plan [--full]            which checks this commit needs, by lane
 //   node scripts/ci-checks.mjs run [--full] <check>...  run them in this checkout
 //
-// A pull request runs the checks its diff touches, on the merge of its head
-// with master. master runs every shared release check (--full): it catches two
+// A pull request runs the checks its diff touches and the whole Jest suite, on
+// the merge of its head with master. master runs every shared release check (--full): it catches two
 // pull requests that pass alone and break together, while nobody waits for it.
 //
 // The team works on Linux, macOS and Windows, and none is the reference. The
@@ -34,12 +34,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  */
 export const LANES = {
   checks: { portable: true },
-  tests: {
-    portable: true,
-    // Together: scripts/verified-jest-filter.cjs leaves out of jest-changed the
-    // suites the others already ran in full, from their reports.
-    checks: ['verify-local-engine', 'site-publish-guard', 'test-collection', 'verify-config', 'jest-changed', 'jest-full', 'time-budgets'],
-  },
+  tests: { portable: true, checks: ['verify-local-engine', 'site-publish-guard', 'jest-full', 'time-budgets'] },
   meditation: { portable: true, checks: ['meditation', 'dependency-security-meditation'] },
   edge: { checks: ['edge-functions'] },
   site: { checks: ['site', 'dependency-security-site', 'dependency-security-documentation'] },
@@ -64,19 +59,21 @@ export const TOOLING = [
 /** What runs the checks: a change here is tried on all of them, as on master. */
 export const PIPELINE = ['.github/workflows/ci.yml', 'scripts/ci-checks.mjs'];
 
-/** What a check needs beyond its `requires`: Deno to run an entry, Meditation to list its tests. */
-const ALSO = { deno: ['reflection-launchers', 'verify-config'], meditation: ['test-collection'] };
+/** What a check needs beyond its `requires`: the Jest suite lists the tests of every package and runs a Deno entry. */
+const ALSO = { e2e: ['jest-full'], meditation: ['jest-full'], deno: ['jest-full', 'reflection-launchers'] };
 
 /** The installs of a lane, from what its checks require (`requires` in verify-local.config.mjs). */
 export const INSTALLS = {
   // Deno resolves its own packages: the Edge checks need nothing from npm.
   root: (check) => check.name !== 'edge-functions',
-  e2e: (check) => requires(check, 'tools/e2e/node_modules') || requires(check, 'pr-gate.mjs probe'),
+  e2e: (check) => requires(check, 'tools/e2e/node_modules') || requires(check, 'pr-gate.mjs probe') || ALSO.e2e.includes(check.name),
   meditation: (check) => requires(check, 'apps/meditation/node_modules') || requires(check, 'pr-gate.mjs probe') || ALSO.meditation.includes(check.name),
   documentation: (check) => requires(check, 'doc_web_interne/docs/node_modules'),
   site: (check) => requires(check, 'apps/site/node_modules'),
   chromium: (check) => requires(check, 'pr-gate.mjs probe'),
   deno: (check) => requires(check, 'deno --version') || ALSO.deno.includes(check.name),
+  // The published images docs:build downloads, unless a cache holds them.
+  media: (check) => check.name === 'site',
 };
 const requires = (check, text) => check.requires?.command.includes(text) ?? false;
 
@@ -87,11 +84,20 @@ export function laneOf(name) {
 
 const touches = (files, globs) => files.some((file) => matchesAny(file, globs));
 
-/** The checks of a run: those the changed files touch, or every shared release check. */
+/** Whether a check is only Jest suites of the root package, which jest-full runs anyway. */
+export const onlyJest = (check) => /^npm run test:(?:file|changed) -- [^&|;]*$/.test(check.command);
+
+/**
+ * The checks of a run: those the changed files touch, or every shared release
+ * check. Always with the whole Jest suite: it takes two minutes, and its tests
+ * read files no import leads to, so a selection from the diff lets some break.
+ */
 export function selectChecks(checks, files, full) {
-  // jest-full runs every suite jest-changed could pick.
-  if (full) return checks.filter((check) => check.kinds.includes('release') && !check.targets && check.name !== 'jest-changed');
-  return checks.filter((check) => check.kinds.includes('pr') && (!check.when || touches(files, check.when)));
+  return checks.filter((check) => {
+    if (check.name === 'jest-full') return true;
+    if (check.targets || onlyJest(check)) return false;
+    return full ? check.kinds.includes('release') : check.kinds.includes('pr') && (!check.when || touches(files, check.when));
+  });
 }
 
 /** The matrix of the workflow: one entry per lane with something to run, and per system it runs on. */
@@ -121,20 +127,25 @@ export function baseOf(git, mainBranch, env) {
   return git(['merge-base', `refs/remotes/origin/${mainBranch}`, 'HEAD']);
 }
 
+const plain = (output) => output.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '');
+
 /**
  * What a reader or an agent needs first of a failed check, without colours: the
  * lines from the first failure Jest (●) or node --test (✖ failing tests)
  * reports, else the last ones.
  */
 export function excerpt(output, lines = 60) {
-  const all = output.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '').trimEnd().split(/\r?\n/);
+  const all = plain(output).trimEnd().split(/\r?\n/);
   const first = all.findIndex((line) => /^\s*● .*› |^\s*● Test suite failed|^✖ failing tests/.test(line));
   return (first < 0 ? all.slice(-lines) : all.slice(first, first + lines)).join('\n');
 }
 
 const seconds = (ms) => `${Math.round(ms / 1000)} s`;
 
-export function reproduce(name, full = false) {
+/** The shortest command that replays a failure: only the suites that failed, for the whole Jest suite. */
+export function reproduce({ name, output }, full = false) {
+  const suites = name === 'jest-full' ? [...new Set([...plain(output).matchAll(/^FAIL (?:\w+ )?(\S+\.test\.\w+)/gm)].map(([, file]) => file))] : [];
+  if (suites.length) return `npm run test:file -- ${suites.join(' ')}`;
   return `node scripts/ci-checks.mjs run ${full ? '--full ' : ''}${name}`;
 }
 
@@ -144,7 +155,7 @@ export function summary(results, full = false) {
   const failures = results.filter(({ status }) => status !== 0).map(({ name, output }) => {
     const text = excerpt(output);
     const fence = '`'.repeat(Math.max(3, ...[...text.matchAll(/`+/g)].map(([run]) => run.length + 1)));
-    return `### ${name}\n\nReplay: \`${reproduce(name, full)}\`\n\n${fence}text\n${text}\n${fence}`;
+    return `### ${name}\n\nReplay: \`${reproduce({ name, output }, full)}\`\n\n${fence}text\n${text}\n${fence}`;
   });
   return ['| Check | Result | Time |', '| --- | --- | --- |', ...rows, '', ...failures].join('\n');
 }
@@ -229,11 +240,12 @@ async function run(names, full, { root, env, write }) {
     write('No POSIX shell: on Windows, install Git for Windows.\n');
     return 1;
   }
-  // The name scripts/verified-jest-filter.cjs expects beside the checkout.
+  // The name scripts/verified-jest-filter.cjs expects, for a replay of jest-changed.
   const tmp = `${root}.tmp`;
   const shared = {
     ...env, TMPDIR: tmp, TMP: tmp, TEMP: tmp,
-    VERIFY_LOCAL_KIND: full ? 'release' : 'pr', VERIFY_LOCAL_ROOT: root, VERIFY_LOCAL_RUN_ID: randomBytes(8).toString('hex'),
+    VERIFY_LOCAL_KIND: full ? 'release' : 'pr', VERIFY_LOCAL_ROOT: root,
+    VERIFY_LOCAL_COMMON_DIR: git(['rev-parse', '--path-format=absolute', '--git-common-dir']), VERIFY_LOCAL_RUN_ID: randomBytes(8).toString('hex'),
     VERIFY_LOCAL_SHA: git(['rev-parse', 'HEAD']), VERIFY_LOCAL_TREE: git(['rev-parse', 'HEAD^{tree}']), VERIFY_LOCAL_MERGE_BASE: base,
   };
   // Nothing inherited may narrow what a check runs.
@@ -249,7 +261,7 @@ async function run(names, full, { root, env, write }) {
   };
   const report = (result) => {
     write(`::endgroup::\n${result.status === 0 ? 'passed' : `FAILED (${result.status})`} ${result.name} in ${seconds(result.ms)}\n`);
-    if (result.status !== 0) write(`${annotation('error', result.name, `${excerpt(result.output, 15)}\nReplay: ${reproduce(result.name, full)}`)}\n`);
+    if (result.status !== 0) write(`${annotation('error', result.name, `${excerpt(result.output, 15)}\nReplay: ${reproduce(result, full)}`)}\n`);
     return result;
   };
   rmSync(tmp, { recursive: true, force: true });

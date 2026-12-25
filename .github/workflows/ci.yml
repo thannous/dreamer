@@ -80,7 +80,7 @@ jobs:
           deno-version: 2.9.8
 
       # Side by side: the root install is the long one, the others fit in it. No
-      # cache: a full install takes about 40 s, and restoring one would cost as much.
+      # cache: it takes about 40 s, and restoring one would cost as much.
       - name: Install
         run: |
           installs=()
@@ -94,8 +94,25 @@ jobs:
       - if: matrix.lane.chromium
         run: npm run test:testerarmy:browsers
 
+      # The published images of the site, 1.1 GB that take three minutes to download.
+      # docs:build uses one only when its sha256 is the manifest's.
+      - if: matrix.lane.media
+        id: media
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/verify-cache/site-media
+          key: site-media-${{ hashFiles('docs-src/config/site-media.json') }}
+          restore-keys: site-media-
+
       - name: Checks
         run: node scripts/ci-checks.mjs run ${{ needs.plan.outputs.mode }} ${{ matrix.lane.checks }}
+
+      # From master, for every pull request; a run in full of one keeps its own.
+      - if: matrix.lane.media && needs.plan.outputs.mode && steps.media.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/verify-cache/site-media
+          key: ${{ steps.media.outputs.cache-primary-key }}
 
       # What a failed journey saw.
       - if: failure() && matrix.lane.chromium

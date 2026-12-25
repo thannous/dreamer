@@ -14,8 +14,8 @@ déclenchent. Deux lanceurs la lisent :
 1. Pousser la branche et ouvrir la PR. Le hook refuse en quelques secondes les
    secrets, les fichiers interdits ou trop lourds et un push direct sur `master`.
    Il ne lance aucun test et n'attend aucune preuve locale.
-2. GitHub Actions vérifie la fusion de la branche avec `master`, avec les seuls
-   contrôles que le diff touche. Un nouveau push annule le run précédent.
+2. GitHub Actions vérifie la fusion de la branche avec `master` : les contrôles que
+   le diff touche, et toute la suite Jest. Un nouveau push annule le run précédent.
 3. En cas d'échec, tout est dans un seul run. Le résumé donne la fin de chaque
    sortie et la commande qui la reproduit, sur n'importe quel système :
 
@@ -50,8 +50,10 @@ Une exception demeure : le runtime Supabase natif du parcours backend de
   fois pour toutes les PR. Un contrôle court rejoint un runner existant (`LANES`).
 - Un contrôle déclare ses chemins (`when`). Sans eux, il tourne sur toutes les PR.
 - Un test instable se corrige ou se retire. Il ne se relance pas jusqu'au vert.
-- Pas de cache d'installation : `npm ci` prend environ 40 s sous Linux. Mesurer
-  avant d'en ajouter un.
+- La suite Jest tourne en entier (deux minutes). Des tests lisent des fichiers
+  qu'aucun import ne relie : les choisir d'après le diff en laissait casser.
+- Mesurer avant d'ajouter un cache. `npm ci` prend 40 s et n'en a pas besoin ; les
+  images publiées du site (1,1 Go) en ont un, que `master` enregistre.
 
 ## Avant une publication autorisée
 

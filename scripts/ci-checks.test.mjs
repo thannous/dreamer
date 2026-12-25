@@ -7,7 +7,7 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { INSTALLS, LANES, NOT_YET, PIPELINE, RUNNERS, TOOLING, annotation, laneOf, main, planLanes, excerpt, pool, selectChecks, summary } from './ci-checks.mjs';
+import { annotation, excerpt, INSTALLS, laneOf, LANES, main, NOT_YET, onlyJest, PIPELINE, planLanes, pool, reproduce, RUNNERS, selectChecks, summary, TOOLING } from './ci-checks.mjs';
 import { matchesAny, normaliseConfig } from './verify-local.mjs';
 import { makeRepository } from './test-support/verify-fixture.mjs';
 
@@ -26,9 +26,17 @@ describe('which checks run', () => {
     assert.equal(laneOf('a check added tomorrow'), 'checks');
   });
 
+  test('the whole Jest suite replaces the checks that only pick from it, and no other', () => {
+    // It must stay unfiltered: the others count on it.
+    assert.equal(checks.find((check) => check.name === 'jest-full').command, 'npm run test:fast');
+    assert.equal(JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts['test:fast'], 'jest --silent');
+    assert.deepEqual(names(checks.filter(onlyJest)).sort(), ['eas-workflow-contracts', 'installed-package-contracts', 'jest-changed', 'test-collection', 'verify-config']);
+    for (const full of [true, false]) assert.ok(names(selectChecks(checks, ['doc_web_interne/x.md'], full)).includes('jest-full'));
+  });
+
   test('a document runs only the checks that always run, on one system', () => {
     const selected = selectChecks(checks, ['doc_web_interne/docs/test-login.md'], false);
-    assert.deepEqual(names(selected).sort(), ['boundaries', 'migration-grants', 'node-runtime', 'repository-hygiene', 'source-contracts', 'test-collection']);
+    assert.deepEqual(names(selected).sort(), ['boundaries', 'jest-full', 'migration-grants', 'node-runtime', 'repository-hygiene', 'source-contracts']);
     assert.deepEqual(planLanes(selected, false).map(({ name, runner }) => [name, runner]), [['checks', RUNNERS.linux], ['tests', RUNNERS.linux]]);
   });
 
@@ -52,7 +60,7 @@ describe('which checks run', () => {
     }
   });
 
-  test('master runs every shared release check, the whole test suite once, and nothing a publication target owns', () => {
+  test('master runs every shared release check, and nothing a publication target owns', () => {
     const selected = names(selectChecks(checks, [], true));
     for (const name of ['jest-full', 'meditation', 'edge-functions', 'site', 'smoke-journeys', 'testerarmy-tooling']) assert.ok(selected.includes(name), name);
     for (const name of ['jest-changed', 'web-build', 'e2e-backend', 'testerarmy-site']) assert.ok(!selected.includes(name), name);
@@ -151,6 +159,12 @@ describe('a run', () => {
       return ms;
     });
     assert.deepEqual({ results, most }, { results: [30, 5, 20, 1], most: 2 });
+  });
+
+  test('a Jest failure is replayed by its own suites', () => {
+    const output = '\u001b[1mFAIL\u001b[0m node scripts/a.test.js (5 s)\nPASS expo b.test.ts\nFAIL apps/dreamer/c.test.tsx\nFAIL node scripts/a.test.js\n';
+    assert.equal(reproduce({ name: 'jest-full', output }, true), 'npm run test:file -- scripts/a.test.js apps/dreamer/c.test.tsx');
+    assert.equal(reproduce({ name: 'site', output }, true), 'node scripts/ci-checks.mjs run --full site');
   });
 
   test('a report shows the failure itself, or the end of the output, readable whatever it holds', () => {
