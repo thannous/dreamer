@@ -210,8 +210,7 @@ elle ne voit ni une bande de fond floue ni un petit sujet abîmé : c'est l'œil
 
 - Au réglage le plus fort et regard tout au bord, le fond découvert derrière une tête proche est une
   brume sans détail (spectateurs du feu d'artifice), et les mèches fines suivent le fond. Des calques
-  peints lèvent cette limite : voir le
-  [handoff Codex](../../../doc_web_interne/docs/symboles-relief-handoff-codex.md).
+  peints lèveraient cette limite.
 - La fluidité n'a pas été mesurée sur un vrai téléphone. Le banc
   affiche la cadence mesurée sur l'appareil ; sur les fiches, le garde de cadence coupe le rendu
   Cinéma puis le relief quand l'appareil ne suit pas.

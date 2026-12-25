@@ -96,9 +96,8 @@ Le 11 août, les 35 copies Drive ont été renommées après inspection visuelle
 selon `DAY|SUNSET|AFTERGLOW|NIGHT_<THEME>_<DESCRIPTION>_<SEQUENCE>.mp4`.
 Le contrôle du dossier confirme 35 noms uniques et aucun nom générique
 `magnific_<identifiant>.mp4` restant. Le
-[manifeste de correspondance](./MAGNIFIC-PIKASO-RECONCILIATION-2026-08-11.md)
-et sa [copie Drive](https://drive.google.com/file/d/1tJIBeY6e5_FFXiQ7EkV5MF1cgpXayw1R/view?usp=drivesdk)
-documentent les anciens noms, les nouveaux noms et les familles visuellement
+[manifeste de correspondance](https://drive.google.com/file/d/1tJIBeY6e5_FFXiQ7EkV5MF1cgpXayw1R/view?usp=drivesdk)
+documente les anciens noms, les nouveaux noms et les familles visuellement
 proches. Les sources locales n'ont pas été renommées afin de conserver une
 sauvegarde traçable.
 
