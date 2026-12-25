@@ -19,9 +19,12 @@ describe('Noctalia WidgetKit extension', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-widget-'));
     try {
       // Use the single-target iOS project shipped with the pinned Expo version.
-      const template = path.join(path.dirname(require.resolve('expo/package.json')), 'template.tgz');
+      // A relative archive name: GNU tar reads the C: of a Windows path as a remote host.
+      const expo = path.dirname(require.resolve('expo/package.json'));
       const pbx = path.join(root, 'project.pbxproj');
-      fs.writeFileSync(pbx, execFileSync('tar', ['-xOf', template, 'package/ios/HelloWorld.xcodeproj/project.pbxproj']));
+      fs.writeFileSync(pbx, execFileSync(
+        'tar', ['-xOf', 'template.tgz', 'package/ios/HelloWorld.xcodeproj/project.pbxproj'], { cwd: expo },
+      ));
       const config = withSwiftWidgets({
         ios: { bundleIdentifier: id, buildNumber: '41' }, version: '4.3.0', scheme,
       });
