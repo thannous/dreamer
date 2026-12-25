@@ -6,11 +6,11 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 
-import { cleanGitEnv, prePush, readBlobs, readBlobSizes, runLogName, verify } from './verify-local.mjs';
+import { cleanGitEnv, prePush, readBlobs, readBlobSizes, verify } from './verify-local.mjs';
 
 import { ENGINE, scratch, makeRepository } from './test-support/verify-fixture.mjs';
 
@@ -85,94 +85,26 @@ describe('pre-push hook', () => {
     assert.equal(readBlobSizes('.', cleanGitEnv(), ['b'.repeat(40)], () => ({ status: 0, stdout: `${'b'.repeat(40)} missing\n` })), null);
   });
 
-  test('a feature push requires a passed proof and no open check', async () => {
+  test('a branch goes out without a local proof: GitHub Actions checks the pull request', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);
     const sha = repo.commit('feature', { 'src/b.js': '1\n' });
-    const line = `refs/heads/feature ${sha} refs/heads/feature ${ZERO}\n`;
-    const before = await hookRun(repo, line);
-    assert.equal(before.status, 1, before.output);
-    assert.match(before.output, /no proof yet; run npm run verify:pr before pushing\./);
-    await verify('pr', [], repo.options);
-    const afterProof = await hookRun(repo, line);
-    assert.equal(afterProof.status, 0, afterProof.output);
-    assert.match(afterProof.output, /pr proof passed/);
-    assert.doesNotMatch(afterProof.output, /open/);
-    // A check of the same commit that is open shows on the hook line.
-    assert.equal((await verify('release', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '1', FAIL_BUILD: '1' } })).status, 1);
-    const afterFailure = await hookRun(repo, line);
-    assert.equal(afterFailure.status, 1, afterFailure.output);
-    assert.match(afterFailure.output, /pr proof passed .*; open on this commit: build \(release failed at /);
-  });
-
-  test('a multi-ref push checks each new tip even when another ref passed', async () => {
-    const repo = makeRepository();
-    const first = repo.commit('first', { 'src/b.js': '1\n' });
-    const second = repo.commit('second', { 'src/c.js': '1\n' });
-    const refs = `HEAD ${second} refs/heads/feature ${ZERO}\nHEAD~ ${first} refs/heads/draft ${ZERO}\n`;
-    assert.equal((await verify('pr', [], repo.options)).status, 0);
-    const blocked = await hookRun(repo, refs);
-    assert.equal(blocked.status, 1, blocked.output);
-    assert.match(blocked.output, /goes to draft without a proof/);
-    assert.equal((await verify('pr', ['--rev', first], repo.options)).status, 0);
-    const passed = await hookRun(repo, refs);
-    assert.equal(passed.status, 0, passed.output);
-  });
-
-  test('an incomplete proof blocks a draft until a full check passes', async () => {
-    const repo = makeRepository();
-    const sha = repo.commit('database', { 'db/change.sql': 'select 1;\n' });
-    const refs = `HEAD ${sha} refs/heads/draft ${ZERO}\n`;
-    assert.equal((await verify('pr', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '' } })).status, 2);
-    const blocked = await hookRun(repo, refs);
-    assert.equal(blocked.status, 1, blocked.output);
-    assert.match(blocked.output, /proof that is incomplete/);
-    assert.equal((await verify('pr', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '1' } })).status, 0);
-    assert.equal((await hookRun(repo, refs)).status, 0);
-  });
-
-  test('an amended commit with the same tree needs its own run and intact evidence', async () => {
-    const repo = makeRepository();
-    const first = repo.commit('first', { 'src/b.js': '1\n' });
-    assert.equal((await verify('pr', [], repo.options)).status, 0);
-    repo.git(['commit', '--amend', '--quiet', '-m', 'amended']);
-    const sha = repo.git(['rev-parse', 'HEAD']);
-    const refs = `HEAD ${sha} refs/heads/feature ${ZERO}\n`;
-    const blocked = await hookRun(repo, refs);
-    assert.equal(blocked.status, 1, blocked.output);
-    assert.equal((await verify('pr', [], repo.options)).status, 0);
-    assert.equal((await hookRun(repo, refs)).status, 0);
-    // Both tips were verified. The second verification must not evict the first.
-    const both = await hookRun(repo, refs + `other ${first} refs/heads/other ${ZERO}\n`);
-    assert.equal(both.status, 0, both.output);
-    rmSync(path.join(repo.work, '.git', 'verify-proofs', runLogName(sha)));
-    assert.equal((await hookRun(repo, refs)).status, 1);
-  });
-
-  test('a push to the main branch needs a passed proof and no open check', async () => {
-    const repo = makeRepository();
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    const sha = repo.commit('feature', { 'src/b.js': '1\n' });
-    const toMain = `refs/heads/feature ${sha} refs/heads/main ${ZERO}\n`;
-
-    const unproven = await hookRun(repo, toMain);
-    assert.equal(unproven.status, 1, unproven.output);
-    assert.match(unproven.output, /goes to main without a proof; run npm run verify:pr on it first/);
-
+    const pushed = await hookRun(repo, `refs/heads/feature ${sha} refs/heads/feature ${ZERO}\n`);
+    assert.equal(pushed.status, 0, pushed.output);
+    assert.match(pushed.output, /fast checks passed/);
+    // A failed optional run does not hold it back either.
     assert.equal((await verify('pr', [], { ...repo.options, env: { ...repo.env, FAIL_TEST: '1' } })).status, 1);
-    const failed = await hookRun(repo, toMain);
-    assert.equal(failed.status, 1, failed.output);
-    assert.match(failed.output, /goes to main with(out a proof| a proof that is failed| a check still open)/);
+    assert.equal((await hookRun(repo, `refs/heads/feature ${sha} refs/heads/feature ${ZERO}\n`)).status, 0);
+  });
 
+  test('a push straight to the main branch is refused, even after a passed run or beside another ref', async () => {
+    const repo = makeRepository();
+    repo.git(['checkout', '--quiet', '-b', 'feature']);
+    const sha = repo.commit('feature', { 'src/b.js': '1\n' });
     assert.equal((await verify('pr', [], repo.options)).status, 0);
-    const proven = await hookRun(repo, toMain);
-    assert.equal(proven.status, 0, proven.output);
-
-    // A later run that fails on this commit reopens it.
-    assert.equal((await verify('release', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '1', FAIL_BUILD: '1' } })).status, 1);
-    const reopened = await hookRun(repo, toMain);
-    assert.equal(reopened.status, 1, reopened.output);
-    assert.match(reopened.output, /goes to main with/);
+    const refused = await hookRun(repo, `refs/heads/feature ${sha} refs/heads/feature ${ZERO}\nrefs/heads/feature ${sha} refs/heads/main ${ZERO}\n`);
+    assert.equal(refused.status, 1, refused.output);
+    assert.match(refused.output, /goes straight to main: push a branch and open a pull request/);
   });
 
   test('the secret scan fails closed when git cannot read the blobs', () => {
@@ -211,7 +143,6 @@ describe('pre-push hook', () => {
     const timedPush = async (branch) => {
       repo.git(['checkout', '--quiet', '-b', branch, 'main']);
       repo.commit(branch, { [`src/${branch}.js`]: '1\n' });
-      assert.equal((await verify('pr', [], repo.options)).status, 0);
       const started = Date.now();
       const result = spawnSync('git', ['push', '--quiet', 'origin', branch], { cwd: repo.work, env: repo.env, encoding: 'utf8' });
       return { result, elapsed: Date.now() - started };

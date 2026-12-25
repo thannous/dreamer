@@ -2,11 +2,14 @@
 // Local verification engine of the common delivery rule (regle-commune-livraison v4).
 // Each repository pins its own copy in verify-local.config.mjs (ENGINE_SHA256).
 //
-//   node scripts/verify-local.mjs pr       [--rev <rev>] [--base <rev>] [--force] [--keep] [--external <check>=<evidence>] [--plan [--json]] [--post-status]
+//   node scripts/verify-local.mjs pr       [--rev <rev>] [--force] [--keep] [--external <check>=<evidence>] [--plan [--json]]
 //   node scripts/verify-local.mjs release  [--rev <rev>] [--target <name>]... [--force] [--keep] [--external ...] [--plan [--json]]
 //   node scripts/verify-local.mjs status   [--rev <rev>] [--json]
-//   node scripts/verify-local.mjs proof-block [--rev <rev>]
 //   node scripts/verify-local.mjs hook <remote> [<url>]       (pre-push hook; refs on stdin)
+//
+// GitHub Actions decides whether a pull request can merge, with the same list of
+// checks (scripts/ci-checks.mjs). `pr` is an optional earlier answer; `release`
+// is the proof a publication needs.
 //
 // pr / release check the commit <rev> (default HEAD) in an isolated git
 // worktree, so work in progress is never checked nor disturbed. The proof is
@@ -25,22 +28,6 @@
 // function of the two trees alone. A check that reads anything of a commit
 // beyond its tree (message, author, date, SHA) is perCommit instead.
 //
-// pr --base <rev> (a stacked PR verified ahead of time against its parent)
-// takes its scope from the merge base of <rev> and the commit instead of
-// origin/<main>. Such a run is never the commit's proof: it writes
-// <tree>.pr-stacked.<sha>.json beside the proofs (never <tree>.json, nor an
-// attempt file), which status, proof-block, the hook, --post-status and the
-// deploy guard never read. Its passes only feed the pool of passed
-// fingerprints (its failures still open a check on the commit, its passes
-// never close one): once the parent is merged and origin/<main> has the parent's
-// tree, the default run of the commit (or of its rebase, same tree) finds
-// every fingerprint passed, reuses them, and writes the proof. If the base
-// tree differs, the perBase fingerprints differ and those checks run.
-// --base cannot be combined with --external or --post-status, and needs a
-// merge base and `stackedBase: true` in the config: the repository's promise
-// that each perBase check diffs from VERIFY_LOCAL_MERGE_BASE (below), not from
-// origin/<main>. Without it, a check would do other work than its fingerprint says.
-//
 // deps.mode 'link' links the main checkout's node_modules when the lockfile
 // is the same (workspace links point at the copy); a check with install: true
 // (a bundler that refuses links) gets a real deps.install first.
@@ -54,7 +41,7 @@
 // TMPDIR in a directory of their own removed with the copy, and without the
 // GIT_* variables of a hook nor the variables that narrow what a check runs
 // (SCOPE_ENV, plus the config's stripEnv). In a PR, a `when` check runs only
-// if its paths changed since origin/<main>, or the --base (a docs-only PR skips
+// if its paths changed since origin/<main> (a docs-only PR skips
 // typecheck in a fresh clone). A release runs every shared check, including ones with `when`: on the main
 // commit nothing changed since origin/<main>, and a release proves the
 // delivered commit. App-only siteWhen exceptions keep the PR scope. In `when`, `inputs`
@@ -90,19 +77,8 @@
 // step. Each keeps its own receipt, reuse, environment and failure result.
 // Non-parallel checks are barriers; dependency installs cannot opt in.
 //
-// --post-status (pr only, opt-in) then posts the result as a GitHub commit
-// status (context verify-local/pr, success or failure, a short description)
-// with `gh api` on github.com, for the verified commit only. The checkout must
-// be clean and at that commit when the run starts (else usage error, nothing
-// runs), still be so when it ends, and github.com must already know the commit
-// (push it first; a rerun reuses the passed checks), else nothing is posted.
-// Success needs exit 0 and a passed proof; a thrown error posts nothing.
-// Only the owner/repo of the origin remote and the SHA are sent; never a host,
-// path or user.
-//
 // Exit codes: 0 passed, 1 failed, 2 incomplete (a required specialised check
-// could not run here; see --external), 3 passed but --post-status posted
-// nothing, 64 usage or configuration error.
+// could not run here; see --external), 64 usage or configuration error.
 
 import { execFile, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -281,8 +257,6 @@ export function normaliseConfig(raw) {
     // Repository variables that narrow what a check runs, stripped like SCOPE_ENV.
     stripEnv: raw.stripEnv ?? [],
     externalSources,
-    // Every perBase check takes its diff from VERIFY_LOCAL_MERGE_BASE: pr --base is allowed.
-    stackedBase: raw.stackedBase === true,
     checks,
     hook: {
       forbidden: raw.hook?.forbidden ?? DEFAULT_FORBIDDEN,
@@ -387,14 +361,6 @@ export function attemptName(tree, kind, sha) {
   return `${tree}.${kind}-attempt.${sha}.json`;
 }
 
-/**
- * The file of a pr --base run of <sha>: never the tree's proof nor an attempt
- * (readProofFor reads neither), only a source of passed fingerprints to reuse.
- */
-export function stackedName(tree, sha) {
-  return `${tree}.pr-stacked.${sha}.json`;
-}
-
 /** The run log of commit <sha>: one JSON line per verify run, appended. */
 export function runLogName(sha) {
   return `${sha}.runs.jsonl`;
@@ -484,9 +450,7 @@ function realResult(check) {
  * The open checks of a commit: those whose latest real result in its run
  * log did not pass (failed, killed or unavailable), each with that run. A
  * reused pass, a skip or an out-of-scope check never closes one; only a run
- * that really reruns it and passes. A pass of a pr --base run (`stacked`)
- * never closes one either: its diff may leave out what failed, so only a
- * default run's pass does; its failures still open one. An unreadable line may have held a
+ * that really reruns it and passes. An unreadable line may have held a
  * failure of any check, so it opens every known check (each entry lists the
  * config's checks in `known`; <known> adds the caller's), each until its own
  * real pass. With no known check at all, it stays open as `run-log`.
@@ -506,10 +470,9 @@ export function openChecks(log, known = [], engine = ENGINE_FILE_SHA256) {
       continue;
     }
     for (const check of entry.checks) {
-      // Only a pass logged by <engine> (the pinned one) by a default run
-      // closes a check; a result of any engine or run that did not pass
-      // still opens it.
-      if (!realResult(check) || (check.result === 'passed' && (entry.engine !== engine || entry.stacked))) continue;
+      // Only a pass logged by <engine> (the pinned one) closes a check; a
+      // result of any engine that did not pass still opens it.
+      if (!realResult(check) || (check.result === 'passed' && entry.engine !== engine)) continue;
       last.set(check.name, { check: check.name, result: check.result, kind: entry.kind, finishedAt: entry.finishedAt });
     }
   }
@@ -828,13 +791,7 @@ function listTreeFiles(git, sha) {
 
 // ---------------------------------------------------------------- base and scope
 
-function resolveBase(git, config, rev = null) {
-  if (rev !== null) {
-    // pr --base: a stacked run, never the commit's proof.
-    const sha = git(['rev-parse', '--verify', '--quiet', `${rev}^{commit}`], { allowFailure: true });
-    if (!sha) throw new UsageError(`--base ${rev}: no such commit.`);
-    return { ref: rev, sha, stacked: true };
-  }
+function resolveBase(git, config) {
   const ref = `origin/${config.mainBranch}`;
   const sha = git(['rev-parse', '--verify', '--quiet', `refs/remotes/${ref}^{commit}`], { allowFailure: true });
   return sha ? { ref, sha } : { ref, sha: null };
@@ -1817,7 +1774,7 @@ function removeWorktree(git, dir) {
 // ---------------------------------------------------------------- verify
 
 function parseArgs(argv) {
-  const options = { rev: 'HEAD', base: null, targets: [], external: {}, force: false, keep: false, json: false, plan: false, postStatus: false, rest: [] };
+  const options = { rev: 'HEAD', targets: [], external: {}, force: false, keep: false, json: false, plan: false, rest: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = () => {
@@ -1826,7 +1783,6 @@ function parseArgs(argv) {
       return argv[i];
     };
     if (arg === '--rev') options.rev = value();
-    else if (arg === '--base') options.base = value();
     else if (arg === '--target') options.targets.push(value());
     else if (arg === '--external') {
       const raw = value();
@@ -1837,7 +1793,6 @@ function parseArgs(argv) {
     else if (arg === '--keep') options.keep = true;
     else if (arg === '--json') options.json = true;
     else if (arg === '--plan') options.plan = true;
-    else if (arg === '--post-status') options.postStatus = true;
     else if (arg === '--') continue;
     else options.rest.push(arg);
   }
@@ -2077,125 +2032,8 @@ export async function loadExternalSources({ cwd = process.cwd(), env = cleanGitE
   return (await loadConfig(git, 'HEAD')).externalSources;
 }
 
-// ---------------------------------------------------------------- commit status
-
-export const STATUS_CONTEXT_PREFIX = 'verify-local/';
-// GitHub keeps at most 140 characters of a status description.
-export const STATUS_DESCRIPTION_MAX = 140;
-/** Exit code of a passed run whose --post-status posted nothing. */
-export const STATUS_NOT_POSTED = 3;
-
-/** owner/repo of a GitHub remote URL, or null. The URL itself is never logged. */
-export function githubSlug(url) {
-  const match = /^(?:https:\/\/(?:[^@/\s]+@)?github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/.exec(url ?? '');
-  return match ? `${match[1]}/${match[2]}` : null;
-}
-
-/** The commit status of a verify result: success only for exit status 0. */
-export function commitStatusFor(kind, { status, proof, run }, sha) {
-  // This invocation's own record, never a kept earlier proof (a rerun that
-  // reuses every check keeps the old proof, whose counts are not this run's).
-  const current = run ?? proof;
-  // Success only for exit 0 with a passed run: anything else is a failure.
-  if (status === 0 && current?.result !== 'passed') status = 1;
-  const checks = Array.isArray(current?.checks) ? current.checks : [];
-  const names = (result) => checks.filter((check) => check.result === result).map((check) => check.name);
-  const head = `verify:${kind} ${status === 0 ? 'passed' : status === 2 ? 'incomplete' : 'failed'} on ${sha.slice(0, 12)}`;
-  let detail;
-  if (status === 0) {
-    // The same counts as the run's own summary line.
-    const ran = checks.filter((check) => check.durationMs !== undefined).length;
-    const reused = checks.filter((check) => check.reused).length;
-    detail = `${ran} ran, ${reused} reused, ${names('skipped').length} out of scope`;
-  } else if (status === 2) {
-    detail = `could not run here: ${names('unavailable').join(', ') || 'see the local run'}`;
-  } else {
-    detail = names('failed').join(', ') || (current ? 'see the local run' : 'no proof written');
-  }
-  const description = `${head}: ${detail}`;
-  return {
-    state: status === 0 ? 'success' : 'failure',
-    context: `${STATUS_CONTEXT_PREFIX}${kind}`,
-    description: description.length > STATUS_DESCRIPTION_MAX ? `${description.slice(0, STATUS_DESCRIPTION_MAX - 3)}...` : description,
-  };
-}
-
-/** Where the checkout stands: its HEAD commit and how many paths differ. */
-function checkoutState(git) {
-  const head = git(['rev-parse', '--verify', '--quiet', 'HEAD^{commit}'], { allowFailure: true }) ?? null;
-  const changes = git(['status', '--porcelain=v1', '--untracked-files=all'], { allowFailure: true });
-  return { head, dirty: changes === null ? null : changes ? changes.split('\n').length : 0 };
-}
-
-/** Why the status of <sha> cannot be posted from this checkout, or null. */
-export function statusRefusal(state, sha) {
-  if (state.head !== sha) return `the checkout is at ${state.head ? state.head.slice(0, 12) : 'no commit'}, not at the verified ${sha.slice(0, 12)}`;
-  if (state.dirty === null) return 'git status failed, so the checkout cannot be shown clean';
-  if (state.dirty) return `the checkout has changes (${state.dirty} path${state.dirty === 1 ? '' : 's'})`;
-  return null;
-}
-
-const ghFailure = (result) => {
-  if (result.error) return `gh could not start (${result.error.code ?? 'error'})`;
-  const http = /HTTP (\d{3})/.exec(`${result.stderr ?? ''}`);
-  return `gh api exited ${result.status}${http ? ` (HTTP ${http[1]})` : ''}`;
-};
-
-/**
- * Posts <commitStatus> for <sha> with `gh api` on github.com, once github.com
- * knows the commit. Returns { posted, reason }. gh's own output (it names the
- * account) is never printed. The host is explicit, whatever GH_HOST says.
- */
-export function postCommitStatus({ slug, sha, commitStatus, cwd, env, execute = spawnSync }) {
-  const options = { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
-  const known = execute('gh', ['api', '--hostname', 'github.com', `repos/${slug}/commits/${sha}`, '--silent'], options);
-  if (known.error || known.status !== 0) {
-    return { posted: false, reason: `github.com does not know the commit yet (${ghFailure(known)}); push it, then run again (passed checks are reused)` };
-  }
-  const result = execute('gh', [
-    'api', '--hostname', 'github.com', '-X', 'POST', `repos/${slug}/statuses/${sha}`,
-    '-f', `state=${commitStatus.state}`,
-    '-f', `context=${commitStatus.context}`,
-    '-f', `description=${commitStatus.description}`,
-    '--silent',
-  ], options);
-  if (result.error || result.status !== 0) return { posted: false, reason: ghFailure(result) };
-  return { posted: true, reason: null };
-}
-
-/**
- * pr / release. With --post-status, the run of the checkout's clean HEAD is
- * followed by its GitHub commit status (see the header).
- */
-export async function verify(kind, argv = [], options = {}) {
-  const parsed = parseArgs(argv);
-  if (!parsed.postStatus) return runVerify(kind, argv, options);
-  if (kind !== 'pr') throw new UsageError('--post-status applies to pr only.');
-  if (parsed.plan) throw new UsageError('--plan posts no status.');
-  if (parsed.base !== null) throw new UsageError('--post-status: a --base run is never the commit\'s proof, so it posts no status.');
-  // postStatusExecute: test seam only (the JS API, never the CLI or the environment).
-  const { cwd = process.cwd(), env = cleanGitEnv(), log = (line) => console.log(line), postStatusExecute = spawnSync } = options;
-  const { root, git } = resolveRepository(cwd, env);
-  const sha = git(['rev-parse', '--verify', `${parsed.rev}^{commit}`]);
-  const slug = githubSlug(git(['config', '--get', 'remote.origin.url'], { allowFailure: true }));
-  if (!slug) throw new UsageError('--post-status needs a github.com origin remote.');
-  const before = statusRefusal(checkoutState(git), sha);
-  if (before) throw new UsageError(`--post-status: ${before}; commit or stash first, nothing runs.`);
-  const result = await runVerify(kind, argv, options);
-  const after = statusRefusal(checkoutState(git), sha);
-  const notPosted = (reason) => {
-    log(`${PREFIX} --post-status: no commit status posted for ${sha.slice(0, 12)}: ${reason}.`);
-    return { ...result, status: result.status === 0 ? STATUS_NOT_POSTED : result.status, commitStatus: null };
-  };
-  if (after) return notPosted(`${after} at the end of the run`);
-  const commitStatus = commitStatusFor(kind, result, sha);
-  const outcome = postCommitStatus({ slug, sha, commitStatus, cwd: root, env, execute: postStatusExecute });
-  if (!outcome.posted) return notPosted(outcome.reason);
-  log(`${PREFIX} --post-status: ${commitStatus.context} ${commitStatus.state} posted on ${slug}@${sha.slice(0, 12)}.`);
-  return { ...result, commitStatus };
-}
-
-async function runVerify(kind, argv = [], {
+/** pr / release: see the header. */
+export async function verify(kind, argv = [], {
   cwd = process.cwd(),
   env = cleanGitEnv(),
   log = (line) => console.log(line),
@@ -2207,10 +2045,11 @@ async function runVerify(kind, argv = [], {
   shellProbeFn = probeShell,
 } = {}) {
   const options = parseArgs(argv);
+  // The npm script verify:pr:status still passes it: package.json scripts are in
+  // the Expo fingerprint, so removing it would cut existing builds off updates.
+  if (options.rest[0] === '--post-status') throw new UsageError('--post-status is gone: GitHub Actions reports the checks of a pull request.');
   if (options.rest.length) throw new UsageError(`unknown argument ${options.rest[0]}.`);
   if (options.plan && options.keep) throw new UsageError('--plan makes no isolated copy to keep.');
-  if (options.base !== null && kind !== 'pr') throw new UsageError('--base applies to pr only.');
-  if (options.base !== null && Object.keys(options.external).length) throw new UsageError('--external names the verified commit\'s proof; a --base run writes none.');
   // --plan --json prints the plan alone.
   const report = log;
   if (options.plan && options.json) log = () => {};
@@ -2253,13 +2092,10 @@ async function runVerify(kind, argv = [], {
   }
   const shellRecord = { path: shell, probe: shellProbe.detail };
   const startedAt = now().toISOString();
-  if (options.base !== null && !config.stackedBase) {
-    throw new UsageError(`--base needs stackedBase: true in ${CONFIG_FILE}, once every perBase check takes its diff from VERIFY_LOCAL_MERGE_BASE.`);
-  }
   // The actual package manager answers while Git reads the trees and the
   // verifier reads prior proofs. Its answer still enters every fingerprint.
   const packageManager = packageManagerOf(git, sha, config, env, shell);
-  const base = resolveBase(git, config, options.base);
+  const base = resolveBase(git, config);
   // At the published tip, diffing master against itself would hide a mixed
   // app + site merge. Use the delivered change, including the first parent's
   // tree in perBase fingerprints. No parent means no path-based exclusions.
@@ -2269,7 +2105,6 @@ async function runVerify(kind, argv = [], {
     ref: sha.slice(0, 12) + '^1', sha: git(['rev-parse', '--verify', '--quiet', sha + '^1'], { allowFailure: true }),
   } : base;
   const scope = changedFiles(git, scopeBase, sha);
-  if (base.stacked && !scope) throw new UsageError(`--base ${base.ref}: no merge base with ${sha}.`);
   // What a perBase check's diff depends on: the tree of the merge base.
   const baseTree = scope ? git(['rev-parse', `${scope.mergeBase}^{tree}`]) : null;
   // The checks that diff use the engine's merge base, not origin/<main>.
@@ -2519,8 +2354,6 @@ async function runVerify(kind, argv = [], {
     packageManager: environment.packageManager,
     shell: shellRecord,
     base: { ref: base.ref, sha: base.sha, mergeBase: scope?.mergeBase ?? null, tree: baseTree },
-    // A --base run: never the commit's proof (see the header).
-    ...(base.stacked ? { stacked: true } : {}),
     targets: kind === 'release' ? targets : [],
     checks: results,
   };
@@ -2532,20 +2365,13 @@ async function runVerify(kind, argv = [], {
   // is kept beside it as <tree>.<kind>-attempt.<sha>.json, unless a passed run
   // of the same kind is already there; the run log keeps every result anyway.
   // A rerun on the same merge base that only reused this tree's own results
-  // leaves the proof as it is. A pr --base run writes only its own file.
+  // leaves the proof as it is.
   const entry = {
     kind, sha, tree, runId, result, targets: proof.targets, startedAt, finishedAt: proof.finishedAt, wait, shell: shellRecord,
-    ...(base.stacked ? { stacked: base.ref } : {}),
     known: config.checks.map((check) => check.name),
     checks: results.map((check) => ({ name: check.name, result: check.result, ...(check.reused ? { reused: true } : {}), ...(check.external ? { external: true } : {}) })),
   };
   const locked = withProofLock(commonDir, () => {
-    if (base.stacked) {
-      // Never the tree's proof: only a source of passed fingerprints.
-      appendRun(commonDir, sha, entry);
-      log(`${PREFIX} a --base run is not this commit's proof; once origin/${config.mainBranch} has the tree of ${base.ref}, ${command} on this tree reuses its passes.`);
-      return { proofFile: writeProof(commonDir, proof, stackedName(tree, sha)), kept: null };
-    }
     const existing = readProof(commonDir, tree);
     const existingPassed = existing?.result === 'passed';
     const weaker = existingPassed && (result !== 'passed' || (kind === 'pr' && existing.kind === 'release'));
@@ -2591,7 +2417,7 @@ async function runVerify(kind, argv = [], {
   const { proofFile, kept } = locked.value;
   const ran = results.filter((check) => check.durationMs !== undefined).length;
   const reused = results.filter((check) => check.reused).length;
-  log(`${PREFIX} ${result}: ${ran} run, ${reused} reused, ${results.filter((check) => check.result === 'skipped').length} out of scope. ${base.stacked ? 'Stacked run (not a proof)' : 'Proof'}: ${proofFile}.`);
+  log(`${PREFIX} ${result}: ${ran} run, ${reused} reused, ${results.filter((check) => check.result === 'skipped').length} out of scope. Proof: ${proofFile}.`);
   if (incomplete && !failed) {
     log(`${PREFIX} incomplete: run the unavailable checks on a machine that can run them (or a listed external CI, on demand), then rerun with --external <check>=<evidence> from the machine that ran the check.`);
   }
@@ -2719,70 +2545,7 @@ export async function status(argv = [], { cwd = process.cwd(), env = cleanGitEnv
   return { status: 0, proof };
 }
 
-export async function proofBlock(argv = [], { cwd = process.cwd(), env = cleanGitEnv(), log = (line) => console.log(line) } = {}) {
-  const options = parseArgs(argv);
-  const { commonDir, git } = resolveRepository(cwd, env);
-  const sha = git(['rev-parse', '--verify', `${options.rev}^{commit}`]);
-  const tree = git(['rev-parse', `${sha}^{tree}`]);
-  const proof = readProofFor(commonDir, tree, sha);
-  if (!proof) {
-    log(`${PREFIX} no proof for tree ${tree}; run verify:pr first.`);
-    return { status: 1 };
-  }
-  const config = await loadConfig(git, sha);
-  const checks = proof.checks ?? [];
-  const specialisedRun = checks.filter((check) => check.specialised && check.result === 'passed')
-    .map((check) => (check.external ? `${check.name} (${check.external})` : check.name));
-  const specialisedOut = checks.filter((check) => check.specialised && check.result === 'skipped').map((check) => check.name);
-  const specialisedMissing = checks.filter((check) => check.specialised && check.result === 'unavailable').map((check) => check.name);
-  const base = resolveBase(git, config);
-  const replayed = checks.filter((check) => check.durationMs !== undefined).map((check) => check.name);
-  const reusedOther = checks.filter((check) => check.reused && check.reusedFrom?.tree !== tree).map((check) => check.name);
-  let integration;
-  if (proof.base?.sha && base.sha && proof.base.sha !== base.sha) {
-    integration = `base moved since the proof (${proof.base.sha.slice(0, 12)} -> ${base.sha.slice(0, 12)}): merge it and rerun ${proof.command}`;
-  } else if (reusedOther.length) {
-    integration = `base ${base.ref} ${(base.sha ?? '').slice(0, 12)}; checks replayed: ${replayed.join(', ') || 'none'}; reused from an identical earlier input: ${reusedOther.join(', ')}`;
-  } else {
-    integration = `base unchanged (${base.ref} ${(base.sha ?? '').slice(0, 12)})`;
-  }
-  // A pass is bound to the asked commit's own run log: its latest run must
-  // have passed, with no open check, whatever proof its tree has.
-  const runs = readRunLog(commonDir, sha);
-  const open = openChecks(runs);
-  const latest = runs.at(-1);
-  const notPassed = !latest ? `no run of this commit; the proof is for ${proof.sha}`
-    : open.length ? 'checks open on this commit'
-      : latest.result !== 'passed' ? `its latest run is ${latest.kind} ${latest.result}` : null;
-  const passed = proof.result === 'passed' && !notPassed;
-  const lines = [
-    '## Local proof',
-    `- Commands: \`${proof.command}\``,
-    `- Commit SHA: \`${sha}\``,
-    `- Result: ${proof.result === 'passed' && notPassed ? `not passed (${notPassed})` : proof.result}, ${proof.kind} proof (${countChecks(proof)})`,
-    `- Tree (\`git rev-parse <sha>^{tree}\`): \`${proof.tree}\``,
-    `- Specialised checks (database, browser, mobile, corpus): run: ${specialisedRun.join(', ') || 'none'} / out of scope: ${specialisedOut.join(', ') || 'none'}${specialisedMissing.length ? ` / still needed: ${specialisedMissing.join(', ')}` : ''}`,
-    `- Integration: ${integration}`,
-  ];
-  const external = externalEvidence(proof);
-  if (external.length) lines.push(`- External evidence: ${external.join('; ')}`);
-  if (open.length) lines.push(`- Open on this commit: ${describeOpen(open)}; a run that really reruns them must pass`);
-  // A PR can change its own checks or hook rules: say so, for the owner's review.
-  const scope = changedFiles(git, base, sha);
-  // Two lists: a `!` glob of the config never takes back one of the engine's.
-  const delivery = (scope?.files ?? []).filter((file) => matchesAny(file, DELIVERY_FILES) || matchesAny(file, config.deliveryFiles));
-  // Every package.json the PR changes, root and workspaces: its scripts are
-  // what the checks run, and it can hold tool config (jest, eslintConfig,
-  // prettier, babel). Only a dependency or version change goes unflagged.
-  for (const manifest of (scope?.files ?? []).filter((file) => file === 'package.json' || file.endsWith('/package.json'))) {
-    if (!manifest.includes('node_modules/') && manifestChanged(git, scope.mergeBase, sha, manifest)) delivery.push(manifest);
-  }
-  if (delivery.length) lines.push(`- Delivery checks changed: ${delivery.join(', ')} (needs the owner's review)`);
-  log(lines.join('\n'));
-  return { status: passed ? 0 : 1, proof };
-}
-
-// ---------------------------------------------------------------- pre-push hook
+// ---------------------------------------------------------------- delivery files
 
 /** Fields of a package.json that only pick dependencies; the lockfile is in every fingerprint. */
 const MANIFEST_DEPENDENCY_FIELDS = [
@@ -2835,7 +2598,8 @@ function manifestChanged(git, from, to, manifest = 'package.json') {
 export const DELIVERY_FILES = [
   CONFIG_FILE,
   'scripts/verify-local.mjs',
-  'scripts/test-verify-local.mjs',
+  'scripts/ci-checks.mjs',
+  '.github/workflows/**',
   '.githooks/**',
   'turbo.json',
   '**/eslint.config.*',
@@ -2863,6 +2627,19 @@ export const DELIVERY_FILES = [
   '**/tox.ini',
   '**/setup.cfg',
 ];
+
+/**
+ * The changed files of <scope> that decide how a change is checked, for the
+ * owner's review: the engine's list, the config's, and any package.json changed
+ * beyond its dependencies (its scripts are what the checks run, and it can hold
+ * tool config). Two lists: a `!` glob of the config never takes back one of the
+ * engine's.
+ */
+export function changedDeliveryFiles(git, config, scope, sha) {
+  const isManifest = (file) => (file === 'package.json' || file.endsWith('/package.json')) && !file.includes('node_modules/');
+  return scope.files.filter((file) => matchesAny(file, DELIVERY_FILES) || matchesAny(file, config.deliveryFiles)
+    || (isManifest(file) && manifestChanged(git, scope.mergeBase, sha, file)));
+}
 
 /**
  * Variables that narrow what a check runs: a "changed since" base (Jest via
@@ -2898,6 +2675,8 @@ const SECRET_PATTERNS = [
 ];
 
 const NULL_ID = /^0+$/;
+
+// ---------------------------------------------------------------- pre-push hook
 
 /** Read many blobs with one `git cat-file --batch`; null when git cannot. */
 export function readBlobs(root, env, entries, execute = spawnSync) {
@@ -2939,7 +2718,10 @@ export function readBlobSizes(root, env, objects, execute = spawnSync) {
   return objects.every((object) => sizes.has(object)) ? sizes : null;
 }
 
-/** Fast checks of what a push sends. Never runs a heavy suite. */
+/**
+ * Fast checks of what a push sends: a secret or an oversized file cannot be
+ * taken back once pushed. Tests are the pull request's, in GitHub Actions.
+ */
 export async function prePush(remote, stdinText, {
   cwd = process.cwd(),
   env = cleanGitEnv(),
@@ -3055,23 +2837,8 @@ export async function prePush(remote, stdinText, {
   }
 
   for (const push of pushes) {
-    const tree = git(['rev-parse', `${push.sha}^{tree}`]);
-    // readProofFor can fall back to another commit on the same tree for display.
-    // Rerunning verify:pr can reuse that work and establish this tip's own proof.
-    const candidate = readProofFor(commonDir, tree, push.sha);
-    const proof = candidate?.sha === push.sha && candidate.tree === tree && !candidate.stacked ? candidate : null;
-    const runs = readRunLog(commonDir, push.sha);
-    const open = openChecks(runs);
-    const latest = runs.findLast((run) => !run.stacked);
-    const destination = `${push.sha.slice(0, 12)} goes to ${push.remoteRef.replace(/^refs\/heads\//, '')}`;
-    log(proof
-      ? `${PREFIX} pre-push: ${push.localRef} ${push.sha.slice(0, 12)}: ${describeProof(proof)}${openSuffix(open)}.`
-      : `${PREFIX} pre-push: ${push.localRef} ${push.sha.slice(0, 12)}: no proof yet; run ${config.commands.pr} before pushing.`);
-    if (!proof) problems.push(`${destination} without a proof; run ${config.commands.pr} on it first`);
-    else if (proof.result !== 'passed') problems.push(`${destination} with a proof that is ${proof.result}; ${config.commands.pr} must pass on it first`);
-    else if (open.length) problems.push(`${destination} with a check still open (${describeOpen(open)}); a run that really reruns it must pass first`);
-    else if (latest?.engine !== ENGINE_FILE_SHA256 || latest.tree !== tree || latest.result !== 'passed') {
-      problems.push(`${destination} without a current passed run in its log; rerun ${config.commands.pr}`);
+    if (push.remoteRef === `refs/heads/${config.mainBranch}`) {
+      problems.push(`${push.sha.slice(0, 12)} goes straight to ${config.mainBranch}: push a branch and open a pull request, which GitHub Actions checks`);
     }
   }
 
@@ -3100,9 +2867,8 @@ export async function main(argv = process.argv.slice(2)) {
   try {
     if (mode === 'pr' || mode === 'release') return (await verify(mode, rest)).status;
     if (mode === 'status') return (await status(rest)).status;
-    if (mode === 'proof-block') return (await proofBlock(rest)).status;
     if (mode === 'hook') return (await prePush(rest[0] ?? 'origin', readStdin())).status;
-    throw new UsageError('usage: verify-local.mjs <pr|release|status|proof-block|hook> [options]');
+    throw new UsageError('usage: verify-local.mjs <pr|release|status|hook> [options]');
   } catch (caught) {
     console.error(`${PREFIX} ${caught.message}`);
     return caught instanceof UsageError ? 64 : 1;

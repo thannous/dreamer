@@ -367,7 +367,7 @@ filter's `relevance` key and drops the whole filter.
   `results/<test>/attempt-<n>/snapshots/<test file>-snapshots/`. A first one comes from
   a direct `npx e2e run` in tools/e2e (CI unset, as in the authoring `--watch` loop)
   or from that attached capture, reviewed and committed; rewriting one needs
-  `--update-snapshots`, which run.mjs refuses. Each OS that runs verify:pr needs its
+  `--update-snapshots`, which run.mjs refuses. Each OS that runs the journeys needs its
   own reviewed file, with dynamic content masked. Adding one is an owner decision and
   needs a reviewed change.
 - On a device, `device.setAirplaneMode(true)` takes an Android 11+ emulator

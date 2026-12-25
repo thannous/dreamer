@@ -55,7 +55,7 @@ describe('install-git-hooks', () => {
     expect(result.status).toBe(0);
     expect(hooksPath(directory)).toBe('.githooks');
     expect(result.stdout).toContain('fast pre-push checks');
-    expect(result.stdout).toContain('npm run verify:pr');
+    expect(result.stdout).toContain('GitHub Actions runs the tests');
     expect(result.stdout).not.toContain('verify:fast');
     expect(install(directory).stdout).toBe('');
   });

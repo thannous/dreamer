@@ -4,16 +4,14 @@ Objectif et résultat observable :
 
 Surface et risque (Dreamer / Lucid / Meditation / site, consommateurs partagés si concernés) :
 
-## Vérification locale
+## Vérification
 
-Commit vérifié :
+GitHub Actions lance les contrôles (`CI`) : ne pas recopier leur résultat ici.
 
-Résultat `npm run verify:pr` :
+Ce que la CI ne prouve pas et qui a été vérifié (parcours ciblé, appareil, backend réel) : commande, résultat, révision ou build testé.
 
-Parcours TesterArmy ou autre vérification ciblée : commande, résultat, artefact existant et révision/build testés. Pour une documentation seule, indiquer la relecture du diff.
-
-Limites ou vérifications encore manquantes (web mocké, backend, natif, plateforme) :
+Limites ou vérifications encore manquantes :
 
 ## Revue
 
-Revue indépendante si changement substantiel : SHA relu, défauts retenus et résolution ; pour un suivi, delta vérifié et preuves réutilisées. Suggestions facultatives séparées.
+Revue indépendante si changement substantiel : SHA relu, défauts retenus et résolution.

@@ -114,10 +114,9 @@ Two more habits keep the loop short:
 - While iterating, run only the journey you change, for example
   `node tools/e2e/run.mjs site web run --grep atlas`, then the whole site suite
   (`npm run test:testerarmy:site`) once before pushing.
-- Group the requested changes into one commit and one `npm run verify:pr`
-  rather than one per change. On a site-only commit the typecheck and lint
-  checks are reused from the previous run, so `verify:pr` takes about a minute
-  (the `site` check).
+- Group the requested changes into one push rather than one per change. GitHub
+  Actions runs only the checks the diff touches: for a site-only change, mostly
+  the `site` check.
 
 ### Shared visual system
 

@@ -3,8 +3,7 @@
 // Exercise the shipped hook and configuration against a local bare remote.
 
 const { spawnSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
-const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } = require('node:fs');
+const { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 
@@ -88,58 +87,27 @@ describe('pre-push hook', () => {
     expect(known.stdout).toContain('nothing new to send; no check run');
   });
 
-  it('refuses a clean feature branch without a proof', () => {
+  it('sends a branch in a few seconds, with no local proof', () => {
     const repo = fixture();
     repo.git('checkout', '--quiet', '-b', 'feature');
-    repo.commit('feature', { 'lib/value.ts': 'export const value = 2;\n' });
+    const sha = repo.commit('feature', { 'lib/value.ts': 'export const value = 2;\n' });
 
     const result = repo.push('--quiet', 'origin', 'feature');
-    expect(result.status).not.toBe(0);
-    expect(result.output).toContain('no proof yet; run npm run verify:pr before pushing');
-    expect(repo.git('ls-remote', 'origin', 'refs/heads/feature')).toBe('');
+    expect(result.status).toBe(0);
+    expect(result.output).toContain('fast checks passed');
+    expect(result.elapsed).toBeLessThan(10_000);
+    expect(repo.git('rev-parse', 'origin/feature')).toBe(sha);
   });
 
-  it('refuses a push to master without a passed proof', () => {
+  it('refuses a push straight to master', () => {
     const repo = fixture();
     repo.git('checkout', '--quiet', '-b', 'feature');
     const sha = repo.commit('feature', { 'lib/value.ts': 'export const value = 4;\n' });
 
     const result = repo.push('--quiet', 'origin', 'feature:master');
     expect(result.status).not.toBe(0);
-    expect(result.output).toContain(`${sha.slice(0, 12)} goes to master without a proof; run npm run verify:pr on it first`);
+    expect(result.output).toContain(`${sha.slice(0, 12)} goes straight to master: push a branch and open a pull request`);
     expect(repo.git('rev-parse', 'origin/master')).not.toBe(sha);
-  });
-
-  it('sends the verified feature commit in a few seconds', () => {
-    const repo = fixture();
-    repo.git('checkout', '--quiet', '-b', 'feature');
-    const sha = repo.commit('feature', { 'lib/value.ts': 'export const value = 3;\n' });
-    const tree = repo.git('rev-parse', `${sha}^{tree}`);
-    const proofs = path.join(repo.work, '.git', 'verify-proofs');
-    mkdirSync(proofs, { recursive: true });
-    // The proof format the shared engine reads (older formats are ignored),
-    // written by this engine (proofs of another engine are not trusted).
-    const engineFile = readFileSync(path.join(__dirname, 'verify-local.mjs'));
-    const version = Number(/export const PROOF_FORMAT_VERSION = (\d+);/.exec(engineFile.toString('utf8'))[1]);
-    const proof = {
-      version,
-      engine: createHash('sha256').update(engineFile).digest('hex'),
-      kind: 'pr',
-      result: 'passed',
-      sha,
-      tree,
-      finishedAt: '2026-10-09T12:00:00.000Z',
-      checks: [{ name: 'lint', result: 'passed', durationMs: 1000 }],
-    };
-    writeFileSync(path.join(proofs, `${tree}.json`), JSON.stringify(proof));
-    writeFileSync(path.join(proofs, `${sha}.runs.jsonl`), `${JSON.stringify(proof)}\n`);
-
-    const result = repo.push('--quiet', 'origin', 'feature');
-    expect(result.status).toBe(0);
-    expect(result.output).toContain(`pr proof passed (1 run, 0 reused, 0 out of scope) on ${sha.slice(0, 12)}`);
-    expect(result.output).toContain('fast checks passed');
-    expect(result.elapsed).toBeLessThan(10_000);
-    expect(repo.git('rev-parse', 'origin/feature')).toBe(sha);
   });
 
   it('blocks forbidden files and secrets but not the tracked public profiles', () => {

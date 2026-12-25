@@ -1,0 +1,135 @@
+# GitHub Actions decides whether a pull request can merge: `CI` is the one check
+# to require. What runs, where and why is in scripts/ci-checks.mjs; this file
+# only installs and calls it. It holds no secret and publishes nothing.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push cancels the run of the previous one. On master a run always ends:
+# the merges that land meanwhile share the next one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  npm_config_audit: 'false'
+  npm_config_fund: 'false'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      lanes: ${{ steps.plan.outputs.lanes }}
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit and its parents: the first one is the base.
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - id: plan
+        run: node scripts/ci-checks.mjs plan ${{ github.event_name != 'pull_request' && '--full' || '' }}
+
+  checks:
+    name: ${{ matrix.lane.name }}
+    needs: plan
+    strategy:
+      # Every failure of a push in one run, not one per push.
+      fail-fast: false
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    runs-on: ${{ matrix.lane.runner }}
+    timeout-minutes: 45
+    steps:
+      # The same bytes on the three systems, as on the team's machines.
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf input
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # Some tests read the remote branch: here it is the base of the change.
+      - run: git update-ref refs/remotes/origin/master 'HEAD^1'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - if: matrix.lane.deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.8
+
+      # Pull requests only read the npm downloads that master saves (Linux).
+      - if: matrix.lane.root && runner.os == 'Linux'
+        id: npm
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+      # Side by side: the root install is the long one, the others fit in it.
+      - name: Install
+        run: |
+          installs=()
+          install() { "$@" & installs+=($!); }
+          if ${{ matrix.lane.root }}; then install npm ci --prefer-offline; fi
+          if ${{ matrix.lane.e2e }}; then install npm run test:testerarmy:setup -- --prefer-offline; fi
+          if ${{ matrix.lane.meditation }}; then install npm ci --prefer-offline --prefix apps/meditation; fi
+          if ${{ matrix.lane.documentation }}; then install npm ci --prefer-offline --prefix doc_web_interne/docs; fi
+          if ${{ matrix.lane.site }}; then install npm ci --prefer-offline --prefix apps/site; fi
+          for pid in "${installs[@]}"; do wait "$pid"; done
+      - if: matrix.lane.chromium
+        run: npm run test:testerarmy:browsers
+
+      - name: Checks
+        run: node scripts/ci-checks.mjs run ${{ needs.plan.outputs.mode }} ${{ matrix.lane.checks }}
+
+      # What a failed journey saw.
+      - if: failure() && matrix.lane.chromium
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys
+          path: tools/e2e/.e2e
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+      - if: github.ref == 'refs/heads/master' && matrix.lane.chromium && steps.npm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: ${{ steps.npm.outputs.cache-primary-key }}
+
+  # One name to require, whatever lanes a change needs. A skipped or cancelled
+  # lane is not a pass.
+  ci:
+    name: CI
+    needs: [plan, checks]
+    if: always()
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ needs.plan.result }} ${{ needs.checks.result }}
+        run: |
+          echo "plan, checks: $RESULTS"
+          test "$RESULTS" = 'success success'

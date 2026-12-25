@@ -37,7 +37,7 @@ test.
 
 ## Choisir selon le risque
 
-La commande applique au natif une validation proportionnée au changement ; elle ne remplace ni `verify:pr` avant un push, ni `verify:release`, ni le bug
+La commande applique au natif une validation proportionnée au changement ; elle ne remplace ni la `CI` d'une pull request, ni `verify:release`, ni le bug
 bash en environnement simulé avant une release.
 
 - Avant une soumission aux Stores : la commande par défaut, sur le commit exact du
