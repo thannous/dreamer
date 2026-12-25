@@ -7,11 +7,6 @@ Reels de Noctalia. Le calendrier ne doit plus être maintenu sous forme d'image.
 
 ## Documents
 
-- [`HIGGSFIELD-HANDOFF.md`](./HIGGSFIELD-HANDOFF.md) : procédure portable de
-  reprise de la production Higgsfield sur un autre poste, sans transférer les
-  médias ni les secrets dans Git.
-- [`HIGGSFIELD-GENERATION-MANIFEST-02.json`](./HIGGSFIELD-GENERATION-MANIFEST-02.json) :
-  manifeste machine-readable des 32 paires Seedance 2.5 livrées.
 - [`PUBLICATION-PLAN.md`](./PUBLICATION-PLAN.md) : calendrier éditorial, inventaire
   des finales Magnific et statuts de publication.
 - [`community-manager/README.md`](./community-manager/README.md) : espace de
@@ -25,8 +20,6 @@ Reels de Noctalia. Le calendrier ne doit plus être maintenu sous forme d'image.
 - [`community-manager/SOCIAL-SEO-MARKETING-BEST-PRACTICES.md`](./community-manager/SOCIAL-SEO-MARKETING-BEST-PRACTICES.md) :
   règles 2026 sourcées pour le Social SEO, les légendes, les labels IA, la
   mesure, les UTMs et les tests.
-- [`../noctalia-magnific-camera-path-flow.md`](../noctalia-magnific-camera-path-flow.md) :
-  guide du Flow Magnific pour les plans reposant sur une trajectoire de caméra.
 
 ## Source de vérité
 

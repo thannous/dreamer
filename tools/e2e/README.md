@@ -182,7 +182,7 @@ if overriding the configured version. Run `npm run android:gates:strict`.
 The [gate tests](../../scripts/check-android-release-gates.test.js) check the
 unfiltered report, commit, installed binary and artifact integrity.
 
-These journeys stay offline. See the [manual voice checklist](../../doc_web_interne/docs/android-expo57-qa-runbook.md)
+These journeys stay offline. See the [manual voice checklist](../../doc_web_interne/docs/android-release-checklist.md#checklist-manuelle-voix)
 and [RevenueCat Test Store workflow](../../doc_web_interne/docs/revenuecat-qa-workflow.md).
 The owner made the voice check optional on 2026-10-17.
 
