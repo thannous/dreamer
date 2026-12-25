@@ -53,11 +53,18 @@ CDN et vérifie les tailles, types et SHA-256. Une image locale modifiée bloque
 restauration ; elle n'est jamais remplacée silencieusement. Une réponse HTML,
 corrompue ou incomplète ne devient pas un fichier image.
 
-Dans la copie isolée de `verify:pr` ou `verify:release`, le build garde chaque
-image vérifiée dans `.git/verify-cache/site-media/` (un fichier par SHA-256, la
-release courante seulement) et la copie suivante la clone depuis ce cache au lieu
-de retélécharger 1,1 Go. Une copie en cache ne compte que si ses propres octets
-correspondent au manifeste ; sinon l'image est retéléchargée et la remplace.
+Dans la copie isolée de `verify:pr` ou `verify:release`, le build consulte
+`.git/verify-cache/site-media/` (un fichier par SHA-256). Quand une entrée
+manque, il essaie l’image du clone principal en lecture seule. La copie
+doit avoir la taille et le SHA-256 du manifeste de la version testée.
+Sinon le build télécharge l’image depuis le CDN. Les téléchargements
+vérifiés alimentent le cache de la version en cours.
+
+Sur macOS, les étapes de restauration, de génération et de préparation de
+la publication utilisent `/bin/cp -c` par lots. Sur un même volume APFS,
+les fichiers partagent leurs blocs jusqu’à la première écriture et restent
+modifiables indépendamment. Si le clonage est indisponible, la copie
+ordinaire reste possible. Aucun outil supplémentaire n’est nécessaire.
 
 En présence du manifeste, le build **ne lance aucun encodeur d'images** : un
 changement de police ou de version de l'encodeur ne doit pas modifier les peintures

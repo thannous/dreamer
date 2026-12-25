@@ -6,6 +6,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { copyArtifact } = require('./lib/docs-source-utils');
 const { spawnSync } = require('child_process');
 const {
   DOCS_BUILD_STATE_FILE,
@@ -187,7 +188,7 @@ function promoteValidatedDocs(sourceRoot, destinationRoot = ROOT_DIR) {
   let movedPreviousDocs = false;
 
   try {
-    fs.cpSync(sourceDocs, stagedDocs, { recursive: true });
+    copyArtifact(sourceDocs, stagedDocs);
     if (fs.existsSync(destinationDocs)) {
       fs.renameSync(destinationDocs, previousDocs);
       movedPreviousDocs = true;
