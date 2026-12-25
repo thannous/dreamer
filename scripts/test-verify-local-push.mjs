@@ -1,5 +1,5 @@
 // Tests of scripts/verify-local.mjs, the engine of the common delivery rule:
-// The pre-push hook. The post-status cases run alongside the scheduling tests.
+// The pre-push hook.
 // Each repository keeps and pins its own copy. The engine tests are split by theme
 // into scripts/test-verify-local-*.mjs so that `node --test` runs them side by side;
 // each test builds its own scratch repository. Run: npm run test:verify-local

@@ -1,4 +1,4 @@
-// Run scheduling, parallel checks and post-status in the same process.
+// Run scheduling and parallel checks in the same process.
 // Their combined duration balances the PR and pre-push suites.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

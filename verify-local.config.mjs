@@ -475,8 +475,7 @@ export const PARCOURS_WHEN = [
 // What the two web gates read: everything but documents and the local
 // development backend, which no web journey starts. They pick their journeys
 // from the diff against the merge base, hence perBase: a docs-only follow-up
-// commit on a base with the same tree (the same base, or the squash of a stack
-// parent verified with `verify:pr --base`) reuses their pass.
+// commit on a base with the same tree reuses their pass.
 const E2E_GATE_READS = ['**', ...not(DOCS), '!tools/dev-local/'];
 // The selector tests and the journeys it selects use the same diff and mode.
 // Only the presence of the decision-model key enters a fingerprint.
