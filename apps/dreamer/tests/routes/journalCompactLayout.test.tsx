@@ -875,6 +875,8 @@ describe('Journal compact large-text layout', () => {
   });
 
   it('preserves overlay drag origin when the keyed list does not remount', () => {
+    // A tablet centres a journal's only dream, in one column.
+    mockDreams.push({ ...guestDream, id: guestDream.id - 1 });
     Object.assign(mockWindow, { width: 640, height: 800, fontScale: 2 });
     const view = render(<JournalScreen />);
 
@@ -1063,6 +1065,47 @@ describe('Journal on an iPhone Duo', () => {
     Object.assign(mockWindow, { width: 897, height: 370 });
     view.rerender(<JournalScreen />);
     expect(mockListProps.numColumns).toBe(2);
+  });
+});
+
+describe('Journal on a tablet', () => {
+  const night = (index: number) => ({ ...guestDream, id: guestDream.id - index * 86_400_000, title: `Night ${index}` });
+
+  it('regroups the dreams when it is turned, and opens on the dream at the top', () => {
+    for (let index = 0; index < 8; index += 1) mockDreams.push(night(index));
+    Object.assign(mockWindow, { width: 834, height: 1210 });
+    const view = render(<JournalScreen />);
+    expect(mockListProps.numColumns).toBe(2);
+    act(() => {
+      mockListProps.viewabilityConfigCallbackPairs[0].onViewableItemsChanged({
+        viewableItems: [4, 5].map((index) => ({ index, item: mockListProps.data[index], key: String(index), isViewable: true })),
+        changed: [],
+      });
+    });
+
+    Object.assign(mockWindow, { width: 1210, height: 834 });
+    view.rerender(<JournalScreen />);
+    expect(mockListProps.numColumns).toBe(3);
+    act(() => { mockListProps.onLoad(); });
+    expect(mockListScrollToIndex).toHaveBeenCalledWith(expect.objectContaining({ index: 4, animated: false }));
+  });
+
+  it('gives the columns the room of the whole journal, not of a filter', () => {
+    for (let index = 0; index < 8; index += 1) mockDreams.push(night(index));
+    Object.assign(mockWindow, { width: 1210, height: 834 });
+    render(<JournalScreen />);
+    fireEvent.change(screen.getByTestId(TID.Input.SearchDreams), { target: { value: 'Night 3' } });
+    expect(mockListProps.data).toHaveLength(1);
+    expect(mockListProps.numColumns).toBe(3);
+  });
+
+  it('centres the only dream of a journal', () => {
+    mockDreams.push(night(0));
+    Object.assign(mockWindow, { width: 1210, height: 834 });
+    render(<JournalScreen />);
+    expect(mockListProps.numColumns).toBe(1);
+    const cell = screen.getByTestId(TID.List.DreamItem(guestDream.id)).parentElement;
+    expect(JSON.parse(cell?.getAttribute('data-style') ?? '{}')).toEqual({ maxWidth: 589 });
   });
 });
 

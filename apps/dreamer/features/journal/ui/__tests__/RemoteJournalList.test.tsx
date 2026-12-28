@@ -6,8 +6,8 @@ jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return { __esModule: true, default: ({ data, renderItem, ListFooterComponent, ListHeaderComponent }: any) =>
-    React.createElement(View, null, ListHeaderComponent, data.map((item: any) => React.createElement(View, { key: item.id }, renderItem({ item }))), ListFooterComponent) };
+  return { __esModule: true, default: ({ data, renderItem, ListFooterComponent, ListHeaderComponent, testID, numColumns }: any) =>
+    React.createElement(View, { testID, numColumns }, ListHeaderComponent, data.map((item: any) => React.createElement(View, { key: item.id }, renderItem({ item }))), ListFooterComponent) };
 });
 jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter');
 jest.mock('@/apps/dreamer/features/journal/remote/useRemoteJournalList');
@@ -23,6 +23,13 @@ it('keeps pagination available when loaded previews do not match search', () => 
   expect(screen.queryByText('Night')).toBeNull();
   fireEvent.press(screen.getByText('journal.pagination.more'));
   expect(loadMore).toHaveBeenCalledTimes(1);
+});
+it('stands in the columns of the cards that take its place', () => {
+  const list = (columns?: number) => <RemoteJournalList userId="a" searchQuery="" onOpenDream={jest.fn()} columns={columns} />;
+  const screen = render(list());
+  expect(screen.getByTestId('journal-remote-preview').props.numColumns).toBe(1);
+  screen.rerender(list(3));
+  expect(screen.getByTestId('journal-remote-preview').props.numColumns).toBe(3);
 });
 it('shows detail failure and permits opening the same row again', async () => {
   const open = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(undefined);

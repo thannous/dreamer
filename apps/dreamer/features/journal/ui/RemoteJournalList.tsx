@@ -8,10 +8,12 @@ import { useRemoteJournalList } from '@/apps/dreamer/features/journal/remote/use
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 
-export function RemoteJournalList({ userId, searchQuery, onOpenDream, header, bottomInset = 0, onScroll }: {
+export function RemoteJournalList({ userId, searchQuery, onOpenDream, header, bottomInset = 0, onScroll, columns = 1 }: {
   userId: string; searchQuery: string; onOpenDream: (item: DreamListItem, edit?: boolean) => Promise<void>;
   header?: React.ReactElement; bottomInset?: number;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** The columns of the cards that take these previews' place. */
+  columns?: number;
 }) {
   const { items, loading, error, complete, loadMore } = useRemoteJournalList(userId);
   const { t } = useTranslation();
@@ -32,18 +34,24 @@ export function RemoteJournalList({ userId, searchQuery, onOpenDream, header, bo
   };
   const query = searchQuery.trim().toLocaleLowerCase();
   const matches = items.filter(item => !query || `${item.title ?? ''} ${item.transcript}`.toLocaleLowerCase().includes(query));
+  const grid = columns > 1;
   return <FlatList
+    // A FlatList cannot change its number of columns.
+    key={columns}
+    numColumns={columns}
     testID="journal-remote-preview"
     style={{ flex: 1 }}
     // The tab bar is glass: previews scroll behind it, and the padding clears the last one.
-    contentContainerStyle={{ paddingBottom: bottomInset }}
+    contentContainerStyle={{ paddingBottom: bottomInset, paddingHorizontal: grid ? 16 : 0 }}
     data={matches}
     keyExtractor={item => String(item.remoteId)}
     ListHeaderComponent={header}
     keyboardShouldPersistTaps="handled"
     onScroll={onScroll}
     scrollEventThrottle={16}
-    renderItem={({ item }) => <View className="mx-4 mb-3 flex-row items-start rounded-xl bg-ink-soft">
+    // The last row's previews keep their column's width.
+    renderItem={({ item }) => <View className={grid ? 'flex-1 px-1.5' : 'px-4'} style={{ maxWidth: `${100 / columns}%` }}>
+    <View className="mb-3 flex-row items-start rounded-xl bg-ink-soft">
       <Pressable accessibilityRole="button" disabled={opening !== null} onPress={() => { void open(item); }} className="min-w-0 flex-1 p-4">
         <Text className="font-sans-bold text-body text-ivory">{item.title}</Text>
         <Text className="font-sans text-body-sm text-ivory-muted">{formatShortDate(item.id)}</Text>
@@ -55,6 +63,7 @@ export function RemoteJournalList({ userId, searchQuery, onOpenDream, header, bo
         disabled={opening !== null} onPress={() => { void open(item, true); }} className="mr-2 mt-2 h-11 w-11 items-center justify-center">
         <IconSymbol name="pencil" size={20} color={colors.textSecondary} />
       </Pressable>
+    </View>
     </View>}
     ListFooterComponent={<View className="p-4">
       <Text className="text-center font-sans text-body-sm text-ivory-muted">{t('journal.preview.scope')}</Text>

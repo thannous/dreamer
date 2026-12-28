@@ -4,10 +4,14 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
+import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
 import { JournalRunningHead, RUNNING_HEAD_GAP } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
+import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { PressableScale } from '@/shared/ui/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -16,6 +20,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useReminderOptIn } from '@/apps/dreamer/core/notifications/useReminderOptIn';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { journalAppearance } from './journalAppearance';
 
 const PEN_ART = require('@/assets/images/dream-seal-pen.webp');
 /** The saved moment's astrolabe, sketched where the next dream's seal will be struck. */
@@ -41,11 +46,15 @@ export function JournalTonightPage({ folio, interactive, onExit }: {
 }) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { formatDate } = useLocaleFormatting();
   const reminder = useReminderOptIn('journal_detail');
   const ink = noctalia.accent.text;
+  const { width, height } = useContentWindow();
+  const spread = useJournalSpread();
+  // On two facing pages it lies beside another leaf: both are the same paper.
+  const paper = spread || isTabletWindow(width, height) ? journalAppearance(mode, ambience).paper : null;
 
   const night = useMemo(() => {
     const date = new Date();
@@ -55,7 +64,8 @@ export function JournalTonightPage({ folio, interactive, onExit }: {
   const write = () => router.push('/recording');
 
   return (
-    <View className="flex-1 overflow-hidden bg-ink" pointerEvents={interactive ? 'auto' : 'none'}
+    <View className="flex-1 overflow-hidden bg-ink" style={paper ? { backgroundColor: paper } : undefined}
+      pointerEvents={interactive ? 'auto' : 'none'}
       accessibilityElementsHidden={!interactive} importantForAccessibility={interactive ? 'auto' : 'no-hide-descendants'}
       testID="journal.tonight"
       {...(Platform.OS === 'web' ? { 'aria-hidden': !interactive, inert: !interactive } : {})}>
@@ -74,7 +84,7 @@ export function JournalTonightPage({ folio, interactive, onExit }: {
               strokeWidth={0.75} strokeDasharray="1 6" strokeLinecap="round" />
           </Svg>
         </View>
-        <View className="px-6" style={{ marginTop: 54 }}>
+        <View className="w-full self-center px-6" style={{ marginTop: 54, maxWidth: BOOK_MEASURE }}>
           <Text accessibilityRole="header" className="mb-2 font-display-semibold text-[26px] leading-8 text-ivory">
             {t('journal.tonight.title', { date: night })}
           </Text>

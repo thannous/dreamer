@@ -66,7 +66,7 @@ import {
   type AnalysisNotice,
 } from '@/apps/dreamer/features/journal/ui/JournalDetailSheets';
 import { DURATION, EASING, PressableScale, Reveal } from '@/shared/ui/motion';
-import { SPREAD_GUTTER } from '@/shared/design/layout';
+import { SPREAD_GUTTER, isTabletWindow } from '@/shared/design/layout';
 import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
@@ -575,6 +575,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const ink = journalAppearance(mode, ambience);
   const insets = useSafeAreaInsets();
   const windowSize = useContentWindow();
+  const tabletWindow = isTabletWindow(windowSize.width, windowSize.height);
   const sideGutters = useSideGutters();
   // On the open iPhone Duo held as a book, the dream lies open on two facing pages: its
   // picture, name and quote on the left, its reading and story on the right.
@@ -593,8 +594,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const viewportHeight = coverViewport.height;
   const navigationHeight = insets.top + SEAL_NAME_TOP;
   const readingHeadPadding = navigationHeight - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP;
-  // On a single leaf, leave room for the first lines of the story below its painting.
-  const coverHeight = journalCoverHeight(viewportHeight, spreadOpen);
+  // On a single leaf, leave room for the first lines of the story below its painting. On two
+  // facing pages the plate fills its own: a keyboard up for a note beside it does not shrink it.
+  const coverHeight = journalCoverHeight(spreadOpen ? windowSize.height : viewportHeight, spreadOpen);
   const plate = journalPlateLayout(coverHeight, coverIntroHeight, insets.top, ink.light);
   // The illustration lies a little deeper than the page and drifts as it scrolls; on the
   // left-hand page of two facing pages it holds still beside the reading.
@@ -3697,11 +3699,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               accessibilityLabel={t('journal.detail.image.close_fullscreen')}
             />
             <View className="flex-1 items-center justify-center"
-              style={{ paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
+              style={{ paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right,
+                // A tablet leaves room beside an upright painting for the way back, so it takes the height.
+                paddingTop: tabletWindow ? 16 + insets.top : 0, paddingBottom: tabletWindow ? 16 + insets.bottom : 0 }}>
               {dream.imageUrl ? (
                 <Image
                   source={originalImage}
-                  style={{ width: '100%', height: '80%' }}
+                  style={{ width: '100%', height: tabletWindow ? '100%' : '80%' }}
                   contentFit="contain"
                   cachePolicy={imageConfig.cachePolicy}
                 />

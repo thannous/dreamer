@@ -5,6 +5,7 @@ import { PressableScale } from '@/shared/ui/motion';
 import { DreamStoryHalo } from '@/apps/dreamer/features/journal/story/DreamStoryHalo';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
@@ -65,6 +66,8 @@ interface DreamCardProps {
    * first lines show without scrolling.
    */
   maxHeight?: number;
+  /** The width of the grid's column the card is first drawn in; without it, the screen's. */
+  columnWidth?: number;
 }
 
 
@@ -100,6 +103,7 @@ export const DreamCard = memo(function DreamCard({
   glow = false,
   onGlowDone,
   maxHeight,
+  columnWidth,
 }: DreamCardProps) {
   const { colors, mode, ambience } = useTheme();
   const ink = journalAppearance(mode, ambience);
@@ -176,7 +180,8 @@ export const DreamCard = memo(function DreamCard({
   const imageSource = useMemo(() => (imageUri ? { uri: imageUri, cacheKey: imageCacheKey } : null), [imageCacheKey, imageUri]);
   const [failedImageAttempt, setFailedImageAttempt] = useState<string | null>(null);
   // A phone list's card spans the screen less its 16 pt sides: right from the first frame.
-  const [coverWidth, setCoverWidth] = useState(() => windowWidth - 32);
+  // A tablet's grid says how wide its columns are, less the 4 pt on each side of a card.
+  const [coverWidth, setCoverWidth] = useState(() => (columnWidth ? columnWidth - 8 : windowWidth - 32));
   // Native Text still shapes long inputs behind numberOfLines. Four lines of the narrowest
   // letters always reach past the three shown, so more text changes neither what the card
   // shows nor whether its arrow appears: the card's width sets how much to keep. Navigation
@@ -567,9 +572,11 @@ export const DreamCard = memo(function DreamCard({
               accessible={false}
               importantForAccessibility="no"
             />
-            <JournalPaintingEdge paper={ink.paper} wash={paperTitle} top={155} bottom={116} />
+            <JournalPaintingEdge paper={ink.paper} wash={paperTitle} top={155} bottom={116}
+              shallow={isTabletWindow(windowWidth, windowHeight)} />
           </> : (
-            <JournalCardSeal theme={dream.theme} testID={testID && `journal.seal.${testID}`} />
+            <JournalCardSeal theme={dream.theme} testID={testID && `journal.seal.${testID}`}
+              fadeSides={isTabletWindow(windowWidth, windowHeight)} />
           )}
         </View>
         {/* On an opaque ground, even a white window or black sky cannot wash out the story. */}
