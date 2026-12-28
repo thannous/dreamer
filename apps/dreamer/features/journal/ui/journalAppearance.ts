@@ -16,6 +16,11 @@ export function journalAppearance(mode: ThemeMode, ambience: ThemeAmbience) {
   return ambience === 'afterglow' ? dusk : maree;
 }
 
+/** The paper of the tabs and Capture, for what fades into it without reading the rest. */
+export function journalPaper(mode: ThemeMode, ambience: ThemeAmbience) {
+  return journalAppearance(mode, ambience).paper;
+}
+
 /** The status icons need a little ink on paint and solid paper over scrolling text. */
 export function journalStatusBarOpacity(y: number, inset: number, pictureTop: number, pictureHeight: number) {
   'worklet';

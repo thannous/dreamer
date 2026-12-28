@@ -3,7 +3,7 @@ import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { getCaptureOverhang } from '@/apps/dreamer/core/navigation/tabBarMetrics';
 import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { CollectionFan, COLLECTION_ROUTE, useCollectionEntrySummary } from '@/apps/dreamer/features/badges/CollectionEntry';
-import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { journalAppearance, journalPaper } from '@/apps/dreamer/features/journal/ui/journalAppearance';
 import { JournalPaintingEdge } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
@@ -340,4 +340,4 @@ function ExploreScreen() {
   );
 }
 
-export default withHeaderScroll(ExploreScreen);
+export default withHeaderScroll(ExploreScreen, { ground: journalPaper });
