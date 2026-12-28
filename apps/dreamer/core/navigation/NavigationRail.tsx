@@ -59,13 +59,15 @@ export function NavigationRail({ owner, children }: { owner: SideColumnTabBarOwn
   // One tree with or without the rail: turning the tablet must not remount the screen.
   return (
     <View className="flex-1" style={{ paddingLeft: railWidth, backgroundColor: paper }}>
-      {/* The page's own paper goes on under the rail. Its grain fades out before the page, which
-          may have none, so nothing marks where one ends. */}
+      {/* The page's own paper goes on under the rail, so nothing marks where one ends. The
+          Journal's list lies on a plain ground: there the grain fades out before it. */}
       {rail ? (
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: railWidth }}>
           <JournalPaper />
-          <LinearGradient colors={[`${paper}00`, paper]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-            style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: railWidth / 2 }} />
+          {activeKey === 'journal' ? (
+            <LinearGradient colors={[`${paper}00`, paper]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+              style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: railWidth / 2 }} />
+          ) : null}
         </View>
       ) : null}
       <View className="min-w-0 flex-1">

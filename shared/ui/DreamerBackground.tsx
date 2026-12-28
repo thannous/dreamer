@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Image, type ImageContentPosition } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
@@ -50,6 +50,16 @@ function PaintingLayer({ height, frame, children }: {
 /** The night astral scene has a dark line down each side, a few points wide across a tablet: it runs off the page. */
 function paintingFill(scene: DreamerScene, mode: 'light' | 'dark', tablet: boolean) {
   return tablet && scene === 'astral' && mode === 'dark' ? styles.overscan : StyleSheet.absoluteFill;
+}
+
+/**
+ * A band keeps the foot of its scene, where the subject lies. Across a tablet it is a far
+ * thinner slice, and the foot of the journal by day is only the brown wood of its table, too dark
+ * for the title: it opens on the lake behind it instead.
+ */
+function bandPosition(scene: DreamerScene, mode: 'light' | 'dark', tablet: boolean): ImageContentPosition {
+  if (scene === 'reverie') return 'top';
+  return tablet && scene === 'journal' && mode === 'light' ? { top: '42%', right: 0 } : 'bottom right';
 }
 
 /** A real opening onto the scene: copy lives on the theme's reading surface below it.
@@ -139,7 +149,7 @@ export function DreamerBackground({ scene, height, background, pinned = false, f
           accessible={false}
           source={getDreamerArtwork(scene, mode)}
           contentFit="cover"
-          contentPosition={scene === 'reverie' ? 'top' : 'bottom right'}
+          contentPosition={bandPosition(scene, mode, tablet)}
           cachePolicy="memory"
           recyclingKey={artworkKey}
           onError={() => setFailedArtwork(artworkKey)}
