@@ -11,6 +11,7 @@ import { StorySwap, useOutgoing } from '@/apps/dreamer/features/onboarding/story
 import { ChoiceMark } from '@/apps/dreamer/features/onboarding/story/ChoiceMark';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { DarkTheme } from '@/shared/design/journalTheme';
+import { isTabletWindow } from '@/shared/design/layout';
 import { getLegalLink } from '@/shared/platform/legalLinks';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
@@ -139,7 +140,8 @@ export function OnboardingScreen() {
   const isReplay = useLocalSearchParams<{ replay?: string }>().replay === '1';
   const [replayStep, setReplayStep] = useState<OnboardingStep>('intro');
   const { height: viewportHeight, fontScale } = useWindowDimensions();
-  const narrowTopBar = useContentWindow().width < NARROW_TOP_BAR_WIDTH;
+  const contentWidth = useContentWindow().width;
+  const narrowTopBar = contentWidth < NARROW_TOP_BAR_WIDTH;
   const [selectedPathOverride, setSelectedPathOverride] = useState<OnboardingPath | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isStepTransitioning, setIsStepTransitioning] = useState(false);
@@ -305,11 +307,14 @@ export function OnboardingScreen() {
   // action (a short window such as the folded iPhone Duo, a long translation), the opening
   // keeps only what the copy leaves above the button, so the button never covers the last
   // choice. Longer copy scrolls in its own viewport.
+  // A tablet opens wider onto the painting, so the copy stays with the call to action.
+  const roomy = !largeText && isTabletWindow(contentWidth, viewportHeight);
   const artworkSpaceFor = (renderedStep: OnboardingStep) => {
     const artworkFraction = renderedStep === 'path'
-      ? (largeText ? 0.10 : 0.18)
-      : (largeText ? 0.22 : 0.41);
-    const ideal = Math.max(72, Math.min(renderedStep === 'intro' ? 480 : 260, viewportHeight * artworkFraction));
+      ? (largeText ? 0.10 : roomy ? 0.34 : 0.18)
+      : (largeText ? 0.22 : roomy ? 0.48 : 0.41);
+    const largest = renderedStep === 'intro' ? (roomy ? 640 : 480) : (roomy ? 460 : 260);
+    const ideal = Math.max(72, Math.min(largest, viewportHeight * artworkFraction));
     const copyHeight = copyHeights[renderedStep];
     if (!copyHeight || !scrollHeight || stageTop === undefined) return ideal;
     const copyGap = (renderedStep === 'path' ? styles.paths : styles.intro).gap;

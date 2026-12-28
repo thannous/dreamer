@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native-legacy';
 import { CaptureDraftEditor } from '../CaptureDraftEditor';
 import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
@@ -9,6 +10,8 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: ()
 }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+let mockWindow = { width: 402, height: 874, fontScale: 1 };
+jest.mock('@/shared/design/ContentWindowContext', () => ({ useContentWindow: () => mockWindow }));
 
 it('exposes the narrative and answers as inputs but leaves each question read-only', () => {
   const onChange = jest.fn();
@@ -38,4 +41,12 @@ it('lets each section grow only by what the dream has left, and never cuts a lon
   view.rerender(<CaptureDraftEditor draft={long} disabled={false} onChange={jest.fn()} onClose={jest.fn()} />);
   expect(view.getByTestId('capture-adjust-section-0').props.maxLength).toBe(long.sections[0].text.length);
   expect(view.getByTestId('capture-adjust-section-1').props.maxLength).toBe('Noir.'.length);
+});
+
+it.each([[834, 1210], [1210, 834], [1376, 1032]])('keeps the capture column at %i x %i', (width, height) => {
+  mockWindow = { width, height, fontScale: 1 };
+  const view = render(<CaptureDraftEditor draft={parseCaptureEditableDraft('Une plage.')} disabled={false}
+    onChange={jest.fn()} onClose={jest.fn()} />);
+  expect(StyleSheet.flatten(view.getByTestId('capture-draft-editor').props.style))
+    .toMatchObject({ width: '100%', maxWidth: 640, alignSelf: 'center' });
 });

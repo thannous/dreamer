@@ -4,6 +4,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { useCaptureMeasure } from './captureLayout';
 import type { DoorAssociation } from '@/apps/dreamer/features/onboarding/doorQuestion';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -43,8 +44,9 @@ export const DoorQuestionNote = React.memo(function DoorQuestionNote({ associati
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
+  const measure = useCaptureMeasure();
   const action = t(folded ? 'recording.door_question.show' : 'recording.door_question.hide');
-  return <View style={styles.margin}>
+  return <View style={[styles.margin, { maxWidth: measure }]}>
     {!folded ? <Animated.View style={[styles.note, { backgroundColor: tokens.surface.raised }, reduced ? {} : reveal]}
       testID="recording-door-question">
       <JournalPaper />
@@ -64,7 +66,7 @@ export const DoorQuestionNote = React.memo(function DoorQuestionNote({ associati
 });
 
 const styles = StyleSheet.create({
-  margin: { alignSelf: 'center', width: '100%', maxWidth: 512, paddingHorizontal: 4 },
+  margin: { alignSelf: 'center', width: '100%', paddingHorizontal: 4 },
   note: { flexDirection: 'row', gap: 12, padding: 12, overflow: 'hidden', borderRadius: 4,
     borderTopStartRadius: 18, borderBottomEndRadius: 18, borderCurve: 'continuous' },
   ornament: { alignItems: 'center', gap: 5 },

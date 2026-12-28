@@ -2,6 +2,7 @@ import { captureWritingSurface } from './captureWritingSurface';
 import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCaptureMeasure } from './captureLayout';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { Fonts } from '@/shared/design/theme';
@@ -21,9 +22,10 @@ export function CaptureDraftEditor({ draft, disabled, onChange, onClose }: {
   const { colors, mode, ambience } = useTheme();
   const field = captureWritingSurface(mode, ambience);
   const theme = getNoctaliaDesignTokens(colors, mode);
+  const measure = useCaptureMeasure();
   // The sections and their questions make one dream: each section may grow only by what the dream has left.
   const total = serializeCaptureEditableDraft(draft).length;
-  return <View testID="capture-draft-editor">
+  return <View testID="capture-draft-editor" style={[styles.column, { maxWidth: measure }]}>
     <View style={styles.header}>
       <Text accessibilityRole="header" style={[styles.title, { color: theme.text.primary }]}>{t('recording.adjust.title')}</Text>
       <Pressable onPress={onClose} disabled={disabled} accessibilityRole="button"
@@ -56,6 +58,7 @@ export function CaptureDraftEditor({ draft, disabled, onChange, onClose }: {
 }
 
 const styles = StyleSheet.create({
+  column: { width: '100%', alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   title: { flex: 1, fontFamily: Fonts.outfit.medium, fontSize: 23, lineHeight: 30 },
   close: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center' },

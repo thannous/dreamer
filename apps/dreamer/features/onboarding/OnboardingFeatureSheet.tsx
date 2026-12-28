@@ -9,6 +9,7 @@ import { BottomSheetActions } from '@/shared/ui/BottomSheetActions';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DarkTheme } from '@/shared/design/journalTheme';
+import { isTabletWindow } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -33,6 +34,8 @@ const CHAPTERS: OnboardingFeature[] = ['capture', 'connect', 'explore'];
 const CHAPTER_ICONS = { capture: 'quote.opening', connect: 'sparkles', explore: 'bubble.left.and.bubble.right' } as const;
 /** The story is told at night in either theme, like the onboarding it opens from. */
 const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
+/** The scenes stop growing at this height: on a tablet the sheet stops with them. */
+const TABLET_SHEET_HEIGHT = 780;
 
 function StoryChapters({ feature, positions, disabled, onSelect }: {
   feature: OnboardingFeature; positions: ReadonlyMap<OnboardingFeature, number>;
@@ -301,7 +304,8 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
   const { height, width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Tall enough to be the night itself; the onboarding stays visible above it.
-  const sheetHeight = Math.max(160, Math.min(height * 0.86, height - insets.top - insets.bottom - 40) - 24);
+  const roomyHeight = Math.max(160, Math.min(height * 0.86, height - insets.top - insets.bottom - 40) - 24);
+  const sheetHeight = isTabletWindow(width, height) ? Math.min(TABLET_SHEET_HEIGHT, roomyHeight) : roomyHeight;
   // The sheet turns its own chapters and pages: the scene and its footer change in one
   // render, and the onboarding behind the sheet is never rendered again.
   const story = useFeatureStory(CHAPTERS, opening);

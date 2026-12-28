@@ -3,6 +3,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { LARGE_TEXT_FONT_SCALE } from '@/shared/design/layout';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useCaptureMeasure } from './captureLayout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TID } from '@/shared/platform/testIDs';
@@ -35,6 +36,7 @@ export function RecordingFooter({
   const ink = journalAppearance(mode, ambience);
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { width, fontScale } = useContentWindow();
+  const measure = useCaptureMeasure();
   const controlFontScale = Math.min(1.3, Math.max(1, fontScale));
   const [availableWidth, setAvailableWidth] = useState(0);
   const largeText = fontScale >= LARGE_TEXT_FONT_SCALE;
@@ -49,6 +51,7 @@ export function RecordingFooter({
         disabled={isSaveDisabled}
         style={[
           styles.submitButton,
+          { maxWidth: measure },
           // Give Yoga a definite wrapping width before it measures text.
           // maxWidth alone through intrinsic wrappers could retain a
           // single-line height when the translated label wraps on Android.
@@ -116,7 +119,6 @@ const styles = StyleSheet.create({
   submitButton: {
     width: '100%',
     minWidth: 0,
-    maxWidth: 512,
     flexShrink: 0,
     minHeight: 56,
     paddingVertical: 16,

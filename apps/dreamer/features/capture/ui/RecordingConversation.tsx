@@ -3,6 +3,8 @@ import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
+import { isTabletWindow } from '@/shared/design/layout';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -10,6 +12,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TID } from '@/shared/platform/testIDs';
 import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
 import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { getCaptureMeasure } from './captureLayout';
 import { MicButton, type MicButtonStatus } from './MicButton';
 import { RecordingTextInput } from './RecordingTextInput';
 import { CaptureConversationCard } from './CaptureConversationCard';
@@ -62,6 +65,9 @@ export function RecordingConversation(props: Props) {
   const ink = journalAppearance(mode, ambience);
   const tokens = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
+  const { width, height } = useContentWindow();
+  const measure = getCaptureMeasure(width, height);
+  const roomy = isTabletWindow(width, height);
   const [switching, setSwitching] = useState(false);
   const thread = useRef<ScrollViewInstance>(null);
   const nearBottom = useRef(true);
@@ -115,7 +121,7 @@ export function RecordingConversation(props: Props) {
   // A single microphone. Keep it within reach in the composer once there are replies to read.
   const invite = props.roomForMic && props.voiceSupported && !props.compact && !props.marginNote
     && !props.review && !hasStory && !currentQuestion && (!props.answer || listening || preparing);
-  return <View style={[styles.container, props.compact && styles.compact]} testID="recording-conversation">
+  return <View style={[styles.container, { maxWidth: measure }, props.compact && styles.compact]} testID="recording-conversation">
     <ScrollView ref={thread} style={[styles.thread, props.compact && styles.threadCompact]}
       contentContainerStyle={[styles.messages, invite && styles.invite]} scrollEnabled={!props.compact} nestedScrollEnabled
       keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} testID="capture-chat-thread"
@@ -129,11 +135,11 @@ export function RecordingConversation(props: Props) {
         if (!reviewShown && nearBottom.current) thread.current?.scrollToEnd({ animated: false });
       }}>
       {invite ? <>
-        <MicButton size="compact" status={props.voiceStatus} onPress={() => { void onVoice(); }}
+        <MicButton size={roomy ? 'roomy' : 'compact'} status={props.voiceStatus} onPress={() => { void onVoice(); }}
           interaction={locked ? 'disabled' : 'enabled'} accessibilityLabel={voiceLabel} testID={TID.Button.RecordToggle} />
         {!listening ? (
           <Text aria-hidden onPress={locked ? undefined : () => { void onVoice(); }}
-            style={[styles.inviteLabel, { color: ink.title }]}>{voiceLabel}</Text>
+            style={[styles.inviteLabel, roomy && styles.inviteLabelRoomy, { color: ink.title }]}>{voiceLabel}</Text>
         ) : null}
       </> : null}
       {props.marginNote}
@@ -206,13 +212,14 @@ export function RecordingConversation(props: Props) {
   </View>;
 }
 const styles = StyleSheet.create({
-  container: { flex: 1, minHeight: 0, width: '100%', maxWidth: 512, alignSelf: 'center', gap: 10 },
+  container: { flex: 1, minHeight: 0, width: '100%', alignSelf: 'center', gap: 10 },
   compact: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   thread: { flex: 1, minHeight: 0 },
   threadCompact: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   messages: { gap: 18, paddingTop: 6, paddingBottom: 12 },
   invite: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
   inviteLabel: { fontFamily: Fonts.fraunces.regular, fontSize: 20, lineHeight: 28, textAlign: 'center' },
+  inviteLabelRoomy: { fontSize: 24, lineHeight: 32 },
   question: { fontFamily: Fonts.fraunces.regular, fontSize: 20, lineHeight: 28, paddingHorizontal: 8 },
   bubble: { maxWidth: '90%', alignSelf: 'flex-end', borderRadius: 16, padding: 16 },
   message: { fontFamily: Fonts.lora.regular, fontSize: 17, lineHeight: 26 },
