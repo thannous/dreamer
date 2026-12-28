@@ -5,7 +5,7 @@ import { getSymbolIllustration } from '../illustrations';
 import type { PortraitPaintingProps } from './LivingPainting';
 import gallery from '@/data/app/symbol-portraits.json';
 
-type Props = { symbolId: string; size: 'thumb' | 'poster' };
+type Props = { symbolId: string; size: 'thumb' | 'poster'; position?: string };
 const frame: React.CSSProperties = {
   position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', objectFit: 'cover',
 };
@@ -84,7 +84,7 @@ export function useArtworkVisibility<T>() {
   return { anchor, visible };
 }
 
-function Portrait({ symbolId, size }: Props) {
+function Portrait({ symbolId, size, position }: Props) {
   const { anchor, visible } = useArtworkVisibility<HTMLSpanElement>();
   const [failed, setFailed] = useState(false);
   if (!visible) return <span aria-hidden ref={anchor} style={frame} />;
@@ -99,7 +99,7 @@ function Portrait({ symbolId, size }: Props) {
   return (
     <picture style={frame}>
       <source type="image/avif" srcSet={candidates(symbolId, portrait.avif)} sizes={sizes} />
-      <img alt="" style={{ ...frame, objectPosition: portrait.position }} loading="lazy"
+      <img alt="" style={{ ...frame, objectPosition: position ?? portrait.position }} loading="lazy"
         sizes={sizes} srcSet={candidates(symbolId, portrait.webp)} src={base + Object.values(portrait.webp)[0]}
         onError={() => setFailed(true)} />
     </picture>

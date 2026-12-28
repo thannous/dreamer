@@ -13,6 +13,8 @@ import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { getTabletTabLayout } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -24,6 +26,10 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
 import { TypeScale } from '@/shared/design/typeScale';
+
+/** Two columns of guides, each still a comfortable reading width. */
+const TWO_COLUMNS_MAX_WIDTH = 1000;
+const COLUMN_GAP = 40;
 
 export function DreamGuidesScreen() {
   // This screen's own scroll, published to its header painting and title.
@@ -44,6 +50,14 @@ export function DreamGuidesScreen() {
     const entry = reading.entries[guide.id];
     return entry && !entry.completedAt;
   }).sort((a, b) => reading.entries[b.id]!.updatedAt - reading.entries[a.id]!.updatedAt)[0];
+
+  const { width, height, fontScale } = useContentWindow();
+  const { twoColumns } = getTabletTabLayout(width, height, fontScale);
+  const column = useMemo(() => twoColumns
+    ? { width: Math.floor((Math.min(TWO_COLUMNS_MAX_WIDTH, width - ThemeLayout.spacing.lg20 * 2) - COLUMN_GAP) / 2) }
+    : undefined, [twoColumns, width]);
+  // The last row closes its section without a rule under it.
+  const beforeLastRow = (index: number, count: number) => index < count - (twoColumns ? count % 2 || 2 : 1);
 
   const handleGuidePress = useCallback((id: string) => {
     router.push({ pathname: '/dream-guide/[id]', params: { id } });
@@ -76,7 +90,7 @@ export function DreamGuidesScreen() {
         >
           <DreamerArtworkWindow scene="path" style={{ marginHorizontal: -20 }} bleedTop={insets.top + 20} />
           {/* On a wide window the guides keep a reading measure under the full-width artwork. */}
-          <View style={styles.measure}>
+          <View style={[styles.measure, twoColumns && styles.wideMeasure]}>
             <View style={styles.headerRow}>
               <Pressable
                 onPress={() => router.back()}
@@ -94,34 +108,36 @@ export function DreamGuidesScreen() {
               </Text>
             </View>
 
-            <Text selectable style={[styles.subtitle, { color: noctalia.text.secondary }]}>
-              {copy.screenSubtitle}
-            </Text>
+            <View style={[styles.intro, twoColumns && styles.introColumns]}>
+              <Text selectable style={[styles.subtitle, column, { color: noctalia.text.secondary }]}>
+                {copy.screenSubtitle}
+              </Text>
 
-            {reading.ready ? <View style={styles.readingProgress}>
-              <Text testID="guides.reading.summary" accessibilityLiveRegion="polite" style={[styles.subtitle, { color: noctalia.text.primary }]}>{readingCopy.progress(completedCount)}</Text>
-              {/* One step per guide, filled once it is completed; the sentence above says it. */}
-              <View accessible={false} style={styles.meter}>
-                {GUIDE_READING_IDS.map((id, index) => (
-                  <View key={id} style={[styles.meterStep, { backgroundColor: index < completedCount ? noctalia.accent.base : noctalia.surface.border }]} />
-                ))}
-              </View>
-              {resumeGuide ? <Pressable accessibilityRole="button" testID="guides.reading.resume"
-                accessibilityLabel={`${readingCopy.resume}. ${resumeGuide[language].title}`}
-                onPress={() => resumeReading(resumeGuide.id)}
-                style={({ pressed }) => [styles.resumeCard, { backgroundColor: noctalia.surface.raised, borderColor: noctalia.surface.border }, pressed && styles.pressed]}>
-                <View accessible={false} style={[styles.resumeIcon, { backgroundColor: noctalia.surface.soft }]}>
-                  <IconSymbol name="book.closed.fill" size={18} color={noctalia.accent.text} />
+              {reading.ready ? <View style={[styles.readingProgress, column]}>
+                <Text testID="guides.reading.summary" accessibilityLiveRegion="polite" style={[styles.subtitle, { color: noctalia.text.primary }]}>{readingCopy.progress(completedCount)}</Text>
+                {/* One step per guide, filled once it is completed; the sentence above says it. */}
+                <View accessible={false} style={styles.meter}>
+                  {GUIDE_READING_IDS.map((id, index) => (
+                    <View key={id} style={[styles.meterStep, { backgroundColor: index < completedCount ? noctalia.accent.base : noctalia.surface.border }]} />
+                  ))}
                 </View>
-                <View style={styles.resumeCopy}>
-                  <Text style={[styles.resumeLabel, { color: noctalia.accent.text }]}>{readingCopy.resume}</Text>
-                  <Text style={[styles.resumeTitle, { color: noctalia.text.primary }]}>{resumeGuide[language].title}</Text>
-                </View>
-                <View accessible={false}>
-                  <IconSymbol name="chevron.right" size={18} color={noctalia.text.tertiary} />
-                </View>
-              </Pressable> : null}
-            </View> : null}
+                {resumeGuide ? <Pressable accessibilityRole="button" testID="guides.reading.resume"
+                  accessibilityLabel={`${readingCopy.resume}. ${resumeGuide[language].title}`}
+                  onPress={() => resumeReading(resumeGuide.id)}
+                  style={({ pressed }) => [styles.resumeCard, { backgroundColor: noctalia.surface.raised, borderColor: noctalia.surface.border }, pressed && styles.pressed]}>
+                  <View accessible={false} style={[styles.resumeIcon, { backgroundColor: noctalia.surface.soft }]}>
+                    <IconSymbol name="book.closed.fill" size={18} color={noctalia.accent.text} />
+                  </View>
+                  <View style={styles.resumeCopy}>
+                    <Text style={[styles.resumeLabel, { color: noctalia.accent.text }]}>{readingCopy.resume}</Text>
+                    <Text style={[styles.resumeTitle, { color: noctalia.text.primary }]}>{resumeGuide[language].title}</Text>
+                  </View>
+                  <View accessible={false}>
+                    <IconSymbol name="chevron.right" size={18} color={noctalia.text.tertiary} />
+                  </View>
+                </Pressable> : null}
+              </View> : null}
+            </View>
             {reading.error ? <View style={styles.readingProgress}>
               <Text accessibilityRole="alert" style={[styles.dictionaryBody, { color: noctalia.text.secondary }]}>{readingCopy.pending}</Text>
               <Pressable accessibilityRole="button" onPress={() => { void retryGuideReading(reading.scope); }} style={styles.readingAction}><Text style={{ color: noctalia.accent.text }}>{readingCopy.retry}</Text></Pressable>
@@ -131,36 +147,42 @@ export function DreamGuidesScreen() {
               <Text accessibilityRole="header" style={[styles.sectionLabel, { color: noctalia.accent.text }]}>
                 {copy.practicalLabel}
               </Text>
-              {generalGuides.map((guide, index) => (
-                <DreamGuideCard
-                  key={guide.id}
-                  guide={guide}
-                  language={language}
-                  progressLabel={reading.ready ? readingCopy.status[guideReadingStatus(reading.entries[guide.id])] : undefined}
-                  status={reading.ready ? guideReadingStatus(reading.entries[guide.id]) : undefined}
-                  onPress={handleGuidePress}
-                  showSeparator={index < generalGuides.length - 1}
-                />
-              ))}
+              <View style={twoColumns ? styles.guideColumns : undefined}>
+                {generalGuides.map((guide, index) => (
+                  <DreamGuideCard
+                    key={guide.id}
+                    guide={guide}
+                    language={language}
+                    progressLabel={reading.ready ? readingCopy.status[guideReadingStatus(reading.entries[guide.id])] : undefined}
+                    status={reading.ready ? guideReadingStatus(reading.entries[guide.id]) : undefined}
+                    onPress={handleGuidePress}
+                    showSeparator={beforeLastRow(index, generalGuides.length)}
+                    style={column}
+                  />
+                ))}
+              </View>
             </View>
 
             <View
               style={[
                 styles.dictionaryCard,
+                twoColumns && styles.dictionaryCardWide,
                 { backgroundColor: noctalia.surface.raised, borderColor: noctalia.surface.border },
               ]}
             >
-              <View style={styles.dictionaryHeader}>
-                <View accessible={false} style={styles.dictionaryIcon}>
-                  <IconSymbol name="book.closed.fill" size={26} color={noctalia.accent.text} />
+              <View style={[styles.dictionaryCopy, twoColumns && styles.dictionaryCopyWide]}>
+                <View style={styles.dictionaryHeader}>
+                  <View accessible={false} style={styles.dictionaryIcon}>
+                    <IconSymbol name="book.closed.fill" size={26} color={noctalia.accent.text} />
+                  </View>
+                  <Text style={[styles.dictionaryTitle, { color: noctalia.text.primary }]}>
+                    {copy.dictionaryTitle}
+                  </Text>
                 </View>
-                <Text style={[styles.dictionaryTitle, { color: noctalia.text.primary }]}>
-                  {copy.dictionaryTitle}
+                <Text style={[styles.dictionaryBody, { color: noctalia.text.secondary }]}>
+                  {copy.dictionaryBody(getAllSymbols().length)}
                 </Text>
               </View>
-              <Text style={[styles.dictionaryBody, { color: noctalia.text.secondary }]}>
-                {copy.dictionaryBody(getAllSymbols().length)}
-              </Text>
               <Pressable
                 onPress={() => router.push('/symbol-dictionary')}
                 accessibilityRole="button"
@@ -184,18 +206,21 @@ export function DreamGuidesScreen() {
               <Text accessibilityRole="header" style={[styles.sectionLabel, { color: noctalia.accent.text }]}>
                 {copy.symbolGuidesLabel}
               </Text>
-              {symbolGuides.map((guide, index) => (
-                <DreamGuideCard
-                  key={guide.id}
-                  guide={guide}
-                  language={language}
-                  progressLabel={reading.ready ? readingCopy.status[guideReadingStatus(reading.entries[guide.id])] : undefined}
-                  status={reading.ready ? guideReadingStatus(reading.entries[guide.id]) : undefined}
-                  metaLabel={copy.symbolCount(guide.symbols.length)}
-                  onPress={handleGuidePress}
-                  showSeparator={index < symbolGuides.length - 1}
-                />
-              ))}
+              <View style={twoColumns ? styles.guideColumns : undefined}>
+                {symbolGuides.map((guide, index) => (
+                  <DreamGuideCard
+                    key={guide.id}
+                    guide={guide}
+                    language={language}
+                    progressLabel={reading.ready ? readingCopy.status[guideReadingStatus(reading.entries[guide.id])] : undefined}
+                    status={reading.ready ? guideReadingStatus(reading.entries[guide.id]) : undefined}
+                    metaLabel={copy.symbolCount(guide.symbols.length)}
+                    onPress={handleGuidePress}
+                    showSeparator={beforeLastRow(index, symbolGuides.length)}
+                    style={column}
+                  />
+                ))}
+              </View>
             </View>
           </View>
         </HeaderScrollView>
@@ -212,6 +237,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: ThemeLayout.spacing.lg20,
   },
+  wideMeasure: { maxWidth: TWO_COLUMNS_MAX_WIDTH },
+  intro: { gap: ThemeLayout.spacing.lg20 },
+  introColumns: { flexDirection: 'row', gap: COLUMN_GAP },
+  guideColumns: { flexDirection: 'row', flexWrap: 'wrap', columnGap: COLUMN_GAP },
   meter: {
     flexDirection: 'row',
     gap: 4,
@@ -306,6 +335,9 @@ const styles = StyleSheet.create({
     padding: ThemeLayout.spacing.md,
     gap: 12,
   },
+  dictionaryCardWide: { flexDirection: 'row', alignItems: 'center', padding: ThemeLayout.spacing.lg20, gap: ThemeLayout.spacing.lg },
+  dictionaryCopy: { gap: 12 },
+  dictionaryCopyWide: { flex: 1, gap: 4 },
   dictionaryHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',

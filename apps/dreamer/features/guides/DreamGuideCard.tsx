@@ -1,5 +1,5 @@
 import React, { memo, useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { PressableScale } from '@/shared/ui/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -20,6 +20,8 @@ interface DreamGuideCardProps {
   status?: GuideReadingStatus;
   onPress: (id: string) => void;
   showSeparator?: boolean;
+  /** The row's place in a grid of guides. */
+  style?: ViewStyle;
 }
 
 export const DreamGuideCard = memo(function DreamGuideCard({
@@ -30,6 +32,7 @@ export const DreamGuideCard = memo(function DreamGuideCard({
   status,
   onPress,
   showSeparator = true,
+  style,
 }: DreamGuideCardProps) {
   const { colors, mode } = useTheme();
   const noctalia = getNoctaliaDesignTokens(colors, mode);
@@ -48,6 +51,7 @@ export const DreamGuideCard = memo(function DreamGuideCard({
       style={[
         styles.row,
         { borderBottomColor: noctalia.surface.border, borderBottomWidth: showSeparator ? 1 : 0 },
+        style,
       ]}
     >
       <View accessible={false} style={styles.iconWrap}>

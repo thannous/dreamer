@@ -9,6 +9,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fonts } from '@/shared/design/theme';
+import { isTabletWindow } from '@/shared/design/layout';
 import { TypeScale } from '@/shared/design/typeScale';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
@@ -118,8 +119,10 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
   const width = window.width - insets.left - insets.right;
   const height = window.height - insets.top - insets.bottom;
   const wide = width >= 660 && width > height && window.fontScale < 1.4;
-  const measure = Math.min(width, wide ? 1080 : 600);
-  const sceneWidth = wide ? Math.min(measure * 0.48, Math.max(260, (height - 92) * 1.25)) : measure;
+  // A tablet has the room for a film larger than its controls.
+  const tablet = isTabletWindow(window.width, window.height);
+  const measure = Math.min(width, wide ? (tablet ? 1280 : 1080) : tablet ? 760 : 600);
+  const sceneWidth = wide ? Math.min(measure * (tablet ? 0.6 : 0.48), Math.max(260, (height - 92) * 1.25)) : measure;
   // Keep the action and transcript within reach even under a two-line title.
   // Larger text still has the full scrollable layout, without truncating cues.
   const compact = !wide && height < 700;
@@ -149,6 +152,10 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
               <DreamScene film={id} playing={playing} offsetMs={offsetMs} onReady={onReady} onFailure={onFailure} dom={DOM} />
               <LinearGradient style={StyleSheet.absoluteFill} colors={[NIGHT, '#06081700', '#06081700', NIGHT]}
                 locations={[0, 0.1, 0.84, 1]} />
+              {/* Away from the window's edges, the film melts into the night on its sides too. */}
+              {tablet && <LinearGradient style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                colors={[measure < width ? NIGHT : '#06081700', '#06081700', '#06081700', wide || measure < width ? NIGHT : '#06081700']}
+                locations={[0, 0.1, 0.9, 1]} />}
               {ready && !reading && <Pressable testID="film.scene" style={StyleSheet.absoluteFill}
                 accessible={false} focusable={false} onPress={toggle} />}
               {scene === 'loading' && (

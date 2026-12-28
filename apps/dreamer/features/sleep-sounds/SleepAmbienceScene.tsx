@@ -10,7 +10,9 @@ import { SLEEP_SOUNDS, type SleepSoundId } from '@/shared/sleep-sounds/catalog';
 
 import {
   SLEEP_AMBIENCE_SCENES,
+  getRainfall,
   getSceneFrame,
+  getSleepLayout,
   seededRandom,
   type SceneLight,
   type SleepAmbienceScene as Scene,
@@ -68,6 +70,7 @@ type Props = {
 export const SleepAmbienceScene = memo(function SleepAmbienceScene({ soundId, playing, ground }: Props) {
   const reduced = useReducedMotion();
   const { width, height } = useContentWindow();
+  const { beside } = getSleepLayout(width, height);
 
   const breath = useMemo<CSSStyle<ViewStyle>>(() => (reduced ? {} : {
     animationName: { from: { transform: [{ scale: 1 }] }, to: { transform: [{ scale: 1.06 }] } },
@@ -112,10 +115,13 @@ export const SleepAmbienceScene = memo(function SleepAmbienceScene({ soundId, pl
         colors={[`rgba(${INK}, 0.55)`, `rgba(${INK}, 0)`]}
         style={[styles.topVeil, { height: Math.min(180, height * 0.22) }]}
       />
-      {/* The scene thins into the page: the copy lies on the ground, never on the painting. */}
+      {/* The scene thins into the page: the copy lies on the ground, never on the painting.
+          Beside it, the ground comes from the copy's own side. */}
       <LinearGradient
-        colors={[`${ground}00`, `${ground}66`, `${ground}D9`, ground]}
-        locations={[0.28, 0.5, 0.7, 0.86]}
+        colors={beside ? [ground, `${ground}E6`, `${ground}80`, `${ground}00`] : [`${ground}00`, `${ground}66`, `${ground}D9`, ground]}
+        locations={beside ? [0, 0.3, 0.5, 0.72] : [0.28, 0.5, 0.7, 0.86]}
+        start={beside ? { x: 0, y: 0 } : undefined}
+        end={beside ? { x: 1, y: 0 } : undefined}
         style={StyleSheet.absoluteFill}
       />
       <Animated.View style={[StyleSheet.absoluteFill, styles.night, nightFall] as StyleProp<ViewStyle>} />
@@ -127,6 +133,7 @@ function ScenePainting({ scene, active, width, height, ground, still }: {
   scene: Scene; active: boolean; width: number; height: number; ground: string; still: boolean;
 }) {
   const frame = getSceneFrame(scene, width, height);
+  const coversScreen = scene.coverHeight === 1 || getSleepLayout(width, height).beside;
   const fade = useMemo<CSSStyle<ViewStyle>>(() => ({
     opacity: active ? 1 : 0,
     transitionProperty: 'opacity',
@@ -152,12 +159,12 @@ function ScenePainting({ scene, active, width, height, ground, still }: {
         {active && scene.glintPath ? <Glints scene={scene} scale={frame.scale} still={still} /> : null}
         {active && scene.ripples ? <Ripples scene={scene} scale={frame.scale} still={still} /> : null}
         {active && scene.weather === 'mist' ? <Mist scene={scene} scale={frame.scale} still={still} /> : null}
-        {scene.coverHeight < 1 ? (
+        {coversScreen ? null : (
           <LinearGradient
             colors={[`${ground}00`, ground]}
             style={[styles.frameFoot, { height: frame.height * 0.35 }]}
           />
-        ) : null}
+        )}
       </View>
     </Animated.View>
   );
@@ -459,14 +466,14 @@ function Rain({ width, height, still }: { width: number; height: number; still: 
   const fieldHeight = height * 1.2;
   const drops = useMemo(() => {
     const random = seededRandom(11);
-    const count = Math.round(Math.min(150, Math.max(70, (width * height) / 3600)));
+    const { count, dropScale } = getRainfall(width, height);
     return Array.from({ length: count }, (_, index) => {
       const near = random() < 0.35;
       return {
         index,
         x: random() * fieldWidth,
-        length: near ? 26 + random() * 22 : 12 + random() * 14,
-        thickness: near ? 1.5 : 1,
+        length: (near ? 26 + random() * 22 : 12 + random() * 14) * dropScale,
+        thickness: (near ? 1.5 : 1) * dropScale,
         opacity: near ? 0.32 + random() * 0.26 : 0.14 + random() * 0.14,
         duration: near ? 850 + random() * 300 : 1400 + random() * 600,
         phase: random() * 2000,
