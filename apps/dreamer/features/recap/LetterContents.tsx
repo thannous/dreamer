@@ -147,7 +147,7 @@ export function LetterContents({ letter, owner, lastReply }: { letter: MoonLette
       {print ? (
         <Passage>
           <View testID="moon.letter.print" accessibilityRole="image" accessibilityLabel={t('moon_letter.print')}
-            style={{ width: '84%', maxWidth: 330, aspectRatio: 1, alignSelf: 'center' }}>
+            style={{ width: '84%', maxWidth: 330, maxHeight: 330, aspectRatio: 1, alignSelf: 'center' }}>
             <PrintArtwork design={print} />
           </View>
           <Text className="text-center font-sans-medium text-overline uppercase text-ivory-muted">{t('moon_letter.print')}</Text>

@@ -159,8 +159,9 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
 }
 
 const styles = StyleSheet.create({
-  stage: { alignSelf: 'center', width: '100%', maxWidth: 346, aspectRatio: 1.25 },
-  wideStage: { maxWidth: 520 },
+  // Natively a height comes from the width before its cap: capped too, the planet stays round.
+  stage: { alignSelf: 'center', width: '100%', maxWidth: 346, maxHeight: 276.8, aspectRatio: 1.25 },
+  wideStage: { maxWidth: 520, maxHeight: 416 },
   scene: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   globe: { position: 'absolute', width: '42.2%', aspectRatio: 1, top: '22.625%', left: '28.9%' },
   // Only the 352² overlap can cross the globe. The rest of the 800×640 ring is in the backdrop.

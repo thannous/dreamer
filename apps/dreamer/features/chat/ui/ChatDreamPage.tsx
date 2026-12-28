@@ -59,7 +59,8 @@ export function ChatDreamPage({ dream, image, width, onAskAboutSymbol, disabled 
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 68, paddingBottom: insets.bottom + 24 }]}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.painting, { height: paintingHeight }]}>
+      {/* The bundled painting sizes itself: shallower with very large text, it leaves no gap. */}
+      <View style={[styles.painting, painting && { height: paintingHeight }]}>
         {painting
           ? <Image source={painting} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy={getPictureCachePolicy(painting.uri)}
               onError={() => setFailedUri(painting.uri ?? null)} />

@@ -83,8 +83,9 @@ function WeekNight({ night, locale, size }: { night: Night; locale: string; size
         {night.date.toLocaleDateString(locale, { weekday: 'narrow' })}
       </Text>
       {/* expo-image and the ring's colours take native props. */}
+      {/* Natively the height comes from the width before its cap: capped too, the face stays round. */}
       <View style={{
-        width: '100%', maxWidth: size, aspectRatio: 1, borderRadius: size / 2, overflow: 'hidden',
+        width: '100%', maxWidth: size, maxHeight: size, aspectRatio: 1, borderRadius: size / 2, overflow: 'hidden',
         alignItems: 'center', justifyContent: 'center',
         borderWidth: night.today ? 2 : 1,
         borderColor: night.today ? ink.accent.text : ink.surface.border,
