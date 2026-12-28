@@ -268,6 +268,30 @@ function SymbolDetailContent() {
   const categoryName = getCategoryName(symbol.category, lang);
   const illustration = getSymbolIllustration(symbol.id, 'hero');
 
+  const heroCopy = (
+    <Animated.View
+      onLayout={(event: LayoutChangeEvent) => setHeroCopyHeight(Math.ceil(event.nativeEvent.layout.height))}
+      style={[styles.heroCopy, spreadOpen && { paddingBottom: insets.bottom + 28 }, living && !reducedMotion && !turned ? COPY_RISE : null]}>
+      <View style={styles.category}>
+        <View style={styles.categoryLine} />
+        <Text style={styles.categoryText}>{categoryName}</Text>
+      </View>
+      <Text
+        selectable
+        accessibilityRole="header"
+        style={[styles.title, { color: INK.text.primary }]}
+      >
+        {name}
+      </Text>
+      <MarkdownText
+        selectable
+        style={styles.lede}
+      >
+        {reading?.shortDescription ?? ''}
+      </MarkdownText>
+    </Animated.View>
+  );
+
   const hero = (
     <View style={[styles.hero, { height: heroHeight }]} onLayout={(event: LayoutChangeEvent) => setHeroWidth(event.nativeEvent.layout.width)}>
       {/* Opened from a thumbnail on iOS 18 and later, the sheet grows out of it into
@@ -329,27 +353,7 @@ function SymbolDetailContent() {
         <LinearGradient pointerEvents="none" start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
           colors={[`${NIGHT}00`, NIGHT]} style={styles.paintingEdge} />
       ) : null}
-      <Animated.View
-        onLayout={(event: LayoutChangeEvent) => setHeroCopyHeight(Math.ceil(event.nativeEvent.layout.height))}
-        style={[styles.heroCopy, spreadOpen && { paddingBottom: insets.bottom + 28 }, living && !reducedMotion && !turned ? COPY_RISE : null]}>
-        <View style={styles.category}>
-          <View style={styles.categoryLine} />
-          <Text style={styles.categoryText}>{categoryName}</Text>
-        </View>
-        <Text
-          selectable
-          accessibilityRole="header"
-          style={[styles.title, { color: INK.text.primary }]}
-        >
-          {name}
-        </Text>
-        <MarkdownText
-          selectable
-          style={styles.lede}
-        >
-          {reading?.shortDescription ?? ''}
-        </MarkdownText>
-      </Animated.View>
+      {spreadOpen ? null : heroCopy}
     </View>
   );
 
@@ -436,6 +440,15 @@ function SymbolDetailContent() {
             <View testID="symbol.detail.end" />
           </View>
         </Animated.ScrollView>
+        {/* The words on the painting's page lie over the reading, so they can be selected, and
+            scroll where large text makes them taller than the page. */}
+        {spread ? (
+          <ScrollView testID="symbol.detail.painting.copy" alwaysBounceVertical={false} showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never"
+            style={[styles.paintingCopy, { width: spread.spine, maxHeight: windowHeight - insets.top - TOP_BAR_HEIGHT }]}>
+            {heroCopy}
+          </ScrollView>
+        ) : null}
 
         <View pointerEvents="box-none" style={[styles.topBar, { paddingTop: insets.top, height: insets.top + TOP_BAR_HEIGHT }]}>
           <Animated.View
@@ -527,6 +540,7 @@ const styles = StyleSheet.create({
   hero: { overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: NIGHT },
   copyVeil: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 80 },
+  paintingCopy: { position: 'absolute', left: 0, bottom: 0, flexGrow: 0 },
   paintingPage: { position: 'absolute', top: 0, bottom: 0, left: 0 },
   paintingEdge: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 120 },
   // The same column as the body, so the page reads down one edge.
