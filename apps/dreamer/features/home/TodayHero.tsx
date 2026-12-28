@@ -1,14 +1,17 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo, useState } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { TodayCard } from '@/apps/dreamer/features/home/TodayCard';
+import { getTodayPaintingSize } from '@/apps/dreamer/features/home/todayPainting';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { getDreamerArtwork } from '@/shared/design/dreamerArtwork';
 import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
 import { JournalPaintingEdge } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
 import { BookOrnament } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { isTabletWindow } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -17,6 +20,7 @@ import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { TID } from '@/shared/platform/testIDs';
 import type { TodayState } from '@/apps/dreamer/features/home/todayState';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import { RailEdgeFade } from '@/shared/ui/RailEdgeFade';
 import { useHeaderStretchStyle, usePaintingArrival, usePaintingDepthStyle } from '@/shared/ui/headerStretch';
 import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
 import Animated from 'react-native-reanimated';
@@ -57,7 +61,7 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
   const { mode, ambience } = useTheme();
   const ink = journalAppearance(mode, ambience);
   const { t, currentLang } = useTranslation();
-  const { height, width: windowWidth, fontScale } = useWindowDimensions();
+  const { height, width: windowWidth, fontScale } = useContentWindow();
   const media = useDreamMedia(dream);
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const [heroWidth, setHeroWidth] = useState(0);
@@ -69,11 +73,11 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
   const compact = height < 720;
   const immersive = fontScale < 1.5;
   const fullBleed = immersive && !ink.light;
-  // On short phones reserve three title lines, the excerpt, action and tab bar.
-  // On paper the brand row sits above the painting and needs its own space.
-  const pictureHeight = fullBleed
-    ? Math.round(Math.max(152, Math.min(510, height - 400, height * (hasArtwork ? 0.39 : 0.315))))
-    : Math.round(Math.max(108, Math.min(338, height - 456, height * (hasArtwork ? 0.31 : 0.26))));
+  const { width: pictureWidth, height: pictureHeight } = getTodayPaintingSize({ width: windowWidth, height, fullBleed, hasArtwork });
+  const tablet = isTabletWindow(windowWidth, height);
+  // On a tablet on its side the painting stands centred, clear of the wordmark and the settings.
+  const pictureMargin = (windowWidth - pictureWidth) / 2;
+  const framed = pictureMargin > 0;
   const sceneMode = ink.light ? 'light' : 'dark';
   const artworkStretch = useHeaderStretchStyle(fullBleed ? pictureHeight : 0);
   const artworkDepth = usePaintingDepthStyle(fullBleed ? pictureHeight : 0);
@@ -85,30 +89,34 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
   const copyKey = state?.id ?? 'loading';
   const headline = dream?.title?.trim() || t(`home.today.${copyKey}.title`);
   const excerpt = dream ? dreamExcerpt(dream.transcript, dream.title ?? '', immersive && windowWidth < 360 ? 56 : 140) : '';
-  const sideFades = heroWidth > 0 && windowWidth - heroWidth >= 2 * SIDE_FADE_WIDTH;
+  const sideFades = framed || (heroWidth > 0 && windowWidth - heroWidth >= 2 * SIDE_FADE_WIDTH);
+  const sideFadeWidth = framed ? Math.round(pictureWidth * 0.24) : SIDE_FADE_WIDTH;
   const painting = (
     <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       className="overflow-hidden" style={[
         { height: pictureHeight, transformOrigin: 'top center' },
-        fullBleed ? [{ position: 'absolute', top: 0, left: 0, right: 0 }, artworkStretch] : null,
+        fullBleed ? [{ position: 'absolute', top: 0, left: pictureMargin, right: pictureMargin }, artworkStretch]
+          : { marginHorizontal: pictureMargin },
       ]}>
       <Animated.View style={[IMAGE_FILL, fullBleed ? artworkDepth : null]}>
         <Animated.View style={[IMAGE_FILL, artworkArrival]}>
           <PaintingTilt active={immersive} dominantUntil={pictureHeight * 0.35}>
             {hasArtwork ? (
-              <Image testID="image.home.today" source={source} contentFit="cover" contentPosition="center"
+              <Image testID="image.home.today" source={source} contentFit="cover"
+                // A wide frame keeps a band of a tall painting: a little above its middle, where faces are.
+                contentPosition={tablet ? { top: '42%', left: '50%' } : 'center'}
                 cachePolicy={getPictureCachePolicy(uri)} recyclingKey={`${dream?.id}:${uri}`} transition={0}
                 onError={() => setFailedUri(uri)} style={IMAGE_FILL} />
             ) : (
               <Image testID="image.background.reverie" source={getDreamerArtwork('reverie', sceneMode)}
-                contentFit="cover" contentPosition="top" cachePolicy="memory" recyclingKey={`reverie:${sceneMode}`}
+                contentFit="cover" contentPosition={tablet ? { top: '8%', left: '50%' } : 'top'} cachePolicy="memory" recyclingKey={`reverie:${sceneMode}`}
                 style={IMAGE_FILL} />
             )}
           </PaintingTilt>
         </Animated.View>
       </Animated.View>
       {/* Only the wordmark and settings sit over paint. Keep the date, title and excerpt on paper. */}
-      {fullBleed ? (
+      {fullBleed && !framed ? (
         <LinearGradient colors={[`${ground}C4`, `${ground}8A`, `${ground}00`]} locations={[0, 0.48, 1]}
           style={{ position: 'absolute', left: 0, right: 0, top: 0, height: compact ? 104 : 142 }} />
       ) : null}
@@ -116,10 +124,11 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
         top={fullBleed ? 0 : 64} bottom={Math.min(134, pictureHeight * 0.42)} />
       {sideFades && !ink.light ? <>
         <LinearGradient colors={[ground, `${ground}00`]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-          style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDE_FADE_WIDTH }} />
+          style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: sideFadeWidth }} />
         <LinearGradient colors={[`${ground}00`, ground]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-          style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: SIDE_FADE_WIDTH }} />
+          style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: sideFadeWidth }} />
       </> : null}
+      {fullBleed && !framed ? <RailEdgeFade ground={ground} /> : null}
     </Animated.View>
   );
   const heading = (

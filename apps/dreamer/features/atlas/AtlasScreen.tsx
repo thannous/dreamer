@@ -15,6 +15,7 @@ import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolM
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { getSymbolIndex, type LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { TABLET_BREAKPOINT } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -37,6 +38,8 @@ const GUTTER = 20;
 const GAP = 12;
 const MAX_CONTENT_WIDTH = 960;
 const FIGURE_HEIGHT = 104;
+/** On a wide window the cards are wider: their sky grows too, so the constellation is not flattened. */
+const WIDE_FIGURE_RATIO = 0.45;
 const MEDALLION = 32;
 
 type AtlasRow =
@@ -46,15 +49,16 @@ type AtlasRow =
 const rowKey = (row: AtlasRow) => row.key;
 
 /** Phones read two cards a row; a narrow screen or large text reads one, a wide screen three. */
-function columnsFor(width: number, fontScale: number): number {
-  if (width >= 900) return 3;
+export function columnsFor(width: number, fontScale: number): number {
+  if (width >= 900 || (width >= TABLET_BREAKPOINT && !(fontScale >= 1.3))) return 3;
   if (width < 360 || (Number.isFinite(fontScale) && fontScale >= 1.3)) return 1;
   return 2;
 }
 
-const AtlasCard = memo(function AtlasCard({ constellation, width, label, stars, discovered, sealLabels, ink, reduced, onOpen }: {
+const AtlasCard = memo(function AtlasCard({ constellation, width, figureHeight, label, stars, discovered, sealLabels, ink, reduced, onOpen }: {
   constellation: AtlasConstellation;
   width: number;
+  figureHeight: number;
   label: string;
   stars: string;
   discovered: string;
@@ -75,7 +79,7 @@ const AtlasCard = memo(function AtlasCard({ constellation, width, label, stars, 
       testID={`atlas.card.${symbol.linkKey}`} style={{ width }}
       className="min-h-[44px] gap-3 overflow-hidden rounded-[20px] border border-line bg-ink-card p-2">
       <View className="overflow-hidden rounded-[14px]">
-        <AtlasFigure linkKey={symbol.linkKey} dreamIds={dreamIds} width={width - 18} height={FIGURE_HEIGHT}
+        <AtlasFigure linkKey={symbol.linkKey} dreamIds={dreamIds} width={width - 18} height={figureHeight}
           engaged={engaged} reduced={reduced} />
       </View>
       <View className="gap-2 px-1 pb-1">
@@ -186,6 +190,8 @@ export function AtlasScreen() {
   const columns = columnsFor(width, fontScale);
   const contentWidth = Math.min(width, MAX_CONTENT_WIDTH) - GUTTER * 2;
   const cardWidth = Math.floor((contentWidth - GAP * (columns - 1)) / columns);
+  const figureHeight = width >= TABLET_BREAKPOINT
+    ? Math.max(FIGURE_HEIGHT, Math.round((cardWidth - 18) * WIDE_FIGURE_RATIO)) : FIGURE_HEIGHT;
 
   const rows = useMemo<AtlasRow[]>(() => {
     if (!atlas) return [];
@@ -222,14 +228,15 @@ export function AtlasScreen() {
         {item.cards.map((constellation) => {
           const { stars, discovered, sealLabels, label } = factsOf(constellation);
           return (
-            <AtlasCard key={constellation.symbol.linkKey} constellation={constellation} width={cardWidth} label={label}
+            <AtlasCard key={constellation.symbol.linkKey} constellation={constellation} width={cardWidth}
+              figureHeight={figureHeight} label={label}
               stars={stars} discovered={discovered} sealLabels={sealLabels} ink={ink} reduced={reduced}
               onOpen={openConstellation} />
           );
         })}
       </View>
     );
-  }, [atlas, capture, cardWidth, contentWidth, factsOf, formatNumber, ink, openConstellation, reduced, t]);
+  }, [atlas, capture, cardWidth, contentWidth, factsOf, figureHeight, formatNumber, ink, openConstellation, reduced, t]);
 
   const listHeader = (
     <View style={{ width: contentWidth, alignSelf: 'center' }} className="gap-5 pb-5 pt-2">
@@ -259,7 +266,7 @@ export function AtlasScreen() {
 
   return (
     <View className="flex-1 bg-ink" testID={TID.Screen.Atlas}>
-      <NoctaliaScreenHeader titleKey="atlas.title" actions={[{
+      <NoctaliaScreenHeader titleKey="atlas.title" contentMaxWidth={contentWidth + 48} actions={[{
         icon: 'chevron.left',
         accessibilityLabel: t('navigation.back'),
         testID: 'atlas.back',

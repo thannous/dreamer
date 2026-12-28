@@ -67,14 +67,16 @@ jest.mock('react-native', () => {
       accessibilityLabel,
       accessibilityRole,
       children,
+      className,
       testID,
     }: {
       accessibilityLabel?: string;
       accessibilityRole?: string;
       children?: React.ReactNode;
+      className?: string;
       testID?: string;
     }) => (
-      <div aria-label={accessibilityLabel} data-testid={testID} role={accessibilityRole}>
+      <div aria-label={accessibilityLabel} className={className} data-testid={testID} role={accessibilityRole}>
         {children}
       </div>
     ),
@@ -555,6 +557,29 @@ describe('Home Accueil Aujourd’hui', () => {
 
     const { ThemeLayout } = require('@/shared/design/journalTheme');
     expect(screen.getByTestId('home-scroll').getAttribute('data-padding-bottom')).toBe(String(34 + ThemeLayout.spacing.lg));
+  });
+
+  // A new account has no night to read: a second column would leave half of the tablet blank.
+  it('faces two columns on a tablet on its side only once there is a dream', async () => {
+    mockPlatformOS = 'ios';
+    mockWidth = 1114;
+    mockHeight = 834;
+    const facing = () => document.querySelectorAll('.flex-row.gap-10').length;
+    const { rerender } = await renderHome([]);
+    expect(facing()).toBe(0);
+
+    mockUseDreamsData.mockReturnValue({ dreams: [buildDream()], loaded: true });
+    await act(async () => { rerender(<HomeScreen />); });
+    expect(facing()).toBe(1);
+
+    // Turned upright, the same sections follow one another without being rebuilt.
+    const tiles = screen.getByTestId(TID.Component.HomeResources);
+    mockWidth = 834;
+    mockHeight = 1210;
+    mockUseDreamsData.mockReturnValue({ dreams: [buildDream()], loaded: true });
+    await act(async () => { rerender(<HomeScreen />); });
+    expect(facing()).toBe(0);
+    expect(screen.getByTestId(TID.Component.HomeResources)).toBe(tiles);
   });
 
   it('exposes mobile settings with dictionary and inspiration in resources', async () => {

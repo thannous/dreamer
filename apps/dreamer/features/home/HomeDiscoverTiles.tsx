@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React, { memo, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
+import { DISCOVER_GUTTER, DISCOVER_TILE_ASPECT, DISCOVER_TILE_GAP, getDiscoverTiles } from '@/apps/dreamer/features/home/discoverTiles';
 import { badgeNewCardsText } from '@/apps/dreamer/features/badges/copy';
 import { CollectionFan, COLLECTION_ROUTE } from '@/apps/dreamer/features/badges/CollectionEntry';
 import { PressableScale } from '@/shared/ui/motion';
@@ -65,10 +66,12 @@ type Props = {
   now: number;
   selectedRitualId: RitualId;
   sleepSoundsAvailable: boolean;
+  /** On a tablet, the page's width between its margins. */
+  rowWidth?: number;
 };
 
 /** Painted doors to the app's resources, led by a symbol of the day from the dictionary. */
-export const HomeDiscoverTiles = memo(function HomeDiscoverTiles({ now, selectedRitualId, sleepSoundsAvailable }: Props) {
+export const HomeDiscoverTiles = memo(function HomeDiscoverTiles({ now, selectedRitualId, sleepSoundsAvailable, rowWidth }: Props) {
   const { mode, ambience } = useTheme();
   const ink = journalAppearance(mode, ambience);
   const [unavailableSymbol, setUnavailableSymbol] = useState<string>();
@@ -136,6 +139,7 @@ export const HomeDiscoverTiles = memo(function HomeDiscoverTiles({ now, selected
   const tiles = badges.unrevealedCards > 0
     ? [...doors.slice(0, 1), collectionDoor, ...doors.slice(1, -1)]
     : doors;
+  const { width: tileWidth, scrolls } = getDiscoverTiles(rowWidth, tiles.length);
 
   return (
     <View testID={TID.Component.HomeResources} accessibilityRole="summary"
@@ -145,13 +149,17 @@ export const HomeDiscoverTiles = memo(function HomeDiscoverTiles({ now, selected
         {t('home.today.resources')}
       </Text>
       {/* The row runs to the screen's edges, so the next painting peeks out as a cue to scroll. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6"
-        contentContainerStyle={{ gap: 12, paddingHorizontal: 24 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" scrollEnabled={scrolls}
+        contentContainerStyle={{
+          gap: DISCOVER_TILE_GAP, paddingHorizontal: DISCOVER_GUTTER,
+          flexGrow: 1, justifyContent: scrolls ? 'flex-start' : 'center',
+        }}>
         {tiles.map((tile) => (
           <PressableScale key={tile.key} onPress={tile.onPress} accessibilityRole="button"
             accessibilityLabel={tile.eyebrow ? `${tile.eyebrow}, ${tile.title}` : tile.title}
-            testID={tile.testID} style={{ width: 148 }}>
-            <View className="h-[124px] items-center overflow-hidden" style={{ borderRadius: ink.light ? 0 : 20 }}>
+            testID={tile.testID} style={{ width: tileWidth }}>
+            <View className="items-center overflow-hidden"
+              style={{ height: Math.round(tileWidth / DISCOVER_TILE_ASPECT), borderRadius: ink.light ? 0 : 20 }}>
               {tile.art ? (
                 <Image source={tile.art} contentFit="cover" cachePolicy="memory-disk" style={IMAGE_FILL}
                   onError={tile.key === 'symbol' && unavailableSymbol !== symbolId
