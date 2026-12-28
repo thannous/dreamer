@@ -7,7 +7,10 @@ import { ThemeLayout } from '@/shared/design/journalTheme';
 type SideGutters = { left: number; right: number };
 
 // Outside the root shell (an isolated render, a test) the screens have the whole window.
-const SideGuttersContext = createContext<SideGutters>({ left: 0, right: 0 });
+const NO_GUTTERS: SideGutters = { left: 0, right: 0 };
+const SideGuttersContext = createContext<SideGutters>(NO_GUTTERS);
+/** The root shell's own gutters, without the rail a screen keeps for its navigation. */
+const ShellGuttersContext = createContext<SideGutters>(NO_GUTTERS);
 
 /**
  * Folded, the iPhone Duo shows its status bar in a column beside the page and leaves no
@@ -23,7 +26,28 @@ export function getScreenInsets(insets: EdgeInsets): EdgeInsets {
 /** Set by the root shell, which keeps every screen clear of the side safe areas. */
 export function SideGuttersProvider({ left, right, children }: SideGutters & { children: ReactNode }) {
   const value = useMemo(() => ({ left, right }), [left, right]);
+  return (
+    <ShellGuttersContext.Provider value={value}>
+      <SideGuttersContext.Provider value={value}>{children}</SideGuttersContext.Provider>
+    </ShellGuttersContext.Provider>
+  );
+}
+
+/** Set around a screen that shares its window with its navigation, standing on its left. */
+export function NavigationRailGutter({ width, children }: { width: number; children: ReactNode }) {
+  const { left, right } = useContext(ShellGuttersContext);
+  const value = useMemo(() => ({ left: left + width, right }), [left, right, width]);
   return <SideGuttersContext.Provider value={value}>{children}</SideGuttersContext.Provider>;
+}
+
+/** The width the navigation rail takes on this screen's left, or 0 without one. */
+export function useNavigationRailWidth(): number {
+  return useContext(SideGuttersContext).left - useContext(ShellGuttersContext).left;
+}
+
+/** For what a screen with a rail draws over the whole window, the rail included. */
+export function WholeWindow({ children }: { children: ReactNode }) {
+  return <SideGuttersContext.Provider value={useContext(ShellGuttersContext)}>{children}</SideGuttersContext.Provider>;
 }
 
 /** The side safe areas the root shell keeps clear, to place a window-measured point inside a screen. */

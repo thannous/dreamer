@@ -70,6 +70,13 @@ describe('useKeyboardVisible on iOS', () => {
     }
   });
 
+  it('leaves the page alone for the shortcuts bar of an iPad with a physical keyboard', () => {
+    const { result } = renderHook(() => useKeyboardVisible());
+    act(() => mockListeners.get('keyboardWillShow')?.(keyboard(69)));
+    expect(result.current).toBe(false);
+    expect(mockConfigureNext).not.toHaveBeenCalled();
+  });
+
   it('sees no keyboard in the one of no height a fold of the iPhone Duo reports', () => {
     const { result } = renderHook(() => useKeyboardVisible());
     const show = (event: KeyboardEvent) => act(() => mockListeners.get('keyboardWillShow')?.(event));

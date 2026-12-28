@@ -88,6 +88,8 @@ interface NoctaliaScreenHeaderProps {
   slot?: ReactNode;
   /** Search or another compact control beside the title when space permits. */
   inlineSlot?: ReactNode;
+  /** `standard` only: the page's own column, so the title and actions line up with it on a wide window. */
+  contentMaxWidth?: number;
 }
 
 export function HeaderSignInLink({ onPress, textStyle }: { onPress: () => void; textStyle: TextStyle }) {
@@ -121,6 +123,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   immersiveHeight,
   overArtwork = false,
   titleSlot,
+  contentMaxWidth,
 }: NoctaliaScreenHeaderProps) {
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
@@ -275,6 +278,8 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   // Over its painting the header reads like the tab header: full ink, and buttons on a scrim
   // of the page's ground with a hairline, legible wherever the painting is bright.
   const painted = overArtwork || Boolean(scene && backdrop);
+  const column = contentMaxWidth
+    ? { width: '100%' as const, maxWidth: contentMaxWidth, alignSelf: 'center' as const } : undefined;
 
   return (
     <Animated.View onLayout={(event) => setMeasuredHeight(event.nativeEvent.layout.height)}
@@ -284,7 +289,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
       {scene && backdrop && includeTopInset ? (
         <ArtworkStatusBar inset={insets.top} ground={noctalia.screen.background} />
       ) : null}
-      <View style={[styles.titleRow, isNarrow && styles.titleRowNarrow, stackActions && styles.titleRowStacked, wrapInlineSlot && styles.searchRowWrapped]}>
+      <View style={[styles.titleRow, column, isNarrow && styles.titleRowNarrow, stackActions && styles.titleRowStacked, wrapInlineSlot && styles.searchRowWrapped]}>
         <View style={[styles.titleBlock, stackActions && styles.titleBlockStacked,
           Boolean(inlineSlot) && (canInlineSlot
             ? { flex: 0, flexBasis: 'auto', width: inlineTitleWidth }
@@ -357,7 +362,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
         ) : null}
       </View>
 
-      {slot ? <View style={styles.slot}>{slot}</View> : null}
+      {slot ? <View style={[styles.slot, column]}>{slot}</View> : null}
 
       {chips.length > 0 ? (
         <ScrollView

@@ -125,7 +125,7 @@ export const Toast: React.FC<ToastProps> = ({
       className={
         compact
           ? 'absolute self-start max-w-[248px] rounded-md border px-3 py-[9px] pointer-events-none'
-          : 'absolute bottom-6 left-6 right-6 rounded-md border px-4 py-2 pointer-events-none'
+          : 'absolute bottom-6 left-6 right-6 mx-auto max-w-[480px] rounded-md border px-4 py-2 pointer-events-none'
       }
       style={[animatedStyle, { backgroundColor, borderColor }, style]}
       pointerEvents="none"

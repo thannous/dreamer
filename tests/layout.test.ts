@@ -6,11 +6,14 @@ import {
   TAB_BAR_HEIGHT,
   getBottomNavigationLayout,
   getBottomNavigationItemStyle,
+  getGridColumns,
   getJournalSpread,
   getRecordingComposerLayout,
   getTabBarHorizontalLayout,
   getWindowClass,
+  hasNavigationRail,
   isNarrowBottomNavigation,
+  isTabletWindow,
   type WindowClass,
 } from '@/shared/design/layout';
 
@@ -165,6 +168,41 @@ describe('getWindowClass', () => {
     [840, 479, 'large'],
   ] as [number, number, WindowClass][])('classifies a %i × %i window as %s', (width: number, height: number, expected: WindowClass) => {
     expect(getWindowClass(width, height)).toBe(expected);
+  });
+});
+
+describe('hasNavigationRail', () => {
+  it.each([
+    ['iPad mini', 744, 1133],
+    ['iPad 11', 834, 1210],
+    ['iPad 13', 1032, 1376],
+    ['10-inch Android tablet', 800, 1280],
+  ])('stands the navigation beside the page of an %s on its side only', (_name: string, short: number, long: number) => {
+    expect(hasNavigationRail(long, short)).toBe(true);
+    expect(hasNavigationRail(short, long)).toBe(false);
+  });
+
+  it('keeps the bar at the bottom of a phone on its side and of a narrow window', () => {
+    expect(hasNavigationRail(874, 402)).toBe(false);
+    expect(hasNavigationRail(700, 600)).toBe(false);
+  });
+});
+
+describe('isTabletWindow', () => {
+  it('needs room both ways', () => {
+    expect(isTabletWindow(744, 1133)).toBe(true);
+    expect(isTabletWindow(1133, 744)).toBe(true);
+    expect(isTabletWindow(402, 874)).toBe(false);
+    expect(isTabletWindow(874, 402)).toBe(false);
+  });
+});
+
+describe('getGridColumns', () => {
+  it('fits columns of at least the minimum width, within its bounds', () => {
+    expect(getGridColumns(700, 330, { gap: 16, most: 4 })).toBe(2);
+    expect(getGridColumns(675, 330, { gap: 16, most: 4 })).toBe(1);
+    expect(getGridColumns(675, 330, { gap: 16, least: 2, most: 4 })).toBe(2);
+    expect(getGridColumns(3000, 330, { gap: 16, most: 4 })).toBe(4);
   });
 });
 

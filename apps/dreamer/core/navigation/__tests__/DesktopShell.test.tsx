@@ -26,9 +26,10 @@ const { createRoot } = jest.requireActual<{
 
 let mockPathname = '/journal';
 let mockInsets = { top: 20, right: 54, bottom: 20, left: 0 };
+let mockIsPad = false;
 
 jest.mock('react-native', () => ({
-  Platform: { OS: 'ios', select: (options: Record<string, unknown>) => options.ios ?? options.default },
+  Platform: { OS: 'ios', get isPad() { return mockIsPad; }, select: (options: Record<string, unknown>) => options.ios ?? options.default },
   View: ({ children, style }: { children?: React.ReactNode; style?: unknown }) => (
     <div data-testid={style ? 'shell' : undefined} data-style={style ? JSON.stringify(style) : undefined}>{children}</div>
   ),
@@ -41,7 +42,11 @@ jest.mock('react-native-safe-area-context', () => {
   return {
     SafeAreaInsetsContext,
     // The system's insets outside the shell, what the shell gives its screens inside it.
-    useSafeAreaInsets: () => useContext(SafeAreaInsetsContext) ?? mockInsets,
+    // A resizable iPad window's controls take 24 points more at the top.
+    useSafeAreaInsets: (options?: { cornerAdaptation?: string }) => {
+      const insets = useContext(SafeAreaInsetsContext) as typeof mockInsets | null ?? mockInsets;
+      return options?.cornerAdaptation === 'vertical' ? { ...insets, top: insets.top + 24 } : insets;
+    },
   };
 });
 jest.mock('expo-router', () => ({ usePathname: () => mockPathname }));
@@ -99,6 +104,14 @@ afterEach(() => {
   cleanup();
   mockPathname = '/journal';
   mockInsets = { top: 20, right: 54, bottom: 20, left: 0 };
+  mockIsPad = false;
+});
+
+it.each([[true, '48'], [false, '24']])('starts the screens below the window controls on an iPad only (%s)', (isPad: boolean, top: string) => {
+  mockIsPad = isPad;
+  mockInsets = { top: 24, right: 0, bottom: 20, left: 0 };
+  render(<DesktopShell><TopInset /></DesktopShell>);
+  expect(screen.getByTestId('top-inset').textContent).toBe(top);
 });
 
 it('keeps screens clear of the folded Duo status bar column, in the page ground', () => {

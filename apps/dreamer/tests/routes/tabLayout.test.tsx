@@ -252,6 +252,9 @@ jest.doMock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   }),
 }));
 
+// The rail of a tablet on its side has its own test.
+jest.doMock('@/apps/dreamer/core/navigation/NavigationRail', () => ({ withNavigationRail: (Screen: unknown) => Screen }));
+
 jest.doMock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({
   useSideColumnTabBar: (owner: string, bar: typeof mockSideColumnBar) => {
     if (owner === 'tabs') mockSideColumnBar = bar;

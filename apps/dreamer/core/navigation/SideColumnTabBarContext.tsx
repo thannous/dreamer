@@ -8,8 +8,11 @@ type IconName = Parameters<typeof IconSymbol>[0]['name'];
 /** The navigation's five destinations, in reading order. */
 export type NavigationKey = 'home' | 'journal' | 'addDream' | 'stats' | 'explore';
 
-/** The column the system keeps at one side of the window for its own bars. */
-export type SideColumn = { side: 'left' | 'right'; width: number };
+/**
+ * The column at one side of the window where the navigation stands: the one the system keeps
+ * for its own bars, or, with `rail`, the one a tablet on its side gives it beside the page.
+ */
+export type SideColumn = { side: 'left' | 'right'; width: number; rail?: true };
 
 /** A side safe area narrower than this cannot hold the navigation's labels. */
 export const SIDE_COLUMN_MIN_WIDTH = 64;
@@ -84,6 +87,11 @@ export function useSideColumnTabBarRegistry(column: SideColumn | null) {
   return { value, entries };
 }
 
+/** The registry a screen hands its navigation to, to pass it on unchanged. */
+export function useSideColumnRegistry(): Registry {
+  return useContext(SideColumnTabBarContext);
+}
+
 export function SideColumnTabBarProvider({ value, children }: { value: Registry; children: ReactNode }) {
   return <SideColumnTabBarContext.Provider value={value}>{children}</SideColumnTabBarContext.Provider>;
 }
@@ -94,7 +102,16 @@ export function SideColumnTabBarProvider({ value, children }: { value: Registry;
  * dream or the settings, has none: the column then keeps only the status bar.
  */
 export function pickSideColumnTabBar(entries: readonly Entry[], pathname: string | null | undefined): SideColumnTabBar | null {
-  const activeKey = pathname ? NAVIGATION_PATHS.get(pathname) : undefined;
+  return pickTabBarFor(entries, getNavigationKey(pathname));
+}
+
+/** The destination a route shows, if it is one of the navigation's five. */
+export function getNavigationKey(pathname: string | null | undefined): NavigationKey | null {
+  return (pathname && NAVIGATION_PATHS.get(pathname)) || null;
+}
+
+/** The navigation handed over for a destination, showing it as the active one. */
+export function pickTabBarFor(entries: readonly Entry[], activeKey: NavigationKey | null): SideColumnTabBar | null {
   if (!activeKey) return null;
   const owner: SideColumnTabBarOwner = activeKey === 'addDream' ? 'recording' : 'tabs';
   for (let index = entries.length - 1; index >= 0; index -= 1) {

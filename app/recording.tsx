@@ -1,3 +1,4 @@
+import { withNavigationRail } from '@/apps/dreamer/core/navigation/NavigationRail';
 import { CaptureScreen } from '@/apps/dreamer/features/capture/CaptureScreen';
 import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
@@ -12,4 +13,4 @@ if (process.env.EXPO_OS === 'web') {
 
 // `/recording` is an external path (deep links, widgets, notifications, auth redirect): the route
 // stays here and the capture screen lives in its feature.
-export default withHeaderScroll(CaptureScreen);
+export default withNavigationRail(withHeaderScroll(CaptureScreen), 'recording');

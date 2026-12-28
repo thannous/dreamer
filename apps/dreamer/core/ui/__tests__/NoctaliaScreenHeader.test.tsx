@@ -129,6 +129,16 @@ const nativeStyle = (element: Element | null) => {
 };
 
 describe('NoctaliaScreenHeader responsive actions', () => {
+  it('lines the title and actions up with the page column on a wide window', () => {
+    mockWidth = 1210;
+    const { container } = render(<NoctaliaScreenHeader titleKey="settings.title" contentMaxWidth={760}
+      actions={[{ icon: 'chevron.left', accessibilityLabel: 'back', onPress: jest.fn() }]} />);
+    const row = screen.getByLabelText('back').parentElement?.parentElement ?? null;
+    expect(nativeStyle(row)).toMatchObject({ width: '100%', maxWidth: 760, alignSelf: 'center' });
+    // The header itself, with its painting, still spans the window.
+    expect(nativeStyle(container.firstElementChild).maxWidth).toBeUndefined();
+  });
+
   it('offers guest sign-in on tabs, hiding it during capture and on secondary screens', () => {
     const signIn = jest.fn();
     const header = (variant: 'tab' | 'standard', showSignIn?: boolean) => (

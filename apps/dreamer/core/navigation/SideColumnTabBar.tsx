@@ -15,9 +15,9 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
 
 /**
- * The navigation in the iPhone Duo's side column, drawn by the root shell: the same five
- * destinations, glass and active lens as the floating bar, stood on end at the bottom of
- * the column, below the status bar.
+ * The navigation in the iPhone Duo's side column, drawn by the root shell, or in the rail of
+ * a tablet on its side, drawn beside the page: the same five destinations, glass and active
+ * lens as the floating bar, stood on end.
  */
 export function SideColumnTabBar({ column, bar, windowHeight, bottomInset }: {
   column: SideColumn;
@@ -31,7 +31,9 @@ export function SideColumnTabBar({ column, bar, windowHeight, bottomInset }: {
   const { fontScale } = useWindowDimensions();
   // Capture doubles as the indicator of a dream analysis running in the background.
   const { activeAnalysis } = useAnalysisActivity();
-  const layout = getSideColumnBarLayout({ columnWidth: column.width, height: windowHeight, bottomInset, fontScale });
+  const layout = getSideColumnBarLayout({
+    columnWidth: column.width, height: windowHeight, bottomInset, fontScale, rail: column.rail,
+  });
   const items = getBottomNavItems(t, { compactLabels: layout.compactLabels, addDreamIcon: bar.captureIcon ?? 'pencil' });
   const labelWidth = layout.barWidth - layout.padding * 2 - 4;
 

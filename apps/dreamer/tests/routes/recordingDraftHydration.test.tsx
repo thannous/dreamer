@@ -69,6 +69,8 @@ jest.mock('react-native', () => {
     useWindowDimensions: () => ({ width: 1024, height: 844, scale: 1, fontScale: 1 }),
   };
 });
+// The rail of a tablet on its side has its own test.
+jest.mock('@/apps/dreamer/core/navigation/NavigationRail', () => ({ withNavigationRail: (Screen: unknown) => Screen }));
 jest.mock('expo-router', () => ({
   router: { canGoBack: () => true, back: mockBack, replace: jest.fn(), setParams: jest.fn() },
   useLocalSearchParams: () => ({ mode: 'text' }),
