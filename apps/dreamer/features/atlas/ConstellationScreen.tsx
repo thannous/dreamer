@@ -12,6 +12,7 @@ import { usePersonalSymbolConfirmation } from '@/apps/dreamer/features/journal/s
 import { DreamPages } from '@/apps/dreamer/features/journal/ui/DreamPages';
 import { getSymbolIndex, verifiedSymbolExcerpt } from '@/apps/dreamer/features/symbols/links';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { getTabletTabLayout } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -26,6 +27,9 @@ import { ATLAS_ROUTE, constellationHref, describeConstellation, linkKeyFromParam
 const GUTTER = 20;
 /** A reading column: the figure and the story keep one measure on a wide window. */
 const MAX_CONTENT_WIDTH = 720;
+/** On a tablet on its side, the figure and the story read side by side. */
+const MAX_FACING_WIDTH = 1160;
+const COLUMN_GAP = 40;
 const MEDALLION = 56;
 const noop = () => undefined;
 
@@ -45,7 +49,7 @@ export function ConstellationScreen() {
   const { colors, mode } = useTheme();
   const ink = useMemo(() => getNoctaliaDesignTokens(colors, mode).accent.text, [colors, mode]);
   const insets = useSafeAreaInsets();
-  const { width } = useContentWindow();
+  const { width, height, fontScale } = useContentWindow();
   const reduced = useReducedMotion();
   const factsOf = useConstellationFacts();
 
@@ -68,7 +72,9 @@ export function ConstellationScreen() {
   // Opening the dreamer's own symbol makes it theirs, here as in its sheet.
   usePersonalSymbolConfirmation(shown, null, shown !== undefined);
 
-  const contentWidth = Math.max(0, Math.min(width, MAX_CONTENT_WIDTH) - GUTTER * 2);
+  const facing = shown !== undefined && width > height && getTabletTabLayout(width, height, fontScale).twoColumns;
+  const contentWidth = Math.max(0, Math.min(width, facing ? MAX_FACING_WIDTH : MAX_CONTENT_WIDTH) - GUTTER * 2);
+  const figureWidth = facing ? (contentWidth - COLUMN_GAP) / 2 : contentWidth;
   const back = useCallback(() => (router.canGoBack() ? router.back() : router.replace(ATLAS_ROUTE)), []);
   const toAtlas = useCallback(() => router.dismissTo(ATLAS_ROUTE), []);
   const openConstellation = useCallback((next: string) => router.push(constellationHref(next)), []);
@@ -101,7 +107,7 @@ export function ConstellationScreen() {
     const facts = constellation ? factsOf(constellation) : null;
     body = (
       <>
-        <View testID="constellation.hero" className="gap-4">
+        <View testID="constellation.hero" className={facing ? 'min-w-0 flex-1 gap-4' : 'gap-4'}>
           <View className="flex-row items-center gap-3">
             <SymbolMedallion symbol={shown} size={MEDALLION} />
             <Text testID="constellation.name" accessibilityRole="header"
@@ -116,8 +122,8 @@ export function ConstellationScreen() {
             <DreamPages key={shown.linkKey} id="atlas.dreams" dreams={entries} initialKey={star}
               excerpt={index => verifiedSymbolExcerpt(shown.appearances[index])}
               figure={(selected, onSelect) => (
-                <AtlasFigure linkKey={shown.linkKey} dreamIds={dreamIds} width={contentWidth - 2}
-                  height={constellation ? figureHeightFor(contentWidth) : 100} engaged={false} reduced={reduced}
+                <AtlasFigure linkKey={shown.linkKey} dreamIds={dreamIds} width={figureWidth - 2}
+                  height={constellation ? figureHeightFor(figureWidth) : 100} engaged={false} reduced={reduced}
                   selected={selected} onSelect={onSelect} />
               )} />
           </View>
@@ -142,22 +148,24 @@ export function ConstellationScreen() {
           ) : null}
         </View>
         {/* Keyed: another constellation is another story, told from its start. */}
-        <SymbolPage key={shown.linkKey} symbol={shown} index={index} dream={null} born={false} language={currentLang}
-          onSelect={openConstellation} onClose={noop} face={false} />
+        <View className={facing ? 'min-w-0 flex-1' : undefined}>
+          <SymbolPage key={shown.linkKey} symbol={shown} index={index} dream={null} born={false} language={currentLang}
+            onSelect={openConstellation} onClose={noop} face={false} />
+        </View>
       </>
     );
   }
 
   return (
     <View className="flex-1 bg-ink" testID={TID.Screen.Constellation}>
-      <NoctaliaScreenHeader titleKey="atlas.title" actions={[{
+      <NoctaliaScreenHeader titleKey="atlas.title" contentMaxWidth={contentWidth + 48} actions={[{
         icon: 'chevron.left',
         accessibilityLabel: t('navigation.back'),
         testID: 'constellation.back',
         onPress: back,
       }]} />
       <ScrollView testID="constellation.scroll" contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}>
-        <View style={{ width: contentWidth, alignSelf: 'center' }} className="gap-8 pt-2">
+        <View style={{ width: contentWidth, alignSelf: 'center' }} className={facing ? 'flex-row items-start gap-10 pt-2' : 'gap-8 pt-2'}>
           {body}
         </View>
       </ScrollView>

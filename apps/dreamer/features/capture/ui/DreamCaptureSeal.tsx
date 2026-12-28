@@ -26,6 +26,7 @@ import { DreamSealHalo, DreamSealOrbit } from '@/apps/dreamer/features/journal/u
 import { useSealSurfaceEntrance } from '@/apps/dreamer/features/journal/ui/DreamSealSurface';
 
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { PressableScale, Reveal } from '@/shared/ui/motion';
 import { EASE } from '@/shared/ui/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -37,11 +38,9 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
 
 import { DREAM_EASE, DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
-import {
-  SEAL_HEADING_GAP, SEAL_MEASURES, SEAL_NAME_LINES, SEAL_NAME_TOP, SealChoice, SealLegend, sealTextScales, sealTitleBlockHeight,
-  type SealMark,
-} from '@/apps/dreamer/features/journal/story/sealMarks';
+import { SEAL_MEASURES, SEAL_NAME_LINES, SealChoice, SealLegend, sealTextScales, type SealMark } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
+import { getSealJournalWidth, getSealLanding } from './sealLanding';
 
 const IVORY_JOURNAL = require('@/assets/images/dream-seal-book.webp');
 const NIGHT_JOURNAL = require('@/assets/images/dream-seal-book-night.webp');
@@ -57,8 +56,12 @@ const RIGHT_PAGE = { left: 785 / 1536, top: 105 / 1024, right: 1380 / 1536, bott
  * edges become the page's own.
  */
 const SPREAD = { binding: 771 / 1536, paperEnd: 1386 / 1536 } as const;
-/** How far down its page, as drawn, the ring sits: the name is written above it, the journal's question below. */
+/**
+ * How far down its page, as drawn, the ring sits: the name is written above it, the journal's
+ * question below. With the name on the facing page it sits higher, as on the dream's own pages.
+ */
 const RING_DROP = 0.58;
+const FACING_RING_DROP = 0.3;
 /**
  * The journal is drawn taller than its art: its top and bottom edges (the gilt corners, the
  * spine's cap, the ribbon) keep their drawing, and the pages between them are drawn this much
@@ -102,15 +105,10 @@ function TallJournal({ source, width, artHeight, style }: {
 /** The pen art's nib in fractions of the art, and the pen's size against the journal. */
 const NIB = { x: 0.148, y: 0.874 } as const;
 const PEN_SCALE = 0.215;
+/** Closer to a wide page, the pen would outgrow the name it writes. A phone's never gets this large. */
+const PEN_LARGEST = 220;
 /** The saved moment's medallion. */
 const MEDALLION = SEAL_MEASURES.medallion;
-/**
- * Where the dream page sets the name on arrival: at the top of its page, under its
- * running head, inside the reading margins; its seal follows the lines kept for the name.
- * The name and the seal land there exactly, so the page takes them over as they are.
- */
-const NAME_LEFT = 24;
-const NAME_RIGHT = 24;
 /** The name's size on the journal page, before it rises to the dream page's own. */
 const BOOK_NAME_SIZE = 17;
 /** The signs on the journal page, on screen: each sign's size, and the gap between their medals and the ring. */
@@ -311,6 +309,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
   onSealed: (read: boolean) => void;
 }) {
   const { width, height, fontScale } = useContentWindow();
+  const spread = useJournalSpread();
   const sideGutters = useSideGutters();
   const insets = useSafeAreaInsets();
   const { colors, mode } = useTheme();
@@ -323,8 +322,14 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
   const pace = DREAM_STORY.prologue / PACE;
   const ms = useCallback((value: number) => value * pace, [pace]);
 
-  // The journal, centred; its right page; and the dive that turns that page into the screen.
-  const journalWidth = Math.min(width - 12, 460);
+  // Where the name and the seal land, exactly where the dream page sets them, so that page
+  // takes them over as they are: on its single page, or on its two facing pages.
+  const landing = getSealLanding({ width, top: insets.top, fontScale, spread });
+  const { x: ringX, y: medallionY } = landing.ring;
+  // The journal, centred; its right page; and the dive that turns that page into the screen's
+  // page, or into the right-hand one of two.
+  const pageShare = SPREAD.paperEnd - SPREAD.binding;
+  const journalWidth = getSealJournalWidth({ width, height, pageWidth: landing.page.width, pageShare });
   const artHeight = journalWidth / JOURNAL_RATIO;
   const journalHeight = onTallJournal(1, artHeight);
   const page = {
@@ -333,34 +338,36 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
     w: (RIGHT_PAGE.right - RIGHT_PAGE.left) * journalWidth,
     h: onTallJournal(RIGHT_PAGE.bottom, artHeight) - onTallJournal(RIGHT_PAGE.top, artHeight),
   };
-  const medallionY = insets.top + SEAL_NAME_TOP + sealTitleBlockHeight(fontScale) + SEAL_HEADING_GAP + SEAL_MEASURES.orbit / 2;
-  // The dive ends with the spread's edges on the screen's: that fixes how far it goes.
-  const zoom = (width - JOURNAL_LEAF_BLOCK) / ((SPREAD.paperEnd - SPREAD.binding) * journalWidth);
-  // Where the ring sits on the page: half a screen from the binding, so that once the edges
-  // are in place it is the medallion.
+  // The dive ends with the page's edges on the dream page's: that fixes how far it goes.
+  const zoom = (landing.page.width - JOURNAL_LEAF_BLOCK) / (pageShare * journalWidth);
+  // Where the ring sits on the page: as far from the binding as the medallion, so that once
+  // the edges are in place it is the medallion.
   const ring = {
-    x: journalWidth * SPREAD.binding + width / (2 * zoom),
-    y: page.y + (RIGHT_PAGE.bottom - RIGHT_PAGE.top) * artHeight * RING_DROP,
+    x: journalWidth * SPREAD.binding + (ringX - landing.page.left) / zoom,
+    y: page.y + (RIGHT_PAGE.bottom - RIGHT_PAGE.top) * artHeight * (spread ? FACING_RING_DROP : RING_DROP),
     r: MEDALLION / 2 / zoom,
   };
   const centre = { x: journalWidth / 2, y: journalHeight / 2 };
-  const framed = { translateX: centre.x - ring.x, translateY: medallionY - height / 2 - (ring.y - centre.y) };
+  const framed = { translateX: ringX - width / 2 - (ring.x - centre.x), translateY: medallionY - height / 2 - (ring.y - centre.y) };
   // From the screen to the journal's own frame, once it has been framed on the ring.
   const origin = { x: (width - journalWidth) / 2 + framed.translateX, y: (height - journalHeight) / 2 + framed.translateY };
 
   // The name and date as the dream page sets them, and the same block, smaller, on the journal page.
   const titleScale = sealTextScales(fontScale).title;
   const nameStyle = { fontSize: 26 * titleScale, lineHeight: 32 * titleScale };
-  const target = {
-    left: NAME_LEFT,
-    top: insets.top + SEAL_NAME_TOP,
-    width: width - NAME_LEFT - NAME_RIGHT,
-  };
+  const target = landing.name;
+  const { left: nameLeft, top: nameTop } = target;
+  const facing = spread !== null;
   // The view comes close enough for the name to fit the page's text measure; when it would
   // come too close, the name is written a little smaller instead, so it stays on the paper.
   const measure = page.w * 0.8;
-  const small = Math.min(BOOK_NAME_SIZE / nameStyle.fontSize, (measure * zoom * NEAREST) / target.width);
-  const push = Math.min(zoom * NEAREST, Math.max(1, (small * target.width) / measure));
+  // On the facing page the name already lies where the dream page sets it, at the page's own
+  // closeness: the dive only brings both nearer.
+  const nameScale = BOOK_NAME_SIZE / nameStyle.fontSize;
+  const small = spread
+    ? Math.max(1 / zoom, Math.min(nameScale, NEAREST))
+    : Math.min(nameScale, (measure * zoom * NEAREST) / target.width);
+  const push = spread ? zoom * small : Math.min(zoom * NEAREST, Math.max(1, (small * target.width) / measure));
   // The seal is struck at the saved moment's size and shown at the page's scale; on the
   // journal page its signs ride a wider orbit, larger, so they read there, clear of the name.
   const onTheJournal = push / zoom;
@@ -369,11 +376,11 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
   // The signs' reach around the ring, on the screen; the name is written above it in the
   // lines the dream page keeps for it, and the journal's question asked below it.
   const signsReach = bookOrbit * onTheJournal + BOOK_SIGN * 0.73;
-  const book = {
-    x: width / 2 + push * (page.x + page.w * 0.1 - ring.x),
-    y: medallionY - signsReach - 14 - SEAL_NAME_LINES * nameStyle.lineHeight * small,
-  };
-  const pen = journalWidth * PEN_SCALE * push;
+  const pageLeft = ringX + push * (page.x + page.w * 0.1 - ring.x);
+  const book = spread
+    ? { x: ringX + small * (target.left - ringX), y: medallionY + small * (target.top - medallionY) }
+    : { x: pageLeft, y: medallionY - signsReach - 14 - SEAL_NAME_LINES * nameStyle.lineHeight * small };
+  const pen = Math.min(PEN_LARGEST, journalWidth * PEN_SCALE * push);
 
   // The first act's length: the page turn only when there is a page to turn.
   const turnEnd = OPEN.turnFrom + (previousPage ? OPEN.turn : 0);
@@ -597,7 +604,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
       '100%': still,
     });
     const halfway = OPEN.turnFrom + OPEN.turn / 2;
-    const ringTop = { x: width / 2, y: medallionY - push * ring.r };
+    const ringTop = { x: ringX, y: medallionY - push * ring.r };
     const pen: CSSAnimationKeyframes<ViewStyle> = {
       '0%': nibAt(0, ringTop.x, ringTop.y, 30),
       [at(pushEnd - OPEN.penLead)]: nibAt(0, ringTop.x, ringTop.y, 30, true),
@@ -606,7 +613,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
     for (let stroke = 1; stroke <= RING_STROKES; stroke += 1) {
       const radians = ((stroke / RING_STROKES) * 360 - 90) * (Math.PI / 180);
       pen[at(ringFrom + (OPEN.ring * stroke) / RING_STROKES)] = nibAt(
-        1, width / 2 + push * ring.r * Math.cos(radians), medallionY + push * ring.r * Math.sin(radians), 0,
+        1, ringX + push * ring.r * Math.cos(radians), medallionY + push * ring.r * Math.sin(radians), 0,
         stroke === RING_STROKES
       );
     }
@@ -671,7 +678,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
       pen: { ...animate<ViewStyle>(pen), animationTimingFunction: 'linear' } as CSSStyle<ViewStyle>,
     };
   }, [dive, framed.translateX, framed.translateY, medallionY, ms, nameStart.x, nameStart.y, nibAt, openTotal, push,
-    pushEnd, ring.r, ringFrom, ringTo, turnEnd, width]);
+    pushEnd, ring.r, ringFrom, ringTo, ringX, turnEnd]);
 
   // While the pre-analysis is awaited, the pen hovers where the name will start.
   const hovering = useMemo(() => ({
@@ -732,17 +739,25 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
     // The struck seal is laid out at the saved moment's size and scaled with the page, so
     // it stays on the ring through the dive and arrives crisp at its own size.
     const sealScale: CSSAnimationKeyframes<ViewStyle> = { '0%': { transform: [{ scale: onTheJournal }] } };
+    // On the facing page the name comes nearer with its paper, in the same steps.
+    const nameNearing: CSSAnimationKeyframes<ViewStyle> = { '0%': onTheBook };
     for (let step = 0; step <= steps; step += 1) {
-      const scale = push * (zoom / push) ** smoothstep(step / steps);
-      sealScale[at(diving((CLOSE.dive * step) / steps))] = { transform: [{ scale: scale / zoom }], animationTimingFunction: 'linear' };
+      const scale = push * (zoom / push) ** smoothstep(step / steps) / zoom;
+      const moment = at(diving((CLOSE.dive * step) / steps));
+      sealScale[moment] = { transform: [{ scale }], animationTimingFunction: 'linear' };
+      nameNearing[moment] = {
+        transform: [{ translateX: (1 - scale) * (ringX - nameLeft) }, { translateY: (1 - scale) * (medallionY - nameTop) }, { scale }],
+        animationTimingFunction: 'linear',
+      };
     }
+    nameNearing['100%'] = { transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
     sealScale['100%'] = { transform: [{ scale: 1 }] };
     const cut = close.total * 0.004;
     const night = [diving(CLOSE.skyIn[0]), diving(CLOSE.skyIn[1])] as const;
     const { diameter, offset } = sealStar(MEDALLION, Boolean(closing.mark));
     const starSize = Math.min(64, diameter);
     const inset = (SEAL_MEASURES.orbit - starSize) / 2;
-    const nibX = (nameStart.x + closing.widths[last] * small - width / 2) / onTheJournal - offset;
+    const nibX = (nameStart.x + closing.widths[last] * small - ringX) / onTheJournal - offset;
     const nibY = (row(last) - medallionY) / onTheJournal + offset;
 
     return {
@@ -788,7 +803,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
         '100%': { width: closing.widths[index] },
       }, { animationTimingFunction: 'linear' })),
       // The name leaves the journal page for its place on the dream page.
-      rise: animate<ViewStyle>({
+      rise: animate<ViewStyle>(facing ? nameNearing : {
         '0%': onTheBook,
         [at(diving(0))]: onTheBook,
         [at(diving(CLOSE.dive))]: { transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] },
@@ -812,9 +827,10 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
         '100%': { opacity: 1, transform: [{ scale: 1 }] },
       }),
     };
-  }, [close, closing, dive, medallionY, nameStart.x, nameStart.y, nameStyle.lineHeight, nibAt, ms, onTheBook, onTheJournal, push, small, width, zoom]);
-  const sealBox = { left: width / 2 - SEAL_MEASURES.orbit / 2, top: medallionY - SEAL_MEASURES.orbit / 2 };
-  const windowBox = { position: 'absolute' as const, left: width / 2 - MEDALLION / 2, top: medallionY - MEDALLION / 2 };
+  }, [close, closing, dive, medallionY, nameStart.x, nameStart.y, nameStyle.lineHeight, nibAt, ms, onTheBook, onTheJournal, push, ringX, small, zoom,
+    facing, nameLeft, nameTop]);
+  const sealBox = { left: ringX - SEAL_MEASURES.orbit / 2, top: medallionY - SEAL_MEASURES.orbit / 2 };
+  const windowBox = { position: 'absolute' as const, left: ringX - MEDALLION / 2, top: medallionY - MEDALLION / 2 };
   const emblemBox = {
     position: 'absolute' as const,
     left: (SEAL_MEASURES.orbit - SEAL_MEASURES.emblem) / 2,
@@ -829,14 +845,14 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
   const art = night ? NIGHT_JOURNAL : IVORY_JOURNAL;
   const penStyle = closingMotion?.pen ?? (opened ? hovering : opening.pen);
   const nameClass = 'font-display-semibold text-[26px] leading-8 text-ivory';
-  const glintAt = { x: width / 2 - origin.x, y: medallionY - push * ring.r - origin.y };
+  const glintAt = { x: ringX - origin.x, y: medallionY - push * ring.r - origin.y };
 
   // The question, in the journal's ink on its page under the seal, at the reader's own size.
   const askTop = medallionY + signsReach + 12;
-  const pageRight = width / 2 + push * (page.x + page.w - ring.x);
+  const pageRight = ringX + push * (page.x + page.w - ring.x);
   const question = close?.pauseAt != null && (asking || answer !== null) ? (
     <Animated.View pointerEvents={asking ? 'box-none' : 'none'} className="absolute"
-      style={[ABOVE_THE_SCREEN, { left: book.x, top: askTop, width: Math.max(180, pageRight - book.x - 12) },
+      style={[ABOVE_THE_SCREEN, { left: pageLeft, top: askTop, width: Math.max(180, pageRight - pageLeft - 12) },
         answer !== null ? ANSWERED : null] as StyleProp<ViewStyle>}>
       <Reveal distance={4}>
         <View ref={questionRef} accessible accessibilityRole="header" tabIndex={-1}>
@@ -962,6 +978,11 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
           {/* The page itself, which takes over from the art as it fills the screen. */}
           <Animated.View className="absolute bg-ink" style={[{ left: page.x, top: page.y, width: page.w, height: page.h },
             closingMotion?.pageCover ?? hidden, playing] as StyleProp<ViewStyle>} />
+          {spread ? (
+            <Animated.View className="absolute bg-ink" style={[{
+              left: 2 * SPREAD.binding * journalWidth - page.x - page.w, top: page.y, width: page.w, height: page.h,
+            }, closingMotion?.pageCover ?? hidden, playing] as StyleProp<ViewStyle>} />
+          ) : null}
           <Animated.View className="absolute" style={[{ left: ring.x - ring.r, top: ring.y - ring.r, width: ringBox, height: ringBox },
             closingMotion?.drawnRing, playing] as StyleProp<ViewStyle>}>
             {opening.ringStrokes.map((stroke, index) => (
@@ -991,8 +1012,23 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
       {/* The dream page's own grain, then its window: the ring settles crisp and fills with night. */}
       {/* Opaque, so it takes over from the journal above and below its page as well. */}
       <Animated.View className="absolute inset-0 bg-ink" style={[closingMotion?.grain ?? hidden, playing] as StyleProp<ViewStyle>}>
-        <JournalPaper />
-        <JournalPageEdges />
+        {spread ? (
+          <>
+            <View className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: spread.spine }}>
+              <JournalPaper />
+              <JournalPageEdges side="left" />
+            </View>
+            <View className="absolute inset-y-0 right-0 overflow-hidden" style={{ left: spread.spine }}>
+              <JournalPaper />
+              <JournalPageEdges />
+            </View>
+          </>
+        ) : (
+          <>
+            <JournalPaper />
+            <JournalPageEdges />
+          </>
+        )}
       </Animated.View>
       <View className="absolute" style={{ ...sealBox, width: SEAL_MEASURES.orbit, height: SEAL_MEASURES.orbit }}>
         <DreamSealHalo glow={noctalia.atmosphere.glow} star={star} dark={night}

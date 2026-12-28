@@ -21,7 +21,7 @@ export const TrendsSkyChips = memo(function TrendsSkyChips({ constellations, sel
 }) {
   if (constellations.length === 0) return null;
   return (
-    <View className="flex-row flex-wrap gap-2" testID="trends.sky.constellations">
+    <View className="w-full max-w-[520px] flex-row flex-wrap gap-2 self-center" testID="trends.sky.constellations">
       {constellations.map(({ symbol, stars: joined }) => {
         const on = symbol.linkKey === selected;
         return (

@@ -84,31 +84,43 @@ const SIDE_BAR_PADDING = 4;
 const SIDE_CELL_MIN_HEIGHT = 52;
 const SIDE_CELL_MAX_HEIGHT = 64;
 const SIDE_LABEL_LINE_HEIGHT = 14;
+/** On a tablet the same bar has room for wider, taller cells and 12-point labels. */
+const RAIL_BAR_MAX_WIDTH = 84;
+const RAIL_CELL_MAX_HEIGHT = 72;
+const RAIL_LABEL_LINE_HEIGHT = 16;
 
 /**
  * The navigation standing in the iPhone Duo's side column: one cell per destination, top
  * to bottom in reading order, the bar resting on the column's bottom like the floating
  * bar on the screen's. In a short window (the Duo folded on its side) the cells shrink, down
  * to 52 pt, to leave the top of the column to the status bar; Capture is a disc inside its
- * cell, never raised over the page beside it.
+ * cell, never raised over the page beside it. On a tablet's `rail`, which has no status bar
+ * to clear, the bar stands at mid-height, where the hand holding the tablet reaches it.
  */
-export function getSideColumnBarLayout({ columnWidth, height, bottomInset, fontScale }: {
+export function getSideColumnBarLayout({ columnWidth, height, bottomInset, fontScale, rail = false }: {
   columnWidth: number;
   /** The window's height: the column runs its whole height. */
   height: number;
   bottomInset: number;
   fontScale: number;
+  rail?: boolean;
 }) {
+  const labelLineHeight = rail ? RAIL_LABEL_LINE_HEIGHT : SIDE_LABEL_LINE_HEIGHT;
   const requestedFontScale = Number.isFinite(fontScale) ? Math.max(1, fontScale) : 1;
   const labelScale = Math.min(requestedFontScale, BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER);
-  const barWidth = Math.min(columnWidth - SIDE_BAR_MARGIN * 2, SIDE_BAR_MAX_WIDTH);
-  const bottom = Math.max(bottomInset, 14);
-  const room = height - bottom - SIDE_COLUMN_STATUS_HEIGHT - SIDE_BAR_PADDING * 2;
-  const cellHeight = Math.min(SIDE_CELL_MAX_HEIGHT, Math.max(SIDE_CELL_MIN_HEIGHT, Math.floor(room / 5)));
-  const labelHeight = Math.ceil(SIDE_LABEL_LINE_HEIGHT * labelScale);
+  const barWidth = Math.min(columnWidth - SIDE_BAR_MARGIN * 2, rail ? RAIL_BAR_MAX_WIDTH : SIDE_BAR_MAX_WIDTH);
+  const restingBottom = Math.max(bottomInset, 14);
+  const room = height - restingBottom - SIDE_COLUMN_STATUS_HEIGHT - SIDE_BAR_PADDING * 2;
+  const cellHeight = Math.min(
+    rail ? RAIL_CELL_MAX_HEIGHT : SIDE_CELL_MAX_HEIGHT,
+    Math.max(SIDE_CELL_MIN_HEIGHT, Math.floor(room / 5)),
+  );
+  const labelHeight = Math.ceil(labelLineHeight * labelScale);
+  const barHeight = cellHeight * 5 + SIDE_BAR_PADDING * 2;
+  const bottom = rail ? Math.max(restingBottom, Math.round((height - barHeight) / 2)) : restingBottom;
   return {
     barWidth,
-    barHeight: cellHeight * 5 + SIDE_BAR_PADDING * 2,
+    barHeight,
     /** From the column's edge. */
     inset: (columnWidth - barWidth) / 2,
     bottom,
@@ -116,8 +128,8 @@ export function getSideColumnBarLayout({ columnWidth, height, bottomInset, fontS
     borderRadius: 28,
     pillRadius: 22,
     cellHeight,
-    labelFontSize: 11,
-    labelLineHeight: SIDE_LABEL_LINE_HEIGHT,
+    labelFontSize: rail ? 12 : 11,
+    labelLineHeight,
     labelHeight,
     // Large text keeps the short names, as the bottom bar does.
     compactLabels: requestedFontScale >= LARGE_TEXT_FONT_SCALE,

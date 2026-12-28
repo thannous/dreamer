@@ -32,6 +32,7 @@ import {
   DESKTOP_BREAKPOINT,
   getBottomNavigationLayout,
   getTabletTabLayout,
+  isTabletWindow,
 } from "@/shared/design/layout";
 import { useContentWindow } from "@/shared/design/ContentWindowContext";
 import { useTabBarInSideColumn } from "@/apps/dreamer/core/navigation/SideColumnTabBarContext";
@@ -340,6 +341,7 @@ export function HomeScreen() {
   }, [refreshTodayForOpenScreen]);
 
   // What the nights said, then what to do next: one column on a phone, facing columns on a tablet on its side.
+  // The doors to discover follow across the page.
   const todayReading = (
     <HomeSections>
       {fullMoon ? <HomeFullMoonRow dreams={dreams} moment={fullMoon} /> : null}
@@ -364,12 +366,11 @@ export function HomeScreen() {
         </Text>
         <IconSymbol name="chevron.right" size={18} color={ink.secondary} />
       </Pressable> : null}
-      <View className="pb-6 pt-2">
-        <HomeDiscoverTiles now={now} selectedRitualId={selectedRitualId}
-          sleepSoundsAvailable={sleepSoundsAvailable} />
-      </View>
     </HomeSections>
   );
+  // Without a dream there is nothing to read beside the next step: it stands alone under the main action.
+  const facingColumns = tabletLayout.twoColumns && dreams.length > 0;
+  const nextAlone = tabletLayout.maxWidth !== undefined && dreamsLoaded && dreams.length === 0;
   return (
     <ScrollPerfProvider activity={scrollPerf.activity}>
       <View testID="screen.home" className="flex-1" style={{ backgroundColor: ink.paper }}>
@@ -388,18 +389,21 @@ export function HomeScreen() {
           <ScreenContainer maxWidth={tabletLayout.maxWidth ?? 760} desktopPaddingHorizontal={0} className={isDesktopLayout ? 'px-8' : undefined}>
             <TodayHero state={todayState} dream={today?.featuredDream ?? null} now={now}
               onPressCta={handleTodayCta} onOpenSettings={openQuickSettings} />
-            {tabletLayout.twoColumns ? (
-              // On a tablet on its side, the nights read beside what comes back and what to do next.
-              <View className="flex-row items-start gap-10 px-6">
-                <View className="min-w-0 flex-1">{todayReading}</View>
-                <View className="min-w-0 flex-1">{todayNext}</View>
+            <View className="px-6">
+              {/* On a tablet on its side, the nights read beside what comes back and what to do next. */}
+              <View className={facingColumns ? 'flex-row items-start gap-10'
+                : nextAlone ? 'w-full max-w-[540px] self-center' : undefined}>
+                <View className={facingColumns ? 'min-w-0 flex-1' : undefined}>{todayReading}</View>
+                <View className={facingColumns ? 'min-w-0 flex-1' : undefined}>{todayNext}</View>
               </View>
-            ) : (
-              <View className="px-6">
-                {todayReading}
-                {todayNext}
-              </View>
-            )}
+              <HomeSections>
+                <View className="pb-6 pt-2">
+                  <HomeDiscoverTiles now={now} selectedRitualId={selectedRitualId}
+                    sleepSoundsAvailable={sleepSoundsAvailable}
+                    rowWidth={isTabletWindow(width, height) ? width - 2 * ThemeLayout.spacing.lg : undefined} />
+                </View>
+              </HomeSections>
+            </View>
           </ScreenContainer>
         </HeaderScrollView>
         {/* The grain spans both paper and paintings so no straight edge shows through the wash. */}

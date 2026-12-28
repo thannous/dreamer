@@ -1,6 +1,7 @@
 import type { ImageContentPosition } from 'expo-image';
 
 import { DREAMER_ARTWORK } from '@/shared/design/dreamerArtwork';
+import { getWindowClass, isTabletWindow, TABLET_BREAKPOINT } from '@/shared/design/layout';
 import type { SleepSoundId } from '@/shared/sleep-sounds/catalog';
 
 /** A warm point of light painted into the scene, which breathes or flickers in place. */
@@ -22,10 +23,12 @@ export type SleepAmbienceScene = {
   /** Which part of the painting survives the crop: 0 is the left or top edge, 1 the other. */
   alignX: number;
   alignY: number;
+  /** `alignY` on a wide window, which cuts more off the painting's height: its moon stays in view. */
+  wideAlignY?: number;
   /**
    * Share of the screen's height the painting covers from the top. A landscape painting
    * stops above the copy, so its lit details (the lantern, the moon's path) stay in view
-   * instead of sinking under the title.
+   * instead of sinking under the title. Beside the copy, every painting covers the screen.
    */
   coverHeight: number;
   /** Where the small round preview of the scene looks. */
@@ -92,6 +95,7 @@ export const SLEEP_AMBIENCE_SCENES: Record<SleepSoundId, SleepAmbienceScene> = {
     height: 1774,
     alignX: 0.5,
     alignY: 0.35,
+    wideAlignY: 0.1,
     coverHeight: 1,
     thumbnailPosition: { left: '50%', top: '12%' },
     weather: 'mist',
@@ -113,16 +117,17 @@ export const SLEEP_AMBIENCE_SCENES: Record<SleepSoundId, SleepAmbienceScene> = {
 
 /** Where a painting lands when it covers its share of a `width` x `screenHeight` screen. */
 export function getSceneFrame(scene: SleepAmbienceScene, width: number, screenHeight: number) {
-  const height = screenHeight * scene.coverHeight;
+  const height = screenHeight * (getSleepLayout(width, screenHeight).beside ? 1 : scene.coverHeight);
   const scale = Math.max(width / scene.width, height / scene.height);
   const drawnWidth = scene.width * scale;
   const drawnHeight = scene.height * scale;
+  const alignY = width >= TABLET_BREAKPOINT ? scene.wideAlignY ?? scene.alignY : scene.alignY;
   return {
     scale,
     width: drawnWidth,
     height: drawnHeight,
     left: (width - drawnWidth) * scene.alignX,
-    top: (height - drawnHeight) * scene.alignY,
+    top: (height - drawnHeight) * alignY,
   };
 }
 
@@ -135,5 +140,32 @@ export function seededRandom(seed: number) {
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The most drops that fall at once; a phone's screen needs fewer. */
+const MAX_DROPS = 150;
+
+/**
+ * As many drops as the screen's surface calls for. Past `MAX_DROPS`, a tablet's rain keeps
+ * its presence with longer, thicker drops instead of more of them.
+ */
+export function getRainfall(width: number, height: number): { count: number; dropScale: number } {
+  const wanted = (width * height) / 3600;
+  return {
+    count: Math.round(Math.min(MAX_DROPS, Math.max(70, wanted))),
+    dropScale: Math.min(1.6, Math.max(1, Math.sqrt(wanted / MAX_DROPS))),
+  };
+}
+
+/**
+ * How the controls lie over the scene. Every painting holds its light on the right, so on a
+ * tablet on its side the controls keep the left page and leave the moon or the lantern in
+ * view. A tall tablet, read from a nightstand, grows them.
+ */
+export function getSleepLayout(width: number, height: number): { beside: boolean; roomy: boolean } {
+  return {
+    beside: width > height && getWindowClass(width, height) === 'expanded',
+    roomy: isTabletWindow(width, height) && height >= 1000,
   };
 }

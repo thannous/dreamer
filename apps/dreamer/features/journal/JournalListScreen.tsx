@@ -23,6 +23,7 @@ import { JournalHeader } from './ui/JournalHeader';
 import { HeaderSignInLink } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { JournalFirstPage } from '@/apps/dreamer/features/journal/ui/JournalFirstPage';
 import { useJournalListPagination } from '@/apps/dreamer/features/journal/useJournalListPagination';
+import { getJournalColumns, getJournalColumnWidth } from '@/apps/dreamer/features/journal/listLayout';
 import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/JournalCompletenessNotice';
 import { JournalPersistenceNotice } from '@/apps/dreamer/features/journal/ui/JournalPersistenceNotice';
@@ -172,8 +173,10 @@ export function JournalListScreen() {
 
   const isWeb = Platform.OS === 'web';
   const isDesktopLayout = isWeb && width >= DESKTOP_BREAKPOINT;
-  // Base the columns on width so the on-screen keyboard does not regroup the dreams.
-  const listColumns = width >= TABLET_BREAKPOINT ? 2 : 1;
+  const listColumns = getJournalColumns({ width, height, fontScale, count: dreams.length || (localFirstPage?.dreams.length ?? 0) });
+  // Cards in a grid, or a tablet's only dream, against a phone's cards as wide as its screen.
+  const isGrid = width >= TABLET_BREAKPOINT;
+  const columnWidth = isGrid ? getJournalColumnWidth(width, listColumns) : undefined;
   const navigationLayout = getBottomNavigationLayout(width, height, fontScale);
   // Keep the shared brand header and search outside the column-keyed list so
   // rotation cannot remount the input. Filters remain in ListHeaderComponent;
@@ -203,13 +206,13 @@ export function JournalListScreen() {
   // A tablet on its side shows a row of cards under the journal's header: each card stands
   // within most of the height left between the status bar and the tab bar, so the row's
   // names and first lines show before any scroll. Upright, the paintings keep their format.
-  const tabletCardMaxHeight = listColumns > 1 && width > height
+  const tabletCardMaxHeight = isGrid && width > height
     ? Math.round((height - insets.top - navigationClearance) * 0.62)
     : undefined;
   // A column change remounts the list, which opens on the same dream; the keyboard keeps
   // its columns and offset.
   // A layout change does the same: rows and cards have nothing in common to recycle.
-  const mobileListKey = listColumns > 1
+  const mobileListKey = isGrid
     ? `tablet-${listColumns}col-${journalLayout}`
     : `mobile-${journalLayout}-1col`;
   // The desktop grid and the mobile list recycle different card layouts.
@@ -882,7 +885,7 @@ export function JournalListScreen() {
     // In columns the month headings would not line up: each row keeps its date.
     if (isCompactLayout) {
       return (
-        <View className="flex-1 px-2">
+        <View className="w-full flex-1 self-center px-2" style={{ maxWidth: columnWidth }}>
           <JournalCompactRow
             {...resultProps(item)}
             dream={item}
@@ -897,9 +900,10 @@ export function JournalListScreen() {
     }
 
     return (
-      <View className="mb-4 flex-1 px-1">
+      <View className="mb-4 w-full flex-1 self-center px-1" style={{ maxWidth: columnWidth }}>
         <DreamCard
           dream={item}
+          columnWidth={columnWidth}
           onPress={handleDreamPress}
           onEdit={handleDreamEdit}
           onShare={handleDreamShare}
@@ -914,7 +918,7 @@ export function JournalListScreen() {
       </View>
     );
   }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout,
-    storyGlowKey, tabletCardMaxHeight, resultProps]);
+    storyGlowKey, tabletCardMaxHeight, resultProps, columnWidth]);
 
   const renderDreamItemDesktop = useCallback(({ item, index }: ListRenderItemInfo<DreamAnalysis>) => {
     // Recycling can briefly retain an index after a filter shrinks the data array.
@@ -1350,6 +1354,7 @@ export function JournalListScreen() {
     {/* List */}
     {previewEligible && previewFiltersSupported && mediaUserId ? (
       <RemoteJournalList key={mediaUserId} userId={mediaUserId} searchQuery={deferredSearchQuery}
+        columns={isDesktopLayout ? 1 : listColumns}
         onOpenDream={openRemoteDream} header={isDesktopLayout ? undefined : listHeader} bottomInset={overlayNavClearance}
         onScroll={handleStaticListScroll} />
     ) : isDesktopLayout ? (
@@ -1395,7 +1400,7 @@ export function JournalListScreen() {
         onEndReachedThreshold={0.5}
         ListFooterComponent={listFooter}
         keyExtractor={keyExtractor}
-        renderItem={listColumns > 1 ? renderDreamItemTablet : renderDreamItem}
+        renderItem={isGrid ? renderDreamItemTablet : renderDreamItem}
         ItemSeparatorComponent={isCompactLayout ? undefined : JournalCardSeparator}
         extraData={resultQuery || storyGlowKey || undefined}
         numColumns={listColumns}

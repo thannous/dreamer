@@ -4,7 +4,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useScrollPerf } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { useKeyboardUp } from '@/apps/dreamer/features/chat/useChatList';
+import { FOLLOWS_KEYBOARD_IN_WINDOW, composerBottomOffset, useKeyboardUp } from '@/apps/dreamer/features/chat/useChatList';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -329,13 +329,13 @@ function Root({
     textInputRef,
   ]);
 
-  // Lift the composer above the keyboard on Android (KeyboardStickyView handles iOS)
+  // Lift the composer above the keyboard on Android and the iPad (KeyboardStickyView handles the iPhone)
   const animatedWrapperStyle = useAnimatedStyle(() => {
-    const offset = Platform.OS === 'android' ? keyboardHeight.get() : 0;
+    const offset = composerBottomOffset(keyboardHeight.get(), insets.bottom) - insets.bottom;
     return {
       transform: [{ translateY: withTiming(-offset, { duration: 160, easing: EASING.out }) }],
     };
-  }, [keyboardHeight]);
+  }, [insets.bottom, keyboardHeight]);
 
   // Reserve the entire composer in normal flow. Only keyboard travel overlays the list.
   const composerContent = (
@@ -355,7 +355,7 @@ function Root({
     </Animated.View>
   );
 
-  const keyboardWrapper = Platform.OS === 'ios' && KeyboardStickyView ? (
+  const keyboardWrapper = Platform.OS === 'ios' && KeyboardStickyView && !FOLLOWS_KEYBOARD_IN_WINDOW ? (
     <KeyboardStickyView
       style={{ paddingBottom: insets.bottom }}
       offset={{ closed: 0, opened: insets.bottom - 8 }}

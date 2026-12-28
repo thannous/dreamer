@@ -5,6 +5,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -17,6 +19,7 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';
 
 const FACE = 42;
+const TABLET_FACE = 56;
 
 /**
  * The last seven nights, each one opening its dream. A night without a dream stays a quiet
@@ -28,6 +31,8 @@ export function HomeWeekNights({ dreams, now }: { dreams: DreamAnalysis[]; now: 
   const { t, currentLang } = useTranslation();
   const locale = getFormattingLocale(currentLang ?? 'en');
   const nights = useMemo(() => getHomeWeekNights(dreams, now), [dreams, now]);
+  const { width, height } = useContentWindow();
+  const face = isTabletWindow(width, height) ? TABLET_FACE : FACE;
 
   return (
     <View testID={TID.Component.HomeWeek} className="gap-2 pb-5 pt-2">
@@ -46,13 +51,13 @@ export function HomeWeekNights({ dreams, now }: { dreams: DreamAnalysis[]; now: 
         </Pressable>
       </View>
       <View className="flex-row">
-        {nights.map((night) => <WeekNight key={night.key} night={night} locale={locale} />)}
+        {nights.map((night) => <WeekNight key={night.key} night={night} locale={locale} size={face} />)}
       </View>
     </View>
   );
 }
 
-function WeekNight({ night, locale }: { night: Night; locale: string }) {
+function WeekNight({ night, locale, size }: { night: Night; locale: string; size: number }) {
   const { colors, mode } = useTheme();
   const ink = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
@@ -78,8 +83,9 @@ function WeekNight({ night, locale }: { night: Night; locale: string }) {
         {night.date.toLocaleDateString(locale, { weekday: 'narrow' })}
       </Text>
       {/* expo-image and the ring's colours take native props. */}
+      {/* Natively the height comes from the width before its cap: capped too, the face stays round. */}
       <View style={{
-        width: '100%', maxWidth: FACE, aspectRatio: 1, borderRadius: FACE / 2, overflow: 'hidden',
+        width: '100%', maxWidth: size, maxHeight: size, aspectRatio: 1, borderRadius: size / 2, overflow: 'hidden',
         alignItems: 'center', justifyContent: 'center',
         borderWidth: night.today ? 2 : 1,
         borderColor: night.today ? ink.accent.text : ink.surface.border,

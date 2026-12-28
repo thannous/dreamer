@@ -55,6 +55,38 @@ export function getJournalSpread({ width, height, windowWidth, leftInset, web }:
   return { spine, width };
 }
 
+/** The column a tablet on its side keeps for the navigation, beside the page. */
+export const NAVIGATION_RAIL_WIDTH = 96;
+
+/**
+ * A tablet on its side is wide and short: a bar floating at the bottom covers the page where
+ * it has the least room. The navigation then stands beside the page, and comes back to the
+ * bottom upright. The web has its own sidebar.
+ */
+export function hasNavigationRail(width: number, height: number): boolean {
+  return Platform.OS !== 'web' && width > height && getWindowClass(width, height) === 'expanded';
+}
+
+/** Below this height a window has no room for larger paintings: a phone on its side. */
+const TABLET_WINDOW_MIN_HEIGHT = 700;
+
+/**
+ * A native window with a tablet's room both ways, for what grows with it: paintings, controls
+ * read from further away. Lay grids out from the width instead. The web keeps its own shell.
+ */
+export function isTabletWindow(width: number, height: number): boolean {
+  return Platform.OS !== 'web' && width >= TABLET_BREAKPOINT && height >= TABLET_WINDOW_MIN_HEIGHT;
+}
+
+/** How many columns of at least `minimum` points fit in `width`, `gap` apart, up to `most`. */
+export function getGridColumns(width: number, minimum: number, { gap = 0, least = 1, most }: {
+  gap?: number;
+  least?: number;
+  most: number;
+}): number {
+  return Math.min(most, Math.max(least, Math.floor((width + gap) / (minimum + gap))));
+}
+
 /** Reading width of desktop tab pages beside the sidebar. */
 export const DESKTOP_CONTENT_MAX_WIDTH = 960;
 export const TAB_BAR_HEIGHT = 86;

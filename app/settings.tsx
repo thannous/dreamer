@@ -157,7 +157,7 @@ export default function SettingsScreen() {
     return (
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 bg-ink" testID="screen.account">
-        <NoctaliaScreenHeader titleKey="settings.account.title" actions={[{
+        <NoctaliaScreenHeader titleKey="settings.account.title" contentMaxWidth={directAccountForm ? 528 : 760} actions={[{
           icon: 'chevron.left',
           accessibilityLabel: t('navigation.back'),
           testID: 'settings.back',
@@ -166,8 +166,10 @@ export default function SettingsScreen() {
         <ScrollView className="flex-1" testID="settings-account-only"
           automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: ThemeLayout.spacing.lg, paddingBottom: bottomPadding }}>
-          <View className="w-full max-w-[760px] self-center">
+          contentContainerStyle={{ paddingTop: ThemeLayout.spacing.lg, paddingBottom: bottomPadding }}>
+          {/* The margins stay inside the column, as in the header above it. A form to fill in is
+              narrower: its fields would stretch across a tablet. */}
+          <View className={directAccountForm ? 'w-full max-w-[528px] self-center px-6' : 'w-full max-w-[760px] self-center px-6'}>
             <QAEnvironmentPicker />
             <EmailAuthCard key={auth} isCompact={isCompactLayout} presentation={directAccountForm ? 'card' : 'embedded'} returnTo="/settings" mockReset={mockReset} initialMode={directAccountForm ? auth as 'signin' | 'signup' : undefined} />
             {directAccountForm ? null : <View className="mt-8">{quota}</View>}
@@ -183,12 +185,10 @@ export default function SettingsScreen() {
       className="flex-1 bg-ink"
       testID="screen.settings"
     >
-      {/* A reading width wherever the window is wider, so a row's name and its value stay
-          close: the open iPhone Duo on its side, a tablet, a browser. */}
-      <View className="w-full max-w-[760px] self-center">
       <NoctaliaScreenHeader
         scene="journal"
         titleKey="settings.title"
+        contentMaxWidth={760}
         actions={[{
           icon: 'chevron.left',
           accessibilityLabel: t('navigation.back'),
@@ -196,10 +196,10 @@ export default function SettingsScreen() {
           onPress: () => router.canGoBack() ? router.back() : router.replace('/'),
         }]}
       />
-      </View>
 
-      {/* 760px is inline: Tailwind extracts class names statically, so it cannot
-          come from a constant. */}
+      {/* A reading width wherever the window is wider, so a row's name and its value stay
+          close: the open iPhone Duo on its side, a tablet, a browser. 760px is inline:
+          Tailwind extracts class names statically, so it cannot come from a constant. */}
       <View
         className="w-full max-w-[760px] flex-1 self-center"
       >

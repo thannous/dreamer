@@ -21,7 +21,7 @@ export function TodayCard({ state, onPressCta }: Props) {
   const cta = state ? t(`home.today.${state.id}.cta`) : '';
 
   return (
-    <View testID={TID.Component.HomeToday} className="px-6 pb-4">
+    <View testID={TID.Component.HomeToday} className="w-full max-w-[588px] self-center px-6 pb-4">
       <Text testID={TID.Text.HomeTodayState} accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants" className="absolute h-px w-px overflow-hidden opacity-0">
         {state?.id ?? 'loading'}

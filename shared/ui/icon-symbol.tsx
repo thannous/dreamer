@@ -76,6 +76,8 @@ const MAPPING: Partial<Record<SFSymbolName, MaterialIconName>> = {
   bell: 'notifications-none',
   'info.circle': 'info',
   iphone: 'phone-iphone',
+  // The automatic theme on a tablet
+  'circle.lefthalf.filled': 'autorenew',
   mic: 'mic',
   'mic.fill': 'mic',
   'mic.slash.fill': 'mic-off',

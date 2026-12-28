@@ -19,9 +19,14 @@ interface SymbolCardProps {
   language: SymbolLanguage;
   source: SymbolDetailSource;
   variant?: 'card' | 'row' | 'illustrated';
+  /** A grid's own cover, its width over its height: taller than the wide strip, and framed on the symbol. */
+  coverRatio?: number;
 }
 
-export const SymbolCard = memo(function SymbolCard({ symbol, language, source, variant = 'card' }: SymbolCardProps) {
+// The portraits hold their symbol above their middle: the sheet's title covers their foot.
+const SUBJECT_POSITION = '50% 34%';
+
+export const SymbolCard = memo(function SymbolCard({ symbol, language, source, variant = 'card', coverRatio }: SymbolCardProps) {
   const { colors, mode } = useTheme();
   const { fontScale } = useWindowDimensions();
   const isRow = variant === 'row';
@@ -65,8 +70,8 @@ export const SymbolCard = memo(function SymbolCard({ symbol, language, source, v
   );
   // A zoom source takes one child with a plain style object.
   const artworkStyle = useMemo(
-    () => StyleSheet.flatten([illustrated ? styles.cover : styles.thumb, { backgroundColor: noctalia.surface.soft }]),
-    [illustrated, noctalia.surface.soft],
+    () => StyleSheet.flatten([illustrated ? [styles.cover, { aspectRatio: coverRatio ?? 2 }] : styles.thumb, { backgroundColor: noctalia.surface.soft }]),
+    [coverRatio, illustrated, noctalia.surface.soft],
   );
 
   return (
@@ -81,7 +86,7 @@ export const SymbolCard = memo(function SymbolCard({ symbol, language, source, v
       {isRow || illustrated ? (
         <Link.AppleZoom>
           <View style={artworkStyle}>
-            <SymbolArtwork symbolId={symbol.id} size={illustrated ? "poster" : "thumb"} />
+            <SymbolArtwork symbolId={symbol.id} size={illustrated ? "poster" : "thumb"} position={coverRatio ? SUBJECT_POSITION : undefined} />
           </View>
         </Link.AppleZoom>
       ) : null}
@@ -134,7 +139,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
-  cover: { width: '100%', aspectRatio: 2, overflow: 'hidden' },
+  cover: { width: '100%', overflow: 'hidden' },
   caption: { padding: ThemeLayout.spacing.md },
   cardPressed: {
     opacity: 0.8,

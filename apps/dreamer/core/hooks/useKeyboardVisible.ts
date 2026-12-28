@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, LayoutAnimation, Platform, type KeyboardEvent, type KeyboardMetrics } from 'react-native';
 
+/** Taller than the shortcuts bar an iPad shows above a physical keyboard, and than no keyboard at all. */
+const SHORTCUTS_BAR_MAX_HEIGHT = 100;
+
 /**
  * Whether a keyboard React Native reports shown covers part of the window. Folding the
- * iPhone Duo reports one shown with no height, and no hide until it unfolds.
+ * iPhone Duo reports one shown with no height, and no hide until it unfolds; an iPad with
+ * a physical keyboard reports the slim shortcuts bar, which leaves the page its room.
  */
 export function keyboardCoversWindow(keyboard: KeyboardMetrics | null | undefined): boolean {
-  return (keyboard?.height ?? 0) > 0;
+  return (keyboard?.height ?? 0) > SHORTCUTS_BAR_MAX_HEIGHT;
 }
 
 /**

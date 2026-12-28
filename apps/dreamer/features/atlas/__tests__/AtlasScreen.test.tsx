@@ -65,7 +65,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
 }));
 jest.mock('@/apps/dreamer/features/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
 
-const { AtlasScreen } = require('@/apps/dreamer/features/atlas/AtlasScreen');
+const { AtlasScreen, columnsFor } = require('@/apps/dreamer/features/atlas/AtlasScreen');
 
 const DAY = 24 * 60 * 60 * 1000;
 const START = new Date(2026, 8, 2, 7).getTime();
@@ -145,6 +145,11 @@ describe('AtlasScreen', () => {
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/journal/[id]', params: { id: String(START) } });
     fireEvent.click(screen.getByTestId('atlas.first.capture'));
     expect(mockPush).toHaveBeenCalledWith('/recording');
+  });
+
+  it('reads two cards a row on a phone, three from a tablet’s width, and fewer in large text', () => {
+    expect([340, 402, 599, 600, 834, 1376].map((width) => columnsFor(width, 1))).toEqual([1, 2, 2, 3, 3, 3]);
+    expect([402, 834].map((width) => columnsFor(width, 1.5))).toEqual([1, 1]);
   });
 
   // The back affordance returns to Tendances.

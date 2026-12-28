@@ -21,6 +21,7 @@ import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { DURATION, EASING, PressableScale, ProgressFill, Reveal, SPRING } from '@/shared/ui/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { BADGE_TIERS, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
 import type { TranslateFunction as Translate } from '@/shared/network/errors';
@@ -80,7 +81,10 @@ export function BadgeDetail({ state, guest = false, t, formatNumber, formatDate,
   const [shownLevel, setShownLevel] = useState<number>(state.tier === 0 ? 1 : state.tier);
   const shownTier = finishOf(family, shownLevel as BadgeTierLevel)!;
   const shownVeiled = shownLevel > state.tier;
-  const cardWidth = Math.round(Math.max(200, Math.min(width - 72, 300, (height - insets.top - 220) * 0.62)));
+  const tablet = isTabletWindow(width, height);
+  // A tablet's card grows as far as its tiers and its rule still show under it.
+  const largestCard = tablet ? Math.min(400, Math.max(300, (height - 560) * BADGE_CARD_RATIO)) : 300;
+  const cardWidth = Math.round(Math.max(200, Math.min(width - 72, largestCard, (height - insets.top - 220) * 0.62)));
 
   const flip = useSharedValue(faceDown ? 0 : 1);
   const lightX = useSharedValue(reduced ? -0.2 : -1);
@@ -203,7 +207,8 @@ export function BadgeDetail({ state, guest = false, t, formatNumber, formatDate,
       style={{ backgroundColor: COLLECTION.scrim, paddingLeft: sideGutters.left, paddingRight: sideGutters.right }}
     >
       <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top + 56, paddingBottom: insets.bottom + 32, alignItems: 'center', gap: 22 }}
+        contentContainerStyle={{ paddingTop: insets.top + 56, paddingBottom: insets.bottom + 32, alignItems: 'center', gap: 22,
+          flexGrow: 1, justifyContent: tablet ? 'center' : 'flex-start' }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: cardWidth, minHeight: cardHeight }}>

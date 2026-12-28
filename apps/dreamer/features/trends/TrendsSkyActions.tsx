@@ -32,7 +32,7 @@ export const TrendsSkyActions = memo(function TrendsSkyActions({ replay, playing
   const ink = useMemo(() => getNoctaliaDesignTokens(colors, mode).accent.text, [colors, mode]);
   if (!replay && !share) return null;
   return (
-    <View className="flex-row flex-wrap gap-3" testID="trends.sky.actions">
+    <View className="w-full max-w-[520px] flex-row flex-wrap gap-3 self-center" testID="trends.sky.actions">
       {replay ? (
         <PressableScale testID="trends.sky.replay" onPress={onReplay} haptic="light" accessibilityRole="button"
           accessibilityLabel={t(playing ? 'trends.sky.replay.stop_label' : 'trends.sky.replay.label')} className={PILL}>

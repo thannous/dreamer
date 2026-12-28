@@ -759,6 +759,28 @@ describe('Tendances screen', () => {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
   });
+
+  it('opens the nights beside the weeks on a tablet and keeps the page in place as it turns', () => {
+    mockPlatformOS = 'ios';
+    Object.assign(mockWindow, { width: 673, height: 841 });
+    const view = renderJournal([1, 4, 8, 12].map(days => analyzed(nightsAgo(days), { theme: 'calm' })));
+    const wheel = screen.getByTestId('trends.section.seal');
+    const nights = () => screen.queryByTestId('trends.section.nights') !== null;
+    // An open phone has one column: the nights stay folded, as on a phone.
+    expect(nights()).toBe(false);
+    for (const [width, height] of [[744, 1133], [834, 1210], [1210, 834]]) {
+      Object.assign(mockWindow, { width, height });
+      view.rerender(<StatisticsScreen />);
+      expect(nights()).toBe(true);
+      expect(screen.getByTestId('trends.section.seal')).toBe(wheel);
+    }
+    fireEvent.click(screen.getByTestId('trends.expand.nights'));
+    expect(nights()).toBe(false);
+    Object.assign(mockWindow, { width: 834, height: 1210 });
+    view.rerender(<StatisticsScreen />);
+    expect(nights()).toBe(false);
+  });
+
   it('points a free account with used analyses to Plus for its unread dreams', () => {
     mockUser = { id: 'user-1' };
     mockQuota = { tier: 'free', usage: { analysis: { used: 3, limit: 3, remaining: 0 } }, loading: false, error: null };

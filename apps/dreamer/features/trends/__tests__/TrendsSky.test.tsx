@@ -7,6 +7,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
 import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
 import { TrendsSkyPoster } from '@/apps/dreamer/features/trends/TrendsSkyPoster';
+import { getSkyHeight, SKY_HEIGHT } from '@/apps/dreamer/features/trends/DreamSkyBackdrop';
 import { ConstellationLayer, placeStars, settleNext, StarField } from '@/apps/dreamer/features/trends/TrendsSkyField';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { shareViewImage } from '@/apps/dreamer/features/journal/share/shareViewImage';
@@ -98,6 +99,19 @@ const screenFor = (props: SkyProps = {}) => (
 );
 const renderView = (props: SkyProps = {}) => render(screenFor(props));
 const renderSky = (onOpenDream: (dream: DreamAnalysis) => void) => renderView({ onOpenDream }).getByTestId('trends.sky.canvas');
+
+it('deepens the sky with a tablet\'s width and leaves phones, on their side too, as they are', () => {
+  expect(getSkyHeight(354, { width: 402, height: 874 })).toBe(SKY_HEIGHT);
+  expect(getSkyHeight(867, { width: 915, height: 412 })).toBe(SKY_HEIGHT);
+  for (const [width, height] of [[744, 1133], [834, 1210], [1114, 834], [1280, 1032]]) {
+    const tall = getSkyHeight(width - 48, { width, height });
+    expect(tall).toBeGreaterThan(SKY_HEIGHT);
+    expect(tall).toBeLessThan(height / 2);
+  }
+  const { placed } = placeStars(sky, 1066, false, false, 384);
+  const [low, high] = [placed[1], placed[0]];
+  expect(low.y - high.y).toBeCloseTo(0.2 * (384 - 52));
+});
 
 it('reveals only the chronological prefix if the lens changes while scrolling to a replay', () => {
   const { placed } = placeStars(sky, 320, false);

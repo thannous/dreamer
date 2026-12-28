@@ -12,7 +12,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import { JournalPagePreview } from '@/apps/dreamer/features/journal/ui/JournalPagePreview';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
-import { PageTurnsContext } from '@/apps/dreamer/features/journal/ui/pageTurns';
+import { PageTurnsContext, turnPerspective } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import { JournalTonightPage } from '@/apps/dreamer/features/journal/ui/JournalTonightPage';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { EASING } from '@/shared/ui/motion/motion';
@@ -47,8 +47,7 @@ const SCROLLED = 1;
 const IDLE = 0;
 const SETTLING_FORWARD = 1;
 const SETTLING_BACK = 2;
-/** The depth from which the turning page is seen, and how far it turns from lying flat to over. */
-const PERSPECTIVE = 1600;
+/** How far the turning page turns from lying flat to over. */
 const TURN_DEGREES = 92;
 /**
  * Each dream page opened arrives still lifted a little off the next one and falls shut on
@@ -124,24 +123,24 @@ function leafBeneath(phase: number, direction: number, way: number) {
 }
 
 /** The other side of a leaf turning `way`: hidden until the leaf stands on edge, then lying down at the binding. */
-function overleaf(phase: number, direction: number, progress: number, settle: number, way: number) {
+function overleaf(phase: number, direction: number, progress: number, settle: number, way: number, perspective: number) {
   'worklet';
   const sign = way === FORWARD ? 1 : -1;
   if (direction !== way || (phase !== IDLE && phase !== SETTLING_FORWARD)) {
-    return { opacity: 0, transform: [{ perspective: PERSPECTIVE }, { rotateY: `${sign * 90}deg` }] };
+    return { opacity: 0, transform: [{ perspective }, { rotateY: `${sign * 90}deg` }] };
   }
   if (phase === SETTLING_FORWARD) {
-    return { opacity: 1 - settle, transform: [{ perspective: PERSPECTIVE }, { rotateY: '0deg' }] };
+    return { opacity: 1 - settle, transform: [{ perspective }, { rotateY: '0deg' }] };
   }
   return {
     opacity: progress >= ON_EDGE ? 1 : 0,
-    transform: [{ perspective: PERSPECTIVE }, { rotateY: `${sign * 180 * (1 - Math.max(progress, ON_EDGE))}deg` }],
+    transform: [{ perspective }, { rotateY: `${sign * 180 * (1 - Math.max(progress, ON_EDGE))}deg` }],
   };
 }
 
 /** How far a page this wide turns (as a turn's progress) before what lies beneath shows past its edge. */
-function coveringTurn(width: number) {
-  return (2 * Math.atan(width / PERSPECTIVE) * 180) / Math.PI / TURN_DEGREES;
+function coveringTurn(width: number, perspective: number) {
+  return (2 * Math.atan(width / perspective) * 180) / Math.PI / TURN_DEGREES;
 }
 
 /** Whether a likeness is of the page now lying on its side, whatever changed in that dream since. */
@@ -191,11 +190,13 @@ export function JournalSpreadLeaf({ side, spread, edges = true, children }: {
   const over = side === 'right' ? FORWARD : BACKWARD;
   const under = side === 'right' ? BACKWARD : FORWARD;
   const lift = side === 'right' ? -180 : 180;
+  const contentWindow = useContentWindow();
+  const perspective = turnPerspective(spread?.spine ?? 0, contentWindow);
   const leaf = useAnimatedStyle(() => {
     const turned = leafTurn(phase.get(), direction.get(), progress.get(), over);
     return {
       opacity: turned < ON_EDGE ? 1 : 0,
-      transform: [{ perspective: PERSPECTIVE }, { rotateY: `${lift * Math.min(turned, ON_EDGE)}deg` }],
+      transform: [{ perspective }, { rotateY: `${lift * Math.min(turned, ON_EDGE)}deg` }],
     };
   });
   // It darkens as it stands on edge, and as the leaf coming over casts its shadow on it.
@@ -614,7 +615,8 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   const dreamAfter = newer != null;
   const pageAfter = dreamAfter || tonight;
   const pageBefore = older != null;
-  const covering = coveringTurn(pageWidth);
+  const perspective = turnPerspective(spread ? spread.spine : pageWidth, { width, height });
+  const covering = coveringTurn(pageWidth, perspective);
   const turnsValue = useMemo(() => ({
     atTonight, hasOlder, hasNewer, locked,
     turn: (forward: boolean) => navigatePage(forward ? FORWARD : BACKWARD),
@@ -766,7 +768,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     const turn = !spreadOpen && idle && direction.get() === FORWARD ? progress.get() : 0;
     return {
       opacity: phase.get() === SETTLING_FORWARD ? settle.get() : 1,
-      transform: [{ perspective: PERSPECTIVE }, { rotateY: `${-TURN_DEGREES * turn}deg` }],
+      transform: [{ perspective }, { rotateY: `${-TURN_DEGREES * turn}deg` }],
     };
   });
   const currentShade = useAnimatedStyle(() => ({
@@ -785,12 +787,12 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   // fading off the page turned to once it has laid itself out beneath.
   const earlierPage = useAnimatedStyle(() => {
     if (phase.get() === SETTLING_BACK) {
-      return { opacity: settle.get(), transform: [{ perspective: PERSPECTIVE }, { rotateY: '0deg' }] };
+      return { opacity: settle.get(), transform: [{ perspective }, { rotateY: '0deg' }] };
     }
     const turn = phase.get() === IDLE && direction.get() === BACKWARD ? progress.get() : 0;
     return {
       opacity: turn > 0 ? 1 : 0,
-      transform: [{ perspective: PERSPECTIVE }, { rotateY: `${-TURN_DEGREES * (1 - turn)}deg` }],
+      transform: [{ perspective }, { rotateY: `${-TURN_DEGREES * (1 - turn)}deg` }],
     };
   });
   const earlierShade = useAnimatedStyle(() => ({
@@ -831,8 +833,8 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   }));
   // The turning leaf's other side, from on edge at the binding to lying flat; once the leaf
   // is down, it fades off the dream page turned to as that page fades in beneath it.
-  const overleafLeft = useAnimatedStyle(() => overleaf(phase.get(), direction.get(), progress.get(), settle.get(), FORWARD));
-  const overleafRight = useAnimatedStyle(() => overleaf(phase.get(), direction.get(), progress.get(), settle.get(), BACKWARD));
+  const overleafLeft = useAnimatedStyle(() => overleaf(phase.get(), direction.get(), progress.get(), settle.get(), FORWARD, perspective));
+  const overleafRight = useAnimatedStyle(() => overleaf(phase.get(), direction.get(), progress.get(), settle.get(), BACKWARD, perspective));
   const overleafLeftShade = useAnimatedStyle(() => ({
     opacity: phase.get() !== IDLE ? 0
       : interpolate(leafTurn(phase.get(), direction.get(), progress.get(), FORWARD), [ON_EDGE, 1], [0.45, 0], Extrapolation.CLAMP),

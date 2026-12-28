@@ -6,14 +6,14 @@ import Svg, { Circle } from 'react-native-svg';
  * redrawn twice a second with the countdown, which is far below what an eye can see
  * move on a ring this size, so it needs no animation of its own.
  */
-export function SleepTimerRing({ size, progress, track, fill }: {
+export function SleepTimerRing({ size, stroke = 2, progress, track, fill }: {
   size: number;
+  stroke?: number;
   /** 1 when the session is whole, 0 when it has run out. */
   progress: number;
   track: string;
   fill: string;
 }) {
-  const stroke = 2;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(1, Math.max(0, progress));

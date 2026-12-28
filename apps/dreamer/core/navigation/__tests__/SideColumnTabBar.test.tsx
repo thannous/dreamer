@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import { SideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBar';
-import type { SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
+import type { SideColumn, SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { TID } from '@/shared/platform/testIDs';
 
 let mockFontScale = 1;
@@ -88,12 +88,13 @@ jest.mock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const TAB_IDS = [TID.Tab.Home, TID.Tab.Journal, TID.Tab.AddDream, TID.Tab.Stats, TID.Tab.Explore];
+const DUO_COLUMN: SideColumn = { side: 'right', width: 84 };
 const styleOf = (node: Element | null | undefined) => JSON.parse(node?.getAttribute('data-native-style') ?? '{}');
 
-function renderBar(bar: Partial<SideColumnTabBarState> = {}, { windowHeight = 678, bottomInset = 34 } = {}) {
+function renderBar(bar: Partial<SideColumnTabBarState> = {}, { windowHeight = 678, bottomInset = 34, column = DUO_COLUMN } = {}) {
   const state: SideColumnTabBarState = { activeKey: 'journal', onSelect: jest.fn(), ...bar };
   render(
-    <SideColumnTabBar column={{ side: 'right', width: 84 }} bar={state} windowHeight={windowHeight} bottomInset={bottomInset} />,
+    <SideColumnTabBar column={column} bar={state} windowHeight={windowHeight} bottomInset={bottomInset} />,
   );
   return state;
 }
@@ -170,6 +171,17 @@ it.each([
   screen.getAllByRole('tab').forEach((tab) => expect(styleOf(tab).height).toBe(cell));
   expect(frame.bottom).toBe(bottomInset);
   expect(windowHeight - frame.bottom - frame.height).toBeGreaterThanOrEqual(120);
+});
+
+it.each([[834, 20], [744, 20], [1032, 20]])('stands at mid-height in the rail of a tablet %i pt high', (windowHeight: number, bottomInset: number) => {
+  renderBar({}, { windowHeight, bottomInset, column: { side: 'left', width: 96, rail: true } });
+
+  const frame = styleOf(screen.getByRole('tablist'));
+  expect(frame).toMatchObject({ left: 6, width: 84, height: 368, bottom: (windowHeight - 368) / 2 });
+  screen.getAllByRole('tab').forEach((tab) => {
+    expect(styleOf(tab).height).toBe(72);
+    expect(styleOf(tab.querySelector('span')).fontSize).toBe(12);
+  });
 });
 
 it('keeps the short names and a smaller Capture with large text', () => {

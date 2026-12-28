@@ -4,11 +4,22 @@ import { Platform, StyleSheet, type ViewInstance, type ViewStyle } from 'react-n
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { isTabletWindow } from '@/shared/design/layout';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import { useFrameParallax } from '@/shared/ui/scrollDepth';
 
+/** The sky's height on a phone and on the shared poster. */
 export const SKY_HEIGHT = 280;
+
+/**
+ * A tablet's sky is as wide as its page: at a phone's height the constellations would lie
+ * flat in a strip. It grows with its width, within half of the screen.
+ */
+export function getSkyHeight(width: number, window: { width: number; height: number }): number {
+  if (!isTabletWindow(window.width, window.height)) return SKY_HEIGHT;
+  return Math.round(Math.max(SKY_HEIGHT, Math.min(440, width * 0.5, window.height * 0.46)));
+}
 // The orbital painting has its own night lighting in both app themes.
 export const SKY_PALETTE = getNoctaliaPalette('dark');
 const TRAVEL = 20;
@@ -25,17 +36,18 @@ const arrival: CSSStyle<ViewStyle> = {
 };
 
 // Two paths of pinpricks, below the brightness and size of even an unread dream.
-function dustPath(width: number, band: number) {
+function dustPath(width: number, height: number, band: number) {
   return Array.from({ length: 60 }, (_, i) => {
     const n = i * 2 + band;
     const a = Math.sin(n * 12.9898 + 4.1414) * 43758.5453;
     const b = Math.sin(n * 78.233 + 1.618) * 24634.6345;
-    return `M${((a - Math.floor(a)) * width).toFixed(1)} ${((b - Math.floor(b)) * SKY_HEIGHT).toFixed(1)}h0.2`;
+    return `M${((a - Math.floor(a)) * width).toFixed(1)} ${((b - Math.floor(b)) * height).toFixed(1)}h0.2`;
   }).join(' ');
 }
 
-export const DreamSkyBackdrop = memo(function DreamSkyBackdrop({ width, lit, reduced, focus, onDrawn }: {
+export const DreamSkyBackdrop = memo(function DreamSkyBackdrop({ width, height = SKY_HEIGHT, lit, reduced, focus, onDrawn }: {
   width: number;
+  height?: number;
   lit: boolean;
   reduced: boolean;
   /** Horizontal centre of the selected constellation, relative to the centre of the sky. */
@@ -62,7 +74,7 @@ export const DreamSkyBackdrop = memo(function DreamSkyBackdrop({ width, lit, red
     ], { timeline: new ViewTimeline({ subject, axis: 'block' }), fill: 'both' });
     return () => animation.cancel();
   }, [frame, moving]);
-  const dust = useMemo(() => [dustPath(width, 0), dustPath(width, 1)], [width]);
+  const dust = useMemo(() => [dustPath(width, height, 0), dustPath(width, height, 1)], [height, width]);
   const pan: CSSStyle<ViewStyle> = {
     transform: [{ translateX: reduced ? 0 : -focus * TRAVEL }],
     transitionProperty: 'transform',
@@ -81,7 +93,7 @@ export const DreamSkyBackdrop = memo(function DreamSkyBackdrop({ width, lit, red
           </Animated.View>
         </Animated.View>
       </Animated.View>
-      <Svg width={width} height={SKY_HEIGHT}>
+      <Svg width={width} height={height}>
         {dust.map((path, i) => (
           <Path key={i} d={path} fill="none" stroke={SKY_PALETTE.fullMoon.light}
             strokeWidth={i ? 1.35 : 0.8} strokeLinecap="round" opacity={i ? 0.42 : 0.28} />

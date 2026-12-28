@@ -39,11 +39,12 @@ import { markBadgeFamilyRevealed, settleBadges } from '@/apps/dreamer/features/b
 
 const GAP = 12;
 const GUTTER = 20;
+/** The album's own column, centred on a wide window: four cards a row keep a card's size. */
+const ALBUM_MAX_WIDTH = 920;
 
 /** Two cards side by side on a phone, more on a wider window; one when text is very large. */
 function columnsFor(width: number, fontScale: number): number {
   if (fontScale >= 1.6 && width < 480) return 1;
-  if (width >= 900) return 5;
   if (width >= 600) return 4;
   if (width >= 440) return 3;
   return 2;
@@ -143,6 +144,7 @@ export function CollectionScreen() {
 
   const summary = badgeHeldText(t, collection.earnedCards, formatNumber);
   const newCaption = t('badges.card.new');
+  const sectionGap = guest ? 16 : 28;
 
   return (
     <View className="flex-1 bg-ink" testID="screen.collection">
@@ -151,129 +153,131 @@ export function CollectionScreen() {
         onScroll={onHeaderScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 40, paddingHorizontal: GUTTER, gap: guest ? 16 : 28 }}
+        contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 40, gap: sectionGap }}
         showsVerticalScrollIndicator={false}
         accessibilityElementsHidden={openState !== null}
         importantForAccessibility={openState ? 'no-hide-descendants' : 'auto'}
       >
-        <DreamerArtworkWindow scene="astral" style={{ marginHorizontal: -GUTTER }} bleedTop={insets.top + 20} />
-        <View className="flex-row items-center gap-3.5">
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('navigation.back')}
-            testID="btn.collection.back"
-            className="h-11 w-11 items-center justify-center rounded-full border border-line bg-ink-raised">
-            <IconSymbol name="chevron.left" size={21} color={noctalia.text.secondary} />
-          </Pressable>
-          <Text accessibilityRole="header" className="min-w-0 flex-1 font-display-bold text-h1 text-ivory">
-            {t('badges.title')}
-          </Text>
-        </View>
-
-        <View className="gap-3">
-          {guest ? (
-            <View className="gap-3" testID="collection.guest">
-              <Text accessibilityLiveRegion="polite" className="font-sans text-body text-ivory-muted" testID="collection.guest.body">
-                {badgeGuestBodyText(t, ready ? collection.earnedCards : 0, formatNumber)}
-              </Text>
-              <PressableScale onPress={() => router.push(SIGN_UP_ROUTE)} accessibilityRole="button" haptic="light"
-                testID="collection.guest.signup"
-                className="min-h-[50px] flex-row items-center justify-center gap-2 rounded-[18px] bg-champagne px-5">
-                <Text className="font-sans-bold text-body text-on-champagne">{t('guest.account.cta')}</Text>
-              </PressableScale>
-            </View>
-          ) : (
-            <>
-              <Text className="font-sans text-body text-ivory-muted">{t('badges.subtitle')}</Text>
-              {/* No account backup to report without a real account (mock mode). */}
-              {syncStatus === 'local' ? null : (
-                <Text accessibilityLiveRegion="polite" testID="collection.sync-status" className="font-sans text-body-sm text-ivory-muted">
-                  {t(`badges.sync.${syncStatus}`)}
-                </Text>
-              )}
-              <View className="gap-3 rounded-[24px] border border-line bg-ink-card p-4" testID="collection.summary">
-                <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <Text className="font-display-semibold text-h2 text-ivory" testID="collection.summary.count">{summary}</Text>
-                  {ready && firstUnrevealed ? (
-                    // Straight to the first card waiting to be turned, wherever it is in the album.
-                    <Pressable onPress={() => setOpenId(firstUnrevealed.family.id)} accessibilityRole="button"
-                      accessibilityHint={t('badges.detail.reveal_hint')} testID="collection.summary.new"
-                      className="min-h-11 flex-row items-center gap-1.5 active:opacity-70">
-                      <IconSymbol name="sparkles" size={15} color={noctalia.accent.text} />
-                      <Text className="font-sans-bold text-body-sm text-champagne-on">
-                        {badgeNewCardsText(t, collection.unrevealedCards, formatNumber)}
-                      </Text>
-                      <IconSymbol name="chevron.right" size={15} color={noctalia.accent.text} />
-                    </Pressable>
-                  ) : null}
-                </View>
-                <View accessible accessibilityRole="progressbar" accessibilityLabel={summary}
-                  accessibilityValue={{ min: 0, max: BADGE_CARD_COUNT, now: collection.earnedCards }}
-                  className="h-1.5 overflow-hidden rounded-full bg-ink-active">
-                  <ProgressFill percent={(collection.earnedCards / BADGE_CARD_COUNT) * 100} className="h-full rounded-full bg-champagne" />
-                </View>
-                <View className="flex-row flex-wrap gap-x-5 gap-y-2">
-                  {/* Each tier's families, then the first steps discovered. */}
-                  {[...BADGE_TIERS, 'discovery' as const].map((finish) => {
-                    const discovery = finish === 'discovery';
-                    const count = formatNumber(discovery ? collection.firsts : collection.counts[finish]);
-                    const name = discovery ? t('badges.chapter.firsts') : badgeTierName(t, finish);
-                    return (
-                      <View key={finish} className="flex-row items-center gap-2" accessible
-                        accessibilityLabel={discovery ? t('badges.summary.firsts', { count }) : t('badges.summary.tier', { tier: name, count })}>
-                        <View style={{ width: 10, height: 10, transform: [{ rotate: '45deg' }], backgroundColor: COLLECTION[finish].ink, borderWidth: 1, borderColor: COLLECTION[finish].frame[0] }} />
-                        <Text className="font-sans-medium text-body-sm text-ivory">{name} · {count}</Text>
-                      </View>
-                    );
-                  })}
-                </View>
-              </View>
-            </>
-          )}
-        </View>
-
-        <View onLayout={onGridLayout} className="gap-9">
-          {/* Cards are laid only once the ledger is read: none shows face down, then face up. */}
-          {cardWidth > 0 && ready ? BADGE_CHAPTERS.map((chapter, chapterIndex) => {
-            const chapterFamilies = families.filter((state) => state.family.chapter === chapter);
-            return (
-              <Reveal key={chapter} index={chapterIndex} className="gap-4">
-                <View className="gap-1">
-                  <View className="mb-2 h-[2px] w-7 rounded-full bg-champagne" />
-                  <Text accessibilityRole="header" className="font-display-semibold text-h2 text-ivory">
-                    {t(`badges.chapter.${chapter}`)}
-                  </Text>
-                </View>
-                <View className="flex-row flex-wrap" style={{ gap: GAP }}>
-                  {chapterFamilies.map((state) => (
-                    <BadgeCard
-                      key={state.family.id}
-                      id={state.family.id}
-                      tier={state.tier}
-                      faceDown={state.unrevealed > 0}
-                      percent={nextTierPercent(state)}
-                      width={cardWidth}
-                      name={badgeName(t, state.family.id)}
-                      status={guest ? undefined : badgeStatus(t, state, formatNumber)}
-                      accessibilityLabel={guest
-                        ? t('badges.guest.a11y_card', { name: badgeName(t, state.family.id) })
-                        : badgeAccessibilityLabel(t, state, formatNumber)}
-                      newCaption={newCaption}
-                      onPress={setOpenId}
-                      testID={`collection.card.${state.family.id}`}
-                    />
-                  ))}
-                </View>
-              </Reveal>
-            );
-          }) : null}
-        </View>
-
-        <View className="gap-3 border-t border-line pt-6">
-          <View className="flex-row items-center gap-3">
-            <TierPips tier={3} count={3} />
-            <Text className="min-w-0 flex-1 font-sans-bold text-body-sm text-ivory">{t('badges.footnote.title')}</Text>
+        <DreamerArtworkWindow scene="astral" bleedTop={insets.top + 20} />
+        <View style={{ width: '100%', maxWidth: ALBUM_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: GUTTER, gap: sectionGap }}>
+          <View className="flex-row items-center gap-3.5">
+            <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('navigation.back')}
+              testID="btn.collection.back"
+              className="h-11 w-11 items-center justify-center rounded-full border border-line bg-ink-raised">
+              <IconSymbol name="chevron.left" size={21} color={noctalia.text.secondary} />
+            </Pressable>
+            <Text accessibilityRole="header" className="min-w-0 flex-1 font-display-bold text-h1 text-ivory">
+              {t('badges.title')}
+            </Text>
           </View>
-          <Text className="font-sans text-body-sm text-ivory-muted">{t('badges.footnote.principles')}</Text>
-          <Text className="font-sans text-body-sm text-ivory-muted">{t('badges.footnote.history')}</Text>
+
+          <View className="gap-3">
+            {guest ? (
+              <View className="gap-3" testID="collection.guest">
+                <Text accessibilityLiveRegion="polite" className="font-sans text-body text-ivory-muted" testID="collection.guest.body">
+                  {badgeGuestBodyText(t, ready ? collection.earnedCards : 0, formatNumber)}
+                </Text>
+                <PressableScale onPress={() => router.push(SIGN_UP_ROUTE)} accessibilityRole="button" haptic="light"
+                  testID="collection.guest.signup"
+                  className="min-h-[50px] w-full max-w-[540px] flex-row items-center justify-center gap-2 rounded-[18px] bg-champagne px-5">
+                  <Text className="font-sans-bold text-body text-on-champagne">{t('guest.account.cta')}</Text>
+                </PressableScale>
+              </View>
+            ) : (
+              <>
+                <Text className="font-sans text-body text-ivory-muted">{t('badges.subtitle')}</Text>
+                {/* No account backup to report without a real account (mock mode). */}
+                {syncStatus === 'local' ? null : (
+                  <Text accessibilityLiveRegion="polite" testID="collection.sync-status" className="font-sans text-body-sm text-ivory-muted">
+                    {t(`badges.sync.${syncStatus}`)}
+                  </Text>
+                )}
+                <View className="gap-3 rounded-[24px] border border-line bg-ink-card p-4" testID="collection.summary">
+                  <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <Text className="font-display-semibold text-h2 text-ivory" testID="collection.summary.count">{summary}</Text>
+                    {ready && firstUnrevealed ? (
+                      // Straight to the first card waiting to be turned, wherever it is in the album.
+                      <Pressable onPress={() => setOpenId(firstUnrevealed.family.id)} accessibilityRole="button"
+                        accessibilityHint={t('badges.detail.reveal_hint')} testID="collection.summary.new"
+                        className="min-h-11 flex-row items-center gap-1.5 active:opacity-70">
+                        <IconSymbol name="sparkles" size={15} color={noctalia.accent.text} />
+                        <Text className="font-sans-bold text-body-sm text-champagne-on">
+                          {badgeNewCardsText(t, collection.unrevealedCards, formatNumber)}
+                        </Text>
+                        <IconSymbol name="chevron.right" size={15} color={noctalia.accent.text} />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                  <View accessible accessibilityRole="progressbar" accessibilityLabel={summary}
+                    accessibilityValue={{ min: 0, max: BADGE_CARD_COUNT, now: collection.earnedCards }}
+                    className="h-1.5 overflow-hidden rounded-full bg-ink-active">
+                    <ProgressFill percent={(collection.earnedCards / BADGE_CARD_COUNT) * 100} className="h-full rounded-full bg-champagne" />
+                  </View>
+                  <View className="flex-row flex-wrap gap-x-5 gap-y-2">
+                    {/* Each tier's families, then the first steps discovered. */}
+                    {[...BADGE_TIERS, 'discovery' as const].map((finish) => {
+                      const discovery = finish === 'discovery';
+                      const count = formatNumber(discovery ? collection.firsts : collection.counts[finish]);
+                      const name = discovery ? t('badges.chapter.firsts') : badgeTierName(t, finish);
+                      return (
+                        <View key={finish} className="flex-row items-center gap-2" accessible
+                          accessibilityLabel={discovery ? t('badges.summary.firsts', { count }) : t('badges.summary.tier', { tier: name, count })}>
+                          <View style={{ width: 10, height: 10, transform: [{ rotate: '45deg' }], backgroundColor: COLLECTION[finish].ink, borderWidth: 1, borderColor: COLLECTION[finish].frame[0] }} />
+                          <Text className="font-sans-medium text-body-sm text-ivory">{name} · {count}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              </>
+            )}
+          </View>
+
+          <View onLayout={onGridLayout} className="gap-9">
+            {/* Cards are laid only once the ledger is read: none shows face down, then face up. */}
+            {cardWidth > 0 && ready ? BADGE_CHAPTERS.map((chapter, chapterIndex) => {
+              const chapterFamilies = families.filter((state) => state.family.chapter === chapter);
+              return (
+                <Reveal key={chapter} index={chapterIndex} className="gap-4">
+                  <View className="gap-1">
+                    <View className="mb-2 h-[2px] w-7 rounded-full bg-champagne" />
+                    <Text accessibilityRole="header" className="font-display-semibold text-h2 text-ivory">
+                      {t(`badges.chapter.${chapter}`)}
+                    </Text>
+                  </View>
+                  <View className="flex-row flex-wrap" style={{ gap: GAP }}>
+                    {chapterFamilies.map((state) => (
+                      <BadgeCard
+                        key={state.family.id}
+                        id={state.family.id}
+                        tier={state.tier}
+                        faceDown={state.unrevealed > 0}
+                        percent={nextTierPercent(state)}
+                        width={cardWidth}
+                        name={badgeName(t, state.family.id)}
+                        status={guest ? undefined : badgeStatus(t, state, formatNumber)}
+                        accessibilityLabel={guest
+                          ? t('badges.guest.a11y_card', { name: badgeName(t, state.family.id) })
+                          : badgeAccessibilityLabel(t, state, formatNumber)}
+                        newCaption={newCaption}
+                        onPress={setOpenId}
+                        testID={`collection.card.${state.family.id}`}
+                      />
+                    ))}
+                  </View>
+                </Reveal>
+              );
+            }) : null}
+          </View>
+
+          <View className="gap-3 border-t border-line pt-6">
+            <View className="flex-row items-center gap-3">
+              <TierPips tier={3} count={3} />
+              <Text className="min-w-0 flex-1 font-sans-bold text-body-sm text-ivory">{t('badges.footnote.title')}</Text>
+            </View>
+            <Text className="max-w-[640px] font-sans text-body-sm text-ivory-muted">{t('badges.footnote.principles')}</Text>
+            <Text className="max-w-[640px] font-sans text-body-sm text-ivory-muted">{t('badges.footnote.history')}</Text>
+          </View>
         </View>
       </HeaderScrollView>
       {/* A modal of its own: above the screen's status-bar veil, closed by back or Escape. The

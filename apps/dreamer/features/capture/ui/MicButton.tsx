@@ -15,7 +15,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 export type MicButtonStatus = MicButtonMotionStatus;
 export type MicButtonInteraction = 'enabled' | 'disabled';
-export type MicButtonSize = 'inline' | 'compact' | 'expressive';
+export type MicButtonSize = 'inline' | 'compact' | 'roomy' | 'expressive';
 
 interface MicButtonProps {
   status: MicButtonStatus;
@@ -79,14 +79,23 @@ export function MicButton({
           border: 1,
           pulseScale: 1.2,
         }
-      : {
-          container: 240 * 0.8,
-          button: 206 * 0.8,
-          glow: 216 * 0.8,
-          icon: 104 * 0.8,
-          border: 2,
-          pulseScale: 1.4,
-        };
+      : size === 'roomy'
+        ? {
+            container: 140,
+            button: 116,
+            glow: 124,
+            icon: 52,
+            border: 1,
+            pulseScale: 1.25,
+          }
+        : {
+            container: 240 * 0.8,
+            button: 206 * 0.8,
+            glow: 216 * 0.8,
+            icon: 104 * 0.8,
+            border: 2,
+            pulseScale: 1.4,
+          };
 
   return (
     <PressableScale

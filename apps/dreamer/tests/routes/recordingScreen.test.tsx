@@ -124,6 +124,8 @@ const buildDream = (transcript: string, id = 42): DreamAnalysis => ({
   chatHistory: [],
 });
 
+// The rail of a tablet on its side has its own test.
+jest.doMock('@/apps/dreamer/core/navigation/NavigationRail', () => ({ withNavigationRail: (Screen: unknown) => Screen }));
 jest.doMock('expo-router', () => ({
   router: {
     back: mockBack,

@@ -7,20 +7,19 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { EASE } from '@/shared/ui/motion';
 
+import { ARTWORK, getLiftedNightSky, getNightSkyFrame, MOON } from './nightSkyFrame';
 import { STORY } from './storyMotion';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
 const ARTWORK_SOURCE = require('@/assets/images/onboarding-reverie-background.webp');
-/** Intrinsic size of the painting and its moon, in source pixels. */
-const ARTWORK = { width: 887, height: 1774 } as const;
-const MOON = { x: 548, y: 274, r: 140 } as const;
 /** The moon's path on the lake, in source pixels: where it starts under the horizon, and how far down it runs. */
 const LAKE = { x: 598, y: 740, width: 150, height: 280, run: 250 } as const;
-/** The painting is drawn taller than the screen so the camera can tilt toward the lake. */
-const OVERSCAN = 1.1;
+/**
+ * How far the camera tilts toward the lake, against the screen's height: further on a window
+ * on its side, where the choices sit higher and the moon would touch their title.
+ */
 const TILT = 0.07;
-/** How far past the frame's top the moon goes when the story sheet brings its own. */
-const MOON_CLEARANCE = 28;
+const WIDE_TILT = 0.12;
 
 /** Hand-placed in clear patches of the painted sky: never on a cloud or the moon. */
 const STARS = [
@@ -68,22 +67,12 @@ export const NightSky = memo(function NightSky({ step, leaving, arrival, covered
   const reduced = useReducedMotion();
   const { width, height } = useContentWindow();
 
-  // Where the painting lands under `cover` in the overscanned frame. The moon and stars
-  // are drawn in the same space so they stay glued to the artwork.
-  const frame = useMemo(() => {
-    const frameHeight = height * OVERSCAN;
-    const scale = Math.max(width / ARTWORK.width, frameHeight / ARTWORK.height);
-    return {
-      height: frameHeight,
-      scale,
-      left: (width - ARTWORK.width * scale) / 2,
-      top: (frameHeight - ARTWORK.height * scale) / 2,
-    };
-  }, [height, width]);
+  // The painting, the moon's halo and the stars are placed in the same space, so they stay
+  // glued to the artwork.
+  const frame = useMemo(() => getNightSkyFrame(width, height), [height, width]);
   const toScreen = (x: number, y: number) => ({ x: frame.left + x * frame.scale, y: frame.top + y * frame.scale });
   const moon = toScreen(MOON.x, MOON.y);
   const haloRadius = MOON.r * frame.scale * 1.9;
-  const moonBottom = moon.y + MOON.r * frame.scale;
   // Whether the camera is moving because the sheet does: as it opens, and as it closes.
   const [sheet, setSheet] = useState({ lifted, changed: false });
   if (sheet.lifted !== lifted) setSheet({ lifted, changed: true });
@@ -117,13 +106,14 @@ export const NightSky = memo(function NightSky({ step, leaving, arrival, covered
 
   const storyStyle = useMemo<CSSStyle<ViewStyle>>(() => {
     // Lifted, the camera looks far enough down for the moon and its halo's heart to leave
-    // the frame. The sheet covers what this uncovers at the bottom of the painting.
-    const tilt = lifted ? -(moonBottom + MOON_CLEARANCE) : step === 'path' ? -height * TILT : 0;
+    // the frame.
+    const lift = lifted ? getLiftedNightSky(frame, width, height) : null;
+    const tilt = lift ? lift.translateY : step === 'path' ? -height * (width > height ? WIDE_TILT : TILT) : 0;
     const transform = reduced
       ? [{ translateY: 0 }, { scale: 1 }]
       : leaving
         ? [{ translateY: tilt - height * 0.04 }, { scale: 1.16 }]
-        : [{ translateY: tilt }, { scale: step === 'path' ? 1.03 : 1 }];
+        : [{ translateY: tilt }, { scale: Math.max(lift?.scale ?? 1, step === 'path' ? 1.03 : 1) }];
     // The camera goes with the sheet, both ways: `lifting` holds for the move that follows.
     const withSheet = lifting && !leaving;
     return {
@@ -132,7 +122,7 @@ export const NightSky = memo(function NightSky({ step, leaving, arrival, covered
       transitionDuration: leaving ? STORY.plunge : withSheet ? STORY.lift : STORY.camera,
       transitionTimingFunction: withSheet ? EASE.out : EASE.inOut,
     };
-  }, [height, leaving, lifted, lifting, moonBottom, reduced, step]);
+  }, [frame, height, leaving, lifted, lifting, reduced, step, width]);
 
   // The moon answers when « une histoire » lands, then keeps a faint resting glow.
   const haloStyle = useMemo<CSSStyle<ViewStyle>>(() => (arrival && !reduced ? {
@@ -155,10 +145,14 @@ export const NightSky = memo(function NightSky({ step, leaving, arrival, covered
   }), [leaving, step]);
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, styles.scene]} pointerEvents="none">
       <Animated.View style={[StyleSheet.absoluteFill, arrivalStyle] as StyleProp<ViewStyle>}>
         <Animated.View style={[styles.frame, { height: frame.height }, storyStyle] as StyleProp<ViewStyle>}>
-          <Image source={ARTWORK_SOURCE} contentFit="cover" style={StyleSheet.absoluteFill} />
+          {/* At its whole size, so the camera finds more of it below as it looks down. */}
+          <Image source={ARTWORK_SOURCE} contentFit="cover" style={{
+            position: 'absolute', left: frame.left, top: frame.top,
+            width: ARTWORK.width * frame.scale, height: ARTWORK.height * frame.scale,
+          }} />
           <Animated.View
             style={[
               styles.halo,
@@ -270,6 +264,7 @@ function ShootingStar({ width, height }: { width: number; height: number }) {
 }
 
 const styles = StyleSheet.create({
+  scene: { overflow: 'hidden' },
   frame: { position: 'absolute', top: 0, left: 0, right: 0 },
   halo: { position: 'absolute' },
   star: { position: 'absolute', backgroundColor: STAR },

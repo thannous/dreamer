@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useEffectEvent, useRef } from 'react';
+import React, { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing, interpolate, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
@@ -11,6 +11,7 @@ import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { StoryNight } from './StoryNight';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 
 const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
 
@@ -101,8 +102,11 @@ export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => 
   const covered = useRef(false);
   const revealed = useRef(false);
   const finished = useRef(false);
+  // On a tablet the door keeps the height it has on a phone, against the screen.
+  const size = isTabletWindow(width, height) ? Math.max(1, Math.min(1.8, width / 390, height / 844)) : 1;
+  const styles = useMemo(() => doorStyles(size), [size]);
   // Deep enough that the doorway outgrows the screen on every side.
-  const depth = Math.max(width / OPENING.width, height / OPENING.height) * 2.2;
+  const depth = Math.max(width / OPENING.width, height / OPENING.height) * 2.2 / size;
 
   const cover = () => {
     if (covered.current) return;
@@ -195,7 +199,7 @@ export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => 
   const motesStyle = useAnimatedStyle(() => ({ opacity: interpolate(open.get(), [0.35, 1], [0, 1], 'clamp') }));
   // The leaf swings into the house on its left hinge; past 80° it is an edge of blue.
   const leafStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 620 }, { rotateY: `${-82 * open.get()}deg` }],
+    transform: [{ perspective: 620 * size }, { rotateY: `${-82 * open.get()}deg` }],
   }));
   const leafShadeStyle = useAnimatedStyle(() => ({ opacity: interpolate(open.get(), [0, 1], [0, 0.62]) }));
   // The free edge catches the light as it turns away from it.
@@ -225,7 +229,7 @@ export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => 
           <Animated.View style={[styles.rays, raysStyle]} />
 
           {/* The arch: thick stone, a gilded rim, a sill. */}
-          <Svg width={DOOR.width} height={DOOR.height} style={StyleSheet.absoluteFill}>
+          <Svg width={DOOR.width * size} height={DOOR.height * size} viewBox={`0 0 ${DOOR.width} ${DOOR.height}`} style={StyleSheet.absoluteFill}>
             <Defs>
               <LinearGradient id="dpStone" x1="0" y1="0" x2="0" y2="1">
                 <Stop offset="0" stopColor={COLOR.stoneTop} />
@@ -245,7 +249,7 @@ export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => 
           {/* The doorway: light, and the dream's staircase rising into it. */}
           <View style={styles.opening}>
             <Animated.View style={[StyleSheet.absoluteFill, lightStyle]}>
-              <Svg width={OPENING.width} height={OPENING.height}>
+              <Svg width={OPENING.width * size} height={OPENING.height * size} viewBox={`0 0 ${OPENING.width} ${OPENING.height}`}>
                 <Defs>
                   <RadialGradient id="dpInside" cx="50%" cy="38%" r="75%">
                     <Stop offset="0" stopColor={COLOR.light} />
@@ -261,12 +265,12 @@ export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => 
             </Animated.View>
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, motesStyle]}>
               {MOTES.map((mote) => <Animated.View key={`${mote.x}-${mote.y}`} style={[styles.mote, {
-                left: mote.x, top: mote.y, width: mote.size, height: mote.size, borderRadius: mote.size,
+                left: mote.x * size, top: mote.y * size, width: mote.size * size, height: mote.size * size, borderRadius: mote.size * size,
               }, !reduced && {
                 animationName: {
                   from: { opacity: 0, transform: [{ translateY: 0 }, { translateX: 0 }] },
                   '50%': { opacity: 0.95 },
-                  to: { opacity: 0, transform: [{ translateY: -46 }, { translateX: 6 }] },
+                  to: { opacity: 0, transform: [{ translateY: -46 * size }, { translateX: 6 * size }] },
                 },
                 animationDuration: mote.period,
                 animationDelay: mote.delay,
@@ -276,7 +280,7 @@ export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => 
             </Animated.View>
 
             <Animated.View style={[styles.leaf, leafStyle]}>
-              <Leaf reduced={reduced} />
+              <Leaf reduced={reduced} size={size} styles={styles} />
               <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: NIGHT.screen.background }, leafShadeStyle]} />
               <Animated.View style={[styles.edge, edgeStyle]} />
             </Animated.View>
@@ -297,7 +301,7 @@ export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => 
 }
 
 /** The blue leaf: two moulded panels, hinges, a brass knob; moonlight crosses it once. */
-function Leaf({ reduced }: { reduced: boolean }) {
+function Leaf({ reduced, size, styles }: { reduced: boolean; size: number; styles: ReturnType<typeof doorStyles> }) {
   const { width: w, height: h } = LEAF;
   const inset = 15;
   const top = { x: inset, y: 26, w: w - inset * 2, h: h * 0.42 };
@@ -306,7 +310,7 @@ function Leaf({ reduced }: { reduced: boolean }) {
     arched ? arch(p.w, p.h, p.x, p.y) : `M${p.x} ${p.y} H${p.x + p.w} V${p.y + p.h} H${p.x} Z`;
   const knob = { x: w - 17, y: h * 0.55 };
   return <View style={StyleSheet.absoluteFill}>
-    <Svg width={w} height={h}>
+    <Svg width={w * size} height={h * size} viewBox={`0 0 ${w} ${h}`}>
       <Defs>
         <LinearGradient id="dpBlue" x1="0" y1="0" x2="0.35" y2="1">
           <Stop offset="0" stopColor={COLOR.blueTop} />
@@ -345,9 +349,9 @@ function Leaf({ reduced }: { reduced: boolean }) {
       <Animated.View style={[styles.sheen, {
         animationName: {
           // From the moon's side, top right, like every pass of light in the story.
-          from: { transform: [{ translateX: w * 1.6 }, { rotate: '-18deg' }], opacity: 0 },
+          from: { transform: [{ translateX: w * size * 1.6 }, { rotate: '-18deg' }], opacity: 0 },
           '30%': { opacity: 1 },
-          to: { transform: [{ translateX: -w }, { rotate: '-18deg' }], opacity: 0 },
+          to: { transform: [{ translateX: -w * size }, { rotate: '-18deg' }], opacity: 0 },
         },
         animationDuration: 1000,
         animationDelay: BEAT.sheen,
@@ -396,40 +400,41 @@ function Staircase({ width: w, height: h }: { width: number; height: number }) {
   </G>;
 }
 
-const styles = StyleSheet.create({
+/** The scene's styles at a given size: each length of the door grows with it, so its drawing stays crisp. */
+const doorStyles = (size: number) => StyleSheet.create({
   root: { zIndex: 100 },
   // The door stands a little below the middle, where the eye rests on a portrait screen.
   stage: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
-  scene: { width: DOOR.width, height: DOOR.height },
+  scene: { width: DOOR.width * size, height: DOOR.height * size },
   vignette: { backgroundImage: LIGHT.vignette },
   glow: {
-    position: 'absolute', left: -DOOR.width * 0.9, top: -DOOR.height * 0.45, width: DOOR.width * 2.8, height: DOOR.height * 1.9,
+    position: 'absolute', left: -DOOR.width * 0.9 * size, top: -DOOR.height * 0.45 * size, width: DOOR.width * 2.8 * size, height: DOOR.height * 1.9 * size,
     backgroundImage: LIGHT.glow,
   },
   rays: {
-    position: 'absolute', left: -DOOR.width * 0.6, top: DOOR.height - 4, width: DOOR.width * 2.2, height: 150, transformOrigin: 'top center',
+    position: 'absolute', left: -DOOR.width * 0.6 * size, top: (DOOR.height - 4) * size, width: DOOR.width * 2.2 * size, height: 150 * size, transformOrigin: 'top center',
     backgroundImage: LIGHT.rays,
   },
   opening: {
-    position: 'absolute', left: DOOR.stone, top: DOOR.stone, width: OPENING.width, height: OPENING.height,
-    overflow: 'hidden', borderTopLeftRadius: OPENING.width / 2, borderTopRightRadius: OPENING.width / 2,
+    position: 'absolute', left: DOOR.stone * size, top: DOOR.stone * size, width: OPENING.width * size, height: OPENING.height * size,
+    overflow: 'hidden', borderTopLeftRadius: (OPENING.width / 2) * size, borderTopRightRadius: (OPENING.width / 2) * size,
   },
   mote: { position: 'absolute', backgroundColor: COLOR.light },
   leaf: {
-    width: LEAF.width, height: LEAF.height, overflow: 'hidden', transformOrigin: 'left center',
-    borderTopLeftRadius: LEAF.width / 2, borderTopRightRadius: LEAF.width / 2,
+    width: LEAF.width * size, height: LEAF.height * size, overflow: 'hidden', transformOrigin: 'left center',
+    borderTopLeftRadius: (LEAF.width / 2) * size, borderTopRightRadius: (LEAF.width / 2) * size,
   },
-  leafClip: { overflow: 'hidden', borderTopLeftRadius: LEAF.width / 2, borderTopRightRadius: LEAF.width / 2 },
-  sheen: { position: 'absolute', top: -40, bottom: -40, width: LEAF.width * 0.55 },
-  edge: { position: 'absolute', top: LEAF.width / 2, bottom: 0, right: 0, width: 2, backgroundColor: COLOR.light },
+  leafClip: { overflow: 'hidden', borderTopLeftRadius: (LEAF.width / 2) * size, borderTopRightRadius: (LEAF.width / 2) * size },
+  sheen: { position: 'absolute', top: -40 * size, bottom: -40 * size, width: LEAF.width * 0.55 * size },
+  edge: { position: 'absolute', top: (LEAF.width / 2) * size, bottom: 0, right: 0, width: 2 * size, backgroundColor: COLOR.light },
   crack: {
-    position: 'absolute', left: DOOR.stone + 4, right: DOOR.stone + 4, top: DOOR.height - DOOR.sill - 1.5, height: 2.5,
+    position: 'absolute', left: (DOOR.stone + 4) * size, right: (DOOR.stone + 4) * size, top: (DOOR.height - DOOR.sill - 1.5) * size, height: 2.5 * size,
     borderRadius: 2, backgroundColor: COLOR.light,
     boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 10, spreadDistance: 2, color: COLOR.gold }],
   },
   // The gap on the free edge, from the spring of the arch down to the sill.
   seam: {
-    position: 'absolute', right: DOOR.stone, top: DOOR.stone + OPENING.width / 2, width: 2, height: OPENING.height - OPENING.width / 2,
+    position: 'absolute', right: DOOR.stone * size, top: (DOOR.stone + OPENING.width / 2) * size, width: 2 * size, height: (OPENING.height - OPENING.width / 2) * size,
     backgroundColor: COLOR.light, boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 8, spreadDistance: 1, color: COLOR.gold }],
   },
   bloom: { position: 'absolute', backgroundImage: LIGHT.bloom },

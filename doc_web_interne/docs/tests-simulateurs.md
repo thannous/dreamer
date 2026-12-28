@@ -145,7 +145,8 @@ Ce que couvre la campagne, couche par couche :
 - Pas encore dans la campagne : l'allemand et les autres langues, le premier lancement
   dans la langue de l'appareil, la vraie demande d'autorisation des notifications (le
   service simulé accepte toujours), une analyse demandée hors ligne, Siri et les réponses
-  aux notifications, l'iPad (l'app y tourne en mode compatibilité iPhone).
+  aux notifications, l'iPad et la tablette Android (la campagne réserve toujours un
+  téléphone ; `E2E_SIMLOCK_MODEL` choisit un autre modèle, à installer d'abord).
 
 Les widgets, l'activité en direct et la Dynamic
 Island se vérifient aussi sur le simulateur (essai du 25 octobre 2026), tout comme la

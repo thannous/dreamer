@@ -2,13 +2,14 @@ import { useIsFocused } from 'expo-router';
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { Dimensions, FlatList, Platform, View, type FlatListProps } from 'react-native';
 
-type Row = { type: string; id: string; next?: { id: string } };
+type Row = { type: string; id: string; symbols?: { id: string }[] };
 type Cell = { index: number; top: number; height: number };
 type Viewability = Parameters<NonNullable<FlatListProps<unknown>['onViewableItemsChanged']>>[0];
 type CellProps = React.ComponentProps<NonNullable<FlatListProps<unknown>['CellRendererComponent']>>;
 const viewabilityConfig = { itemVisiblePercentThreshold: 1 };
+const holds = (row: Row, id: string | null) => Boolean(row.symbols?.some(symbol => symbol.id === id));
 
-/** A row changes meaning when two symbols share it. Keep the symbol's identity
+/** A row changes meaning when several symbols share it. Keep the symbol's identity
  * and seek its new row using the actual variable-height cells of the FlatList. */
 export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: number) {
   const focused = useIsFocused();
@@ -25,7 +26,7 @@ export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: 
   useLayoutEffect(() => {
     if (previous.current.geometry !== geometry) {
       const id = firstSymbol.current;
-      const index = id ? rows.findIndex(row => row.id === id || row.next?.id === id) : -1;
+      const index = id ? rows.findIndex(row => holds(row, id)) : -1;
       target.current = index < 0 ? null : index;
     } else if (previous.current.rows !== rows) {
       target.current = null;
@@ -50,8 +51,8 @@ export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: 
       return;
     }
     const row = top.item as Row;
-    // Keep a compact anchor that now sits on the right, until its row leaves the top.
-    if (firstSymbol.current !== row.next?.id) firstSymbol.current = row.id;
+    // Keep a compact anchor that now sits further right, until its row leaves the top.
+    if (!holds(row, firstSymbol.current)) firstSymbol.current = row.id;
   }, []);
 
   useLayoutEffect(() => {
@@ -72,7 +73,7 @@ export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: 
           return;
         }
         if (row.type === 'item') {
-          if (firstSymbol.current !== row.next?.id) firstSymbol.current = row.id;
+          if (!holds(row, firstSymbol.current)) firstSymbol.current = row.id;
           return;
         }
       }

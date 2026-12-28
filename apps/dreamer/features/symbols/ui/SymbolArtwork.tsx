@@ -26,7 +26,12 @@ export function SymbolBackdrop({ source }: { symbolId: string; source: ImageProp
  * portrait, the painting its sheet opens on, so the two read as one picture; the others
  * keep their illustration, as does a portrait that cannot load (offline, never fetched).
  */
-export function SymbolArtwork({ symbolId, size }: { symbolId: string; size: 'thumb' | 'poster' }) {
+export function SymbolArtwork({ symbolId, size, position }: {
+  symbolId: string;
+  size: 'thumb' | 'poster';
+  /** CSS object-position of the portrait, in place of its own. */
+  position?: string;
+}) {
   const living = useSymbolAtlasEntry(symbolId);
   // Keyed by symbol, since a recycled list row shows another one next.
   const [failedId, setFailedId] = useState<string>();
@@ -38,9 +43,9 @@ export function SymbolArtwork({ symbolId, size }: { symbolId: string; size: 'thu
       // A row takes the smallest, without its size: Android decodes a source that declares one
       // whole, and any other near the size it is drawn at.
       source: size === 'thumb' ? { uri: sources[0].uri } : sources,
-      position: atlasContentPosition(entry.portrait.position),
+      position: atlasContentPosition(position ?? entry.portrait.position),
     };
-  }, [failedId, living, size, symbolId]);
+  }, [failedId, living, position, size, symbolId]);
   const illustration = portrait ? undefined : getSymbolIllustration(symbolId, size);
   // A row scrolled back to shows its painting at once. iOS decodes these files whole and
   // never bounds that memory, so there they stay on disk only.

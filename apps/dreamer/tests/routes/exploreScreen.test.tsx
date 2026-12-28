@@ -161,7 +161,8 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
 
 jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 
-const { default: ExploreScreen } = require('@/app/(tabs)/explore');
+const { default: ExploreScreen, getExploreCards } = require('@/app/(tabs)/explore');
+const { getTabPaintingRise } = require('@/apps/dreamer/features/journal/ui/JournalTabHeader');
 const { getBottomNavigationLayout } = require('@/shared/design/layout');
 
 afterEach(() => {
@@ -263,6 +264,46 @@ describe('ExploreScreen', () => {
       expect(screen.getByText('explore.ritual.open:inspiration.ritual.variant.memory')).toBeTruthy();
       expect(mockGetRitualPreference).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it('lays its entries out as cards on a tablet and keeps the list on a phone on its side', async () => {
+    mockPlatformOS = 'ios';
+    mockSleepSoundsAvailable = true;
+    mockWindowWidth = 834;
+    mockWindowHeight = 1210;
+    const view = render(<ExploreScreen />);
+    await screen.findByText('explore.ritual.open:inspiration.ritual.variant.starter');
+    const sizes = () => screen.getAllByTestId(/\.art$/).map(image => Number(image.dataset.size));
+    for (const [width, height] of [[834, 1210], [1210, 834]]) {
+      mockWindowWidth = width;
+      mockWindowHeight = height;
+      view.rerender(<ExploreScreen />);
+      expect(screen.queryByTestId('explore.section.separator')).toBeNull();
+      expect(sizes()).toHaveLength(5);
+      expect(new Set(sizes()).size).toBe(1);
+      expect(sizes()[0]).toBeGreaterThan(140);
+      expect(screen.getByTestId('explore.ritual').contains(screen.getByTestId(TID.Button.ExplorerRitual))).toBe(true);
+    }
+    mockWindowWidth = 915;
+    mockWindowHeight = 412;
+    view.rerender(<ExploreScreen />);
+    expect(screen.getAllByTestId('explore.section.separator')).toHaveLength(4);
+    expect(sizes()[0]).toBeLessThanOrEqual(100);
+  });
+
+  it('fills the last row of cards with the ritual', () => {
+    const cards = (entries: number, columns: number) => getExploreCards({ width: 1066, height: 560, entries, columns });
+    expect([cards(4, 2), cards(5, 2), cards(4, 3), cards(5, 3)].map(({ ritualColumns }) => ritualColumns)).toEqual([1, 2, 3, 2]);
+    const { cardWidth, paintingHeight } = cards(5, 3);
+    expect(cardWidth * 3 + 48).toBeLessThanOrEqual(1066);
+    expect(paintingHeight).toBeLessThan(cardWidth);
+  });
+
+  it('opens the header painting on tablets only, and less on their side', () => {
+    expect([[402, 874], [915, 412]].map(([width, height]) => getTabPaintingRise(width, height))).toEqual([0, 0]);
+    const [upright, onItsSide] = [getTabPaintingRise(834, 1210), getTabPaintingRise(1114, 834)];
+    expect(onItsSide).toBeGreaterThan(0);
+    expect(onItsSide).toBeLessThan(upright);
   });
 
   it('links the collection, symbols and guides and separates each entry from the next', async () => {

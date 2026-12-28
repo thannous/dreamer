@@ -30,6 +30,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
 import { SettingsSection } from './SettingsSection';
 import { SettingsToggle } from './SettingsToggle';
+import { useAutomaticThemeIcon } from './useAutomaticThemeIcon';
 import { useSignatureSoundsPreference } from './useSignatureSoundsPreference';
 
 import {
@@ -108,11 +109,11 @@ const PREFERENCE_HEADER_ICONS = {
   journal: 'book.closed.fill',
 } as const;
 
-function getPreferenceOptionIcon(kind: PreferenceKind, value: string) {
+function getPreferenceOptionIcon(kind: PreferenceKind, value: string, automaticThemeIcon: ReturnType<typeof useAutomaticThemeIcon>) {
   if (kind === 'theme') {
     if (value === 'light') return 'sun.max.fill' as const;
     if (value === 'dark') return 'moon.stars.fill' as const;
-    return 'iphone' as const;
+    return automaticThemeIcon;
   }
   if (kind === 'journal') {
     return value === 'compact'
@@ -130,6 +131,7 @@ function PreferenceSheet<T extends string>({
   testID,
 }: PreferenceSheetProps<T>) {
   const { t } = useTranslation();
+  const automaticThemeIcon = useAutomaticThemeIcon();
   const { colors, mode } = useTheme();
   const noctalia = getNoctaliaDesignTokens(colors, mode);
 
@@ -203,7 +205,7 @@ function PreferenceSheet<T extends string>({
                   )}
                 >
                   <IconSymbol
-                    name={getPreferenceOptionIcon(kind, option.value)}
+                    name={getPreferenceOptionIcon(kind, option.value, automaticThemeIcon)}
                     size={20}
                     color={option.current
                       ? noctalia.action.primaryText

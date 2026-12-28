@@ -11,6 +11,8 @@ import { getSymbolIndex, readingSymbols, type SymbolIndex } from '@/apps/dreamer
 import { Fonts } from '@/shared/design/theme';
 import { JournalPaintingEdge } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
 import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalAppearance';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useWideConstrainedLayout } from '@/shared/ui/ScreenContainer';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -98,6 +100,8 @@ export function SkyJourney(journey: JourneyProps) {
   const { mode, ambience } = useTheme();
   const paper = journalAppearance(mode, ambience);
   const inset = useWideConstrainedLayout();
+  const { width, height } = useContentWindow();
+  const tablet = isTabletWindow(width, height);
   const [choice, setChoice] = useState<string>();
   const worlds = useMemo(() => skyWorlds(sky, t('trends.period.all'), id => getEmotionFamilyLabel(id, t) ?? id), [sky, t]);
   const arrival = sky.stars[timeline.focusIndex ?? -1]?.dream;
@@ -164,10 +168,13 @@ export function SkyJourney(journey: JourneyProps) {
               {t(reduced || world.stars.length === 1 ? 'trends.voyage.date_hint' : 'trends.voyage.orbit_hint')}
             </Text>
           </View>
-          <View className="-mx-5">
+          {/* On a tablet the night is a painting on the page, not a band across it. */}
+          <View className={tablet ? 'w-full max-w-[760px] self-center' : '-mx-5'}>
             <SkyEdge paper={paper} />
             <View style={[styles.night, inset && styles.inset]}>
-              {!lit ? <View style={styles.placeholder} /> : (
+              {!lit ? (
+                <View style={[styles.placeholder, tablet && styles.widePlaceholder]} />
+              ) : (
                 <NightColumn key={`${sky.start}:${sky.end}:${world.id}:${arrivalKey}`} world={world}
                   planet={planet} symbols={symbols} arrival={arrivalKey} {...props}>
                   {worlds.length > 1 ? (
@@ -243,7 +250,8 @@ const styles = StyleSheet.create({
   printLabel: { flex: 1, gap: 3 },
   kicker: { ...skyType.kicker, textAlign: 'left', letterSpacing: 0.9 },
   headline: { fontFamily: Fonts.fraunces.medium, fontSize: 17, lineHeight: 22 },
-  placeholder: { width: '100%', maxWidth: 440, aspectRatio: 1.25, marginBottom: 64, backgroundColor: skyInk.blue },
+  placeholder: { width: '100%', maxWidth: 440, maxHeight: 352, aspectRatio: 1.25, marginBottom: 64, backgroundColor: skyInk.blue },
+  widePlaceholder: { maxWidth: 520, maxHeight: 416 },
   choices: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', paddingHorizontal: 12, gap: 6, marginTop: 8 },
   limit: { ...skyType.caption, marginTop: 8, paddingHorizontal: 12 },
   chip: { maxWidth: '100%', paddingHorizontal: 9, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center',

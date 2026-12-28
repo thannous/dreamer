@@ -30,7 +30,7 @@ import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
 import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { getGuestRecordedDreamCount } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
-import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { WholeWindow, useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/shared/auth/AuthContext';
@@ -140,6 +140,7 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SealMark } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { getCaptureStage, useCaptureMeasure } from '@/apps/dreamer/features/capture/ui/captureLayout';
 import { DreamCaptureSeal } from '@/apps/dreamer/features/capture/ui/DreamCaptureSeal';
 import { DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
@@ -175,6 +176,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   // the status bar, only the part outside our own safe area is missing from layout.
   const keyboardOffset = Platform.OS === 'android' ? Math.max(0, (StatusBar.currentHeight ?? 0) - insets.top) : 0;
   const { width: viewportWidth, height: viewportHeight, fontScale } = useContentWindow();
+  const measure = useCaptureMeasure();
   const recordingParams = useLocalSearchParams<RecordingRouteParams & { film?: string | string[] }>();
   const parsedRecordingParams = useMemo(
     () => parseRecordingRouteParams(recordingParams),
@@ -1362,8 +1364,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const captureStage = !keyboardVisible && !isDesktopWeb && !isCompactLandscape && !shortPortrait
     && !editableCapture && !captureReview && fontScale < 1.5;
   const hasReplies = chatMode && Boolean(storyTranscript.trim());
-  // Reserve room for the editor, voice controls and navigation on shorter displays.
-  const stageHeight = Math.round(Math.min(hasReplies ? 212 : 350, viewportHeight * 0.34, viewportHeight - 536));
+  const stage = getCaptureStage({ width: viewportWidth, height: viewportHeight, hasReplies, barAtBottom: !navInSideColumn });
+  const stageHeight = stage.opening;
   const paintingHeight = Math.max(insets.top + (headerHeight || 140), captureStage ? stageHeight : 0);
 
   const openReviewExit = useCallback(() => {
@@ -2031,7 +2033,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
           // On short screens the title sits at the top of the painting, above its bottom fade.
           <View pointerEvents="none" style={[styles.skyFrame, shortPortrait && { opacity: 0.56 }]}>
             <NightSkyBand background={ink.paper} scene="capture" pinned fixed
-              height={paintingHeight} fadeEnd={paintingHeight - 16} immersive={!captureStage || hasReplies} />
+              height={captureStage ? Math.max(paintingHeight, stage.painting) : paintingHeight}
+              fadeEnd={paintingHeight - 16} immersive={!captureStage || hasReplies} />
             {!ink.light && !shortPortrait ? (
               <JournalHeaderShade paper={ink.paper} height={Math.min(paintingHeight, insets.top + 112)} />
             ) : null}
@@ -2119,7 +2122,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
               <View style={[styles.bodySection, isCompactLandscape && styles.bodySectionCompact, chatLayout && styles.chatBody]}>
                 {!noticeAboveKeyboard ? voiceNotice : null}
                 {!editableCapture && !keyboardVisible ? (
-                  <View style={styles.modes}>
+                  <View style={[styles.modes, { maxWidth: measure }]}>
                     {!captureReview ? (
                       <RecordingInputModeSelect
                         value={inputMode}
@@ -2334,9 +2337,12 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       </StandardBottomSheet>
 
       {sealing ? (
-        <DreamCaptureSeal name={sealName} mark={sealMark} provisionalName={sealing.provisionalName} date={sealing.date}
-          previousPage={sealing.previousPage} askReading={sealing.askReading && readingOffered}
-          onNamed={sealNamed} onSealed={sealOpened} />
+        // It ends where the dream's page begins, over the whole window.
+        <WholeWindow>
+          <DreamCaptureSeal name={sealName} mark={sealMark} provisionalName={sealing.provisionalName} date={sealing.date}
+            previousPage={sealing.previousPage} askReading={sealing.askReading && readingOffered}
+            onNamed={sealNamed} onSealed={sealOpened} />
+        </WholeWindow>
       ) : null}
       <MicPermissionRationaleSheet
         visible={showMicRationaleSheet}
@@ -2354,7 +2360,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
 const styles = StyleSheet.create({
   skyFrame: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
-  modes: { width: '100%', maxWidth: 512, alignSelf: 'center', marginBottom: -12 },
+  modes: { width: '100%', alignSelf: 'center', marginBottom: -12 },
   chatScrollContent: { flex: 1, minHeight: 0 },
   chatMainContent: { minHeight: 0 },
   chatBody: { minHeight: 0 },

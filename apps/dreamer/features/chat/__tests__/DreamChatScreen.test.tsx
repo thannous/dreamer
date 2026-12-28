@@ -30,6 +30,7 @@ const mockRequestReply = typedJestFn<(...args: unknown[]) => Promise<Reply>>();
 const mockSyncDream = typedJestFn<(dream: DreamAnalysis) => Promise<DreamAnalysis>>();
 const mockUpdateDream = jest.fn(async (next: DreamAnalysis) => { mockDream = next; });
 let mockComposerUnmounts: number;
+let mockWindow = { width: 400, height: 800 };
 
 jest.mock('expo-network', () => ({ useNetworkState: () => ({ isConnected: mockOnline, isInternetReachable: mockOnline }) }));
 jest.mock('expo-router', () => ({
@@ -58,7 +59,7 @@ jest.mock('@/shared/design/ThemeContext', () => {
   const { DarkTheme } = require('@/shared/design/journalTheme');
   return { useTheme: () => ({ colors: DarkTheme, mode: 'dark', shadows: { lg: {} } }) };
 });
-jest.mock('@/shared/design/ContentWindowContext', () => ({ useContentWindow: () => ({ width: 400, height: 800 }) }));
+jest.mock('@/shared/design/ContentWindowContext', () => ({ useContentWindow: () => mockWindow }));
 jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({ FlatGlassCard: () => null }));
@@ -76,7 +77,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({ ...mockQuota, canExplore: mockQuotaRead, canChat: mockQuotaRead }),
 }));
 jest.mock('@/apps/dreamer/features/chat/ui/ChatTopBar', () => ({ ChatTopBar: () => null }));
-jest.mock('@/apps/dreamer/features/chat/ui/ChatDreamPage', () => ({ ChatDreamPage: () => null }));
+jest.mock('@/apps/dreamer/features/chat/ui/ChatDreamPage', () => ({ ChatDreamPage: () => <div data-testid="dream-page" /> }));
 jest.mock('@/apps/dreamer/features/chat/ui/Exploration360Panel', () => ({ Exploration360Panel: () => null }));
 jest.mock('@/apps/dreamer/features/chat/ui/ReplyChoices', () => ({ ReplyChoices: () => null }));
 jest.mock('@/apps/dreamer/features/chat/ui/SuggestionNote', () => ({ SuggestionNote: () => null }));
@@ -238,6 +239,21 @@ describe('DreamChatScreen', () => {
 
     expect(screen.getByTestId('model-message')).toBe(greeting);
     expect(mockComposerUnmounts).toBe(0);
+  });
+
+  it('keeps the conversation in place when a tablet turns and the dream gets its own page', () => {
+    mockWindow = { width: 834, height: 1210 };
+    const view = render(<DreamChatScreen />);
+    const greeting = screen.getByTestId('model-message');
+    expect(screen.queryByTestId('dream-page')).toBeNull();
+
+    mockWindow = { width: 1210, height: 834 };
+    view.rerender(<DreamChatScreen />);
+
+    expect(screen.getByTestId('dream-page')).toBeTruthy();
+    expect(screen.getByTestId('model-message')).toBe(greeting);
+    expect(mockComposerUnmounts).toBe(0);
+    mockWindow = { width: 400, height: 800 };
   });
 
   it('does not carry a conversation over to another dream or another account', async () => {

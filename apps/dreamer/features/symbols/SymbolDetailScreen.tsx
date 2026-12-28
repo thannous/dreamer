@@ -18,7 +18,8 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { DREAMER_ARTWORK } from '@/shared/design/dreamerArtwork';
 import { Fonts } from '@/shared/design/theme';
-import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { SPREAD_GUTTER } from '@/shared/design/layout';
+import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { ThemeModeScope } from '@/shared/design/ThemeContext';
@@ -27,6 +28,7 @@ import { useExtendedSymbolContent } from '@/apps/dreamer/features/symbols/useExt
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
 import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
+import { getSymbolSpread } from '@/apps/dreamer/features/symbols/symbolGrid';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
 import { trackProductEvent } from '@/shared/analytics/analytics';
@@ -42,8 +44,8 @@ import {
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { usePaintingArrival } from '@/shared/ui/headerStretch';
 import Animated, {
   Extrapolation,
@@ -75,6 +77,8 @@ const BODY_GUTTER = 24;
 const BODY_MAX_WIDTH = 680;
 // The painted scenes keep a reading size on a wide window.
 const SCENES_MAX_WIDTH = 640;
+// Turning the window lays the reading out again in a few passes: its place is kept through them.
+const KEEP_PLACE_MS = 1500;
 
 // Over a living painting the name rises just after the sheet opens, so the painting is
 // seen first. One object, so a render never starts it again.
@@ -109,7 +113,18 @@ function SymbolDetailContent() {
   const lang: SymbolLanguage = currentLang;
   const scrollPerf = useScrollIdle();
   const insets = useSafeAreaInsets();
-  const { width: windowWidth, height: windowHeight } = useContentWindow();
+  const { width: windowWidth, height: windowHeight, fontScale } = useContentWindow();
+  const gutters = useSideGutters();
+  // A tablet on its side sets the painting, upright as it was painted, facing the reading.
+  const spread = useMemo(() => getSymbolSpread({
+    width: windowWidth, height: windowHeight, fontScale,
+    windowWidth: windowWidth + gutters.left + gutters.right, leftInset: gutters.left, web: Platform.OS === 'web',
+  }), [fontScale, gutters, windowHeight, windowWidth]);
+  const spreadOpen = spread !== null;
+  // Turning the window hands the painting to its new page: it arrives only as the sheet opens.
+  const [openedAsSpread] = useState(spreadOpen);
+  const [turned, setTurned] = useState(false);
+  if (!turned && spreadOpen !== openedAsSpread) setTurned(true);
   // Measured, since a wide web window may give the screen less than the window.
   const [heroWidth, setHeroWidth] = useState(windowWidth);
   const [heroCopyHeight, setHeroCopyHeight] = useState(0);
@@ -163,16 +178,27 @@ function SymbolDetailContent() {
   const textLoaded = extendedStatus === 'ready';
   const hasFullText = Boolean(extended?.fullInterpretation);
   const textEndY = useSharedValue(Number.POSITIVE_INFINITY);
-  const bodyEnd = useRef(Number.POSITIVE_INFINITY);
+  const body = useRef({ y: 0, height: Number.POSITIVE_INFINITY });
   useEffect(() => {
     // Without a full interpretation the body keeps the layout it had while loading.
-    if (textLoaded && !hasFullText) textEndY.set(bodyEnd.current);
+    if (textLoaded && !hasFullText) textEndY.set(body.current.y + body.current.height);
   }, [hasFullText, textEndY, textLoaded]);
   const viewportHeight = useSharedValue(0);
   const [readToEndOf, setReadToEndOf] = useState<string | null>(null);
   useBadgeReading(symbolId !== null && readToEndOf === symbolId ? symbolId : null, () => {
     if (symbolId) recordBadgeEvent({ type: 'symbol_read', symbolId });
   });
+
+  // The reading keeps its place as the painting above it moves to a page of its own, or back.
+  const scrollView = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const spreadShown = useRef(spreadOpen);
+  const keptPlace = useRef<{ share: number; until: number } | null>(null);
+  useLayoutEffect(() => {
+    if (spreadShown.current === spreadOpen) return;
+    spreadShown.current = spreadOpen;
+    const { y, height } = body.current;
+    keptPlace.current = { share: (scrollY.get() - y) / height, until: Date.now() + KEEP_PLACE_MS };
+  }, [scrollY, spreadOpen]);
 
   // A living painting takes most of the screen: the page opens inside it.
   const paintingHeight = living
@@ -182,7 +208,7 @@ function SymbolDetailContent() {
   // iPhone Duo) wraps the description into more lines than that part holds, so the painting
   // grows instead of laying the copy over its bright middle.
   const copyFitHeight = Math.min(windowHeight * 0.9, heroCopyHeight / HERO_COPY_SHARE);
-  const heroHeight = Math.round(Math.max(
+  const heroHeight = spreadOpen ? windowHeight : Math.round(Math.max(
     paintingHeight, copyFitHeight, heroCopyHeight + insets.top + TOP_BAR_HEIGHT + 16,
   ));
   // Even grown (up to 90 % of the window), the painting can leave a long description's title
@@ -190,8 +216,12 @@ function SymbolDetailContent() {
   // higher it climbs. Measured against the whole hero, as the painting's own veil is.
   const copyShare = heroHeight > 0 ? heroCopyHeight / heroHeight : 0;
   const copyVeil = Math.min(1, Math.max(0, (copyShare - VEIL_DARK_SHARE) / 0.15)) * 0.5;
-  const heroFrame = useMemo(() => ({ width: heroWidth, height: heroHeight }), [heroHeight, heroWidth]);
+  const paintingWidth = spread?.spine ?? heroWidth;
+  const heroFrame = useMemo(() => ({ width: paintingWidth, height: heroHeight }), [heroHeight, paintingWidth]);
   const collapseAt = heroHeight - insets.top - TOP_BAR_HEIGHT;
+  // Facing its painting, the reading passes under the status bar from its first line.
+  const barAt = spreadOpen ? 28 : collapseAt;
+  const barFrom = spreadOpen ? 4 : collapseAt - 48;
 
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
@@ -202,11 +232,12 @@ function SymbolDetailContent() {
 
   // Scroll-derived, so it runs on the UI thread. The artwork drifts at a third of
   // the scroll speed and the page reads as a window onto the sky; reduce motion
-  // keeps it pinned to the content.
+  // keeps it pinned to the content. On its own page the painting does not scroll.
   // Like every painting, the hero settles as the sheet opens.
   const heroArrival = usePaintingArrival();
   const heroArtStyle = useAnimatedStyle(() => {
     if (reducedMotion) return {};
+    if (spreadOpen) return { transform: [{ translateY: 0 }, { scale: 1 }] };
     const y = scrollY.get();
     return {
       transform: [
@@ -219,7 +250,7 @@ function SymbolDetailContent() {
   // State indication: once the hero has scrolled away, a solid bar with the
   // symbol's name takes over so the content never runs under the status bar.
   const barStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.get(), [collapseAt - 48, collapseAt], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(scrollY.get(), [barFrom, barAt], [0, 1], Extrapolation.CLAMP),
   }));
 
   if (!symbol) {
@@ -237,106 +268,128 @@ function SymbolDetailContent() {
   const categoryName = getCategoryName(symbol.category, lang);
   const illustration = getSymbolIllustration(symbol.id, 'hero');
 
+  const heroCopy = (
+    <Animated.View
+      onLayout={(event: LayoutChangeEvent) => setHeroCopyHeight(Math.ceil(event.nativeEvent.layout.height))}
+      style={[styles.heroCopy, spreadOpen && { paddingBottom: insets.bottom + 28 }, living && !reducedMotion && !turned ? COPY_RISE : null]}>
+      <View style={styles.category}>
+        <View style={styles.categoryLine} />
+        <Text style={styles.categoryText}>{categoryName}</Text>
+      </View>
+      <Text
+        selectable
+        accessibilityRole="header"
+        style={[styles.title, { color: INK.text.primary }]}
+      >
+        {name}
+      </Text>
+      <MarkdownText
+        selectable
+        style={styles.lede}
+      >
+        {reading?.shortDescription ?? ''}
+      </MarkdownText>
+    </Animated.View>
+  );
+
+  const hero = (
+    <View style={[styles.hero, { height: heroHeight }]} onLayout={(event: LayoutChangeEvent) => setHeroWidth(event.nativeEvent.layout.width)}>
+      {/* Opened from a thumbnail on iOS 18 and later, the sheet grows out of it into
+          this painting, and shrinks back into it on the way back. */}
+      <Link.AppleZoomTarget>
+        <Animated.View
+          style={[StyleSheet.absoluteFill, heroArtStyle]}
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Animated.View style={[StyleSheet.absoluteFill, turned ? null : heroArrival]}>
+            {living ? (
+              <LivingPainting
+                atlas={living.atlas}
+                symbolId={symbol.id}
+                picture={living.entry.portrait}
+                position={living.entry.portrait.position}
+                layers={living.entry.layers}
+                frame={heroFrame}
+                arrive={!turned}
+                placeholder={SKY_FALLBACK}
+                transition={200}
+              />
+            ) : (
+              <Image
+                source={illustration ?? SKY_FALLBACK}
+                // Offline before the first visit, the sheet keeps its night sky.
+                placeholder={illustration ? SKY_FALLBACK : undefined}
+                placeholderContentFit="cover"
+                contentFit="cover"
+                contentPosition={illustration ? 'center' : 'top'}
+                transition={illustration ? 200 : 0}
+                style={StyleSheet.absoluteFill}
+              />
+            )}
+          </Animated.View>
+        </Animated.View>
+      </Link.AppleZoomTarget>
+      <LinearGradient
+        pointerEvents="none"
+        colors={['rgba(8,3,15,0.55)', 'rgba(8,3,15,0.04)', 'rgba(8,3,15,0.45)', 'rgba(13,9,25,0.94)']}
+        locations={[0, 0.3, 0.56, 0.9]}
+        style={StyleSheet.absoluteFill}
+      />
+      {copyVeil > 0 ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(9,4,19,0)', `rgba(9,4,19,${copyVeil.toFixed(2)})`]}
+          locations={[0, COPY_VEIL_LEAD / (heroCopyHeight + COPY_VEIL_LEAD)]}
+          style={[styles.copyVeil, { height: heroCopyHeight + COPY_VEIL_LEAD }]}
+        />
+      ) : null}
+      <LinearGradient
+        pointerEvents="none"
+        colors={[`${NIGHT}00`, NIGHT]}
+        style={styles.heroFade}
+      />
+      {spreadOpen ? (
+        <LinearGradient pointerEvents="none" start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+          colors={[`${NIGHT}00`, NIGHT]} style={styles.paintingEdge} />
+      ) : null}
+      {spreadOpen ? null : heroCopy}
+    </View>
+  );
+
   return (
     <ScrollPerfProvider activity={scrollPerf.activity}>
       <View style={styles.screen} testID={TID.Screen.SymbolDetail}>
+        {/* The reading scrolls over the whole window, so a drag on the painting moves it too. */}
+        {spread ? <View style={[styles.paintingPage, { width: spread.spine }]}>{hero}</View> : null}
         <Animated.ScrollView
+          ref={scrollView}
           style={styles.scrollView}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 56 }}
+          contentContainerStyle={[
+            { paddingBottom: insets.bottom + 56 },
+            spread && { paddingTop: insets.top + 16, paddingLeft: spread.spine + SPREAD_GUTTER - BODY_GUTTER },
+          ]}
           contentInsetAdjustmentBehavior="never"
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}
           onScroll={onScroll}
           onLayout={(event: LayoutChangeEvent) => viewportHeight.set(event.nativeEvent.layout.height)}
-          onScrollBeginDrag={scrollPerf.onScrollBeginDrag}
+          onScrollBeginDrag={() => { keptPlace.current = null; scrollPerf.onScrollBeginDrag(); }}
           onScrollEndDrag={scrollPerf.onScrollEndDrag}
           onMomentumScrollBegin={scrollPerf.onMomentumScrollBegin}
           onMomentumScrollEnd={scrollPerf.onMomentumScrollEnd}
         >
-          <View style={[styles.hero, { height: heroHeight }]} onLayout={(event: LayoutChangeEvent) => setHeroWidth(event.nativeEvent.layout.width)}>
-            {/* Opened from a thumbnail on iOS 18 and later, the sheet grows out of it into
-                this painting, and shrinks back into it on the way back. */}
-            <Link.AppleZoomTarget>
-              <Animated.View
-                style={[StyleSheet.absoluteFill, heroArtStyle]}
-                accessible={false}
-                importantForAccessibility="no-hide-descendants"
-              >
-                <Animated.View style={[StyleSheet.absoluteFill, heroArrival]}>
-                  {living ? (
-                    <LivingPainting
-                      atlas={living.atlas}
-                      symbolId={symbol.id}
-                      picture={living.entry.portrait}
-                      position={living.entry.portrait.position}
-                      layers={living.entry.layers}
-                      frame={heroFrame}
-                      arrive
-                      placeholder={SKY_FALLBACK}
-                      transition={200}
-                    />
-                  ) : (
-                    <Image
-                      source={illustration ?? SKY_FALLBACK}
-                      // Offline before the first visit, the sheet keeps its night sky.
-                      placeholder={illustration ? SKY_FALLBACK : undefined}
-                      placeholderContentFit="cover"
-                      contentFit="cover"
-                      contentPosition={illustration ? 'center' : 'top'}
-                      transition={illustration ? 200 : 0}
-                      style={StyleSheet.absoluteFill}
-                    />
-                  )}
-                </Animated.View>
-              </Animated.View>
-            </Link.AppleZoomTarget>
-            <LinearGradient
-              pointerEvents="none"
-              colors={['rgba(8,3,15,0.55)', 'rgba(8,3,15,0.04)', 'rgba(8,3,15,0.45)', 'rgba(13,9,25,0.94)']}
-              locations={[0, 0.3, 0.56, 0.9]}
-              style={StyleSheet.absoluteFill}
-            />
-            {copyVeil > 0 ? (
-              <LinearGradient
-                pointerEvents="none"
-                colors={['rgba(9,4,19,0)', `rgba(9,4,19,${copyVeil.toFixed(2)})`]}
-                locations={[0, COPY_VEIL_LEAD / (heroCopyHeight + COPY_VEIL_LEAD)]}
-                style={[styles.copyVeil, { height: heroCopyHeight + COPY_VEIL_LEAD }]}
-              />
-            ) : null}
-            <LinearGradient
-              pointerEvents="none"
-              colors={[`${NIGHT}00`, NIGHT]}
-              style={styles.heroFade}
-            />
-            <Animated.View
-              onLayout={(event: LayoutChangeEvent) => setHeroCopyHeight(Math.ceil(event.nativeEvent.layout.height))}
-              style={[styles.heroCopy, living && !reducedMotion ? COPY_RISE : null]}>
-              <View style={styles.category}>
-                <View style={styles.categoryLine} />
-                <Text style={styles.categoryText}>{categoryName}</Text>
-              </View>
-              <Text
-                selectable
-                accessibilityRole="header"
-                style={[styles.title, { color: INK.text.primary }]}
-              >
-                {name}
-              </Text>
-              <MarkdownText
-                selectable
-                style={styles.lede}
-              >
-                {reading?.shortDescription ?? ''}
-              </MarkdownText>
-            </Animated.View>
-          </View>
+          {spreadOpen ? null : hero}
 
           <View style={styles.body} onLayout={(event: LayoutChangeEvent) => {
             const { y, width, height } = event.nativeEvent.layout;
             setBodyWidth(width);
-            bodyEnd.current = y + height;
-            if (textLoaded) textEndY.set(bodyEnd.current);
+            body.current = { y, height };
+            if (textLoaded) textEndY.set(y + height);
+            const kept = keptPlace.current;
+            if (kept && Date.now() < kept.until) {
+              scrollView.current?.scrollTo({ y: kept.share <= 0 ? 0 : y + kept.share * height, animated: false });
+            }
           }}>
             {/* The hero has given the symbol's sense. The interpretation follows, closed on
                 its opening; then the reader finds their own dream (its scene, its
@@ -387,11 +440,20 @@ function SymbolDetailContent() {
             <View testID="symbol.detail.end" />
           </View>
         </Animated.ScrollView>
+        {/* The words on the painting's page lie over the reading, so they can be selected, and
+            scroll where large text makes them taller than the page. */}
+        {spread ? (
+          <ScrollView testID="symbol.detail.painting.copy" alwaysBounceVertical={false} showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never"
+            style={[styles.paintingCopy, { width: spread.spine, maxHeight: windowHeight - insets.top - TOP_BAR_HEIGHT }]}>
+            {heroCopy}
+          </ScrollView>
+        ) : null}
 
         <View pointerEvents="box-none" style={[styles.topBar, { paddingTop: insets.top, height: insets.top + TOP_BAR_HEIGHT }]}>
           <Animated.View
             pointerEvents="none"
-            style={[StyleSheet.absoluteFill, barStyle]}
+            style={[StyleSheet.absoluteFill, spread && { left: spread.spine, bottom: TOP_BAR_HEIGHT - 8 }, barStyle]}
           >
             <View style={[StyleSheet.absoluteFill, { backgroundColor: NIGHT }]} />
             <LinearGradient
@@ -408,14 +470,17 @@ function SymbolDetailContent() {
           >
             <IconSymbol name="chevron.left" size={21} color={INK.text.primary} />
           </Pressable>
-          <Animated.Text
-            numberOfLines={1}
-            accessible={false}
-            importantForAccessibility="no"
-            style={[styles.barTitle, { color: INK.text.primary }, barStyle]}
-          >
-            {name}
-          </Animated.Text>
+          {/* The painting's page always shows the name. */}
+          {spreadOpen ? null : (
+            <Animated.Text
+              numberOfLines={1}
+              accessible={false}
+              importantForAccessibility="no"
+              style={[styles.barTitle, { color: INK.text.primary }, barStyle]}
+            >
+              {name}
+            </Animated.Text>
+          )}
         </View>
       </View>
     </ScrollPerfProvider>
@@ -475,7 +540,11 @@ const styles = StyleSheet.create({
   hero: { overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: NIGHT },
   copyVeil: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 80 },
-  heroCopy: { paddingHorizontal: BODY_GUTTER, paddingBottom: 4, gap: 12 },
+  paintingCopy: { position: 'absolute', left: 0, bottom: 0, flexGrow: 0 },
+  paintingPage: { position: 'absolute', top: 0, bottom: 0, left: 0 },
+  paintingEdge: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 120 },
+  // The same column as the body, so the page reads down one edge.
+  heroCopy: { width: '100%', maxWidth: BODY_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: BODY_GUTTER, paddingBottom: 4, gap: 12 },
   category: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   categoryLine: { width: 21, height: 1, backgroundColor: INK.accent.text, opacity: 0.76 },
   categoryText: {

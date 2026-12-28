@@ -52,14 +52,18 @@ const MIN_SCALE = 0.42;
  * ground, so a short fade softens its edge and leaves the room to the seal.
  */
 const SEAL_FADE_HEIGHT = 32;
+const FROM_LEFT = { start: { x: 0, y: 0 }, end: { x: 1, y: 0 } } as const;
+const FROM_RIGHT = { start: { x: 1, y: 0 }, end: { x: 0, y: 0 } } as const;
 
 /**
  * Where a dream has no painting, its card keeps the painting's frame and shows the dream's
  * seal in it, so every card of the Journal has one size. The card's labels name the theme.
  */
-export function JournalCardSeal({ theme, testID, coverHeight }: {
+export function JournalCardSeal({ theme, testID, coverHeight, fadeSides = false }: {
   /** A detail page already knows the space between its heading and its reading. */
   coverHeight?: number;
+  /** A tablet's card stops short of the screen's sides, where the sky would end in a straight cut. */
+  fadeSides?: boolean;
   theme?: DreamTheme;
   testID?: string;
 }) {
@@ -78,6 +82,12 @@ export function JournalCardSeal({ theme, testID, coverHeight }: {
   return (
     <View style={FILL} onLayout={coverHeight != null ? undefined : ({ nativeEvent }) => setHeight(nativeEvent.layout.height)} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <LinearGradient colors={[paper, sky.glow, paper]} style={FILL} />
+      {fadeSides ? (
+        <>
+          <LinearGradient colors={[paper, `${paper}00`]} {...FROM_LEFT} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '30%' }} />
+          <LinearGradient colors={[paper, `${paper}00`]} {...FROM_RIGHT} style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '30%' }} />
+        </>
+      ) : null}
       <View className="absolute inset-0 items-center" style={coverHeight != null
         ? { justifyContent: 'center' } : { top: Math.round(middle - SKY.height / 2) }}>
         <View style={{ width: SKY.width, height: SKY.height, transform: [{ scale }] }} className="items-center justify-center">

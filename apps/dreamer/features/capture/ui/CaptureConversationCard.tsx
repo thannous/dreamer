@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Keyboard, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import { DREAM_STORY, entrance, recapLineDelay, recapSettled } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
+import { isTabletWindow } from '@/shared/design/layout';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { PressableScale } from '@/shared/ui/motion';
@@ -48,6 +50,9 @@ export function CaptureConversationCard(props: Props) {
   const tokens = getNoctaliaDesignTokens(colors, mode);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
+  const { width, height } = useContentWindow();
+  // A tall window keeps this much for the field once the keyboard and the rest of the page have theirs.
+  const roomyField = isTabletWindow(width, height) ? { maxHeight: Math.max(260, height - 680) } : undefined;
   const [editing, setEditing] = useState(false);
   const paragraphs = useMemo(() => paragraphsOf(props.text), [props.text]);
   const [tellingTime] = useState(() => recapSettled(paragraphs.length));
@@ -103,7 +108,7 @@ export function CaptureConversationCard(props: Props) {
       value={props.text} onChangeText={props.onChange} multiline autoFocus editable={!props.disabled}
       maxLength={getDreamTextInputLimit(props.text.length)}
       className="max-h-[260px] min-h-[120px] rounded-2xl border p-3 font-serif text-[17px] leading-7"
-      style={[field, { textAlignVertical: 'top' }]}
+      style={[field, { textAlignVertical: 'top' }, roomyField]}
     /> : <View testID="capture-review-narrative" className="gap-3">
       {paragraphs.map((paragraph, index) => (
         <Told key={index} motion={motion.line(index)}>

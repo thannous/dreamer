@@ -9,6 +9,8 @@ import { userTextDirectionStyle } from '@/apps/dreamer/core/dream/textDirection'
 import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import { getDreamPagePaintingHeight } from '@/apps/dreamer/features/chat/paintingHeight';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { Fonts } from '@/shared/design/theme';
@@ -20,17 +22,22 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 type ChatDreamPageProps = {
   dream: DreamAnalysis;
   image?: ImageSource | null;
+  /** The page's own width, beside the conversation. */
+  width: number;
   /** Prepares a question about a symbol in the composer; the person sends it, or edits it first. */
   onAskAboutSymbol: (symbol: string) => void;
   disabled?: boolean;
 };
 
+const PAGE_MARGIN = 24;
+
 /**
  * The left-hand page of the conversation on two facing pages (a tablet, the open Duo): the
  * dream stays in view, its painting, name and quote, and its symbols one tap from a question.
  */
-export function ChatDreamPage({ dream, image, onAskAboutSymbol, disabled = false }: ChatDreamPageProps) {
+export function ChatDreamPage({ dream, image, width, onAskAboutSymbol, disabled = false }: ChatDreamPageProps) {
   const insets = useSafeAreaInsets();
+  const paintingHeight = getDreamPagePaintingHeight(width - PAGE_MARGIN * 2, useContentWindow());
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t, currentLang } = useTranslation();
@@ -52,11 +59,12 @@ export function ChatDreamPage({ dream, image, onAskAboutSymbol, disabled = false
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 68, paddingBottom: insets.bottom + 24 }]}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.painting}>
+      {/* The bundled painting sizes itself: shallower with very large text, it leaves no gap. */}
+      <View style={[styles.painting, painting && { height: paintingHeight }]}>
         {painting
           ? <Image source={painting} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy={getPictureCachePolicy(painting.uri)}
               onError={() => setFailedUri(painting.uri ?? null)} />
-          : <DreamerArtworkWindow scene="dialogue" />}
+          : <DreamerArtworkWindow scene="dialogue" maxHeight={paintingHeight} />}
       </View>
       {/* A long name keeps to four lines, so the symbols stay on the page. */}
       <Text accessibilityRole="header" numberOfLines={4} accessibilityLabel={title}
@@ -99,8 +107,8 @@ export function ChatDreamPage({ dream, image, onAskAboutSymbol, disabled = false
 
 const styles = StyleSheet.create({
   page: { borderRightWidth: StyleSheet.hairlineWidth },
-  content: { paddingHorizontal: 24, gap: 12 },
-  painting: { height: 220, borderRadius: 16, overflow: 'hidden' },
+  content: { paddingHorizontal: PAGE_MARGIN, gap: 12 },
+  painting: { borderRadius: 16, overflow: 'hidden' },
   title: { fontFamily: Fonts.fraunces.semiBold, fontSize: TypeScale.h2.fontSize, lineHeight: 30 },
   facets: { fontFamily: Fonts.outfit.regular, fontSize: TypeScale.bodySm.fontSize, lineHeight: 20 },
   quote: { fontFamily: Fonts.lora.regularItalic, fontSize: TypeScale.body.fontSize, lineHeight: 24 },

@@ -5,6 +5,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { Fonts } from '@/shared/design/theme';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
@@ -91,6 +93,7 @@ function Engraving({ page, book, props }: { page: Page; book: Book; props: Print
   const { reduced, t, formatDate, formatNumber, onOpenDream } = props;
   const { ref, visible: moving, onLayout } = useSkyVisible(props.moving);
   const { design, dreams, nights } = page;
+  const window = useContentWindow();
   const mood = getEmotionFamilyLabel(design.mood, t);
   const [shown, setShown] = useState<number | null>(null);
   const [selected, setSelected] = useState(0);
@@ -121,7 +124,8 @@ function Engraving({ page, book, props }: { page: Page; book: Book; props: Print
         </Text>
         {mood ? ` · ${mood}` : ''}
       </Text>
-      <View ref={ref} onLayout={onLayout} collapsable={false} style={styles.print} testID="trends.print.engraving">
+      <View ref={ref} onLayout={onLayout} collapsable={false}
+        style={[styles.print, isTabletWindow(window.width, window.height) && styles.widePrint]} testID="trends.print.engraving">
         <PrintArtwork design={design} edition={book.images[page.number]} animate={moving && !reduced} progress={count / total} />
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 400 400" pointerEvents="none">
           {design.seal ? <Circle cx={200} cy={322} r={18} fill={skyInk.navy} stroke="#ffda78" /> : null}
@@ -236,7 +240,9 @@ const styles = StyleSheet.create({
   inset: { borderWidth: 1, borderColor: '#c4aa80', borderRadius: 18, alignItems: 'center', paddingVertical: 12, gap: 4 },
   title: { ...skyType.title, color: skyInk.navy, paddingHorizontal: 10 },
   total: { color: skyInk.ochre, fontSize: 16, lineHeight: 22, fontFamily: Fonts.lora.regularItalic, textAlign: 'center' },
-  print: { width: '100%', maxWidth: 310, aspectRatio: 1 },
+  // Natively a height comes from the width before its cap: capped too, both stay square.
+  print: { width: '100%', maxWidth: 310, maxHeight: 310, aspectRatio: 1 },
+  widePrint: { maxWidth: 400, maxHeight: 400 },
   star: { position: 'absolute', marginTop: -22, marginLeft: -22, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   note: { ...skyType.caption, color: skyInk.navy, paddingHorizontal: 14, maxWidth: '100%' },
   emotion: { ...skyType.caption, fontFamily: Fonts.lora.regularItalic, color: skyInk.ochre, paddingHorizontal: 12 },
@@ -250,7 +256,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 6 },
   tile: { minWidth: 44, width: '16.66%', alignItems: 'center', gap: 3 },
   compact: { width: '33.33%' },
-  mini: { width: '93%', maxWidth: 63, aspectRatio: 1, padding: 2, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 60 },
+  mini: { width: '93%', maxWidth: 63, maxHeight: 63, aspectRatio: 1, padding: 2, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 60 },
   active: { borderColor: skyInk.ochre },
   picture: { flex: 1, width: '100%' },
   short: { ...skyType.caption, fontSize: 12, color: skyInk.ochre },

@@ -20,6 +20,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { ThemeModeScope, useTheme } from '@/shared/design/ThemeContext';
 import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import { sleepTimerPresenter } from '@/apps/dreamer/features/widgets/native';
@@ -39,7 +40,7 @@ import {
 } from '@/apps/dreamer/features/sleep-sounds/preferences';
 
 import { SleepAmbienceScene } from './SleepAmbienceScene';
-import { SLEEP_AMBIENCE_SCENES } from './ambienceScenes';
+import { SLEEP_AMBIENCE_SCENES, getSleepLayout } from './ambienceScenes';
 import { SleepTimerRing } from './SleepTimerRing';
 import { TypeScale } from '@/shared/design/typeScale';
 
@@ -53,6 +54,15 @@ const SELECTION_TRANSITION = ['backgroundColor', 'borderColor'] as const;
 
 const PLAYER_SIZE = 92;
 const BUTTON_SIZE = 68;
+const THUMB_SIZE = 62;
+/** From the edge of a thumbnail to its picture: the border and the padding of `sceneThumb`. */
+const THUMB_INSET = 5;
+// The same controls, read and reached from a nightstand on a tall tablet.
+const ROOMY_PLAYER_SIZE = 140;
+const ROOMY_BUTTON_SIZE = 100;
+const ROOMY_THUMB_SIZE = 88;
+/** Beside the scene, the copy lines up with the screen's name, after the way back. */
+const SIDE_MARGIN = ThemeLayout.spacing.lg20 + 44 + 14;
 
 /**
  * The play button breathes while audio plays.
@@ -83,6 +93,11 @@ function SleepSoundsContent() {
   const { currentLang, t } = useTranslation();
   const copy = useMemo(() => getSleepSoundCopy(currentLang), [currentLang]);
   const insets = useSafeAreaInsets();
+  const { width, height } = useContentWindow();
+  const { beside, roomy } = getSleepLayout(width, height);
+  const playerSize = roomy ? ROOMY_PLAYER_SIZE : PLAYER_SIZE;
+  const buttonSize = roomy ? ROOMY_BUTTON_SIZE : BUTTON_SIZE;
+  const thumbSize = roomy ? ROOMY_THUMB_SIZE : THUMB_SIZE;
   const reducedMotion = useReducedMotion();
   const [soundId, setSoundId] = useState<SleepSoundId>(DEFAULT_SLEEP_SOUND_ID);
   const [durationMinutes, setDurationMinutes] = useState<SleepTimerMinutes>(
@@ -240,12 +255,16 @@ function SleepSoundsContent() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: insets.top + 96,
+            paddingTop: insets.top + (beside ? 72 : 96),
             paddingBottom: insets.bottom + ThemeLayout.spacing.lg,
           },
         ]}
       >
-        <View style={styles.content}>
+        <View style={[
+          styles.content,
+          roomy && styles.roomyContent,
+          beside && { alignSelf: 'flex-start', marginLeft: SIDE_MARGIN, paddingHorizontal: 0, maxWidth: Math.min(520, width / 2 - SIDE_MARGIN) },
+        ]}>
           <Reveal key={sound.id} distance={10} style={styles.story}>
             <Text style={[styles.eyebrow, { color: noctalia.accent.text }]}>
               {soundCopy.description}
@@ -266,7 +285,7 @@ function SleepSoundsContent() {
               style={[styles.choices, choicesStyle] as StyleProp<ViewStyle>}
             >
               <View accessibilityRole="radiogroup" accessibilityLabel={copy.chooseSound} style={styles.scenes}>
-                <View style={[styles.sceneLine, { backgroundColor: noctalia.surface.border }]} />
+                <View style={[styles.sceneLine, { top: thumbSize / 2, backgroundColor: noctalia.surface.border }]} />
                 {SLEEP_SOUNDS.map((candidate) => {
                   const selected = candidate.id === soundId;
                   const scene = SLEEP_AMBIENCE_SCENES[candidate.id];
@@ -287,6 +306,9 @@ function SleepSoundsContent() {
                         style={[
                           styles.sceneThumb,
                           {
+                            width: thumbSize,
+                            height: thumbSize,
+                            borderRadius: thumbSize / 2,
                             borderColor: selected ? noctalia.action.primary : noctalia.surface.border,
                             backgroundColor: noctalia.surface.soft,
                           },
@@ -298,7 +320,7 @@ function SleepSoundsContent() {
                           contentPosition={scene.thumbnailPosition}
                           cachePolicy="memory"
                           accessible={false}
-                          style={styles.sceneImage}
+                          style={[styles.sceneImage, { borderRadius: thumbSize / 2 - THUMB_INSET }]}
                         />
                       </View>
                       <Text
@@ -371,18 +393,19 @@ function SleepSoundsContent() {
           </View>
 
           <View style={styles.player}>
-            <View style={styles.playerControl}>
+            <View style={[styles.playerControl, { width: playerSize, height: playerSize }]}>
               {player.isPlaying && !reducedMotion ? (
                 <Animated.View
                   style={[
                     styles.halo,
-                    { borderColor: noctalia.action.primary },
+                    { width: playerSize, height: playerSize, borderRadius: playerSize / 2, borderColor: noctalia.action.primary },
                     BREATHING,
                   ] as StyleProp<ViewStyle>}
                 />
               ) : null}
               <SleepTimerRing
-                size={PLAYER_SIZE}
+                size={playerSize}
+                stroke={roomy ? 3 : undefined}
                 progress={progress}
                 track={noctalia.surface.border}
                 fill={noctalia.action.primary}
@@ -401,6 +424,9 @@ function SleepSoundsContent() {
                 style={[
                   styles.playButton,
                   {
+                    width: buttonSize,
+                    height: buttonSize,
+                    borderRadius: buttonSize / 2,
                     backgroundColor: isPreparing ? noctalia.action.disabled : noctalia.action.primary,
                     borderColor: isPreparing ? noctalia.action.disabledBorder : noctalia.action.primaryBorder,
                   },
@@ -408,7 +434,7 @@ function SleepSoundsContent() {
               >
                 <IconSymbol
                   name={needsRetry ? 'arrow.clockwise' : player.isPlaying ? 'pause.fill' : 'play.fill'}
-                  size={26}
+                  size={roomy ? 38 : 26}
                   color={isPreparing ? noctalia.action.disabledText : noctalia.action.primaryText}
                 />
               </PressableScale>
@@ -416,7 +442,7 @@ function SleepSoundsContent() {
             <View style={styles.playerCopy}>
               <Text
                 testID="sleep-remaining-time"
-                style={[styles.remainingTime, { color: noctalia.text.primary }]}
+                style={[styles.remainingTime, roomy && styles.roomyRemainingTime, { color: noctalia.text.primary }]}
               >
                 {formatRemainingTime(player.remainingSeconds)}
               </Text>
@@ -494,6 +520,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     gap: 26,
   },
+  roomyContent: { maxWidth: 560, gap: 34 },
   story: { gap: 10 },
   eyebrow: {
     fontFamily: Fonts.outfit.medium,
@@ -517,17 +544,14 @@ const styles = StyleSheet.create({
   choices: { gap: 22 },
   scenes: { flexDirection: 'row', justifyContent: 'space-between' },
   // Links the three places, like the steps of a path.
-  sceneLine: { position: 'absolute', top: 31, left: '16%', right: '16%', height: 1 },
+  sceneLine: { position: 'absolute', left: '16%', right: '16%', height: 1 },
   sceneOption: { flex: 1, alignItems: 'center', gap: 8, minHeight: 44 },
   sceneThumb: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
     borderWidth: 2,
     padding: 3,
     overflow: 'hidden',
   },
-  sceneImage: { flex: 1, borderRadius: 26 },
+  sceneImage: { flex: 1 },
   sceneLabel: {
     fontFamily: Fonts.outfit.medium,
     fontSize: TypeScale.caption.fontSize,
@@ -573,22 +597,14 @@ const styles = StyleSheet.create({
   },
   player: { flexDirection: 'row', alignItems: 'center', gap: 20 },
   playerControl: {
-    width: PLAYER_SIZE,
-    height: PLAYER_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
   },
   halo: {
     position: 'absolute',
-    width: PLAYER_SIZE,
-    height: PLAYER_SIZE,
-    borderRadius: PLAYER_SIZE / 2,
     borderWidth: 1,
   },
   playButton: {
-    width: BUTTON_SIZE,
-    height: BUTTON_SIZE,
-    borderRadius: BUTTON_SIZE / 2,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -600,6 +616,7 @@ const styles = StyleSheet.create({
     lineHeight: 46,
     fontVariant: ['tabular-nums'],
   },
+  roomyRemainingTime: { fontSize: 56, lineHeight: 64 },
   playerLabel: {
     fontFamily: Fonts.outfit.medium,
     fontSize: TypeScale.bodySm.fontSize,

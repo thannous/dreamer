@@ -231,7 +231,7 @@ export function TrendsNights({ trends, lit, reduced, ink, onAccent, t, formatDat
           })}
         </View>
       ) : (
-        <View testID="trends.nights.calendar">
+        <View className="w-full max-w-[600px] self-center" testID="trends.nights.calendar">
           <View className="flex-row" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {weekdayHeader.map((letter, index) => (
               <Text key={index} allowFontScaling={false} className="text-center text-overline leading-[16px] font-sans-medium uppercase text-ivory-muted"

@@ -49,7 +49,11 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { left, right } = insets;
-  const screenInsets = useMemo(() => getScreenInsets(insets), [insets]);
+  // iPadOS draws a resizable window's own controls in its top left corner, over the page:
+  // the screens start below them.
+  const cornerInsets = useSafeAreaInsets({ cornerAdaptation: 'vertical' });
+  const top = Platform.OS === 'ios' && Platform.isPad ? Math.max(insets.top, cornerInsets.top) : insets.top;
+  const screenInsets = useMemo(() => getScreenInsets({ ...insets, top }), [insets, top]);
   const sideColumn = useMemo(() => getSideColumn({ left, right }), [left, right]);
   const sideColumnTabBars = useSideColumnTabBarRegistry(sideColumn);
   const { colors, mode } = useTheme();

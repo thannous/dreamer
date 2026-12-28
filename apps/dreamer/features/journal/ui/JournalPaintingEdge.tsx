@@ -19,8 +19,10 @@ export function JournalHeaderShade({ paper, height }: { paper: string; height: n
  * One alpha-only edge shared by all watercolours. It never uses the reader's image
  * as a mask. The source, its cache key and the full-screen view stay untouched.
  */
-export const JournalPaintingEdge = memo(function JournalPaintingEdge({ paper, wash, top = 0, bottom = 0 }: {
+export const JournalPaintingEdge = memo(function JournalPaintingEdge({ paper, wash, top = 0, bottom = 0, shallow = false }: {
   paper: string; wash: boolean; top?: number; bottom?: number;
+  /** The frame may be a shallow one, on a tablet lying on its side: the fades leave its middle clear. */
+  shallow?: boolean;
 }) {
   if (wash) {
     return <Image source={WASH} resizeMode="stretch" tintColor={paper} fadeDuration={0} accessible={false}
@@ -34,11 +36,11 @@ export const JournalPaintingEdge = memo(function JournalPaintingEdge({ paper, wa
       {top > 0 ? (
         <LinearGradient colors={[paper, paper + 'EE', paper + '75', clear]}
           locations={[0, 0.30, 0.66, 1]}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top }} />
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, ...(shallow ? { height: '38%', maxHeight: top } : { height: top }) }} />
       ) : null}
       <LinearGradient colors={[clear, paper + '27', paper + '94', paper + 'EE', paper]}
         locations={[0, 0.25, 0.58, 0.85, 1]}
-        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: bottom }} />
+        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, ...(shallow ? { height: '30%', maxHeight: bottom } : { height: bottom }) }} />
     </View>
   );
 });

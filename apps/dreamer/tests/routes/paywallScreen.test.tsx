@@ -24,6 +24,7 @@ jest.mock('@/shared/subscription/guestPurchase', () => ({
   claimGuestPurchaseOutcomeReport: () => { const first = !mockGuestPurchaseReported; mockGuestPurchaseReported = true; return first; },
 }));
 let mockGeneration = 1;
+let mockWindow = { width: 402, height: 874, scale: 1, fontScale: 1 };
 const mockIsCurrentSession = (id: string | null, generation: number) =>
   (mockUser?.id ?? null) === id && mockGeneration === generation;
 jest.doMock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({
@@ -122,6 +123,7 @@ jest.doMock('react-native', () => {
     },
     Text: createElement('span'),
     View: createElement('div'),
+    useWindowDimensions: () => mockWindow,
   };
 });
 
@@ -134,7 +136,8 @@ jest.doMock('@/shared/ui/AtmosphericBackground', () => ({
 }));
 
 jest.doMock('@/shared/ui/ScreenContainer', () => ({
-  ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+  ScreenContainer: ({ children, maxWidth }: { children?: React.ReactNode; maxWidth?: number }) =>
+    <div data-testid="offer-column" data-max-width={maxWidth}>{children}</div>,
 }));
 
 jest.doMock('@/apps/dreamer/core/ui/Toast', () => ({
@@ -290,6 +293,7 @@ describe('Paywall screen', () => {
     mockParams = { trigger: 'settings' };
     mockUser = { id: 'user-1' };
     mockGeneration = 1;
+    mockWindow = { width: 402, height: 874, scale: 1, fontScale: 1 };
     mockPeekReturnToPaywallRestore.mockReturnValue(false);
     mockCanGoBack.mockReturnValue(true);
     mockPurchase.mockResolvedValue({ tier: 'plus', isActive: true, serverConfirmed: true, storeActive: true });
@@ -331,6 +335,33 @@ describe('Paywall screen', () => {
     expect(screen.getByText(/subscription\.paywall\.comparison\.recording_note.*subscription\.paywall\.comparison\.fair_use_note/)).toBeTruthy();
     expect(screen.queryByText('subscription.paywall.comparison.recording')).toBeNull();
     expect(screen.queryByTestId(TID.Text.PaywallDreamExcerpt)).toBeNull();
+  });
+
+  it('puts the price beside the offer on a tablet on its side, in the same screen and reading order', () => {
+    const width = () => screen.getByTestId('offer-column').getAttribute('data-max-width');
+    mockWindow = { ...mockWindow, width: 834, height: 1210 };
+    const view = render(<PaywallScreen />);
+    const purchase = screen.getByTestId(TID.Button.PaywallPurchase);
+    expect(width()).toBe('720');
+
+    mockWindow = { ...mockWindow, width: 1210, height: 834 };
+    view.rerender(<PaywallScreen />);
+    expect(width()).toBe('1040');
+    expect(screen.getByTestId(TID.Button.PaywallPurchase)).toBe(purchase);
+    const comparison = screen.getByTestId('component.paywall.comparison');
+    expect(comparison.compareDocumentPosition(purchase) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    // A phone on its side stays too short for two columns.
+    mockWindow = { ...mockWindow, width: 874, height: 402 };
+    view.rerender(<PaywallScreen />);
+    expect(width()).toBe('720');
+  });
+
+  it('keeps an active subscription, with nothing to buy, in one column', () => {
+    mockUseSubscription.mockReturnValue({ ...(mockUseSubscription() as object), isActive: true });
+    mockWindow = { ...mockWindow, width: 1210, height: 834 };
+    render(<PaywallScreen />);
+    expect(screen.getByTestId('offer-column').getAttribute('data-max-width')).toBe('720');
   });
 
   it('gives the floating Close a band of the page ground, so a scrolled table never runs into it', () => {

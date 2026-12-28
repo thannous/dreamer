@@ -21,7 +21,7 @@ export function ReplyChoices({ choices, onChoose, disabled = false, maxWidth }: 
   const { t } = useTranslation();
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
-  const column: ViewStyle | undefined = maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : undefined;
+  const column: ViewStyle | undefined = maxWidth ? { width: '100%', maxWidth, marginHorizontal: 'auto' } : undefined;
   if (choices.length === 0) return null;
   return (
     <View style={[styles.row, column]} testID="chat.replyChoices">

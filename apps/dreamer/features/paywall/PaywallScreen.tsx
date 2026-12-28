@@ -14,7 +14,9 @@ import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { PricingOption } from '@/apps/dreamer/features/paywall/PricingOption';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getWindowClass, TABLET_BREAKPOINT } from '@/shared/design/layout';
 import { getLegalLink, type LegalLinkKind } from '@/shared/platform/legalLinks';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -55,7 +57,15 @@ import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 import { TypeScale } from '@/shared/design/typeScale';
 
 const PAYWALL_MAX_WIDTH = 720;
+/** The offer and its price side by side on a window wider than it is tall. */
+const PAYWALL_COLUMNS_MAX_WIDTH = 1040;
 const PAYWALL_PAINTING_HEIGHT = 170;
+/** Beside the price the offer stands about 470 points tall: the painting gives up its height to a short window. */
+function getPaywallPaintingHeight(windowHeight: number, twoColumns: boolean) {
+  return twoColumns ? Math.min(PAYWALL_PAINTING_HEIGHT, Math.max(64, windowHeight / 4 - 90)) : PAYWALL_PAINTING_HEIGHT;
+}
+/** Wide windows stop the buttons here: across the whole column they read as bars. */
+const PAYWALL_BUTTON_MAX_WIDTH = 480;
 /** Each store only names itself; the web keeps the line that covers both. */
 const STORE_NOTICE_KEY = Platform.select({
   ios: 'subscription.paywall.notice.store_ios',
@@ -113,6 +123,7 @@ export function PaywallScreen() {
   const busy = processing || operationPending;
   const { quotaStatus } = useQuota();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useContentWindow();
   const sortedPackages = useMemo(() => sortPackages(packages), [packages]);
   const annualDiscount = useMemo(() => calculateAnnualDiscount(packages), [packages]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -482,6 +493,11 @@ export function PaywallScreen() {
     return translated;
   }, [t, translationRevision]);
 
+  const isWide = windowWidth >= TABLET_BREAKPOINT;
+  // On its side a tablet is too short for one column: the price and the button would start
+  // below the fold. An active subscription has nothing to buy, so nothing for a second column.
+  const twoColumns = !isActive && windowWidth > windowHeight && getWindowClass(windowWidth, windowHeight) === 'expanded';
+
   const activeTierKey = 'plus';
   const headerTitle = awaitingServerAccess
     ? t('subscription.paywall.activation_pending.title')
@@ -643,26 +659,25 @@ export function PaywallScreen() {
       {/* Close stays in reach over the painting, whatever the scroll. It comes first so
           keyboard and screen-reader focus meets it first; zIndex keeps it above the scroll. */}
       <CloseRowBackdrop top={insets.top} ground={noctalia.screen.background} />
-      <View pointerEvents="box-none" style={[styles.closeOverlay, { top: ThemeLayout.spacing.sm + insets.top }]}>
-        <ScreenContainer maxWidth={PAYWALL_MAX_WIDTH} pointerEvents="box-none">
-          <Pressable
-            onPress={handleClose}
-            disabled={busy}
-            // Its edge keeps it apart from the cards it floats over once the page scrolls.
-            style={({ pressed }) => [styles.closeButton, styles.closeButtonFloating, { backgroundColor: noctalia.surface.raised, borderColor: noctalia.surface.border }, pressed && styles.closeButtonPressed]}
-            accessibilityRole="button"
-            testID={TID.Button.PaywallClose}
-          >
-            <Text style={[styles.closeLabel, { color: noctalia.accent.text }]}>
-              {t('subscription.paywall.button.close')}
-            </Text>
-          </Pressable>
-        </ScreenContainer>
+      <View pointerEvents="box-none" style={[styles.closeOverlay, isWide && styles.closeOverlayWide, { top: ThemeLayout.spacing.sm + insets.top }]}>
+        <Pressable
+          onPress={handleClose}
+          disabled={busy}
+          // Its edge keeps it apart from the cards it floats over once the page scrolls.
+          style={({ pressed }) => [styles.closeButton, styles.closeButtonFloating, { backgroundColor: noctalia.surface.raised, borderColor: noctalia.surface.border }, pressed && styles.closeButtonPressed]}
+          accessibilityRole="button"
+          testID={TID.Button.PaywallClose}
+        >
+          <Text style={[styles.closeLabel, { color: noctalia.accent.text }]}>
+            {t('subscription.paywall.button.close')}
+          </Text>
+        </Pressable>
       </View>
       <HeaderScrollView onScroll={onHeaderScroll} scrollEventThrottle={16}
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,
+          twoColumns && styles.scrollContentFilled,
           {
             paddingTop: ThemeLayout.spacing.sm + insets.top,
             paddingBottom: ThemeLayout.spacing.lg + insets.bottom,
@@ -673,9 +688,11 @@ export function PaywallScreen() {
         {/* A short window: the offer, not the sky, should hold the screen. If the painting
             fails to load, the slot still keeps the copy clear of the floating Close. */}
         <View style={styles.artworkSlot}>
-          <DreamerArtworkWindow scene="observatory" maxHeight={PAYWALL_PAINTING_HEIGHT} style={{ marginHorizontal: -ThemeLayout.spacing.md }} bleedTop={ThemeLayout.spacing.sm + insets.top} />
+          <DreamerArtworkWindow scene="observatory" maxHeight={getPaywallPaintingHeight(windowHeight, twoColumns)} style={{ marginHorizontal: -ThemeLayout.spacing.md }} bleedTop={ThemeLayout.spacing.sm + insets.top} />
         </View>
-        <ScreenContainer maxWidth={PAYWALL_MAX_WIDTH}>
+        <ScreenContainer maxWidth={twoColumns ? PAYWALL_COLUMNS_MAX_WIDTH : PAYWALL_MAX_WIDTH} style={twoColumns && styles.columnsFrame}>
+          <View style={twoColumns && styles.columns}>
+          <View style={twoColumns && styles.column}>
           {/* The paywall is a rare screen and a pitch: the offer arrives a beat before the
               price, and the price a beat before the button. This is the one surface where
               a staggered entrance is the point rather than decoration. */}
@@ -826,7 +843,9 @@ export function PaywallScreen() {
             </View>
           )}
           </Reveal>
+          </View>
 
+          <View style={twoColumns && styles.column}>
           {!isActive ? (
             <Reveal index={2} style={styles.pricingGrid}>
               {packageOptions.map((pkg) => (
@@ -872,6 +891,7 @@ export function PaywallScreen() {
               <PressableScale
                 style={[
                   styles.primaryButton,
+                  isWide && styles.primaryButtonWide,
                   {
                     backgroundColor: awaitingServerAccess || requiresAuth
                       ? noctalia.action.primary
@@ -1038,6 +1058,8 @@ export function PaywallScreen() {
             </Pressable>
           </View>
           </Reveal>
+          </View>
+          </View>
         </ScreenContainer>
       </HeaderScrollView>
 
@@ -1089,6 +1111,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
     paddingHorizontal: ThemeLayout.spacing.md,
   },
+  closeOverlayWide: { paddingHorizontal: ThemeLayout.spacing.lg },
   artworkSlot: {
     // The floating Close's row, when the painting is missing.
     minHeight: 44 + ThemeLayout.spacing.sm,
@@ -1187,6 +1210,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: ThemeLayout.spacing.md,
   },
+  // The two columns rest in the middle of the room under the painting.
+  scrollContentFilled: { flexGrow: 1 },
+  columnsFrame: { flexGrow: 1, justifyContent: 'center' },
+  columns: { flexDirection: 'row', alignItems: 'center', gap: 40 },
+  column: { flex: 1, minWidth: 0 },
   comparisonTable: {
     overflow: 'hidden',
     borderWidth: 1,
@@ -1344,6 +1372,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
   },
+  primaryButtonWide: { width: '100%', maxWidth: PAYWALL_BUTTON_MAX_WIDTH, alignSelf: 'center' },
   trialFootnote: {
     marginTop: 8,
     textAlign: 'center',

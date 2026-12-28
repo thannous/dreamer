@@ -11,7 +11,7 @@ import {
 import { isChatDebugEnabled } from '@/shared/platform/env';
 import type { ChatMessage } from '@/apps/dreamer/core/types';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, NativeModules, Platform, type LayoutChangeEvent } from 'react-native';
+import { Dimensions, Keyboard, NativeModules, Platform, type KeyboardMetrics, type LayoutChangeEvent } from 'react-native';
 import {
     runOnJS,
     useAnimatedReaction,
@@ -45,6 +45,18 @@ const JUMP_BUTTON_DELAY = 500;
 
 /** When the opening check looks again, in ms: rows measure late on a slow device. */
 const REVEAL_RETRY_DELAYS = [100, 200, 400, 700, 1000];
+
+/**
+ * An iPad's window can be resized and end above the bottom of the screen, where the keyboard
+ * stands. The keyboard library reports the keyboard's whole height there: the conversation
+ * follows React Native's own events instead, placed in the window.
+ */
+export const FOLLOWS_KEYBOARD_IN_WINDOW = Platform.OS === 'ios' && Boolean(Platform.isPad);
+
+/** How much of a window of this height the keyboard covers. A floating one, of no height, covers nothing. */
+export function keyboardOverlap({ height, screenY }: Pick<KeyboardMetrics, 'height' | 'screenY'>, windowHeight: number) {
+  return height > 0 ? Math.max(0, Math.min(height, windowHeight - screenY)) : 0;
+}
 
 /**
  * Distance from the window's bottom edge to the composer's. With a keyboard up, iOS's
@@ -120,9 +132,11 @@ export function useKeyboardAwareMessageList() {
     const attachFallback = () => {
       const showSub = Keyboard.addListener(
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-        (e: { endCoordinates: { height: number } }) => {
-          isKeyboardVisible.set(e.endCoordinates.height > 0);
-          keyboardHeight.set(e.endCoordinates.height);
+        ({ endCoordinates }: { endCoordinates: KeyboardMetrics }) => {
+          const covered = FOLLOWS_KEYBOARD_IN_WINDOW
+            ? keyboardOverlap(endCoordinates, Dimensions.get('window').height) : endCoordinates.height;
+          isKeyboardVisible.set(covered > 0);
+          keyboardHeight.set(covered);
         }
       );
       const hideSub = Keyboard.addListener(
@@ -141,7 +155,7 @@ export function useKeyboardAwareMessageList() {
     const setup = async () => {
       try {
         // Only attempt to load when the native module is linked (avoids Expo Go crash)
-        if (NativeModules?.KeyboardController) {
+        if (NativeModules?.KeyboardController && !FOLLOWS_KEYBOARD_IN_WINDOW) {
           // Only the event bindings, not the package index with every keyboard
           // component (see lib/__tests__/keyboardControllerPaths.test.ts).
           // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -241,6 +241,16 @@ describe('product route roots', () => {
     });
   });
 
+  it('runs on the iPad in Dreamer only', () => {
+    // A version published for the iPad binds every later one: Lucid must not inherit it.
+    withEnv({}, () => {
+      expect(resolveExpoConfig({ config: baseExpo() } as any).ios?.supportsTablet).toBe(true);
+    });
+    withEnv({ NOCTALIA_APP_VARIANT: 'lucid', EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' }, () => {
+      expect(resolveExpoConfig({ config: baseExpo() } as any).ios?.supportsTablet).toBe(false);
+    });
+  });
+
   it('compiles the Siri dream action into the journal only', () => {
     // A Lucid build with it would let Siri confirm a dream that no journal reads.
     withEnv({}, () => {
@@ -304,6 +314,8 @@ describe('product route roots', () => {
       for (const { ios } of Object.values(locales)) {
         expect(Object.keys(ios).sort()).toEqual(permissionKeys);
         expect(Object.values(ios).every((text) => text.includes('Noctalia') && !text.includes('$('))).toBe(true);
+        // The same sentence is read on an iPad.
+        expect(Object.values(ios).join(' ')).not.toContain('iPhone');
       }
       // English, as the Info.plist itself says it.
       for (const key of permissionKeys) expect(locales.en.ios[key]).toBe(appJson.expo.ios?.infoPlist?.[key]);

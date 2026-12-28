@@ -1,14 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
+import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { journalAppearance } from './journalAppearance';
 
 /** The same journal and pen as the save animation's, cut out so one image sits on both grounds. */
 const NOTEBOOK = require('@/assets/images/journal-first-page.webp');
@@ -30,22 +34,33 @@ type JournalFirstPageProps = {
 
 /** Only shown after a complete, successful read confirms an unfiltered empty journal. */
 export function JournalFirstPage({ bottomInset, onStartDream, onStartRememberedDream, onSettings }: JournalFirstPageProps) {
-  const { colors, mode } = useTheme();
+  const { colors, mode, ambience } = useTheme();
   const tokens = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
-  const { fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useContentWindow();
   const [contentHeight, setContentHeight] = useState(0);
-  const artCap = fontScale > 1.2 ? 180 : 240;
+  // A phone's button waits at the foot, near the thumb. A tablet's page is far taller than what
+  // it holds: the notebook grows and the whole stands together in the middle.
+  const tablet = isTabletWindow(width, height);
+  // It also lies on the journal's own paper, which the navigation beside it is drawn on.
+  const paper = tablet ? journalAppearance(mode, ambience).paper : undefined;
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const artCap = fontScale > 1.2 ? 180 : tablet ? 320 : 240;
   const artMaxHeight = contentHeight > 0
     ? Math.max(MIN_ART_HEIGHT, Math.min(artCap, contentHeight - PAGE_WITHOUT_ART * Math.max(1, fontScale)))
     : artCap;
 
   return (
-    <View className="flex-1 bg-ink" style={{ marginBottom: bottomInset }}>
+    <View className="flex-1 bg-ink" style={paper ? { paddingBottom: bottomInset, backgroundColor: paper } : { marginBottom: bottomInset }}>
+      <View onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
+      {paper ? (
+        <NightSkyBand height={headerHeight + 40} background={paper} fadeEnd={headerHeight || undefined} fadeOnScroll={false} />
+      ) : null}
       <NoctaliaScreenHeader
         titleKey="nav.journal"
         variant="tab"
         brand={false}
+        backdrop={!paper}
         actions={[{
           icon: 'gear',
           onPress: onSettings,
@@ -53,16 +68,18 @@ export function JournalFirstPage({ bottomInset, onStartDream, onStartRememberedD
           testID: TID.Button.HeaderJournalSettings,
         }]}
       />
+      </View>
       <ScrollView
         testID="journal-first-page"
         className="flex-1 bg-ink"
+        style={paper ? { backgroundColor: paper } : undefined}
         onLayout={(event) => setContentHeight(event.nativeEvent.layout.height)}
         contentContainerStyle={{ minHeight: contentHeight, paddingBottom: 24 }}
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
       >
         <View className="w-full max-w-[560px] flex-1 self-center px-6">
-          <View className="flex-1 gap-4 pt-8">
+          <View className={tablet ? 'flex-1 justify-center gap-4 pt-8' : 'flex-1 gap-4 pt-8'}>
             <IoniconGlyph name="book-outline" size={25} color={tokens.text.secondary} />
             <Text accessibilityRole="header" className="font-display text-[28px] leading-[35px] text-ivory">
               {t('journal.first_page.title')}
@@ -78,7 +95,7 @@ export function JournalFirstPage({ bottomInset, onStartDream, onStartRememberedD
             <Text className="font-sans text-[15px] leading-[22px] text-ivory-muted">
               {t('journal.first_page.body')}
             </Text>
-            <View className="min-h-3 flex-1" />
+            <View className={tablet ? 'min-h-3' : 'min-h-3 flex-1'} />
             <Pressable
               testID={TID.Button.EmptyStartDream}
               accessibilityRole="button"

@@ -252,6 +252,8 @@ function createLucidExpoConfig(baseExpo: ExpoConfig): ExpoConfig {
     runtimeVersion: LUCID_APP_VERSION,
     ios: {
       ...baseExpo.ios,
+      // Lucid's screens are laid out for a phone, and Apple lets no later version drop the iPad.
+      supportsTablet: false,
       entitlements: lucidEntitlements,
       bundleIdentifier: 'com.tanuki75.noctalia.lucid',
       buildNumber: '1',

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderSignInLink } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { SearchBar } from '@/apps/dreamer/core/ui/SearchBar';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { TABLET_BREAKPOINT, TAB_BAR_MAX_WIDTH } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
@@ -65,7 +66,8 @@ export function JournalHeader({ query, onChangeQuery, searchRef, onSettings, onS
         </View>
       </View>
       {/* Keep one input mounted while typing, resizing, changing the theme or returning from a dream. */}
-      <View style={expanded ? { marginBottom: 8, backgroundColor: ink.paper } : {
+      <View style={expanded ? { marginBottom: 8, backgroundColor: ink.paper,
+        ...(width >= TABLET_BREAKPOINT ? { width: '100%', maxWidth: TAB_BAR_MAX_WIDTH, alignSelf: 'center' } : null) } : {
         position: 'absolute', bottom: wrap ? 0 : 6, ...(searchAtStart ? { left: 16 } : { right: 60 }),
       }}>
         <SearchBar compactIconColor={ink.title} onFocusChange={setFocused}

@@ -32,6 +32,8 @@ const SYNODIC_MONTH_MS = 29.530588861 * 24 * 60 * 60 * 1000;
 /** While another request writes the letter, look again this often, for as long as the api holds it. */
 const WRITING_RETRY_MS = 4000;
 const WRITING_RETRIES = 45;
+/** The letter's reading column. */
+const LETTER_MAX_WIDTH = 620;
 
 type State =
   | { kind: 'loading' }
@@ -142,7 +144,7 @@ function LetterScreen() {
 
   return (
     <View className="flex-1 bg-ink" testID={TID.Screen.MoonLetter}>
-      <NoctaliaScreenHeader titleKey="moon_letter.title" actions={[{
+      <NoctaliaScreenHeader titleKey="moon_letter.title" contentMaxWidth={LETTER_MAX_WIDTH} actions={[{
         icon: 'chevron.left',
         accessibilityLabel: t('navigation.back'),
         testID: TID.Button.MoonLetterBack,
@@ -150,7 +152,7 @@ function LetterScreen() {
       }]} />
       <HeaderScrollView className="flex-1" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}>
-        <View className="gap-6 px-6 pt-4" style={{ maxWidth: 620, width: '100%', alignSelf: 'center' }}>
+        <View className="gap-6 px-6 pt-4" style={{ maxWidth: LETTER_MAX_WIDTH, width: '100%', alignSelf: 'center' }}>
           <View className="flex-row items-center gap-3">
             <FullMoonSeal size={30} />
             {fullMoonAt ? (

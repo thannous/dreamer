@@ -32,6 +32,7 @@ export function placeNextCaption(
   caption: CaptionSize,
   stars: readonly { x: number; y: number; radius: number }[],
   width: number,
+  height = SKY_HEIGHT,
 ): { left: number; top: number } | null {
   const over = Math.min(width - EDGE - caption.width, Math.max(EDGE, star.x - caption.width / 2));
   return [
@@ -39,7 +40,7 @@ export function placeNextCaption(
     { left: over, top: star.y - CLEAR - caption.height },
     { left: over, top: star.y + CLEAR },
   ].find(({ left, top }) => left >= EDGE && left + caption.width <= width - EDGE
-    && top >= EDGE && top + caption.height <= SKY_HEIGHT - FOOT
+    && top >= EDGE && top + caption.height <= height - FOOT
     && stars.every(({ x, y, radius }) => Math.hypot(
       x - Math.min(left + caption.width, Math.max(left, x)),
       y - Math.min(top + caption.height, Math.max(top, y)),

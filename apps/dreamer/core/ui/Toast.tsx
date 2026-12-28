@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Text, type StyleProp, type ViewStyle } from 'react-native';
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -120,12 +120,12 @@ export const Toast: React.FC<ToastProps> = ({
         ? noctalia.status.danger.text
         : noctalia.text.primary;
 
-  return (
+  const toast = (
     <Animated.View
       className={
         compact
           ? 'absolute self-start max-w-[248px] rounded-md border px-3 py-[9px] pointer-events-none'
-          : 'absolute bottom-6 left-6 right-6 rounded-md border px-4 py-2 pointer-events-none'
+          : 'w-full max-w-[480px] rounded-md border px-4 py-2 pointer-events-none'
       }
       style={[animatedStyle, { backgroundColor, borderColor }, style]}
       pointerEvents="none"
@@ -142,6 +142,13 @@ export const Toast: React.FC<ToastProps> = ({
         {message}
       </Text>
     </Animated.View>
+  );
+  if (compact) return toast;
+  // A row across the page centres it: natively, automatic margins do not centre a pinned view.
+  return (
+    <View pointerEvents="none" className="absolute bottom-6 left-6 right-6 items-center">
+      {toast}
+    </View>
   );
 };
 

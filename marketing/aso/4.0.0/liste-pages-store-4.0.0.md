@@ -92,7 +92,7 @@ C'est la première version iOS : pas de champ « Nouveautés », mais une fiche 
 | Nom, sous-titre, texte promotionnel, mots-clés, description | Prêts en FR et EN, limites d'Apple respectées | Coller. Espagnol, allemand, italien et portugais (Brésil) rédigés le 18 nov. dans textes-fiches-store-4.0.0.md, à relire |
 | URL d'assistance, confidentialité, conditions, suppression de compte | Prêtes | Coller |
 | Captures iPhone 6,9 pouces (1320 × 2868) | Faites le 18 nov. : 22 captures FR et EN, thème sombre, build 26 (Mac mini) | Nettoyer la barre du haut, refaire Tendances en anglais, puis envoyer ; les 4 autres langues plus tard |
-| Captures iPad | Non concerné | L'app est iPhone seulement |
+| Captures iPad 13 pouces (2064 × 2752 ou 2752 × 2064) | À faire pour la première version iPad | Exigées par Apple dès que l'app tourne sur iPad : 1 à 10 par langue, sans cadre d'iPhone |
 | Captures iPhone Duo | Facultatives | Exigées à partir d'avril 2027 |
 | Vidéo d'en-tête (21:9, 3840 × 1646, 5 à 30 s, muette) et version recherche (3:2) | Pas faite, scénario proposé le 30 octobre | Facultative ; la première part avec une version |
 | Vidéos d'aperçu classiques | Aucune | Facultatives |

@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Image, type ImageContentPosition } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getDreamerArtwork, type DreamerScene } from '@/shared/design/dreamerArtwork';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
+import { RailEdgeFade } from './RailEdgeFade';
 import { usePaintingArrival, usePaintingDepthStyle, useHeaderStretchStyle } from './headerStretch';
 
 type Props = {
@@ -45,6 +47,21 @@ function PaintingLayer({ height, frame, children }: {
   </Animated.View>;
 }
 
+/** The night astral scene has a dark line down each side, a few points wide across a tablet: it runs off the page. */
+function paintingFill(scene: DreamerScene, mode: 'light' | 'dark', tablet: boolean) {
+  return tablet && scene === 'astral' && mode === 'dark' ? styles.overscan : StyleSheet.absoluteFill;
+}
+
+/**
+ * A band keeps the foot of its scene, where the subject lies. Across a tablet it is a far
+ * thinner slice, and the foot of the journal by day is only the brown wood of its table, too dark
+ * for the title: it opens on the lake behind it instead.
+ */
+function bandPosition(scene: DreamerScene, mode: 'light' | 'dark', tablet: boolean): ImageContentPosition {
+  if (scene === 'reverie') return 'top';
+  return tablet && scene === 'journal' && mode === 'light' ? { top: '42%', right: 0 } : 'bottom right';
+}
+
 /** A real opening onto the scene: copy lives on the theme's reading surface below it.
  * No paper/night wash covers the painting. Only its last stretch melts into the page.
  */
@@ -62,7 +79,10 @@ export function DreamerArtworkWindow({ scene, style, bleedTop = 0, maxHeight = 2
   const artworkKey = `${scene}:${mode}`;
   const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
   const compact = height < 700 || fontScale >= 1.5;
-  const paintingHeight = Math.min(compact ? Math.min(128, maxHeight) : maxHeight, width * 0.625);
+  // Stretched to a tablet's width at a phone's height, the painting would be a ribbon.
+  const tablet = isTabletWindow(width, height);
+  const roomyHeight = tablet ? Math.max(maxHeight, Math.min(maxHeight * 1.5, height * 0.36)) : maxHeight;
+  const paintingHeight = Math.min(compact ? Math.min(128, maxHeight) : roomyHeight, width * 0.625);
   const stretch = useHeaderStretchStyle(paintingHeight + bleedTop);
 
   if (failedArtwork === artworkKey) return null;
@@ -78,7 +98,7 @@ export function DreamerArtworkWindow({ scene, style, bleedTop = 0, maxHeight = 2
         // Bundled Android resource IDs can move between compatible app updates.
         // Keep these local paintings out of the persisted resource-ID cache.
         cachePolicy="memory"
-        recyclingKey={artworkKey} onError={() => setFailedArtwork(artworkKey)} style={StyleSheet.absoluteFill} />
+        recyclingKey={artworkKey} onError={() => setFailedArtwork(artworkKey)} style={paintingFill(scene, mode, tablet)} />
     </PaintingLayer>
     {/* Eased over about 120 points: the scene thins into the page instead of stopping at a line. */}
     <LinearGradient colors={[`${ground}00`, `${ground}33`, `${ground}8C`, `${ground}D9`, ground]}
@@ -92,6 +112,8 @@ export function DreamerBackground({ scene, height, background, pinned = false, f
   const { colors, mode } = useTheme();
   const tokens = getNoctaliaDesignTokens(colors, mode);
   const insets = useSafeAreaInsets();
+  const { width, height: windowHeight } = useContentWindow();
+  const tablet = isTabletWindow(width, windowHeight);
   const artworkKey = `${scene}:${mode}`;
   const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
   const ground = background ?? tokens.screen.background;
@@ -127,19 +149,21 @@ export function DreamerBackground({ scene, height, background, pinned = false, f
           accessible={false}
           source={getDreamerArtwork(scene, mode)}
           contentFit="cover"
-          contentPosition={scene === 'reverie' ? 'top' : 'bottom right'}
+          contentPosition={bandPosition(scene, mode, tablet)}
           cachePolicy="memory"
           recyclingKey={artworkKey}
           onError={() => setFailedArtwork(artworkKey)}
-          style={StyleSheet.absoluteFill}
+          style={paintingFill(scene, mode, tablet)}
         />
         </PaintingLayer>
       ) : null}
+      <RailEdgeFade ground={ground} />
       <LinearGradient colors={veil.colors} locations={veil.locations} style={StyleSheet.absoluteFill} />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  overscan: { position: 'absolute', top: 0, bottom: 0, left: '-1%', width: '102%' },
   band: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden', transformOrigin: 'top center' },
 });

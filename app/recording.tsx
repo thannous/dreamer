@@ -1,4 +1,6 @@
+import { withNavigationRail } from '@/apps/dreamer/core/navigation/NavigationRail';
 import { CaptureScreen } from '@/apps/dreamer/features/capture/CaptureScreen';
+import { journalPaper } from '@/apps/dreamer/features/journal/ui/journalAppearance';
 import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
 // Saving a first dream can happen offline. Keep its immediate destinations in the capture
@@ -12,4 +14,4 @@ if (process.env.EXPO_OS === 'web') {
 
 // `/recording` is an external path (deep links, widgets, notifications, auth redirect): the route
 // stays here and the capture screen lives in its feature.
-export default withHeaderScroll(CaptureScreen);
+export default withNavigationRail(withHeaderScroll(CaptureScreen, { ground: journalPaper }), 'recording');

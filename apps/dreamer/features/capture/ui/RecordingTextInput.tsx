@@ -11,6 +11,7 @@ import { getRecordingComposerLayout, LARGE_TEXT_FONT_SCALE } from '@/shared/desi
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { getCaptureMeasure } from './captureLayout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamTextInputLimit } from '@/apps/dreamer/features/capture/dreamTextLimit';
@@ -92,6 +93,7 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
     const field = captureWritingSurface(mode, ambience);
     const { t } = useTranslation();
     const { width, height, fontScale } = useContentWindow();
+    const measure = getCaptureMeasure(width, height);
     const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
     const composerLayout = useMemo(
       () => getRecordingComposerLayout(width, height, fontScale),
@@ -395,11 +397,11 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
     );
 
     return (
-      <View style={[styles.composer, expanded && styles.composerExpanded]}>
+      <View style={[styles.composer, expanded && styles.composerExpanded, expanded && { maxWidth: measure }]}>
 
         <View
           nativeID={layout}
-          style={[styles.textInputSection, expanded && styles.textInputSectionExpanded]}
+          style={[styles.textInputSection, { maxWidth: measure }, expanded && styles.textInputSectionExpanded]}
           testID="recording-composer"
         >
           {isVoiceFirst && voiceSupported ? expressiveVoiceControl : textEditor}
@@ -417,7 +419,7 @@ const styles = StyleSheet.create({
   singleActionBar: { width: 44 },
   chatActions: { bottom: 8, right: 8, left: 'auto', width: 96, minHeight: 44, paddingRight: 0, paddingBottom: 0 },
   composer: { gap: 16 },
-  composerExpanded: { flex: 1, gap: 12, width: '100%', maxWidth: 512, alignSelf: 'center' },
+  composerExpanded: { flex: 1, gap: 12, width: '100%', alignSelf: 'center' },
   textInputSectionExpanded: { flex: 1 },
   editorExpanded: { flex: 1, borderRadius: 16 },
   textInputExpanded: {
@@ -435,7 +437,6 @@ const styles = StyleSheet.create({
   inlineActionFooterExpanded: { borderBottomLeftRadius: 15, borderBottomRightRadius: 15, paddingBottom: 0 },
   textInputSection: {
     width: '100%',
-    maxWidth: 512,
     alignSelf: 'center',
     gap: 16,
   },

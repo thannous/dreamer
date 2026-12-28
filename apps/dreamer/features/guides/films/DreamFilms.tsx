@@ -6,6 +6,8 @@ import { Modal, Platform, StatusBar, StyleSheet, Text, View } from 'react-native
 
 import type { DreamGuideLanguage, PracticalDreamGuideId } from '@/apps/dreamer/features/guides/types';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { TABLET_BREAKPOINT } from '@/shared/design/layout';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -39,6 +41,8 @@ export function DreamFilm({ id, language }: Props) {
   const { colors, mode } = useTheme();
   const palette = getNoctaliaDesignTokens(colors, mode);
   const copy = getFilmCopy(language);
+  // At a tablet's width, a phone's height would leave only a strip of the picture.
+  const wide = useContentWindow().width >= TABLET_BREAKPOINT;
   const [presentation, setPresentation] = useState<'closed' | 'opening' | 'shown'>('closed');
   const preparingAndroid = Platform.OS === 'android' && presentation === 'opening';
   // Android copies the Activity's icon style when it creates the dialog. The
@@ -60,11 +64,11 @@ export function DreamFilm({ id, language }: Props) {
         accessibilityLabel={`${copy.play} · ${question} · ${title} · 0:24`}
         onPress={() => setPresentation('opening')} hitSlop={0} style={styles.card}>
         <Text style={[styles.question, { color: palette.text.secondary }]}>{question}</Text>
-        <View style={[styles.poster, { borderColor: palette.surface.border }]}>
+        <View style={[styles.poster, wide && styles.widePoster, { borderColor: palette.surface.border }]}>
           <Image source={POSTERS[id]} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
           <LinearGradient colors={['#06081700', '#06081712', '#060817F5']} locations={[0, 0.42, 1]}
             style={StyleSheet.absoluteFill} />
-          <View style={styles.play}><IconSymbol name="play.fill" color="#FAF1E4" size={20} /></View>
+          <View style={[styles.play, wide && styles.widePlay]}><IconSymbol name="play.fill" color="#FAF1E4" size={20} /></View>
           <View style={styles.caption}>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.length} maxFontSizeMultiplier={1.4}>0:24</Text>
@@ -116,6 +120,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center', marginTop: 78, marginBottom: 30, width: 50, height: 50,
     borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingLeft: 3,
     backgroundColor: '#06081799', borderWidth: 1, borderColor: '#FAF1E4AA',
+  },
+  widePoster: { aspectRatio: 16 / 9, justifyContent: 'flex-end' },
+  widePlay: {
+    position: 'absolute', top: '50%', left: '50%', marginTop: -32, marginLeft: -32, marginBottom: 0,
+    width: 64, height: 64, borderRadius: 32,
   },
   caption: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { flex: 1, fontFamily: Fonts.fraunces.semiBold, ...TypeScale.h3, color: '#FFF7EC' },
