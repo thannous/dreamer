@@ -184,7 +184,7 @@ jest.doMock('@/apps/dreamer/core/ui/PageHeader', () => ({
 }));
 
 jest.doMock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
-  NoctaliaScreenHeader: ({ titleKey, actions = [] }: any) => <div>{titleKey}{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} onClick={action.onPress} />)}</div>,
+  NoctaliaScreenHeader: ({ titleKey, contentMaxWidth, actions = [] }: any) => <div data-testid="header" data-max-width={contentMaxWidth}>{titleKey}{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} onClick={action.onPress} />)}</div>,
 }));
 
 jest.doMock('@/apps/dreamer/core/ui/GlassCard', () => ({
@@ -448,6 +448,18 @@ it.each([{}, { section: 'account', auth: 'signin' }])("resets the mock account i
   mockReloadOnboarding.mockClear();
   await act(async () => { await mockMockReset?.reloadGuest(); });
   expect(mockReloadOnboarding).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  [{}, 760],
+  [{ section: 'account' }, 760],
+  [{ section: 'account', auth: 'signin' }, 528],
+])('lines the header up with the column of its page (%j)', (params: Record<string, string>, column: number) => {
+  mockParams = params;
+  mockUseAuth.mockReturnValue({ user: null });
+  const { container } = render(<SettingsScreen />);
+  expect(screen.getByTestId('header').getAttribute('data-max-width')).toBe(String(column));
+  expect(container.querySelector('[class*="max-w-"]')?.className).toContain(`max-w-[${column}px]`);
 });
 
 it('includes subscription access in the account without general preferences', () => {

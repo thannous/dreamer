@@ -9,6 +9,7 @@ import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration
 import { LoadingIndicator, MessagesList } from '@/apps/dreamer/features/chat/ui/MessagesList';
 import { ChatTopBar } from '@/apps/dreamer/features/chat/ui/ChatTopBar';
 import { ChatDreamPage } from '@/apps/dreamer/features/chat/ui/ChatDreamPage';
+import { getChatPaintingHeight } from '@/apps/dreamer/features/chat/paintingHeight';
 import { ReplyChoices } from '@/apps/dreamer/features/chat/ui/ReplyChoices';
 import { extractReplyChoices } from '@/apps/dreamer/features/chat/replyChoices';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
@@ -711,6 +712,9 @@ function DreamChatContent() {
   const readingWidth = spreadOpen || conversationWidth >= TABLET_BREAKPOINT
     ? Math.min(READING_COLUMN_WIDTH, conversationWidth - 48)
     : undefined;
+  // Auto margins: the web list does not lay its header out as a flex box, so `alignSelf` is lost there.
+  const readingColumn: ViewStyle | undefined = readingWidth
+    ? { width: '100%', maxWidth: readingWidth, marginHorizontal: 'auto' } : undefined;
   const [paintingHeight, setPaintingHeight] = useState(0);
   const lastMessage = messages[messages.length - 1];
   const replyChoices = useMemo(() => (lastMessage?.role === 'model' && !lastMessage.meta?.isError
@@ -797,7 +801,9 @@ function DreamChatContent() {
           height (short in a short window, like a phone or an open Duo on its side); the
           title then sits just under it instead of at the bottom of a fixed frame. */}
       {spreadOpen ? <View style={styles.spreadHeadSpace} /> : (
-      <View style={dream?.imageUrl ? styles.imageContainer : styles.artworkContainer}
+      <View style={dream?.imageUrl
+        ? [styles.imageContainer, { height: getChatPaintingHeight(windowWidth, windowHeight) }]
+        : styles.artworkContainer}
         onLayout={(event) => {
           const next = Math.round(event.nativeEvent.layout.height);
           setPaintingHeight((previous) => previous === next ? previous : next);
@@ -819,18 +825,21 @@ function DreamChatContent() {
           colors={imageGradientColors}
           style={styles.imageGradient}
         >
-          <Text style={[styles.dreamTitle, { color: noctalia.text.primary }]} numberOfLines={2}>
-            {dream.title}
-          </Text>
-          {dream.shareableQuote ? (
-            <Text style={[styles.dreamQuotePreview, { color: noctalia.text.secondary }]}>
-              {t('common.quoted', { text: dream.shareableQuote })}
+          {/* A quote on one long line would run into the rule under it. */}
+          <View style={[styles.imageCaption, readingColumn, readingColumn && { paddingBottom: 12 }]}>
+            <Text style={[styles.dreamTitle, { color: noctalia.text.primary }]} numberOfLines={2}>
+              {dream.title}
             </Text>
-          ) : null}
+            {dream.shareableQuote ? (
+              <Text style={[styles.dreamQuotePreview, { color: noctalia.text.secondary }]}>
+                {t('common.quoted', { text: dream.shareableQuote })}
+              </Text>
+            ) : null}
+          </View>
         </LinearGradient>
       </View>
       )}
-      <View style={readingWidth ? { width: '100%', maxWidth: readingWidth, alignSelf: 'center' } : undefined}>
+      <View style={readingColumn}>
       {/* Decorative rule between header and content */}
       <View style={styles.decoRuleContainer}>
         <View style={[DecoLines.rule, { backgroundColor: noctalia.accent.base }]} />
@@ -1030,23 +1039,27 @@ function DreamChatContent() {
     <ChatProvider isStreaming={isInteractionLocked}>
       <ScrollPerfProvider activity={scrollActivity}>
         <LinearGradient colors={gradientColors} style={styles.gradient}>
-          {spreadOpen ? (
-            <View style={styles.spread}>
+          {/* One tree with or without the left page: turning the tablet keeps the open keyboard,
+              the place in the conversation and a dictation in progress. */}
+          <View style={styles.spread}>
+            {spreadOpen ? (
               <View style={{ width: `${DREAM_PAGE_SHARE * 100}%` }}>
-                <ChatDreamPage dream={dream} image={dreamImage}
+                <ChatDreamPage dream={dream} image={dreamImage} width={windowWidth * DREAM_PAGE_SHARE}
                   onAskAboutSymbol={(symbol) => composerRef.current?.prepare({ text: t('dream_chat.ask_about_symbol', { symbol }) })}
                   disabled={!allowSuggestions} />
               </View>
-              <View style={styles.spreadConversation}>
-                {conversation}
-                {/* The reading scrolls up to the screen's edge: the paper veils the status bar. */}
+            ) : null}
+            <View style={styles.spreadConversation}>
+              {conversation}
+              {/* The reading scrolls up to the screen's edge: the paper veils the status bar. */}
+              {spreadOpen ? (
                 <LinearGradient pointerEvents="none"
                   colors={[noctalia.screen.background, noctalia.screen.background, `${noctalia.screen.background}00`]}
                   locations={[0, 0.6, 1]}
                   style={[styles.spreadVeil, { height: safeTop + 20 }]} />
-              </View>
+              ) : null}
             </View>
-          ) : conversation}
+          </View>
           <ChatTopBar
             title={dream.title.trim() || t('journal.detail.untitled_dream')}
             thumbnail={dreamImage}
@@ -1231,7 +1244,6 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    height: 320,
     position: 'relative',
   },
   artworkContainer: {
@@ -1251,9 +1263,9 @@ const styles = StyleSheet.create({
     right: 0,
     height: 120,
     justifyContent: 'flex-end',
-    paddingHorizontal: 16,
     paddingBottom: 0,
   },
+  imageCaption: { paddingHorizontal: 16 },
   dreamTitle: {
     fontSize: TypeScale.h2.fontSize,
     fontFamily: Fonts.fraunces.semiBold,

@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -20,6 +21,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { ThemeLayout } from '@/shared/design/journalTheme';
+import { isTabletWindow } from '@/shared/design/layout';
 import { getAuthDesignTokens } from '@/shared/auth/ui/theme';
 import { Fonts } from '@/shared/design/theme';
 import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
@@ -127,6 +129,7 @@ export const EmailAuthCard: React.FC<Props> = ({
   const noctalia = useMemo(() => getAuthDesignTokens(colors, mode), [colors, mode]);
   const isEmbedded = presentation === 'embedded';
   const cardBg = noctalia.surface.raised;
+  const { width, height } = useWindowDimensions();
   const { t } = useTranslation();
   const { user: sessionUser, loading: authLoading } = useAuth();
   // A silent account (made by a purchase without registering) has no way to sign in yet:
@@ -1312,7 +1315,8 @@ export const EmailAuthCard: React.FC<Props> = ({
           keyboardShouldPersistTaps="handled"
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
-          style={styles.accountSheetScroll}
+          // On a tablet the form takes what the full-height sheet leaves above its footer.
+          style={[styles.accountSheetScroll, !isTabletWindow(width, height) && styles.accountSheetScrollCapped]}
         >
           {expandedCardContent}
         </ScrollView>
@@ -1438,9 +1442,9 @@ const styles = StyleSheet.create({
     // Where the sheet cuts the form short, its last line stops clear of the footer.
     marginBottom: ThemeLayout.spacing.md,
     marginTop: ThemeLayout.spacing.md,
-    maxHeight: 520,
     minHeight: 0,
   },
+  accountSheetScrollCapped: { maxHeight: 520 },
   accountSheetContent: {
     paddingBottom: ThemeLayout.spacing.sm,
   },

@@ -33,6 +33,7 @@ jest.mock('react-native', () => {
       </button>
     ),
     StyleSheet: { create: (styles: Record<string, unknown>) => styles },
+    useWindowDimensions: () => mockWindow,
     Text: ({ children, testID }: { children?: React.ReactNode; testID?: string }) => (
       <span data-testid={testID}>{children}</span>
     ),
@@ -58,6 +59,7 @@ jest.mock('react-native', () => {
       keyboardDismissMode,
       keyboardShouldPersistTaps,
       nestedScrollEnabled,
+      style,
     }: {
       automaticallyAdjustKeyboardInsets?: boolean;
       children?: React.ReactNode;
@@ -65,6 +67,7 @@ jest.mock('react-native', () => {
       keyboardDismissMode?: string;
       keyboardShouldPersistTaps?: string;
       nestedScrollEnabled?: boolean;
+      style?: unknown;
     }) => (
       <div
         data-testid="account-sheet-scroll"
@@ -73,6 +76,7 @@ jest.mock('react-native', () => {
         data-keyboard-dismiss-mode={keyboardDismissMode}
         data-keyboard-taps={keyboardShouldPersistTaps}
         data-nested-scroll={String(nestedScrollEnabled)}
+        data-max-height={(Object.assign({}, ...[style].flat().filter(Boolean)) as { maxHeight?: number }).maxHeight}
       >
         {children}
       </div>
@@ -111,6 +115,7 @@ const {
 
 let mockCurrentUser: any = null;
 let mockAuthLoading = false;
+let mockWindow = { width: 402, height: 874 };
 let mockSupabaseConfigured = true;
 
 jest.mock('@supabase/auth-js', () => {
@@ -645,6 +650,22 @@ describe('EmailAuthCard', () => {
       .toBe('handled');
     expect(screen.getByTestId('account-sheet-scroll').getAttribute('data-nested-scroll'))
       .toBe('true');
+  });
+
+  it('gives the account form the whole height of the sheet on a tablet only', () => {
+    const { Platform } = require('react-native') as { Platform: { OS: string } };
+    Platform.OS = 'android';
+    try {
+      const phone = render(<EmailAuthCard returnTo="/settings" presentation="embedded" initialAccountSheetOpen />);
+      expect(screen.getByTestId('account-sheet-scroll').getAttribute('data-max-height')).toBe('520');
+      phone.unmount();
+      mockWindow = { width: 800, height: 1280 };
+      render(<EmailAuthCard returnTo="/settings" presentation="embedded" initialAccountSheetOpen />);
+      expect(screen.getByTestId('account-sheet-scroll').getAttribute('data-max-height')).toBeNull();
+    } finally {
+      Platform.OS = 'web';
+      mockWindow = { width: 402, height: 874 };
+    }
   });
 
   // An account without an email, made by a purchase without registering (App Review 5.1.1(v)).

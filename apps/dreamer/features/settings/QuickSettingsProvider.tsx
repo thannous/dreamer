@@ -21,6 +21,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { preloadJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
 import { FeedbackModal } from './FeedbackModal';
+import { useAutomaticThemeIcon } from './useAutomaticThemeIcon';
 import {
   useJournalLayoutSettingsPreference,
   useLanguageSettingsPreference,
@@ -38,7 +39,7 @@ const CHIP_HIT_SLOP = 4;
 const PRESS_RETENTION = { top: 16, bottom: 16, left: 16, right: 16 };
 const GROUP_ICONS: Record<PreferenceGroup, IconName> = { theme: 'paintpalette', journal: 'book', language: 'globe' };
 const OPTION_ICONS: Record<string, IconName> = {
-  dynamic: 'clock', auto: 'iphone', light: 'sun.max.fill', dark: 'moon.stars.fill',
+  dynamic: 'clock', light: 'sun.max.fill', dark: 'moon.stars.fill',
   cards: 'rectangle.stack.fill', compact: 'list.bullet.rectangle.fill',
 };
 
@@ -48,6 +49,7 @@ function PreferenceChoices<T extends string>({ preference, id, showTitle = true 
   const { t } = useTranslation();
   const { colors, mode } = useTheme();
   const tokens = getNoctaliaDesignTokens(colors, mode);
+  const optionIcons: typeof OPTION_ICONS = { ...OPTION_ICONS, auto: useAutomaticThemeIcon() };
   return (
     <View className="gap-3">
       {showTitle ? <View className="flex-row items-center gap-3">
@@ -64,7 +66,7 @@ function PreferenceChoices<T extends string>({ preference, id, showTitle = true 
             {...(Platform.OS === 'web' ? { 'aria-checked': option.current } : {})}
             testID={`quick-settings.${id}.${option.value}`}
             className={`min-h-12 max-w-full flex-row items-center justify-center gap-2 rounded-xl border px-4 py-3 ${option.current ? 'border-champagne-soft bg-champagne' : 'border-line bg-ink-soft'}`}>
-            <IconSymbol name={id === 'language' ? 'globe' : OPTION_ICONS[option.value] ?? GROUP_ICONS[id]} size={18}
+            <IconSymbol name={id === 'language' ? 'globe' : optionIcons[option.value] ?? GROUP_ICONS[id]} size={18}
               color={option.current ? tokens.action.primaryText : tokens.text.secondary} />
             <Text className={`min-w-0 shrink font-sans-medium text-body-sm ${option.current ? 'text-on-champagne' : 'text-ivory'}`}>{option.label}</Text>
           </Pressable>
