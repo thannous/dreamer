@@ -36,7 +36,7 @@ export const TrendsSkyLenses = memo(function TrendsSkyLenses({ lens, onChange, r
   } as CSSStyle<ViewStyle>;
 
   return (
-    <View className="rounded-full border border-line p-1" testID="trends.sky.lens">
+    <View className="w-full max-w-[520px] self-center rounded-full border border-line p-1" testID="trends.sky.lens">
       <View className="flex-row" accessibilityRole="radiogroup" accessibilityLabel={t('trends.sky.lens.label')}>
         <Animated.View pointerEvents="none" className="absolute bottom-0 left-0 top-0 rounded-full bg-champagne"
           style={thumb as StyleProp<ViewStyle>} />
@@ -85,7 +85,7 @@ export const TrendsSkyFacetChips = memo(function TrendsSkyFacetChips({ lens, fac
   if (facets.length === 0) return null;
   const kind = lens === 'emotions' ? 'emotion' : 'type';
   return (
-    <View className="flex-row flex-wrap gap-2" testID="trends.sky.facets">
+    <View className="w-full max-w-[520px] flex-row flex-wrap gap-2 self-center" testID="trends.sky.facets">
       {facets.map(({ value, stars }) => {
         const on = value === selected;
         const label = labelOf(value);

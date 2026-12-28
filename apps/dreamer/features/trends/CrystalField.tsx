@@ -20,10 +20,11 @@ function Reflection({ d, normal, angle }: { d: string; normal: number; angle: Sh
 }
 
 // Batch by pigment, shade and light direction, even on an entire year of stars.
-export const CrystalField = memo(function CrystalField({ placed, shown: limit, width, lit, reduced, focus, halo, emotion }: {
+export const CrystalField = memo(function CrystalField({ placed, shown: limit, width, height = SKY_HEIGHT, lit, reduced, focus, halo, emotion }: {
   placed: readonly Placed[];
   shown?: number;
   width: number;
+  height?: number;
   lit: boolean;
   reduced: boolean;
   focus: string | null;
@@ -50,7 +51,7 @@ export const CrystalField = memo(function CrystalField({ placed, shown: limit, w
   }, [moving, focus, angle]);
   if (!shown) return null;
   return (
-    <Svg width={width} height={SKY_HEIGHT}>
+    <Svg width={width} height={height}>
       <Defs>
         {colors.map(({ color }) => (
           <RadialGradient key={color} id={'corona' + id + color.slice(1)} cx="50%" cy="50%" rx="50%" ry="50%">

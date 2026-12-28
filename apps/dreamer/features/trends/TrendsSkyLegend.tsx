@@ -100,9 +100,11 @@ const Item = ({ glyph, label, testID }: { glyph: React.ReactNode; label: string;
  * star's: it starts tonight's dream, the way a screen reader reaches it.
  */
 export const TrendsSkyLegend = memo(function TrendsSkyLegend({
-  sky, railShown, moonsShown, t, formatNumber, onOpenUnanalyzed, onCaptureDream, periodUnread,
+  sky, centered = false, railShown, moonsShown, t, formatNumber, onOpenUnanalyzed, onCaptureDream, periodUnread,
 }: {
   sky: DreamSky;
+  /** Under a tablet's wide sky, the marks gather in its middle with the rest of the text. */
+  centered?: boolean;
   periodUnread?: number;
   /** The nights' rail is drawn: its empty nights need a word then. */
   railShown: boolean;
@@ -124,7 +126,7 @@ export const TrendsSkyLegend = memo(function TrendsSkyLegend({
   // Decorative marks are hidden from screen readers; the unread dreams' button stays.
   const hidden = { 'aria-hidden': true, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
   return (
-    <View className="flex-row flex-wrap items-center gap-x-4" testID="trends.sky.legend" accessible={false}>
+    <View className={`flex-row flex-wrap items-center gap-x-4 ${centered ? 'justify-center' : ''}`} testID="trends.sky.legend" accessible={false}>
       {analyzed ? <View {...hidden}><Item glyph={<OnSky><AnalyzedStar /></OnSky>} label={t('trends.sky.legend.analyzed')} testID="trends.sky.legend.analyzed" /></View> : null}
       {unread > 0 ? (
         <PressableScale testID="trends.sky.legend.toAnalyze" onPress={onOpenUnanalyzed} accessibilityRole="button"

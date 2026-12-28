@@ -77,7 +77,7 @@ export const TrendsSkyStory = memo(function TrendsSkyStory({ story, idle, link, 
   const caption = story ?? idle;
   if (!caption && hintAbove && !moonLetter) return null;
   return (
-    <View className="gap-1">
+    <View className="w-full max-w-[520px] gap-1 self-center">
       <Text className="text-body-sm leading-[21px] font-sans text-ivory-muted" accessibilityLiveRegion="polite" testID="trends.sky.caption"
         accessibilityLabel={caption ?? undefined} accessibilityElementsHidden={!caption}
         importantForAccessibility={caption ? 'auto' : 'no-hide-descendants'}>

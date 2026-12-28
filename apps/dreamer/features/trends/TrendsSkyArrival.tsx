@@ -98,10 +98,11 @@ function comet(dx: number, dy: number, tail: boolean): CSSStyle<ViewStyle> {
  * the dream, its touch target and the keyboard cursor already occupy their final spot.
  * The outer layer can hide for a replay without restarting the arrival.
  */
-export const TrendsSkyArrival = memo(function TrendsSkyArrival({ x, y, width, reduced, hidden }: {
+export const TrendsSkyArrival = memo(function TrendsSkyArrival({ x, y, width, height = SKY_HEIGHT, reduced, hidden }: {
   x: number;
   y: number;
   width: number;
+  height?: number;
   reduced: boolean;
   hidden: boolean;
 }) {
@@ -113,7 +114,7 @@ export const TrendsSkyArrival = memo(function TrendsSkyArrival({ x, y, width, re
   return (
     <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       testID="trends.sky.arrival" style={{ position: 'absolute', left: x - SIZE / 2, top: y - SIZE / 2, opacity: hidden ? 0 : 1 }}>
-      {x >= 86 && x <= width - 86 && y > 56 && y < SKY_HEIGHT - 56 ? <Orbit reduced={reduced} /> : null}
+      {x >= 86 && x <= width - 86 && y > 56 && y < height - 56 ? <Orbit reduced={reduced} /> : null}
       {motion ? (
         <>
           <Afterglow />

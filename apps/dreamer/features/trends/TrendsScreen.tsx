@@ -38,7 +38,7 @@ import { SkyPreviewOpen } from '@/apps/dreamer/features/trends/useSkyVisible';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
 import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
-import { DESKTOP_BREAKPOINT, getBottomNavigationLayout, getTabletTabLayout } from '@/shared/design/layout';
+import { DESKTOP_BREAKPOINT, getBottomNavigationLayout, getTabletTabLayout, isTabletWindow } from '@/shared/design/layout';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/shared/auth/AuthContext';
@@ -76,6 +76,8 @@ import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/shared/ui/head
 import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 
 const COMPACT_BREAKPOINT = 360;
+/** Two columns as wide as a small phone: the nights and the weeks then stand side by side, even upright. */
+const PAIRED_FOLDS_MIN_WIDTH = 720;
 /** Clear room kept around the sky when the screen scrolls it into sight for a replay. */
 const SKY_VIEW_MARGIN = 16;
 /** A short smooth scroll has settled by then: the replay starts on a still sky. */
@@ -298,6 +300,8 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   const isDesktopLayout = Platform.OS === 'web' && width >= DESKTOP_BREAKPOINT;
   const navigationLayout = getBottomNavigationLayout(width, height, fontScale);
   const tabletLayout = getTabletTabLayout(width, height, fontScale);
+  const pairedFolds = tabletLayout.twoColumns
+    || (isTabletWindow(width, height) && width >= PAIRED_FOLDS_MIN_WIDTH && fontScale < 1.5);
   const scrollHeader = !isDesktopLayout && navigationLayout.compact && navigationLayout.largeText;
   const tabBarInSideColumn = useTabBarInSideColumn();
   // In the iPhone Duo's side column the navigation leaves the bottom free but for the safe area.
@@ -527,7 +531,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
 
   const nightsSection = (
     <View ref={nightsRef} collapsable={false} onLayout={onRevealLayout}>
-      <TrendsFold id="nights" title={t('trends.section.nights')} ink={ink}>
+      <TrendsFold id="nights" title={t('trends.section.nights')} ink={ink} open={pairedFolds}>
         <TrendsNights trends={trends} lit={nightsLit} reduced={reduced} ink={ink} onAccent={noctalia.action.primaryText}
           t={t} formatDate={formatDate} formatNumber={formatNumber} locale={locale}
           onOpenDream={openDream} onCapture={capture} />
@@ -539,7 +543,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   const analysisHint = analysesUsedUp && unreadCount > 0 ? (
     <PressableScale testID="trends.sky.plusHint" accessibilityRole="button"
       onPress={() => router.push(buildPaywallHref('stats_profile'))}
-      className="min-h-[60px] flex-row items-center gap-3 border-y border-line py-3">
+      className="min-h-[60px] w-full max-w-[520px] flex-row items-center gap-3 self-center border-y border-line py-3">
       <IconSymbol name="sparkles" size={18} color={ink} />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text className="text-body-sm leading-[20px] font-sans text-ivory">
@@ -629,25 +633,32 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
                   <JournalSeparator testID="trends.separator.sky" />
                 </View>
               ) : null}
-              <View className="w-full max-w-[520px] self-center gap-3 pb-4">
-                {periodSection}
-                <TrendsFigures trends={trends} entrance reduced={reduced} stacked={largeText}
-                  t={t} formatNumber={formatNumber} formatDate={formatDate} />
+              <View className={tabletLayout.twoColumns ? 'flex-row items-start gap-10' : ''}>
+                {/* Beside the seal, centred on its wheel alone: the sentence below the wheel changes
+                    height with the period, and the switch must stay under the finger. */}
+                <View className={tabletLayout.twoColumns ? 'min-w-0 flex-1 justify-center gap-3' : 'w-full max-w-[520px] self-center gap-3 pb-4'}
+                  style={tabletLayout.twoColumns ? { minHeight: sealSize + 24 } : undefined}>
+                  {periodSection}
+                  <TrendsFigures trends={trends} entrance reduced={reduced} stacked={largeText}
+                    t={t} formatNumber={formatNumber} formatDate={formatDate} />
+                </View>
+                <View className={tabletLayout.twoColumns ? 'min-w-0 flex-1' : ''} pointerEvents={catchingUp ? 'none' : 'auto'}>
+                  {tabletLayout.twoColumns ? null : <JournalSeparator testID="trends.separator.seal" />}
+                  <View className="pb-5 pt-3">{sealSection}</View>
+                </View>
               </View>
               <View pointerEvents={catchingUp ? 'none' : 'auto'}>
-                <JournalSeparator testID="trends.separator.seal" />
-                <View className="pb-5 pt-3">{sealSection}</View>
                 {!skyFirst ? (
                   <View className="gap-4 pb-4">
                     <JournalSeparator testID="trends.separator.sky" />
                     {skySection}
                   </View>
                 ) : null}
-                <View className={tabletLayout.twoColumns ? 'flex-row items-start gap-10' : ''}>
-                  <View className={tabletLayout.twoColumns ? 'min-w-0 flex-1' : ''}>
+                <View className={pairedFolds ? 'flex-row items-start gap-10' : ''}>
+                  <View className={pairedFolds ? 'min-w-0 flex-1' : ''}>
                     {nightsSection}
                   </View>
-                  <View className={tabletLayout.twoColumns ? 'min-w-0 flex-1' : ''}>
+                  <View className={pairedFolds ? 'min-w-0 flex-1' : ''}>
                     {constellationsSection}
                     <View className="gap-4 pt-5">
                       <JournalSeparator testID="trends.separator.letters" />

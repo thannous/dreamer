@@ -5,6 +5,8 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import { PressableScale } from '@/shared/ui/motion';
 import { EASING, SPRING } from '@/shared/ui/motion/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -64,6 +66,7 @@ function Satellite({ rotation, width, angle, dream, day, month, chosen, label, o
 
 export function SkyPlanetarium({ world, planet, selected, select, moving: enabled, onOpenDream, formatDate, formatNumber, t }: SkyScene & { planet: number }) {
   const { ref, visible: moving, onLayout } = useSkyVisible(enabled);
+  const window = useContentWindow();
   const [width, setWidth] = useState(0);
   const count = world.stars.length;
   const pages = Math.ceil(count / SKY_PAGE_SIZE);
@@ -112,7 +115,7 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
     }), [moving, drift, origin, turn, width]);
   return (
     <View testID="trends.orbit">
-      <GestureHandlerRootView style={styles.stage}>
+      <GestureHandlerRootView style={[styles.stage, isTabletWindow(window.width, window.height) && styles.wideStage]}>
         <GestureDetector gesture={pan} touchAction="pan-y">
           <View ref={ref} testID="trends.orbit.scene" style={styles.scene} collapsable={false}
             onLayout={e => { setWidth(e.nativeEvent.layout.width); onLayout(); }}>
@@ -157,6 +160,7 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
 
 const styles = StyleSheet.create({
   stage: { alignSelf: 'center', width: '100%', maxWidth: 346, aspectRatio: 1.25 },
+  wideStage: { maxWidth: 520 },
   scene: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   globe: { position: 'absolute', width: '42.2%', aspectRatio: 1, top: '22.625%', left: '28.9%' },
   // Only the 352² overlap can cross the globe. The rest of the 800×640 ring is in the backdrop.

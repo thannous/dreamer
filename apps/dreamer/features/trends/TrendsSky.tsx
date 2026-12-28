@@ -21,9 +21,11 @@ import { getDreamTypeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dr
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { PressableScale } from '@/shared/ui/motion';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { isTabletWindow } from '@/shared/design/layout';
 import type { DreamAnalysis, DreamType } from '@/apps/dreamer/core/types';
 
-import { DreamSkyBackdrop, SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
+import { DreamSkyBackdrop, getSkyHeight, SKY_PALETTE } from './DreamSkyBackdrop';
 import { ConstellationThread } from './ConstellationThread';
 import { pairInConstellation, type SkyPair } from './skyPair';
 import { TrendsSectionHead } from './TrendsSectionHead';
@@ -112,7 +114,10 @@ export function TrendsSky({
   /** Reveal a specific star immediately, or settle the canvas before a replay. */
   bringIntoView?: (canvas: ViewInstance, then: () => void, starY?: number) => void;
 }) {
+  const window = useContentWindow();
   const [width, setWidth] = useState(0);
+  // The page's own width until the sky is measured, so what follows it does not jump.
+  const height = getSkyHeight(width || window.width - 48, window);
   // Unset, the constellation that returns most leads; null, every one is drawn alike.
   const [chosen, setChosen] = useState<string | null | undefined>(undefined);
   const { stars, constellations } = sky;
@@ -131,9 +136,9 @@ export function TrendsSky({
   const [captionSize, setCaptionSize] = useState<CaptionSize | null>(null);
   const measureCaption = useCallback((size: CaptionSize) => setCaptionSize((known) => (
     known?.width === size.width && known.height === size.height ? known : size)), []);
-  const { placed, next: waiting } = useMemo(() => placeStars(sky, width, true, firstNights), [firstNights, sky, width]);
-  const settled = useMemo(() => (waiting && captionSize ? settleNext(waiting, placed, captionSize, width) : null),
-    [captionSize, placed, waiting, width]);
+  const { placed, next: waiting } = useMemo(() => placeStars(sky, width, true, firstNights, height), [firstNights, height, sky, width]);
+  const settled = useMemo(() => (waiting && captionSize ? settleNext(waiting, placed, captionSize, width, height) : null),
+    [captionSize, height, placed, waiting, width]);
   const next = settled?.next ?? waiting;
   const arrival = placed[focusIndex];
 
@@ -320,7 +325,7 @@ export function TrendsSky({
           ref={canvas}
           testID="trends.sky.canvas"
           className="overflow-hidden rounded-[24px] border border-line"
-          style={{ height: SKY_HEIGHT, backgroundColor: SKY_PALETTE.background }}
+          style={{ height, backgroundColor: SKY_PALETTE.background }}
           onLayout={({ nativeEvent }) => setWidth((previous) => (previous === nativeEvent.layout.width ? previous : nativeEvent.layout.width))}
           accessible
           accessibilityRole="adjustable"
@@ -341,10 +346,10 @@ export function TrendsSky({
         >
           {width > 0 ? (
             <>
-              <DreamSkyBackdrop width={width} lit={lit} reduced={reduced} focus={focus} />
+              <DreamSkyBackdrop width={width} height={height} lit={lit} reduced={reduced} focus={focus} />
               {drawPair && pairPoints ? (
                 <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="trends.sky.pair.thread">
-                  <Svg width={width} height={SKY_HEIGHT}>
+                  <Svg width={width} height={height}>
                     <ConstellationThread points={pairPoints} arc
                       ink={SKY_PALETTE.fullMoon.light} lit={lit} still={reduced || replay.cut} delay={arrival ? SKY_CONNECTION_DELAY : 320} />
                   </Svg>
@@ -354,24 +359,24 @@ export function TrendsSky({
                 // A replay draws the threads once its last star is in; one cut short, at once.
                 <ConstellationLayer key={constellation.symbol.linkKey} constellation={constellation} placed={placed}
                   delay={arrival ? SKY_CONNECTION_DELAY + 320 : undefined}
-                  width={width} order={order} lit={lit && !playing} still={reduced || replay.cut} reduced={reduced}
+                  width={width} height={height} order={order} lit={lit && !playing} still={reduced || replay.cut} reduced={reduced}
                   opacity={!symbolsLens || (drawPair && linked && constellation.stars.length === 2
                     && linked.stars.every(at => constellation.stars.includes(at))) ? 0
                     : selected === null ? 0.7 : constellation.symbol.linkKey === selected ? 1 : DIMMED} />
               ))}
               <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, field] as StyleProp<ViewStyle>}>
-                {railShown ? <TrendsSkyRail nights={sky.nights} width={width} left={INSET_X} right={right}
-                  reached={playing ? replay.nights : undefined} /> : null}
-                {moonsShown ? <TrendsSkyMoonMarks moons={sky.fullMoons} width={width} left={INSET_X} right={right} /> : null}
+                {railShown ? <TrendsSkyRail nights={sky.nights} width={width} height={height}
+                  left={INSET_X} right={right} reached={playing ? replay.nights : undefined} /> : null}
+                {moonsShown ? <TrendsSkyMoonMarks moons={sky.fullMoons} width={width} height={height} left={INSET_X} right={right} /> : null}
                 <StarField placed={placed} shown={playing ? replay.shown : undefined}
-                  width={width} lit={lit && !playing} reduced={reduced} focus={selected}
+                  width={width} height={height} lit={lit && !playing} reduced={reduced} focus={selected}
                   emotion={highlightedEmotion} bright={explore.bright} brightKey={explore.brightKey} />
                 {next && !playing ? <TrendsSkyNext x={next.x} y={next.y} width={width} place={settled?.caption ?? null}
                   onMeasure={measureCaption} reduced={reduced} onScreen={onScreen} caption={t('trends.sky.next.caption')} /> : null}
               </Animated.View>
               {ignition ? <TrendsSkyIgnition key={born} x={ignition.x} y={ignition.y} /> : null}
               {spark ? <TrendsSkyIgnition key={`spark-${replay.step}`} x={spark.x} y={spark.y} spark /> : null}
-              {arrival ? <TrendsSkyArrival x={arrival.x} y={arrival.y} width={width} reduced={reduced}
+              {arrival ? <TrendsSkyArrival x={arrival.x} y={arrival.y} width={width} height={height} reduced={reduced}
                 hidden={playing || stepping || !symbolsLens || chosen !== undefined} /> : null}
               {ring ? (
                 <View pointerEvents="none" testID="trends.sky.ring"
@@ -396,7 +401,7 @@ export function TrendsSky({
           </PressableScale>
         ) : null}
         {sky.page !== undefined && onChangePage ? (
-          <View className="flex-row flex-wrap justify-between">
+          <View className="w-full max-w-[520px] flex-row flex-wrap justify-between self-center">
             {(page + 1) * MAX_SKY_STARS < sky.total ? (
               <PressableScale accessibilityRole="button" onPress={() => changePage(page + 1)}
                 testID="trends.sky.older" className="min-h-[48px] justify-center">
@@ -414,7 +419,7 @@ export function TrendsSky({
       </View>
 
       {linked && onReadTogether ? (
-        <View className="gap-1" testID="trends.sky.pair">
+        <View className="w-full max-w-[520px] gap-1 self-center" testID="trends.sky.pair">
           {!hidePair ? (
             <Text className="font-serif text-[18px] leading-6 text-ivory">
               {linked.reason === 'memory' ? t('trends.sky.pair.memory')
@@ -450,8 +455,8 @@ export function TrendsSky({
         </View>
       ) : null}
 
-      <TrendsSkyLegend sky={sky} railShown={railShown} moonsShown={moonsShown} t={t} formatNumber={formatNumber}
-        periodUnread={periodUnread} onOpenUnanalyzed={onOpenUnanalyzed} onCaptureDream={onCaptureDream} />
+      <TrendsSkyLegend sky={sky} centered={isTabletWindow(window.width, window.height)} railShown={railShown} moonsShown={moonsShown}
+        t={t} formatNumber={formatNumber} periodUnread={periodUnread} onOpenUnanalyzed={onOpenUnanalyzed} onCaptureDream={onCaptureDream} />
 
       {analysisHint}
       <TrendsSkyStory story={told.story} idle={told.idle} link={told.link} t={t} hintAbove={hintAbove} moonLetter={moonLetter} />

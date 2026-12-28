@@ -7,7 +7,7 @@ import type { SkyFullMoon, SkyNight } from '@/apps/dreamer/features/trends/sky';
 import { SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
 
 /** Below the lowest star's tips, inside the sky's bottom inset. */
-export const RAIL_Y = SKY_HEIGHT - 11;
+const RAIL_FOOT = 11;
 /** Closer than this, a night's dot would merge into the next one's. */
 export const RAIL_MIN_GAP = 5;
 /** A night without a dream: present, but quieter than the dust behind it. */
@@ -26,8 +26,8 @@ const HIDDEN = Platform.OS === 'web' ? {} : {
   accessible: false, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const,
 };
 
-const dot = (x: number, r: number) =>
-  `M${(x - r).toFixed(2)} ${RAIL_Y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const dot = (x: number, y: number, r: number) =>
+  `M${(x - r).toFixed(2)} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
 /** Whether the nights can be told apart at this width, `left` to `right` being the stars' span. */
 export const railFits = (nights: readonly SkyNight[], left: number, right: number) =>
@@ -39,9 +39,10 @@ export const railFits = (nights: readonly SkyNight[], left: number, right: numbe
  * Three paths for every night, so a season costs no more than a week. During a replay,
  * only the first `reached` nights show; the others wait dimmed.
  */
-export const TrendsSkyRail = memo(function TrendsSkyRail({ nights, width, left, right, reached }: {
+export const TrendsSkyRail = memo(function TrendsSkyRail({ nights, width, height = SKY_HEIGHT, left, right, reached }: {
   nights: readonly SkyNight[];
   width: number;
+  height?: number;
   /** Where the stars' scale starts and ends across the sky. */
   left: number;
   right: number;
@@ -51,17 +52,18 @@ export const TrendsSkyRail = memo(function TrendsSkyRail({ nights, width, left, 
     const dreamt: string[] = [];
     const empty: string[] = [];
     const ahead: string[] = [];
+    const y = height - RAIL_FOOT;
     nights.forEach((night, i) => {
       const x = left + night.x * (right - left);
-      if (reached !== undefined && i >= reached) ahead.push(dot(x, RAIL_AHEAD.radius));
-      else if (night.dreamt) dreamt.push(dot(x, RAIL_DREAMT.radius));
-      else empty.push(dot(x, RAIL_EMPTY.radius));
+      if (reached !== undefined && i >= reached) ahead.push(dot(x, y, RAIL_AHEAD.radius));
+      else if (night.dreamt) dreamt.push(dot(x, y, RAIL_DREAMT.radius));
+      else empty.push(dot(x, y, RAIL_EMPTY.radius));
     });
     return { dreamt: dreamt.join(''), empty: empty.join(''), ahead: ahead.join('') };
-  }, [left, nights, reached, right]);
+  }, [height, left, nights, reached, right]);
 
   return (
-    <Svg width={width} height={SKY_HEIGHT} style={StyleSheet.absoluteFill} pointerEvents="none" testID="trends.sky.rail" {...HIDDEN}>
+    <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none" testID="trends.sky.rail" {...HIDDEN}>
       {paths.ahead ? <Path d={paths.ahead} fill={RAIL_AHEAD.color} opacity={RAIL_AHEAD.opacity} /> : null}
       {paths.empty ? <Path d={paths.empty} fill={RAIL_EMPTY.color} opacity={RAIL_EMPTY.opacity} /> : null}
       {paths.dreamt ? <Path d={paths.dreamt} fill={RAIL_DREAMT.color} opacity={RAIL_DREAMT.opacity} /> : null}
@@ -77,16 +79,17 @@ export const moonMarksFit = (moons: readonly SkyFullMoon[], left: number, right:
  * A silver ring on the rail at each full moon's night, in the stars' full moon silver: the
  * lunar cycles read along the sky, even past a season, where the nights' dots are not drawn.
  */
-export const TrendsSkyMoonMarks = memo(function TrendsSkyMoonMarks({ moons, width, left, right }: {
+export const TrendsSkyMoonMarks = memo(function TrendsSkyMoonMarks({ moons, width, height = SKY_HEIGHT, left, right }: {
   moons: readonly SkyFullMoon[];
   width: number;
+  height?: number;
   left: number;
   right: number;
 }) {
   return (
-    <Svg width={width} height={SKY_HEIGHT} style={StyleSheet.absoluteFill} pointerEvents="none" testID="trends.sky.moons" {...HIDDEN}>
+    <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none" testID="trends.sky.moons" {...HIDDEN}>
       {moons.map((moon) => (
-        <Circle key={moon.at} cx={left + moon.x * (right - left)} cy={RAIL_Y} r={MOON_MARK_RADIUS}
+        <Circle key={moon.at} cx={left + moon.x * (right - left)} cy={height - RAIL_FOOT} r={MOON_MARK_RADIUS}
           fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
       ))}
     </Svg>

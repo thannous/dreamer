@@ -7,7 +7,7 @@ import { journalAppearance } from '@/apps/dreamer/features/journal/ui/journalApp
 import { JournalPaintingEdge } from '@/apps/dreamer/features/journal/ui/JournalPaintingEdge';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalSeparator } from '@/apps/dreamer/features/journal/ui/JournalSeparator';
-import { JournalTabHeader } from '@/apps/dreamer/features/journal/ui/JournalTabHeader';
+import { getTabPaintingRise, JournalTabHeader } from '@/apps/dreamer/features/journal/ui/JournalTabHeader';
 import { Image } from 'expo-image';
 import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import { PressableScale } from '@/shared/ui/motion';
@@ -15,7 +15,9 @@ import { getDreamerArtwork } from '@/shared/design/dreamerArtwork';
 import { RitualPickerSheet } from '@/apps/dreamer/features/ritual/RitualPickerSheet';
 import { ScreenContainer } from '@/shared/ui/ScreenContainer';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
-import { DESKTOP_BREAKPOINT, getBottomNavigationLayout, getTabletTabLayout } from '@/shared/design/layout';
+import {
+  DESKTOP_BREAKPOINT, EXPANDED_WINDOW_MIN_HEIGHT, getBottomNavigationLayout, getTabletTabLayout, TABLET_BREAKPOINT,
+} from '@/shared/design/layout';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -35,6 +37,41 @@ import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 // https://github.com/google/talkback/blob/master/utils/src/main/java/com/google/android/accessibility/utils/input/WindowEventInterpreter.java
 const TALKBACK_WINDOW_SETTLE_MS = 600;
 
+const CARD_GAP = 24;
+/** A card's copy under its painting: the space above it, its title and one or two lines. */
+const CARD_COPY_HEIGHT = 92;
+/** The ritual's two actions, where its card has no room beside its painting. */
+const RITUAL_ACTIONS_HEIGHT = 120;
+
+/**
+ * The size of a large window's cards, two abreast and three on its side. The paintings
+ * share the height the page has left, within what suits a card's width; longer text
+ * grows its card and the page scrolls.
+ */
+export function getExploreCards({ width, height, entries, columns }: {
+  /** The width the cards share. */
+  width: number;
+  /** The height left to them between the page's title and the navigation. */
+  height: number;
+  /** How many entries, the ritual included. */
+  entries: number;
+  columns: number;
+}) {
+  const cardWidth = Math.floor((width - (columns - 1) * CARD_GAP) / columns);
+  // The ritual comes last and brings its two actions: it takes all that is left of its row.
+  const ritualColumns = columns - (entries - 1) % columns;
+  const rows = Math.ceil(entries / columns);
+  // Alone on its row the ritual has its copy beside its painting, not under it.
+  const copyRows = ritualColumns === columns ? rows - 1 : rows;
+  const share = (height - (rows - 1) * CARD_GAP - copyRows * CARD_COPY_HEIGHT
+    - (ritualColumns === 1 ? RITUAL_ACTIONS_HEIGHT : 0)) / rows;
+  return {
+    cardWidth,
+    paintingHeight: Math.round(Math.max(cardWidth * 0.42, Math.min(cardWidth * 0.64, share))),
+    ritualColumns,
+  };
+}
+
 type ExplorerRowProps = {
   title: string;
   body: string;
@@ -43,44 +80,56 @@ type ExplorerRowProps = {
   motif?: number;
   stacked: boolean;
   size: number;
+  /** On a large window the entry is a card: its painting above its copy, or beside it across several columns. */
+  card?: { width: number; paintingHeight: number; columns: number };
   testID: string;
   onPress?: () => void;
+  /** Actions that belong to the entry, under its copy. */
+  children?: React.ReactNode;
 };
 
-function ExplorerRow({ artwork, motif, collection, title, body, testID, onPress, stacked, size }: ExplorerRowProps) {
+function ExplorerRow({ artwork, motif, collection, title, body, testID, onPress, stacked, size, card, children }: ExplorerRowProps) {
   const { mode, ambience } = useTheme();
   const ink = journalAppearance(mode, ambience);
+  const centered = stacked || Boolean(card);
+  const beside = card !== undefined && card.columns > 1;
+  const cardStyle = card ? { width: card.width * card.columns + CARD_GAP * (card.columns - 1) } : undefined;
+  const painting = card ? { width: card.width, height: card.paintingHeight } : { width: size, height: size };
   const content = (
-    <View className={stacked ? 'items-center gap-2 py-3' : 'flex-row items-center gap-3 py-1'}>
+    <View className={card ? (beside ? 'flex-row gap-6' : 'gap-3')
+      : stacked ? 'items-center gap-2 py-3' : 'flex-row items-center gap-3 py-1'}>
       <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-        className="shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+        className="shrink-0 items-center justify-center"
+        style={card && !ink.light ? { ...painting, borderRadius: 24, overflow: 'hidden' } : painting}>
         <Image testID={testID + '.art'} accessible={false} source={artwork} contentFit="cover"
-          cachePolicy="memory" style={{ width: size, height: size }} />
-        <JournalPaintingEdge paper={ink.paper} wash />
+          contentPosition={card ? { left: '50%', top: '30%' } : 'center'}
+          cachePolicy="memory" style={painting} />
+        <JournalPaintingEdge paper={ink.paper} wash={!card || ink.light} bottom={painting.height * 0.42} />
         {motif ? (
           <Image accessible={false} source={motif} contentFit="contain" cachePolicy="memory"
-            style={{ position: 'absolute', width: size * 0.78, height: size * 0.78 }} />
+            style={{ position: 'absolute', width: painting.height * (card ? 0.66 : 0.78), height: painting.height * (card ? 0.66 : 0.78) }} />
         ) : null}
         {collection ? (
           <View className="absolute">
-            <CollectionFan width={Math.round(size * 0.7)} />
+            <CollectionFan width={Math.round(painting.height * (card ? 0.86 : 0.7))} />
           </View>
         ) : null}
       </View>
-      <View className={stacked ? 'w-full gap-1' : 'min-w-0 flex-1 gap-1'}>
+      <View className={beside ? 'min-w-0 flex-1 justify-center gap-1' : centered ? 'w-full gap-1' : 'min-w-0 flex-1 gap-1'}>
         <Text accessibilityRole={onPress ? undefined : 'header'} className="font-display text-[23px] leading-[29px]"
-          style={{ color: ink.title, textAlign: stacked ? 'center' : 'left' }}>{title}</Text>
+          style={{ color: ink.title, textAlign: centered ? 'center' : 'left' }}>{title}</Text>
         <Text className="font-sans text-[15px] leading-[21px]"
-          style={{ color: ink.secondary, textAlign: stacked ? 'center' : 'left' }}>{body}</Text>
+          style={{ color: ink.secondary, textAlign: centered ? 'center' : 'left' }}>{body}</Text>
+        {card ? children : null}
       </View>
-      {onPress && !stacked ? <IconSymbol name="chevron.right" size={16} color={ink.accent} /> : null}
+      {onPress && !centered ? <IconSymbol name="chevron.right" size={16} color={ink.accent} /> : null}
     </View>
   );
 
   // The ritual has its own pair of actions immediately below its painting.
-  if (!onPress) return <View testID={testID}>{content}</View>;
+  if (!onPress) return <View testID={testID} style={cardStyle}>{content}{card ? null : children}</View>;
   return (
-    <PressableScale onPress={onPress} testID={testID} accessibilityRole="button"
+    <PressableScale onPress={onPress} testID={testID} accessibilityRole="button" style={cardStyle}
       accessibilityLabel={collection ? title + '. ' + body : title}
       accessibilityHint={collection ? undefined : body} haptic="light">
       {content}
@@ -180,7 +229,17 @@ function ExploreScreen() {
   const rowHeight = (readingHeight - 156 - 120 - overhang - (entries - 1) * 17 - textReserve) / entries;
   const minSize = overhang ? 54 : 76;
   const size = stacked ? 100 : Math.max(minSize, Math.min(width < 360 ? 76 : 100, Math.floor(rowHeight) - 8));
-  const row = { size, stacked };
+  // A large native window shows its entries as cards. A phone on its side is as wide but keeps its list.
+  const large = tabletLayout.maxWidth !== undefined && width >= TABLET_BREAKPOINT && height >= EXPANDED_WINDOW_MIN_HEIGHT;
+  const grid = large ? getExploreCards({
+    width: width - 48,
+    height: readingHeight - 192 - getTabPaintingRise(width, height) - overhang,
+    entries,
+    columns: tabletLayout.twoColumns && width > height ? 3 : 2,
+  }) : null;
+  const cardOf = (columns: number) => grid ? { width: grid.cardWidth, paintingHeight: grid.paintingHeight, columns } : undefined;
+  const row = { size, stacked, card: cardOf(1) };
+  const separator = grid ? null : <JournalSeparator testID="explore.section.separator" />;
 
   useFocusEffect(
     useCallback(() => {
@@ -225,45 +284,46 @@ function ExploreScreen() {
       >
         <JournalTabHeader scene="path" titleKey="explore.title" settingsTestID={TID.Button.HeaderExploreSettings}
           brand={!stacked || width >= 420} onLargeWebText={setLargeWebText} />
-        <ScreenContainer maxWidth={Math.min(tabletLayout.maxWidth ?? 680, 680)} desktopPaddingHorizontal={tabletLayout.gutter(20)}>
-          <View className="px-5 pb-3 pt-2">
+        <ScreenContainer maxWidth={grid ? tabletLayout.maxWidth : Math.min(tabletLayout.maxWidth ?? 680, 680)} desktopPaddingHorizontal={tabletLayout.gutter(20)}>
+          <View className={grid ? 'flex-row flex-wrap px-5 pb-3 pt-2' : 'px-5 pb-3 pt-2'} style={grid ? { gap: CARD_GAP } : undefined}>
             <ExplorerRow {...row} collection artwork={getDreamerArtwork('observatory', mode)}
               title={t('badges.title')} body={collectionSummary} testID="btn.explore.collection"
               onPress={() => router.push(COLLECTION_ROUTE)} />
-            <JournalSeparator testID="explore.section.separator" />
+            {separator}
             <ExplorerRow {...row} artwork={getDreamerArtwork('symbols', mode)}
               motif={require('@/assets/images/dreamer/sky/tiles/engraving-wings.webp')}
               title={t('explore.symbols.title')} body={t('explore.symbols.body')}
               testID={TID.Button.ExplorerSymbols} onPress={() => router.push('/symbol-dictionary')} />
-            <JournalSeparator testID="explore.section.separator" />
+            {separator}
             <ExplorerRow {...row} artwork={require('@/assets/images/dreamer/discover/guides-v2.webp')}
               title={t('explore.guides.title')} body={t('explore.guides.body')}
               testID={TID.Button.ExplorerGuides} onPress={() => router.push('/dream-guides')} />
             {sleepSoundsAvailable ? (
               <>
-                <JournalSeparator testID="explore.section.separator" />
+                {separator}
                 <ExplorerRow {...row} artwork={require('@/assets/images/dreamer/discover/sleep-v2.webp')}
                   title={getSleepSoundCopy(currentLang).screenTitle} body={t('explore.sleep_sounds.body')}
                   testID={TID.Button.ExplorerSleepSounds} onPress={() => router.push('/sleep-sounds')} />
               </>
             ) : null}
-            <JournalSeparator testID="explore.section.separator" />
-            <ExplorerRow {...row} artwork={require('@/assets/images/dreamer/discover/ritual-v2.webp')}
-              title={t('explore.ritual.title')} body={t('explore.ritual.body')} testID="explore.ritual" />
-            <View className="gap-2 pt-4">
-              <PressableScale onPress={() => router.push(`/ritual/${ritual.id}`)} accessibilityRole="button"
-                accessibilityLabel={openRitual}
-                testID={TID.Button.ExplorerRitual}
-                className="min-h-[52px] items-center justify-center rounded-[16px] bg-champagne px-4 py-3">
-                <Text className="text-center font-sans-bold text-body leading-[20px] text-on-champagne">
-                  {openRitual}
-                </Text>
-              </PressableScale>
-              <Pressable ref={changeRitualRef} focusable onPress={() => setPickerVisible(true)} accessibilityRole="button"
-                testID="explorer-change-ritual" className="min-h-11 items-center justify-center rounded-[16px] px-4 py-2 active:opacity-[0.78]">
-                <Text style={{ color: ink.accent }} className="text-center font-sans-medium text-body leading-[22px]">{t('explore.ritual.change')}</Text>
-              </Pressable>
-            </View>
+            {separator}
+            <ExplorerRow {...row} card={cardOf(grid?.ritualColumns ?? 1)} artwork={require('@/assets/images/dreamer/discover/ritual-v2.webp')}
+              title={t('explore.ritual.title')} body={t('explore.ritual.body')} testID="explore.ritual">
+              <View className={grid ? 'w-full max-w-[420px] gap-2 self-center pt-4' : 'gap-2 pt-4'}>
+                <PressableScale onPress={() => router.push(`/ritual/${ritual.id}`)} accessibilityRole="button"
+                  accessibilityLabel={openRitual}
+                  testID={TID.Button.ExplorerRitual}
+                  className="min-h-[52px] items-center justify-center rounded-[16px] bg-champagne px-4 py-3">
+                  <Text className="text-center font-sans-bold text-body leading-[20px] text-on-champagne">
+                    {openRitual}
+                  </Text>
+                </PressableScale>
+                <Pressable ref={changeRitualRef} focusable onPress={() => setPickerVisible(true)} accessibilityRole="button"
+                  testID="explorer-change-ritual" className="min-h-11 items-center justify-center rounded-[16px] px-4 py-2 active:opacity-[0.78]">
+                  <Text style={{ color: ink.accent }} className="text-center font-sans-medium text-body leading-[22px]">{t('explore.ritual.change')}</Text>
+                </Pressable>
+              </View>
+            </ExplorerRow>
           </View>
         </ScreenContainer>
       </HeaderScrollView>
