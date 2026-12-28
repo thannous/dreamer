@@ -7,6 +7,9 @@ import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('@/shared/auth/ui/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/shared/ui/StandardBottomSheet').StandardBottomSheet }));
 
+let mockLucid = false;
+jest.mock('@/shared/platform/appVariant', () => ({ get isLucidTrainer() { return mockLucid; } }));
+
 jest.mock('react-native', () => {
   const React = require('react');
   return {
@@ -662,7 +665,13 @@ describe('EmailAuthCard', () => {
       mockWindow = { width: 800, height: 1280 };
       render(<EmailAuthCard returnTo="/settings" presentation="embedded" initialAccountSheetOpen />);
       expect(screen.getByTestId('account-sheet-scroll').getAttribute('data-max-height')).toBeNull();
+      // The Lucid sheet has no bound of its own: without the cap its form could not scroll.
+      cleanup();
+      mockLucid = true;
+      render(<EmailAuthCard returnTo="/settings" presentation="embedded" initialAccountSheetOpen />);
+      expect(screen.getByTestId('account-sheet-scroll').getAttribute('data-max-height')).toBe('520');
     } finally {
+      mockLucid = false;
       Platform.OS = 'web';
       mockWindow = { width: 402, height: 874 };
     }

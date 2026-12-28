@@ -1315,8 +1315,9 @@ export const EmailAuthCard: React.FC<Props> = ({
           keyboardShouldPersistTaps="handled"
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
-          // On a tablet the form takes what the full-height sheet leaves above its footer.
-          style={[styles.accountSheetScroll, !isTabletWindow(width, height) && styles.accountSheetScrollCapped]}
+          // On a tablet the form takes what the full-height sheet leaves above its footer. The Lucid
+          // sheet has no bound of its own: there the cap is what lets the form scroll.
+          style={[styles.accountSheetScroll, (isLucidTrainer || !isTabletWindow(width, height)) && styles.accountSheetScrollCapped]}
         >
           {expandedCardContent}
         </ScrollView>
