@@ -1,5 +1,5 @@
 import { openNativeLink } from '../native-links';
-import { tapWhenStill } from '../native-settle';
+import { controlCenter, tapWhenStill, waitUntilStill } from '../native-settle';
 import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
@@ -36,7 +36,10 @@ test('Meditation release persists saving and removing a favourite across restart
   await openNativeLink({ device, screen, platform }, 'noctaliameditation:///favorites');
   const saved = screen.getByTestId('favorites.session.sleep-descent', { visible: true });
   await expect(saved).toHaveCount(1);
-  await saved.tap();
+  // The iOS probe takes the card's own title, over its centre, for an obstruction. Tap that
+  // point: the saved session that opens is the proof.
+  if (platform === 'ios') await screen.tapAt(controlCenter(await waitUntilStill(saved)));
+  else await saved.tap();
   await expect(screen.getByRole('button', /^(Saved|Enregistrée)$/, { visible: true })).toBeVisible();
   await favorite.tap();
   await expect(screen.getByRole('button', /^(Save|Enregistrer)$/, { visible: true })).toBeVisible();
@@ -77,7 +80,7 @@ test('Meditation release keeps playback across background and records one sessio
   expect(after - before).toBeGreaterThanOrEqual(elapsedSeconds - 2);
   // The full five-minute audio, including its background interval, must count once.
   await expect(screen.getByTestId('screen.sessionComplete', { visible: true })).toBeVisible({ timeout: 330_000 });
-  await screen.getByTestId('btn.complete.home', { visible: true }).tap();
+  await tapWhenStill(screen.getByTestId('btn.complete.home', { visible: true }));
   for (let restart = 0; restart <= 2; restart++) {
     if (restart > 0) await app.restart();
     await screen.getByTestId('tab.profile', { visible: true }).tap();
