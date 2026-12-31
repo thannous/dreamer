@@ -17,6 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { useAuth } from '@/shared/auth/AuthContext';
 import { getAccessToken } from '@/shared/auth/auth';
+import { fnv1a32Hex } from '@/apps/dreamer/features/analysis/freshness';
 import { getDreamIdentityKey, matchesDreamTarget, resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError, GuestDreamConflictError } from './storage/storageRead';
 import { IncompleteJournalAckError } from './remote/errors';
@@ -31,6 +32,7 @@ import {
   getMutationDreamTarget,
   getMutationRemoteId,
   isConflictError,
+  isNotFoundError,
   type DreamListUpdater,
   normalizeDreamList,
   resolveDreamListUpdater,
@@ -230,14 +232,25 @@ const retainFailedMigration = (dream: DreamAnalysis, error: unknown): DreamAnaly
   return dream;
 };
 
-const migrateDream = async (dream: DreamAnalysis, userId: string): Promise<DreamAnalysis | null> => {
+const digestWriting = (dream: DreamAnalysis): string =>
+  fnv1a32Hex(JSON.stringify([dream.title, dream.transcript, dream.personalNotes ?? null, dream.chatHistory ?? null]));
+
+/** `isAsSent`: nothing was written in this copy since it was first sent. */
+const migrateDream = async (dream: DreamAnalysis, userId: string, isAsSent: boolean): Promise<DreamAnalysis | null> => {
   const recovery = dream.migrationRecovery;
   if (recovery?.operation === 'delete') {
     if (recovery.userId !== userId) throw new Error('Dream migration belongs to another account');
     await deleteDreamFromSupabase(recovery.remoteId, recovery.revisionId, recovery);
     return null;
   }
-  return createDreamInSupabase(dream, userId);
+  try {
+    return await createDreamInSupabase(dream, userId);
+  } catch (error) {
+    // Its first creation arrived, only the answer was lost, and the dream was
+    // deleted since: nothing is left to move, unless this copy holds newer writing.
+    if (!recovery && isAsSent && isNotFoundError(error)) return null;
+    throw error;
+  }
 };
 
 const EMPTY_DREAMS_REF: React.RefObject<DreamAnalysis[]> = { current: [] };
@@ -743,8 +756,10 @@ export function useDreamPersistence({
         await setGuestDreamMigrationOwner(null);
         return { value: undefined, release: true };
       }
+      const sent = durableOwner
+        ? durableOwner.sent : Object.fromEntries(claimedDreams.map(dream => [dream.id, digestWriting(dream)]));
       if (!durableOwner) {
-        await setGuestDreamMigrationOwner({ userId, dreamIds: [...claimedIds] });
+        await setGuestDreamMigrationOwner({ userId, dreamIds: [...claimedIds], sent });
         if (!operation.isCurrent()) return { value: undefined, release: false };
       }
 
@@ -788,7 +803,7 @@ export function useDreamPersistence({
           dream.clientRequestId ?? (typeof dream.id === 'number' ? `dream-${dream.id}` : undefined);
         const dreamToSync = clientRequestId ? { ...dream, clientRequestId } : dream;
         try {
-          const synced = await migrateDream(dreamToSync, userId);
+          const synced = await migrateDream(dreamToSync, userId, sent?.[dream.id] === digestWriting(dream));
           if (synced === null) {
             await persistRemoteDreams(prev => removeDream(prev, dream));
           } else if (dream.captureOriginalTranscript || dream.migrationRecovery) {
@@ -952,7 +967,9 @@ export function useDreamPersistence({
 
           // createDreamInSupabase does upsert on (user_id, client_request_id)
           // If dream exists on server, fetches just remoteId without creating duplicate
-          const synced = await migrateDream(dreamToSync, userId);
+          // Without a digest, as for the account's own queue and cache, a copy may hold newer writing: it stays.
+          const isAsSent = durableOwner?.sent?.[dream.id] === digestWriting(dream);
+          const synced = await migrateDream(dreamToSync, userId, isAsSent);
 
           // IMPORTANT: synced.id may differ from dream.id (reconstructed from server's created_at)
           // upsertDream matches by id OR remoteId, so will correctly update the dream

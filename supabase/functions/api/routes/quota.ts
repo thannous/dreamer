@@ -21,6 +21,19 @@ export type QuotaStatusDependencies = {
   ) => AdminClient;
 };
 
+/**
+ * Remembers whose pictures a guest folder holds, so deleting a dream or the account
+ * also deletes the originals. Never fails the adoption: the pictures are there.
+ */
+const recordAdoption = async (admin: AdminClient, userId: string, fingerprint: string) => {
+  try {
+    const { error } = await admin.rpc('record_guest_image_adoption', { p_user_id: userId, p_fingerprint: fingerprint });
+    if (error) console.warn('[api] guest image adoption not recorded', { code: error.code ?? null });
+  } catch {
+    console.warn('[api] guest image adoption not recorded');
+  }
+};
+
 const toCount = (value: unknown): number => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
   return Math.max(0, Math.floor(value));
@@ -330,6 +343,7 @@ async function handleGuestAccountTransition(
       // The device proof grants access only to its own guest folder.
       if (!adminClient.storage) throw new Error('Storage unavailable');
       await adoptGuestImages(adminClient.storage, ctx.storageBucket, fingerprint, user.id, true);
+      await recordAdoption(adminClient, user.id, fingerprint);
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
@@ -364,6 +378,7 @@ async function handleGuestAccountTransition(
     try {
       if (adminClient.storage) {
         adoptedImages = await adoptGuestImages(adminClient.storage, ctx.storageBucket, fingerprint, user.id);
+        await recordAdoption(adminClient, user.id, fingerprint);
       }
     } catch {
       console.warn('[api] /auth/mark-upgrade: guest pictures could not be copied');

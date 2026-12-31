@@ -7,6 +7,7 @@ import {
   readAppleAuthConfig,
   revokeAppleTokens,
 } from '../lib/appleTokenRevoke.ts';
+import { guestImageFolder } from '../lib/guestImageAdoption.ts';
 import { jsonResponse } from '../lib/http.ts';
 import type { ApiContext } from '../types.ts';
 
@@ -15,7 +16,7 @@ const STORAGE_LIST_MAX_PAGES = 100;
 // Storage policies accept any path under `<userId>/`, so nested folders are walked.
 const STORAGE_MAX_FOLDER_DEPTH = 8;
 
-type StorageEntry = { id: string | null; name: string };
+type StorageEntry = { id: string | null; name: string; created_at?: string | null };
 
 type AdminClientFactory = (url: string, serviceRoleKey: string) => any;
 type AppleRevokeFn = typeof revokeAppleTokens;
@@ -99,6 +100,48 @@ async function deleteStorageObjectsUnder(
   return false;
 }
 
+/** The function can be deployed before the migration, or put back after it: no table, nothing recorded. */
+const isMissingTable = (error: { code?: string }) => error.code === '42P01' || error.code === 'PGRST205';
+
+/**
+ * Removes the originals of the pictures this account made as a guest, which stay
+ * under `guest_<fingerprint>/` once copied into its own folder. Pictures made on
+ * the device since the last copy belong to whoever uses it now, and stay.
+ */
+async function deleteAdoptedGuestObjects(adminClient: any, bucket: string, userId: string): Promise<boolean> {
+  const { data, error } = await adminClient
+    .from('guest_image_adoptions')
+    .select('fingerprint_hash, adopted_at')
+    .eq('user_id', userId);
+  if (error) {
+    if (isMissingTable(error)) return true;
+    console.warn('[api] /account: guest image adoptions unavailable', { code: error.code ?? 'unknown' });
+    return false;
+  }
+  for (const { fingerprint_hash, adopted_at } of (data ?? []) as { fingerprint_hash: string; adopted_at: string }[]) {
+    const folder = guestImageFolder(fingerprint_hash);
+    const until = Date.parse(adopted_at);
+    let offset = 0;
+    for (let page = 0; ; page += 1) {
+      if (page === STORAGE_LIST_MAX_PAGES) return false;
+      const listed = await adminClient.storage.from(bucket).list(folder, { limit: STORAGE_LIST_PAGE_SIZE, offset });
+      if (listed.error) return false;
+      const entries = (listed.data ?? []) as StorageEntry[];
+      const paths = entries
+        .filter((entry) => entry.id && entry.name && entry.created_at && Date.parse(entry.created_at) <= until)
+        .map((entry) => `${folder}/${entry.name}`);
+      if (paths.length > 0) {
+        const { error: removeError } = await adminClient.storage.from(bucket).remove(paths);
+        if (removeError) return false;
+      }
+      if (entries.length < STORAGE_LIST_PAGE_SIZE) break;
+      // What was removed leaves the listing; what stays is skipped.
+      offset += entries.length - paths.length;
+    }
+  }
+  return true;
+}
+
 type AuthIdentity = { provider?: string; id?: string; provider_id?: string; identity_data?: { sub?: unknown } | null };
 
 function userHasAppleIdentity(user: { identities?: AuthIdentity[] | null } | null): boolean {
@@ -174,7 +217,9 @@ export async function handleDeleteAccount(
   }
 
   // 2. Generated dream images in Storage (not covered by any FK cascade).
-  const storageCleared = await deleteUserStorageObjects(adminClient, storageBucket, userId);
+  //    The originals of pictures made as a guest count among them.
+  const storageCleared = await deleteAdoptedGuestObjects(adminClient, storageBucket, userId)
+    && await deleteUserStorageObjects(adminClient, storageBucket, userId);
   if (!storageCleared) {
     return jsonResponse({ error: 'Deletion failed' }, 500);
   }

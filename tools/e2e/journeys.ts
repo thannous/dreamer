@@ -1,5 +1,6 @@
 import type { App, Screen } from 'e2e';
 import { expect } from 'e2e';
+import { tapWhenStill } from './native-settle';
 
 export async function meditationJourney(app: App, screen: Screen, nativeIosStack = false, restart = true) {
   // UIKit keeps the outgoing onboarding scene in its accessibility snapshot.
@@ -8,16 +9,18 @@ export async function meditationJourney(app: App, screen: Screen, nativeIosStack
     const locator = screen.getByTestId('btn.onboarding.continue', { visible: true });
     return nativeIosStack ? locator.last() : locator;
   };
+  // While the next scene slides in on iOS, the engine finds its button covered by that scene.
+  const advance = () => nativeIosStack ? tapWhenStill(next()) : next().tap();
   await screen.getByTestId('btn.welcome.start', { visible: true }).tap();
   await expect(screen.getByTestId('screen.onboarding.breathIntro', { visible: true })).toBeVisible();
   await expect(next()).toHaveText(/^(Skip|Passer)$/);
-  await next().tap();
+  await advance();
   if (nativeIosStack) await expect(screen.getByTestId('screen.onboarding.goals', { visible: true })).toBeVisible();
   await expect(next()).toBeDisabled();
   await screen.getByTestId('option.onboarding.goal.sleep', { visible: true }).tap();
-  await next().tap();
+  await advance();
   await expect(screen.getByTestId('screen.onboarding.intention', { visible: true })).toBeVisible();
-  await next().tap();
+  await advance();
   await expect(screen.getByTestId('screen.home', { visible: true })).toBeVisible();
   if (restart) await app.restart();
   await expect(screen.getByTestId('screen.home', { visible: true })).toBeVisible();

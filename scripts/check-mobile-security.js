@@ -368,17 +368,17 @@ function auditCode(checks) {
     'Run a backend policy review for anon, authenticated, service-role, and webhook paths.'
   );
 
-  const webhookSource = exists('supabase/functions/revenuecat-webhook/index.ts')
-    ? readFile('supabase/functions/revenuecat-webhook/index.ts')
+  const webhookSource = exists('supabase/functions/revenuecat-webhook/handler.ts')
+    ? readFile('supabase/functions/revenuecat-webhook/handler.ts')
     : '';
   add(
     checks,
-    webhookSource.includes('verifyWebhookAuthorization') && webhookSource.includes('SUPABASE_SERVICE_ROLE_KEY')
+    webhookSource.includes('verifyRevenueCatWebhookAuthorization(') && webhookSource.includes('SUPABASE_SERVICE_ROLE_KEY')
       ? 'pass'
       : 'warn',
     'backend',
     'RevenueCat webhook has explicit authorization',
-    'Checked supabase/functions/revenuecat-webhook/index.ts.',
+    'Checked supabase/functions/revenuecat-webhook/handler.ts.',
     'Keep webhook secrets server-side and require authorization for every non-OPTIONS webhook request.'
   );
 

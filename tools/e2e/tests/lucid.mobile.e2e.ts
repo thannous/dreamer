@@ -118,7 +118,10 @@ test('Lucid release keeps night signals locked until audio safety and the phone 
   const speakerOnly = /^(Encore nécessaire\s*: haut-parleur du téléphone|Still required: phone speaker)$/;
   const expectLocked = async (missing: RegExp) => {
     await expect(start).toBeDisabled();
-    await expect(screen.getByText(missing, { visible: true }).first()).toBeVisible();
+    // Scrolling to the button can stop with its top edge on screen and its reason still below.
+    const reason = screen.getByText(missing, { visible: true }).first();
+    await scrollClearOfTabs({ screen }, reason, 'lucid-night');
+    await expect(reason).toBeVisible();
     await expect(screen.getByTestId('lucid-night-stop')).toHaveCount(0);
   };
   await openSignals();
@@ -132,7 +135,7 @@ test('Lucid release keeps night signals locked until audio safety and the phone 
   // One of the two confirmations is not enough.
   for (const id of ['lucid-night-audio-safety', 'lucid-night-speaker']) {
     const confirmation = screen.getByTestId(id, { visible: true });
-    await scrollClearOfTabs({ screen, platform }, confirmation, 'lucid-night');
+    await scrollClearOfTabs({ screen }, confirmation, 'lucid-night');
     await expect(confirmation).not.toBeChecked();
     await tapWhenStill(confirmation);
     await expect(confirmation).toBeChecked();

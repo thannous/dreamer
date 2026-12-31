@@ -168,7 +168,14 @@ async function applySnapshotForUser(
   });
 }
 
-export async function handleSubscriptionRefresh(ctx: ApiContext): Promise<Response> {
+export type SubscriptionRefreshDependencies = {
+  createAdminClient?: (url: string, key: string) => ReturnType<typeof createAdminClient>;
+};
+
+export async function handleSubscriptionRefresh(
+  ctx: ApiContext,
+  deps: SubscriptionRefreshDependencies = {},
+): Promise<Response> {
   const { req, user, supabaseUrl, supabaseServiceRoleKey } = ctx;
 
   if (!user) {
@@ -193,7 +200,7 @@ export async function handleSubscriptionRefresh(ctx: ApiContext): Promise<Respon
     return jsonResponse({ error: 'RevenueCat not configured' }, 500);
   }
 
-  const adminClient = createAdminClient(supabaseUrl, supabaseServiceRoleKey);
+  const adminClient = (deps.createAdminClient ?? createAdminClient)(supabaseUrl, supabaseServiceRoleKey);
 
   let entitlementLookup: Record<string, string> | undefined;
   try {

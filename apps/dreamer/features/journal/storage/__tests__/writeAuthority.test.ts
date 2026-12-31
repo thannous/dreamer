@@ -94,10 +94,11 @@ describe('Journal primary storage write authority', () => {
     expect(values.size).toBe(0);
     expect(legacy.setItem).not.toHaveBeenCalled();
     writeFails = false;
-    await storage.setGuestDreamMigrationOwner({ userId: 'account-a', dreamIds: [1] });
+    const owner = { userId: 'account-a', dreamIds: [1], sent: { 1: 'digest' } };
+    await storage.setGuestDreamMigrationOwner(owner);
     jest.resetModules();
     const restarted: typeof import('../real') = require('../real');
-    expect(await restarted.getGuestDreamMigrationOwner()).toEqual({ userId: 'account-a', dreamIds: [1] });
+    expect(await restarted.getGuestDreamMigrationOwner()).toEqual(owner);
     await restarted.setGuestDreamMigrationOwner(null);
     expect(await restarted.getGuestDreamMigrationOwner()).toBeNull();
   });

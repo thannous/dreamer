@@ -18,6 +18,7 @@ import {
 } from './routes/guestQa.ts';
 import { handleAuthMarkUpgrade, handleQuotaStatus, handleSilentAccountImageAdoption } from './routes/quota.ts';
 import { handleSubscriptionRefresh, handleSubscriptionReconcile, handleSubscriptionSync } from './routes/subscription.ts';
+import { handleEraseDeletedImages } from './routes/maintenance.ts';
 import { handleTranscribe } from './routes/transcribe.ts';
 import { handleProductAnalytics } from './routes/analytics.ts';
 import { handleAnalyticsGuestSession } from './routes/analyticsSession.ts';
@@ -39,6 +40,7 @@ export const apiRoutes = new Map<string, RouteHandler>([
   ['POST /subscription/refresh', handleSubscriptionRefresh],
   ['POST /subscription/sync', handleSubscriptionSync],
   ['POST /subscription/reconcile', handleSubscriptionReconcile],
+  ['POST /maintenance/erase-deleted-images', handleEraseDeletedImages],
   ['POST /quota/status', handleQuotaStatus],
   ['POST /auth/mark-upgrade', handleAuthMarkUpgrade],
   ['POST /auth/adopt-guest-images', handleSilentAccountImageAdoption],

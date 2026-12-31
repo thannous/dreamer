@@ -27,6 +27,8 @@ Deno.test('/account deletion is unavailable without a service role key', async (
 });
 
 type FakeAdminResults = {
+  adoptions?: { fingerprint_hash: string; adopted_at: string }[];
+  adoptionsError?: { code: string } | null;
   listError?: { message: string } | null;
   removeError?: { message: string } | null;
   quotaError?: { code: string } | null;
@@ -59,6 +61,12 @@ function fakeAdminClient(results: FakeAdminResults = {}) {
         }),
       },
       from: (table: string) => ({
+        select: () => ({
+          eq: (column: string, value: string) => {
+            calls.push(`db.select:${table}.${column}=${value}`);
+            return Promise.resolve({ data: results.adoptionsError ? null : results.adoptions ?? [], error: results.adoptionsError ?? null });
+          },
+        }),
         delete: () => ({
           eq: (column: string, value: string) => {
             calls.push(`db.delete:${table}.${column}=${value}`);
@@ -106,6 +114,7 @@ Deno.test('/account deletion removes storage, prepared paintings included, quota
   assertEquals(calls, [
     'factory',
     `auth.getUserById:${USER_ID}`,
+    `db.select:guest_image_adoptions.user_id=${USER_ID}`,
     `storage.list:dream-images:${USER_ID}/`,
     `storage.remove:${USER_ID}/dream.png`,
     `storage.list:dream-images:${USER_ID}/`,
@@ -335,6 +344,43 @@ Deno.test('/account deletion removes objects nested in folders under the user pr
   assertEquals([...tree.objects], [otherUserObject]);
   assertEquals(tree.listed.includes(`${USER_ID}/nested/deeper/`), true);
   assertEquals(calls.includes(`auth.deleteUser:${USER_ID}`), true);
+});
+
+// 130 pictures made before the last copy, then one made on the device since.
+Deno.test('/account deletion removes the guest originals copied into the account, and no later one', async () => {
+  const fingerprint = 'f'.repeat(64);
+  const guest = `guest_${fingerprint}`;
+  const made = new Map<string, string>(Array.from({ length: 130 }, (_, index) =>
+    [`${guest}/${String(index).padStart(3, '0')}.png`, '2026-12-01T00:00:00Z'] as [string, string]));
+  made.set(`${guest}/050-later.png`, '2026-12-20T00:00:00Z');
+  const other = `guest_${'e'.repeat(64)}/kept.png`;
+  made.set(other, '2026-12-01T00:00:00Z');
+  const storage = {
+    from: (_bucket: string) => ({
+      list: async (prefix: string, options: { limit: number; offset?: number }) => {
+        const folder = prefix.replace(/\/$/, '');
+        const names = [...made.keys()].filter((path) => path.startsWith(`${folder}/`)).sort();
+        const data = names.slice(options.offset ?? 0, (options.offset ?? 0) + options.limit)
+          .map((path) => ({ id: path, name: path.slice(folder.length + 1), created_at: made.get(path) }));
+        return { data, error: null };
+      },
+      remove: async (paths: string[]) => { paths.forEach((path) => made.delete(path)); return { error: null }; },
+    }),
+  };
+  const { factory, calls } = fakeAdminClient({ adoptions: [{ fingerprint_hash: fingerprint, adopted_at: '2026-12-10T00:00:00Z' }] });
+  const res = await handleDeleteAccount(context() as never, (url, key) => ({ ...factory(url, key), storage }));
+  assertEquals(res.status, 200);
+  assertEquals([...made.keys()].sort(), [other, `${guest}/050-later.png`].sort());
+  assertEquals(calls.includes(`auth.deleteUser:${USER_ID}`), true);
+});
+
+Deno.test('/account deletion goes on without the adoption table, and stops when it cannot be read', async () => {
+  for (const [code, status] of [['42P01', 200], ['PGRST205', 200], ['57014', 500]] as const) {
+    const { factory, calls } = fakeAdminClient({ adoptionsError: { code } });
+    const res = await handleDeleteAccount(context() as never, factory);
+    assertEquals(res.status, status);
+    assertEquals(calls.includes(`auth.deleteUser:${USER_ID}`), status === 200);
+  }
 });
 
 Deno.test('/account deletion keeps the auth user when nesting exceeds the folder depth cap', async () => {
