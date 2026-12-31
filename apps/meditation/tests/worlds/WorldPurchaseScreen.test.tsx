@@ -4,13 +4,17 @@ import React from 'react';
 import * as ReactNative from 'react-native';
 
 import WorldPurchaseScreen from '@/app/world/[id]';
-import { worldPurchaseBackingFill } from '@/components/worlds/WorldScene';
 import { translate } from '@/lib/i18n';
 import { en as mockEn } from '@/lib/i18n/en';
 import { SHIPPED_LANGUAGES } from '@/lib/types';
 import { TID } from '@/lib/testIDs';
 
 // These cases cover the one-time world purchase flow, which v1 keeps off.
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('@/constants/worldSales', () => ({ WORLD_SALES_ENABLED: true }));
 
 const mockBack = jest.fn();
@@ -235,17 +239,9 @@ describe('world purchase handoff', () => {
     expect(screen.getByTestId(TID.Button.WorldPurchaseBuy)).toHaveTextContent(/Get · 0,99/);
     expect(screen.getByTestId('btn.worldPurchase.sound')).toHaveTextContent(mockEn['world.purchase.preview.listen']);
     expect(mockUseWorldSoundscape).toHaveBeenCalledWith('tide', false);
-    const backingIds = [
-      'world.purchase.chrome-backing',
-      'world.purchase.intro-backing',
-      'world.purchase.offer-backing',
-      'world.purchase.actions-backing',
-    ];
-    for (const id of backingIds) {
-      expect(screen.getByTestId(id).props.style).toMatchObject({
-        backgroundColor: worldPurchaseBackingFill('dark'),
-      });
-    }
+    // Purchase copy never sits on the painting: it reads on the page's solid paper.
+    expect(screen.getByTestId('world.purchase.offer-backing')).toHaveTextContent(copy.notPlusDetail);
+    expect(screen.getByTestId('world.purchase.actions-backing')).toBeTruthy();
   });
 
   it('starts the optional sound preview only after an explicit tap', () => {

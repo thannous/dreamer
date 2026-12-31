@@ -9,6 +9,11 @@ import { TID } from '@/lib/testIDs';
 import { requestPermission, syncReminders } from '@/services/notificationService';
 import { StorageKey } from '@/services/storageService';
 
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('expo-router', () => ({
   useIsFocused: () => true,
   useRouter: () => ({ back: jest.fn(), canGoBack: () => true }),

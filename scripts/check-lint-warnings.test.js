@@ -109,13 +109,13 @@ describe('--changed', () => {
     git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@noctalia.invalid', 'commit', '-qam', 'warning');
     git('update-ref', 'refs/remotes/origin/master', 'HEAD');
     fs.writeFileSync(path.join(root, 'app', 'example.js'), '// A comment.\nconst known = 1;\n');
-    const changed = (kind) => spawnSync(process.execPath, [script, '--changed'], { cwd: root, encoding: 'utf8', env: { ...process.env, VERIFY_LOCAL_KIND: kind } });
+    const changed = (kind) => spawnSync(process.execPath, [script, '--changed'], { cwd: root, encoding: 'utf8', env: { ...process.env, CI_CHECKS_KIND: kind } });
     const pr = changed('pr');
     expect(pr.stdout).toContain('ESLint on 1 files changed since');
     expect(pr.status).toBe(0);
-    const release = changed('release');
-    expect(release.stdout).toContain('ESLint on every file: a release lints every file.');
-    expect(release.status).toBe(1);
+    const full = changed('full');
+    expect(full.stdout).toContain('ESLint on every file: a full run lints every file.');
+    expect(full.status).toBe(1);
     expect(run('--prune', '--changed').status).toBe(1);
   });
 
@@ -128,9 +128,26 @@ describe('--changed', () => {
     git('update-ref', 'refs/remotes/origin/master', 'HEAD');
     fs.rmSync(path.join(root, 'app', 'example.js'));
     git('commit', '-qam', 'delete');
-    const pr = spawnSync(process.execPath, [script, '--changed'], { cwd: root, encoding: 'utf8', env: { ...process.env, VERIFY_LOCAL_KIND: 'pr' } });
+    const pr = spawnSync(process.execPath, [script, '--changed'], { cwd: root, encoding: 'utf8', env: { ...process.env, CI_CHECKS_KIND: 'pr' } });
     expect(pr.stdout).toContain('ESLint on 0 files changed since');
     expect(pr.stderr).toContain('Resolved ESLint warnings must leave the baseline');
     expect(pr.status).toBe(1);
+  });
+});
+
+describe('--stdin', () => {
+  it('lints the files named, without those importing them, and skips a deleted one', async () => {
+    await fixture('export const value = 1;\n');
+    fs.writeFileSync(path.join(root, 'app', 'importer.js'), "import { value } from './example';\nmissing(value);\n");
+    const lint = (input) => spawnSync(process.execPath, [script, '--stdin'], { cwd: root, encoding: 'utf8', input });
+
+    const named = lint('app/example.js\r\nREADME.md\napp/gone.js\n');
+    expect(named.stderr).toBe('');
+    expect(named.status).toBe(0);
+    expect(named.stdout).toContain('ESLint on the 1 files named.');
+
+    const broken = lint('app/importer.js');
+    expect(broken.status).toBe(1);
+    expect(broken.stdout).toContain('no-undef');
   });
 });

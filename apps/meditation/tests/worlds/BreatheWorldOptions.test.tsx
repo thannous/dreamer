@@ -1,16 +1,20 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, waitFor } from '@testing-library/react-native-legacy';
 import React from 'react';
-import { StyleSheet } from 'react-native';
 
 import BreatheTab from '@/app/(drawer)/(tabs)/breathe';
 import type { BreathingPatternId } from '@/content/breathing';
-import { ArtworkGlass } from '@/constants/theme';
 import { WORLD_BY_ID, type WorldId } from '@/constants/worlds';
 import { WorldProvider } from '@/context/WorldContext';
+import { TID } from '@/lib/testIDs';
 import { StorageKey } from '@/services/storageService';
 
 const mockPush = jest.fn();
+
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -54,7 +58,7 @@ describe('world-aware breathing options', () => {
     ['dawn', 'coherent', 'Coherent breathing'],
     ['forest', 'box', 'Box breathing'],
   ] as const)(
-    'puts the %s signature first over one glass surface per option',
+    'puts the %s signature first, one drawn rhythm per option, under its own painting',
     async (worldId: WorldId, signaturePatternId: BreathingPatternId, patternName: string) => {
       await AsyncStorage.setItem(StorageKey.world, JSON.stringify(worldId));
 
@@ -67,19 +71,15 @@ describe('world-aware breathing options', () => {
       );
 
       const options = screen.getAllByRole('button');
-      const signatureGlass = screen.getByTestId(`breathe.option-glass.${signaturePatternId}`);
-      const glassStyle = StyleSheet.flatten(signatureGlass.props.style);
+      expect(options[0].props.testID).toBe(
+        signaturePatternId === 'calm' ? TID.Option.BreatheCalm : `option.breathe.${signaturePatternId}`
+      );
       expect(options).toHaveLength(4);
       expect(screen.getAllByTestId(/^breathe\.trace\./, { includeHiddenElements: true })).toHaveLength(4);
       expect(screen.getByRole('button', { name: /Breathe in 4 s, Breathe out 6 s/ })).toBeTruthy();
       expect(screen.getByRole('button', { name: /Breathe in 4 s, Hold 7 s, Breathe out 8 s/ })).toBeTruthy();
-      expect(screen.getAllByTestId(/^breathe\.option-glass\.[^.]+$/)).toHaveLength(4);
-      expect(glassStyle.backgroundColor).toBe(ArtworkGlass[WORLD_BY_ID[worldId].appearance].fill);
-      expect(glassStyle.borderColor).toBe(ArtworkGlass[WORLD_BY_ID[worldId].appearance].border);
-      expect(
-        view.root.findByProps({ testID: `world-scene-motion.${WORLD_BY_ID[worldId].motion}` })
-      ).toBeTruthy();
-      expect(screen.queryAllByTestId(/^breathe\.option-artwork\./)).toHaveLength(0);
+      expect(view.root.findAllByProps({ testID: 'page.painting.image' })[0].props.source)
+        .toBe(WORLD_BY_ID[worldId].artwork.trainer);
     }
   );
 });

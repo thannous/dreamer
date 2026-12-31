@@ -166,7 +166,7 @@ test('a model that cannot answer throws, and the run falls back as its list did 
     clock += FAILURE_TTL_MS - 1;
     await assert.rejects(decisionVerdict(tests, context(root, base), { load, now }), /401 invalid key \(echec repris\)/);
     assert.equal(calls.length, 1);
-    // A later verify:pr asks again.
+    // A later run asks again.
     clock += 1;
     await assert.rejects(decisionVerdict(tests, context(root, base), { load, now }), /^Error: 401 invalid key$/);
     assert.equal(calls.length, 2);

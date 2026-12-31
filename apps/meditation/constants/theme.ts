@@ -41,16 +41,16 @@ export interface ThemeColors {
 }
 
 export const NightTheme: ThemeColors = {
-  background: '#03040D',
+  background: '#0A0E20',
   backgroundCard: 'rgba(20, 19, 26, 0.84)',
   backgroundSecondary: 'rgba(234, 212, 180, 0.06)',
   backgroundRaised: 'rgba(20, 19, 26, 0.9)',
   glassTint: '#14131A',
   textPrimary: '#FFF9EF',
-  textSecondary: '#B7AEC9',
+  textSecondary: '#E2DFEA',
   textTertiary: '#B7AEC9',
   accent: '#EAD4B4',
-  accentText: '#EAD4B4',
+  accentText: '#F4D8B2',
   accentDark: '#EAD4B4',
   accentLight: '#EAD4B4',
   accentBorder: '#514637',
@@ -61,16 +61,16 @@ export const NightTheme: ThemeColors = {
 };
 
 export const PaperTheme: ThemeColors = {
-  background: '#F0E4D4',
+  background: '#FBEFDA',
   backgroundCard: 'rgba(245, 234, 219, 0.88)',
   backgroundSecondary: 'rgba(255, 249, 239, 0.14)',
   backgroundRaised: 'rgba(245, 234, 219, 0.94)',
   glassTint: '#F5EADB',
-  textPrimary: '#382D35',
-  textSecondary: '#64514F',
+  textPrimary: '#322332',
+  textSecondary: '#4F4040',
   textTertiary: '#64514F',
   accent: '#7C4C2B',
-  accentText: '#7C4C2B',
+  accentText: '#763B21',
   accentDark: '#7C4C2B',
   accentLight: '#7C4C2B',
   accentBorder: 'rgba(126, 83, 49, 0.25)',
@@ -136,9 +136,9 @@ export const Atmosphere = {
     horizon: 'rgba(255, 249, 239, 0.08)',
     sheen: '#FFF9EF',
     gradient: [
-      '#03040D',
-      '#03040D',
-      '#03040D'
+      '#0A0E20',
+      '#0A0E20',
+      '#0A0E20'
     ],
     gradientLocations: [
       0,
@@ -156,9 +156,9 @@ export const Atmosphere = {
     horizon: 'rgba(124, 76, 43, 0.06)',
     sheen: '#93571F',
     gradient: [
-      '#F0E4D4',
-      '#F0E4D4',
-      '#F0E4D4'
+      '#FBEFDA',
+      '#FBEFDA',
+      '#FBEFDA'
     ],
     gradientLocations: [
       0,
@@ -174,20 +174,20 @@ export const GlassOpacity: Record<ThemeMode, number> = { dark: 0.3, light: 0.96 
 /** Readability veil for copy rendered over world thumbnails. Native prop
  * colours live here rather than as one-off RGBA literals in components. */
 export const ArtworkScrim = {
-  transparent: 'rgba(3, 4, 13, 0.04)',
-  strong: 'rgba(3, 4, 13, 0.84)',
+  transparent: 'rgba(10, 14, 32, 0.04)',
+  strong: 'rgba(10, 14, 32, 0.84)',
 } as const;
 
 /** Onboarding artwork uses the same ink ground as the listening experience. */
 export const OnboardingScrim = {
   welcome: [
-    'rgba(3, 4, 13, 0.7)',
-    'rgba(3, 4, 13, 0.08)',
-    'rgba(3, 4, 13, 0.14)',
-    'rgba(3, 4, 13, 0.78)',
+    'rgba(10, 14, 32, 0.7)',
+    'rgba(10, 14, 32, 0.08)',
+    'rgba(10, 14, 32, 0.14)',
+    'rgba(10, 14, 32, 0.78)',
   ] as const,
-  experience: 'rgba(3, 4, 13, 0.58)',
-  dial: 'rgba(3, 4, 13, 0.74)',
+  experience: 'rgba(10, 14, 32, 0.58)',
+  dial: 'rgba(10, 14, 32, 0.74)',
 } as const;
 
 /**
@@ -204,9 +204,9 @@ export const ArtworkGlass = {
     artworkBorder: PaperTheme.divider,
     artworkOpacity: 1,
     artworkScrim: [
-      'rgba(240, 228, 212, 0.56)',
-      'rgba(240, 228, 212, 0.16)',
-      'rgba(240, 228, 212, 0.00)',
+      'rgba(251, 239, 218, 0.56)',
+      'rgba(251, 239, 218, 0.16)',
+      'rgba(251, 239, 218, 0.00)',
     ],
     artworkScrimLocations: [0, 0.42, 1],
     artworkScrimEnd: { x: 0.76, y: 0 },
@@ -219,9 +219,9 @@ export const ArtworkGlass = {
     artworkBorder: NightTheme.divider,
     artworkOpacity: 1,
     artworkScrim: [
-      'rgba(3, 4, 13, 0.90)',
-      'rgba(3, 4, 13, 0.48)',
-      'rgba(3, 4, 13, 0.00)',
+      'rgba(10, 14, 32, 0.90)',
+      'rgba(10, 14, 32, 0.48)',
+      'rgba(10, 14, 32, 0.00)',
     ],
     artworkScrimLocations: [0, 0.46, 1],
     artworkScrimEnd: { x: 0.72, y: 0 },

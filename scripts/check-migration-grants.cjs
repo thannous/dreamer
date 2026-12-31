@@ -131,7 +131,7 @@
 // their privileges from auto-expose, kept explicitly by
 // 20261021090000_explicit_public_data_api_grants.sql. The list is closed: an
 // entry must name an existing migration that still fails, so nothing new can
-// join it without this file changing (a delivery file of verify-local).
+// join it without this file changing (a delivery file of ci-checks.config.mjs).
 // Grandfathered (functions): FUNCTION_GRANDFATHERED, same closed-list rules,
 // cutoff FUNCTION_GRANDFATHER_CUTOFF (the latest migration before the function
 // rule). Each list only excuses its own rule, and every grandfathered file must

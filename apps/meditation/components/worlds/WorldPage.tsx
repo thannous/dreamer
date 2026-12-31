@@ -1,26 +1,10 @@
 import React from 'react';
-import type { Edge } from 'react-native-safe-area-context';
 
+import { PaintedPage, type PaintedPageProps } from '@/components/page';
 import { useWorld } from '@/context/WorldContext';
 
-import { WorldScene } from './WorldScene';
-
-/** Supporting pages retain the selected world's scene, palette and materials. */
-export function WorldPage({
-  children,
-  edges = ['top', 'bottom'],
-  className,
-  scrimStrength,
-}: React.PropsWithChildren<{
-  edges?: readonly Edge[];
-  className?: string;
-  scrimStrength?: number;
-}>) {
+/** A supporting page opens on the selected world's painting, in its palette. */
+export function WorldPage<Item = never>(props: Omit<PaintedPageProps<Item>, 'world'>) {
   const { world } = useWorld();
-
-  return (
-    <WorldScene world={world} artwork="journey" edges={edges} className={className} scrimStrength={scrimStrength}>
-      {children}
-    </WorldScene>
-  );
+  return <PaintedPage<Item> world={world} {...props} />;
 }

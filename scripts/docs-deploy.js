@@ -11,8 +11,6 @@ const {
   summarizeDeployStaging,
 } = require('./lib/docs-deploy-staging');
 
-const { openStage, verifyStage } = require('./lib/site-release');
-
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join('docs-src', 'config', 'cloudflare-pages.json');
 
@@ -117,13 +115,14 @@ function run(command, args, options = {}) {
 function printHelp() {
   console.log(`Usage: node scripts/docs-deploy.js <preview|prod>
 
-Uses the verified allowlisted site for prod, builds and checks preview, and uploads
-that runtime-only directory to Cloudflare Pages. The upload records git HEAD
+Builds and checks the site (prod: docs:release-check, in a clean copy of HEAD,
+live links included), and uploads the allowlisted runtime files to Cloudflare
+Pages. The upload records git HEAD
 with --commit-hash. Configuration lives in ${CONFIG_PATH}.
 
 prod refuses unless HEAD is the fetched origin/master, the checkout is clean,
-and \`npm run verify:release:site\` (the site target) passed on HEAD
-(scripts/check-site-publish-proof.mjs). There is no override. preview is not guarded.`);
+and GitHub Actions passed on HEAD (scripts/publish-guard.mjs). There is no
+override. preview is not guarded.`);
 }
 
 function parseTarget(argv = process.argv.slice(2)) {
@@ -133,15 +132,12 @@ function parseTarget(argv = process.argv.slice(2)) {
   throw new Error('Expected deployment target: preview or prod.');
 }
 
-// The production guard (scripts/check-site-publish-proof.mjs): HEAD is the
-// fetched origin/master, the checkout is clean, and a passed `release` proof
-// of HEAD covers the `site` target, which `npm run verify:release:site` runs
-// (the TesterArmy site campaign); the app checks (native backend journey,
-// TesterArmy app campaigns) are not needed. It throws the refusal. There is no
-// override. Preview uploads are not guarded.
+// The production guard (scripts/publish-guard.mjs): HEAD is the fetched
+// origin/master, the checkout is clean, and GitHub Actions ran every check on
+// HEAD and passed. It throws the refusal. Preview uploads are not guarded.
 async function guardProductionPublish() {
-  const { SITE_TARGETS, assertSitePublishProof } = await import('./check-site-publish-proof.mjs');
-  return assertSitePublishProof({ root: ROOT_DIR, targets: [...SITE_TARGETS] });
+  const { assertPublishable } = await import('./publish-guard.mjs');
+  return assertPublishable({ root: ROOT_DIR });
 }
 
 async function main(argv = process.argv.slice(2), deps = {}) {
@@ -150,8 +146,6 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     runCommand = run,
     loadConfig = loadCloudflarePagesConfig,
     createStaging = createDeployStaging,
-    loadStage = openStage,
-    checkStage = verifyStage,
     summarizeStaging = summarizeDeployStaging,
     readHead = readHeadCommit,
     log = console.log,
@@ -176,16 +170,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   if (target === 'preview') {
     runCommand('npm', ['run', 'docs:build']);
     runCommand('npm', ['run', 'docs:check']);
-  } else if (!/^[0-9a-f]{64}$/.test(accepted.siteArtifact)) {
-    throw new Error('No verified runtime files. Run npm run verify:release:site again in this checkout.');
+  } else {
+    runCommand('npm', ['run', 'docs:release-check']);
   }
 
-  const staging = accepted ? loadStage(accepted.siteArtifact) : createStaging();
+  const staging = createStaging();
   try {
-    if (accepted) {
-      // Recheck live links on exactly the bytes about to go to Cloudflare.
-      runCommand('node', ['scripts/check-docs-links.js', '--external', '--docs-dir=' + staging.deployDir]);
-    }
     const summary = summarizeStaging(staging.deployDir);
     log(
       `[docs-deploy] Clean staging: ${summary.files} runtime files, ${summary.bytes} bytes.`
@@ -194,7 +184,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     if (target === 'prod') {
       // Right before the irreversible upload: fetch origin/master again and
       // rerun every check, which must accept the same HEAD. origin/master may
-      // have moved, or HEAD or the tree changed, during live link checks.
+      // have moved, or HEAD or the tree changed, during docs:release-check.
       const recheck = await guardProduction();
       if (recheck.head !== accepted.head) {
         throw new Error(
@@ -207,9 +197,6 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           `production publish of noctalia.app refused: HEAD is ${head}, not the guarded ${accepted.head}. There is no override.`
         );
       }
-      if (recheck.siteArtifact !== accepted.siteArtifact)
-        throw new Error('The verified site artifact changed before upload.');
-      checkStage(staging.deployDir, accepted.siteArtifact);
       log(recheck.message);
       commitHash = accepted.head;
     } else {

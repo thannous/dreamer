@@ -49,15 +49,15 @@
   --spacing-gutter: 20px;
 
   /* Declared so the utilities exist; generated from constants/noctaliaPalette.ts. */
-  --color-ink: #F0E4D4;
+  --color-ink: #FBEFDA;
   --color-ink-card: rgba(245, 234, 219, 0.88);
   --color-ink-panel: rgba(255, 249, 239, 0.14);
   --color-ink-raised: rgba(245, 234, 219, 0.94);
-  --color-ivory: #382D35;
-  --color-ivory-muted: #64514F;
+  --color-ivory: #322332;
+  --color-ivory-muted: #4F4040;
   --color-ivory-faint: #64514F;
   --color-champagne: #7C4C2B;
-  --color-champagne-text: #7C4C2B;
+  --color-champagne-text: #763B21;
   --color-champagne-deep: #7C4C2B;
   --color-champagne-soft: rgba(126, 83, 49, 0.25);
   --color-champagne-on: #FFF9EF;
@@ -69,15 +69,15 @@
 @layer theme {
   :root {
     @variant light {
-      --color-ink: #F0E4D4;
+      --color-ink: #FBEFDA;
       --color-ink-card: rgba(245, 234, 219, 0.88);
       --color-ink-panel: rgba(255, 249, 239, 0.14);
       --color-ink-raised: rgba(245, 234, 219, 0.94);
-      --color-ivory: #382D35;
-      --color-ivory-muted: #64514F;
+      --color-ivory: #322332;
+      --color-ivory-muted: #4F4040;
       --color-ivory-faint: #64514F;
       --color-champagne: #7C4C2B;
-      --color-champagne-text: #7C4C2B;
+      --color-champagne-text: #763B21;
       --color-champagne-deep: #7C4C2B;
       --color-champagne-soft: rgba(126, 83, 49, 0.25);
       --color-champagne-on: #FFF9EF;
@@ -87,15 +87,15 @@
     }
 
     @variant dark {
-      --color-ink: #03040D;
+      --color-ink: #0A0E20;
       --color-ink-card: rgba(20, 19, 26, 0.84);
       --color-ink-panel: rgba(234, 212, 180, 0.06);
       --color-ink-raised: rgba(20, 19, 26, 0.9);
       --color-ivory: #FFF9EF;
-      --color-ivory-muted: #B7AEC9;
+      --color-ivory-muted: #E2DFEA;
       --color-ivory-faint: #B7AEC9;
       --color-champagne: #EAD4B4;
-      --color-champagne-text: #EAD4B4;
+      --color-champagne-text: #F4D8B2;
       --color-champagne-deep: #EAD4B4;
       --color-champagne-soft: #514637;
       --color-champagne-on: #382D35;

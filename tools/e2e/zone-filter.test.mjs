@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { decisionVerdict } from './decision-verdict.mjs';
 import { PERSONA_ACT_MODEL, PERSONA_ASSERT_MODEL, personaModels, personaEnvironment } from './persona-models.mjs';
 import { qualifyingSdkEnvironment } from './qualification.mjs';
-// The test ID check joins this file, which verify:pr already runs whenever app code
+// The test ID check joins this file, which CI already runs whenever app code
 // changes, instead of a new check or package.json script.
 import './test-ids.test.mjs';
 import { DEPENDENCIES, RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, unzonedFiles, updatedProducts, widenWithDecision, zonesForFiles } from './zones.mjs';
@@ -22,7 +22,7 @@ const bug = { id: 'bug', tags: ['bugbash'], file: 'tools/e2e/tests/bugbash/examp
 const suite = [billing, billingSmoke, journal, capture, other, bug];
 
 test('docs and non-app paths select no zone', () => {
-  assert.deepEqual(zonesForFiles(['doc_web_interne/docs/README.md', 'AGENTS.md', 'scripts/verify-local.mjs']), []);
+  assert.deepEqual(zonesForFiles(['doc_web_interne/docs/README.md', 'AGENTS.md', 'scripts/ci-checks.mjs']), []);
   const decision = parcoursExclude(suite, ['doc_web_interne/docs/README.md']);
   assert.equal(decision.note, 'aucun-parcours');
   assert.deepEqual(Object.keys(decision.exclude).sort(), suite.map(row => row.id).sort());
@@ -150,14 +150,14 @@ test('the zone filter stays inactive unless --changed-since supplied changes', a
 });
 
 test('full campaigns leave change-based selection off', async () => {
-  const { default: config } = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+  const { default: config } = await import(new URL('../../ci-checks.config.mjs', import.meta.url).href);
   for (const name of ['testerarmy-dreamer', 'testerarmy-lucid', 'testerarmy-meditation', 'testerarmy-site', 'bugbash-repros']) {
     const check = config.checks.find(entry => entry.name === name);
     assert.equal(check.command.includes('--changed-since'), false, name);
   }
   // That flag is the runner's change-based selection: it checks the ref, then the engine judges the change set.
   const runner = fileURLToPath(new URL('./run.mjs', import.meta.url));
-  const env = { ...process.env, OPENAI_API_KEY: undefined, E2E_FULLY_PARALLEL: undefined, E2E_JOURNEY_REUSE: undefined, E2E_PERSONAS: undefined, CI: '1' };
+  const env = { ...process.env, OPENAI_API_KEY: undefined, E2E_FULLY_PARALLEL: undefined, E2E_PERSONAS: undefined, CI: '1' };
   const refused = spawnSync(process.execPath, [runner, 'dreamer', 'web', 'list', '--changed-since', 'HEAD;true'], { encoding: 'utf8', env });
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /Invalid changed-since ref\./);
@@ -255,7 +255,7 @@ test('the files no zone names are those a web screen may load, the unknown ones 
   ];
   const known = [
     'app/journal/[id].tsx', 'apps/lucid/core/theme.ts', 'shared/ui/__tests__/BottomSheet.test.tsx', 'shared/README.md',
-    'supabase/migrations/1.sql', 'docs-src/site.css', 'scripts/verify-local.mjs', 'apps/site/page.js', 'apps/meditation/App.tsx',
+    'supabase/migrations/1.sql', 'docs-src/site.css', 'scripts/ci-checks.mjs', 'apps/site/page.js', 'apps/meditation/App.tsx',
     'tools/e2e/tests/dreamer-billing.web.e2e.ts', '.eas/workflows/build.yml', 'data/symbol-lots/lot.json',
   ];
   assert.deepEqual(unzonedFiles([...unzoned, ...known]), unzoned);
@@ -412,7 +412,7 @@ test('every web journey is reachable by a zone, or kept release-only with a reas
       if (!/^tools\/e2e\/tests\/(dreamer|lucid|meditation)[^/]*\.web\.e2e\.ts$/.test(file)) continue;
       files.add(file);
       if (listed.has(file) || Object.hasOwn(UNZONED, file)) continue;
-      // Smoke tests run in their own gate and bug-bash repros in verify:release; the parcours
+      // Smoke tests run in their own gate and bug-bash repros by hand; the parcours
       // selects a test of an unlisted file only through one of its zone tags.
       assert.ok(pair.tags.some(tag => tag === 'smoke' || tag === 'bugbash' || zoneTags.has(tag)),
         `${pair.file} › ${pair.title}: no zone reaches it; tag it with its zone or list the file in UNZONED`);

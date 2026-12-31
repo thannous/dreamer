@@ -46,6 +46,7 @@ const MAPPING: Partial<Record<SFSymbolName, MaterialIconName>> = {
   'chevron.right': 'chevron-right',
   'chevron.down': 'expand-more',
   'chevron.up': 'expand-less',
+  'arrow.right': 'arrow-forward',
   'line.3.horizontal': 'menu',
   xmark: 'close',
   plus: 'add',

@@ -4,14 +4,11 @@
 'use strict';
 
 const { createDeployStaging, summarizeDeployStaging } = require('./lib/docs-deploy-staging');
-const fs = require('node:fs');
-const { directoryDigest } = require('./lib/site-release');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
 function main() {
-  const tempRoot = process.env.VERIFY_LOCAL_SITE_RELEASE;
-  const staging = createDeployStaging({ tempRoot });
+  const staging = createDeployStaging();
   try {
     // A file can exist in docs/ but be omitted from the actual upload.
     const links = spawnSync(process.execPath, [
@@ -20,10 +17,6 @@ function main() {
     ], { stdio: 'inherit' });
     if (links.error) throw links.error;
     if (links.status !== 0) throw new Error('Broken links in the deployment staging directory.');
-    if (tempRoot) {
-      // Only a release keeps these exact allowlisted files for the collector.
-      fs.writeFileSync(path.join(tempRoot, 'staging.sha256'), directoryDigest(staging.deployDir), { flag: 'wx' });
-    }
     const summary = summarizeDeployStaging(staging.deployDir);
     console.log(
       `[docs-deploy-surface] Passed: allowlisted staging contains ${summary.files} files ` +

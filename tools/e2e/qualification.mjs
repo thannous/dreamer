@@ -219,8 +219,7 @@ function filterDecisions(run) {
 }
 // A web fixture prepares the browser before the first app.open(); no UI step may precede it.
 const WEB_SETUP_BEFORE_OPEN = ['browser.route', 'browser.setViewport', 'browser.emulateMedia', 'browser.addInitScript'];
-// One result's identity in its run, then what makes a selected, executed result a journey proof:
-// verifyReport asks both of every result, verifiedPasses of the passed ones of a red run.
+// One result's identity in its run, then what makes a selected, executed result a journey proof.
 function verifyResultIdentity(result, options) {
   if (typeof result.testId !== 'string' || !result.testId || result.targetId !== options.target
     || result.platform !== options.platform || !Number.isSafeInteger(result.repeat) || result.repeat < 0
@@ -291,27 +290,6 @@ export function verifyReport(document, options) {
     startedAt: run.startedAt, finishedAt: run.finishedAt, revision: options.revision,
     runner: run.runner.version, engine: run.targets[0].engine.version, passed, skipped, excluded, artifacts,
     ...filterDecisions(run) };
-}
-/**
- * The journeys a red run still proves: its own report (verifyProvenance, without the run
- * having to pass) with every result's identity, then each passed result held to what
- * verifyReport asks of one. A result that fails that is left out; a report that fails its
- * provenance or an identity proves none.
- */
-export function verifiedPasses(document, options) {
-  const run = verifyProvenance(document, options, false);
-  const passed = [], seen = new Set();
-  for (const result of run.results) {
-    verifyResultIdentity(result, options);
-    const row = { targetId: result.targetId, testId: result.testId, repeat: result.repeat, agent: result.agent };
-    const key = JSON.stringify(row);
-    if (seen.has(key)) fail('DUPLICATE_RESULT');
-    seen.add(key);
-    if (!result.selected || result.status !== 'passed' || result.repeat !== 0) continue;
-    try { verifyJourneyProof(result, options, []); } catch { continue; }
-    passed.push(row);
-  }
-  return passed;
 }
 // Both rendering modes list the same journeys. Neither the inventory nor a
 // successful run alone can prove that every translated layout was rendered.
@@ -391,7 +369,7 @@ export function campaignFailureRecord(output, error) {
     sdkExitCode: exit(report?.exitCode), wrapperPrimaryExitCode: exit(end?.primaryExitCode), summary };
 }
 
-// What a red run's terminal keeps, since verify:pr deletes its copy and sdk.log with it.
+// What a red run's terminal keeps, where sdk.log is not at hand.
 // A message, title, candidate or app log can quote the user's text, so a line holds
 // a code, a test file:line or a path, and never the evidence line callers search for.
 const DIGEST_CODE = /^[A-Z][A-Z0-9_]*$/;

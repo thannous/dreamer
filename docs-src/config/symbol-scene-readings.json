@@ -128,14 +128,28 @@
       ],
       "faq": [
         {
-          "question": "Pourquoi rêver de Noël si je ne le fête pas ?",
-          "answer": "Les vitrines et les conversations de décembre peuvent suffire à planter le décor. Si vous observiez la fête de loin, aviez-vous envie de rejoindre les autres ?",
-          "scene": "seul"
+          "question": "Que signifie rêver de Noël ?",
+          "answer": "Noël rassemble souvent les personnes qui comptent pour vous. Le plaisir de les retrouver ou la tension du repas peut refléter la place que vous prenez dans votre famille."
         },
         {
           "question": "Pourquoi rêver de Noël en plein été ?",
-          "answer": "Une odeur de cannelle ou une chanson entendue la veille peut vous ramener à un réveillon précis. Quel souvenir vous est revenu au réveil ?",
+          "answer": "Une odeur, une chanson ou une réunion de famille peut réveiller un souvenir de décembre. Si la date vous semblait étrange, pensez à ce qui arrive trop tôt ou trop tard dans votre vie.",
           "scene": "ete"
+        },
+        {
+          "question": "Que signifie rêver de fêter Noël avec une personne décédée ?",
+          "answer": "Le rêve peut faire revivre une complicité à travers un geste familier. Au réveil, quel moment passé ensemble aimeriez-vous retrouver ?",
+          "scene": "proche"
+        },
+        {
+          "question": "Que signifie rêver d’avoir oublié les cadeaux de Noël ?",
+          "answer": "Vous aviez peut-être peur de laisser quelqu’un de côté. Si vous cherchiez des cadeaux pour tout le monde à la dernière minute, la scène évoque aussi la pression de devoir penser à tout.",
+          "scene": "cadeaux"
+        },
+        {
+          "question": "Pourquoi rêver de Noël si je ne le fête pas ?",
+          "answer": "Les vitrines et les conversations de décembre peuvent suffire à planter le décor. Si vous observiez la fête de loin, aviez-vous envie de rejoindre les autres ?",
+          "scene": "seul"
         },
         {
           "question": "Pourquoi suis-je triste au réveil après avoir revu un proche disparu ?",

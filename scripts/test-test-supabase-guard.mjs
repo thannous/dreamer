@@ -128,7 +128,7 @@ test('the guarded action gets only the two test accounts; a bad domain refuses b
 test('static: seed/auth scripts import runGuarded, read no raw E2E_SUPABASE_URL, and no runtime script uses the test-only helpers', () => {
   const dir = path.dirname(fileURLToPath(import.meta.url));
   const files = fs.readdirSync(dir).filter((name) => /\.(mjs|cjs|js|ts)$/.test(name));
-  const isTest = (name) => /^test-test-|\.test\.|^test-verify-local|^test-check-/.test(name);
+  const isTest = (name) => /^test-test-|\.test\.|^test-check-/.test(name);
   const guarded = files.filter((name) => /^test-.*(seed|auth)/.test(name) && !isTest(name));
   for (const name of guarded) {
     const source = fs.readFileSync(path.join(dir, name), 'utf8');

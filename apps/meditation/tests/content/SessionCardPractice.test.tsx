@@ -6,6 +6,7 @@ import { SessionCard } from '@/components/session/SessionCard';
 import { SESSIONS } from '@/content/sessions';
 import { getSessionPractice } from '@/content/sessionPractice';
 import { translate } from '@/lib/i18n';
+import { toMinutes } from '@/lib/library';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -56,7 +57,7 @@ describe('SessionCard method', () => {
       const method = translate('en', `session.method.${practice.method}` as 'session.method.breath');
 
       const methodLine = view.getByTestId(`practice.${session.id}.method`);
-      expect(methodLine).toHaveTextContent(method);
+      expect(methodLine).toHaveTextContent(`${toMinutes(session.durationSec)} min · ${method}`);
       expect(methodLine).not.toHaveTextContent('Method:');
       expect(methodLine.props.numberOfLines).toBeUndefined();
       // v1 sessions are timed ambiences with no spoken guidance.

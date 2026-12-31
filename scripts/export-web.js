@@ -61,18 +61,25 @@ function preloadStartupFiles(output) {
 
 // Include Expo's exact entry scripts, styles and preloads. Matching every
 // index-*.js would also cache unrelated route bundles with the same basename.
-function startupCachePatterns(html) {
+function startupCachePatterns(html, readEntry = () => '') {
   const links = html.matchAll(/\b(?:src|href)="\/((?:_expo\/static|assets)\/[\w./-]+\.(?:js|css|woff2))"/g);
+  const startup = new Set(Array.from(links, match => match[1]));
+  // The tabs home now loads lazily. Only follow index chunks referenced by
+  // the entry bundle, not other index files such as the dictionary reader.
+  for (const file of [...startup]) {
+    if (!/^_expo\/static\/js\/web\/index-[a-f0-9]+\.js$/.test(file)) continue;
+    for (const [chunk] of readEntry(file).matchAll(/_expo\/static\/js\/web\/index-[a-f0-9]+\.js\b/g)) startup.add(chunk);
+  }
   return [
     'index.html', 'manifest.json', 'favicon.ico',
-    ...new Set(Array.from(links, match => match[1])),
+    ...startup,
     // Intro, returning users' capture screen and locales load after the entry script runs.
     '_expo/static/js/web/{onboarding,OnboardingFeatureSheet,recording,??}-*.js',
     'assets/assets/fonts/MaterialIconsSubset.*.ttf',
     // The first guest capture can be saved and reopened while disconnected.
-    'assets/assets/images/dreamer/journal*-v1.*.webp',
-    'assets/assets/images/{journal-first-page,journal-paper,dream-seal-*}.*.webp',
-    'assets/assets/images/onboarding-*-background.*.webp',
+    'assets/assets/{images,mobile}/dreamer/{journal*,capture-light,reverie-light}-v1.*.webp',
+    'assets/assets/{images,mobile}/{journal-first-page,journal-paper,journal-wash,dream-seal-*}.*.webp',
+    'assets/assets/{images,mobile}/onboarding-*-background.*.webp',
   ];
 }
 
@@ -81,10 +88,29 @@ async function writeWebWorker(output, dreamer) {
   const swDest = path.join(output, 'sw.js');
   if (!dreamer) return generateSW({ ...require('../workbox-config'), globDirectory: output, swDest });
 
-  const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+  // Expo's single-page export skips +html.tsx. Only bootstrap a real Dreamer
+  // worker, never the placeholder shipped in public/ for other exports.
+  const index = path.join(output, 'index.html');
+  const source = fs.readFileSync(index, 'utf8');
+  if (!source.includes('</head>')) throw new Error('Missing Dreamer web entry point head');
+  const html = source.replace('</head>', `<link rel="manifest" href="/manifest.json">
+<script>
+if (window.isSecureContext && 'serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js');
+    } catch {
+      console.warn('Offline startup unavailable');
+    }
+  }, { once: true });
+}
+</script>
+</head>`);
+  // Workbox must hash the final HTML so an installed worker updates its shell.
+  fs.writeFileSync(index, html);
   const { manifestEntries, count, size, warnings } = await getManifest({
     globDirectory: output,
-    globPatterns: startupCachePatterns(html),
+    globPatterns: startupCachePatterns(html, file => fs.readFileSync(path.join(output, file), 'utf8')),
     // Workbox's 2 MiB default silently drops the shared startup chunk.
     maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
   });

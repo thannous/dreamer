@@ -1,28 +1,34 @@
+require 'json'
+require 'open3'
+
+# Reads and writes the Xcode project only. dreamerMarkdownEditorExclusions.js
+# decides what to exclude, so its tests need no Ruby.
 module DreamerMarkdownEditor
-  # Dreamer renders Markdown. Metro omits the editor and ESLint guards its import.
-  # Fabric's component provider skips classes absent from the current target.
+  PLANNER = File.join(__dir__, 'dreamerMarkdownEditorExclusions.js')
+
   def self.configure(installer)
     installer.pods_project.targets.each do |target|
+      # The planner checks the name too; this avoids reading every other pod.
       next unless target.name == 'ReactNativeEnrichedMarkdown'
 
-      sources = target.source_build_phase.files_references.compact.map { |ref| ref.real_path.to_s }
-      editor, reader = sources.partition do |path|
-        path.match?(%r{/react-native-enriched-markdown/ios/input/.*\.mm?\z})
+      files = target.source_build_phase.files_references.compact.map { |ref| ref.real_path.to_s }
+      configurations = target.build_configurations.to_a
+      current = configurations.map do |configuration|
+        { type: configuration.type, excluded: configuration.build_settings['EXCLUDED_SOURCE_FILE_NAMES'] }
       end
-      names = editor.map { |path| File.basename(path) }.sort
-      next unless names.include?('EnrichedMarkdownTextInput.mm')
 
-      # Xcode matches these exclusions by filename throughout the pod. Leave
-      # the pod intact if a future version shares a filename with the reader.
-      next unless (names & reader.map { |path| File.basename(path) }).empty?
-
-      target.build_configurations.each do |configuration|
-        next unless configuration.type == :release
-
-        settings = configuration.build_settings
-        existing = settings.fetch('EXCLUDED_SOURCE_FILE_NAMES', '$(inherited)')
-        settings['EXCLUDED_SOURCE_FILE_NAMES'] = Array(existing) | names
+      plan = plan_exclusions({ target: target.name, files: files, configurations: current })
+      configurations.zip(plan) do |configuration, excluded|
+        configuration.build_settings['EXCLUDED_SOURCE_FILE_NAMES'] = excluded if excluded
       end
     end
   end
+
+  def self.plan_exclusions(input)
+    output, error, status = Open3.capture3('node', PLANNER, stdin_data: JSON.generate(input))
+    raise "Unable to plan the Dreamer Markdown editor exclusions: #{error}" unless status.success?
+
+    JSON.parse(output)
+  end
+  private_class_method :plan_exclusions
 end

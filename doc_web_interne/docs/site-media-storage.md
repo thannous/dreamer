@@ -53,11 +53,18 @@ CDN et vérifie les tailles, types et SHA-256. Une image locale modifiée bloque
 restauration ; elle n'est jamais remplacée silencieusement. Une réponse HTML,
 corrompue ou incomplète ne devient pas un fichier image.
 
-Dans la copie isolée de `verify:pr` ou `verify:release`, le build garde chaque
-image vérifiée dans `.git/verify-cache/site-media/` (un fichier par SHA-256, la
-release courante seulement) et la copie suivante la clone depuis ce cache au lieu
-de retélécharger 1,1 Go. Une copie en cache ne compte que si ses propres octets
-correspondent au manifeste ; sinon l'image est retéléchargée et la remplace.
+Dans GitHub Actions et dans la copie de `docs:release-check`, le build consulte
+`.git/verify-cache/site-media/` (un fichier par SHA-256). Quand une entrée
+manque, il essaie l’image du clone principal en lecture seule. La copie
+doit avoir la taille et le SHA-256 du manifeste de la version testée.
+Sinon le build télécharge l’image depuis le CDN. Les téléchargements
+vérifiés alimentent le cache de la version en cours.
+
+Sur macOS, les étapes de restauration, de génération et de préparation de
+la publication utilisent `/bin/cp -c` par lots. Sur un même volume APFS,
+les fichiers partagent leurs blocs jusqu’à la première écriture et restent
+modifiables indépendamment. Si le clonage est indisponible, la copie
+ordinaire reste possible. Aucun outil supplémentaire n’est nécessaire.
 
 En présence du manifeste, le build **ne lance aucun encodeur d'images** : un
 changement de police ou de version de l'encodeur ne doit pas modifier les peintures
@@ -176,7 +183,7 @@ Elle retire seulement les chemins vérifiés hors `bundledPaths` de l'index Git,
 sans `--force`, puis
 les ignore. Aucun fichier local, archive Drive, objet R2 ou historique Git n'est
 supprimé. Une reconstruction depuis un checkout neuf doit être validée avant
-la livraison ; `verify:pr` l'effectue dans sa copie isolée.
+la livraison ; GitHub Actions l'effectue.
 
 Pour revenir à une diffusion intégrée à Pages, mettre `delivery` à `local`,
 reconstruire et utiliser le déploiement canonique. Le build contient toujours
@@ -242,8 +249,8 @@ staging isolé, d'écriture depuis le tampon vérifié et du traitement CORS pic
 
 À ce stade, les originaux et secours sont sur Drive, les images sont présentes
 sur R2 et le domaine CDN est actif. La publication de `noctalia.app` reste une
-étape distincte, régie par `AGENTS.md` : fusion autorisée explicitement, preuve
-`verify:release:site` sur `master` puis commande de déploiement gardée. Aucune
+étape distincte, régie par `AGENTS.md` : fusion autorisée explicitement, puis
+commande de déploiement gardée. Aucune
 réécriture de l'historique Git ni suppression de sauvegarde n'est incluse.
 
 Le lot de régression sur `15104dc84` a passé les six parcours ciblés CDN,
@@ -300,9 +307,9 @@ dossier `public/` de Vercel (réponse HTML 200 pour un fichier absent) ont été
   chemins indiqués ; les PNG originaux de `assets/images/badges/` ne changent pas.
 - Reçu : `assets/remote/app-media-verification.json`, écrit par `app-verify`
   après un GET CDN complet (type, taille, SHA-256) de chaque objet.
-- Porte de publication : `verify:release --target app` lance
-  `scripts/app-media-release.test.mjs`, qui exige chaque clé de l'inventaire dans
-  ce reçu. `verify:pr` ne l'exige pas : une branche peut être relue avant l'envoi.
+- Porte de publication : `scripts/publish-guard.mjs` exige chaque clé de
+  l'inventaire dans ce reçu avant de publier l'application. Une pull request ne
+  l'exige pas : une branche peut être relue avant l'envoi.
 - Le CDN garde une réponse 404 en cache quatre heures (`max-age=14400`). Ne jamais
   ouvrir dans l'application, ni lire avec `app-verify`, une clé avant son envoi :
   un 404 mis en cache masquerait ensuite l'objet. Les parcours web servent ces URL

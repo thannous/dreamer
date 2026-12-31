@@ -8,7 +8,7 @@ const MARKER = '// noctalia: bounded Skia compilation';
 const SKIA_POOL = `
 ${MARKER}
 subprojects { project ->
-  if (project.name == "shopify_react-native-skia") {
+  if (project.name == "react-native-skia") {
     project.plugins.withId("com.android.library") {
       project.android.defaultConfig.externalNativeBuild.cmake.arguments(
         "-DCMAKE_JOB_POOLS=skia=2", "-DCMAKE_JOB_POOL_COMPILE=skia")

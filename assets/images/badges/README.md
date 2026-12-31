@@ -20,8 +20,6 @@ exports adaptés à la taille affichée lors de l’intégration mobile et conse
 les originaux comme sources. Ne pas déclarer le parcours ou les effets qualifiés
 sur la seule base des images.
 
-Le brief produit transmis à Claude est dans [PLAN.md](PLAN.md).
-
 ## Intégration dans l’app
 
 L’app n’embarque pas ces PNG : elle utilise des exports WebP qui gardent la

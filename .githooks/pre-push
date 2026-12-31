@@ -8,4 +8,4 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
-exec node "$root/scripts/verify-local.mjs" hook "$@"
+exec node "$root/scripts/verify-pr.mjs" hook "$@"

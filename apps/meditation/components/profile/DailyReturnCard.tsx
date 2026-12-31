@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
-import { SessionArtwork } from '@/components/session/SessionArtwork';
+import { MeltedPainting } from '@/components/page';
 import { ArtworkGlassPanel, Button, Text } from '@/components/ui';
 import { getSessionArtwork } from '@/constants/catalogArtwork';
 import type { ThemeMode } from '@/constants/theme';
@@ -38,12 +38,8 @@ export function DailyReturnCard({
       contentStyle={{ gap: 16, padding: compact ? 14 : 18 }}
       testID="profile.return-glass">
       <View className={stacked ? 'gap-3' : 'flex-row items-center gap-4'}>
-        <SessionArtwork
-          testID="profile.return.artwork"
-          source={getSessionArtwork(session.id, appearance)}
-          accent={session.accent}
-          className={stacked ? 'h-28 w-full' : 'h-20 w-20'}
-        />
+        <MeltedPainting testID="profile.return.artwork" source={getSessionArtwork(session.id, appearance)}
+          style={stacked ? { width: 124, height: 96 } : { width: 84, height: 76 }} />
         <View className={stacked ? 'gap-1' : 'flex-1 gap-1'}>
           <Text variant="overline">{t(offer.kind === 'saved' ? 'profile.lastSaved' : 'profile.lastPractice')}</Text>
           <Text variant={compact || stacked ? 'h3' : 'h2'} testID="profile.return.title">{title}</Text>

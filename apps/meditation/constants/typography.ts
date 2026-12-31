@@ -13,6 +13,8 @@ export const TypeScale = {
   h3: { fontSize: 18, lineHeight: 24 },
   cta: { fontSize: 20, lineHeight: 28 },
   body: { fontSize: 16, lineHeight: 24 },
+  /** A main action: Outfit medium beside its arrow. */
+  action: { fontSize: 16, lineHeight: 24 },
   bodySm: { fontSize: 14, lineHeight: 20 },
   label: { fontSize: 14, lineHeight: 20 },
   caption: { fontSize: 12, lineHeight: 16 },
@@ -20,6 +22,9 @@ export const TypeScale = {
   overline: { fontSize: 11, lineHeight: 14, letterSpacing: 1.3 },
   quote: { fontSize: 18, lineHeight: 24 },
 } as const;
+
+/** The spaced capitals above a page's title, as the Noctalia journal sets them. */
+export const TitleOverline = { fontSize: 12, lineHeight: 18, letterSpacing: 1.8 } as const;
 
 export const FontFamily = {
   display: 'Fraunces_400Regular',

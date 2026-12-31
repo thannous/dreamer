@@ -33,7 +33,7 @@ Google Play has no separate keyword or promotional-text field on the main listin
   or guaranteed offline speech.
 - [Three seven-day programs](../content/programs.ts) use existing meditations.
   One completed step counts per local calendar day. Pausing preserves progress.
-- The [15 looping sounds](../content/worldSounds.ts) are bundled. Users can
+- The [17 looping sounds](../content/worldSounds.ts) are bundled. Users can
   mix two sounds and set a free meditation timer from 1 to 60 minutes.
   [Slow changes in volume](../lib/audio.ts) apply to sessions of at least 10 minutes.
 

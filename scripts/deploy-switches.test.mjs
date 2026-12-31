@@ -1,6 +1,6 @@
 // Production never follows a push: Git deployments stay off on Vercel, no
 // hosted pipeline publishes, and Vercel's ignored-build step skips previews
-// and documentation-only changes. Run by ci-contracts (verify-local.config.mjs).
+// and documentation-only changes. Run by ci-contracts (ci-checks.config.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -21,10 +21,11 @@ function filesUnder(directory) {
 
 test('Git deployments are disabled and no hosted pipeline publishes production', () => {
   assert.equal(vercel.git.deploymentEnabled, false);
-  const watched = [path.join(ROOT, '.circleci/config.yml'), ...filesUnder(path.join(ROOT, '.github'))];
+  const watched = filesUnder(path.join(ROOT, '.github'));
+  assert.ok(watched.some((file) => file.endsWith('ci.yml')));
   for (const file of watched) {
     const text = readFileSync(file, 'utf8');
-    for (const forbidden of ['vercel deploy', 'vercel --prod', 'wrangler pages deploy', 'docs:deploy:prod']) {
+    for (const forbidden of ['vercel deploy', 'vercel --prod', 'wrangler pages deploy', 'docs:deploy:prod', 'web:deploy:prod', 'eas submit', 'eas update']) {
       assert.ok(!text.includes(forbidden), `${path.relative(ROOT, file)} must not publish production`);
     }
   }
@@ -56,7 +57,7 @@ test('Vercel skips previews and builds only when an application file changed', (
     mkdirSync(path.join(repo, 'scripts'));
     writeFileSync(path.join(repo, 'scripts/vercel-ignore-build.mjs'), readFileSync(path.join(ROOT, 'scripts/vercel-ignore-build.mjs')));
     const base = commit('app/index.ts');
-    const docs = commit('doc_web_interne/x.md', 'tests/a.test.ts', '.circleci/config.yml', 'README.md', 'nested/notes.md',
+    const docs = commit('doc_web_interne/x.md', 'tests/a.test.ts', '.github/workflows/ci.yml', 'README.md', 'nested/notes.md',
       'components/chat/__tests__/Composer.test.tsx', 'lib/format.test.ts', 'services/guide.spec.tsx');
     for (const environment of ['production', '', 'development']) {
       assert.equal(run(environment), 0, 'docs-only push via HEAD^ fallback');

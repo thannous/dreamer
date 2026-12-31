@@ -120,21 +120,18 @@ function git(root, args) {
   return result.status === 0 ? result.stdout : null;
 }
 
-// The base of the diff: in verify:pr's isolated copy (HEAD has the verified
-// tree, VERIFY_LOCAL_TREE), the merge base the engine scoped the run with
-// (VERIFY_LOCAL_MERGE_BASE, a stacked parent's with `verify:pr --base`), so
-// the files linted match the engine's fingerprint; elsewhere origin/master.
+// The base of the diff: the one scripts/ci-checks.mjs gives (CI_CHECKS_MERGE_BASE),
+// where HEAD has the tree it was given for (CI_CHECKS_TREE); elsewhere origin/master.
 function diffBase(root, env) {
-  const base = env.VERIFY_LOCAL_MERGE_BASE;
-  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
-  return git(root, ['rev-parse', 'HEAD^{tree}'])?.trim() === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+  const base = env.CI_CHECKS_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.CI_CHECKS_TREE) return 'origin/master';
+  return git(root, ['rev-parse', 'HEAD^{tree}'])?.trim() === env.CI_CHECKS_TREE ? base : 'origin/master';
 }
 
-// A PR lints what changed since its merge base with origin/master (or the
-// engine's base above) and what depends on it; a release
-// (VERIFY_LOCAL_KIND=release) lints every file.
+// A pull request lints what changed since that base and what depends on it;
+// a full run (CI_CHECKS_KIND=full) lints every file.
 function changedScope(root, env) {
-  if (env.VERIFY_LOCAL_KIND === 'release') return { files: null, reason: 'a release lints every file' };
+  if (env.CI_CHECKS_KIND === 'full') return { files: null, reason: 'a full run lints every file' };
   const since = diffBase(root, env);
   const base = git(root, ['merge-base', 'HEAD', since])?.trim();
   if (!base) return { files: null, reason: `no merge base with ${since}` };
@@ -153,11 +150,18 @@ function changedScope(root, env) {
   return files ? { files, base, deleted } : { files: null, reason: 'a change reaches every file' };
 }
 
+// The files named on standard input, without those importing them: seconds, for
+// scripts/verify-pr.mjs. --changed also lints the importers.
+function listedScope(root, text) {
+  const named = text.split(/\r?\n/).filter((file) => TARGETS.some((target) => file.startsWith(`${target}/`)) && CODE.test(file));
+  const present = (file) => fs.existsSync(path.join(root, file));
+  return { files: named.filter(present), deleted: named.filter((file) => !present(file)) };
+}
+
 async function main(args = process.argv.slice(2), root = process.cwd(), env = process.env) {
-  if (args.some((arg) => !['--prune', '--changed'].includes(arg)) || new Set(args).size !== args.length) {
-    throw new Error('Usage: check-lint-warnings.js [--prune | --changed]');
+  if (args.length > 1 || (args.length && !['--prune', '--changed', '--stdin'].includes(args[0]))) {
+    throw new Error('Usage: check-lint-warnings.js [--prune | --changed | --stdin]');
   }
-  if (args.length > 1) throw new Error('--prune checks every file; it cannot take --changed.');
   const baselineFile = path.join(root, BASELINE);
   const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
   validateBaseline(baseline);
@@ -165,14 +169,16 @@ async function main(args = process.argv.slice(2), root = process.cwd(), env = pr
   const eslint = new ESLint({ cwd: root, concurrency: 'auto' });
   let scope = null;
   let deleted = new Set();
-  if (args.includes('--changed')) {
-    const changed = changedScope(root, env);
+  if (args.includes('--changed') || args.includes('--stdin')) {
+    const listed = args.includes('--stdin');
+    const changed = listed ? listedScope(root, fs.readFileSync(0, 'utf8')) : changedScope(root, env);
     if (changed.files) {
       const files = [];
       for (const file of changed.files) if (!(await eslint.isPathIgnored(path.join(root, file)))) files.push(file);
       scope = new Set(files);
       deleted = new Set(changed.deleted);
-      console.log(`ESLint on ${files.length} files changed since ${changed.base.slice(0, 12)} or importing them; a release lints every file.`);
+      console.log(listed ? `ESLint on the ${files.length} files named.`
+        : `ESLint on ${files.length} files changed since ${changed.base.slice(0, 12)} or importing them; a full run lints every file.`);
     } else {
       console.log(`ESLint on every file: ${changed.reason}.`);
     }

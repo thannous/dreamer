@@ -7,7 +7,7 @@ import { decodeMix, encodeMix, initialMix, isSilentMix, isSoundMix } from '@/lib
 it('keeps every world distinct and permits every pair of bundled tracks', () => {
   const worlds = Object.values(WORLD_BY_ID);
   expect(new Set(worlds.map(world => initialMix(world.id).primary)).size).toBe(6);
-  expect(SOUND_IDS).toHaveLength(15);
+  expect(SOUND_IDS).toHaveLength(17);
   for (const primary of SOUND_IDS) {
     expect(worldSoundDuration(primary)).toBeGreaterThanOrEqual(90);
     for (const secondary of [null, ...SOUND_IDS]) {

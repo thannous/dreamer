@@ -3,13 +3,18 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import React from 'react';
 
 import ProgramsScreen from '@/app/programs';
-import { ProgramsEntry } from '@/components/programs/ProgramsEntry';
+import { HomeDoors } from '@/components/home/HomeDoors';
 import { PROGRAM_COPY } from '@/content/programs';
 import { LibraryProvider, useLibraryCommands } from '@/context/LibraryContext';
 import { clearAll, StorageKey } from '@/services/storageService';
 
 const mockPush = jest.fn();
 let mockProgram: string | undefined;
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('expo-router', () => ({
   useIsFocused: () => true,
   useRouter: () => ({ push: mockPush }),
@@ -31,7 +36,7 @@ type Commands = ReturnType<typeof useLibraryCommands>;
 function Host({ api }: { api: React.Ref<Commands> }) {
   const commands = useLibraryCommands();
   React.useImperativeHandle(api, () => commands, [commands]);
-  return <><ProgramsEntry /><ProgramsScreen /></>;
+  return <><HomeDoors appearance="dark" /><ProgramsScreen /></>;
 }
 
 it('opens all three programs, lets the listener preview every ritual, then enroll, pause and resume', async () => {

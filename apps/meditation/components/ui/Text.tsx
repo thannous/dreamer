@@ -19,6 +19,7 @@ export type TextVariant =
   | 'h3'
   | 'cta'
   | 'body'
+  | 'action'
   | 'bodySm'
   | 'label'
   | 'caption'
@@ -47,6 +48,7 @@ const VARIANT: Record<TextVariant, string> = {
   h3: 'font-medium text-h3',
   cta: 'font-medium text-cta',
   body: 'font-sans text-body',
+  action: 'font-medium text-body',
   bodySm: 'font-sans text-body-sm',
   /** A chosen item in a list of names: interface size, medium weight. */
   label: 'font-medium text-body-sm',
@@ -78,6 +80,7 @@ const DEFAULT_TONE: Record<TextVariant, TextTone> = {
   h3: 'default',
   cta: 'default',
   body: 'default',
+  action: 'default',
   bodySm: 'muted',
   label: 'default',
   caption: 'faint',

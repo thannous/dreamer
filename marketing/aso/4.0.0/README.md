@@ -6,6 +6,6 @@
 2. `textes-fiches-store-4.0.0.md` : les textes à coller, champ par champ (App Store en espagnol, allemand, italien et portugais ; Google Play dans les six langues).
 3. Les deux JSON : les mêmes textes en données.
 
-Les fiches App Store FR et EN et Google Play FR et pt-BR plus anciennes sont dans le dossier parent, `marketing/aso/`.
+Les fiches App Store FR et EN et Google Play FR plus anciennes sont dans le dossier parent, `marketing/aso/`.
 
 Rien ici ne s'envoie seul : la saisie, la soumission et la publication dans les consoles restent à Thanh.

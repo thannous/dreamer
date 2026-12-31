@@ -46,7 +46,7 @@ let toggleRequested: boolean | null = null;
 /**
  * The toggle covers part of the screen, so it shows only when asked for: `?data=` in the
  * first web URL, or EXPO_PUBLIC_MOCK_DATA_TOGGLE=true for a native dev build. Mock-mode
- * journeys (TesterArmy, verify:pr) never ask, and never see it.
+ * journeys (TesterArmy) never ask, and never see it.
  */
 export function isMockDataToggleRequested(): boolean {
   if (!__DEV__) return false;

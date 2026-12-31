@@ -11,7 +11,7 @@ test('only the pinned Node passes, and the refusal says how to rerun', () => {
   assert.equal(runtimeRefusal(pinned, pinned), null);
   const refusal = runtimeRefusal('v26.12.1', 'v26.13.1');
   assert.match(refusal, /Node v26\.13\.1 is required \(\.nvmrc\); this is v26\.12\.1/);
-  assert.match(refusal, /mise exec -- npm run verify:pr/);
+  assert.match(refusal, /mise exec --/);
   // Another patch of the same line is another runtime: the journeys refuse it too.
   assert.notEqual(runtimeRefusal(pinned.replace(/\d+$/, patch => String(Number(patch) + 1)), pinned), null);
 });
@@ -23,12 +23,11 @@ test('the command exits 0 under the pinned Node and 1 under any other', () => {
 
 // One Node for every place that picks one: a build image or an engines range
 // left behind runs another runtime than the checks did.
-test('mise, the EAS builds, the CircleCI image and every engines range name the Node of .nvmrc', () => {
+test('mise, the EAS builds and every engines range name the Node of .nvmrc', () => {
   const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   const version = pinned.slice(1);
   const named = {
     'mise.toml': /^node\s*=\s*"([^"]+)"/m.exec(read('mise.toml'))?.[1],
-    '.circleci/config.yml': /image:\s*cimg\/node:(\S+)/.exec(read('.circleci/config.yml'))?.[1],
   };
   for (const file of ['eas.json', 'apps/meditation/eas.json']) {
     // A profile builds with its own `node` or the one it inherits: one that leaves

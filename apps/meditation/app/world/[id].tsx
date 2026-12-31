@@ -1,16 +1,16 @@
 import * as Haptics from 'expo-haptics';
+import type { ImageProps } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 
-import { BackLink, Button, IconSymbol, Text } from '@/components/ui';
-import { WorldPurchaseReadableBlock, WorldScene } from '@/components/worlds/WorldScene';
+import { PaintedPage } from '@/components/page';
+import { Button, IconSymbol, Text } from '@/components/ui';
 import { Themes } from '@/constants/theme';
 import { DEFAULT_WORLD_ID, isWorldId, WORLD_BY_ID } from '@/constants/worlds';
 import { useTranslation } from '@/context/LanguageContext';
 import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
-import { useCompactLayout } from '@/hooks/useCompactLayout';
 import { useWorldSoundscape } from '@/hooks/useWorldSoundscape';
 import type { TranslationKey } from '@/lib/i18n';
 import { TID } from '@/lib/testIDs';
@@ -20,7 +20,6 @@ export default function WorldPurchaseScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const { t } = useTranslation();
-  const compact = useCompactLayout();
   const { fontScale } = useWindowDimensions();
   const { setWorld } = useWorld();
   const {
@@ -158,10 +157,7 @@ export default function WorldPurchaseScreen() {
   };
 
   const purchaseActions = (
-    <WorldPurchaseReadableBlock
-      appearance={world.appearance}
-      testID="world.purchase.actions-backing"
-      className={compact || largeText ? 'mt-6 items-stretch gap-3' : 'mt-8 items-stretch gap-2'}>
+    <View testID="world.purchase.actions-backing" className="gap-2">
       {access !== 'free' ? (
         <Text variant="bodySm" tone="accent" className="text-center">
           {owned
@@ -180,8 +176,7 @@ export default function WorldPurchaseScreen() {
 
       <Button
         label={ctaLabel}
-        labelVariant="cta"
-        luminous
+        arrow={owned || !!offer}
         loading={busy}
         disabled={
           busy ||
@@ -211,92 +206,55 @@ export default function WorldPurchaseScreen() {
           {t(message)}
         </Text>
       ) : null}
-    </WorldPurchaseReadableBlock>
+    </View>
   );
 
   return (
-    <WorldScene
+    <PaintedPage
+      hero
       world={world}
-      artwork="purchase"
-      immersive={world.id === 'constellation'}
-      scrimStrength={world.id === 'tide' ? 0.42 : 0.72}
-      edges={['top', 'bottom']}
-      testID={TID.Screen.WorldPurchase}>
-      <View className="flex-1 px-gutter">
-        <WorldPurchaseReadableBlock
-          appearance={world.appearance}
-          testID="world.purchase.chrome-backing"
-          className={
-            compact || largeText
-              ? 'shrink-0 gap-3'
-              : 'flex-row items-center justify-between gap-3'
-          }>
-          <BackLink
-            label={t('common.back')}
-            iconColor={colors.accentText}
-            className={compact || largeText ? 'self-start' : 'min-w-0 flex-1'}
-            testID={TID.Button.WorldPurchaseBack}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: previewPlaying }}
-            accessibilityLabel={
-              previewPlaying
-                ? t('world.purchase.preview.soundOff', worldCopy)
-                : t('world.purchase.preview.soundOn', worldCopy)
-            }
-            hitSlop={8}
-            onPress={handlePreviewSound}
-            className={
-              compact || largeText
-                ? 'min-h-12 flex-row items-center gap-2 self-start'
-                : 'min-h-12 shrink flex-row items-center justify-end gap-2'
-            }
-            testID="btn.worldPurchase.sound">
-            <IconSymbol
-              name={previewPlaying ? 'speaker.wave.2.fill' : 'speaker.slash.fill'}
-              size={22}
-              color={colors.accentText}
-            />
-            <Text variant="caption" tone="accent">
-              {previewPlaying
-                ? t('world.purchase.preview.soundOff', worldCopy)
-                : t('world.purchase.preview.listen')}
-            </Text>
-          </Pressable>
-        </WorldPurchaseReadableBlock>
-
-        <ScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          contentContainerClassName={compact || largeText ? 'pt-4 pb-6 gap-5' : 'pt-6 pb-8 gap-6'}>
-          <WorldPurchaseReadableBlock
-            appearance={world.appearance}
-            testID="world.purchase.intro-backing"
-            className="gap-2">
-            <Text variant={largeText ? 'h1' : 'hero'}>{t(world.nameKey)}</Text>
-            <Text variant="bodySm" tone="muted">
-              {t(`world.${worldId}.purchaseDescription` as TranslationKey)}
-            </Text>
-            <Text variant="caption" tone="muted" testID="world.purchase.benefits-backing">
-              {t('world.purchase.preview.summary')}
-            </Text>
-          </WorldPurchaseReadableBlock>
-
-          {world.access === 'purchase' ? (
-            <WorldPurchaseReadableBlock
-              appearance={world.appearance}
-              testID="world.purchase.offer-backing"
-              className="gap-2">
-              <Text variant="caption" tone="muted">
-                {t('world.purchase.notPlus.detail', worldCopy)}
-              </Text>
-            </WorldPurchaseReadableBlock>
-          ) : null}
-
-          {purchaseActions}
-        </ScrollView>
-      </View>
-    </WorldScene>
+      painting={world.artwork.purchase as ImageProps['source']}
+      title={t(world.nameKey)}
+      testID={TID.Screen.WorldPurchase}
+      back={{ testID: TID.Button.WorldPurchaseBack }}
+      contentClassName="gap-3"
+      // At 150–200% text a sticky footer would cover the copy it belongs to.
+      footer={largeText ? null : purchaseActions}>
+      <Text variant="quote" className="text-center">
+        {t(`world.${worldId}.purchaseDescription` as TranslationKey)}
+      </Text>
+      <Text variant="bodySm" className="text-center" testID="world.purchase.benefits-backing">
+        {t('world.purchase.preview.summary')}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: previewPlaying }}
+        accessibilityLabel={
+          previewPlaying
+            ? t('world.purchase.preview.soundOff', worldCopy)
+            : t('world.purchase.preview.soundOn', worldCopy)
+        }
+        hitSlop={8}
+        onPress={handlePreviewSound}
+        className="min-h-12 flex-row items-center gap-2 self-center px-2 active:opacity-70"
+        testID="btn.worldPurchase.sound">
+        <IconSymbol
+          name={previewPlaying ? 'speaker.wave.2.fill' : 'speaker.slash.fill'}
+          size={22}
+          color={colors.accentText}
+        />
+        <Text variant="caption" tone="accent">
+          {previewPlaying
+            ? t('world.purchase.preview.soundOff', worldCopy)
+            : t('world.purchase.preview.listen')}
+        </Text>
+      </Pressable>
+      {world.access === 'purchase' ? (
+        <Text variant="caption" tone="muted" className="text-center" testID="world.purchase.offer-backing">
+          {t('world.purchase.notPlus.detail', worldCopy)}
+        </Text>
+      ) : null}
+      {largeText ? purchaseActions : null}
+    </PaintedPage>
   );
 }

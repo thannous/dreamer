@@ -50,8 +50,8 @@ ni construit ni publié par `docs:build` : il sert à régler un tableau avant d
   donne les instances du héros et de la scène.
 - **Après une retouche du moteur.** `npm run docs:build:relief` (aussi lancé par `docs:build`) réécrit le
   moteur servi dans un dossier au nom de son empreinte ; les fiches le retrouvent seules. Un test refuse un
-  moteur servi qui ne vient pas de ses sources (`scripts/build-symbol-relief.test.js`) ; `verify:pr` ne le lance pas
-  quand seules les sources du moteur changent, la publication si. Une carte modifiée change seule son `?v=`.
+  moteur servi qui ne vient pas de ses sources (`scripts/build-symbol-relief.test.js`) ; GitHub Actions le
+  lance sur chaque pull request. Une carte modifiée change seule son `?v=`.
 
 ## Voir le banc
 
@@ -210,8 +210,7 @@ elle ne voit ni une bande de fond floue ni un petit sujet abîmé : c'est l'œil
 
 - Au réglage le plus fort et regard tout au bord, le fond découvert derrière une tête proche est une
   brume sans détail (spectateurs du feu d'artifice), et les mèches fines suivent le fond. Des calques
-  peints lèvent cette limite : voir le
-  [handoff Codex](../../../doc_web_interne/docs/symboles-relief-handoff-codex.md).
+  peints lèveraient cette limite.
 - La fluidité n'a pas été mesurée sur un vrai téléphone. Le banc
   affiche la cadence mesurée sur l'appareil ; sur les fiches, le garde de cadence coupe le rendu
   Cinéma puis le relief quand l'appareil ne suit pas.

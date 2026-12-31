@@ -24,7 +24,7 @@ test('a guide may name tracked files, folders, modules, globs and what Git ignor
     'Requests use `shared/network/http.ts`; the palette is `shared/design/noctaliaPalette.ts`; code lives in `shared/`.',
     'The sign-in module is `shared/auth/auth`, its siblings `shared/auth/*.ts`.',
     'Generated: `docs/`, `outputs/run/report.json`, `tools/e2e/node_modules/e2e/skills/e2e/`, `.agents/skills/<name>/SKILL.md`.',
-    'Not paths: `verify-local/pr`, `origin/master`, `@e2e-dev/web`, `core/`, `npm run verify:pr`, `--no-verify`, `~/Projects`.',
+    'Not paths: `feature/pr`, `origin/master`, `@e2e-dev/web`, `core/`, `npm run verify:pr`, `--no-verify`, `~/Projects`.',
   ].join('\n');
   assert.deepEqual(guidePaths('AGENTS.md', guide, index, read), []);
 });

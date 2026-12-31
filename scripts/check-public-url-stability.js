@@ -24,7 +24,6 @@ const HTML_CONTRACT_INPUTS = Object.freeze([
 ]);
 const SEO_IDENTITY_TYPES = new Set(['WebPage', 'BlogPosting', 'CollectionPage']);
 const INITIAL_BASELINE_UNTRACKED_ALLOWLIST = new Set([
-  'doc_web_interne/docs/seo-content-hubs-spec.md',
   'node_modules',
   'scripts/check-public-url-stability.js',
   'scripts/check-public-url-stability.test.js',

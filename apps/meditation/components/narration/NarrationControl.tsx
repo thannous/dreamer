@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScopedTheme } from 'uniwind';
 
-import { IconSymbol, Text } from '@/components/ui';
+import { Fading, IconSymbol, Text } from '@/components/ui';
 import { isGuidedSession, NARRATIONS } from '@/content/narration';
 import type { NarrationId } from '@/content/narration.types';
 import { useTranslation } from '@/context/LanguageContext';
@@ -13,9 +13,16 @@ import { useTheme } from '@/context/ThemeContext';
 import { useNarration } from '@/hooks/useNarration';
 import type { AppLanguage } from '@/lib/types';
 
-type Props = { sessionId: string; hidden?: boolean };
+type Props = {
+  sessionId: string;
+  hidden?: boolean;
+  /** Only the words stay: the controls around them have left. */
+  quiet?: boolean;
+  /** Said by the place before the practice speaks. A voice already on starts with the practice. */
+  arrival?: React.ReactNode;
+};
 
-export function NarrationControl({ sessionId, hidden }: Props) {
+export function NarrationControl({ sessionId, hidden, quiet = false, arrival }: Props) {
   const { language } = useTranslation();
   const focused = useIsFocused();
   const { session, status } = usePlayerState();
@@ -30,14 +37,18 @@ export function NarrationControl({ sessionId, hidden }: Props) {
       language={language}
       playing={status === 'playing'}
       hidden={hidden}
+      quiet={quiet}
+      arrival={arrival}
     />
   );
 }
 
-function NarrationPanel({ id, language, hidden, playing }: {
+function NarrationPanel({ id, language, hidden, quiet, arrival, playing }: {
   id: NarrationId;
   language: AppLanguage;
   hidden?: boolean;
+  quiet: boolean;
+  arrival?: React.ReactNode;
   playing: boolean;
 }) {
   const { colors, mode } = useTheme();
@@ -51,15 +62,17 @@ function NarrationPanel({ id, language, hidden, playing }: {
 
   return (
     <View className="w-full items-center gap-1">
-      <View testID="narration.step" className="w-full items-center gap-1">
-        {line.chapter ? (
-          <Text variant="overline" className="text-center">{line.chapter}</Text>
-        ) : null}
-        <Text testID="narration.text" variant="body" className="text-center">
-          {line.text}
-        </Text>
-      </View>
-      <View className="flex-row flex-wrap items-center justify-center gap-x-4">
+      {arrival && !enabled ? arrival : (
+        <View testID="narration.step" className="w-full items-center gap-1">
+          {line.chapter ? (
+            <Text variant="overline" className="text-center">{line.chapter}</Text>
+          ) : null}
+          <Text testID="narration.text" variant="body" className="text-center">
+            {line.text}
+          </Text>
+        </View>
+      )}
+      <Fading away={quiet} className="flex-row flex-wrap items-center justify-center gap-x-4">
         <Pressable
           testID="narration.voice"
           accessibilityRole="switch"
@@ -87,7 +100,7 @@ function NarrationPanel({ id, language, hidden, playing }: {
             <Text variant="label" tone="accent">{labels.fullText}</Text>
           </Pressable>
         ) : null}
-      </View>
+      </Fading>
       {voice === 'unavailable' ? (
         <Text
           testID="narration.unavailable"

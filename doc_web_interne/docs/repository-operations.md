@@ -27,13 +27,15 @@ Purchases, provider quality, Google/Apple login and e-mail need separate evidenc
 `--reset` destroys local state. To renew one guest, empty only the owned QA
 journal and use « Nouvel invité » in Settings.
 
-## Local validation and CI
+## Validation and CI
 
-[Validation](circleci-migration.md) · [Check selection](../../verify-local.config.mjs) · [Native backend](e2e-backend-qualification.md)
+[Validation](validation.md) · [Check selection](../../ci-checks.config.mjs) · [Native backend](e2e-backend-qualification.md)
 
-`npm run verify:pr -- --plan` previews checks for the committed tree. Fetch
-`origin/master` first. Use `npm run verify:pr:status` only when posting the result
-to GitHub is intended. An installed hook is local to the clone.
+GitHub Actions decides whether a pull request can merge (check `CI`). Push the
+branch, open the pull request, and replay a failed check on any system with the
+command its summary gives (`node scripts/ci-checks.mjs run <check>`). No local
+run is needed before a push; the hook only refuses secrets, forbidden or
+oversized files, and a push straight to `master`.
 
 Setting `OPENAI_API_KEY` enables the optional [journey filter](../../tools/e2e/zones.mjs)
 which sends the committed code diff and test sources for model review. Leave it
@@ -47,7 +49,7 @@ web journey of the apps it serves, and the first two also run every Jest test.
 Before an app release, run `npm run test:bugbash:prerelease` on Dreamer web in
 mock mode (the script refuses a production Supabase ref). Each confirmed bug
 becomes a failing test under `tools/e2e/tests/bugbash/`, tagged `bugbash`.
-`verify:release` runs those tests (`bugbash-repros` / `npm run test:bugbash:repros`).
+Replay those tests with `npm run test:bugbash:repros`.
 The exploration launcher retains one receipt per campaign and returns 1 for
 observations awaiting triage, or 2 for incomplete exploration. Follow the
 [triage procedure](../../tools/e2e/tests/bugbash/README.md); an empty repro suite
@@ -63,7 +65,7 @@ Choose one appropriate entry point; these are alternatives, not a sequence:
 | Surface | Commands and guide |
 | --- | --- |
 | Jest | `test:related -- <files>`, `test:file -- <tests>`, `test:changed`, or `npm test` for justified broader coverage; `test:node` and `test:expo` select projects. Use `--watchman=false` when Watchman is blocked. |
-| Types, lint, performance | `typecheck:app`, `typecheck:tests`, `npx expo lint <paths>`, `lint`; `test:perf` owns performance tests, and `verify:pr` runs the two time budgets under `tests/perf` (check `time-budgets`) when app code changes. |
+| Types, lint, performance | `typecheck:app`, `typecheck:tests`, `npx expo lint <paths>`, `lint`; `test:perf` owns performance tests, and a PR runs the two time budgets under `tests/perf` (check `time-budgets`) when app code changes. |
 | Site | Edit source, then `docs:build` and `docs:check`; the build includes `docs-src/experience/`. Use `docs:dev` and the [single-page loop](../../docs-src/README.md#iterate-quickly-on-one-generated-page); `docs:release-check` is for release-ready work. |
 | Backend | `db:contract:check` or `db:contract:check:local`; [owned native stack qualification](e2e-backend-qualification.md) runs on the native Supabase runtime (no Docker); `test:e2e:backend -- --qualify-ti528` adds the TI528 cases to the release gate's browser journeys. |
 | Android | `android:gates`, `security:audit:mobile`, and the smallest affected TesterArmy selection (`test:testerarmy:mobile -- <product> android --grep ...`). |
@@ -85,7 +87,7 @@ history, schema and tracked migrations before proposing a repair.
 
 ## Native journeys and inspection
 
-[TesterArmy](../../tools/e2e/README.md) · [Simlock](../../tools/e2e/README.md#automatic-simlock-reservation) · [Android](android-expo57-qa-runbook.md) · [RevenueCat](revenuecat-qa-workflow.md)
+[TesterArmy](../../tools/e2e/README.md) · [Simlock](../../tools/e2e/README.md#automatic-simlock-reservation) · [Android](android-release-checklist.md) · [RevenueCat](revenuecat-qa-workflow.md)
 
 Keep native generation isolated from other tasks. Confirm the installed
 binary, source, signing identity and supported entry points before device work.
@@ -105,8 +107,8 @@ deployment and commit. A rollback requires a separate decision.
 
 ### Vercel (noctalia.vercel.app and dream.noctalia.app)
 
-For the web app, use `npm run verify:release` then `npm run web:deploy:prod`
-with `VERCEL_TOKEN`. See [publisher](../../scripts/web-deploy.js).
+For the web app, use `npm run web:deploy:prod` with `VERCEL_TOKEN`.
+It refuses a commit [GitHub Actions did not pass](validation.md#publier). See [publisher](../../scripts/web-deploy.js).
 Use a separate user or container to isolate credentials from dependency scripts.
 If interrupted during upload, check the dashboard before retrying.
 
@@ -120,8 +122,8 @@ The Git integration is controlled in the Pages dashboard. Confirm production
 branch auto-deploy is disabled and preview branches are set to None. A Git
 push cannot apply this setting.
 
-For the site, use `npm run verify:release:site` then `npm run docs:deploy:prod`
-with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+For the site, use `npm run docs:deploy:prod` with `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. It has the same guard, then builds and checks the site.
 See [publisher](../../scripts/docs-deploy.js).
 
 ## Official references

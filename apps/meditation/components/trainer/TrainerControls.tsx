@@ -136,7 +136,6 @@ export function TrainerControls({
 
           <Button
             testID={testID}
-            luminous
             label={actionLabel}
             variant={actionQuiet ? 'secondary' : 'primary'}
             onPress={() => {

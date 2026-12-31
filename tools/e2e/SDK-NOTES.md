@@ -80,9 +80,9 @@ JS
   compiler to `.bin/tsc`. The ID guard still reads the syntax tree via
   [Microsoft's compatibility package](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
   Run `node --test tools/e2e/test-ids.test.mjs` to check the guard independently.
-- For an intermittent failure, set `VERIFY_LOCAL_KEEP_FAILED=1` before the
-  [local checks](README.md#red-runs-liveness-and-interrupted-campaign-evidence)
-  and preserve the failed run's report and traces privately before retrying.
+- For an intermittent failure, preserve the failed
+  [run's report and traces](README.md#red-runs-liveness-and-interrupted-campaign-evidence)
+  privately before retrying.
 
 [SDK releases](https://github.com/e2e-inc/e2e/releases) · [CI guidance](https://e2e.com/docs/ci)
 
@@ -367,7 +367,7 @@ filter's `relevance` key and drops the whole filter.
   `results/<test>/attempt-<n>/snapshots/<test file>-snapshots/`. A first one comes from
   a direct `npx e2e run` in tools/e2e (CI unset, as in the authoring `--watch` loop)
   or from that attached capture, reviewed and committed; rewriting one needs
-  `--update-snapshots`, which run.mjs refuses. Each OS that runs verify:pr needs its
+  `--update-snapshots`, which run.mjs refuses. Each OS that runs the journeys needs its
   own reviewed file, with dynamic content masked. Adding one is an owner decision and
   needs a reviewed change.
 - On a device, `device.setAirplaneMode(true)` takes an Android 11+ emulator

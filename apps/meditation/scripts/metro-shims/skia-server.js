@@ -1,6 +1,6 @@
 'use strict';
 
-// Stand-in for @shopify/react-native-skia in server bundles (see metro.config.js).
+// Stand-in for react-native-skia in server bundles (see metro.config.js).
 // Skia draws in the browser and on device only: ImmersiveScene mounts its Canvas
 // after layout, which never happens while a page renders on the server. Rendering a
 // Skia element there is a defect, so it fails loudly instead of rendering nothing.

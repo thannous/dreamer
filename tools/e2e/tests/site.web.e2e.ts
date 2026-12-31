@@ -334,7 +334,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   const wide = await browser.evaluate(readAtlas);
   expect(wide.ids).toEqual(['meaning', 'questions', 'scenes', 'faq', 'associes', 'garder-noctalia']);
   expect(wide.railTargets.every(Boolean)).toBe(true);
-  expect(wide.counts).toEqual({ opening: 1, continuation: 3, variations: 6, questions: 3, faq: 4 });
+  expect(wide.counts).toEqual({ opening: 1, continuation: 3, variations: 6, questions: 3, faq: 8 });
   source.forEach((paragraph, index) => {
     const zone = index === 0 ? 'meaning' : 'lecture';
     expect(wide.zones[zone].includes(paragraph), `interpretation paragraph ${index + 1} is whole in #${zone}`).toBe(true);
@@ -857,7 +857,7 @@ test('the symbol article, FAQ and reading stay in Portuguese even if a thumbnail
   await expect(screen.getByRole('heading', { level: 1, name: 'Cobra' })).toBeVisible();
   const snake = await browser.evaluate(readLocalizedAtlas);
   expect([snake.ids.includes('faq'), snake.faqSchema, snake.index.includes('Perguntas frequentes')]).toEqual([true, true, true]);
-  await expect(browser.locator('#faq .faq-row')).toHaveCount(4);
+  await expect(browser.locator('#faq .faq-row')).toHaveCount(7);
   await browser.locator('#faq summary').nth(1).tap();
   await expect(browser.locator('#faq .faq-row[open] .answer p')).toContainText('Uma cobra escondida');
 

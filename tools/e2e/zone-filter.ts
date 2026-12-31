@@ -2,7 +2,6 @@ import type { TestFilter, TestFilterCandidate, TestFilterContext } from 'e2e';
 import { relative, resolve } from 'node:path';
 import { UNTOUCHED, decisionEnabled, filterIsActive, parcoursExclude, widenWithDecision } from './zones.mjs';
 import { decisionVerdict } from './decision-verdict.mjs';
-import { journeyContext, passLookup, withoutPassed } from './journey-passes.mjs';
 
 /** Past this the model's answer is dropped and the zones decide, well inside e2e's 5-minute filter budget. */
 const DECISION_DEADLINE_MS = 120_000;
@@ -13,12 +12,10 @@ function repoPath(gitRoot: string, projectRoot: string, file: string): string {
 
 /**
  * Inactive unless the run passed `--changed-since` (e2e only then fills
- * `context.changes`). A full campaign or `verify:release` therefore keeps
+ * `context.changes`). A full campaign therefore keeps
  * every test. The zones need no model and no network. With an OpenAI key,
  * the decision model then judges the parcours the zones leave out; if it
- * cannot answer, the zones alone decide, and the note says so. Last, in
- * verify:pr's copy, a kept parcours that already passed on the same inputs is
- * left out with that reason (journey-passes.mjs).
+ * cannot answer, the zones alone decide, and the note says so.
  */
 export const parcoursTouches: TestFilter = {
   name: 'parcours-touches',
@@ -29,9 +26,7 @@ export const parcoursTouches: TestFilter = {
       tags: test.tags,
       file: repoPath(context.changes.root, context.projectRoot, test.file),
     }));
-    const lookup = passLookup(context.changes.root, journeyContext(process.env));
-    const decision = await selected(tests, candidates, context);
-    return lookup ? withoutPassed(decision, candidates, lookup) : decision;
+    return selected(tests, candidates, context);
   },
 };
 

@@ -16,7 +16,9 @@ module.exports = {
   // Reanimated 4 loads react-native-worklets at import time; without this
   // resolver every component that imports Reanimated dies on module load.
   resolver: '<rootDir>/tests/jestResolver.cjs',
-  testMatch: ['<rootDir>/tests/**/*.test.ts?(x)'],
+  // Not under <rootDir>: on Windows Jest reads the `\\.` of a checkout in
+  // `.workspaces` or `.claude` as an escape, finds no test and passes.
+  testMatch: ['**/tests/**/*.test.ts?(x)'],
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   moduleNameMapper: {
     // Uniwind is a Metro plugin: `className` is compiled away at bundle time
@@ -28,7 +30,7 @@ module.exports = {
     '^uniwind$': '<rootDir>/tests/mocks/uniwind.ts',
     // Skia is an ESM/native renderer. Unit tests verify scene composition with
     // a host-view mock; real drawing and performance are validated on-device.
-    '^@shopify/react-native-skia$': '<rootDir>/tests/mocks/reactNativeSkia.tsx',
+    '^react-native-skia$': '<rootDir>/tests/mocks/reactNativeSkia.tsx',
   },
   clearMocks: true,
 };

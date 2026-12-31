@@ -1,8 +1,7 @@
 /**
  * Pre-release bug bash of Dreamer web in mock mode.
- * Not part of verify:pr. verify:release runs the repro tests this step is
- * meant to leave behind (`npm run test:bugbash:repros`), which fail until the
- * bug is fixed. This script runs the explore charters. Each confirmed bug
+ * No check runs it. `npm run test:bugbash:repros` replays the repro tests this
+ * step is meant to leave behind, which fail until the bug is fixed. This script runs the explore charters. Each confirmed bug
  * must become a failing test under tools/e2e/tests/bugbash/, tagged bugbash.
  * Production Supabase refs and a mock-mode opt-out are refused before any
  * explore starts. There is no emulator here: web only.
@@ -139,7 +138,7 @@ export function runBugbash({ exploreCharters = true, env = mockEnv(), login = ch
   if (!selected.length) throw new Error(`Unknown bug bash charter: ${only}`);
   console.log('Bug bash pre-release, Dreamer web, mock only, loopback. Pas de production, pas d\'emulateur.');
   console.log('Chaque bug confirme devient un test qui echoue: tools/e2e/tests/bugbash/<slug>.e2e.ts, tag bugbash.');
-  console.log('verify:release rejoue ces tests (test:bugbash:repros). La porte PR les exclut.');
+  console.log('npm run test:bugbash:repros rejoue ces tests. La porte PR les exclut.');
   for (const charter of selected) console.log(`- ${charter.slug} (${charter.agent}, bugbash-${charter.session})`);
   if (!exploreCharters) return 0;
   if (!login) {

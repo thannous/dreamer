@@ -188,7 +188,6 @@ Si la Console refuse le bloc, retire les langues que la fiche Play ne contient p
 | [app-store-listing-2026-11-05.json](https://github.com/thannous/dreamer/blob/master/marketing/aso/app-store-listing-2026-11-05.json) | Fiche App Store FR et EN à coller, URLs |
 | [2026-11-05-soumission-ios.md](https://github.com/thannous/dreamer/blob/master/doc_web_interne/docs/app-store/2026-11-05-soumission-ios.md) | Étapes App Store Connect, confidentialité, notes de revue, règles des captures |
 | [google-play-fr-2026-08-09.json](https://github.com/thannous/dreamer/blob/master/marketing/aso/google-play-fr-2026-08-09.json) | Fiche Google Play FR et plan des 7 captures |
-| [google-play-pt-br-2026-08-09.md](https://github.com/thannous/dreamer/blob/master/marketing/aso/google-play-pt-br-2026-08-09.md) | Fiche Google Play portugais (Brésil) |
 | Fichiers du projet : captures-app-store-fr.zip et captures-app-store-en.zip | Captures du 7 octobre (3.6.0), remplacées par celles du 18 nov. sur le Mac mini |
 | Fichiers du projet : app-store-3.6.0/a-coller-dans-app-store-connect.md | Ancienne fiche 3.6.0, pour mémoire |
 

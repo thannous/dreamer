@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { ROOT_DIR, DOCS_DIR, siteConfig } = require('./docs-site-config');
-const { copyFile, walkFiles } = require('./docs-source-utils');
+const { copyFiles, walkFiles } = require('./docs-source-utils');
 const { readMedia, verifyLocal: verifyMediaLocal, assertRemoteReceipt, cdnRedirect } = require('./site-media');
 
 const ALLOWED_ROOT_DIRECTORIES = new Set([
@@ -123,6 +123,7 @@ function createDeployStaging(options = {}) {
   const deployDir = path.join(tempRoot, 'public');
   fs.mkdirSync(deployDir, { recursive: true });
 
+  const copies = [];
   for (const entry of fs.readdirSync(docsDir, { withFileTypes: true })) {
     const sourcePath = path.join(docsDir, entry.name);
     const destinationPath = path.join(deployDir, entry.name);
@@ -135,7 +136,7 @@ function createDeployStaging(options = {}) {
           if (!media.paths.has(relativeFromDocs)) throw new Error(`Unpublished CDN media: ${relativeFromDocs}`);
           continue;
         }
-        copyFile(filePath, path.join(destinationPath, path.relative(sourcePath, filePath)));
+        copies.push({ source: filePath, target: path.join(destinationPath, path.relative(sourcePath, filePath)) });
       }
       continue;
     }
@@ -143,16 +144,18 @@ function createDeployStaging(options = {}) {
       entry.isFile() &&
       (ALLOWED_ROOT_FILES.has(entry.name) || isRootVerificationFile(entry.name))
     ) {
-      copyFile(sourcePath, destinationPath);
+      copies.push({ source: sourcePath, target: destinationPath });
     }
   }
 
   for (const relativePath of ALLOWED_PUBLIC_DATA_FILES) {
     const sourcePath = path.join(docsDir, relativePath);
     if (fs.existsSync(sourcePath)) {
-      copyFile(sourcePath, path.join(deployDir, relativePath));
+      copies.push({ source: sourcePath, target: path.join(deployDir, relativePath) });
     }
   }
+
+  copyFiles(copies, deployDir);
 
   if (useCdn) {
     const redirects = path.join(deployDir, '_redirects');

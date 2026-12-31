@@ -13,6 +13,13 @@ export const Canvas = ({ children, ...props }: React.PropsWithChildren<ViewProps
 );
 export const BlurMask = SkiaNode;
 export const Circle = SkiaNode;
+export const Fill = SkiaNode;
+export const Shader = SkiaNode;
+export const ImageShader = SkiaNode;
+export const FilterMode = { Linear: 1 };
+export const MipmapMode = { None: 0 };
+export const useImage = () => ({ width: () => 1024, height: () => 1536 });
+export const Skia = { RuntimeEffect: { Make: () => ({}) } };
 export const Group = SkiaNode;
 export const Oval = SkiaNode;
 export const RadialGradient = SkiaNode;

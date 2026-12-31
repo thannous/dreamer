@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Linking, View, useWindowDimensions } from 'react-native';
 
 import { ReminderOrbitalClock } from '@/components/onboarding/ReminderOrbitalClock';
 import { SelectableCard } from '@/components/onboarding/SelectableCard';
-import { ArtworkGlassPanel, BackLink, Button, Chip, Text } from '@/components/ui';
+import { ArtworkGlassPanel, Button, Chip, Text } from '@/components/ui';
 import { WorldPage } from '@/components/worlds/WorldPage';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSettings } from '@/context/SettingsContext';
@@ -89,108 +89,103 @@ export default function RemindersScreen() {
   const next = nextOccurrence(reminders, new Date());
 
   return (
-    <WorldPage edges={['top']}>
-      <BackLink label={t('common.back')} className="px-gutter pt-2" />
-      <ScrollView
-        testID={TID.Screen.OnboardingReminder}
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        contentContainerClassName="px-gutter pb-16 pt-2 gap-4"
-        showsVerticalScrollIndicator={false}>
-        <Text variant="h1" accessibilityRole="header">{t('reminders.title')}</Text>
-        {loaded ? (
-          <SelectableCard
-            testID={TID.Option.ReminderEnable}
-            label={t('reminders.enable')}
-            selected={reminders.enabled}
-            onPress={enable}
+    <WorldPage
+      testID={TID.Screen.OnboardingReminder}
+      title={t('reminders.title')}
+      contentClassName="gap-4"
+      scrollProps={{ automaticallyAdjustKeyboardInsets: true, keyboardShouldPersistTaps: 'handled' }}>
+      {loaded ? (
+        <SelectableCard
+          testID={TID.Option.ReminderEnable}
+          label={t('reminders.enable')}
+          selected={reminders.enabled}
+          onPress={enable}
+        />
+      ) : null}
+
+      {denied ? (
+        <View className="gap-2">
+          <Text variant="bodySm">{t('reminders.denied')}</Text>
+          <Button variant="secondary" label={t('reminders.settings')}
+            onPress={() => void Linking.openSettings().catch(() => {})} />
+        </View>
+      ) : null}
+      {failed ? (
+        <View className="gap-2">
+          <Text accessibilityRole="alert" variant="bodySm">{t('reminders.failed')}</Text>
+          <Button variant="secondary" label={t('library.persistence.retry')}
+            onPress={() => setRetry((value) => value + 1)} />
+        </View>
+      ) : null}
+
+      {reminders.enabled ? (
+        <>
+          <ReminderOrbitalClock
+            error={invalid ? t('onboarding.reminder.time.error') : undefined}
+            onChangeTime={(raw) => {
+              const formatted = formatTimeEntry(raw);
+              const parsed = parseTimeEntry(formatted);
+              if (parsed) setTime(parsed);
+              else setDraft(formatted);
+            }}
+            onStepTime={(minutes) => setTime(shiftTime(reminders.hour, reminders.minute, minutes))}
+            time={time}
+            timeHint={t('onboarding.reminder.time.hint')}
+            timeLabel={t('onboarding.reminder.at')}
           />
-        ) : null}
-
-        {denied ? (
-          <View className="gap-2">
-            <Text variant="bodySm">{t('reminders.denied')}</Text>
-            <Button variant="secondary" label={t('reminders.settings')}
-              onPress={() => void Linking.openSettings().catch(() => {})} />
-          </View>
-        ) : null}
-        {failed ? (
-          <View className="gap-2">
-            <Text accessibilityRole="alert" variant="bodySm">{t('reminders.failed')}</Text>
-            <Button variant="secondary" label={t('library.persistence.retry')}
-              onPress={() => setRetry((value) => value + 1)} />
-          </View>
-        ) : null}
-
-        {reminders.enabled ? (
-          <>
-            <ReminderOrbitalClock
-              error={invalid ? t('onboarding.reminder.time.error') : undefined}
-              onChangeTime={(raw) => {
-                const formatted = formatTimeEntry(raw);
-                const parsed = parseTimeEntry(formatted);
-                if (parsed) setTime(parsed);
-                else setDraft(formatted);
-              }}
-              onStepTime={(minutes) => setTime(shiftTime(reminders.hour, reminders.minute, minutes))}
-              time={time}
-              timeHint={t('onboarding.reminder.time.hint')}
-              timeLabel={t('onboarding.reminder.at')}
-            />
-            <ArtworkGlassPanel appearance={world.appearance}>
-              <View className="gap-4 p-3">
-                <View className="flex-row flex-wrap justify-center gap-2">
-                  {SLOTS.map((slot) => (
-                    <Chip
-                      compact
-                      key={formatHour(slot.hour, slot.minute)}
-                      label={formatHour(slot.hour, slot.minute)}
-                      selected={!invalid && slot.hour === reminders.hour && slot.minute === reminders.minute}
-                      onPress={() => setTime(slot)}
-                    />
-                  ))}
-                </View>
-
-                <View className="flex-row flex-wrap items-center justify-between gap-2">
-                  <Text variant="overline">{t('reminders.days')}</Text>
+          <ArtworkGlassPanel appearance={world.appearance}>
+            <View className="gap-4 p-3">
+              <View className="flex-row flex-wrap justify-center gap-2">
+                {SLOTS.map((slot) => (
                   <Chip
-                    testID="reminder.every"
-                    label={t('reminders.days.every')}
-                    selected={allDays}
-                    onPress={() => setReminders({ days: [...WEEKDAYS] })}
+                    compact
+                    key={formatHour(slot.hour, slot.minute)}
+                    label={formatHour(slot.hour, slot.minute)}
+                    selected={!invalid && slot.hour === reminders.hour && slot.minute === reminders.minute}
+                    onPress={() => setTime(slot)}
                   />
-                </View>
-                <View
-                  className="w-full flex-row flex-wrap justify-center gap-2 self-center"
-                  style={{ maxWidth: 228 * fontScale }}>
-                  {days.map(({ day, short, full }) => (
-                    <Chip
-                      compact
-                      key={day}
-                      testID={`reminder.day.${day}`}
-                      label={short}
-                      accessibilityLabel={full}
-                      selected={allDays || reminders.days.includes(day)}
-                      onPress={() => {
-                        const schedule = toggleReminderDay(reminders, day);
-                        if (!schedule.enabled) setDraft(null);
-                        void setReminders(schedule);
-                      }}
-                    />
-                  ))}
-                </View>
-                {next && !invalid && !failed ? (
-                  <Text variant="bodySm" testID="reminder.next" accessibilityLiveRegion="polite">
-                    {t('reminders.next', {
-                      when: `${next.toLocaleDateString(language, { weekday: 'long', month: 'short', day: 'numeric' })} · ${formatHour(next.getHours(), next.getMinutes())}`,
-                    })}
-                  </Text>
-                ) : null}
+                ))}
               </View>
-            </ArtworkGlassPanel>
-          </>
-        ) : null}
-      </ScrollView>
+
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <Text variant="overline">{t('reminders.days')}</Text>
+                <Chip
+                  testID="reminder.every"
+                  label={t('reminders.days.every')}
+                  selected={allDays}
+                  onPress={() => setReminders({ days: [...WEEKDAYS] })}
+                />
+              </View>
+              <View
+                className="w-full flex-row flex-wrap justify-center gap-2 self-center"
+                style={{ maxWidth: 228 * fontScale }}>
+                {days.map(({ day, short, full }) => (
+                  <Chip
+                    compact
+                    key={day}
+                    testID={`reminder.day.${day}`}
+                    label={short}
+                    accessibilityLabel={full}
+                    selected={allDays || reminders.days.includes(day)}
+                    onPress={() => {
+                      const schedule = toggleReminderDay(reminders, day);
+                      if (!schedule.enabled) setDraft(null);
+                      void setReminders(schedule);
+                    }}
+                  />
+                ))}
+              </View>
+              {next && !invalid && !failed ? (
+                <Text variant="bodySm" testID="reminder.next" accessibilityLiveRegion="polite">
+                  {t('reminders.next', {
+                    when: `${next.toLocaleDateString(language, { weekday: 'long', month: 'short', day: 'numeric' })} · ${formatHour(next.getHours(), next.getMinutes())}`,
+                  })}
+                </Text>
+              ) : null}
+            </View>
+          </ArtworkGlassPanel>
+        </>
+      ) : null}
     </WorldPage>
   );
 }

@@ -8,9 +8,6 @@ import { useCompactLayout } from '@/hooks/useCompactLayout';
 /** Extra space so the last row sits above the pill rather than behind it. */
 const TabOverlapClearance = 28;
 
-/** Room the tab titles need so the floating 48 dp drawer button cannot crop them. */
-export const DrawerButtonClearance = 56;
-
 /**
  * Extra height reserved per Dynamic Type step so a wrapping mini-player title
  * cannot cover the last tab-screen row.

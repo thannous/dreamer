@@ -13,7 +13,13 @@ import { WORLD_BY_ID } from '@/constants/worlds';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { translate } from '@/lib/i18n';
 
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
+}));
+
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useRouter: () => ({ push: jest.fn() }),
 }));
 
@@ -86,7 +92,6 @@ jest.mock('@/hooks/useCompactLayout', () => ({
 
 jest.mock('@/hooks/useTabBarInset', () => ({
   useTabBarInset: () => 96,
-  DrawerButtonClearance: 56,
 }));
 
 describe('TI-391 access, sound and settings copy', () => {
@@ -176,11 +181,10 @@ describe('TI-391 access, sound and settings copy', () => {
         testID="home.world-switcher"
       />
     );
+    // The practice's title is the page's own heading now; its cue sits above the action.
     const ritualView = render(
       <DailyRitualShelf
         session={SESSION_BY_ID['sleep-descent']}
-        journeyProgress={{}}
-        world={WORLD_BY_ID.constellation}
         accessGate={{ allowed: true }}
         remainingPlays={3}
         quotaResetDay="2026-09-01"
@@ -198,10 +202,10 @@ describe('TI-391 access, sound and settings copy', () => {
     );
 
     const worldName = worldView.getByTestId('home.world-switcher.constellation.name');
-    const ritualTitle = ritualView.getByTestId('home.journey.ritual-title');
+    const cue = ritualView.getByTestId('home.journey.cue');
     const upcomingTitle = upcomingView.getByTestId('home.journey.upcoming.dream-threshold.title');
 
-    for (const title of [worldName, ritualTitle, upcomingTitle]) {
+    for (const title of [worldName, cue, upcomingTitle]) {
       expect(title.props.numberOfLines).toBeUndefined();
       expect(title.props.adjustsFontSizeToFit).toBeUndefined();
       expect(title.props.minimumFontScale).toBeUndefined();
@@ -209,7 +213,6 @@ describe('TI-391 access, sound and settings copy', () => {
     }
 
     expect(worldName).toHaveTextContent('Constellation');
-    expect(ritualTitle).toHaveTextContent('Bringing the breath down');
     expect(upcomingTitle).toHaveTextContent('The threshold');
   });
 
@@ -234,10 +237,10 @@ describe('TI-391 access, sound and settings copy', () => {
       night.getByTestId('layout.sleep.night.method'),
     ];
 
-    expect(methodLines[0]).toHaveTextContent(/^Breathing$/);
-    expect(methodLines[1]).toHaveTextContent(/^Breathing$/);
-    expect(methodLines[2]).toHaveTextContent(/^Body awareness$/);
-    expect(methodLines[3]).toHaveTextContent(/^Open presence$/);
+    expect(methodLines[0]).toHaveTextContent(/^10 min · Breathing$/);
+    expect(methodLines[1]).toHaveTextContent(/^5 min · Breathing$/);
+    expect(methodLines[2]).toHaveTextContent(/^20 min · Body awareness$/);
+    expect(methodLines[3]).toHaveTextContent(/^15 min · Open presence$/);
     expect(descent.queryByTestId('layout.sleep.descent.guidance')).toBeNull();
 
     for (const line of methodLines) {

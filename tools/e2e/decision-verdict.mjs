@@ -4,9 +4,9 @@
  * run.mjs calls the filters twice, `e2e list` then `e2e run`, and
  * checks that the run selected exactly what the list did, so the first answer
  * for a commit and a test set is kept in the clone's git directory and reused.
- * A rerun of verify:pr on the same commit asks nothing either. A failure is
+ * A rerun on the same commit asks nothing either. A failure is
  * kept for a few minutes only: long enough for the run to fall back to the
- * zones as its list did, short enough for a later verify:pr to ask again.
+ * zones as its list did, short enough for a later run to ask again.
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';

@@ -26,6 +26,7 @@ import { BreathProvider } from '@/context/BreathContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { LibraryProvider } from '@/context/LibraryContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
+import { PlaceProvider } from '@/context/PlaceContext';
 import { PlayerProvider, usePlayerState } from '@/context/PlayerContext';
 import { SettingsProvider } from '@/context/SettingsContext';
 import { SubscriptionProvider } from '@/context/SubscriptionContext';
@@ -172,7 +173,9 @@ export default function RootLayout() {
                             from the practice log. */}
                         <SubscriptionProvider>
                           <PlayerProvider>
-                            <RootNavigator />
+                            <PlaceProvider>
+                              <RootNavigator />
+                            </PlaceProvider>
                           </PlayerProvider>
                         </SubscriptionProvider>
                       </LibraryProvider>

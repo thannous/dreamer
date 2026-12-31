@@ -103,10 +103,10 @@ test('Meditation applies the selected free universe theme and restores it after 
   await screen.getByRole('radio', 'Inner dawn', { exact: true, visible: true }).tap();
 
   await expect(worldName).toHaveText('Inner dawn');
-  await expect.poll(worldNameColor).toBe('rgb(56, 45, 53)');
+  await expect.poll(worldNameColor).toBe('rgb(50, 35, 50)');
   await app.restart();
   await expect(worldName).toHaveText('Inner dawn');
-  await expect.poll(worldNameColor).toBe('rgb(56, 45, 53)');
+  await expect.poll(worldNameColor).toBe('rgb(50, 35, 50)');
   await app.screenshot('meditation-inner-dawn-theme');
 });
 
@@ -145,11 +145,15 @@ test('Meditation starts in one tap and skips do not earn a practice', { tags: ['
   await meditationJourney(app, screen);
   const ritual = screen.getByTestId('home.journey.ritual-title', { visible: true });
   await expect(ritual).toHaveText('Bringing the breath down');
+  await expect(screen.getByTestId('home.place.name')).toHaveText('By the lake');
   await expect(screen.getByTestId('home.journey.cue')).toBeVisible();
   await screen.getByTestId('home.journey.cta', { visible: true }).tap();
-  await expect(screen.getByTestId('narration.text')).toHaveText(/Settle into a position/);
+  await expect(screen.getByTestId('player.arrival')).toHaveText('Here you are, by the lake.');
   await expect(screen.getByTestId('narration.voice')).toBeVisible();
+  // A browser never says whether a screen reader is there, so the controls stay.
+  await expect(screen.getByTestId('btn.player.reveal')).toHaveCount(0);
   await screen.getByTestId('btn.player.guide').tap();
+  await expect(screen.getByTestId('player.arrival')).toHaveCount(0);
   await expect(screen.getByTestId('narration.text')).toHaveCount(0);
   await expect(screen.getByTestId('narration.voice')).toHaveCount(0);
   await expect(screen.getByTestId('text.player.position', { visible: true })).not.toHaveText('0:00');
@@ -288,6 +292,8 @@ test('Meditation discovers guidance, reads a bedtime story and resumes a seven-d
   await control('btn.programs.resume').tap();
   await control('btn.programs.session').tap();
   await control('btn.session.play').tap();
+  // The place speaks for the first seventeen seconds, then the guidance does.
+  await expect(control('player.arrival')).toBeVisible();
   await expect(control('narration.text')).toHaveText(/hollow your head/);
   await app.screenshot('program-guided-day');
 });

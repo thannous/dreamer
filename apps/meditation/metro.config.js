@@ -14,7 +14,7 @@ const SKIA_SERVER_SHIM = path.join(__dirname, 'scripts/metro-shims/skia-server.j
 const SERVER_ENVIRONMENTS = new Set(['node', 'react-server']);
 const upstreamResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName === '@shopify/react-native-skia'
+  if (moduleName === 'react-native-skia'
     && SERVER_ENVIRONMENTS.has(context.customResolverOptions?.environment)) {
     return { type: 'sourceFile', filePath: SKIA_SERVER_SHIM };
   }

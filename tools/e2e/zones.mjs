@@ -6,7 +6,7 @@
  * other non-app paths match nothing here.
  */
 
-import { SMOKE_STACK } from '../../verify-local.config.mjs';
+import { SMOKE_STACK } from '../../ci-checks.config.mjs';
 export { SMOKE_STACK };
 
 export const SMOKE_TAG = 'smoke';
@@ -379,7 +379,7 @@ export const UNZONED = Object.freeze({
 
 /**
  * A unit test or snapshot under an app folder: no bundle loads it, so it
- * starts no web journey (Jest runs it in verify:pr).
+ * starts no web journey (Jest runs it).
  * @param {string} file
  */
 export function isUnitTestPath(file) {

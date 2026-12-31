@@ -107,13 +107,11 @@ export function SettingsRow({
 /** Groups rows under a quiet heading. */
 export function SettingsGroup({ title, children }: React.PropsWithChildren<{ title: string }>) {
   return (
-    <ArtworkGlassPanel className="mx-gutter">
-      <Text variant="overline" className="px-gutter pb-1 pt-4">
+    <View className="gap-2">
+      <Text style={{ fontSize: 18, lineHeight: 24 }} variant="chapter" accessibilityRole="header" className="px-1">
         {title}
       </Text>
-      <View>
-        {children}
-      </View>
-    </ArtworkGlassPanel>
+      <ArtworkGlassPanel>{children}</ArtworkGlassPanel>
+    </View>
   );
 }

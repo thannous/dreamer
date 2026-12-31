@@ -2,7 +2,7 @@
 'use strict';
 // Probe for the e2e-backend check: can this machine run the disposable Supabase
 // stack natively (no Docker)? It only answers; it never starts anything.
-// A failing probe makes verify:release report e2e-backend as unavailable, never passed.
+// A failing probe fails e2e-backend, never passes it.
 // Platforms: https://supabase.com/docs/guides/local-development/docker-and-native-runtimes
 const os = require('node:os');
 const path = require('node:path');

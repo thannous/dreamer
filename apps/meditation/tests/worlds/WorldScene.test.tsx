@@ -10,6 +10,7 @@ import { VideoBackground } from '@/components/atmosphere/VideoBackground';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { Duration } from '@/constants/motion';
 
+import { Themes } from '@/constants/theme';
 import { WORLD_BY_ID } from '@/constants/worlds';
 
 let mockIsFocused = true;
@@ -22,6 +23,11 @@ let mockBreathProgress = 0.5;
 
 jest.mock('expo-router', () => ({
   useIsFocused: () => mockIsFocused,
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 24, left: 0 }),
 }));
 
 jest.mock('expo-video', () => ({ VideoView: 'VideoView', useVideoPlayer: jest.fn() }));
@@ -200,9 +206,37 @@ describe('WorldScene', () => {
     expect(hiddenVisualLayers.length).toBeGreaterThanOrEqual(3);
   });
 
+  it('opens a guided player on the session painting, over solid paper', () => {
+    const view = render(
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="trainer" painting={42} paintingTestID="player.artwork">
+        <RNText>Constellation</RNText>
+      </WorldScene>
+    );
+    expect(view.root.findAllByProps({ testID: 'player.artwork.image' })[0].props.source).toBe(42);
+    expect(StyleSheet.flatten(
+      view.getByTestId('player.artwork', { includeHiddenElements: true }).props.style
+    ).backgroundColor)
+      .toBe(Themes.dark.background);
+  });
+
+  it('plays no video under the session painting, where nobody would see it', async () => {
+    const player = { play: jest.fn(), pause: jest.fn() } as unknown as VideoPlayer;
+    jest.mocked(useVideoPlayer).mockReturnValue(player);
+    const scene = (painting?: number) => (
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="trainer" video="player" painting={painting}>
+        <RNText>Constellation</RNText>
+      </WorldScene>
+    );
+    const view = render(scene(42));
+    await act(async () => { await Promise.resolve(); });
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+    view.rerender(scene());
+    await waitFor(() => expect(player.play).toHaveBeenCalled());
+  });
+
   it('mounts the immersive canvas only when a route explicitly opts in', () => {
     const view = render(
-      <WorldScene world={WORLD_BY_ID.constellation} artwork="purchase">
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="journey">
         <RNText>Constellation</RNText>
       </WorldScene>
     );
@@ -210,7 +244,7 @@ describe('WorldScene', () => {
     expect(view.queryByTestId('world-scene-immersive.constellation')).toBeNull();
 
     view.rerender(
-      <WorldScene world={WORLD_BY_ID.constellation} artwork="purchase" immersive>
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="journey" immersive>
         <RNText>Constellation</RNText>
       </WorldScene>
     );
